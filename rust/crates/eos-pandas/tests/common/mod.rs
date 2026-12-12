@@ -161,6 +161,11 @@ pub fn series(value: &Value) -> Result<Series, Error> {
         values: column(map)?,
         index: index(entry(map, "index")?)?,
         name: scalar(entry(map, "name")?)?,
+        stride: match map.get("stride") {
+            None => 1,
+            Some(step) => isize::try_from(step.as_i64()?)
+                .map_err(|_| Error::Value("a stride past isize".to_owned()))?,
+        },
     })
 }
 
@@ -172,6 +177,17 @@ pub fn series_value(s: &Series) -> Value {
         ("index", index_value(&s.index)),
     ];
     entries.extend(column_entries(&s.values));
+    // The codec writes the step of a view of numpy values of two or more.
+    let numpy = matches!(
+        s.values.dtype(),
+        Dtype::Float64 | Dtype::Int64 | Dtype::Bool
+    );
+    if numpy && s.len() > 1 && s.stride != 1 {
+        entries.push((
+            "stride",
+            Value::Int(i64::try_from(s.stride).unwrap_or(i64::MAX)),
+        ));
+    }
     Value::map(entries)
 }
 

@@ -341,6 +341,39 @@ def _reduction_inputs() -> list[tuple[str, dict[str, Any]]]:
     return inputs
 
 
+def _call_views(case: Case) -> None:
+    """Call max or min on views whose step is not 1: numpy reduces them another way."""
+    signs = [0.0, 0.0, -1.0, -0.0, 0.0, -1.0, -0.0, -0.0, -1.0]
+    case.call("zeros of both signs, a view of step 2", series(signs, stride=2))
+    rng = _rng(7)
+    for step in (2, 3, -1, -2):
+        for n in (9, 13, 17, 31, 100):
+            for draw in range(4):
+                values = rng.choice([0.0, -0.0, 1.0, -1.0], size=n)
+                label = f"zeros of both signs, {n} in a view of step {step}, draw {draw}"
+                case.call(label, series(values, stride=step))
+    # A negative step reads the values in their order with the strided loop too.
+    for label, signs in [
+        (
+            "for max",
+            [-1.0, -1.0, -0.0, -1.0, -1.0, -0.0, -1.0, 0.0, -1.0, -0.0, -1.0, -0.0, -0.0]
+            + [-1.0] * 5,
+        ),
+        ("for min", [-0.0, 0.0, -0.0, -0.0, -0.0, 0.0, 0.0, 0.0, 1.0, 1.0]),
+    ]:
+        for step in (-1, -2):
+            case.call(f"zeros {label}, a view of step {step}", series(signs, stride=step))
+    # pandas replaces NaN in a copy: numpy's loop for values next to each other.
+    for label, with_nan in [
+        ("for max", [0.0, -1.0, -0.0, 0.0, np.nan, -0.0, -0.0, -1.0, -1.0]),
+        ("for min", [-0.0, 1.0, -0.0, -0.0, -0.0, 0.0, np.nan, 1.0, 1.0, 1.0]),
+    ]:
+        view = series(with_nan, stride=2)
+        case.call(f"a view with NaN {label}", view)
+        case.call(f"a view with NaN {label}, skipna=False", view, skipna=False)
+    case.call("int64, a view of step 2", series([3, -1, 4, 1, -5], stride=2))
+
+
 def _record_reductions() -> list[Case]:
     """Record the reductions of every input."""
     inputs = _reduction_inputs()
@@ -374,6 +407,8 @@ def _record_reductions() -> list[Case]:
             none_and_nan = series([None, np.nan, None, 1.0], dtype=object)
             case.call("object None and NaN", none_and_nan)
             case.call("object None and NaN, dropna=False", none_and_nan, dropna=False)
+        if name in ("series_max", "series_min"):
+            _call_views(case)
         cases.append(case)
     case = cases[0]
     for min_count in (1, 3, 299):
@@ -794,6 +829,29 @@ def _record_elementwise() -> list[Case]:
         np.array([5.0, 6.0, 7.0]),
     )
     case.call("a condition of another length", pair, np.array([True]), 0.0)
+    # int64 keeps its dtype for a float other that casts to int64 and back unchanged.
+    small = series([0, 5])
+    keep_second = np.array([False, True])
+    for label, other in [
+        ("int64, -2**63", -(2.0**63)),
+        ("int64, 3.0", 3.0),
+        ("int64, 3.5", 3.5),
+        ("int64, NaN other", nan),
+        ("int64, inf", np.inf),
+        ("int64, -0.0", -0.0),
+    ]:
+        case.call(label, small, keep_second, other)
+    for label, array in [
+        ("int64, whole floats", [0.0, 1.0]),
+        ("int64, -2**63 in an array", [-(2.0**63), 0.0]),
+        ("int64, 2**63 in an array", [2.0**63, 0.0]),
+        ("int64, NaN in an array", [nan, 1.0]),
+        ("int64, a fraction in an array", [0.5, 1.0]),
+        ("int64, -0.0 in an array", [-0.0, 0.0]),
+    ]:
+        case.call(label, small, keep_second, np.array(array))
+    case.call("int64, a Series of whole floats", small, keep_second, series([0.0, 1.0]))
+    case.call("int64, a short Series of whole floats", small, keep_second, series([0.0]))
     cases.append(case)
 
     case = Case(

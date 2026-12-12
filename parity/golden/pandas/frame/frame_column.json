@@ -54,7 +54,25 @@
   "s11": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "MTejzybWt0C/Vwmbk2bKvey8P4+dmRs/GX5S6pOMc8Ip8hJyDgs8wgAAAAAAAPh/CntTfNLwFcErep9cKW60wIQzTYdaB6a/PXWvTY86ZEJcLZJoUJu6QQMPzAbzgjK/3JTziXtHRD18s7fUZingP0SCqz4G6Dy9mHhu4OZAycF7Mk3kSo7kwHZM9jvk28a9+Ku2YdzlMEED1ooI+pxfwSsxZ9M4C9lB7QEBExQCMD9N7ZD8DFFVv1RU+msfStFAtIxVlKCS9r8id/RtJWArwMhZF79PXbnAKYNuQlcs2L39VRqV4XzSQb0ZfCv1c71Bm3rZMCgS0r3n/hGxKzjwv2UtedEVRNvBCLOMprQ74EAP4mwicGXCveJMHmPkqUk9AAAAAAAA+H8UGEtKJCbJvr6mEQ2BudFBtCc/+Z43wkA="}},
   "s12": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "GVp1GH/BbUEUUDRevcbXviRZcm+jpjA+azYN93LZgMEiBny1spX9wAAAAAAAAPh/9mUAaSbMjD/uyo3FP0IwvmyC9d7y7WJCUypi0aShxb4KBCPqUPSdQQllq6hjPCpC2VGc9yWD9sBruNRUPVzRwG4WHKGC2C/AbI8C6nQZFr+S8KNT4mjVv4feQkN0oli+7GtTnUt5QEAMu+O+D5YNP9YwuMY8yKE95sXHZXRGDsJWzRN0oM8SPve2NP/69RBA6RUAqc1MVUEDmNbGSzr0v9sJw8z/1Kq+Uf97gS/+YMIewZxf+JEDPnm1Mxk6CEpBAAAAAAAA+H9+L4n4UE7EwH4hiTP2bka+/S6gSaAJhUCUfBu/7HzRQQAAAAAAAPh/BWRUcr+UIL6Otpmf5Ppzv+VmwNmijwPAYJiv17ANFb4="}},
   "s13": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "WHCZ2/bIvkG3fAWNpzpOwFEq+35geQZAjO++t8G4sL4B4/BkUqTIQQAAAAAAAPh/tEntj7bk4L7Xs+WYeHNKPxcpN8f2Qse/AlGlwcF81r/BJxI2wMBcQIfGLGlmh7TAf96CDr921UEHInSic3tfvYv1PmxR8c1BvP8kVapoOD99qmEhX1fsPlJcihRabTs/lw3ViVMUgD3wSZMbBHt+v2f7ppDNlzE+jCdT0DxxwcDh3NkBa2VtP29sq/7JuGRAAAAAAAAA+H/UGbu/kthkvbdthQ3l8gdB4roD9gBUxz8EzYJfg9LTQUZIE/oaM5tBbTc5LF2oDEHKPTOY8aVmwv+dKmXNR9m9N4KgaXWWscAAAAAAAAD4f8YwaanvBWZASzLgO1t8DEIuMLU6KIH1QQk41AkWyHJAcLEa6qk/870="}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAQQA=="}}
+  "s14": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAQQA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQw=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBww=="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQA=="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fw=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s22": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQAAAAAAAABhA"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/"}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FDAIDgN3nDQUMAgOA3ecNBQwCA4Dd5w0FD"}},
+  "s26": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s27": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HDAIDgN3nDQcMAgOA3ecNBwwCA4Dd5w0HD"}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQAAAAAAAABhAAAAAAAAAHEAAAAAAAAAgQAAAAAAAACJA"}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/"}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAA="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [19], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -372,6 +390,4852 @@
     },
     "dtype": "float64",
     "values": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of records, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of concat, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [5, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [10, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 5 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of records, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of concat, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [5, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [10, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [5, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 5 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s15"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s17"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s18"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s19"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s16"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 5,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s15"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of records, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of concat, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [6, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [12, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 6 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of records, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of concat, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [6, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [12, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [6, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 6 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 6,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s20"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s22"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s23"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s24"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 6,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s20"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of records, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of concat, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [9, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [18, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 9 rows",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of dict of columns, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of records, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of list of dicts, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of concat, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of assigned one by one, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [3],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [4],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, then assigned, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [9, 1]
+      },
+      {
+       "columns": [5],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [6],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [7],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, every second column, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c2", "c4", "c6"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3],
+       "strides": [18, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns reversed, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c7", "c6", "c5", "c4", "c3", "c2", "c1", "c0"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [-9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of dict, columns taken, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c3", "c0", "c1", "c2", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4],
+       "strides": [9, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"}
+   }
+  },
+  {
+   "label": "c0 of transposed, 9 rows, a NaN",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["c0", "c1", "c2", "c3", "c4", "c5", "c6", "c7"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s25"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s27"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s28"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s29"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s26"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2, 3, 4, 5, 6, 7],
+       "strides": [1, 8]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "result": {
+    "class": "Series",
+    "name": "c0",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 9,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s25"},
+    "stride": 8
+   }
+  },
+  {
+   "label": "c0 of zeros of both signs, concat",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 19,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["z0", "z1", "z2"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s30"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s31"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s32"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [1],
+       "strides": [0, 1]
+      },
+      {
+       "columns": [2],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'c0'"
+   }
+  },
+  {
+   "label": "c0 of zeros of both signs, dict of columns",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 19,
+      "step": 1
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["z0", "z1", "z2"]
+     },
+     "data": [
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s30"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s31"}
+      },
+      {
+       "dtype": "float64",
+       "values": {"$shared": "s32"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0, 1, 2],
+       "strides": [19, 1]
+      }
+     ]
+    },
+    "label": "c0"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'c0'"
    }
   }
  ]

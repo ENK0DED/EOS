@@ -14,7 +14,11 @@ and writes (``tests/common/mod.rs`` there):
 - an **Index** is ``{"class": "RangeIndex", "name", "start", "stop", "step"}`` or
   ``{"class": "Index" | "DatetimeIndex", "name", "dtype", "values"}``; a DatetimeIndex
   also holds ``"freq"`` (its ``freqstr`` or ``None``).
-- a **Series** is ``{"class": "Series", "name", "index", "dtype", "values"}``.
+- a **Series** is ``{"class": "Series", "name", "index", "dtype", "values"}``. Values of
+  ``float64``, ``int64`` or ``bool`` that are a view whose step is not one element (a
+  slice with a step, a column of a block in C order) also hold ``"stride"``, the step in
+  elements: numpy reduces such a view with another loop than values next to each other
+  (``rust/PORTING.md``), so ``decode`` rebuilds the view and checks that pandas kept it.
 - a **DataFrame** is ``{"class": "DataFrame", "index", "columns", "data", "blocks"}``
   with one column per entry of ``columns`` in ``data``, and the blocks of its
   ``BlockManager`` in their order: ``{"columns": [<positions>], "strides": [<rows>,
@@ -100,15 +104,29 @@ def encode_blocks(frame: pd.DataFrame) -> list[dict[str, Any]]:
     ]
 
 
+def _series_stride(series: pd.Series) -> int | None:
+    """Return the step in elements of the numpy values of a Series, ``None`` for one."""
+    array = getattr(series.array, "_ndarray", None)
+    if not isinstance(array, np.ndarray) or str(array.dtype) not in _NUMPY_DTYPES:
+        return None
+    if len(array) < 2 or array.strides[0] == array.itemsize:
+        return None
+    return array.strides[0] // array.itemsize
+
+
 def encode(value: Any) -> Any:
     """Return the plain form of a value that may be or hold pandas objects."""
     if isinstance(value, pd.Series):
-        return {
+        plain = {
             "class": "Series",
             "name": value.name,
             "index": encode_index(value.index),
             **encode_column(value.array),
         }
+        stride = _series_stride(value)
+        if stride is not None:
+            plain["stride"] = stride
+        return plain
     if isinstance(value, pd.DataFrame):
         return {
             "class": "DataFrame",
@@ -217,14 +235,20 @@ def decode(value: Any) -> Any:
     """Return the pandas object of a plain form; other values item by item."""
     if isinstance(value, dict) and value.get("class") == "Series":
         values = decode_column(value)
-        return pd.Series(
+        stride = value.get("stride")
+        if stride is not None:
+            values = _strided_block([values], [0, stride])[0]
+        series = pd.Series(
             values,
             index=decode_index(value["index"]),
             name=value["name"],
             # pandas 3 infers ``str`` for an object array of strings unless told.
             dtype=values.dtype if value["dtype"] == "object" else None,
-            copy=True,
+            copy=stride is None,
         )
+        if _series_stride(series) != stride:
+            raise ValueError(f"pandas did not keep the stride {stride} of the values")
+        return series
     if isinstance(value, dict) and value.get("class") == "DataFrame":
         return decode_frame(value)
     if isinstance(value, dict) and value.get("class") in ("Index", "RangeIndex", "DatetimeIndex"):
@@ -241,9 +265,18 @@ def series(
     index: Any = None,
     name: Any = None,
     dtype: Any = None,
+    stride: int = 1,
 ) -> dict[str, Any]:
-    """Return the plain form of ``pd.Series(values, index, dtype, name)``, built in pandas."""
-    return encode(pd.Series(values, index=index, name=name, dtype=dtype))
+    """Return the plain form of ``pd.Series(values, index, dtype, name)``, built in pandas.
+
+    A ``stride`` other than 1 builds the Series of a view of ``values`` with that step in
+    elements (``pd.Series(memory[::stride], copy=False)``).
+    """
+    if stride == 1:
+        return encode(pd.Series(values, index=index, name=name, dtype=dtype))
+    array = np.asarray(values, dtype=dtype)
+    view = _strided_block([array], [0, stride])[0]
+    return encode(pd.Series(view, index=index, name=name, copy=False))
 
 
 def frame(data: Any, index: Any = None, columns: Any = None) -> dict[str, Any]:

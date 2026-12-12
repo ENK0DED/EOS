@@ -44,7 +44,11 @@
   "s1": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAACAAAAAAAAAEEAAAAAAAAAAwAAAAAAAAPB/"}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAACAAAAAAAAA+H8AAAAAAAAAwAAAAAAAAPh/"}},
   "s3": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
-  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAIAFAAAAAAAAAA=="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAUQA=="}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -726,6 +730,492 @@
    "raises": {
     "type": "ValueError",
     "message": "Array conditional must be same shape as self"
+   }
+  },
+  {
+   "label": "int64, -2**63",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "c3e0000000000000", "repr": "-9.223372036854776e+18"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s6"}
+   }
+  },
+  {
+   "label": "int64, 3.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "4008000000000000", "repr": "3.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAAFAAAAAAAAAA=="}}
+   }
+  },
+  {
+   "label": "int64, 3.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "400c000000000000", "repr": "3.5"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAADEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, NaN other",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "int64, inf",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, -0.0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "int64, whole floats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$shared": "s8"}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "int64, -2**63 in an array",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4MMAAAAAAAAAAA=="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s6"}
+   }
+  },
+  {
+   "label": "int64, 2**63 in an array",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4EMAAAAAAAAAAA=="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4EMAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, NaN in an array",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAADwPw=="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "int64, a fraction in an array",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "int64, -0.0 in an array",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAAAA=="}}
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "int64, a Series of whole floats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "int64, a short Series of whole floats",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$shared": "s5"}
+    },
+    "cond": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AAE="}},
+    "other": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAUQA=="}}
    }
   }
  ]

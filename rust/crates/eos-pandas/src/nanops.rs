@@ -425,10 +425,20 @@ pub enum Extreme {
 /// `np.float64(nan)` if no value is present. int64 `np.int64`, bool `np.bool_`. No values
 /// at all: the Python float NaN.
 ///
+/// `stride` is the step of the values in pandas' array ([`crate::Series::stride`]). pandas
+/// replaces NaN in a copy, whose values are next to each other; without a NaN to replace,
+/// or with `skipna=False`, numpy reduces the view itself, with its strided loop
+/// ([`np::max_strided`]) if the step is not 1, negative steps included.
+///
 /// # Errors
 ///
 /// [`Error::NotPorted`] for other dtypes.
-pub fn extreme(column: &Column, which: Extreme, skipna: bool) -> Result<Scalar, Error> {
+pub fn extreme(
+    column: &Column,
+    which: Extreme,
+    skipna: bool,
+    stride: isize,
+) -> Result<Scalar, Error> {
     if column.is_empty() && column.dtype().is_numeric() {
         return Ok(Scalar::Float(f64::NAN));
     }
@@ -438,10 +448,13 @@ pub fn extreme(column: &Column, which: Extreme, skipna: bool) -> Result<Scalar, 
                 Extreme::Max => f64::NEG_INFINITY,
                 Extreme::Min => f64::INFINITY,
             };
+            let view = stride != 1 && !(skipna && values.iter().any(|x| x.is_nan()));
             let values = filled(values, skipna, fill);
-            let result = match which {
-                Extreme::Max => np::max(&values),
-                Extreme::Min => np::min(&values),
+            let result = match (which, view) {
+                (Extreme::Max, false) => np::max(&values),
+                (Extreme::Min, false) => np::min(&values),
+                (Extreme::Max, true) => np::max_strided(&values),
+                (Extreme::Min, true) => np::min_strided(&values),
             }
             .unwrap_or(f64::NAN);
             if skipna && count_present(column) == 0 {

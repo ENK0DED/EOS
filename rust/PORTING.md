@@ -2555,6 +2555,22 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `max` `-inf`, `min` `+inf`, then `np.sum`/`np.max` over all positions
   (`np::sum`, pairwise from 0.0, so the sum of `[-0.0]` is `0.0`). `series_sum`
   (magnitudes `1e16, 1, -1e16`, 300 values where the order shows), `series_max`.
+- **A view reduces by another loop**: numpy's `max`/`min` of values that are not next to
+  each other in memory (any step but 1, negative steps included, in their order) is its
+  strided loop (`np::max_strided`), whose zero of two signs can differ from the vector
+  loop: a stride-2 view of `[0, 0, -1, -0, 0, -1, -0, -0, -1]` has max `-0.0`, a copy
+  `0.0`. pandas reads the view unless it replaces a NaN, which it does in a copy. The
+  step is `Series.stride`, carried by the codec (`"stride"`), by `iloc_slice` (the
+  product of the steps) and by `DataFrame.column` (the step between two rows of its
+  block, 8 in a transposed frame of 8 columns). Every other operation gives 1, also
+  where pandas returns a view of unchanged values (measured in pandas 3.1.1 for
+  `fillna`, `dropna`, `where`, `clip`, `astype`, `sort_index`, `sort_values`,
+  `shift(0)`, `drop_duplicates`, a mask or `take` of all values in order, `reindex` to
+  the same labels, `rename`, `reset_index`, `concat` columns, `loc` slices): `max`/`min`
+  of such a result can differ in the sign of a zero. The project never reduces a view
+  with a step (no `copy=False`, `iloc` step or reduced column of a transposed frame in
+  `src/`). `series_max`, `series_min` (views of steps 2, 3, -1, -2, with NaN),
+  `series_iloc`, `frame_column`.
 - **Result types**: float64 `sum`, `mean`, `median`, `std`, `var`, `min`, `max` are
   `np.float64`; `count` `np.int64`; `nunique` a Python int; `all`/`any` `np.bool_`;
   int64 `sum`/`min`/`max` `np.int64`; bool `sum` `np.int64`, `min`/`max` `np.bool_`.
@@ -2620,8 +2636,12 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `s + s` is one object in the reference: the replay reads the alias. `series_binary`
   ("aligned +, ...").
 - **where/clip** (`Block.where`): a condition that is all true returns a copy with the
-  dtype; otherwise int64 holds a whole float and becomes float64 for NaN or a fraction,
-  bool becomes object. `clip` swaps scalar bounds with Python `min`/`max`, a NaN bound is
+  dtype; otherwise int64 holds a whole float in `[-2**63, 2**63)` and becomes float64 for
+  NaN, infinity or a fraction, bool becomes object. An array or Series other keeps int64
+  if every value casts to int64 and back unchanged (`np_can_hold_element`; `-2**63`
+  does, `2**63` and NaN do not; a shorter Series aligns to NaN). A whole scalar float
+  from `2**63` on is `Error::NotPorted`: pandas fails inside (`AssertionError` for
+  `2**63`, `ValueError("Invalid integer data type 'O'.")` for `1e300`), a unit test. `clip` swaps scalar bounds with Python `min`/`max`, a NaN bound is
   none, and both bounds compare with the original values. `series_where`, `series_clip`.
 - **interpolate** `linear` over positions, `time` over the int64 counts of a
   `DatetimeIndex` (`np::interp_array`); leading NaN stay. `series_interpolate`.

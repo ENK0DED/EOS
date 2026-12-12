@@ -282,6 +282,7 @@ pub fn aggregate(series: &Series, grouper: &Grouper, how: Aggregation) -> Result
         values,
         index: groups.keys,
         name: series.name.clone(),
+        stride: 1,
     })
 }
 
@@ -583,6 +584,7 @@ pub fn cumcount(index: &Index, keys: &[Column]) -> Result<Series, Error> {
         values,
         index: index.clone(),
         name: Scalar::None,
+        stride: 1,
     })
 }
 

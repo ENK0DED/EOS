@@ -231,6 +231,10 @@ def _record_reductions() -> list[Case]:
     case.call("missing str label", _float_frames()[3][1], "z")
     case.call("missing int label", _float_frames()[0][1], 12)
     case.call("named index", _float_frames()[9][1], "y")
+    # A column is a view of a row of its block: of a transposed frame it has a step.
+    for label, value in _layout_frames():
+        if ", 1 rows" not in label:
+            case.call(f"c0 of {label}", value, "c0")
     cases.append(case)
     return cases
 

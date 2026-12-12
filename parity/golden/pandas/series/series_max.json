@@ -46,7 +46,11 @@
   "s3": {"$nd": {"dtype": "<i8", "shape": [129], "zlib": "eNoVz1kw1HEAB/C/opiYwQxWRcZIImtduwqRFeveinLbdavIfawzsmTdatqZGrOyNdvmYT0QRTmmhh6QK9FUxsMqbRQPqzHp9336PH8oai5s2rqLRtlofJacInId0nNtiMVxO+zTRImoysiWODGoq4RbSvGAHZFmfLLhDNHbtzfGnpie62lPJ7ZKJv/BgamIGQfit73VLgZR2y4rz5HIiPrr60SMrBMaOxOr+gzXoWytc9CFOGNgJ3Ilqr1exDKJFllsOovIeTS9D7Pfx3xwI4rVysdniSPW+fnniOvhlJ87Ub+m0cSD6NZL+w55X6UvPYn1eo6N54kK9+E4L+JSRoCDN5ESL1AX8H/Hn4XcHVW3D/6WggI2/txD/r74V7TTLuLfY/4D0lbkr/zw12E1+ePPGo/n4J8SxgjAv2NFIxD/0bQ5qL21LQ3C37yqMBj/YF1OCP4CsWko/jKrDTizqBgKw1/Ts5mLv/NkwiX8+RGOl/FvWT1wBf/hzHk4srH7JBx/U2FRBP4cw4Cr+Bd2Hr2Gv9T2J6yf7R+OxJ9it0ThT5/mReMfF+MUg79IeTAW/8G8BVis3H8ah79RY3E8/mxaYAL+OdJjPPwlDBX0nhp6zcd/j9OaiL/tAj8J/0i+czL+QpVmCv59JYuQsaYlS8XfoL0kDX8v86B0/DPlxzPwf8j8BdWTY2+u468ObbuBv/VK4k38w9NcMvGv3tbKwl9R+RGufzny7Bb+emJBNv7uVsE5+GcozHLxf+CxCRVvJ0by8N8Ob8/H33I1qQB/bqZrIf4Vu4eK8O+pXYKSZQN5Mf7anaUl+DNtQwT4p/Sbl+Lf4bMF00enRsvw34zuKMffTJlcgX9QHrMSf8H+4Sr8ZaJPMHLR5Plt/DWlZdX4OzFCa/DnDZ24g38z5ze0GJ4fq8V/g3dPiL+pKqUOf/8SVj3+BVo6d/HvbluG+rNmPQ34U/JyEf50Zlgj/rFjFk34N4T+gUsDy+PN+CtT77d00f4DrTyIhg=="}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [129], "b64": "LfqxCt04sEDyUz+HLuK7vUpaj1wQoHC+oK2+3K0FtsH9YIF3U642vd/K27djpqA9pWbCKQAGlcCyIHF5hgr1v2z39BCgNdA9IOpF3M+uN8CnOd/zJQZ2wtnQOq13fDs+FT5fktTAab8BLkjOBId0vtdZScI4jbI/Q9gMx9Fb8D9lLC2mFq0eQrNgSwV9WpU+CYvVeRx3kj5094WD65rPQXzfo62ZX08/9efdMyLCOT8naqrDMmV5vvzWSfRqWjPBo/SkAFyClkHHe0br2nLSPofX27sbCYU+dNSBW0DoMcIx6EBrY3ggwkZPgfkXTo1AEze1Mfc6lcFn8Pv47dnWPqvnyvzLqRjBVdy7KZ4YgD+Xn1i0Df0iQG/yaiWXRQa+67zHKdOenUFJODeAHqHVvc6zjS0YjhlBaFT0OGKxTkKOddpf26/NQMwLbR4Hb1xCECFSvFMNJ760c7dRd3kwwdakClfnagXAIlYgVy2+YUICJzLz3SJUvuT2UVcZalG+Kt+qQn+11r0bqZOfJP6+vh4cRFrVozjALe5S+h22FcESb9uNs63SwbxH38/dH5M9J9UWUouc9b92IHpTg60LwNcLN52y3ZNB4cLI4D9YwsH+2a91niOBv7r+cB/iIILAlTEChbmQt71CZ1VgwI8xvn3fFFa9hGS+/v/gOUwkMsFYJNxwH+LAv1SxgXUxAlDAougbJs211UHlTXCoEroiv026zC531w6+Z6pljEFPncAD4QlhvFzEwdQJoirUohbCEDgT+2c+RUK0zEvcOHS0PWYWiZYEa+E+FDIkbRadgT62EQ8AYBLlv2sIM6luYdK+u5qYjTaZEL8KX6IGeoJQPoD2hbmUV3S+MV8BOI0fcL7mzAOOLewEQeE4bXOfYpdAGZydpd/H0T0ngsx5kQAZv3mO4FluGKK9zWX/O9g6yECXUUM3MPN8P67kFCBEM/K/0vMutERFqT10vBvVIp7AwDpWxdTk0La+vLJIqaO8WMDo7CGQ7HLpP8DjVykjFue+Cl3Zs6IujL9twJiyaR9ivvkX4zfR7P9BUi2vxNXu7b8uX8laPbeNPmpGaNZTkcVB8objiqwRdkL986HKLsnBPycTQ1pG4M9BtliSw4rPdkJTH351Ty9YPz7myannYyJC+N97ye6mlz39ZpKmw4wjwHBlbJaqOcjAgjrC916p0EAXPZKF7KYwwQrHK4b1cXK+kP7Hot6P3r2CppLdjz4gvx8xRMQ5m/C/zD86KyocIcB8lAJhG66xvV2N5qfvaRVBWmtfNeN/ckIbMWagY1JTPWjLregKgfhBgy7VWQB9gL5HhySNMomGvg1B4OnUGay+Ifg0qmo64D5OBQojpxZGQohdfgVuCZNB"}},
   "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4PwAAAAAAAPh/AAAAAAAAAsAAAAAAAAAQQAAAAAAAAPh/"}},
-  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}}
+  "s6": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAAD4fwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
  },
  "calls": [
   {
@@ -686,6 +690,1896 @@
     "skipna": false
    },
    "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA+H8="}, "repr": "nan"}
+  },
+  {
+   "label": "zeros of both signs, a view of step 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAIA="}, "repr": "-0.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAACA"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAIA="}, "repr": "-0.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgA=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAA=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgA=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPw=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAAA="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVkssNACEIBenstUZntGQJXtyNQQciFwX5DWi2y4h1cSvtvw7yvVPcUPJX8lM64x6PeexupzrI2/EI5uKQV3VfxNfFIS9xqN437qvhpLo0B+SLWj/E3/4Z5TvnMwGezVVr"}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVkNsNgDAMA7NZVvNmXYkRkBAqws010J9IzcNnR1xPUb4j7zqsoXd/zg+rWc/T3uQQ6AEHcbmO+yK9ZU81p/OQb8q3vUP3Yp8f+e5ydN3WF/XBx5KHvvnG//zHRZzO88ydAfVRog=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVUcENADEIYrOu5mau1BH6aS45LNL6MSJRQeAXgXO98xx9n2Mm1YPmXO4rfNEvOc2dDicdrOe7w+DFN1ziIXTnmSf3Ra/rdb7jWR3odass/RX/UX6Uf8l7F+LoSFk="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVUsENACEIYzNWYzNWcoRLLgZjtfSuHwNCIS1mL8I2jJyvQ4x5v9chX/H6/l8xmYv5Iw6xV1oLts/XPuwvxH2/Y473fFTX+KlH9rzUb+ZPEh2tr2f+qLtSUPqiL+ruFt8De3hb1g=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 3, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACA"}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 3, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 3, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAA"}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step 3, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/"}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAAA="}, "repr": "0.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 3, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIA="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 3, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAA="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 3, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step 3, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAA="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 3, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgA=="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 3, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPw=="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 3, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgA=="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step 3, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwvwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 3, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAIA="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 3, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 3, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwvwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step 3, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 3, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNUskRACEMojNaS2e2tCX4c9YQEv04uYCgwP98xB2vO59vRN1/8lH3SZznjR6Lh16P6I20zzLzrPvcnqIXA++An3lsHUZH9P6K/zR8HHxmjzPyPepz/8X6jt43eX/ZbwMStkc3"}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 3, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqFktsNQCEIQ9nM1dyMlRzBGK83sXjS/smjlGLEwmix0ePG9y55qDsYefedt/b/eZpPOjSewGvilCedVrf64Pri7VuJt/e+Wq+8hQ/0Eb/zDfehO5r/4e7hfFM96EeHO6fOnT3PUVE="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 3, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVUsENACEI62asxmasdCMYH+RiuYLXD4kUaavAxmM4a+CEUyUkv8wxz/p+3i91oN9f9DnpI5/cl3PR51D0usjHvnNQfdY5+eHzvzqU78m/zCXu3qnsM1z9y5HnPV/l8mIBk11S3g=="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step 3, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqFUsENADEIcjNXczNW6gh9tbnDInyIJVIxRnyxECOOvpLeT13kU3/9Munsw9z+537FMftflMmj8oXICdOfYsFlfNXcLi/MnjHP1fKI2nK+52Zd3aG9H5g7cftu2ArSTfM="}},
+     "stride": 3
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -1, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/"}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -1, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAADwPwAAAAAAAACA"}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -1, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/"}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -1, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAAAA"}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -1, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAAA="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -1, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPC/AAAAAAAA8D8="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -1, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAIA="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -1, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIA="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -1, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgA=="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -1, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPw=="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -1, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvw=="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -1, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAIAAAAAAAADwPw=="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -1, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAAA="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -1, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAIA="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -1, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAACAAAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwPwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -1, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -1, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNUcEJADEIy2ZZzc26kiMcR0GwNtp8pGgTE4EfTmwYEnyJyvwOWK7RN8HPu56aD17e66l78pV90e9VeCl8ss+r+IDImf285J/yFH11tzJvj/fFWy7SN3r94o/D/yl/6/P39QHDzU7E"}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -1, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNkdENACEIQ9mM1diMlW4EY7zw0VqBHxIBebRmOz63k1Pkv14R9z56F3MU8F48MI//4l7M8o6w5904L7mBC/mpHkNuF3V785N+w72kSzZ6Nr603Hn3WfnV+aZ0pn4f3lf7F1huXTw="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -1, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNUdsNACEMYjNW62au5AgmZ/SjhbP+kL6wUOB7sWEOjbdOk8/90PHpz/XMe+LCE5rP/k/TR42XP7Rup8v55eqvPa0/NHPQ+bZv7N335be7c4nxr6Ps4eZGT1fh7d4fC5x9VV4="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -1, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqdUsENACEI62asxmas5AgmXjA5sNec/RAQWgSABX/MMLz8xAgckfGsq/6GE7/YXc94xTvru+WB6BK9lm9nW/nYf2u/rd7IvE3og/DHN4/cE8R8/JIfYh/xc652dx/0LjEBy9ZUAA=="}},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwPwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAA"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 9 in a view of step -2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACA"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8D8="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 13 in a view of step -2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 13,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAIA="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAA=="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgA=="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgA=="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 17 in a view of step -2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 17,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPw=="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAAA="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIA="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAA8D8="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 31 in a view of step -2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 31,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8D8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -2, draw 0",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVkssNACAIQ7uZq7mZKzmCB5XEakPlQvyAr0XgiDpTLyu3M+/gc46oy/qI/c2huGLdxH3A0sV1zBPvMZdZJ30r734ZH+u++OD5qXyUeuH9g0y31GHOX/klffyd98U9AOkoUtE="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -2, draw 1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNUsEJADEIy2au1s1cqSMcR7mDRqP6ERWTNhF4YxvuWCdtv+uQKQIO9Xn+4f9zqplPzpH3JY7lvPyubi/osGZ44R/I9yS+1boGHm988aEfqH2Renndn+ol784b39W9WXPX6wEmilNR"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -2, draw 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqVUlsOwDAI4mZcjZt5pR5hWZYtmUof/JgGq0AL3BjEA+F3HoGW/6qD0v1YzNuF9mre98LpySi8TL/63Moc9rnavPIczvW497H5h8lfvV7nx+475K1fHubKhT/M/3HVdQGRlFYv"}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros of both signs, 100 in a view of step -2, draw 3",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 100,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [100], "zlib": "eNqNUUEOwDAI8md8zZ/5pT5hyZYtWZGil0ZbpEDEXfkcC9H38e9XRVvvnO7d/txw2fOqdx8vZny7LqsXgtf5Y3Qp/xw/6VU5KJzKDzNehVN5kH6XTxmfcN5HPtbsX+z/BQlBWck="}},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros for max, a view of step -1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 18,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s7"},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAAA="}, "repr": "0.0"}
+  },
+  {
+   "label": "zeros for max, a view of step -2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 18,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s7"},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAAA="}, "repr": "0.0"}
+  },
+  {
+   "label": "zeros for min, a view of step -1",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 10,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"},
+     "stride": -1
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "zeros for min, a view of step -2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 10,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"},
+     "stride": -2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "a view with NaN for max",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s9"},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAAA="}, "repr": "0.0"}
+  },
+  {
+   "label": "a view with NaN for max, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 9,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s9"},
+     "stride": 2
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA+H8="}, "repr": "nan"}
+  },
+  {
+   "label": "a view with NaN for min",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 10,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "a view with NaN for min, skipna=False",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 10,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s10"},
+     "stride": 2
+    },
+    "skipna": false
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA+H8="}, "repr": "nan"}
+  },
+  {
+   "label": "int64, a view of step 2",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 5,
+      "step": 1
+     },
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AwAAAAAAAAD//////////wQAAAAAAAAAAQAAAAAAAAD7/////////w=="}},
+     "stride": 2
+    },
+    "skipna": true
+   },
+   "result": {"$np": {"dtype": "<i8", "b64": "BAAAAAAAAAA="}, "repr": "4"}
   }
  ]
 }

@@ -16,6 +16,11 @@ pub struct Series {
     pub index: Index,
     /// `Series.name`.
     pub name: Scalar,
+    /// The step in elements between two values in pandas' array: 1 for values next to
+    /// each other (what a new array has), another number for a view of other values
+    /// (`Series.iloc[::2]`, a column of a block in C order). numpy reduces a view whose
+    /// step is not 1 with another loop ([`Series::max`]).
+    pub stride: isize,
 }
 
 /// What `Series.loc[label]` returns.
@@ -234,6 +239,7 @@ impl Series {
             values,
             index,
             name,
+            stride: 1,
         })
     }
 
@@ -256,6 +262,7 @@ impl Series {
             values,
             index: self.index.clone(),
             name: self.name.clone(),
+            stride: 1,
         }
     }
 
@@ -279,6 +286,7 @@ impl Series {
             values: self.values.take_in_range(&positions),
             index: self.index.masked(mask),
             name: self.name.clone(),
+            stride: 1,
         }
     }
 
@@ -289,6 +297,7 @@ impl Series {
             values: self.values.take_in_range(positions),
             index: self.index.take_in_range(positions),
             name: self.name.clone(),
+            stride: 1,
         }
     }
 
@@ -341,10 +350,13 @@ impl Series {
     ) -> Result<Self, Error> {
         let positions = slice_positions(start, stop, step, self.len())?;
         let index = self.index.slice(start, stop, step)?;
+        // A slice is a view: its step multiplies the step of the values.
+        let step = step.map_or(1, |k| isize::try_from(k).unwrap_or(isize::MAX));
         Ok(Self {
             values: self.values.take_in_range(&positions),
             index,
             name: self.name.clone(),
+            stride: self.stride.saturating_mul(step),
         })
     }
 
@@ -476,6 +488,7 @@ impl Series {
                 values: self.values.clone(),
                 index: target,
                 name: self.name.clone(),
+                stride: 1,
             });
         };
         if let Some(method) = method
@@ -521,6 +534,7 @@ impl Series {
             values: self.values.take_or_fill(&indexer, fill),
             index: target,
             name: self.name.clone(),
+            stride: 1,
         })
     }
 
@@ -594,6 +608,7 @@ impl Series {
                         values,
                         index: self.index.clone(),
                         name,
+                        stride: 1,
                     });
                 }
                 let (left, right) = self.align(o)?;
@@ -602,6 +617,7 @@ impl Series {
                     values,
                     index: left.index,
                     name,
+                    stride: 1,
                 })
             }
         }
@@ -653,14 +669,14 @@ impl Series {
         }
         let values = match other {
             WhereOther::Scalar(s) => {
-                let target = can_hold(self.values.dtype(), s);
+                let target = can_hold(self.values.dtype(), s)?;
                 let promoted = cast_values(&self.values, target)?;
                 let filler = scalar_column(s, self.len())?;
                 let filler = cast_values(&filler, target)?;
                 select(condition, &promoted, &filler)?
             }
             WhereOther::Values(values) | WhereOther::Series(Series { values, .. }) => {
-                let target = common_dtype(self.values.dtype(), values.dtype());
+                let target = common_dtype(self.values.dtype(), values);
                 let promoted = cast_values(&self.values, target)?;
                 let filler = cast_values(values, target)?;
                 select(condition, &promoted, &filler)?
@@ -932,7 +948,7 @@ impl Series {
     ///
     /// See [`nanops::extreme`].
     pub fn max(&self, skipna: bool) -> Result<Scalar, Error> {
-        nanops::extreme(&self.values, Extreme::Max, skipna)
+        nanops::extreme(&self.values, Extreme::Max, skipna, self.stride)
     }
 
     /// Returns `Series.min(skipna)`, see [`nanops::extreme`].
@@ -941,7 +957,7 @@ impl Series {
     ///
     /// See [`nanops::extreme`].
     pub fn min(&self, skipna: bool) -> Result<Scalar, Error> {
-        nanops::extreme(&self.values, Extreme::Min, skipna)
+        nanops::extreme(&self.values, Extreme::Min, skipna, self.stride)
     }
 
     /// Returns `Series.to_numpy()` of a numeric Series as floats (`to_numpy(dtype=float)`).
@@ -1187,28 +1203,50 @@ fn scalar_column(s: &Scalar, n: usize) -> Result<Column, Error> {
 
 /// Returns the dtype in which a `where` writes `other` (`np_can_hold_element`, else
 /// `find_result_type`).
-fn can_hold(dtype: Dtype, other: &Scalar) -> Dtype {
-    match dtype {
+///
+/// # Errors
+///
+/// [`Error::NotPorted`] for a whole float past int64 into int64: pandas fails inside
+/// (`AssertionError` for `2**63`, `ValueError("Invalid integer data type 'O'.")` for
+/// `1e300`).
+fn can_hold(dtype: Dtype, other: &Scalar) -> Result<Dtype, Error> {
+    Ok(match dtype {
         Dtype::Int64 => match other {
             Scalar::Int(_) | Scalar::NpInt64(_) => Dtype::Int64,
             Scalar::Float(x) | Scalar::NpFloat64(x) => {
-                if x.is_finite() && x.fract() == 0.0 && x.abs() < 9.223_372_036_854_776e18 {
+                if !x.is_finite() || x.fract() != 0.0 {
+                    Dtype::Float64
+                } else if (-9.223_372_036_854_776e18..9.223_372_036_854_776e18).contains(x) {
                     Dtype::Int64
                 } else {
-                    Dtype::Float64
+                    return Err(Error::NotPorted(
+                        "where of int64 with a whole float past int64 (pandas fails inside)"
+                            .to_owned(),
+                    ));
                 }
             }
             _ => Dtype::Object,
         },
         _ => promote(dtype, other),
-    }
+    })
 }
 
-/// Returns the common dtype of two columns for `where` with values.
-fn common_dtype(a: Dtype, b: Dtype) -> Dtype {
-    match (a, b) {
-        (x, y) if x == y => x,
-        (Dtype::Int64 | Dtype::Float64, Dtype::Int64 | Dtype::Float64) => Dtype::Float64,
+/// Returns the dtype of `where` with values (`np_can_hold_element` of the array): int64
+/// keeps its dtype for float64 values that cast to int64 and back unchanged (`-2**63`
+/// does, `2**63`, NaN and fractions do not); else the common dtype.
+fn common_dtype(a: Dtype, values: &Column) -> Dtype {
+    match (a, values) {
+        (Dtype::Int64, Column::Float64(v))
+            if v.iter().all(|&x| {
+                #[allow(clippy::cast_precision_loss)]
+                let back = float_to_int(x) as f64;
+                back == x
+            }) =>
+        {
+            Dtype::Int64
+        }
+        (x, values) if x == values.dtype() => x,
+        (Dtype::Int64 | Dtype::Float64, Column::Int64(_) | Column::Float64(_)) => Dtype::Float64,
         _ => Dtype::Object,
     }
 }
@@ -1496,5 +1534,26 @@ fn float_operand(column: &Column) -> Option<Vec<f64>> {
         Column::Float64(_) | Column::Int64(_) => column.to_f64(),
         Column::Bool(v) => Some(v.iter().map(|&b| f64::from(u8::from(b))).collect()),
         _ => None,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// pandas fails inside `where` of int64 with a whole float past int64: `AssertionError`
+    /// for `2**63`, `ValueError("Invalid integer data type 'O'.")` for `1e300`.
+    #[test]
+    fn where_of_int64_with_a_whole_float_past_int64_is_not_ported() {
+        let series = Series::new(Column::Int64(vec![0, 5]), None, Scalar::None);
+        assert!(series.is_ok(), "{series:?}");
+        let Ok(series) = series else { return };
+        for other in [9.223_372_036_854_776e18, 1e300] {
+            let result = series.where_(&[false, true], &WhereOther::Scalar(Scalar::Float(other)));
+            assert!(
+                matches!(result, Err(Error::NotPorted(_))),
+                "{other}: {result:?}"
+            );
+        }
     }
 }

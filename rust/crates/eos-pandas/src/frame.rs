@@ -195,6 +195,16 @@ impl DataFrame {
                     .unwrap_or(Column::Float64(Vec::new())),
                 index: self.index.clone(),
                 name: self.columns.label(*c)?,
+                // The column is a view of a row of its block: the step between two rows
+                // of the frame. A `str` block holds a one-dimensional array.
+                stride: match self.data.get(*c) {
+                    Some(Column::Str(_)) | None => 1,
+                    Some(_) => self
+                        .blocks
+                        .iter()
+                        .find(|block| block.columns.contains(c))
+                        .map_or(1, |block| block.strides[1]),
+                },
             }),
             _ => Err(Error::NotPorted(
                 "a column label that occurs more than once".to_owned(),
@@ -330,6 +340,7 @@ impl DataFrame {
             values: Column::Float64(values),
             index: self.index.clone(),
             name: Scalar::None,
+            stride: 1,
         })
     }
 
@@ -355,6 +366,7 @@ impl DataFrame {
             values: Column::Bool(values),
             index: self.index.clone(),
             name: Scalar::None,
+            stride: 1,
         })
     }
 }
