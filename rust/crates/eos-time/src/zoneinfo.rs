@@ -112,7 +112,7 @@ impl Rule {
 
 /// `_tzrule`: the rule after the last transition.
 #[derive(Clone, Debug)]
-struct TzRule {
+pub struct TzRule {
     std: TtInfo,
     dst: Option<TtInfo>,
     dst_diff: i64,
@@ -125,8 +125,19 @@ impl TzRule {
         self.dst.is_none()
     }
 
-    /// `tzrule_transitions`.
-    fn transitions(&self, year: i64) -> (i64, i64) {
+    /// The standard-time type of the rule.
+    pub fn std(&self) -> &TtInfo {
+        &self.std
+    }
+
+    /// The daylight-saving type of the rule, `None` for a rule of standard time only.
+    pub fn dst(&self) -> Option<&TtInfo> {
+        self.dst.as_ref()
+    }
+
+    /// `tzrule_transitions`: the local wall times (seconds since 1970) at which DST
+    /// starts and ends in `year`, `(0, 0)` for a rule of standard time only.
+    pub fn transitions(&self, year: i64) -> (i64, i64) {
         let start = self.start.as_ref().map_or(0, |r| r.year_to_timestamp(year));
         let end = self.end.as_ref().map_or(0, |r| r.year_to_timestamp(year));
         (start, end)
@@ -844,6 +855,23 @@ impl ZoneData {
     /// UTC transition instants (seconds), for tests and DST sweeps.
     pub fn transitions_utc(&self) -> &[i64] {
         &self.trans_list_utc
+    }
+
+    /// The type in effect after each transition of [`transitions_utc`](Self::transitions_utc)
+    /// (`_ttinfos` of the pure-Python `zoneinfo`).
+    pub fn transition_ttinfos(&self) -> impl Iterator<Item = &TtInfo> {
+        self.trans_idx.iter().map(|&idx| &self.ttinfos[idx])
+    }
+
+    /// The type before the first transition (`ttinfo_before`, `_tti_before`), `None` for a
+    /// file without types.
+    pub fn ttinfo_before(&self) -> Option<&TtInfo> {
+        self.ttinfos.get(self.ttinfo_before.unwrap_or(0))
+    }
+
+    /// The rule after the last transition (`tzrule_after`, `_tz_after`).
+    pub fn rule_after(&self) -> &TzRule {
+        &self.tzrule_after
     }
 }
 
