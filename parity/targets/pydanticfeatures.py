@@ -1314,6 +1314,17 @@ def record() -> list[Case]:
         [(f"#{i} {t!r:.60}", t) for i, t in enumerate(BROKEN_JSON)],
         ("json",),
     )
+    nines = "9" * 4300
+    limit_json = [f'{{"x":{nines}}}', f'{{"x":{nines}9}}', f'{{"x":{nines}9.0}}', f'{{"x":{nines}99}}',
+                  f'{{"x":-{nines}9}}', f'{{"x":{nines}.5}}', f'{{"x":{nines}9e5}}', f'{{"x":[{nines}99, 1]}}',
+                  '{"x":"\\ud800\\n"}', '{"x":"\\ud800\\"}', '{"x":"\\ud800\\u0041"}',
+                  '{"x":"\\ud800ab"}', '{"x":"\\ud800a"}', '{"x":"\\udc00\\n"}']  # fmt: skip
+    _calls(
+        json_errors,
+        "AnyField",
+        [(f"limit #{i} {len(t)} {t[:8]!r}..{t[-12:]!r}", t) for i, t in enumerate(limit_json)],
+        ("json",),
+    )
     cases.append(json_errors)
 
     constraints = Case(

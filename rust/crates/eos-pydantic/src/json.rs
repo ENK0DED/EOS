@@ -292,6 +292,13 @@ impl Parser<'_> {
                                     self.error("EOF while parsing a string", self.data.len())
                                 );
                             }
+                            // `parse_escape`: another escape after the leading surrogate
+                            // fails one byte further on, past its backslash.
+                            (Some(b'\\'), Some(_)) => {
+                                return Err(
+                                    self.error("unexpected end of hex escape", self.index + 1)
+                                );
+                            }
                             _ => {
                                 return Err(self.error("unexpected end of hex escape", self.index));
                             }
@@ -366,11 +373,17 @@ impl Parser<'_> {
                 while let Some(b'0'..=b'9') = self.data.get(index) {
                     index += 1;
                 }
+                // jiter bounds the scan of the integer part, float or int: one digit past the
+                // limit is out of range, at that digit.
+                if index - digits_start > MAX_INT_DIGITS {
+                    return Err(
+                        self.error("number out of range", digits_start + MAX_INT_DIGITS + 1)
+                    );
+                }
             }
             Some(_) => return Err(self.error("invalid number", index)),
             None => return Err(self.error("EOF while parsing a value", index)),
         }
-        let int_end = index;
         let mut is_float = false;
         if self.data.get(index) == Some(&b'.') {
             is_float = true;
@@ -403,9 +416,6 @@ impl Parser<'_> {
         let text = std::str::from_utf8(&self.data[start..index]).unwrap_or("0");
         if is_float {
             return Ok(JsonValue::Float(text.parse::<f64>().unwrap_or(f64::NAN)));
-        }
-        if int_end - digits_start > MAX_INT_DIGITS {
-            return Err(self.error("number out of range", index));
         }
         match text.parse::<i64>() {
             Ok(small) => Ok(JsonValue::Int(Int::Small(small))),
