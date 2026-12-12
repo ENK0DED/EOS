@@ -7,7 +7,9 @@
 
 use std::collections::BTreeMap;
 
-use eos_parity::{Array, Call, Case, DType, Error, Mismatch, Report, Value, compare_identical};
+use eos_parity::{
+    Array, Call, Case, DType, Error, Mismatch, Raised, Report, Value, compare_identical,
+};
 use eos_time::calendar::{EPOCH_ORDINAL, ymd_to_ordinal};
 use eos_time::context::{Clock, Context, Environ, with_context};
 use eos_time::datetime::{
@@ -434,14 +436,35 @@ fn check(call: &Call, outcome: PyResult<Value>) -> Result<(), Mismatch> {
         (Ok(value), _) => call.compare_result(value),
         (Err(e), Some(raised)) => compare_identical(
             &format!("{} exception", call.place()),
-            &map(vec![
-                ("type", s(raised.kind.clone())),
-                ("message", s(raised.message.clone())),
-            ]),
-            &map(vec![("type", s(e.kind.name())), ("message", s(e.message))]),
+            &raised_value(raised),
+            &error_value(&e),
         ),
         (Err(e), None) => call.compare_result(s(format!("raised {e}"))),
     }
+}
+
+/// An exception and its causes as the recorder writes them.
+fn raised_value(raised: &Raised) -> Value {
+    let mut entries = vec![
+        ("type", s(raised.kind.clone())),
+        ("message", s(raised.message.clone())),
+    ];
+    if let Some(cause) = &raised.cause {
+        entries.push(("cause", raised_value(cause)));
+    }
+    map(entries)
+}
+
+/// The same for an error of the port (`__cause__`: [`PyError::cause`]).
+fn error_value(e: &PyError) -> Value {
+    let mut entries = vec![
+        ("type", s(e.kind.name())),
+        ("message", s(e.message.clone())),
+    ];
+    if let Some(cause) = &e.cause {
+        entries.push(("cause", error_value(cause)));
+    }
+    map(entries)
 }
 
 /// Replays every call of a case with `run`.

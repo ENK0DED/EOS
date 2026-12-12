@@ -956,7 +956,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Error determining timezone for location (100.0, 200.0): Invalid latitude/longitude: 100.0, 200.0"
+    "message": "Error determining timezone for location (100.0, 200.0): Invalid latitude/longitude: 100.0, 200.0",
+    "cause": {
+     "type": "ValueError",
+     "message": "Invalid latitude/longitude: 100.0, 200.0"
+    }
    }
   },
   {
@@ -979,7 +983,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Error determining timezone for location (100.0, 200.0): Invalid latitude/longitude: 100.0, 200.0"
+    "message": "Error determining timezone for location (100.0, 200.0): Invalid latitude/longitude: 100.0, 200.0",
+    "cause": {
+     "type": "ValueError",
+     "message": "Invalid latitude/longitude: 100.0, 200.0"
+    }
    }
   },
   {
@@ -1278,7 +1286,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Error determining timezone for location (nan, 0.0): Invalid latitude/longitude: nan, 0.0"
+    "message": "Error determining timezone for location (nan, 0.0): Invalid latitude/longitude: nan, 0.0",
+    "cause": {
+     "type": "ValueError",
+     "message": "Invalid latitude/longitude: nan, 0.0"
+    }
    }
   },
   {
@@ -1301,7 +1313,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Error determining timezone for location (nan, 0.0): Invalid latitude/longitude: nan, 0.0"
+    "message": "Error determining timezone for location (nan, 0.0): Invalid latitude/longitude: nan, 0.0",
+    "cause": {
+     "type": "ValueError",
+     "message": "Invalid latitude/longitude: nan, 0.0"
+    }
    }
   },
   {
@@ -1325,7 +1341,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Error determining timezone for location (1.0, 2.0, 3.0): too many values to unpack (expected 2)"
+    "message": "Error determining timezone for location (1.0, 2.0, 3.0): too many values to unpack (expected 2)",
+    "cause": {
+     "type": "ValueError",
+     "message": "too many values to unpack (expected 2)"
+    }
    }
   },
   {

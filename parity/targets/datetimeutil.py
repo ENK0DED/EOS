@@ -1283,6 +1283,15 @@ def _to_time_case(tests: types.ModuleType) -> Case:
             "tuple (14, 30, 15)": {"kind": "tuple", "items": [14, 30, 15]},
             "tuple (14, 30, 15, 5, 9)": {"kind": "tuple", "items": [14, 30, 15, 5, 9]},
             "tuple (25,)": {"kind": "tuple", "items": [25]},
+            # pendulum.time raises TypeError or OverflowError for these items, so to_time
+            # raises "Invalid time value: ... of type" from them.
+            "tuple ('a',)": {"kind": "tuple", "items": ["a"]},
+            "tuple (1.5,)": {"kind": "tuple", "items": [1.5]},
+            "tuple (14, None)": {"kind": "tuple", "items": [14, None]},
+            "tuple (14, 'x')": {"kind": "tuple", "items": [14, "x"]},
+            "tuple (True,)": {"kind": "tuple", "items": [True]},
+            "tuple (2**40,)": {"kind": "tuple", "items": [2**40]},
+            "tuple (14, -(2**63))": {"kind": "tuple", "items": [14, -(2**63)]},
             "stdlib time": {"kind": "time", "class": "stdlib", "fields": [14, 30, 0, 5]},
             "stdlib time aware": {
                 "kind": "time",

@@ -1570,3 +1570,24 @@ format differently, and carry their own zone data); every rule below is a golden
 - Locations: tzfpy 2.1.2 is `tzf_rs::DefaultFinder` (tzf-rs 2.1.4, tzf-dist 0.0.2026-f,
   geometry-rs 0.5.1, pinned with `=`); the same code on the same data
   (`location_sweep`).
+- Exception causes: `PyError::cause` is `__cause__` (`raise ... from e`), recorded by the
+  recorder as `raises.cause` and compared by the golden replay. The reference sets it in
+  `Time._validate`, `to_time` ("Invalid timezone", "Failed to finalize time object",
+  "Invalid time value ... of type"), `to_timezone` ("Error determining timezone for
+  location") and dateutil's `_parse` (`ParserError` from `_build_naive`), `_to_decimal`
+  and `_parse_numeric_token`. The last two never reach a caller (`_parse` turns the error
+  into `ParserError: Unknown string format` without a cause). An implicit `__context__`
+  is not recorded.
+- Logging is not ported yet; it is decided with the port of the logging setup. These
+  calls of `datetimeutil.py` write a line in the reference:
+  - ERROR, the message of the `ValueError` raised right after it: `to_datetime`
+    "Unsupported date input type"; `to_duration` "Expected tuple/list length 4, got
+    {n}", "Input string exceeds maximum allowed length", "Invalid time string format",
+    "Unsupported time unit", "Unsupported input type", "Cannot express a non-positive
+    duration ... as a pandas frequency string" and "Unsupported as_string value".
+  - TRACE: `to_time`, one line per failed parser ("Custom parser failed", "Pendulum
+    parser failed", "ISO time parser failed", "Full datetime parser failed");
+    `to_datetime`, the format that matched ("Str Fmt converted", "Pendulum Fmt
+    converted"), each format that failed, "does not match any Pendulum formats", "does
+    not match timestamp format" and the zone conversion ("Timezone adapted to");
+    `to_duration` "Invalid Pendulum time string format".

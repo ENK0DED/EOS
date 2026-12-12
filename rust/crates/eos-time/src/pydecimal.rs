@@ -39,8 +39,23 @@ impl Decimal {
     ///
     /// `ValueError: Could not convert <val> to decimal` for everything else, also for
     /// `inf` and `nan` (which `Decimal` accepts and `_to_decimal` rejects as not finite).
+    /// The cause is the error `_to_decimal` raised it from: `ValueError: Converted decimal
+    /// value is infinite or NaN` for those words, otherwise `decimal.InvalidOperation`.
+    /// (The tokenizer of dateutil cuts tokens into digits, points and letters, so
+    /// exponents, signs and underscores, which `Decimal` would accept, never reach here.)
     pub fn from_token(s: &str) -> PyResult<Decimal> {
-        let error = || PyError::value(format!("Could not convert {s} to decimal"));
+        let error = || {
+            let word = s.trim().trim_start_matches(['+', '-']).to_ascii_lowercase();
+            let cause = if matches!(word.as_str(), "inf" | "infinity" | "nan" | "snan") {
+                PyError::value("Converted decimal value is infinite or NaN")
+            } else {
+                PyError::new(
+                    Kind::InvalidOperation,
+                    "[<class 'decimal.ConversionSyntax'>]",
+                )
+            };
+            PyError::value(format!("Could not convert {s} to decimal")).from_cause(cause)
+        };
         let (int, frac) = match s.split_once('.') {
             Some((a, b)) => (a, b),
             None => (s, ""),
@@ -222,6 +237,32 @@ mod tests {
             digits: vec![],
             exponent: 0,
         })
+    }
+
+    #[test]
+    fn a_rejected_token_keeps_the_cause_of_to_decimal() {
+        let chain = |s: &str| {
+            let e = Decimal::from_token(s).unwrap_err();
+            let cause = e.cause.expect("a cause");
+            (e.message, cause.kind.name(), cause.message)
+        };
+        assert_eq!(
+            chain("inf"),
+            (
+                "Could not convert inf to decimal".to_owned(),
+                "ValueError",
+                "Converted decimal value is infinite or NaN".to_owned()
+            )
+        );
+        assert_eq!(chain("NaN").2, "Converted decimal value is infinite or NaN");
+        assert_eq!(
+            chain("."),
+            (
+                "Could not convert . to decimal".to_owned(),
+                "InvalidOperation",
+                "[<class 'decimal.ConversionSyntax'>]".to_owned()
+            )
+        );
     }
 
     #[test]

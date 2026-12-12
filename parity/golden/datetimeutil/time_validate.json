@@ -159,7 +159,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Invalid time value: noonish"
+    "message": "Invalid time value: noonish",
+    "cause": {
+     "type": "ValueError",
+     "message": "Unable to parse time string: 'noonish'"
+    }
    }
   },
   {
@@ -173,7 +177,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Invalid time value: noonish"
+    "message": "Invalid time value: noonish",
+    "cause": {
+     "type": "ValueError",
+     "message": "Unable to parse time string: 'noonish'"
+    }
    }
   },
   {
@@ -549,7 +557,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Invalid time value: {'hour': 8}"
+    "message": "Invalid time value: {'hour': 8}",
+    "cause": {
+     "type": "ValueError",
+     "message": "Unsupported type: <class 'dict'>"
+    }
    }
   },
   {
@@ -565,7 +577,11 @@
    },
    "raises": {
     "type": "ValueError",
-    "message": "Invalid time value: {'hour': 8}"
+    "message": "Invalid time value: {'hour': 8}",
+    "cause": {
+     "type": "ValueError",
+     "message": "Unsupported type: <class 'dict'>"
+    }
    }
   }
  ]

@@ -497,13 +497,14 @@ pub fn time_validate(value: &Input) -> PyResult<Time> {
     if matches!(value, Input::None) {
         return Err(PyError::value("Time value cannot be None"));
     }
-    match to_time(value, &Input::None, false, &Input::None) {
-        Ok(Formatted::Value(t)) => Ok(t),
-        Ok(Formatted::Text(_)) | Err(_) => Err(PyError::value(format!(
-            "Invalid time value: {}",
-            value.str()?
-        ))),
-    }
+    let cause = match to_time(value, &Input::None, false, &Input::None) {
+        Ok(Formatted::Value(t)) => return Ok(t),
+        Ok(Formatted::Text(text)) => {
+            PyError::value(format!("Unexpected string result from to_time: {text}"))
+        }
+        Err(e) => e,
+    };
+    Err(PyError::value(format!("Invalid time value: {}", value.str()?)).from_cause(cause))
 }
 
 /// `pendulum.today(tz).at(t)`: today's date in the zone of `t` with its clock time.
@@ -1034,8 +1035,8 @@ fn finalize(
             c.tz.clone().map(TimeTz::Tz),
         )?))
     })();
-    result.map_err(|_| match time_str(&current) {
-        Ok(s) => PyError::value(format!("Failed to finalize time object: {s}")),
+    result.map_err(|cause| match time_str(&current) {
+        Ok(s) => PyError::value(format!("Failed to finalize time object: {s}")).from_cause(cause),
         Err(e) => e,
     })
 }
@@ -1052,8 +1053,8 @@ fn to_time_zone(in_timezone: &Input) -> PyResult<Tz> {
             other.py_type()
         ))),
     };
-    zone.map_err(|_| match in_timezone.str() {
-        Ok(s) => PyError::value(format!("Invalid timezone: {s}")),
+    zone.map_err(|cause| match in_timezone.str() {
+        Ok(s) => PyError::value(format!("Invalid timezone: {s}")).from_cause(cause),
         Err(e) => e,
     })
 }
@@ -1196,11 +1197,12 @@ pub fn to_time(
     match to_time_inner(value, &timezone, given, to_naive, as_string) {
         Ok(r) => Ok(r),
         Err(e) if e.is_value_error() => Err(e),
-        Err(_) => Err(PyError::value(format!(
+        Err(cause) => Err(PyError::value(format!(
             "Invalid time value: {} of type: {}",
             value.repr()?,
             value.py_type()
-        ))),
+        ))
+        .from_cause(cause)),
     }
 }
 
@@ -1912,7 +1914,8 @@ pub fn to_timezone(
                     "Error determining timezone for location {}: {}",
                     location.str()?,
                     e.message
-                )));
+                ))
+                .from_cause(e));
             }
         };
         return zone_result(canonicalize_tz_name(&name), as_string);
