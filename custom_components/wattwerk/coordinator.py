@@ -213,9 +213,13 @@ class WattwerkPlanCoordinator(DataUpdateCoordinator[PlanData]):
             except WattwerkApiError:
                 data.thermal_plans = []
 
+        # From the start of the local day, so that daily totals cover the whole day,
+        # until the end of tomorrow or the prediction horizon, whichever is later.
         hours = config_value(config, "prediction/hours")
-        start = now.replace(minute=0, second=0, microsecond=0)
-        end = start + timedelta(hours=int(hours) if isinstance(hours, int) and hours > 0 else 48)
+        horizon = timedelta(hours=int(hours) if isinstance(hours, int) and hours > 0 else 48)
+        start = dt_util.start_of_local_day(dt_util.as_local(now))
+        day_after_tomorrow = dt_util.start_of_local_day(start + timedelta(days=2, hours=12))
+        end = max(day_after_tomorrow, now.replace(minute=0, second=0, microsecond=0) + horizon)
         try:
             data.forecasts = await self.client.get_prediction_dataframe(
                 FORECAST_KEYS.values(), start=start, end=end

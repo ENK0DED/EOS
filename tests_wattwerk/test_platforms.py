@@ -15,6 +15,8 @@ from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClien
 
 from custom_components.wattwerk.const import DOMAIN
 from custom_components.wattwerk.energy import async_get_solar_forecast
+from custom_components.wattwerk.models import PlanData
+from custom_components.wattwerk.sensor import _forecast_attributes
 from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -114,7 +116,13 @@ async def test_forecast_sensors(hass: HomeAssistant, loaded: MockConfigEntry) ->
     forecast = load.attributes["forecast"]
     assert len(forecast) >= 24
     assert set(forecast[0]) == {"start", "end", "value"}
-    assert load.attributes["energy_today_kwh"] == pytest.approx(1.832)
+    # The recording starts at 20:00 local time: today is not covered from midnight.
+    assert load.attributes["energy_today_kwh"] is None
+    assert load.attributes["energy_rest_of_today_kwh"] == pytest.approx(
+        sum(point["value"] for point in forecast[1:4]) / 1000 + forecast[0]["value"] / 2000,
+        abs=1e-3,
+    )
+    assert load.attributes["energy_tomorrow_kwh"] > 0
 
     price = hass.states.get(f"sensor.{SYSTEM}_electricity_price")
     assert price.state == "0.36"
@@ -633,3 +641,37 @@ async def test_concurrent_display_names_keep_both(
         # Directly, not through the action, which may run one entity after the other.
         await asyncio.gather(ev1.async_set_value("Car"), dishwasher.async_set_value("Dishes"))
     assert stored["value"] == {"battery1": "House battery", "ev1": "Car", "dishwasher": "Dishes"}
+
+
+@pytest.mark.parametrize(
+    ("now", "today", "tomorrow"),
+    [
+        # 00:30 in Berlin is still the day before in UTC.
+        ("2026-12-12T23:30:00+00:00", 24.0, None),
+        ("2026-12-13T12:00:00+00:00", 24.0, None),
+        ("2026-12-12T12:00:00+00:00", None, 24.0),
+    ],
+)
+async def test_daily_totals_in_local_days(
+    hass: HomeAssistant, berlin: None, now: str, today: float | None, tomorrow: float | None
+) -> None:
+    """Daily totals cover whole local days; a day without full forecast is unknown."""
+    frame = {
+        "data": {
+            f"2026-12-13T{hour:02d}:00:00+01:00": {"loadforecast_power_w": 1000.0}
+            for hour in range(24)
+        }
+    }
+    attributes = _forecast_attributes("loadforecast_power_w", True)
+    result = attributes(None, PlanData(health={}, forecasts=frame), dt_util.parse_datetime(now))  # type: ignore[arg-type]
+    assert result["energy_today_kwh"] == (pytest.approx(today) if today else None)
+    assert result["energy_tomorrow_kwh"] == (pytest.approx(tomorrow) if tomorrow else None)
+
+
+async def test_forecasts_fetched_from_local_midnight(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Forecasts are asked from the start of the local day until after tomorrow."""
+    query = requests(aioclient_mock, "get", "/v1/prediction/dataframe")[0][1].query
+    assert query["start_datetime"] == "2026-12-12T00:00:00+01:00"
+    assert query["end_datetime"] == "2026-12-14T19:00:00+00:00"

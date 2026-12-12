@@ -32,9 +32,9 @@ async def async_get_solar_forecast(
     hours: list[datetime] = sorted(
         {point.start.replace(minute=0, second=0, microsecond=0) for point in points}
     )
-    return {
-        "wh_hours": {
-            hour.isoformat(): round(energy_between(points, hour, hour + timedelta(hours=1)), 1)
-            for hour in hours
-        }
-    }
+    wh_hours: dict[str, float | int] = {}
+    for hour in hours:
+        energy = energy_between(points, hour, hour + timedelta(hours=1))
+        if energy is not None:  # an hour the forecast does not cover is left out
+            wh_hours[hour.isoformat()] = round(energy, 1)
+    return {"wh_hours": wh_hours}

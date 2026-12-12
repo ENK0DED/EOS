@@ -109,15 +109,14 @@ def _forecast_attributes(key: str, energy: bool) -> PlanAttributes:
         points = data.forecast(key)
         result: dict[str, Any] = {"forecast": series_attribute(points)}
         if energy:
-            today = dt_util.start_of_local_day(now)
-            tomorrow = today + timedelta(days=1)
-            result["energy_today_kwh"] = round(energy_between(points, today, tomorrow) / 1000.0, 3)
-            result["energy_rest_of_today_kwh"] = round(
-                energy_between(points, now, tomorrow) / 1000.0, 3
-            )
-            result["energy_tomorrow_kwh"] = round(
-                energy_between(points, tomorrow, tomorrow + timedelta(days=1)) / 1000.0, 3
-            )
+            # Days are the days of the time zone of Home Assistant. A total that the
+            # forecast does not cover completely is unknown.
+            today = dt_util.start_of_local_day(dt_util.as_local(now))
+            tomorrow = dt_util.start_of_local_day(today + timedelta(days=1, hours=12))
+            after = dt_util.start_of_local_day(tomorrow + timedelta(days=1, hours=12))
+            result["energy_today_kwh"] = _kwh(energy_between(points, today, tomorrow))
+            result["energy_rest_of_today_kwh"] = _kwh(energy_between(points, now, tomorrow))
+            result["energy_tomorrow_kwh"] = _kwh(energy_between(points, tomorrow, after))
         elif points:
             values = [point.value for point in points]
             result["minimum"] = min(values)
@@ -126,6 +125,15 @@ def _forecast_attributes(key: str, energy: bool) -> PlanAttributes:
         return result
 
     return attributes
+
+
+def _kwh(energy_wh: float | None) -> float | None:
+    """Return an energy in kWh, rounded; None stays None.
+
+    Args:
+        energy_wh: Energy [Wh].
+    """
+    return round(energy_wh / 1000.0, 3) if energy_wh is not None else None
 
 
 def _total(name: str, scale: float = 1.0) -> PlanValue:

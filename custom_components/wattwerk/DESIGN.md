@@ -151,7 +151,9 @@ together like this:
   last run changed, on the first refresh, after a webhook call, after a run
   started from Home Assistant and at the latest every 15 minutes it also fetches
   plan, solution, optimizer details, thermal plans (only with heat sources) and
-  the forecasts (`GET /v1/prediction/dataframe` with the four forecast keys).
+  the forecasts (`GET /v1/prediction/dataframe` with the four forecast keys,
+  from local midnight until the end of tomorrow or the prediction horizon,
+  whichever is later).
   A missing plan (no run yet) is not an error. A plan counts only inside its window
   (`valid_from` ≤ now < `valid_until`): outside it "plan valid" is off and the
   mode, next mode, next change and next start sensors are unknown. A thermal
@@ -197,8 +199,11 @@ id because the server has none.
 Forecast sensors show the value of the current slot. The attribute `forecast`
 holds the series as a list of `{"start", "end", "value"}` (the form chart
 cards such as ApexCharts read with a data generator). PV and load add the
-energy of today, of the rest of today and of tomorrow (kWh); price and feed-in
-tariff add minimum, maximum and average. These attributes are excluded from the
+energy of today, of the rest of today and of tomorrow (kWh). Days are the days
+of Home Assistant's time zone; the forecasts are fetched from the start of the
+local day, and a total the forecast does not cover completely is unknown (a
+missing forecast is no zero). Price and feed-in tariff add minimum, maximum and
+average. These attributes are excluded from the
 recorder. The PV forecast is also given to the energy dashboard through
 `energy.py` (`async_get_solar_forecast`, Wh per hour).
 

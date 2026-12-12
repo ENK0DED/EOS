@@ -225,20 +225,29 @@ def value_at(points: list[Point], now: datetime) -> float | None:
     return None
 
 
-def energy_between(points: list[Point], start: datetime, end: datetime) -> float:
+def energy_between(points: list[Point], start: datetime, end: datetime) -> float | None:
     """Return the energy [Wh] of a power series [W] between two moments.
 
     Args:
-        points: Power series in time order.
+        points: Power series in time order, slots without overlap.
         start: Begin of the period.
         end: End of the period (exclusive).
+
+    Returns:
+        The energy, or None when the series does not cover the whole period: a
+        missing forecast is no zero.
     """
     total = 0.0
+    covered = 0.0
     for point in points:
         overlap_start = max(point.start, start)
         overlap_end = min(point.end, end)
         if overlap_end > overlap_start:
-            total += point.value * (overlap_end - overlap_start).total_seconds() / 3600.0
+            seconds = (overlap_end - overlap_start).total_seconds()
+            covered += seconds
+            total += point.value * seconds / 3600.0
+    if covered < (end - start).total_seconds() - 1e-6:
+        return None
     return total
 
 
