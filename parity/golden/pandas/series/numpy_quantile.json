@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "pandas/series/numpy_quantile",
  "function": "parity.targets.pandasseries:numpy_quantile",
- "description": "np.quantile of float64 values without NaN, as nanops calls it; IndexError for none.",
+ "description": "np.quantile of float64 values without NaN, as nanops calls it; ValueError for q outside [0, 1] or NaN, then IndexError for no values.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -71,6 +71,92 @@
    "raises": {
     "type": "IndexError",
     "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "two values, q=-1.0",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Quantiles must be in the range [0, 1]"
+   }
+  },
+  {
+   "label": "two values, q=1.1",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "3ff199999999999a", "repr": "1.1"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Quantiles must be in the range [0, 1]"
+   }
+  },
+  {
+   "label": "two values, q=nan",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Quantiles must be in the range [0, 1]"
+   }
+  },
+  {
+   "label": "two values, q=0.0",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "two values, q=1.0",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAAAEA="}, "repr": "2.0"}
+  },
+  {
+   "label": "two values, q=-0.0",
+   "args": {
+    "values": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "q": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": {"$np": {"dtype": "<f8", "b64": "AAAAAAAA8D8="}, "repr": "1.0"}
+  },
+  {
+   "label": "no values, q=2",
+   "args": {
+    "values": [],
+    "q": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Quantiles must be in the range [0, 1]"
    }
   }
  ]

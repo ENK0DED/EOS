@@ -196,9 +196,15 @@ pub fn median(column: &Column, skipna: bool) -> Result<Scalar, Error> {
 ///
 /// # Errors
 ///
-/// `IndexError("index -1 is out of bounds for axis 0 with size 0")` for no values, as
-/// numpy's partition raises it.
+/// `ValueError("Quantiles must be in the range [0, 1]")` for `q` outside `[0, 1]` or
+/// NaN, checked first (`_quantile_is_valid`); `IndexError("index -1 is out of bounds for
+/// axis 0 with size 0")` for no values, as numpy's partition raises it.
 pub fn numpy_quantile(values: &[f64], q: f64) -> Result<f64, Error> {
+    if !(0.0..=1.0).contains(&q) {
+        return Err(Error::Value(
+            "Quantiles must be in the range [0, 1]".to_owned(),
+        ));
+    }
     let n = values.len();
     #[allow(clippy::cast_precision_loss)]
     let virtual_index = (n as f64 - 1.0) * q;

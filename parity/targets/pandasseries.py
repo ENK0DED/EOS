@@ -709,11 +709,16 @@ def _record_selection() -> list[Case]:
     case = Case(
         "pandas/series/numpy_quantile",
         numpy_quantile,
-        "np.quantile of float64 values without NaN, as nanops calls it; IndexError for none.",
+        "np.quantile of float64 values without NaN, as nanops calls it; ValueError for q "
+        "outside [0, 1] or NaN, then IndexError for no values.",
     )
     case.call("one value", [2.5], 0.5)
     case.call("three values", [3.0, -1.0, 2.0], 0.25)
     case.call("no values", [], 0.5)
+    # q is checked first: ValueError for q outside [0, 1] and for NaN.
+    for q in (-1.0, 1.1, np.nan, 0.0, 1.0, -0.0):
+        case.call(f"two values, q={q}", [1.0, 2.0], q)
+    case.call("no values, q=2", [], 2.0)
     cases.append(case)
 
     case = Case(
