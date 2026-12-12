@@ -391,7 +391,12 @@ pub fn pendulum_duration_repr(d: &Duration) -> String {
 #[must_use]
 pub fn to_iso8601_string(d: &Duration) -> String {
     let negative = d.total_seconds() < 0.0;
-    let pick = |v: i64| if negative { v.abs() } else { v };
+    // Python's integers have no bounds: `abs(-(2**63))` is `2**63`, so the parts are
+    // widened to `i128` before `abs`.
+    let pick = |v: i64| {
+        let v = i128::from(v);
+        if negative { v.abs() } else { v }
+    };
     let (years, months, days) = (pick(d.years), pick(d.months), pick(d.p_days));
     let (hours, minutes, seconds) = (
         pick(d.hours()),
@@ -399,14 +404,11 @@ pub fn to_iso8601_string(d: &Duration) -> String {
         pick(d.remaining_seconds()),
     );
     // `abs(us) // 1000` and `% 1000` when negative, Python's floor division otherwise.
-    let us = d.microseconds();
+    let us = i128::from(d.microseconds());
     let (milliseconds, microseconds) = if negative {
         (us.abs() / 1000, us.abs() % 1000)
     } else {
-        (
-            eos_time::pyint::floor_div(us, 1000),
-            eos_time::pyint::modulo(us, 1000),
-        )
+        (us.div_euclid(1000), us.rem_euclid(1000))
     };
     let mut text = String::from("P");
     if years != 0 {
