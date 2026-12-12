@@ -214,6 +214,28 @@ fn fit_room_model() -> Result<(), Error> {
     })
 }
 
+/// The outdoor readings of the prior: an array of float64 (floats) or int64 (ints), or a
+/// list of ints and floats.
+fn readings(golden: &Golden) -> Result<Vec<eos_thermal::Number>, Error> {
+    use eos_pydantic::value::Int;
+    match golden {
+        Golden::List(items) => items
+            .iter()
+            .map(|item| py_number(item).ok_or_else(|| setup("a reading is no number")))
+            .collect(),
+        Golden::Array(array) if array.dtype() == eos_parity::DType::I64 => Ok(golden
+            .to_i64s()?
+            .into_iter()
+            .map(|value| eos_thermal::Number::Int(Int::Small(value)))
+            .collect()),
+        _ => Ok(golden
+            .to_f64s()?
+            .into_iter()
+            .map(eos_thermal::Number::Float)
+            .collect()),
+    }
+}
+
 #[test]
 fn annual_heat_loss_prior() -> Result<(), Error> {
     replay("thermallearning/annual_heat_loss_prior", |call| {
@@ -223,7 +245,7 @@ fn annual_heat_loss_prior() -> Result<(), Error> {
         ) else {
             return Err(setup("the amount and the limit are numbers"));
         };
-        let weather = call.arg("outdoor_temperatures_c")?.to_f64s()?;
+        let weather = readings(call.arg("outdoor_temperatures_c")?)?;
         let interval = match call.arg("options")?.as_map()?.get("interval_seconds") {
             Some(interval) => interval.as_i64()?,
             None => 3600,
@@ -239,7 +261,7 @@ fn annual_heat_loss_prior_sweep() -> Result<(), Error> {
     replay("thermallearning/annual_heat_loss_prior_sweep", |call| {
         let delivered = call.arg("delivered_space_heat_kwh")?.to_f64s()?;
         let limits = call.arg("heating_limit_c")?.to_f64s()?;
-        let weather = call.arg("outdoor_temperatures_c")?.to_f64s()?;
+        let weather = readings(call.arg("outdoor_temperatures_c")?)?;
         let interval = call.arg("interval_seconds")?.as_i64()?;
         let mut out = Vec::new();
         for i in 0..call.sweep_count()? {

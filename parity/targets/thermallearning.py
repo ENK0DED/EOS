@@ -188,18 +188,23 @@ def fit_room_model(
 
 def annual_heat_loss_prior(
     delivered_space_heat_kwh: Any,
-    outdoor_temperatures_c: np.ndarray,
+    outdoor_temperatures_c: np.ndarray | list[Any],
     heating_limit_c: Any,
     options: dict[str, Any],
 ) -> float:
-    """``annual_heat_loss_prior`` of the outdoor temperatures as a list of floats.
+    """``annual_heat_loss_prior`` of the outdoor temperatures as a list.
 
-    An int beyond 64 bits arrives as its decimal digits, which the case files cannot hold
-    as a number.
+    An array gives Python floats (float64) or ints (int64), a list its own mix of ints and
+    floats. An int beyond 64 bits arrives as its decimal digits, which the case files
+    cannot hold as a number.
     """
+    if isinstance(outdoor_temperatures_c, np.ndarray):
+        readings = outdoor_temperatures_c.tolist()
+    else:
+        readings = [_big_int(value) for value in outdoor_temperatures_c]
     return tl.annual_heat_loss_prior(
         _big_int(delivered_space_heat_kwh),
-        [float(value) for value in outdoor_temperatures_c],
+        readings,
         heating_limit_c=_big_int(heating_limit_c),
         **options,
     )
@@ -686,6 +691,33 @@ def _prior_cases() -> list[Case]:
         ("negative int limit beyond the float range", 12000, str(-(10**400))),
     ):
         case.call(label, amount_arg, np.array([0.0]), limit_arg, year)
+    # Int readings and an int limit: Python subtracts the ints, multiplies by the int
+    # interval and divides by 3600 as ints, each step exact until the one rounding.
+    for label, reading, limit_arg in (
+        ("int reading 2**53, int limit 2**53 + 1", 2**53, 2**53 + 1),
+        ("int reading 2**53, int limit 2**53 + 3", 2**53, 2**53 + 3),
+        ("int reading -2**53 - 2, int limit -2**53 - 1", -(2**53) - 2, -(2**53) - 1),
+        ("int reading 0, int limit 2**53 + 1", 0, 2**53 + 1),
+        ("int reading 0, int limit 2**53 + 3", 0, 2**53 + 3),
+        ("int reading 0, int limit 10**306", 0, str(10**306)),
+    ):
+        case.call(label, 1, np.array([reading], dtype=np.int64), limit_arg, year)
+    # At 1200 s the int term (2**60 + 32) * 1200 / 3600 is no int: one rounding of the
+    # exact quotient differs from float(product) / 3600.
+    third = np.full(26280, 2**60 + 32, dtype=np.int64)
+    third[0] = 0
+    case.call("int readings at 1200 s, one 2**60 + 32 below the limit", 1, third, 2**60 + 32,
+              {"interval_seconds": 1200})  # fmt: skip
+    half = {"interval_seconds": 15768000}
+    for label, readings, limit_arg in (
+        ("mixed readings, int limit", [0, 0.5], 2**53 + 1),
+        ("mixed readings", [3, 2.5], 15),
+        ("int reading, float limit", [7, 1.5], 15.5),
+        ("int reading beyond 64 bits", [str(-(10**30)), 1.0], 15),
+        ("int reading beyond the float range", [0, str(10**400)], 15),
+        ("int readings above the limit", [20, 21], 15),
+    ):
+        case.call(label, 1, readings, limit_arg, half)
     sweep = Case(
         "thermallearning/annual_heat_loss_prior_sweep",
         annual_heat_loss_prior_sweep,

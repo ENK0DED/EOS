@@ -924,18 +924,21 @@ pub fn fit_room_model(
 
 /// `annual_heat_loss_prior`: W/K from a declared space heat and a complete weather year.
 ///
-/// The amount and the heating limit are ints or floats, as Python accepts them: an int
-/// amount is multiplied by 1000 exactly and rounded once in the division.
+/// The amount, the readings and the heating limit are ints or floats, as Python accepts
+/// them, and stay ints as long as Python keeps them ints: the difference of an int limit
+/// and an int reading, its product with the interval and the amount times 1000 are exact,
+/// and the true divisions by 3600 and by the degree-hours round once.
 ///
 /// # Errors
 ///
 /// `ValueError` for an amount that is not positive and finite, an interval that is not
 /// positive, a weather series that is not one year of finite values, and a year without
-/// heating degree-hours; `OverflowError` for an int amount or limit beyond the float
-/// range (`math.isfinite`) and an int amount whose product with 1000 is.
+/// heating degree-hours; `OverflowError` for an int amount, limit or reading beyond the
+/// float range (`math.isfinite`), an int degree-hour term beyond it ("integer division
+/// result too large for a float") and an int amount whose product with 1000 is.
 pub fn annual_heat_loss_prior(
     delivered_space_heat_kwh: &Number,
-    outdoor_temperatures_c: &[f64],
+    outdoor_temperatures_c: &[Number],
     heating_limit_c: &Number,
     interval_seconds: i64,
 ) -> Result<f64> {
@@ -946,25 +949,39 @@ pub fn annual_heat_loss_prior(
     if !delivered_space_heat_kwh.to_f64()?.is_finite() {
         return Err(refused());
     }
-    let heating_limit_c = heating_limit_c.to_f64()?;
+    let heating_limit_finite = heating_limit_c.to_f64()?.is_finite();
     let year_seconds = i128::try_from(outdoor_temperatures_c.len())
         .ok()
         .and_then(|count| count.checked_mul(i128::from(interval_seconds)));
     let complete_year = matches!(year_seconds, Some(31_536_000 | 31_622_400));
-    if !heating_limit_c.is_finite()
+    if !heating_limit_finite
         || !delivered_space_heat_kwh.is_positive()
         || interval_seconds <= 0
         || !complete_year
-        || !outdoor_temperatures_c.iter().all(|value| value.is_finite())
     {
         return Err(refused());
     }
-    #[allow(clippy::cast_precision_loss)]
-    let interval = interval_seconds as f64;
-    let terms: Vec<f64> = outdoor_temperatures_c
-        .iter()
-        .map(|value| py::max(0.0, heating_limit_c - value) * interval / 3600.0)
-        .collect();
+    // `all(math.isfinite(value) ...)`: in order, an int beyond the float range raises.
+    for value in outdoor_temperatures_c {
+        if !value.to_f64()?.is_finite() {
+            return Err(refused());
+        }
+    }
+    // `max(0.0, limit - value) * interval_seconds / 3600` per reading.
+    let mut terms = Vec::with_capacity(outdoor_temperatures_c.len());
+    for value in outdoor_temperatures_c {
+        let below = match heating_limit_c.sub(value)? {
+            // `max` keeps the first of equal values: the float 0.0 unless the int is larger.
+            Number::Int(int)
+                if Number::Int(int.clone()).compare_f64(0.0) == Some(Ordering::Greater) =>
+            {
+                Number::Int(int)
+            }
+            Number::Int(_) => Number::Float(0.0),
+            Number::Float(float) => Number::Float(py::max(0.0, float)),
+        };
+        terms.push(below.mul_int(interval_seconds).div_int(3600)?);
+    }
     let degree_hours = py::sum(&terms);
     if degree_hours <= 0.0 {
         return Err(Error::value("Weather has no heating degree-hours"));

@@ -316,6 +316,7 @@ dependencies = [
  "eos-scipy",
  "eos-time",
  "num-bigint",
+ "num-traits",
 ]
 
 [[package]]

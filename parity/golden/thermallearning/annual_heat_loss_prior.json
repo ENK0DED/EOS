@@ -429,6 +429,183 @@
     "type": "OverflowError",
     "message": "int too large to convert to float"
    }
+  },
+  {
+   "label": "int reading 2**53, int limit 2**53 + 1",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAIAA="}},
+    "heating_limit_c": 9007199254740993,
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "result": {"$f64": "3fbd39474e51d394", "repr": "0.1141552511415525"}
+  },
+  {
+   "label": "int reading 2**53, int limit 2**53 + 3",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAIAA="}},
+    "heating_limit_c": 9007199254740995,
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "result": {"$f64": "3fa37b84dee137b8", "repr": "0.0380517503805175"}
+  },
+  {
+   "label": "int reading -2**53 - 2, int limit -2**53 - 1",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "/v//////3/8="}},
+    "heating_limit_c": -9007199254740993,
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "result": {"$f64": "3fbd39474e51d394", "repr": "0.1141552511415525"}
+  },
+  {
+   "label": "int reading 0, int limit 2**53 + 1",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heating_limit_c": 9007199254740993,
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "result": {"$f64": "3c6d39474e51d393", "repr": "1.2673778819921876e-17"}
+  },
+  {
+   "label": "int reading 0, int limit 2**53 + 3",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heating_limit_c": 9007199254740995,
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "result": {"$f64": "3c6d39474e51d391", "repr": "1.2673778819921873e-17"}
+  },
+  {
+   "label": "int reading 0, int limit 10**306",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "heating_limit_c": "1000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "options": {
+     "interval_seconds": 31536000
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "integer division result too large for a float"
+   }
+  },
+  {
+   "label": "int readings at 1200 s, one 2**60 + 32 below the limit",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": {"$nd": {"dtype": "<i8", "shape": [26280], "zlib": "eNrtxTENAAAIA7BJQAL+VXLMBWmfJrVtbNu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdu2bdv++AEuTUBu"}},
+    "heating_limit_c": 1152921504606847008,
+    "options": {
+     "interval_seconds": 1200
+    }
+   },
+   "result": {"$f64": "3ce76fffffffffff", "repr": "2.6020852139652102e-15"}
+  },
+  {
+   "label": "mixed readings, int limit",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [
+     0,
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ],
+    "heating_limit_c": 9007199254740993,
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "result": {"$f64": "3c6d39474e51d394", "repr": "1.2673778819921878e-17"}
+  },
+  {
+   "label": "mixed readings",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [
+     3,
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "heating_limit_c": 15,
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "result": {"$f64": "3f8315bba0dc9f13", "repr": "0.009318796011555308"}
+  },
+  {
+   "label": "int reading, float limit",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [
+     7,
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ],
+    "heating_limit_c": {"$f64": "402f000000000000", "repr": "15.5"},
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "result": {"$f64": "3f84c80532014c80", "repr": "0.010147133434804667"}
+  },
+  {
+   "label": "int reading beyond 64 bits",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [
+     "-1000000000000000000000000000000",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "heating_limit_c": 15,
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "result": {"$f64": "399285d2d8707047", "repr": "2.2831050228310503e-31"}
+  },
+  {
+   "label": "int reading beyond the float range",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [0, "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "heating_limit_c": 15,
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  },
+  {
+   "label": "int readings above the limit",
+   "args": {
+    "delivered_space_heat_kwh": 1,
+    "outdoor_temperatures_c": [20, 21],
+    "heating_limit_c": 15,
+    "options": {
+     "interval_seconds": 15768000
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Weather has no heating degree-hours"
+   }
   }
  ]
 }

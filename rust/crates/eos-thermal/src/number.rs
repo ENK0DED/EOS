@@ -4,7 +4,8 @@
 use std::cmp::Ordering;
 
 use eos_pydantic::value::{Int, Value, py_compare};
-use num_bigint::Sign;
+use num_bigint::{BigUint, Sign};
+use num_traits::{ToPrimitive, Zero};
 
 use crate::error::{Error, Result};
 
@@ -79,6 +80,41 @@ impl Number {
         }
     }
 
+    /// `number - other`: exact for two ints, a float difference where either is a float.
+    ///
+    /// # Errors
+    ///
+    /// `OverflowError` for an int beyond the float range subtracted with a float.
+    pub(crate) fn sub(&self, other: &Self) -> Result<Self> {
+        match (self, other) {
+            (Self::Int(a), Self::Int(b)) => Ok(Self::Int(Int::from_big(a.to_big() - b.to_big()))),
+            _ => Ok(Self::Float(self.to_f64()? - other.to_f64()?)),
+        }
+    }
+
+    /// `number * factor` with an int factor: exact for an int, `float * float(factor)`.
+    pub(crate) fn mul_int(&self, factor: i64) -> Self {
+        match self {
+            Self::Int(int) => Self::Int(Int::from_big(int.to_big() * factor)),
+            #[allow(clippy::cast_precision_loss, reason = "float(factor) of Python")]
+            Self::Float(float) => Self::Float(float * factor as f64),
+        }
+    }
+
+    /// `number / divisor` with a positive int divisor: the correctly rounded true division
+    /// of two ints, or `float / float(divisor)`.
+    ///
+    /// # Errors
+    ///
+    /// `OverflowError("integer division result too large for a float")` for an int
+    /// quotient beyond the float range.
+    pub(crate) fn div_int(&self, divisor: u32) -> Result<f64> {
+        match self {
+            Self::Int(int) => int_true_div(int, divisor),
+            Self::Float(float) => Ok(float / f64::from(divisor)),
+        }
+    }
+
     /// `number + other`: exact for two ints, a float sum where either is a float.
     ///
     /// # Errors
@@ -129,6 +165,71 @@ pub fn saturating_i64(int: &Int) -> i64 {
             }
         }
     }
+}
+
+/// `numerator / divisor` of two Python ints (`long_true_divide`): the exact quotient
+/// rounded once to the nearest float, ties to even.
+///
+/// The quotient is computed as an int of 55 or 56 bits whose lowest bit is set where a
+/// remainder is left, so that its conversion to a float rounds the exact quotient; the
+/// scaling by a power of two afterwards is exact up to the overflow.
+fn int_true_div(numerator: &Int, divisor: u32) -> Result<f64> {
+    let big = numerator.to_big();
+    let magnitude = big.magnitude();
+    if magnitude.is_zero() || divisor == 0 {
+        // The callers divide by 3600; 0 / d is 0.0.
+        return Ok(0.0);
+    }
+    let divisor = BigUint::from(divisor);
+    let excess = i64::try_from(magnitude.bits()).unwrap_or(i64::MAX)
+        - i64::try_from(divisor.bits()).unwrap_or(0)
+        - 55;
+    let shift = usize::try_from(excess.unsigned_abs()).unwrap_or(usize::MAX);
+    let (quotient, remainder) = if excess < 0 {
+        let scaled = magnitude << shift;
+        (&scaled / &divisor, &scaled % &divisor)
+    } else {
+        let scaled = &divisor << shift;
+        (magnitude / &scaled, magnitude % &scaled)
+    };
+    let bits = quotient.to_u64().unwrap_or(u64::MAX) | u64::from(!remainder.is_zero());
+    #[allow(
+        clippy::cast_precision_loss,
+        reason = "the one rounding of the quotient"
+    )]
+    let rounded = bits as f64;
+    let value = times_power_of_two(rounded, excess);
+    if value.is_infinite() {
+        return Err(Error::Other {
+            class: "OverflowError",
+            message: "integer division result too large for a float".to_owned(),
+        });
+    }
+    Ok(if big.sign() == Sign::Minus {
+        -value
+    } else {
+        value
+    })
+}
+
+/// `value * 2**exponent`, exact until it overflows to infinity (the callers stay far
+/// above the subnormal range).
+fn times_power_of_two(mut value: f64, mut exponent: i64) -> f64 {
+    let step = 2f64.powi(1000);
+    while exponent > 1000 && value.is_finite() {
+        value *= step;
+        exponent -= 1000;
+    }
+    while exponent < -1000 {
+        value /= step;
+        exponent += 1000;
+    }
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "between -1000 and 1000 here"
+    )]
+    let exponent = exponent as i32;
+    value * 2f64.powi(exponent)
 }
 
 /// The `OverflowError` of `float(int)` beyond the float range.
