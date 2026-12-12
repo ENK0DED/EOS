@@ -11,7 +11,7 @@
 //! [`TzSource::Bundled`] uses only the compiled-in data, as Python does after
 //! `zoneinfo.reset_tzpath(to=[])`; the golden cases are recorded that way.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::sync::{Arc, Mutex, OnceLock};
 
 use crate::error::{Kind, PyError, PyResult};
@@ -114,6 +114,17 @@ fn load_bundled(key: &str) -> PyResult<Arc<ZoneData>> {
     if OTHER_FILES.contains(&key) {
         return Err(PyError::value("Invalid TZif file: magic not found"));
     }
+    // `resources.files(package).joinpath(resource).open("rb")`: a package that does not
+    // exist is an ImportError (not found), a NUL in the resource of one that does makes
+    // `open` raise.
+    let (package, resource) = key.rsplit_once('/').unwrap_or(("", key));
+    let package_exists = package.is_empty()
+        || ZONES
+            .iter()
+            .any(|(k, _, _)| k.strip_prefix(package).is_some_and(|r| r.starts_with('/')));
+    if resource.contains('\0') && package_exists && !package.contains('\0') {
+        return Err(PyError::value("embedded null byte"));
+    }
     Err(PyError::key(
         Kind::ZoneInfoNotFoundError,
         &format!("No time zone found with key {key}"),
@@ -164,43 +175,52 @@ pub fn bundled_keys() -> impl Iterator<Item = &'static str> {
     ZONES.iter().map(|(k, _, _)| *k)
 }
 
+/// The `os.walk` of `available_timezones` below one `TZPATH` root: every file that starts
+/// with `TZif`, without `right/` and `posix/` at the top and without following links to
+/// directories.
+fn add_tzif_keys(root: &std::path::Path, keys: &mut BTreeSet<String>) {
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            continue;
+        };
+        for entry in entries.flatten() {
+            let path = entry.path();
+            let Ok(rel) = path.strip_prefix(root) else {
+                continue;
+            };
+            let key = rel.to_string_lossy().into_owned();
+            // os.walk lists a link to a directory with the directories and does not
+            // follow it.
+            let link = entry.file_type().is_ok_and(|t| t.is_symlink());
+            if path.is_dir() {
+                if link || (dir == root && (key == "right" || key == "posix")) {
+                    continue;
+                }
+                stack.push(path);
+            } else if !keys.contains(&key) {
+                let mut magic = [0u8; 4];
+                let valid = std::fs::File::open(&path)
+                    .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut magic))
+                    .is_ok()
+                    && &magic == b"TZif";
+                if valid {
+                    keys.insert(key);
+                }
+            }
+        }
+    }
+}
+
 /// `zoneinfo.available_timezones()` for the source of the context: the keys of the
 /// `tzdata` package and, for [`TzSource::System`], every TZif file below the `TZPATH`
 /// directories (without `right/` and `posix/`), less `posixrules`.
 pub fn available_timezones() -> Vec<String> {
     let source = crate::context::current().tz_source;
-    let mut keys: std::collections::BTreeSet<String> = bundled_keys().map(str::to_owned).collect();
+    let mut keys: BTreeSet<String> = bundled_keys().map(str::to_owned).collect();
     if source == TzSource::System {
         for root in tzpath() {
-            let root = std::path::Path::new(root);
-            let mut stack = vec![root.to_path_buf()];
-            while let Some(dir) = stack.pop() {
-                let Ok(entries) = std::fs::read_dir(&dir) else {
-                    continue;
-                };
-                for entry in entries.flatten() {
-                    let path = entry.path();
-                    let Ok(rel) = path.strip_prefix(root) else {
-                        continue;
-                    };
-                    let key = rel.to_string_lossy().into_owned();
-                    if path.is_dir() {
-                        if dir == root && (key == "right" || key == "posix") {
-                            continue;
-                        }
-                        stack.push(path);
-                    } else if !keys.contains(&key) {
-                        let mut magic = [0u8; 4];
-                        let valid = std::fs::File::open(&path)
-                            .and_then(|mut f| std::io::Read::read_exact(&mut f, &mut magic))
-                            .is_ok()
-                            && &magic == b"TZif";
-                        if valid {
-                            keys.insert(key);
-                        }
-                    }
-                }
-            }
+            add_tzif_keys(std::path::Path::new(root), &mut keys);
         }
     }
     keys.remove("posixrules");
@@ -231,6 +251,45 @@ mod tests {
                 .contains("subdirectories")
         );
         assert!(validate_key("").unwrap_err().message.contains("normalized"));
+    }
+
+    #[test]
+    fn walk_skips_directory_links() {
+        let root = std::env::temp_dir().join(format!("eos-time-walk-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        std::fs::create_dir_all(root.join("Real")).unwrap();
+        std::fs::create_dir_all(root.join("posix")).unwrap();
+        std::fs::write(root.join("Real/Test"), b"TZif2").unwrap();
+        std::fs::write(root.join("posix/Test"), b"TZif2").unwrap();
+        std::fs::write(root.join("Short"), b"TZi").unwrap();
+        std::os::unix::fs::symlink(root.join("Real"), root.join("Alias")).unwrap();
+        std::os::unix::fs::symlink(root.join("Real/Test"), root.join("Link")).unwrap();
+        let mut keys = BTreeSet::new();
+        add_tzif_keys(&root, &mut keys);
+        std::fs::remove_dir_all(&root).unwrap();
+        // Python 3.13 on the same tree: {'Link', 'Real/Test'}.
+        assert_eq!(keys.into_iter().collect::<Vec<_>>(), ["Link", "Real/Test"]);
+    }
+
+    #[test]
+    fn nul_in_key() {
+        // zoneinfo.ZoneInfo of these keys in Python 3.13 with tzdata 2026.3.
+        for key in ["UTC\0x", "\0", "Europe/\0Berlin"] {
+            let e = lookup(&TzSource::Bundled, key).unwrap_err();
+            assert_eq!(
+                (e.kind, e.message.as_str()),
+                (Kind::ValueError, "embedded null byte")
+            );
+        }
+        for key in [
+            "Europe\0/Berlin",
+            "Europe/Ber\0lin/x",
+            "Nope\0/x/y",
+            "Nope/x\0",
+        ] {
+            let e = lookup(&TzSource::Bundled, key).unwrap_err();
+            assert_eq!(e.kind, Kind::ZoneInfoNotFoundError, "{key:?}");
+        }
     }
 
     #[test]

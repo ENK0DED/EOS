@@ -1076,6 +1076,8 @@ def _to_datetime_case(tests: types.ModuleType) -> Case:
                     if any(c["label"] == label for c in case._calls):
                         continue
                     case.call(label, _ctx(zone), value, None, None)
+    for key in ("UTC\x00x", "\x00", "Europe/\x00Berlin", "Europe\x00/Berlin", "Nope\x00/x/y"):
+        case.call(f"in_timezone with NUL {key!r}", _ctx(), 0, None, key)
     return case
 
 

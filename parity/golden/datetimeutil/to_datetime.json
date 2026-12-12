@@ -23056,6 +23056,96 @@
     "tzname": "+1345",
     "dst_us": 3600000000
    }
+  },
+  {
+   "label": "in_timezone with NUL 'UTC\\x00x'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": 0,
+    "as_string": null,
+    "in_timezone": "UTC\u0000x",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null byte"
+   }
+  },
+  {
+   "label": "in_timezone with NUL '\\x00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": 0,
+    "as_string": null,
+    "in_timezone": "\u0000",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null byte"
+   }
+  },
+  {
+   "label": "in_timezone with NUL 'Europe/\\x00Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": 0,
+    "as_string": null,
+    "in_timezone": "Europe/\u0000Berlin",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null byte"
+   }
+  },
+  {
+   "label": "in_timezone with NUL 'Europe\\x00/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": 0,
+    "as_string": null,
+    "in_timezone": "Europe\u0000/Berlin",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "Europe\u0000/Berlin"
+   }
+  },
+  {
+   "label": "in_timezone with NUL 'Nope\\x00/x/y'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "date_input": 0,
+    "as_string": null,
+    "in_timezone": "Nope\u0000/x/y",
+    "to_naiv": null,
+    "to_maxtime": null
+   },
+   "raises": {
+    "type": "InvalidTimezone",
+    "message": "Nope\u0000/x/y"
+   }
   }
  ]
 }

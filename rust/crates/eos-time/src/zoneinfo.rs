@@ -237,6 +237,32 @@ struct Header {
     charcnt: usize,
 }
 
+/// `repr(b)` of a `bytes` value (header and TZ string error messages).
+fn bytes_repr(b: &[u8]) -> String {
+    let quote = if b.contains(&b'\'') && !b.contains(&b'"') {
+        '"'
+    } else {
+        '\''
+    };
+    let mut out = format!("b{quote}");
+    for &c in b {
+        match c {
+            b'\\' => out.push_str("\\\\"),
+            b'\t' => out.push_str("\\t"),
+            b'\n' => out.push_str("\\n"),
+            b'\r' => out.push_str("\\r"),
+            _ if char::from(c) == quote => {
+                out.push('\\');
+                out.push(quote);
+            }
+            0x20..=0x7e => out.push(char::from(c)),
+            _ => out.push_str(&format!("\\x{c:02x}")),
+        }
+    }
+    out.push(quote);
+    out
+}
+
 /// `_TZifHeader.from_file`.
 fn read_header(r: &mut Reader<'_>) -> PyResult<Header> {
     if r.read(4) != b"TZif" {
@@ -248,14 +274,20 @@ fn read_header(r: &mut Reader<'_>) -> PyResult<Header> {
         [c] if c.is_ascii_digit() => u32::from(c - b'0'),
         _ => {
             return Err(PyError::value(format!(
-                "invalid literal for int() with base 10: {v:?}"
+                "invalid literal for int() with base 10: {}",
+                bytes_repr(v)
             )));
         }
     };
     r.read(15);
+    // struct.unpack(">6l", stream.read(24)): one check of all 24 bytes.
+    let mut fields = Reader {
+        data: r.exact(24)?,
+        pos: 0,
+    };
     let mut counts = [0usize; 6];
     for c in &mut counts {
-        *c = usize::try_from(r.i32()?).unwrap_or(0);
+        *c = usize::try_from(fields.i32()?).unwrap_or(0);
     }
     Ok(Header {
         version,
@@ -606,24 +638,6 @@ impl TzStr<'_> {
     }
 }
 
-/// Python `repr` of a bytes object (for the TZ string error messages).
-fn bytes_repr(b: &[u8]) -> String {
-    let mut out = String::from("b'");
-    for &c in b {
-        match c {
-            b'\'' => out.push_str("\\'"),
-            b'\\' => out.push_str("\\\\"),
-            b'\n' => out.push_str("\\n"),
-            b'\r' => out.push_str("\\r"),
-            b'\t' => out.push_str("\\t"),
-            0x20..=0x7e => out.push(char::from(c)),
-            _ => out.push_str(&format!("\\x{c:02x}")),
-        }
-    }
-    out.push('\'');
-    out
-}
-
 /// `parse_tz_str` and `build_tzrule`.
 fn parse_tz_str(tz_str: &[u8]) -> PyResult<TzRule> {
     let r = bytes_repr(tz_str);
@@ -836,6 +850,7 @@ impl ZoneData {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::error::Kind;
 
     #[test]
     fn tz_string_rules() {
@@ -849,6 +864,46 @@ mod tests {
             parse_tz_str(b"CET-1CEST,M3.5.0").unwrap_err().message,
             "Missing transition rules in TZ string: b'CET-1CEST,M3.5.0'"
         );
+    }
+
+    #[test]
+    fn short_headers() {
+        // _common.load_data(io.BytesIO(data)) in Python 3.13.
+        for (data, kind, message) in [
+            (
+                &b"TZif"[..],
+                Kind::ValueError,
+                "invalid literal for int() with base 10: b''",
+            ),
+            (
+                b"TZif2",
+                Kind::StructError,
+                "unpack requires a buffer of 24 bytes",
+            ),
+            (
+                b"TZif2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+                Kind::StructError,
+                "unpack requires a buffer of 24 bytes",
+            ),
+            (
+                b"TZifx",
+                Kind::ValueError,
+                "invalid literal for int() with base 10: b'x'",
+            ),
+            (
+                b"TZif\x01",
+                Kind::ValueError,
+                "invalid literal for int() with base 10: b'\\x01'",
+            ),
+            (
+                b"TZif'",
+                Kind::ValueError,
+                "invalid literal for int() with base 10: b\"'\"",
+            ),
+        ] {
+            let e = ZoneData::from_tzif(data).unwrap_err();
+            assert_eq!((e.kind, e.message.as_str()), (kind, message), "{data:?}");
+        }
     }
 
     #[test]
