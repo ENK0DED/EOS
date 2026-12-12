@@ -4165,6 +4165,90 @@
    }
   },
   {
+   "label": "nan water conductance before int maximum_initial_uncertainty_c 10**400",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s9"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 3, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer parameters must be finite real numbers"
+   }
+  },
+  {
+   "label": "nan water conductance before int minimum_history_hours 10**400",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s6"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s5"},
+     "values": {"$shared": "s9"},
+     "present": {"$shared": "s7"},
+     "status": {"$shared": "s8"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 3, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer parameters must be finite real numbers"
+   }
+  },
+  {
    "label": "water at 2**53 \u00b0C below an int minimum 2**53 + 1",
    "args": {
     "room": {

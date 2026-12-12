@@ -164,6 +164,11 @@ def _case() -> Case:
                              ("10**30", str(10**30)), ("10**305", str(10**305)),
                              ("10**400", str(10**400))):  # fmt: skip
             call(f"int {name} {label}", three, now=at, **{name: value})
+    # The finiteness check runs in the order of the parameters: a nan conductance refuses
+    # before the limits beyond the float range convert.
+    for name in ("maximum_initial_uncertainty_c", "minimum_history_hours"):
+        call(f"nan water conductance before int {name} 10**400", three, now=at,
+             water_conductance_w_per_k=float("nan"), **{name: str(10**400)})  # fmt: skip
     # The final bounds check compares the float temperature with int bounds exactly: water
     # held at 2**53 °C lies below a minimum of 2**53 + 1, whose float is 2**53.
     for label, value in (("2**53", 2**53), ("-2**53", -(2**53)), ("2**63", 2**63)):
