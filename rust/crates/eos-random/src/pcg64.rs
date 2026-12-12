@@ -38,6 +38,16 @@ impl Pcg64 {
         Self::new(&SeedSequence::from_int(seed))
     }
 
+    /// Returns the generator with the given state and increment: a `PCG64` after
+    /// `bit_generator.state = {"state": {"state": state, "inc": inc}, ...}`.
+    ///
+    /// The increment of a seeded generator is odd; numpy takes any value here and so does
+    /// this. No half word is kept (`has_uint32` is 0).
+    #[must_use]
+    pub fn from_state(state: u128, inc: u128) -> Self {
+        Self { state, inc }
+    }
+
     /// `pcg_setseq_128_srandom_r`.
     fn srandom(initstate: u128, initseq: u128) -> Self {
         let mut rng = Self {

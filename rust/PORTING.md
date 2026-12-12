@@ -194,8 +194,9 @@ Since ported in the crate `eos-random`; the rules are in "Random numbers: eos-ra
 ## Random numbers: eos-random
 
 The cases live in `parity/golden/random/` (target `random`, `parity/targets/numpyrandom.py`).
-`vehicle_rule_plan` (`optimization/search/warmstart.py:126`) is the only user of random
-numbers in the planning code, and `standard_normal` the only method it calls.
+`vehicle_rule_plan` (`optimization/search/warmstart.py:126`) is the only place where the
+planning code itself draws random numbers, and `standard_normal` the only method it calls.
+One library it calls has a generator of its own, see HiGHS below.
 
 | Python | Do not write | Rust form | Why | Case |
 |---|---|---|---|---|
@@ -203,12 +204,33 @@ numbers in the planning code, and `standard_normal` the only method it calls.
 | `rng.standard_normal(n)` | `rand_distr::StandardNormal`, Box-Muller, Marsaglia | `Generator::standard_normal(n)` | numpy's ziggurat of 256 boxes with the tables of `ziggurat_constants.h` (`eos_random::ziggurat`, found byte for byte in the reference's `_generator` module). Each draw takes one or more raw outputs; calls continue the stream, `standard_normal(0)` takes none. | `standard_normal`, `standard_normal_sequence` |
 | the tail and the wedges of the ziggurat | `(1.0 - u).ln()`, `mul_add` | `(-u).ln_1p()`, `f64::exp`, `a * u + b` | numpy calls `log1p` (tail, about 1 draw in 4000) and `exp` (wedges, about 1 draw in 70) of glibc; its compiled random module has no FMA instruction. Both functions agree with glibc 2.43 here: 4101 `log1p` and 4096 `exp` points. | `standard_normal_tail`, `log1p`, `exp` |
 | `rng = np.random.default_rng(seed)` once per `vehicle_rule_plan` call | one generator for all starts | a new `default_rng(seed)` per call | Each start has its own generator. The rule start (`noise=0.0`) makes one and draws nothing (`if noise`). In a call with noise, each vehicle draws `standard_normal(slots)` in vehicle order once it passes the first check (a target or value steps, and a positive charge rate), **before** the check of `need_wh`, `per_slot_wh` and the slots: a vehicle skipped there has still taken its draws. | `vehicle_rule_plan_rng_calls` |
+| a draw on a boundary of the ziggurat | `rabs <= k[i]`, the uniform double as `f32` | `rabs < KI_DOUBLE[idx]`, `next_double()` as `f64` | A stream of a seed reaches such a draw only after billions of outputs, so these cases start from a state: `Pcg64::from_state(state, inc)`, numpy's `bit_generator.state = ...`. | `standard_normal_from_state` |
+
+- The case `vehicle_rule_plan_rng_calls` proves the generator, not the port of
+  `vehicle_rule_plan`: the test of `eos-random` reads the calls from the case. The port of
+  the search has to replay it from the problem (same calls in the same order, the recorded
+  `vehicle_charge`). Two of its problems tell the order of draw and skip apart: vehicle 1
+  without an active target draws nothing, vehicle 1 plugged in in no slot draws and is
+  skipped.
+- **HiGHS.** The heat plan (`optimization/search/heatplan.py:301`) solves a linear program
+  with `scipy.optimize.linprog`, whose solver HiGHS has its own random generator (option
+  `random_seed`, default 0; scipy sets no other value, read from the bundled HiGHS:
+  `Highs().getOptionValue("random_seed")` is 0). The solver uses it inside the simplex
+  method, and a different seed can end in another vertex of the same cost, so in another
+  heat schedule. This generator is not numpy's and not part of `eos-random`: a port of the
+  solver (`eos-linprog`) has to keep seed 0 and the solver's own generator.
 
 - `np.random.default_rng()` without a seed, `random.uniform` and `secrets.choice` are not
   reproducible and have no port: `prediction/pvforecastakkudoktor.py:234` adds up to
   0.001 degree to the latitude of the request URL (against a cache of the server; the
   forecast then comes from the server), and `devices/settings/devicebasesettings.py:26`
   makes default device ids.
+- `uuid.uuid4()` is not reproducible either, and it reaches outputs: `core/emplan.py:864`
+  gives an instruction of an energy management plan (`BaseInstruction`) made with a
+  `resource_id` and without an `id` the id `f"{resource_id}@{uuid4}"`, `thermal/thermalabsences.py:139` gives an absence the id
+  `uuid4().hex[:12]`, and `core/pydantic.py:694` a private `_uuid` per model object. A
+  port makes ids of the same form (version 4 UUID, lower case, with or without hyphens as
+  there); a golden case of such an output compares the id by its form, not its value.
 - `random_state=0` of the gradient boosting (`prediction/elecpriceresidualloadcore.py:79`)
   seeds a `RandomState` (MT19937) that scikit-learn uses only for early stopping
   (switched off), feature subsampling (off) and the binning of more than 200 000 rows. The

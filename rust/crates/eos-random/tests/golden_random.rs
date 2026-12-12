@@ -133,6 +133,28 @@ fn standard_normal_tail() -> Result<(), Error> {
 }
 
 #[test]
+fn standard_normal_from_state() -> Result<(), Error> {
+    // Draws that start on a boundary of the ziggurat. The first is a wedge that accepts
+    // only with all 53 bits of the uniform double, the second a mantissa equal to the bound
+    // of box 0, which must go to the tail.
+    let mut report = Report::new();
+    let mut tail_first = 0;
+    for call in &Case::load("random/standard_normal_from_state")?.calls {
+        let state = u128::from_str_radix(call.arg("state_hex")?.as_str()?, 16).expect("hex");
+        let inc = u128::from_str_radix(call.arg("inc_hex")?.as_str()?, 16).expect("hex");
+        let mut rng = Generator::new(Pcg64::from_state(state, inc));
+        assert_eq!(rng.bit_generator().state(), state, "{}", call.label);
+        assert_eq!(rng.bit_generator().inc(), inc, "{}", call.label);
+        let draws = rng.standard_normal(call.arg("size")?.as_usize()?);
+        tail_first += usize::from(draws[0].abs() >= ZIGGURAT_NOR_R);
+        report.add(call.compare_result(draws));
+    }
+    report.finish();
+    assert_eq!(tail_first, 1, "one call starts with a draw from the tail");
+    Ok(())
+}
+
+#[test]
 fn standard_normal_sequence() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("random/standard_normal_sequence")?.calls {
@@ -202,7 +224,14 @@ fn log1p_and_exp_are_those_of_the_c_library() -> Result<(), Error> {
 #[test]
 fn vehicle_rule_plan_rng_calls() -> Result<(), Error> {
     // Replays the generator calls vehicle_rule_plan made: default_rng(seed), then
-    // standard_normal(size) with the recorded sizes. The plan itself is the search's case.
+    // standard_normal(size) with the recorded sizes.
+    //
+    // This proves the generator only. The methods and sizes are read from the case and the
+    // price and the plan are copied from it, so a port that draws for the wrong vehicles or
+    // in another order passes here. The port of vehicle_rule_plan (eos-search) has to
+    // replay this case from the problem: make the same calls itself and return the recorded
+    // vehicle_charge. The calls "vehicle 1 inactive" (no draw) and "vehicle 1 unplugged"
+    // (a draw, then skipped) tell the two orders apart.
     let mut report = Report::new();
     for call in &Case::load("random/vehicle_rule_plan_rng_calls")?.calls {
         let recorded = call
