@@ -556,7 +556,9 @@ def dump_json_power_of_ten(exponent: int, negative: bool, as_key: bool, as_enum:
     which refuses more than 4300 digits too.
     """
     number = -(10**exponent) if negative else 10**exponent
-    item: Any = enum.IntEnum("Huge", {"X": number}).X if as_enum else number
+    # mypy takes a functional IntEnum for a class only under a variable of its name.
+    Huge: Any = enum.IntEnum("Huge", {"X": number})
+    item: Any = Huge.X if as_enum else number
     return json.dumps({item: 0} if as_key else [item], default=str)
 
 
