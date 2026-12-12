@@ -69,6 +69,34 @@
     "random_state": 4294967295
    },
    "result": 419326371
+  },
+  {
+   "label": "random_state 726175548",
+   "args": {
+    "random_state": 726175548
+   },
+   "result": 1252293717
+  },
+  {
+   "label": "random_state 2855577693",
+   "args": {
+    "random_state": 2855577693
+   },
+   "result": 1089890898
+  },
+  {
+   "label": "random_state 3616711188",
+   "args": {
+    "random_state": 3616711188
+   },
+   "result": 2521661844
+  },
+  {
+   "label": "random_state 4029690477",
+   "args": {
+    "random_state": 4029690477
+   },
+   "result": 2596925386
   }
  ]
 }

@@ -151,6 +151,39 @@
     "n_bins_non_missing": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "/wAAAAAAAAA="}},
     "binned": {"$nd": {"dtype": "|u1", "shape": [260000, 1], "zlib": "eNrt0wMSGAYAALDatm3btm3btm3btm3btm3b7e0fu+QPufw2dJPEKwLXjbE1RPk7P/t1et52XKLzi368379p89TGa/4W+NnwfIhLbxP/rNy7aLokBV/dW7lq497IrWofrT5jd8/jFdoH/dDqUK3HofbF3Hm2VPZtyQbFnTh/Tc6aQeNueXlueLwRRzMkPD4wZbk6JR6uGzAvTOvli3NOmFS9/PVNq/bEmDv30JSZFSPGPzM74vATTzKOz5N1T4p/X1+dSlPsRdiD0Q4Nbxmz575oP0MOvhjs8qfA7TPkzxU87/P6JX7FObd53qO0DSK2KFX618CWPQ/XKRwgfoC9ydvWrd0wQ8U3c+ZXjvA6ys0vlRbcjLEl/6sjM07ezVeyxscJ4SMPrLqj/I1uWXMGz/w5cPP5I8fNWlntWcYWCx6PfP5rUaEsRwJc+/rvQfk11XZFmbw56oOaDUYvyzr9xbMugye8K3j4XZNM4f8u3vP+UZAs9Wp+iB5+/dIupb/miJuuVcpCQz5v2xAt3OeJ+/c/OdP6z7IfocNEujo2XpNMTSOkXhcw0uRFB98dH9o6+7+AhUvF3psk1aTKA5ptSvK18JL4zR7+WRJv2uB5L758Pzgg98f314KG6JG3xcKpZeoGP9Ooypjplwp8ij/pdPO63VqXnHYl1o8LvW6MzBX1WJFkXTMvvj97/MLuHZ4+Sd0hfZVzXf88aLLrY/TOg8Y0HX/r7ulAF5dl334lbaqGqYZf+D76Rb0+QyvVu579+eU0j3KNf9ZuR+9wH6Zk2VT84rCO3w6f3FdjeYJCeUaHfpkxSJs+OZodS5otUra7Qw+0fJTryqQVQcaWbrtyd9BzyxMHiHm/f6Zay0vUf5n66axpo4OVGdG1/pAK97q3ulmkx+LZwxrMbBTnZo5jnXeNS1127YmaKw42ylK8961vsQu1X/KnTP6BTbce3XivwO03YUMNqlx6ZctyI4rl7D42zLxRT+NW29LxUvG8be+eavHhZLLr+ZdXjz0485Q79b4dCLeudqbvv8fEelPj4Zdhh1NWnJVvSL85yW8c2xmg3+n+CYLH2r7/5ZzXISNHKXfpeJ7dKfKt/zxzZMLN3dbGKRu2Sv/pq8LdepAwbf8oyY/MfPbtTvRXvaY269Wmwqj1gYos+BRn4pbcCYdsHFGp4OoZHaJfKNy35O1Gg7NtbRfsfud2OcYtDN88YsjAZSb8eNg4arSAG3at23H28YEl0zLnbtNuTIn5b2NNn5vmX9EUrxMUC3W/b/udWetfXHsqWdVlSe4leL8tfbC4p28nP7nwyNZQfXfnO7qhU/wvn4pc25M30qmqxXcm3RCj2uobi5JWqvOk1pS0ZXs2XJq7V5f022tVXbVx9dl3kVP0q1Kn5K/fV3snShm1+ZXta2eEXV+gTak+NXaUaxKiQYXQ+16HCfk23d9Bw5J2PH/ibKcgEe4sTRToWvdZSSevmf34xIQI2xpfvbBvbKA33Tp16prtSu3fc/tUnJwq3dOMZ1YvSD/qUNEuZW8d6NDjdswMRT//nLpizoU0v/Ms7ZeoYI/rl6WXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZdeeumll1566aWXXnrppZde+v9j+v8Ax3jTnQ=="}}
    }
+  },
+  {
+   "label": "no rows",
+   "args": {
+    "X": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "random_seed": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Found array with 0 sample(s) (shape=(0, 2)) while a minimum of 1 is required."
+   }
+  },
+  {
+   "label": "no columns",
+   "args": {
+    "X": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}},
+    "random_seed": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Found array with 0 feature(s) (shape=(2, 0)) while a minimum of 1 is required."
+   }
+  },
+  {
+   "label": "no rows and no columns",
+   "args": {
+    "X": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "random_seed": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Found array with 0 sample(s) (shape=(0, 0)) while a minimum of 1 is required."
+   }
   }
  ]
 }

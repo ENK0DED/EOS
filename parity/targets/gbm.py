@@ -78,11 +78,32 @@ def random_seed(random_state: int) -> int:
     return int(rng.randint(np.iinfo(np.uint32).max, dtype="u8"))
 
 
-def choice(seed: int, population: int, size: int) -> np.ndarray:
-    """Return the rows the bin mapper draws from ``population`` rows for its thresholds."""
+def choice(seed: int, population: int, size: int) -> dict[str, Any]:
+    """Return the rows the bin mapper draws from ``population`` rows for its thresholds.
+
+    Returns:
+        The drawn rows, and the next 32 random bits of the generator after the draw
+        (``randint(0, 2**32, dtype=np.uint32)`` returns them unmasked): they show how many
+        draws ``choice`` took.
+    """
     rng = check_random_state(seed)
     drawn: np.ndarray = rng.choice(population, size, replace=True)
-    return drawn
+    return {"drawn": drawn, "next_draw": int(rng.randint(0, 2**32, dtype=np.uint32))}
+
+
+def choice_above_2_63(seed: int, excess: int, size: int) -> dict[str, Any]:
+    """Return ``choice(seed, 2**63 + excess, size)``.
+
+    A golden case holds integers of 64 bits with sign only, so the population is passed as
+    its distance from 2^63.
+    """
+    return choice(seed, 2**63 + excess, size)
+
+
+def bin_mapper_transform(X: np.ndarray, X_transform: np.ndarray, random_seed: int) -> np.ndarray:
+    """Fit the bin mapper of the regressor on ``X`` and bin ``X_transform`` with it."""
+    mapper = _BinMapper(n_bins=MAX_BINS + 1, random_state=random_seed).fit(X)
+    return np.ascontiguousarray(mapper.transform(X_transform))
 
 
 def _describe(model: Any) -> dict[str, Any]:
@@ -110,6 +131,37 @@ def _describe(model: Any) -> dict[str, Any]:
     }
 
 
+def fit_predict_seeded(
+    X: np.ndarray,
+    y: np.ndarray,
+    X_predict: np.ndarray,
+    max_iter: int,
+    learning_rate: float,
+    max_leaf_nodes: int,
+    min_samples_leaf: int,
+    l2_regularization: float,
+    monotonic_cst: Optional[list[int]],
+    random_state: int,
+) -> dict[str, Any]:
+    """``fit_predict`` with another ``random_state`` than the 0 of the reference."""
+    model = HistGradientBoostingRegressor(
+        max_iter=max_iter,
+        learning_rate=learning_rate,
+        max_leaf_nodes=max_leaf_nodes,
+        min_samples_leaf=min_samples_leaf,
+        l2_regularization=l2_regularization,
+        early_stopping=False,
+        random_state=random_state,
+        monotonic_cst=monotonic_cst,
+    )
+    model.fit(X, y)
+    return {
+        **_describe(model),
+        "train_prediction": model.predict(X),
+        "prediction": model.predict(X_predict),
+    }
+
+
 def fit_predict(
     X: np.ndarray,
     y: np.ndarray,
@@ -121,28 +173,24 @@ def fit_predict(
     l2_regularization: float,
     monotonic_cst: Optional[list[int]] = None,
 ) -> dict[str, Any]:
-    """Fit the regressor as the reference does and predict.
+    """Fit the regressor as the reference does (``random_state=0``) and predict.
 
     Returns:
         The fitted model (``_describe``), its predictions for ``X`` (``train_prediction``)
         and for ``X_predict`` (``prediction``).
     """
-    model = HistGradientBoostingRegressor(
-        max_iter=max_iter,
-        learning_rate=learning_rate,
-        max_leaf_nodes=max_leaf_nodes,
-        min_samples_leaf=min_samples_leaf,
-        l2_regularization=l2_regularization,
-        early_stopping=False,
-        random_state=0,
-        monotonic_cst=monotonic_cst,
+    return fit_predict_seeded(
+        X,
+        y,
+        X_predict,
+        max_iter,
+        learning_rate,
+        max_leaf_nodes,
+        min_samples_leaf,
+        l2_regularization,
+        monotonic_cst,
+        0,
     )
-    model.fit(X, y)
-    return {
-        **_describe(model),
-        "train_prediction": model.predict(X),
-        "prediction": model.predict(X_predict),
-    }
 
 
 def fit_predict_with_level(
@@ -220,7 +268,10 @@ def _threshold_cases() -> list[Case]:
         infinite[:10] = np.inf
         infinite[10:20] = -np.inf
         case.call("infinite values, many", infinite, MAX_BINS)
-        one_infinite = rng.normal(size=600)
+        # 301 values: the first percentile lies between the -inf and the next value, where
+        # b - (b - a) * 0 is NaN. The thresholds are distinct, so np.unique does not move the
+        # NaN to the end. (600 values are drawn to keep the stream of the later calls.)
+        one_infinite = rng.normal(size=600)[:301]
         one_infinite[5] = -np.inf
         case.call("one infinite value: a NaN threshold stays first", one_infinite, MAX_BINS)
         case.call("fewer bins: 3", rng.normal(size=50), 3)
@@ -291,6 +342,30 @@ def _bin_mapper_case() -> Case:
     case.call("200 001 rows: a sample, other seed", np.resize(block, (200_001, 2)), 7)
     wide = rng.normal(size=(1013, 1))
     case.call("260 000 rows: a sample", np.resize(wide, (260_000, 1)), 4294967294)
+    case.call("no rows", np.zeros((0, 2)), 0)
+    case.call("no columns", np.zeros((2, 0)), 0)
+    case.call("no rows and no columns", np.zeros((0, 0)), 0)
+    return case
+
+
+def _bin_mapper_transform_case() -> Case:
+    case = Case(
+        "gbm/binning/bin_mapper_transform",
+        bin_mapper_transform,
+        f"{LIBRARY}. The bin mapper fitted on one matrix bins another one: of the same "
+        "number of columns, of fewer and of more (ValueError), without rows or columns "
+        "(ValueError of check_array without an estimator name).",
+    )
+    X = np.column_stack([np.arange(12.0), np.arange(12.0) % 3, np.full(12, np.nan)])
+    X[[2, 7], 0] = np.nan
+    X[0, 2] = 1.5
+    other = np.column_stack([np.arange(-2.0, 22.0, 2.0), np.full(12, 1.0), np.full(12, np.nan)])
+    case.call("same columns", X, other, 0)
+    case.call("one column fitted, two passed", X[:, :1], other[:, :2], 0)
+    case.call("three columns fitted, two passed", X, other[:, :2], 0)
+    case.call("no rows", X, other[:0], 0)
+    case.call("no columns", X, other[:, :0], 0)
+    case.call("no rows and fewer columns", X, other[:0, :1], 0)
     return case
 
 
@@ -301,14 +376,19 @@ def _random_cases() -> list[Case]:
         "numpy's legacy RandomState: the first draw below 2^32 - 1 for several seeds, as "
         "fit derives the seed of the bin mapper from random_state.",
     )
-    for random_state in (0, 1, 2, 42, 2357136044, 2**32 - 1):
+    # The first draws of the last four seeds are 2^32 - 1, which the bound rejects.
+    for random_state in (
+        0, 1, 2, 42, 2357136044, 2**32 - 1, 726175548, 2855577693, 3616711188, 4029690477,
+    ):  # fmt: skip
         seeds.call(f"random_state {random_state}", random_state)
     draws = Case(
         "gbm/random/choice",
         choice,
-        "numpy's legacy RandomState.choice with replacement: populations that are a power "
-        "of two, one below, one above, one row, and more draws than one state of the "
-        "generator holds (624 words).",
+        "numpy's legacy RandomState.choice with replacement, and the next 32 random bits "
+        "after it: populations that are a power of two, one below, one above, one row (no "
+        "draws), none (ValueError unless nothing is drawn), no draws, more draws than one "
+        "state of the generator holds (624 words), and populations of more than 32 bits, "
+        "which take draws of 64 bits.",
     )
     for seed, population, size in (
         (2357136044, 200_001, 1500),
@@ -320,9 +400,29 @@ def _random_cases() -> list[Case]:
         (5, 1025, 700),
         (6, 2**31 + 5, 50),
         (2**32 - 1, 2**32, 50),
+        (0, 0, 0),
+        (0, 0, 1),
+        (0, 5, 0),
+        (0, 2**32 + 1, 1),
+        (7, 2**32 - 1, 40),
+        (8, 2**32 + 1, 40),
+        (9, 2**32 + 2, 40),
+        (10, 2**33, 40),
+        (11, 2**33 + 12345, 700),
+        (12, 3 * 2**40 + 7, 40),
+        (13, 2**62 + 1, 40),
+        (14, 2**63 - 1, 40),
     ):
         draws.call(f"seed {seed}, {size} of {population}", seed, population, size)
-    return [seeds, draws]
+    above = Case(
+        "gbm/random/choice_above_2_63",
+        choice_above_2_63,
+        "numpy's legacy RandomState.choice with replacement from 2^63 + excess rows: 2^63 "
+        "is the largest population of int64 draws, above it numpy raises ValueError.",
+    )
+    for seed, excess, size in ((15, 0, 40), (16, 1, 3), (17, 2**62, 1), (18, 1, 0)):
+        above.call(f"seed {seed}, {size} of 2^63 + {excess}", seed, excess, size)
+    return [seeds, draws, above]
 
 
 # --------------------------------------------------------------------------------------
@@ -352,7 +452,11 @@ def _branch_case() -> Case:
         "stream 3): a root that is a leaf, a target without gain, constant features, "
         "missing values in the training data and only in the data to predict, the limit "
         "of leaves, monotonic constraints, ties of gains, gradients whose sums depend on the "
-        "order of the samples, and every ValueError.",
+        "order of the samples, every ValueError, an InvalidParameterError for each "
+        "parameter the reference sets (the first invalid one in alphabetical order, before "
+        "any check of the data), and inputs that tell apart changes of the port: signs of "
+        "zeros, midpoints that overflow or underflow, a binary search over a NaN threshold "
+        "and a gain whose last bits depend on how the right gradient sum is formed.",
     )
     X = _table(rng, 600)
     y = _target(rng, X)
@@ -450,8 +554,10 @@ def _branch_case() -> Case:
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", RuntimeWarning)
         case.call("infinite feature values", infinite, y[:300], X_predict, 6, 0.2, 31, 5, 0.0)
-    # Gradient sums that round. The gradients are float32 and their sums float64, so a sum
-    # is exact unless its terms differ by more than 29 binary orders of magnitude. Here the
+    # Gradient sums that round. The gradients are float32 (24 significant bits) and their
+    # sums float64 (53 bits), so a sum of n terms is exact while its terms span fewer than
+    # about 29 - log2(n) binary orders of magnitude: both the spread of the terms and their
+    # number count. Here the
     # scale of the target follows feature 1: once the trees have separated the scales, the
     # residuals of each scale are small on their own scale, and the bins of features 0 and 2
     # sum residuals of all scales. Then the order of the samples in a sum, the pairwise sum
@@ -546,6 +652,131 @@ def _branch_case() -> Case:
     case.call("predict with fewer features", X, y, X_predict[:, :6], 2, 0.1, 31, 20, 0.0)
     case.call("predict with more features", X[:, :6], y, X_predict, 2, 0.1, 31, 20, 0.0)
     case.call("predict without rows", X, y, X_predict[:0], 2, 0.1, 31, 20, 0.0)
+    _invalid_parameter_calls(case, X[:40], y[:40], X_predict)
+    _missed_change_calls(case)
+    return case
+
+
+def _invalid_parameter_calls(
+    case: Case, X: np.ndarray, y: np.ndarray, X_predict: np.ndarray
+) -> None:
+    """Record fits with parameters outside their ranges: InvalidParameterError.
+
+    scikit-learn checks the parameters in the alphabetical order of their names before it
+    looks at the data, and reports the first one that fails. The message ends with the
+    ``repr`` of the value, so the values include every form of a float's ``repr``.
+    """
+    # max_iter, learning_rate, max_leaf_nodes, min_samples_leaf, l2_regularization
+    valid = (1, 0.1, 2, 1, 0.0)
+
+    def invalid(label: str, *, data: Optional[tuple[Any, ...]] = None, **wrong: Any) -> None:
+        names = ("max_iter", "learning_rate", "max_leaf_nodes", "min_samples_leaf")
+        settings = dict(zip((*names, "l2_regularization"), valid, strict=True))
+        settings.update(wrong)
+        X_fit, y_fit, X_to_predict, constraints = data or (X, y, X_predict, None)
+        case.call(label, X_fit, y_fit, X_to_predict, *settings.values(), constraints)
+
+    inf, nan = float("inf"), float("nan")
+    for value in (-1.0, nan, inf, -inf, -1e-05, -5e-324):
+        invalid(f"l2_regularization {value!r}", l2_regularization=value)
+    invalid("l2_regularization -0.0 is valid", l2_regularization=-0.0)
+    for value in (
+        0.0, -0.0, -1.0, nan, inf, -inf, -0.0001, -1e-05, -1.5e-05, -0.1, -123.456,
+        -9999999999999998.0, -1e16, -1.2345e16, -1e22, -5e-324, -2.2250738585072014e-308,
+        -1.7976931348623157e308,
+    ):  # fmt: skip
+        invalid(f"learning_rate {value!r}", learning_rate=value)
+    invalid("learning_rate 5e-324 is valid", learning_rate=5e-324)
+    invalid("max_iter 0", max_iter=0)
+    invalid("max_leaf_nodes 1", max_leaf_nodes=1)
+    invalid("max_leaf_nodes 0", max_leaf_nodes=0)
+    invalid("min_samples_leaf 0", min_samples_leaf=0)
+    every: dict[str, Any] = dict(
+        max_iter=0, learning_rate=0.0, max_leaf_nodes=1, min_samples_leaf=0, l2_regularization=-1.0
+    )
+    invalid("all five invalid: l2_regularization first", **every)
+    every.pop("l2_regularization")
+    invalid("four invalid: learning_rate first", **every)
+    every.pop("learning_rate")
+    invalid("three invalid: max_iter first", **every)
+    every.pop("max_iter")
+    invalid("two invalid: max_leaf_nodes first", **every)
+    with_nan = y.copy()
+    with_nan[3] = np.nan
+    invalid("max_iter 0 and no rows", data=(X[:0], y[:0], X_predict, None), max_iter=0)
+    invalid("learning_rate nan and no features", data=(X[:, :0], y, X_predict[:, :0], None),
+            learning_rate=nan)  # fmt: skip
+    invalid("min_samples_leaf 0 and a target with NaN", data=(X, with_nan, X_predict, None),
+            min_samples_leaf=0)  # fmt: skip
+    invalid("max_leaf_nodes 1 and fewer constraints", data=(X, y, X_predict, [1, 0]),
+            max_leaf_nodes=1)  # fmt: skip
+    invalid("l2_regularization inf and fewer features to predict",
+            data=(X, y, X_predict[:, :2], None), l2_regularization=inf)  # fmt: skip
+
+
+def _missed_change_calls(case: Case) -> None:
+    """Record fits that tell apart changes of the port the other calls let through.
+
+    Each call holds the input of a finding of the review of the port (M3 a to f): signs of
+    zeros, midpoints that underflow or overflow, and sums whose last bits differ.
+    """
+    with warnings.catch_warnings():
+        # Overflows of the midpoints and of the means of the targets are intended.
+        warnings.simplefilter("ignore", RuntimeWarning)
+        _record_missed_changes(case)
+
+
+def _record_missed_changes(case: Case) -> None:
+    """Record the calls of ``_missed_change_calls``."""
+    single_tree = (1, 0.1, 2, 1, 0.0)
+    rows = np.array([[0.0], [1.0], [2.0]])
+    case.call(
+        "sign of zero: 0.0 + baseline in predict",
+        rows, np.array([-1.0, 1.0, -5e-324]), rows, 1, 0.1, 3, 1, 0.0,
+    )  # fmt: skip
+    corners = np.array([[0.0, 0.0], [0.0, 1.0], [1.0, 0.0]])
+    case.call(
+        "monotonic bounds: midpoint of tiny values",
+        corners, np.array([-1.0, 0.0005, 0.9995]), corners, 1, 1.0, 3, 1, 1e308, [1, 0],
+    )  # fmt: skip
+    for label, values in (
+        ("midpoint of two values: large negative", [-1.7e308, -1e308]),
+        ("midpoint of two values: subnormal", [5e-324, 1e-323]),
+    ):
+        pair = np.array(values)[:, None]
+        case.call(label, pair, np.array([0.0, 1.0]), pair, *single_tree)
+    halves = np.r_[np.linspace(-1.5e308, -1e308, 127), np.linspace(1e308, 1.5e308, 129)][:, None]
+    case.call(
+        "binary search over a NaN threshold",
+        halves, np.arange(256.0), np.array([[0.0]]), *single_tree,
+    )  # fmt: skip
+    with_missing = np.array([[0.0, np.nan], [0.0, 1.0], [0.0, 0.0]])
+    case.call(
+        "gain of the scan from the right: rounded gradient sums",
+        with_missing, np.array([2.0**51, -(2.0**51), 4.0]), with_missing, *single_tree,
+    )  # fmt: skip
+    negative_zeros = np.r_[np.arange(-130.0, 0.0), np.full(250, -0.0), np.arange(1.0, 131.0)]
+    case.call(
+        "thresholds of negative zero",
+        negative_zeros[:, None], (negative_zeros > 0).astype(np.float64),
+        np.array([[-0.0], [0.0], [-1.0], [1.0]]), *single_tree,
+    )  # fmt: skip
+
+
+def _random_state_case() -> Case:
+    case = Case(
+        "gbm/regressor/random_state",
+        fit_predict_seeded,
+        f"{LIBRARY}. A fit on 200 001 rows with random_state=1 instead of the reference's "
+        "0: the seed of the rows the bin thresholds come from follows random_state. The "
+        "matrix repeats a block of 1003 values, so that the drawn rows decide the "
+        "thresholds.",
+    )
+    X = np.resize(np.arange(1003.0) * 0.37, (200_001, 1))
+    case.call(
+        "200 001 rows, random_state 1",
+        X, X[:, 0].copy(), np.array([[100.0], [185.0], [300.0]]), 1, 0.1, 2, 1, 0.0, None, 1,
+    )  # fmt: skip
     return case
 
 
@@ -940,10 +1171,12 @@ def record() -> list[Case]:
     return [
         *_threshold_cases(),
         _bin_mapper_case(),
+        _bin_mapper_transform_case(),
         *_random_cases(),
         _branch_case(),
         _sweep_case(),
         _subsample_case(),
+        _random_state_case(),
         _stage_a_case(),
         _curve_case(),
     ]

@@ -29,6 +29,10 @@ pub enum MonotonicConstraint {
 ///
 /// With a `gain` of -1 no split was found and the other fields mean nothing (the
 /// reference leaves them uninitialized).
+///
+/// The reference also has `n_samples_left` and `n_samples_right`, which it writes and
+/// `grower.py` never reads: the grower counts the samples of the children after it has
+/// split them. They are left out.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct SplitInfo {
     /// The reduction of the loss by the split.
@@ -47,10 +51,6 @@ pub struct SplitInfo {
     pub sum_hessian_left: f64,
     /// Sum of the hessians of the right child.
     pub sum_hessian_right: f64,
-    /// Number of samples of the left child.
-    pub n_samples_left: u32,
-    /// Number of samples of the right child.
-    pub n_samples_right: u32,
     /// Value of the left child within the bounds of the node.
     pub value_left: f64,
     /// Value of the right child within the bounds of the node.
@@ -69,8 +69,6 @@ impl SplitInfo {
             sum_gradient_right: 0.0,
             sum_hessian_left: 0.0,
             sum_hessian_right: 0.0,
-            n_samples_left: 0,
-            n_samples_right: 0,
             value_left: 0.0,
             value_right: 0.0,
         }
@@ -295,8 +293,6 @@ impl<'a> Splitter<'a> {
         split_info.sum_gradient_right = node.sum_gradients - best.sum_gradient_left;
         split_info.sum_hessian_left = best.sum_hessian_left;
         split_info.sum_hessian_right = node.sum_hessians - best.sum_hessian_left;
-        split_info.n_samples_left = best.n_samples_left;
-        split_info.n_samples_right = node.n_samples - best.n_samples_left;
         // The best values are computed again here.
         split_info.value_left = compute_node_value(
             split_info.sum_gradient_left,
@@ -372,7 +368,6 @@ impl<'a> Splitter<'a> {
                     bin_idx,
                     sum_gradient_left,
                     sum_hessian_left,
-                    n_samples_left,
                 });
             }
         }
@@ -437,7 +432,6 @@ impl<'a> Splitter<'a> {
                     bin_idx,
                     sum_gradient_left,
                     sum_hessian_left,
-                    n_samples_left,
                 });
             }
         }
@@ -458,6 +452,4 @@ struct BestBin {
     sum_gradient_left: f64,
     /// Sum of the hessians of the left child.
     sum_hessian_left: f64,
-    /// Number of samples of the left child.
-    n_samples_left: u32,
 }

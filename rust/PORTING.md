@@ -193,7 +193,20 @@ that uses it.
 
 scikit-learn 1.9.1's `HistGradientBoostingRegressor` as
 `prediction/elecpriceresidualloadcore.py` uses it. Each rule names the golden case that
-fails without it.
+fails without it. The cases are replayed bit for bit, with the rule of
+`parity/README.md` for NaN: a NaN is compared as NaN without its sign and payload. Two
+recorded NaN thresholds, of fits with infinite feature values
+(`gbm/binning/find_binning_thresholds`, "infinite values, many", and
+`gbm/regressor/branches`, "infinite feature values"), have another sign bit in the port.
+
+- **Parameters before data.** `fit` checks its parameters first
+  (`sklearn/base.py:_fit_context` calls `_validate_params`), in the alphabetical order of
+  their Python names, and raises `InvalidParameterError` (a subclass of `ValueError` and
+  `TypeError`) for the first one outside its range, even if the data is invalid as well. The
+  float ranges reject NaN and infinity. The message ends with Python's `repr` of the value
+  (`-1e-05`, `-0.0001`, `-9999999999999998.0`, `-1e+16`): Rust's `{}` and `{:e}` do not
+  write it (`gbm/regressor/branches`, "learning_rate …", "all five invalid: …",
+  "max_iter 0 and no rows").
 
 - **Float32 gradients, float64 sums.** The gradient of a sample is `(raw - y) as f32`; the
   histograms add these in float64, in the order of the samples of the node (a split keeps
@@ -218,25 +231,46 @@ fails without it.
   literally ("nodes of equal gain at the limit of N leaves"). A binary heap of another
   library gives other trees.
 - **`np.percentile(method="averaged_inverted_cdf")`.** The position is `n * q - 1` with
-  `q = percentile / 100`; a whole position gives numpy's `_lerp` with weight 0.5, which is
-  `b - (b - a) * 0.5` and not `(a + b) / 2`, any other position the next value. The two
-  forms agree for neighbours of similar size, that is for nearly all sorted data
-  (`gbm/binning/find_binning_thresholds`, "510 values of 255 magnitudes: whole
-  positions", tells them apart). Midpoints of at most 255 distinct values are
-  `(a + b) / 2`.
+  `q = percentile / 100`, and its neighbours are found with `floor`. A whole position
+  gives numpy's `_lerp` with weight 0.5, which is `b - (b - a) * 0.5` and not
+  `(a + b) / 2`; the two forms agree for neighbours of similar size, that is for nearly
+  all sorted data (`gbm/binning/find_binning_thresholds`, "510 values of 255
+  magnitudes: whole positions", tells them apart). Any other position gives
+  `b - (b - a) * 0`: the next value `b`, unless the difference overflows to infinity,
+  then NaN ("one infinite value: a NaN threshold stays first"). Midpoints of at most 255
+  distinct values are `(a + b) / 2`, not `a / 2 + b / 2` (`gbm/regressor/branches`,
+  "midpoint of two values: …"), and the binary search of the bins takes the lower middle
+  `left + (right - left - 1) / 2`, which matters next to a NaN threshold ("binary search
+  over a NaN threshold").
 - **Legacy `RandomState`.** `np.random.RandomState(seed)` is MT19937 seeded by Knuth's
-  linear generator; `randint` and `choice(replace=True)` below 2^32 mask 32-bit draws and
-  reject those above the limit (`gbm/random/choice`). The regressor uses it only for
-  more than 200 000 rows, to draw 200 000 rows with replacement for the thresholds
-  (`gbm/binning/bin_mapper`, "200 001 rows: a sample"). This is not
-  `np.random.default_rng`.
-- **Signed zeros.** The values of leaves keep the sign of zero (`-0.0 / n`). The sign of
-  a threshold that is zero comes from numpy's unstable sort when a column holds `0.0` and
+  linear generator; `randint` and `choice(replace=True)` mask 32-bit draws for a range of
+  at most 32 bits and reject those above the limit, a larger range takes 64-bit draws
+  (two 32-bit draws, the first one high); a range of one value draws nothing
+  (`gbm/random/choice`, `choice_above_2_63`). Every fit draws two seeds from
+  `RandomState(random_state)` below `2^32 - 1` (`gbm/random/random_seed`; the four last
+  seeds draw `2^32 - 1` first, which is rejected); the first one seeds the draw of
+  200 000 rows with replacement for the thresholds, which changes the result only for
+  more than 200 000 rows (`gbm/binning/bin_mapper`, "200 001 rows: a sample";
+  `gbm/regressor/random_state`), the second one the feature subsampling, which the
+  reference does not use. This is not `np.random.default_rng`.
+- **Signed zeros.** The values of leaves keep the sign of zero (`-0.0 / n`), and the
+  baseline is added to `0.0` first, so that a prediction of `-0.0 + -0.0` is `0.0`
+  (`gbm/regressor/branches`, "sign of zero: 0.0 + baseline in predict"). A threshold of
+  a column of negative zeros is `-0.0` ("thresholds of negative zero"). The sign of a
+  threshold that is zero comes from numpy's unstable sort when a column holds `0.0` and
   `-0.0` and is not reproduced; it compares the same, and no prediction depends on it.
   The golden cases hold zeros of one sign per column.
+- **Column names.** The model keeps none. The reference fits on a data frame, and
+  scikit-learn rejects a frame to predict whose column names differ from the fitted ones
+  or come in another order. The port checks the number of columns only: the caller must
+  build the columns in the same order for `fit` and `predict`.
+- **Not ported yet: joblib.** The reference saves the fitted monthly Stage A models with
+  `joblib.dump` and loads them with `joblib.load`
+  (`prediction/elecpriceresidualloadengine.py`). That belongs to a later package.
 - **Threads.** The reference gives the same bits with 1, 2, 3, 4, 8 and 16 OpenMP
   threads (checked on fits with and without monotonic constraints): features are
   summed in parallel, each on its own histogram, and the samples of a node are split in
   chunks that are joined in order.
-- **Only `+ - * /` and comparisons.** No function of the C library is called, so the
-  platform note above does not apply to this crate.
+- **Only `+ - * /`, `floor` and comparisons.** All are exact IEEE 754 operations; no
+  function of the C library that rounds is called, so the platform note above does not
+  apply to this crate.

@@ -2,12 +2,14 @@
 //! residual-load price forecast uses it (`parity/targets/gbm.py`).
 //!
 //! Every comparison is bit for bit: thresholds, every node of every tree and the
-//! predictions. The tolerance of 1e-9 that the plan allows for the gradient boosting is
-//! not used.
+//! predictions. A NaN is compared as NaN without its sign and payload, by the rule of
+//! `parity/README.md`; two recorded NaN thresholds (fits with infinite feature values) have
+//! another sign bit in the port. The tolerance of 1e-9 that the plan allows for the
+//! gradient boosting is not used. Exceptions are compared by class name and message.
 
 use eos_gbm::binning::{self, BinMapper};
 use eos_gbm::random::{self, RandomState};
-use eos_gbm::{HistGradientBoostingRegressor, MonotonicConstraint, Params, ValueError};
+use eos_gbm::{FitError, HistGradientBoostingRegressor, MonotonicConstraint, Params};
 use eos_numeric::NdArray;
 use eos_parity::{Array, Call, Case, Error, Report, Value};
 
@@ -37,12 +39,24 @@ fn thresholds(bin_thresholds: &[Vec<f64>]) -> Value {
 }
 
 /// Checks that a failure has the message of the recorded exception, and returns the name
-/// of its Python class.
-fn raised(call: &Call, error: &ValueError) -> &'static str {
+/// of its Python class for the comparison of the outcome.
+fn raised(call: &Call, name: &'static str, message: &impl std::fmt::Display) -> &'static str {
     if let Some(recorded) = call.raised() {
-        assert_eq!(error.to_string(), recorded.message, "{}", call.place());
+        assert_eq!(message.to_string(), recorded.message, "{}", call.place());
     }
-    ValueError::NAME
+    name
+}
+
+/// Returns the bins of the reference, samples by features, from the columns of the port.
+fn binned(samples: usize, columns: &[Vec<u8>]) -> Value {
+    let features = columns.len();
+    let mut binned = vec![0_u8; samples * features];
+    for (feature, column) in columns.iter().enumerate() {
+        for (sample, &bin) in column.iter().enumerate() {
+            binned[sample * features + feature] = bin;
+        }
+    }
+    Value::Array(Array::from_u8(&[samples, features], &binned))
 }
 
 #[test]
@@ -56,7 +70,7 @@ fn find_binning_thresholds() -> Result<(), Error> {
         );
         report.add(call.compare_outcome(match &actual {
             Ok(found) => Ok(floats(found)),
-            Err(error) => Err(raised(call, error)),
+            Err(error) => Err(raised(call, error.name(), error)),
         }));
     }
     report.finish();
@@ -86,16 +100,15 @@ fn bin_mapper() -> Result<(), Error> {
     for call in &Case::load("gbm/binning/bin_mapper")?.calls {
         let x = call.arg("X")?.to_ndarray_f64()?;
         let seed = u32::try_from(call.arg("random_seed")?.as_i64()?).expect("a seed of 32 bits");
-        let mapper = BinMapper::fit(&x, seed).expect("no feature is empty");
-        let columns = mapper.transform(&x);
-        // The reference returns the bins as samples by features.
-        let (samples, features) = (x.shape()[0], x.shape()[1]);
-        let mut binned = vec![0_u8; samples * features];
-        for (feature, column) in columns.iter().enumerate() {
-            for (sample, &bin) in column.iter().enumerate() {
-                binned[sample * features + feature] = bin;
+        // `fit_transform`: the fit raises for an empty matrix.
+        let mapper = match BinMapper::fit(&x, seed) {
+            Ok(mapper) => mapper,
+            Err(error) => {
+                report.add(call.compare_outcome::<Value>(Err(raised(call, error.name(), &error))));
+                continue;
             }
-        }
+        };
+        let columns = mapper.transform(&x).expect("the fitted matrix");
         let n_bins: Vec<i64> = mapper
             .n_bins_non_missing
             .iter()
@@ -104,11 +117,25 @@ fn bin_mapper() -> Result<(), Error> {
         report.add(call.compare_result(Value::map([
             ("bin_thresholds", thresholds(&mapper.bin_thresholds)),
             ("n_bins_non_missing", Value::from(n_bins)),
-            (
-                "binned",
-                Value::Array(Array::from_u8(&[samples, features], &binned)),
-            ),
+            ("binned", binned(x.shape()[0], &columns)),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn bin_mapper_transform() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/binning/bin_mapper_transform")?.calls {
+        let seed = u32::try_from(call.arg("random_seed")?.as_i64()?).expect("a seed of 32 bits");
+        let mapper =
+            BinMapper::fit(&call.arg("X")?.to_ndarray_f64()?, seed).expect("a matrix to fit");
+        let x_transform = call.arg("X_transform")?.to_ndarray_f64()?;
+        report.add(call.compare_outcome(match mapper.transform(&x_transform) {
+            Ok(columns) => Ok(binned(x_transform.shape()[0], &columns)),
+            Err(error) => Err(raised(call, error.name(), &error)),
+        }));
     }
     report.finish();
     Ok(())
@@ -126,20 +153,57 @@ fn random_seed() -> Result<(), Error> {
     Ok(())
 }
 
+/// Returns what the target's `choice` returns: the drawn rows and the next 32 random bits.
+fn choice_outcome(
+    call: &Call,
+    seed: u32,
+    population: usize,
+    size: usize,
+) -> Result<Value, &'static str> {
+    let mut random_state = RandomState::new(seed);
+    match random_state.choice(population, size) {
+        Ok(drawn) => {
+            let drawn: Vec<i64> = drawn
+                .into_iter()
+                .map(|row| i64::try_from(row).expect("a row index"))
+                .collect();
+            Ok(Value::map([
+                ("drawn", Value::from(drawn)),
+                ("next_draw", Value::from(i64::from(random_state.next_u32()))),
+            ]))
+        }
+        Err(error) => Err(raised(call, error.name(), &error)),
+    }
+}
+
 #[test]
 fn choice() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("gbm/random/choice")?.calls {
         let seed = u32::try_from(call.arg("seed")?.as_i64()?).expect("a seed of 32 bits");
-        let drawn = RandomState::new(seed).choice(
+        report.add(call.compare_outcome(choice_outcome(
+            call,
+            seed,
             call.arg("population")?.as_usize()?,
             call.arg("size")?.as_usize()?,
-        );
-        let drawn: Vec<i64> = drawn
-            .into_iter()
-            .map(|row| i64::try_from(row).expect("a row index"))
-            .collect();
-        report.add(call.compare_result(drawn));
+        )));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn choice_above_2_63() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/random/choice_above_2_63")?.calls {
+        let seed = u32::try_from(call.arg("seed")?.as_i64()?).expect("a seed of 32 bits");
+        let population = (1_usize << 63) + call.arg("excess")?.as_usize()?;
+        report.add(call.compare_outcome(choice_outcome(
+            call,
+            seed,
+            population,
+            call.arg("size")?.as_usize()?,
+        )));
     }
     report.finish();
     Ok(())
@@ -175,8 +239,11 @@ fn params(call: &Call) -> Result<Params, Error> {
             .expect("a count of 32 bits"),
         l2_regularization: call.arg("l2_regularization")?.as_f64()?,
         monotonic_cst,
-        // The reference always passes `random_state=0`.
-        random_state: 0,
+        // The reference always passes `random_state=0`, `fit_predict_seeded` another one.
+        random_state: match call.arg("random_state") {
+            Err(_) => 0,
+            Ok(value) => u32::try_from(value.as_i64()?).expect("a seed of 32 bits"),
+        },
     })
 }
 
@@ -187,7 +254,7 @@ fn fit_predict(
     y: &[f64],
     x_predict: &NdArray<f64>,
     params: &Params,
-) -> Result<Value, ValueError> {
+) -> Result<Value, FitError> {
     let model = HistGradientBoostingRegressor::fit(x, y, params)?;
     let nodes = || model.predictors.iter().flat_map(|tree| tree.nodes.iter());
     let train_prediction = model.predict(x)?;
@@ -251,7 +318,7 @@ fn replay_fit_predict(name: &str) -> Result<(), Error> {
         );
         report.add(call.compare_outcome(match &actual {
             Ok(result) => Ok(result.clone()),
-            Err(error) => Err(raised(call, error)),
+            Err(error) => Err(raised(call, error.name(), error)),
         }));
     }
     report.finish();
@@ -271,6 +338,11 @@ fn regressor_sweep() -> Result<(), Error> {
 #[test]
 fn regressor_subsample() -> Result<(), Error> {
     replay_fit_predict("gbm/regressor/subsample")
+}
+
+#[test]
+fn regressor_random_state() -> Result<(), Error> {
+    replay_fit_predict("gbm/regressor/random_state")
 }
 
 #[test]

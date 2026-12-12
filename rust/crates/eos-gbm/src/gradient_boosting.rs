@@ -9,13 +9,16 @@
 
 use eos_numeric::NdArray;
 
-use crate::ValueError;
 use crate::binning::{BinMapper, MISSING_VALUES_BIN};
 use crate::grower::{GrowerParams, TreeGrower};
 use crate::loss;
 use crate::predictor::TreePredictor;
 use crate::random::random_seed;
 use crate::splitting::MonotonicConstraint;
+use crate::{FitError, InvalidParameterError, ValueError};
+
+/// The estimator name in the messages of `check_array`.
+const ESTIMATOR: Option<&str> = Some("HistGradientBoostingRegressor");
 
 /// The parameters of `HistGradientBoostingRegressor` that the reference sets. All others
 /// have the defaults of scikit-learn 1.9.1, and `early_stopping` is `False`.
@@ -33,9 +36,55 @@ pub struct Params {
     pub l2_regularization: f64,
     /// One constraint per feature, `None` for no constraints (`monotonic_cst`).
     pub monotonic_cst: Option<Vec<MonotonicConstraint>>,
-    /// The seed (`random_state`). It only selects the rows the bin thresholds are computed
-    /// from when there are more than 200 000 rows.
+    /// The seed (`random_state`). Every fit draws two seeds from it; the first one selects
+    /// the rows the bin thresholds are computed from, which changes the result only when
+    /// there are more than 200 000 rows.
     pub random_state: u32,
+}
+
+impl Params {
+    /// Checks the parameters like `BaseEstimator._validate_params`, which `fit` calls
+    /// before it looks at the data (`sklearn/base.py:_fit_context`).
+    ///
+    /// Port of `sklearn/utils/_param_validation.py:validate_parameter_constraints` with the
+    /// `_parameter_constraints` of `BaseHistGradientBoosting`: the parameters are checked
+    /// in the alphabetical order of their Python names (`get_params` sorts them) and the
+    /// first one outside its range is reported. A float `Interval` rejects NaN and, with
+    /// the open upper end `inf`, also infinity. `monotonic_cst` and `random_state` cannot
+    /// be invalid here, and the parameters the reference does not set keep their valid
+    /// defaults.
+    ///
+    /// # Errors
+    ///
+    /// The [`InvalidParameterError`] of the first parameter outside its range.
+    pub fn validate(&self) -> Result<(), InvalidParameterError> {
+        // `Interval(Real, 0, None, closed="left")`
+        let l2_regularization = self.l2_regularization;
+        if l2_regularization.is_nan()
+            || l2_regularization < 0.0
+            || l2_regularization >= f64::INFINITY
+        {
+            return Err(InvalidParameterError::L2Regularization(l2_regularization));
+        }
+        // `Interval(Real, 0, None, closed="neither")`
+        let learning_rate = self.learning_rate;
+        if learning_rate.is_nan() || learning_rate <= 0.0 || learning_rate >= f64::INFINITY {
+            return Err(InvalidParameterError::LearningRate(learning_rate));
+        }
+        // `Interval(Integral, 1, None, closed="left")`
+        if self.max_iter < 1 {
+            return Err(InvalidParameterError::MaxIter(self.max_iter));
+        }
+        // `Interval(Integral, 2, None, closed="left")` or `None`
+        if self.max_leaf_nodes < 2 {
+            return Err(InvalidParameterError::MaxLeafNodes(self.max_leaf_nodes));
+        }
+        // `Interval(Integral, 1, None, closed="left")`
+        if self.min_samples_leaf < 1 {
+            return Err(InvalidParameterError::MinSamplesLeaf(self.min_samples_leaf));
+        }
+        Ok(())
+    }
 }
 
 /// A fitted `HistGradientBoostingRegressor`.
@@ -62,10 +111,16 @@ fn samples_and_features(x: &NdArray<f64>) -> (usize, usize) {
 fn check_x(x: &NdArray<f64>) -> Result<(usize, usize), ValueError> {
     let (samples, features) = samples_and_features(x);
     if samples == 0 {
-        return Err(ValueError::NoSamples { features });
+        return Err(ValueError::NoSamples {
+            features,
+            estimator: ESTIMATOR,
+        });
     }
     if features == 0 {
-        return Err(ValueError::NoFeatures { samples });
+        return Err(ValueError::NoFeatures {
+            samples,
+            estimator: ESTIMATOR,
+        });
     }
     Ok((samples, features))
 }
@@ -75,31 +130,37 @@ impl HistGradientBoostingRegressor {
     /// .fit(x, y)`.
     ///
     /// Port of `BaseHistGradientBoosting.fit`. `x` holds one row per sample; NaN is a
-    /// missing value.
+    /// missing value. The model keeps no column names: build the columns of `x` in the
+    /// same order for `fit` and [`predict`](Self::predict).
     ///
     /// # Errors
     ///
-    /// The `ValueError`s of the reference: an empty matrix, a target that is not finite,
-    /// another number of targets than rows, constraints that do not fit the features and
-    /// a feature without any value.
+    /// The exceptions of the reference: [`FitError::InvalidParameter`] for the first
+    /// parameter outside its range ([`Params::validate`]), before any check of the data;
+    /// then [`FitError::Value`] for an empty matrix, a target that is not finite, another
+    /// number of targets than rows, constraints that do not fit the features and a feature
+    /// without any value.
     ///
     /// # Panics
     ///
     /// If `x` does not have two dimensions.
-    pub fn fit(x: &NdArray<f64>, y: &[f64], params: &Params) -> Result<Self, ValueError> {
+    pub fn fit(x: &NdArray<f64>, y: &[f64], params: &Params) -> Result<Self, FitError> {
+        // `_fit_context`: `self._validate_params()`
+        params.validate()?;
         let (n_samples, n_features) = check_x(x)?;
         // `_check_y`
         if y.iter().any(|target| target.is_nan()) {
-            return Err(ValueError::TargetNan);
+            return Err(ValueError::TargetNan.into());
         }
         if y.iter().any(|target| target.is_infinite()) {
-            return Err(ValueError::TargetInfinite);
+            return Err(ValueError::TargetInfinite.into());
         }
         if y.len() != n_samples {
             return Err(ValueError::InconsistentSamples {
                 features: n_samples,
                 targets: y.len(),
-            });
+            }
+            .into());
         }
         // `_check_monotonic_cst`
         let monotonic_cst = match &params.monotonic_cst {
@@ -109,13 +170,14 @@ impl HistGradientBoostingRegressor {
                 return Err(ValueError::MonotonicShape {
                     constraints: constraints.len(),
                     features: n_features,
-                });
+                }
+                .into());
             }
         };
 
         // Bin the data
         let bin_mapper = BinMapper::fit(x, random_seed(params.random_state))?;
-        let x_binned = bin_mapper.transform(x);
+        let x_binned = bin_mapper.transform(x)?;
         // Uses binned data to check for missing values
         let has_missing_values: Vec<bool> = x_binned
             .iter()
@@ -158,6 +220,12 @@ impl HistGradientBoostingRegressor {
     /// Port of `HistGradientBoostingRegressor.predict`, `_raw_predict` and
     /// `_predict_iterations`: the baseline plus the leaf value of each tree, added in the
     /// order of the trees. The link of the loss is the identity.
+    ///
+    /// The model keeps no column names. The reference fits on a data frame, and
+    /// scikit-learn rejects a frame to predict whose column names differ from the fitted
+    /// ones or come in another order; here only the number of columns is checked, so the
+    /// caller must build the columns of `x` in the same order as for
+    /// [`fit`](Self::fit).
     ///
     /// # Errors
     ///

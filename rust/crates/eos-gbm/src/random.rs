@@ -2,9 +2,11 @@
 //!
 //! Port of the parts of `numpy.random.RandomState` that
 //! `sklearn/ensemble/_hist_gradient_boosting/gradient_boosting.py:BaseHistGradientBoosting.fit`
-//! and `binning.py:_BinMapper.fit` use: seeding with an integer, `randint` below a bound
-//! of at most 32 bits and `choice` with replacement. The generator is the Mersenne Twister
-//! MT19937 (`numpy/random/src/mt19937/mt19937.c`).
+//! and `binning.py:_BinMapper.fit` use: seeding with an integer, `randint` and `choice`
+//! with replacement. The generator is the Mersenne Twister MT19937
+//! (`numpy/random/src/mt19937/mt19937.c`).
+
+use crate::ValueError;
 
 /// Number of words of the generator state.
 const STATE_WORDS: usize = 624;
@@ -67,24 +69,49 @@ impl RandomState {
         word
     }
 
+    /// Returns the next 64 random bits: two draws of 32 bits, the first one high.
+    /// Port of `mt19937.h:mt19937_next64`.
+    pub fn next_u64(&mut self) -> u64 {
+        let high = u64::from(self.next_u32());
+        (high << 32) | u64::from(self.next_u32())
+    }
+
     /// Returns a random integer in `0..=max`.
     ///
     /// Port of `numpy/random/src/distributions/distributions.c:
-    /// buffered_bounded_masked_uint32`, the path of the legacy `randint` for a range of
-    /// at most 32 bits: draws of 32 bits are masked to the bits of `max` and rejected
-    /// while they exceed it. A range of one value draws nothing.
-    pub fn bounded(&mut self, max: u32) -> u32 {
+    /// random_bounded_uint64_fill` for one value with the masked method of the legacy
+    /// `randint` (`buffered_bounded_masked_uint32`, `bounded_masked_uint64`): a range of
+    /// one value draws nothing; a `max` of at most 32 bits takes draws of 32 bits (all of
+    /// them for `u32::MAX`), a larger one draws of 64 bits; the draws are masked to the
+    /// bits of `max` and rejected while they exceed it.
+    pub fn bounded(&mut self, max: u64) -> u64 {
         if max == 0 {
             return 0;
         }
+        // `gen_mask`: the smallest bit mask that covers `max`.
         let mut mask = max;
         mask |= mask >> 1;
         mask |= mask >> 2;
         mask |= mask >> 4;
         mask |= mask >> 8;
         mask |= mask >> 16;
+        mask |= mask >> 32;
+        if max <= u64::from(u32::MAX) {
+            if max == u64::from(u32::MAX) {
+                return u64::from(self.next_u32());
+            }
+            loop {
+                let value = u64::from(self.next_u32()) & mask;
+                if value <= max {
+                    return value;
+                }
+            }
+        }
+        if max == u64::MAX {
+            return self.next_u64();
+        }
         loop {
-            let value = self.next_u32() & mask;
+            let value = self.next_u64() & mask;
             if value <= max {
                 return value;
             }
@@ -95,15 +122,29 @@ impl RandomState {
     /// `population`.
     ///
     /// Port of `numpy/random/mtrand.pyx:RandomState.choice` without probabilities, which is
-    /// `randint(0, population, size)`.
+    /// `randint(0, population, size)` of `int64` (`_bounded_integers.pyx.in:_rand_int64`):
+    /// no draws for a size of 0 or a population of one.
     ///
-    /// # Panics
+    /// # Errors
     ///
-    /// If `population` is 0 (numpy raises `ValueError`) or does not fit 32 bits.
-    pub fn choice(&mut self, population: usize, size: usize) -> Vec<usize> {
-        assert!(population > 0, "a must be greater than 0");
-        let max = u32::try_from(population - 1).expect("population of at most 2^32");
-        (0..size).map(|_| self.bounded(max) as usize).collect()
+    /// [`ValueError::EmptyPopulation`] for draws from a population of 0 and
+    /// [`ValueError::HighOutOfBounds`] for a population above `2^63`.
+    pub fn choice(&mut self, population: usize, size: usize) -> Result<Vec<usize>, ValueError> {
+        if population == 0 && size != 0 {
+            return Err(ValueError::EmptyPopulation);
+        }
+        // `if np.prod(size) == 0: return np.empty(size, dtype=np.int64)`
+        if size == 0 {
+            return Ok(Vec::new());
+        }
+        // `high -= 1`, then `if high > ub: raise`
+        let high = u64::try_from(population).expect("usize fits 64 bits") - 1;
+        if high > i64::MAX.unsigned_abs() {
+            return Err(ValueError::HighOutOfBounds);
+        }
+        Ok((0..size)
+            .map(|_| usize::try_from(self.bounded(high)).expect("an index below the population"))
+            .collect())
     }
 }
 
@@ -114,5 +155,6 @@ impl RandomState {
 /// first draw of a new `RandomState(random_state)`.
 #[must_use]
 pub fn random_seed(random_state: u32) -> u32 {
-    RandomState::new(random_state).bounded(u32::MAX - 1)
+    let seed = RandomState::new(random_state).bounded(u64::from(u32::MAX - 1));
+    u32::try_from(seed).expect("a draw below 2^32 - 1")
 }

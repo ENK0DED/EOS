@@ -48,9 +48,10 @@ fn unique(values: &[f64]) -> Vec<f64> {
 /// that are sorted already.
 ///
 /// Port of `_function_base_impl.py:_quantile`: the position of a percentile is
-/// `n * q - 1`. A whole position takes the mean of that value and the next one, any other
-/// the next value. The mean is numpy's `_lerp` with a weight of 0.5, which is
-/// `b - (b - a) * 0.5` and not `(a + b) / 2`.
+/// `n * q - 1`. Both cases are numpy's `_lerp` of that value `a` and the next one `b`: a
+/// whole position takes the weight 0.5, `b - (b - a) * 0.5` and not `(a + b) / 2`, any
+/// other position the weight 1, `b - (b - a) * 0`. That is `b`, unless `b - a` overflows
+/// to infinity: then it is NaN.
 fn percentile_averaged_inverted_cdf(sorted: &[f64], percentiles: &[f64]) -> Vec<f64> {
     let count = sorted.len();
     #[allow(clippy::cast_precision_loss)]
@@ -194,6 +195,31 @@ pub struct BinMapper {
     pub n_bins_non_missing: Vec<u32>,
 }
 
+/// Checks a matrix to bin like `validation.py:check_array`, which the bin mapper calls
+/// without an estimator: at least one row and one column. NaN and infinity are allowed.
+///
+/// # Panics
+///
+/// If `x` does not have two dimensions.
+fn check_array(x: &NdArray<f64>) -> Result<(usize, usize), ValueError> {
+    let &[n_samples, n_features] = x.shape() else {
+        panic!("expected two dimensions, found shape {:?}", x.shape());
+    };
+    if n_samples == 0 {
+        return Err(ValueError::NoSamples {
+            features: n_features,
+            estimator: None,
+        });
+    }
+    if n_features == 0 {
+        return Err(ValueError::NoFeatures {
+            samples: n_samples,
+            estimator: None,
+        });
+    }
+    Ok((n_samples, n_features))
+}
+
 impl BinMapper {
     /// Returns the bin mapper fitted on a matrix of samples by features.
     ///
@@ -203,17 +229,20 @@ impl BinMapper {
     ///
     /// # Errors
     ///
-    /// [`ValueError::EmptyFeature`] if a feature holds only missing values.
+    /// [`ValueError::NoSamples`] and [`ValueError::NoFeatures`] for a matrix without rows
+    /// or columns (`check_array`, without an estimator name), [`ValueError::EmptyFeature`]
+    /// if a feature holds only missing values.
     ///
     /// # Panics
     ///
     /// If `x` does not have two dimensions.
     pub fn fit(x: &NdArray<f64>, random_seed: u32) -> Result<Self, ValueError> {
-        let &[n_samples, n_features] = x.shape() else {
-            panic!("expected two dimensions, found shape {:?}", x.shape());
+        let (n_samples, n_features) = check_array(x)?;
+        let subset = if n_samples > SUBSAMPLE {
+            Some(RandomState::new(random_seed).choice(n_samples, SUBSAMPLE)?)
+        } else {
+            None
         };
-        let subset = (n_samples > SUBSAMPLE)
-            .then(|| RandomState::new(random_seed).choice(n_samples, SUBSAMPLE));
         let mut bin_thresholds = Vec::with_capacity(n_features);
         let mut n_bins_non_missing = Vec::with_capacity(n_features);
         for feature in 0..n_features {
@@ -236,24 +265,28 @@ impl BinMapper {
     ///
     /// Port of `binning.py:_BinMapper.transform` and `_binning.pyx:_map_to_bins`.
     ///
+    /// # Errors
+    ///
+    /// [`ValueError::NoSamples`] and [`ValueError::NoFeatures`] for a matrix without rows
+    /// or columns, then [`ValueError::TransformFeatureCount`] for another number of
+    /// features than the fitted matrix.
+    ///
     /// # Panics
     ///
-    /// If `x` does not have two dimensions or another number of features than the fitted
-    /// matrix.
-    #[must_use]
-    pub fn transform(&self, x: &NdArray<f64>) -> Vec<Vec<u8>> {
-        let &[_, n_features] = x.shape() else {
-            panic!("expected two dimensions, found shape {:?}", x.shape());
-        };
-        assert!(
-            n_features == self.bin_thresholds.len(),
-            "This estimator was fitted with {} features but {n_features} got passed to transform()",
-            self.bin_thresholds.len()
-        );
-        self.bin_thresholds
+    /// If `x` does not have two dimensions.
+    pub fn transform(&self, x: &NdArray<f64>) -> Result<Vec<Vec<u8>>, ValueError> {
+        let (_, n_features) = check_array(x)?;
+        if n_features != self.n_bins_non_missing.len() {
+            return Err(ValueError::TransformFeatureCount {
+                fitted: self.n_bins_non_missing.len(),
+                found: n_features,
+            });
+        }
+        Ok(self
+            .bin_thresholds
             .iter()
             .enumerate()
             .map(|(feature, thresholds)| map_col_to_bins(&column(x, feature), thresholds))
-            .collect()
+            .collect())
     }
 }
