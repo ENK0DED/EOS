@@ -161,9 +161,13 @@ def main(arguments: Optional[list[str]] = None) -> int:
                     print(f"  FAILED: {name}: the recording failed\n{log}")
                 else:
                     texts[name] = text
+    if failed:
+        # Nothing is written or removed: a failed recording keeps every case file as it is.
+        print(f"rest: {len(names) - len(texts)} of {len(names)} recordings failed, no file changed")
+        return 1
     stale = []
     if options.cases == ["all"] and folder.is_dir():
-        stale = sorted(set(fmt.case_names(folder)) - set(texts))
+        stale = sorted(set(fmt.case_names(folder)) - set(names))
     exchanges = sum(len(json.loads(text)["exchanges"]) for text in texts.values())
     if not options.check:
         for name, text in texts.items():
@@ -174,7 +178,7 @@ def main(arguments: Optional[list[str]] = None) -> int:
             fmt.case_path(name, folder).unlink()
             print(f"  removed {name}")
         print(f"rest: wrote {len(texts)} cases, {exchanges} exchanges")
-        return 1 if failed else 0
+        return 0
     for name in stale:
         failed = True
         print(f"  FAILED: {name}: not produced by a scenario")

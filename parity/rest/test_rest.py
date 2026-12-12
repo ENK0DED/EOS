@@ -4,6 +4,7 @@ import copy
 import json
 import os
 import re
+import shutil
 import subprocess  # noqa: S404 - runs the recorder with fixed arguments
 import sys
 from pathlib import Path
@@ -134,6 +135,32 @@ class TestCoverage:
             if not any(sent == method and pattern.match(target) for sent, target in requests):
                 missing.append(f"{method} {path}")
         assert missing == []
+
+
+class TestRecorder:
+    """What the recorder writes and removes."""
+
+    def test_a_failed_recording_changes_no_file(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from parity import reference
+        from parity.rest import record
+
+        folder = tmp_path / "golden"
+        shutil.copytree(fmt.GOLDEN, folder)
+        before = {path: path.read_bytes() for path in folder.rglob("*.json")}
+
+        def record_one(name: str, scratch: Path) -> tuple[str, str | None, str]:
+            if name == "a/health":
+                return name, None, "injected failure"
+            return name, fmt.case_path(name).read_text(encoding="ascii"), ""
+
+        monkeypatch.setenv(record.golden_record._PINNED_MARK, "1")
+        monkeypatch.setattr(record.golden_record, "check_pinned", lambda: None)
+        monkeypatch.setattr(reference, "check", lambda: None)
+        monkeypatch.setattr(record, "_record_one", record_one)
+        assert record.main(["--out", str(folder), "all"]) == 1
+        assert {path: path.read_bytes() for path in folder.rglob("*.json")} == before
 
 
 class TestDeterminism:
