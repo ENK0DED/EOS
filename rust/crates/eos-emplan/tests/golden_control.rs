@@ -102,93 +102,87 @@ fn registry() -> &'static Registry {
 const SUBCLASS_INSTANCE: &str = "pydantic returns an instance of a subclass (the `...Description` \
      of a `...Definition`) as it is, eos-pydantic has no class inheritance and refuses it";
 
-// WAITING: eos-pydantic: strict JSON after a before model validator keeps the JSON rules.
-const STRICT_JSON_AFTER_BEFORE: &str = "after the before validator `accept_resource_id`, \
-     eos-pydantic validates the dict it returned with the strict rules of Python input (the \
-     enum `commodity_quantity` needs a member: `is_instance_of`), pydantic-core keeps those of \
-     the JSON input (a value of the enum); all strict JSON calls of the case";
-
 /// The calls of the cases of this file that the replay does not compare.
 const SKIPS: &[Skip] = &[
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "minimal UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "minimal Berlin json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "full UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "full Berlin json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "id None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "id int UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "id bool UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "execution_time None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "execution_time timestamp UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "abnormal_condition None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "type None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "type int UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "power_constraints_id None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "power_constraints_id int UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "power_constraints_id bool UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/pebc_instruction/validate",
         label: "power_envelopes None UTC json_strict",
-        reason: STRICT_JSON_AFTER_BEFORE,
+        reason: common::STRICT_JSON_AFTER_BEFORE,
     },
     Skip {
         case: "emplan/control/ombc_system_definition/validate",
@@ -398,10 +392,6 @@ fn duration() -> Result<(), Error> {
     Ok(())
 }
 
-/// The reason the replay does not compare the input after a call that changed it.
-const INPUT_CHANGED: &str = "accept_resource_id changes the dict of the caller in Python \
-     (pops `resource_id`, writes `id`); the port validates a copy and leaves the input as it was";
-
 #[test]
 fn validate_input_after() -> Result<(), Error> {
     let mut report = Report::new();
@@ -420,7 +410,7 @@ fn validate_input_after() -> Result<(), Error> {
         if compare_identical("input", after, data).is_ok() {
             report.add(call.compare_result_entry("input_after", common::encode(&input)));
         } else {
-            call.skip_result_entry("input_after", INPUT_CHANGED);
+            call.skip_result_entry("input_after", common::INPUT_CHANGED);
         }
     }
     report.finish();

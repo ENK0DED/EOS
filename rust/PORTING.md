@@ -7979,19 +7979,24 @@ Requests for eos-pydantic:
 ## The energy management plan (`eos-emplan`)
 
 `akkudoktoreos/core/emplan.py`, module `eos_emplan::emplan` (one submodule per part:
-`enums`, `values`, `instruction`, `pebc`, `ppbc`, `ombc`, `frbc`, `ddbc`, `ids`). Built on `eos-coremodel` (`PydanticBaseModel`, its dumps, the
+`enums`, `values`, `instruction`, `pebc`, `ppbc`, `ombc`, `frbc`, `ddbc`, `plan`, `ids`). Built on `eos-coremodel` (`PydanticBaseModel`, its dumps, the
 hints of the descriptions), `eos-pydantic` (validation), `eos-pydantic-time` (the
 `pendulum_dt.DateTime` and `pendulum_dt.Duration` fields) and `eos-time` (clock and zones
 of a call).
 
-Ported so far: the ten enums, the fourteen leaf value models (`PowerValue` to
+Ported: the whole module. The ten enums, the fourteen leaf value models (`PowerValue` to
 `PowerForecast`), `BaseInstruction` and the 48 classes of the five control types (PEBC,
-PPBC, OMBC, FRBC, DDBC) with `duration()`.
+PPBC, OMBC, FRBC, DDBC) with `duration()`, the unions `ResourceStatus` and
+`EnergyManagementInstruction`, and `EnergyManagementPlan` with its six methods.
 
 Recorded with the helpers of `parity/emplanmodels.py` by `parity/targets/emplanleaf.py`
 (golden `parity/golden/emplan/leaf`, 17 cases, 1,996 calls; replayed by
 `crates/eos-emplan/tests/golden_leaf.rs`) and `parity/targets/emplancontrol.py`
-(`emplan/control`, 53 cases, 6,445 calls; `tests/golden_control.rs`). Values cross in the form of
+(`emplan/control`, 53 cases, 6,445 calls; `tests/golden_control.rs`) and
+`parity/targets/emplanplan.py` (`emplan/plan`, 5 cases, 455 calls; `tests/golden_plan.rs`).
+The plans of `emplan/plan` are those of a day as the optimization writes them, across the
+night of the change to winter time in Berlin (02:00 to 03:00 twice), of PEBC instructions
+with an end, of equal execution times, and without instructions. Values cross in the form of
 `parity/pydantictimecodec.py`, decoded and encoded by `eos-pydantic-time/tests/common`.
 Every call runs in its own context: a frozen clock, a local zone (UTC or
 Europe/Berlin), the bundled zone data, and the counted UUIDs below. No case uses a
@@ -8012,6 +8017,10 @@ value of every member in order. For the instruction classes in addition the inpu
 `base_instruction/validate` (the abstract class), `instruction/duration`,
 `instruction/validate_input_after` (the dict of the caller) and `instruction/real_uuid`
 (the system `uuid4`, by its shape). The dump case of `control` dumps the full inputs only.
+`plan/validate_status` validates `ResourceStatus` in a model that holds it (`StatusHolder`,
+declared in the target and in the test); `plan/plan_method` calls each method on each plan
+and records the result or the exception and `valid_from`, `valid_until` and the
+instructions after the call.
 
 ### Rules, each with the case that proves it
 
@@ -8071,6 +8080,37 @@ value of every member in order. For the instruction classes in addition the inpu
 - `FRBCInstruction._reject_bool_threshold` (before) refuses a bool as `value_error` in
   python and JSON; `ge=0` and `allow_inf_nan=False` follow (`frbc_instruction/validate`
   "input threshold true UTC json", "peak_shaving_threshold_w nan UTC python").
+- `ResourceStatus` and `EnergyManagementInstruction` are tagged unions by `type`: a missing
+  tag is `union_tag_not_found`, an unknown or non-string one `union_tag_invalid` with the
+  list of tags (`plan/validate_status` "missing tag python", "int tag python";
+  `energy_management_plan/validate` "input unknown tag UTC json", "input tag of a status
+  UTC python"); the error path holds the tag ("input invalid inside UTC python":
+  `instructions.0.FRBCInstruction.operation_mode_factor`); an instance of a member passes
+  as it is ("input instruction instance UTC python"), one of another class fails by its tag
+  as `union_tag_invalid` ("input status instance UTC python"). `instructions` is described as
+  `list[Annotated[Union[...], FieldInfo(..., discriminator='type')]]` (`describe`).
+- The instructions of a plan given with `resource_id` take the counted ids in the order of
+  the list ("input two resource ids UTC python").
+- `add_instruction` appends without validation, sorts by the timestamp of
+  `execution_time` (stable: equal times keep their order) and updates the range: an empty
+  plan is valid from `to_datetime()` (local zone, clock of the call) without end;
+  otherwise `valid_from` is the earliest execution time (the first of equal ones), and
+  `valid_until` is `None` once an instruction is open-ended, else the latest
+  `execution_time + duration()` of pendulum (`P1D` across the change of time is 25 hours).
+  A value that is no instruction stays appended and the sort raises `AttributeError`
+  ("'dict' object has no attribute 'execution_time'") with the list unchanged (`plan_method`
+  "envelopes add_instruction pebc", "ties add_instruction tie", "day add_instruction
+  dict", "empty add_instruction frbc").
+- `clear` empties the list, `valid_from` is now, `valid_until` `None` ("day clear Berlin").
+- `get_resources`: each `resource_id` once, in the order of the instructions ("day
+  get_resources UTC").
+- `get_active_instructions(now)`: nothing at or after `valid_until`; per resource, in the
+  order it first has an instruction that started (`execution_time <= now`), the latest one
+  (the first of equal ones), if open-ended or `now` before its end ("day
+  get_active_instructions late", "second 02:30", "in Berlin", "ties ... ties noon").
+- `get_next_instruction(now)`: the earliest that starts after `now`, the first of equal
+  ones ("ties get_next_instruction ties morning"); `get_instructions_for_resource` compares
+  with `==` ("ties get_instructions_for_resource ''", "ties ... int").
 
 ### Factories
 
@@ -8115,7 +8155,24 @@ value of every member in order. For the instruction classes in addition the inpu
   dict given to `model_validate` and writes `id` into it; the port validates a copy and
   leaves the input as it was. `instruction/validate_input_after` compares the input after
   the call where Python left it unchanged and skips it where Python changed it. No caller
-  in EOS reads the dict afterwards (`optimization/solution.py` passes keywords).
+  in EOS reads the dict afterwards (`optimization/solution.py` passes keywords). An error
+  whose input is the plan shows those changed dicts in Python: three calls of
+  `energy_management_plan/validate` are skipped (`INPUT_CHANGED`), and 14 strict JSON calls
+  with a `PEBCInstruction` for the reason above.
+- **The unions inside `list[...]`.** `eos-pydantic` applies a discriminator to a field
+  only. `plan::resource_status()` and `plan::energy_management_instruction()` are types
+  whose core schema is the tagged union `eos-pydantic` builds for a field
+  `Union[...] = Field(discriminator="type")` of a class it does not keep.
+  `// WAITING: eos-pydantic: a discriminator inside Annotated in a container`. Other
+  crates that hold `ResourceStatus` (`devices/devices.py`: in a dict and a tuple) use
+  these, with `plan::resource_status_hint()` for the description.
+- **Deep values.** A deep JSON input ends in the error of the JSON parser; a
+  `resource_id` of 2,000 nested lists makes its id with `str()`
+  (`deep_inputs_do_not_end_the_process`, on a stack of 2 MiB). Python's `RecursionError`
+  of `str()` beyond its limit is not ported; `eos-pydantic` drops a `Value` recursively, so
+  a caller cannot build a much deeper one.
+- `logger.error` of `get_active_instructions` sits in a branch that cannot run (a group
+  without instructions) and is not ported.
 
 ### Deliberate changes and the case that failed
 
@@ -8137,3 +8194,14 @@ value of every member in order. For the instruction classes in addition the inpu
 | `BaseInstruction` not refused | `base_instruction/validate` |
 | `OMBCStatus` with `ge=0` instead of `ge=0.0` | `describe` |
 | `PEBCInstruction.duration()` keeps the last of equal envelopes | none: equal sums are the same value, no case can tell them apart |
+| `add_instruction` sorts descending | `plan_method` |
+| `max` and `min` of the plan keep the last of equal ones | `plan_method` (each) |
+| Instructions that start at `now` count as future | `plan_method` |
+| `get_active_instructions` still active at `valid_until` | `plan_method` (after `valid_until` was added to the day plan; first round: none) |
+| `_update_time_range` ignores open-ended instructions | `plan_method` |
+| `get_resources` keeps duplicates | `plan_method` |
+| `clear` keeps `valid_until` | `plan_method` (after the same addition; first round: none) |
+| `to_datetime()` in UTC instead of the local zone | `plan_method` |
+| An instruction active also at its end | `plan_method` |
+| The list without the value appended when the sort raises | `plan_method` |
+| The unions without discriminator | `energy_management_plan/validate`, `validate_status`, `dump`, `plan_method` |

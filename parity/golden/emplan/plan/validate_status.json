@@ -1,0 +1,3074 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/plan/validate_status",
+ "function": "parity.targets.emplanplan:validate_status",
+ "description": "The union ResourceStatus in a field: each status class by its tag, tags that are missing, unknown or no string, inputs that are no dict, and instances.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PowerMeasurement python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+     "values": [
+      "list",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+      }
+     ],
+     "type": "PowerMeasurement"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=PowerMeasurement(type='PowerMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=230.5)]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "PowerMeasurement",
+        {
+         "type": "PowerMeasurement",
+         "measurement_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "values": [
+          "list",
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "ELECTRIC.POWER.L1",
+            "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ]
+         ]
+        },
+        ["measurement_timestamp", "type", "values"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "PowerMeasurement",
+       "measurement_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "PowerMeasurement",
+       "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"PowerMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":230.5}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"PowerMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 230.5}]}}"
+    }
+   }
+  },
+  {
+   "label": "PowerMeasurement strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+     "values": [
+      "list",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+      }
+     ],
+     "type": "PowerMeasurement"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "PowerMeasurement", "values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus.PowerMeasurement.values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"PowerMeasurement\",\"values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "PowerMeasurement json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"measurement_timestamp\": \"2024-10-27T02:30:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 230.5}], \"type\": \"PowerMeasurement\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=PowerMeasurement(type='PowerMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=230.5)]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "PowerMeasurement",
+        {
+         "type": "PowerMeasurement",
+         "measurement_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "values": [
+          "list",
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "ELECTRIC.POWER.L1",
+            "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ]
+         ]
+        },
+        ["measurement_timestamp", "type", "values"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "PowerMeasurement",
+       "measurement_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "PowerMeasurement",
+       "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "406cd00000000000", "repr": "230.5"}
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"PowerMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":230.5}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"PowerMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 230.5}]}}"
+    }
+   }
+  },
+  {
+   "label": "EnergyMeasurement python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "EnergyMeasurement",
+     "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+     "last_reset": "2024-01-01T00:00:00+01:00",
+     "values": [
+      "list",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+      },
+      {
+       "commodity_quantity": "HEAT.THERMAL_POWER",
+       "value": {"$f64": "400a000000000000", "repr": "3.25"}
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "EnergyMeasurement",
+        {
+         "type": "EnergyMeasurement",
+         "measurement_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "last_reset": [
+          "datetime",
+          "pydantic",
+          [2024, 1, 1, 0, 0, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "values": [
+          "list",
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "ELECTRIC.POWER.L1",
+            "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ],
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "HEAT.THERMAL_POWER",
+            "value": {"$f64": "400a000000000000", "repr": "3.25"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ]
+         ]
+        },
+        ["last_reset", "measurement_timestamp", "type", "values"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "EnergyMeasurement",
+       "measurement_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "last_reset": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+        },
+        {
+         "commodity_quantity": "HEAT.THERMAL_POWER",
+         "value": {"$f64": "400a000000000000", "repr": "3.25"}
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "EnergyMeasurement",
+       "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+       "last_reset": "2024-01-01T00:00:00+01:00",
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+        },
+        {
+         "commodity_quantity": "HEAT.THERMAL_POWER",
+         "value": {"$f64": "400a000000000000", "repr": "3.25"}
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}"
+    }
+   }
+  },
+  {
+   "label": "EnergyMeasurement strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "EnergyMeasurement",
+     "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+     "last_reset": "2024-01-01T00:00:00+01:00",
+     "values": [
+      "list",
+      {
+       "commodity_quantity": "ELECTRIC.POWER.L1",
+       "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+      },
+      {
+       "commodity_quantity": "HEAT.THERMAL_POWER",
+       "value": {"$f64": "400a000000000000", "repr": "3.25"}
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "EnergyMeasurement", "values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "EnergyMeasurement", "values", 1, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "2 validation errors for StatusHolder\nstatus.EnergyMeasurement.values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nstatus.EnergyMeasurement.values.1.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"EnergyMeasurement\",\"values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"EnergyMeasurement\",\"values\",1,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "EnergyMeasurement json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27T02:30:00+01:00\", \"last_reset\": \"2024-01-01T00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "EnergyMeasurement",
+        {
+         "type": "EnergyMeasurement",
+         "measurement_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "last_reset": [
+          "datetime",
+          "pydantic",
+          [2024, 1, 1, 0, 0, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ],
+         "values": [
+          "list",
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "ELECTRIC.POWER.L1",
+            "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ],
+          [
+           "model",
+           "PowerValue",
+           {
+            "commodity_quantity": "HEAT.THERMAL_POWER",
+            "value": {"$f64": "400a000000000000", "repr": "3.25"}
+           },
+           ["commodity_quantity", "value"],
+           null
+          ]
+         ]
+        },
+        ["last_reset", "measurement_timestamp", "type", "values"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "EnergyMeasurement",
+       "measurement_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "last_reset": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ],
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+        },
+        {
+         "commodity_quantity": "HEAT.THERMAL_POWER",
+         "value": {"$f64": "400a000000000000", "repr": "3.25"}
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "EnergyMeasurement",
+       "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+       "last_reset": "2024-01-01T00:00:00+01:00",
+       "values": [
+        "list",
+        {
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+        },
+        {
+         "commodity_quantity": "HEAT.THERMAL_POWER",
+         "value": {"$f64": "400a000000000000", "repr": "3.25"}
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}"
+    }
+   }
+  },
+  {
+   "label": "PPBCPowerProfileStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "PPBCPowerProfileStatus",
+        {
+         "type": "PPBCPowerProfileStatus",
+         "sequence_container_status": [
+          "list",
+          [
+           "model",
+           "PPBCPowerSequenceContainerStatus",
+           {
+            "power_profile_id": "dishwasher",
+            "sequence_container_id": "wash",
+            "selected_sequence_id": "seq-eco",
+            "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+            "status": "EXECUTING"
+           },
+           ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+           null
+          ]
+         ]
+        },
+        ["sequence_container_status", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+         "status": "EXECUTING"
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": "PT12M30S",
+         "status": "EXECUTING"
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}}"
+    }
+   }
+  },
+  {
+   "label": "PPBCPowerProfileStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "PPBCPowerProfileStatus",
+     "sequence_container_status": [
+      "list",
+      {
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "selected_sequence_id": "seq-eco",
+       "progress": "PT12M30S",
+       "status": "EXECUTING"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "PPBCPowerProfileStatus", "sequence_container_status", 0, "status"],
+       "msg": "Input should be an instance of PPBCPowerSequenceStatus",
+       "input": "EXECUTING",
+       "ctx": {
+        "class": "PPBCPowerSequenceStatus"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus.PPBCPowerProfileStatus.sequence_container_status.0.status\n  Input should be an instance of PPBCPowerSequenceStatus [type=is_instance_of, input_value='EXECUTING', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"PPBCPowerProfileStatus\",\"sequence_container_status\",0,\"status\"],\"msg\":\"Input should be an instance of PPBCPowerSequenceStatus\",\"input\":\"EXECUTING\",\"ctx\":{\"class\":\"PPBCPowerSequenceStatus\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "PPBCPowerProfileStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"PT12M30S\", \"status\": \"EXECUTING\"}]}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=PPBCPowerProfileStatus(type='PPBCPowerProfileStatus', sequence_container_status=[PPBCPowerSequenceContainerStatus(power_profile_id='dishwasher', sequence_container_id='wash', selected_sequence_id='seq-eco', progress=Duration(minutes=12, seconds=30), status='EXECUTING')]))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "PPBCPowerProfileStatus",
+        {
+         "type": "PPBCPowerProfileStatus",
+         "sequence_container_status": [
+          "list",
+          [
+           "model",
+           "PPBCPowerSequenceContainerStatus",
+           {
+            "power_profile_id": "dishwasher",
+            "sequence_container_id": "wash",
+            "selected_sequence_id": "seq-eco",
+            "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+            "status": "EXECUTING"
+           },
+           ["power_profile_id", "progress", "selected_sequence_id", "sequence_container_id", "status"],
+           null
+          ]
+         ]
+        },
+        ["sequence_container_status", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": ["duration", "pydantic", 0, 750, 0, 0, 0],
+         "status": "EXECUTING"
+        }
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "PPBCPowerProfileStatus",
+       "sequence_container_status": [
+        "list",
+        {
+         "power_profile_id": "dishwasher",
+         "sequence_container_id": "wash",
+         "selected_sequence_id": "seq-eco",
+         "progress": "PT12M30S",
+         "status": "EXECUTING"
+        }
+       ]
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"PPBCPowerProfileStatus\",\"sequence_container_status\":[{\"power_profile_id\":\"dishwasher\",\"sequence_container_id\":\"wash\",\"selected_sequence_id\":\"seq-eco\",\"progress\":\"PT12M30S\",\"status\":\"EXECUTING\"}]}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"PPBCPowerProfileStatus\", \"sequence_container_status\": [{\"power_profile_id\": \"dishwasher\", \"sequence_container_id\": \"wash\", \"selected_sequence_id\": \"seq-eco\", \"progress\": \"12 minutes 30 seconds\", \"status\": \"EXECUTING\"}]}}"
+    }
+   }
+  },
+  {
+   "label": "OMBCStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "OMBCStatus",
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=OMBCStatus(type='OMBCStatus', active_operation_mode_id='heat', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "OMBCStatus",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "OMBCStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "OMBCStatus",
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=OMBCStatus(type='OMBCStatus', active_operation_mode_id='heat', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "OMBCStatus",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "OMBCStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27T02:30:00+01:00\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=OMBCStatus(type='OMBCStatus', active_operation_mode_id='heat', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "OMBCStatus",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCActuatorStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCActuatorStatus",
+     "active_operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCActuatorStatus(type='FRBCActuatorStatus', active_operation_mode_id='charge', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCActuatorStatus",
+        {
+         "type": "FRBCActuatorStatus",
+         "active_operation_mode_id": "charge",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCActuatorStatus\",\"active_operation_mode_id\":\"charge\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCActuatorStatus\", \"active_operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCActuatorStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCActuatorStatus",
+     "active_operation_mode_id": "charge",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCActuatorStatus(type='FRBCActuatorStatus', active_operation_mode_id='charge', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCActuatorStatus",
+        {
+         "type": "FRBCActuatorStatus",
+         "active_operation_mode_id": "charge",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCActuatorStatus\",\"active_operation_mode_id\":\"charge\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCActuatorStatus\", \"active_operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCActuatorStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"FRBCActuatorStatus\", \"active_operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27T02:30:00+01:00\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCActuatorStatus(type='FRBCActuatorStatus', active_operation_mode_id='charge', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCActuatorStatus",
+        {
+         "type": "FRBCActuatorStatus",
+         "active_operation_mode_id": "charge",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCActuatorStatus",
+       "active_operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCActuatorStatus\",\"active_operation_mode_id\":\"charge\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCActuatorStatus\", \"active_operation_mode_id\": \"charge\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCEnergyStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCEnergyStatus",
+     "import_total": {
+      "type": "EnergyMeasurement",
+      "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+      "last_reset": "2024-01-01T00:00:00+01:00",
+      "values": [
+       "list",
+       {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+       },
+       {
+        "commodity_quantity": "HEAT.THERMAL_POWER",
+        "value": {"$f64": "400a000000000000", "repr": "3.25"}
+       }
+      ]
+     },
+     "export_total": {
+      "type": "EnergyMeasurement",
+      "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+      "last_reset": "2024-01-01T00:00:00+01:00",
+      "values": [
+       "list",
+       {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+       },
+       {
+        "commodity_quantity": "HEAT.THERMAL_POWER",
+        "value": {"$f64": "400a000000000000", "repr": "3.25"}
+       }
+      ]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCEnergyStatus(type='FRBCEnergyStatus', import_total=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)]), export_total=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)])))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCEnergyStatus",
+        {
+         "type": "FRBCEnergyStatus",
+         "import_total": [
+          "model",
+          "EnergyMeasurement",
+          {
+           "type": "EnergyMeasurement",
+           "measurement_timestamp": [
+            "datetime",
+            "pydantic",
+            [2024, 10, 27, 2, 30, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "last_reset": [
+            "datetime",
+            "pydantic",
+            [2024, 1, 1, 0, 0, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "values": [
+            "list",
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "ELECTRIC.POWER.L1",
+              "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ],
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "HEAT.THERMAL_POWER",
+              "value": {"$f64": "400a000000000000", "repr": "3.25"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ]
+           ]
+          },
+          ["last_reset", "measurement_timestamp", "type", "values"],
+          null
+         ],
+         "export_total": [
+          "model",
+          "EnergyMeasurement",
+          {
+           "type": "EnergyMeasurement",
+           "measurement_timestamp": [
+            "datetime",
+            "pydantic",
+            [2024, 10, 27, 2, 30, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "last_reset": [
+            "datetime",
+            "pydantic",
+            [2024, 1, 1, 0, 0, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "values": [
+            "list",
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "ELECTRIC.POWER.L1",
+              "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ],
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "HEAT.THERMAL_POWER",
+              "value": {"$f64": "400a000000000000", "repr": "3.25"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ]
+           ]
+          },
+          ["last_reset", "measurement_timestamp", "type", "values"],
+          null
+         ]
+        },
+        ["export_total", "import_total", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCEnergyStatus",
+       "import_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "last_reset": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       },
+       "export_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "last_reset": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       }
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCEnergyStatus",
+       "import_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+        "last_reset": "2024-01-01T00:00:00+01:00",
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       },
+       "export_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+        "last_reset": "2024-01-01T00:00:00+01:00",
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       }
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCEnergyStatus\",\"import_total\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]},\"export_total\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]}}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCEnergyStatus\", \"import_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}, \"export_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCEnergyStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCEnergyStatus",
+     "import_total": {
+      "type": "EnergyMeasurement",
+      "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+      "last_reset": "2024-01-01T00:00:00+01:00",
+      "values": [
+       "list",
+       {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+       },
+       {
+        "commodity_quantity": "HEAT.THERMAL_POWER",
+        "value": {"$f64": "400a000000000000", "repr": "3.25"}
+       }
+      ]
+     },
+     "export_total": {
+      "type": "EnergyMeasurement",
+      "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+      "last_reset": "2024-01-01T00:00:00+01:00",
+      "values": [
+       "list",
+       {
+        "commodity_quantity": "ELECTRIC.POWER.L1",
+        "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+       },
+       {
+        "commodity_quantity": "HEAT.THERMAL_POWER",
+        "value": {"$f64": "400a000000000000", "repr": "3.25"}
+       }
+      ]
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 4,
+     "errors": [
+      "list",
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "FRBCEnergyStatus", "import_total", "values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "FRBCEnergyStatus", "import_total", "values", 1, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "FRBCEnergyStatus", "export_total", "values", 0, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "ELECTRIC.POWER.L1",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      },
+      {
+       "type": "is_instance_of",
+       "loc": ["tuple", "status", "FRBCEnergyStatus", "export_total", "values", 1, "commodity_quantity"],
+       "msg": "Input should be an instance of CommodityQuantity",
+       "input": "HEAT.THERMAL_POWER",
+       "ctx": {
+        "class": "CommodityQuantity"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/is_instance_of"
+      }
+     ],
+     "str": "4 validation errors for StatusHolder\nstatus.FRBCEnergyStatus.import_total.values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nstatus.FRBCEnergyStatus.import_total.values.1.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nstatus.FRBCEnergyStatus.export_total.values.0.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='ELECTRIC.POWER.L1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of\nstatus.FRBCEnergyStatus.export_total.values.1.commodity_quantity\n  Input should be an instance of CommodityQuantity [type=is_instance_of, input_value='HEAT.THERMAL_POWER', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/is_instance_of",
+     "json": "[{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"FRBCEnergyStatus\",\"import_total\",\"values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"FRBCEnergyStatus\",\"import_total\",\"values\",1,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"FRBCEnergyStatus\",\"export_total\",\"values\",0,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"ELECTRIC.POWER.L1\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"},{\"type\":\"is_instance_of\",\"loc\":[\"status\",\"FRBCEnergyStatus\",\"export_total\",\"values\",1,\"commodity_quantity\"],\"msg\":\"Input should be an instance of CommodityQuantity\",\"input\":\"HEAT.THERMAL_POWER\",\"ctx\":{\"class\":\"CommodityQuantity\"},\"url\":\"https://errors.pydantic.dev/2.14/v/is_instance_of\"}]"
+    }
+   }
+  },
+  {
+   "label": "FRBCEnergyStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"FRBCEnergyStatus\", \"import_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27T02:30:00+01:00\", \"last_reset\": \"2024-01-01T00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}, \"export_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27T02:30:00+01:00\", \"last_reset\": \"2024-01-01T00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCEnergyStatus(type='FRBCEnergyStatus', import_total=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)]), export_total=EnergyMeasurement(type='EnergyMeasurement', measurement_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), last_reset=DateTime(2024, 1, 1, 0, 0, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\")), values=[PowerValue(commodity_quantity='ELECTRIC.POWER.L1', value=1000000.0), PowerValue(commodity_quantity='HEAT.THERMAL_POWER', value=3.25)])))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCEnergyStatus",
+        {
+         "type": "FRBCEnergyStatus",
+         "import_total": [
+          "model",
+          "EnergyMeasurement",
+          {
+           "type": "EnergyMeasurement",
+           "measurement_timestamp": [
+            "datetime",
+            "pydantic",
+            [2024, 10, 27, 2, 30, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "last_reset": [
+            "datetime",
+            "pydantic",
+            [2024, 1, 1, 0, 0, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "values": [
+            "list",
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "ELECTRIC.POWER.L1",
+              "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ],
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "HEAT.THERMAL_POWER",
+              "value": {"$f64": "400a000000000000", "repr": "3.25"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ]
+           ]
+          },
+          ["last_reset", "measurement_timestamp", "type", "values"],
+          null
+         ],
+         "export_total": [
+          "model",
+          "EnergyMeasurement",
+          {
+           "type": "EnergyMeasurement",
+           "measurement_timestamp": [
+            "datetime",
+            "pydantic",
+            [2024, 10, 27, 2, 30, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "last_reset": [
+            "datetime",
+            "pydantic",
+            [2024, 1, 1, 0, 0, 0, 0],
+            0,
+            ["FixedTimezone", 3600, "+01:00"]
+           ],
+           "values": [
+            "list",
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "ELECTRIC.POWER.L1",
+              "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ],
+            [
+             "model",
+             "PowerValue",
+             {
+              "commodity_quantity": "HEAT.THERMAL_POWER",
+              "value": {"$f64": "400a000000000000", "repr": "3.25"}
+             },
+             ["commodity_quantity", "value"],
+             null
+            ]
+           ]
+          },
+          ["last_reset", "measurement_timestamp", "type", "values"],
+          null
+         ]
+        },
+        ["export_total", "import_total", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCEnergyStatus",
+       "import_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "last_reset": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       },
+       "export_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "last_reset": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       }
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCEnergyStatus",
+       "import_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+        "last_reset": "2024-01-01T00:00:00+01:00",
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       },
+       "export_total": {
+        "type": "EnergyMeasurement",
+        "measurement_timestamp": "2024-10-27T02:30:00+01:00",
+        "last_reset": "2024-01-01T00:00:00+01:00",
+        "values": [
+         "list",
+         {
+          "commodity_quantity": "ELECTRIC.POWER.L1",
+          "value": {"$f64": "412e848000000000", "repr": "1000000.0"}
+         },
+         {
+          "commodity_quantity": "HEAT.THERMAL_POWER",
+          "value": {"$f64": "400a000000000000", "repr": "3.25"}
+         }
+        ]
+       }
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCEnergyStatus\",\"import_total\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]},\"export_total\":{\"type\":\"EnergyMeasurement\",\"measurement_timestamp\":\"2024-10-27T02:30:00+01:00\",\"last_reset\":\"2024-01-01T00:00:00+01:00\",\"values\":[{\"commodity_quantity\":\"ELECTRIC.POWER.L1\",\"value\":1000000.0},{\"commodity_quantity\":\"HEAT.THERMAL_POWER\",\"value\":3.25}]}}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCEnergyStatus\", \"import_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}, \"export_total\": {\"type\": \"EnergyMeasurement\", \"measurement_timestamp\": \"2024-10-27 02:30:00+01:00\", \"last_reset\": \"2024-01-01 00:00:00+01:00\", \"values\": [{\"commodity_quantity\": \"ELECTRIC.POWER.L1\", \"value\": 1000000.0}, {\"commodity_quantity\": \"HEAT.THERMAL_POWER\", \"value\": 3.25}]}}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCStorageStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCStorageStatus",
+        {
+         "type": "FRBCStorageStatus",
+         "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+        },
+        ["present_fill_level", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCStorageStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCStorageStatus",
+        {
+         "type": "FRBCStorageStatus",
+         "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+        },
+        ["present_fill_level", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCStorageStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCStorageStatus(type='FRBCStorageStatus', present_fill_level=0.4321))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCStorageStatus",
+        {
+         "type": "FRBCStorageStatus",
+         "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+        },
+        ["present_fill_level", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCStorageStatus",
+       "present_fill_level": {"$f64": "3fdba786c226809d", "repr": "0.4321"}
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCStorageStatus\",\"present_fill_level\":0.4321}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCStorageStatus\", \"present_fill_level\": 0.4321}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCTimerStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCTimerStatus",
+        {
+         "type": "FRBCTimerStatus",
+         "actuator_id": "inverter",
+         "timer_id": "min_on",
+         "finished_at": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 7200, "+02:00"]
+         ]
+        },
+        ["actuator_id", "finished_at", "timer_id", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": "2024-10-27T02:30:00+02:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCTimerStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "FRBCTimerStatus",
+     "actuator_id": "inverter",
+     "timer_id": "min_on",
+     "finished_at": "2024-10-27T02:30:00+02:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCTimerStatus",
+        {
+         "type": "FRBCTimerStatus",
+         "actuator_id": "inverter",
+         "timer_id": "min_on",
+         "finished_at": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 7200, "+02:00"]
+         ]
+        },
+        ["actuator_id", "finished_at", "timer_id", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": "2024-10-27T02:30:00+02:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "FRBCTimerStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27T02:30:00+02:00\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=FRBCTimerStatus(type='FRBCTimerStatus', actuator_id='inverter', timer_id='min_on', finished_at=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(7200, name=\"+02:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "FRBCTimerStatus",
+        {
+         "type": "FRBCTimerStatus",
+         "actuator_id": "inverter",
+         "timer_id": "min_on",
+         "finished_at": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 7200, "+02:00"]
+         ]
+        },
+        ["actuator_id", "finished_at", "timer_id", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 7200, "+02:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "FRBCTimerStatus",
+       "actuator_id": "inverter",
+       "timer_id": "min_on",
+       "finished_at": "2024-10-27T02:30:00+02:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"FRBCTimerStatus\",\"actuator_id\":\"inverter\",\"timer_id\":\"min_on\",\"finished_at\":\"2024-10-27T02:30:00+02:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"FRBCTimerStatus\", \"actuator_id\": \"inverter\", \"timer_id\": \"min_on\", \"finished_at\": \"2024-10-27 02:30:00+02:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "DDBCActuatorStatus python",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "DDBCActuatorStatus",
+     "active_operation_mode_id": "boost",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=DDBCActuatorStatus(type='DDBCActuatorStatus', active_operation_mode_id='boost', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "DDBCActuatorStatus",
+        {
+         "type": "DDBCActuatorStatus",
+         "active_operation_mode_id": "boost",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"DDBCActuatorStatus\",\"active_operation_mode_id\":\"boost\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"DDBCActuatorStatus\", \"active_operation_mode_id\": \"boost\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "DDBCActuatorStatus strict",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "type": "DDBCActuatorStatus",
+     "active_operation_mode_id": "boost",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=DDBCActuatorStatus(type='DDBCActuatorStatus', active_operation_mode_id='boost', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "DDBCActuatorStatus",
+        {
+         "type": "DDBCActuatorStatus",
+         "active_operation_mode_id": "boost",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"DDBCActuatorStatus\",\"active_operation_mode_id\":\"boost\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"DDBCActuatorStatus\", \"active_operation_mode_id\": \"boost\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "DDBCActuatorStatus json",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": "{\"status\": {\"type\": \"DDBCActuatorStatus\", \"active_operation_mode_id\": \"boost\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27T02:30:00+01:00\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=DDBCActuatorStatus(type='DDBCActuatorStatus', active_operation_mode_id='boost', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "DDBCActuatorStatus",
+        {
+         "type": "DDBCActuatorStatus",
+         "active_operation_mode_id": "boost",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "DDBCActuatorStatus",
+       "active_operation_mode_id": "boost",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"DDBCActuatorStatus\",\"active_operation_mode_id\":\"boost\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"DDBCActuatorStatus\", \"active_operation_mode_id\": \"boost\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "missing tag python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "status"],
+       "msg": "Unable to extract tag using discriminator 'type'",
+       "input": {
+        "active_operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+        "previous_operation_mode_id": "idle",
+        "transition_timestamp": "2024-10-27T02:30:00+01:00"
+       },
+       "ctx": {
+        "discriminator": "'type'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'active_operation_mode_i...4-10-27T02:30:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"status\"],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "unknown tag python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "type": "Other",
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "status"],
+       "msg": "Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'",
+       "input": {
+        "type": "Other",
+        "active_operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+        "previous_operation_mode_id": "idle",
+        "transition_timestamp": "2024-10-27T02:30:00+01:00"
+       },
+       "ctx": {
+        "discriminator": "'type'",
+        "tag": "Other",
+        "expected_tags": "'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus' [type=union_tag_invalid, input_value={'type': 'Other', 'active...4-10-27T02:30:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"status\"],\"msg\":\"Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\",\"input\":{\"type\":\"Other\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"Other\",\"expected_tags\":\"'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "int tag python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "type": 1,
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "status"],
+       "msg": "Input tag '1' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'",
+       "input": {
+        "type": 1,
+        "active_operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+        "previous_operation_mode_id": "idle",
+        "transition_timestamp": "2024-10-27T02:30:00+01:00"
+       },
+       "ctx": {
+        "discriminator": "'type'",
+        "tag": "1",
+        "expected_tags": "'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input tag '1' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus' [type=union_tag_invalid, input_value={'type': 1, 'active_opera...4-10-27T02:30:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"status\"],\"msg\":\"Input tag '1' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\",\"input\":{\"type\":1,\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"1\",\"expected_tags\":\"'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "instruction tag python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "type": "OMBCInstruction",
+     "active_operation_mode_id": "heat",
+     "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+     "previous_operation_mode_id": "idle",
+     "transition_timestamp": "2024-10-27T02:30:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "status"],
+       "msg": "Input tag 'OMBCInstruction' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'",
+       "input": {
+        "type": "OMBCInstruction",
+        "active_operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+        "previous_operation_mode_id": "idle",
+        "transition_timestamp": "2024-10-27T02:30:00+01:00"
+       },
+       "ctx": {
+        "discriminator": "'type'",
+        "tag": "OMBCInstruction",
+        "expected_tags": "'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input tag 'OMBCInstruction' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus' [type=union_tag_invalid, input_value={'type': 'OMBCInstruction...4-10-27T02:30:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"status\"],\"msg\":\"Input tag 'OMBCInstruction' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\",\"input\":{\"type\":\"OMBCInstruction\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"OMBCInstruction\",\"expected_tags\":\"'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "wrong fields python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "type": "FRBCStorageStatus",
+     "present_fill_level": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "status", "FRBCStorageStatus", "present_fill_level"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus.FRBCStorageStatus.present_fill_level\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"status\",\"FRBCStorageStatus\",\"present_fill_level\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "not a dict python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": "OMBCStatus",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": "OMBCStatus",
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value='OMBCStatus', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"status\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":\"OMBCStatus\",\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "None python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": null,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"status\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "list python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": [
+     "list",
+     {
+      "type": "OMBCStatus",
+      "active_operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+      "previous_operation_mode_id": "idle",
+      "transition_timestamp": "2024-10-27T02:30:00+01:00"
+     }
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "status"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": [
+        "list",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": "2024-10-27T02:30:00+01:00"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=[{'type': 'OMBCStatus', '...-10-27T02:30:00+01:00'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"status\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "missing tag json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": "{\"status\": {\"active_operation_mode_id\": \"x\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "status"],
+       "msg": "Unable to extract tag using discriminator 'type'",
+       "input": {
+        "active_operation_mode_id": "x"
+       },
+       "ctx": {
+        "discriminator": "'type'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value={'active_operation_mode_id': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"status\"],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"active_operation_mode_id\":\"x\"},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "unknown tag json",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": "{\"status\": {\"type\": \"Other\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "status"],
+       "msg": "Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'",
+       "input": {
+        "type": "Other"
+       },
+       "ctx": {
+        "discriminator": "'type'",
+        "tag": "Other",
+        "expected_tags": "'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus' [type=union_tag_invalid, input_value={'type': 'Other'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"status\"],\"msg\":\"Input tag 'Other' found using 'type' does not match any of the expected tags: 'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\",\"input\":{\"type\":\"Other\"},\"ctx\":{\"discriminator\":\"'type'\",\"tag\":\"Other\",\"expected_tags\":\"'PowerMeasurement', 'EnergyMeasurement', 'PPBCPowerProfileStatus', 'OMBCStatus', 'FRBCActuatorStatus', 'FRBCEnergyStatus', 'FRBCStorageStatus', 'FRBCTimerStatus', 'DDBCActuatorStatus'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "instance python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": [
+     "model",
+     "OMBCStatus",
+     {
+      "type": "OMBCStatus",
+      "active_operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+      "previous_operation_mode_id": "idle",
+      "transition_timestamp": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=OMBCStatus(type='OMBCStatus', active_operation_mode_id='heat', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "OMBCStatus",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "instance strict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": [
+     "model",
+     "OMBCStatus",
+     {
+      "type": "OMBCStatus",
+      "active_operation_mode_id": "heat",
+      "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+      "previous_operation_mode_id": "idle",
+      "transition_timestamp": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       0,
+       ["FixedTimezone", 3600, "+01:00"]
+      ]
+     },
+     ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "StatusHolder(status=OMBCStatus(type='OMBCStatus', active_operation_mode_id='heat', operation_mode_factor=0.75, previous_operation_mode_id='idle', transition_timestamp=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=FixedTimezone(3600, name=\"+01:00\"))))",
+     "fields_set": ["status"],
+     "value": [
+      "model",
+      "StatusHolder",
+      {
+       "status": [
+        "model",
+        "OMBCStatus",
+        {
+         "type": "OMBCStatus",
+         "active_operation_mode_id": "heat",
+         "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+         "previous_operation_mode_id": "idle",
+         "transition_timestamp": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          0,
+          ["FixedTimezone", 3600, "+01:00"]
+         ]
+        },
+        ["active_operation_mode_id", "operation_mode_factor", "previous_operation_mode_id", "transition_timestamp", "type"],
+        null
+       ]
+      },
+      ["status"],
+      null
+     ],
+     "dump": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["FixedTimezone", 3600, "+01:00"]
+       ]
+      }
+     },
+     "dump_python_json": {
+      "status": {
+       "type": "OMBCStatus",
+       "active_operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3fe8000000000000", "repr": "0.75"},
+       "previous_operation_mode_id": "idle",
+       "transition_timestamp": "2024-10-27T02:30:00+01:00"
+      }
+     },
+     "dump_json": "{\"status\":{\"type\":\"OMBCStatus\",\"active_operation_mode_id\":\"heat\",\"operation_mode_factor\":0.75,\"previous_operation_mode_id\":\"idle\",\"transition_timestamp\":\"2024-10-27T02:30:00+01:00\"}}",
+     "eos_dump_json": "{\"status\": {\"type\": \"OMBCStatus\", \"active_operation_mode_id\": \"heat\", \"operation_mode_factor\": 0.75, \"previous_operation_mode_id\": \"idle\", \"transition_timestamp\": \"2024-10-27 02:30:00+01:00\"}}"
+    }
+   }
+  },
+  {
+   "label": "other instance python",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": [
+     "model",
+     "Timer",
+     {
+      "id": "cooldown",
+      "diagnostic_label": "compressor cooldown",
+      "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+      "finished_at": [
+       "datetime",
+       "pydantic",
+       [2024, 3, 31, 3, 30, 0, 0],
+       0,
+       ["FixedTimezone", 7200, "+02:00"]
+      ]
+     },
+     ["diagnostic_label", "duration", "finished_at", "id"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "StatusHolder",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "status"],
+       "msg": "Unable to extract tag using discriminator 'type'",
+       "input": [
+        "model",
+        "Timer",
+        {
+         "id": "cooldown",
+         "diagnostic_label": "compressor cooldown",
+         "duration": ["duration", "pydantic", 0, 3600, 0, 0, 0],
+         "finished_at": [
+          "datetime",
+          "pydantic",
+          [2024, 3, 31, 3, 30, 0, 0],
+          0,
+          ["FixedTimezone", 7200, "+02:00"]
+         ]
+        },
+        ["diagnostic_label", "duration", "finished_at", "id"],
+        null
+       ],
+       "ctx": {
+        "discriminator": "'type'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for StatusHolder\nstatus\n  Unable to extract tag using discriminator 'type' [type=union_tag_not_found, input_value=Timer(id='cooldown', diag...e(7200, name=\"+02:00\"))), input_type=Timer]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"status\"],\"msg\":\"Unable to extract tag using discriminator 'type'\",\"input\":{\"id\":\"cooldown\",\"diagnostic_label\":\"compressor cooldown\",\"duration\":\"PT1H\",\"finished_at\":\"2024-03-31T03:30:00+02:00\"},\"ctx\":{\"discriminator\":\"'type'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  }
+ ]
+}

@@ -434,5 +434,11 @@ TARGETS = {
             "parity.targets.emplancontrol",
             "BaseInstruction and the five control types of akkudoktoreos.core.emplan",
         ),
+        Target(
+            "emplan_plan",
+            "emplan/plan",
+            "parity.targets.emplanplan",
+            "EnergyManagementPlan and ResourceStatus of akkudoktoreos.core.emplan",
+        ),
     )
 }

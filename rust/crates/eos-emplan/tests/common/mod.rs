@@ -318,6 +318,17 @@ pub fn replay_validate_with(
     Ok(())
 }
 
+// WAITING: eos-pydantic: strict JSON after a before model validator keeps the JSON rules.
+pub const STRICT_JSON_AFTER_BEFORE: &str = "after the before validator `accept_resource_id`, \
+     eos-pydantic validates the dict it returned with the strict rules of Python input (the \
+     enum `commodity_quantity` needs a member: `is_instance_of`), pydantic-core keeps those of \
+     the JSON input (a value of the enum)";
+
+/// The reason the replay does not compare the input after a call that changed it, or an
+/// error whose input holds the dicts it changed.
+pub const INPUT_CHANGED: &str = "accept_resource_id changes the dict of the caller in Python \
+     (pops `resource_id`, writes `id`); the port validates a copy and leaves the input as it was";
+
 /// The reason of the calls [`nan_dump_pin`] compares.
 //
 // WAITING: eos-pydantic: `model_dump(mode="json")` keeps NaN and ±inf as floats.

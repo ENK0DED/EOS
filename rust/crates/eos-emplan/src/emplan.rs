@@ -13,6 +13,8 @@
 //!   `duration()`.
 //! - [`pebc`], [`ppbc`], [`ombc`], [`frbc`], [`ddbc`]: the classes of the five control
 //!   types of S2.
+//! - [`plan`]: the unions `ResourceStatus` and `EnergyManagementInstruction` and
+//!   `EnergyManagementPlan` with its methods.
 //! - [`ids`]: the random source of the instruction ids (`uuid.uuid4()`), an input.
 
 pub mod ddbc;
@@ -22,6 +24,7 @@ pub mod ids;
 pub mod instruction;
 pub mod ombc;
 pub mod pebc;
+pub mod plan;
 pub mod ppbc;
 pub mod values;
 

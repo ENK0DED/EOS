@@ -1,7 +1,7 @@
 //! The Power Envelope Based Control (PEBC) classes of `core/emplan.py`.
 
 use eos_coremodel::error::{PyError, PyResult};
-use eos_coremodel::pydantic::pydantic_base_model;
+use eos_coremodel::pydantic::{getattr, pydantic_base_model};
 use eos_pydantic::schema::{Field, Type};
 use eos_pydantic::value::{ModelInstance, Value};
 use eos_pydantic_time::objects;
@@ -173,28 +173,23 @@ model_class!(
 /// `PEBCInstruction.duration()`: for each power envelope the sum of the durations of its
 /// elements from `Duration(seconds=0)`, and the longest of them (the first of equal ones),
 /// `None` without power envelopes.
+///
+/// The errors are those of Python for an instance that `model_construct` filled with other
+/// values: `AttributeError` for a missing attribute, `TypeError` for a value that is not
+/// iterable or no duration.
 pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<Value>> {
-    let Some(Value::List(envelopes)) = instance.get("power_envelopes") else {
-        return Ok(None);
-    };
     let mut longest: Option<Duration> = None;
-    for envelope in envelopes {
+    for envelope in iterate(&getattr(instance, "power_envelopes")?)? {
         let mut total = zero_duration()?;
-        if let Value::Model(envelope) = envelope
-            && let Some(Value::List(elements)) = envelope.get("power_envelope_elements")
-        {
-            for element in elements {
-                let element_duration = match element {
-                    Value::Model(element) => element.get("duration").and_then(objects::as_duration),
-                    _ => None,
-                };
-                let Some(element_duration) = element_duration else {
-                    return Err(PyError::type_error(
-                        "unsupported operand type(s) for +=: 'Duration' and a value that is no duration",
-                    ));
-                };
-                total = add_durations(&total, element_duration)?;
-            }
+        for element in iterate(&attribute(&envelope, "power_envelope_elements")?)? {
+            let element_duration = attribute(&element, "duration")?;
+            let Some(element_duration) = objects::as_duration(&element_duration) else {
+                return Err(PyError::type_error(format!(
+                    "unsupported operand type(s) for +=: 'Duration' and '{}'",
+                    element_duration.type_name()
+                )));
+            };
+            total = add_durations(&total, element_duration)?;
         }
         // `max()` keeps the first of equal items: it replaces only on `>`.
         if longest.as_ref().is_none_or(|current| total.td > current.td) {
@@ -202,4 +197,26 @@ pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<
         }
     }
     Ok(longest.map(objects::from_duration))
+}
+
+/// `value.<name>` of a model, else `AttributeError`.
+fn attribute(value: &Value, name: &str) -> PyResult<Value> {
+    match value {
+        Value::Model(instance) => getattr(instance, name),
+        other => Err(PyError::attribute(format!(
+            "'{}' object has no attribute '{name}'",
+            other.type_name()
+        ))),
+    }
+}
+
+/// The items of a list or tuple (`for item in value`), else `TypeError`.
+fn iterate(value: &Value) -> PyResult<Vec<Value>> {
+    match value {
+        Value::List(items) | Value::Tuple(items) => Ok(items.clone()),
+        other => Err(PyError::type_error(format!(
+            "'{}' object is not iterable",
+            other.type_name()
+        ))),
+    }
 }

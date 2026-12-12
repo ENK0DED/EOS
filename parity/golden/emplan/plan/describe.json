@@ -1,0 +1,195 @@
+{
+ "format": "eos-golden/3",
+ "case": "emplan/plan/describe",
+ "function": "parity.emplanmodels:describe",
+ "description": "model_fields, model_computed_fields, the configuration, the validators and the abstract methods of each model, as pydantic holds them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "EnergyManagementPlan",
+   "args": {
+    "model": "EnergyManagementPlan"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "id",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unique ID for the energy management plan."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'str'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "generated_at",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Timestamp when the plan was generated."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "<class 'pydantic_extra_types.pendulum_dt.DateTime'>",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_from",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Earliest start time of any instruction."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "valid_until",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Exclusive end of the plan. Open-ended instructions also expire at this time. None means the plan has no end time."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[pydantic_extra_types.pendulum_dt.DateTime]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "instructions",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of control instructions for the plan."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "list[typing.Annotated[typing.Union[akkudoktoreos.core.emplan.PEBCInstruction, akkudoktoreos.core.emplan.PPBCScheduleInstruction, akkudoktoreos.core.emplan.PPBCStartInterruptionInstruction, akkudoktoreos.core.emplan.PPBCEndInterruptionInstruction, akkudoktoreos.core.emplan.OMBCInstruction, akkudoktoreos.core.emplan.FRBCInstruction, akkudoktoreos.core.emplan.DDBCInstruction], FieldInfo(annotation=NoneType, required=True, discriminator='type')]]",
+      "metadata": [],
+      "discriminator": null
+     },
+     {
+      "name": "comment",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional comment or annotation for the plan."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "typing.Optional[str]",
+      "metadata": [],
+      "discriminator": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "abstract": []
+   }
+  }
+ ]
+}
