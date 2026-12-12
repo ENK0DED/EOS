@@ -125,6 +125,13 @@ class AnyField(BaseModel):
     x: Any
 
 
+class NestedField(BaseModel):
+    """A model-typed field: a model instance with date fields is an input."""
+
+    x: DatetimeField
+    y: Optional[DateTimeField] = None
+
+
 class Hour(int, enum.Enum):
     """An enum with ``int`` mixed in."""
 
@@ -183,6 +190,7 @@ MODELS: dict[str, type[BaseModel]] = {
         ZoneOverrideField,
         ZoneKeyField,
         AnyField,
+        NestedField,
     )
 }
 

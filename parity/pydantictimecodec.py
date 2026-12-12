@@ -281,6 +281,15 @@ def decode(
         return tuple(decode(item, models, enums) for item in items)
     if tag == "dict":
         return {decode(key, models, enums): decode(item, models, enums) for key, item in items}
+    if tag == "model":
+        # The fields of an instance hold date objects: ``pydanticcodec`` knows no date tag.
+        fields, fields_set, extra = items[1:]
+        return pydanticcodec._instance(
+            models[items[0]],
+            decode(fields, models, enums),
+            fields_set,
+            decode(extra, models, enums),
+        )
     return pydanticcodec.decode(value, enums, models)
 
 
