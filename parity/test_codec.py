@@ -12,6 +12,7 @@ import json
 import math
 import shlex
 import struct
+from pathlib import Path
 from typing import Any, Optional
 
 import numpy as np
@@ -328,6 +329,219 @@ class TestEncode:
             codec.decode({"$nd": twice})
         with pytest.raises(ValueError, match="holds its bytes once"):
             codec.normalize({"calls": [{"result": {"$nd": twice}}]})
+
+
+class TestMalformed:
+    """Records that the recorder cannot write: the readers refuse them alike."""
+
+    def test_a_layout_that_no_array_has_is_rejected(self) -> None:
+        # The reported defect: the Rust loader refused these, ``decode`` read them.
+        two = codec.encode(np.array([1.0, 2.0]))["$nd"]
+        four = codec.encode(np.arange(4.0).reshape(2, 2))["$nd"]
+        for inner, message in [
+            # One dimension is C order, which has no order entry.
+            ({**two, "order": "F"}, "in Fortran order is in C order as well"),
+            ({**two, "shape": [2, 1], "order": "F"}, "in Fortran order is in C order as well"),
+            ({**four, "order": "F", "strides": [8, 16]}, "strides with the order 'F'"),
+            ({**four, "strides": [16, 8]}, "strides without the order 'strided'"),
+            # The strides of C order and of Fortran order are not "strided".
+            ({**two, "order": "strided", "strides": [8]}, "are C order"),
+            ({**four, "order": "strided", "strides": [16, 8]}, "are C order"),
+            ({**four, "order": "strided", "strides": [8, 16]}, "are Fortran order"),
+            ({**two, "order": "strided", "strides": [8, 8]}, "2 strides for 1 dimensions"),
+            ({**two, "order": "strided", "strides": [16.0]}, "strides is not a list of ints"),
+            ({**two, "order": "strided"}, "strides is not a list of ints"),
+            # np.broadcast_to(x, (2,)) holds one element: both must be that one.
+            ({**two, "order": "strided", "strides": [0]}, "0 and 1 are one place in memory"),
+            (
+                {**four, "order": "strided", "strides": [0, 8]},
+                "0 and 2 are one place in memory",
+            ),
+            # Strides that are no multiples of the element size are unaligned memory.
+            (
+                {**two, "order": "strided", "strides": [1]},
+                "the stride 1 of dimension 0 is not a multiple of the 8 bytes",
+            ),
+            (
+                {**four, "order": "strided", "strides": [32, -12]},
+                "the stride -12 of dimension 1 is not a multiple of the 8 bytes",
+            ),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                codec.decode({"$nd": inner})
+            with pytest.raises(ValueError, match=message):
+                codec.loads(json.dumps({"format": codec.FORMAT, "value": {"$nd": inner}}))
+        # What the recorder writes for such arrays is read.
+        base = np.arange(6.0).reshape(2, 3)
+        for array in (
+            np.broadcast_to(np.float64(2.5), (3,)),
+            np.broadcast_to(base[0], (4, 3)),
+            base[:, ::2],
+            base[::-1],
+            base.T,
+            base[:, :1],
+            np.arange(6, dtype=np.uint8)[::3],
+        ):
+            assert _roundtrip(array).tolist() == array.tolist()
+
+    def test_an_unknown_entry_of_a_tagged_value_is_rejected(self) -> None:
+        # The reported defect: the comparison of a recording with its file kept only the
+        # inner object of an array, so an entry next to it was dropped unseen.
+        array = codec.encode(np.array([1.0, 2.0]))
+        for node, message in [
+            ({**array, "other": 1}, "unexpected entry 'other' next to '\\$nd'"),
+            ({"$nd": {**array["$nd"], "other": 1}}, "unexpected entry 'other' in '\\$nd'"),
+            ({**codec.encode(np.float64(0.5)), "other": 1}, "unexpected entry 'other' next to"),
+            ({**codec.encode(0.5), "other": 1}, "unexpected entry 'other' next to '\\$f64'"),
+            ({**codec.encode(b"ab"), "other": 1}, "unexpected entry 'other' next to '\\$bytes'"),
+            ({"$shared": "s0", "other": 1}, "unexpected entry 'other' next to '\\$shared'"),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                codec.decode(node, {"s0": array})
+            document = {
+                "format": codec.FORMAT,
+                "shared": {"s0": array},
+                "calls": [{"result": node}],
+            }
+            with pytest.raises(ValueError, match=message):
+                codec.normalize(document)
+            with pytest.raises(ValueError, match=message):
+                codec.loads(json.dumps(document))
+
+    def test_the_golden_files_are_what_the_readers_accept(self) -> None:
+        # The checks above must not refuse what the recorder writes.
+        files = sorted((Path(__file__).parent / "golden").rglob("*.json"))
+        assert len(files) >= 100
+        for file in files:
+            codec.loads(file.read_text(encoding="ascii"))
+
+
+def clear(a: list[Any], b: list[Any]) -> None:
+    """Empty the first list."""
+    del b
+    a.clear()
+
+
+def nothing(*arrays: np.ndarray) -> None:
+    """Take arrays and do nothing."""
+    del arrays
+
+
+class TestMalformedAliases:
+    """Alias groups that the recorder cannot write."""
+
+    @staticmethod
+    def _document(function: Any, *arguments: Any) -> dict[str, Any]:
+        """Return a case of one call as it is read from its file."""
+        case = Case(f"demo/{function.__name__}", function, "A demo.")
+        case.call("x", *arguments)
+        return codec.loads(codec.dumps(case.document({})))
+
+    @staticmethod
+    def _read(document: dict[str, Any]) -> dict[str, Any]:
+        return codec.loads(json.dumps(document))
+
+    def test_groups_before_the_call_must_fit_the_values_after_it(self) -> None:
+        # The reported defect: without groups after the call those before it were taken
+        # over, also where the call had removed one of their paths.
+        inner = [1]
+        document = self._document(clear, [inner], inner)
+        (call,) = document["calls"]
+        group = {"kind": "same", "paths": [["args", "a", 0], ["args", "b"]]}
+        assert call["aliases"] == {"before": [group], "after": []}
+        assert call["after"] == {"a": []}
+        del call["aliases"]["after"]
+        with pytest.raises(
+            ValueError, match=r"aliases.before, after the call: the path \['args', 'a', 0\] does"
+        ):
+            self._read(document)
+        # One object has one value after the call as well.
+        call["after"] = {"b": [2]}
+        with pytest.raises(ValueError, match="are one object and hold different values"):
+            self._read(document)
+
+    def test_arrays_that_share_no_memory_are_no_overlap_group(self) -> None:
+        x = np.arange(6.0)
+        views = {"even": x[::2], "odd": x[1::2], "low": x[:2], "high": x[4:], "all": x}
+        views["bytes"] = x.view(np.uint8)[4:12]
+
+        def read(*members: tuple[str, int]) -> dict[str, Any]:
+            document = self._document(nothing, *views.values())
+            positions = {name: position for position, name in enumerate(views)}
+            (call,) = document["calls"]
+            call["aliases"] = {
+                "before": [
+                    {
+                        "kind": "overlap",
+                        "members": [
+                            {"path": ["args", "arrays", positions[name]], "offset": offset}
+                            for name, offset in members
+                        ],
+                    }
+                ]
+            }
+            return self._read(document)
+
+        # What the recorder writes: all six views are connected by shared elements.
+        recorded = self._document(nothing, *views.values())["calls"][0]["aliases"]["before"]
+        assert [group["kind"] for group in recorded] == ["overlap"]
+        assert [member["offset"] for member in recorded[0]["members"]] == [0, 8, 0, 32, 0, 4]
+        for members in [
+            (("even", 0), ("all", 0), ("odd", 8)),
+            (("low", 0), ("all", 0), ("high", 32)),
+            (("low", 0), ("bytes", 4)),
+            (("bytes", 4), ("all", 0)),
+        ]:
+            read(*members)
+        for members, message in [
+            ((("low", 0), ("high", 32)), r"'arrays', 3\] shares no memory with the others"),
+            ((("low", 0), ("high", 64)), r"'arrays', 3\] shares no memory with the others"),
+            # The same range of addresses, and no byte in common.
+            ((("even", 0), ("odd", 8)), r"'arrays', 1\] shares no memory with the others"),
+            (
+                (("low", 0), ("even", 0), ("high", 40), ("odd", 24)),
+                r"'arrays', 3\] shares no memory with the others",
+            ),
+            ((("low", 0), ("high", 4)), "the offset 4 of the array at .* is not a multiple of"),
+            ((("low", 8), ("all", 8)), "count from its lowest address, the lowest .* is at 8"),
+            ((("low", 0),), "at least two paths"),
+            ((("low", 0), ("low", 0)), "is in the group twice"),
+        ]:
+            with pytest.raises(ValueError, match=message):
+                read(*members)
+
+    def test_groups_of_another_form_are_rejected(self) -> None:
+        inner = [1]
+        document = self._document(clear, [inner], inner)
+        (call,) = document["calls"]
+        same = {"kind": "same", "paths": [["args", "a", 0], ["args", "b"]]}
+        for aliases_entry, message in [
+            ({"after": []}, "'before' is missing"),
+            ({"before": [same], "after": [], "other": 1}, "unexpected entry 'other'"),
+            ({"before": [{**same, "kind": "equal"}], "after": []}, "kind 'equal' is not known"),
+            ({"before": [{**same, "members": []}], "after": []}, "unexpected entry 'members'"),
+            (
+                {"before": [{"kind": "same", "paths": [["args", "a", 0], ["args", "c"]]}]},
+                r"the path \['args', 'c'\] does not exist",
+            ),
+            (
+                {"before": [{"kind": "same", "paths": [["args", "a", 0], ["result"]]}]},
+                r"the path \['result'\] does not exist",
+            ),
+            (
+                {"before": [{"kind": "same", "paths": [["args", "a", 0], ["args", "a", True]]}]},
+                "a path is a list of names and positions",
+            ),
+            (
+                {"before": [{"kind": "same", "paths": [["args", "a"], ["args", "b"]]}]},
+                "are one object and hold different values",
+            ),
+            ({"before": [same], "after": [same]}, "are only written if they differ"),
+            ({"before": []}, "a call without alias groups has no entry"),
+        ]:
+            call["aliases"] = aliases_entry
+            with pytest.raises(ValueError, match=message):
+                self._read(document)
 
 
 class TestDumps:

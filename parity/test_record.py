@@ -1,11 +1,13 @@
 """Tests of the pinned settings of a recording and of the recording of a target."""
 
+import json
 import os
 import subprocess  # noqa: S404 - runs the recorder with fixed arguments
 import sys
 from pathlib import Path
 from types import ModuleType
 
+import numpy as np
 import pytest
 
 from parity import record, reference
@@ -35,6 +37,11 @@ CALLER = {
 def double(value: float) -> float:
     """Return twice a value."""
     return value * 2.0
+
+
+def pair() -> np.ndarray:
+    """Return an array of two elements."""
+    return np.array([1.0, 2.0])
 
 
 def _recorder(environment: dict[str, str], *arguments: str) -> subprocess.CompletedProcess[str]:
@@ -200,6 +207,45 @@ class TestRecorder:
         capsys.readouterr()
         assert not record._record_target("demo", check=True)
         assert "demo/double.json: the key 'case' occurs twice" in capsys.readouterr().out
+
+    def test_a_file_with_an_unknown_entry_differs_from_the_recording(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        tmp_path: Path,
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        # The reported defect: the normal form dropped an entry next to the tag of an array,
+        # and ``--check`` read the file as "same content, other bytes". The Rust loader
+        # refuses such a file.
+        def cases() -> list[Case]:
+            case = Case("demo/pair", pair, "A demo.")
+            case.call("one")
+            return [case]
+
+        module = ModuleType("parity.targets.demo")
+        module.record = cases  # type: ignore[attr-defined]
+        monkeypatch.setitem(sys.modules, "parity.targets.demo", module)
+        monkeypatch.setitem(TARGETS, "demo", Target("demo", "demo", "parity.targets.demo", ""))
+        monkeypatch.setattr(record, "check_pinned", lambda: None)
+        monkeypatch.setattr(reference, "check_loaded", lambda: None)
+        monkeypatch.setattr(record, "GOLDEN", tmp_path)
+        assert record._record_target("demo", check=False)
+        file = tmp_path / "demo" / "pair.json"
+        document = json.loads(file.read_text(encoding="ascii"))
+        (call,) = document["calls"]
+        assert set(call["result"]) == {"$nd"}
+        # Other bytes alone are the same content: the check passes with a note.
+        file.write_text(json.dumps(document), encoding="ascii")
+        capsys.readouterr()
+        assert record._record_target("demo", check=True)
+        assert "demo/pair.json: same content, other bytes" in capsys.readouterr().out
+        for place, where in ((call["result"], "next to"), (call["result"]["$nd"], "in")):
+            place["other"] = 1
+            file.write_text(json.dumps(document), encoding="ascii")
+            assert not record._record_target("demo", check=True)
+            message = f"demo/pair.json: calls[0].result: unexpected entry 'other' {where} '$nd'"
+            assert message in capsys.readouterr().out
+            del place["other"]
 
     def test_every_target_names_a_module_with_a_record_function(self) -> None:
         import importlib

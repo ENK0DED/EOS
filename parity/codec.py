@@ -27,7 +27,7 @@ import dataclasses
 import json
 import struct
 import zlib
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 import numpy as np
 
@@ -266,6 +266,142 @@ def array_bytes(node: dict[str, Any]) -> bytes:
         raise ValueError(f"array data cannot be read: {error!r}") from error
 
 
+# The entries a tagged value has next to its tag, and those of the inner object of an
+# array and of a numpy scalar. The Rust loader allows the same ones.
+_NEXT_TO_TAG: dict[str, tuple[str, ...]] = {
+    TAG_FLOAT: ("repr",),
+    TAG_SCALAR: ("repr",),
+    TAG_ARRAY: (),
+    TAG_BYTES: (),
+    TAG_SHARED: (),
+}
+_ARRAY_ENTRIES = ("dtype", "shape", "order", "strides", "writeable", "b64", "zlib")
+_SCALAR_ENTRIES = ("dtype", "b64")
+
+
+def _check_entries(node: dict[str, Any], tag: str) -> None:
+    """Check that a tagged value holds no entry that the format does not know.
+
+    Raises:
+        ValueError: If it does. Such an entry has no meaning, and a reader that looks at
+            the tag alone would drop it without a word.
+    """
+    for key in node:
+        if key != tag and key not in _NEXT_TO_TAG[tag]:
+            raise ValueError(f"unexpected entry {key!r} next to {tag!r}")
+    if tag in (TAG_ARRAY, TAG_SCALAR):
+        inner = node[tag]
+        if not isinstance(inner, dict):
+            raise ValueError(f"the value of {tag!r} is not an object")
+        for key in inner:
+            if key not in (_ARRAY_ENTRIES if tag == TAG_ARRAY else _SCALAR_ENTRIES):
+                raise ValueError(f"unexpected entry {key!r} in {tag!r}")
+
+
+def _contiguous(shape: tuple[int, ...], strides: list[int], size: int, fortran: bool) -> bool:
+    """Return whether numpy takes an array with these strides as C-contiguous.
+
+    With ``fortran`` as Fortran-contiguous. An array without elements is both, and the
+    stride of a dimension of the length 1 does not count.
+    """
+    if 0 in shape:
+        return True
+    step = size
+    for dimension in range(len(shape)) if fortran else reversed(range(len(shape))):
+        if shape[dimension] != 1:
+            if strides[dimension] != step:
+                return False
+            step *= shape[dimension]
+    return True
+
+
+def array_strides(inner: dict[str, Any]) -> list[int]:
+    """Return the strides in bytes of the inner object of a ``$nd`` value.
+
+    The recorder writes one form for each layout: nothing for an array numpy takes as
+    C-contiguous, ``F`` for one that is Fortran-contiguous only, the strides for every
+    other. For the first two these are the strides of that order, and zeros for an array
+    without elements (numpy's own strides of such an array and of a dimension of the
+    length 1 can be others, which changes nothing: no element is reached by them).
+
+    Raises:
+        ValueError: If the layout is written in another form (a second text for the same
+            array), or is one that no recorded array has: strides that are not multiples
+            of the element size are unaligned memory, which the recorder refuses.
+    """
+    shape = tuple(inner["shape"])
+    size = np.dtype(inner["dtype"]).itemsize
+    order = inner.get("order")
+    if order == ORDER_STRIDED:
+        strides = inner.get("strides")
+        if not isinstance(strides, list) or any(type(stride) is not int for stride in strides):
+            raise ValueError("strides is not a list of ints")
+        if len(strides) != len(shape):
+            raise ValueError(f"{len(strides)} strides for {len(shape)} dimensions")
+        for fortran, name in ((False, "C order, which has no order entry"), (True, "Fortran")):
+            if _contiguous(shape, strides, size, fortran):
+                name = name if not fortran else "Fortran order, which is the order 'F'"
+                raise ValueError(
+                    f"the strides {strides} of an array of the shape {list(shape)} are {name}"
+                )
+        for dimension, stride in enumerate(strides):
+            if shape[dimension] > 1 and stride % size:
+                raise ValueError(
+                    f"the stride {stride} of dimension {dimension} is not a multiple of the "
+                    f"{size} bytes of an element: the memory of such an array is not aligned, "
+                    "and the recorder refuses it"
+                )
+        return list(strides)
+    if "strides" in inner:
+        if order is None:
+            raise ValueError("strides without the order 'strided'")
+        raise ValueError(f"strides with the order {order!r}")
+    if order not in (None, ORDER_FORTRAN):
+        raise ValueError(f"array order {order!r} is not supported")
+    strides = [0] * len(shape)
+    if 0 in shape:
+        return strides
+    step = size
+    for dimension in range(len(shape)) if order == ORDER_FORTRAN else reversed(range(len(shape))):
+        strides[dimension] = step
+        step *= shape[dimension]
+    if order == ORDER_FORTRAN and _contiguous(shape, strides, size, False):
+        raise ValueError(
+            f"an array of the shape {list(shape)} in Fortran order is in C order as well, "
+            "which has no order entry"
+        )
+    return strides
+
+
+def _element_addresses(shape: tuple[int, ...], strides: list[int]) -> np.ndarray:
+    """Return the distance in bytes of each element from the first one, in C order."""
+    addresses = np.zeros(shape, dtype=np.int64)
+    for dimension, (length, stride) in enumerate(zip(shape, strides, strict=True)):
+        steps = np.arange(length, dtype=np.int64) * stride
+        addresses += steps.reshape([-1 if axis == dimension else 1 for axis in range(len(shape))])
+    return addresses.reshape(-1)
+
+
+def _check_one_value_per_place(array: np.ndarray, strides: list[int]) -> None:
+    """Check that elements of a strided array that are one place in memory are equal.
+
+    Raises:
+        ValueError: If two of them differ (a stride of 0, as ``np.broadcast_to`` gives it,
+            with different values along that dimension).
+    """
+    addresses = _element_addresses(array.shape, strides)
+    _, first, group = np.unique(addresses, return_index=True, return_inverse=True)
+    # The bytes count: a NaN is the element it is, and a zero has its sign.
+    raw = np.ascontiguousarray(array).reshape(-1).view(f"u{array.dtype.itemsize}")
+    different = np.flatnonzero(raw != raw[first][group])
+    if different.size:
+        position = int(different[0])
+        raise ValueError(
+            f"with the strides {strides} the elements {int(first[group[position]])} and "
+            f"{position} are one place in memory, and they hold different values"
+        )
+
+
 def _decode_array(inner: dict[str, Any], shape: tuple[int, ...]) -> np.ndarray:
     """Return the C-contiguous array of the inner object of a ``$nd`` or ``$np`` value."""
     if inner["dtype"] not in DTYPES:
@@ -291,9 +427,13 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
         arrays and objects.
 
     Raises:
-        ValueError: If the value is malformed.
+        ValueError: If the value is malformed: bytes that cannot be read, an entry that
+            the format does not know, or a memory layout that the recorder does not write
+            (see ``array_strides``).
     """
     tag = _tag(node)
+    if tag is not None:
+        _check_entries(node, tag)
     if tag == TAG_FLOAT:
         return hex_to_float(node[TAG_FLOAT])
     if tag == TAG_SCALAR:
@@ -302,8 +442,9 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
         inner = node[TAG_ARRAY]
         array = _decode_array(inner, tuple(inner["shape"]))
         order = inner.get("order")
-        if order not in (None, ORDER_FORTRAN, ORDER_STRIDED):
-            raise ValueError(f"array order {order!r} is not supported")
+        strides = array_strides(inner)
+        if order == ORDER_STRIDED:
+            _check_one_value_per_place(array, strides)
         if inner.get("writeable", False) is not False:
             raise ValueError("the key 'writeable' of an array is only written as false")
         if order == ORDER_FORTRAN:
@@ -426,11 +567,18 @@ def normalize(document: dict[str, Any]) -> dict[str, Any]:
 
     Two cases with the same content have the same normal form, however their arrays are
     stored.
+
+    Raises:
+        ValueError: If a tagged value holds an entry that the format does not know. The
+            normal form keeps what the format defines, so such an entry would be dropped
+            and a file with it would equal one without.
     """
     shared = document.get("shared", {})
 
     def plain(node: Any) -> Any:
         tag = _tag(node)
+        if tag is not None:
+            _check_entries(node, tag)
         if tag == TAG_SHARED:
             return plain(shared[node[TAG_SHARED]])
         if tag == TAG_ARRAY:
@@ -509,14 +657,296 @@ def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return node
 
 
+def _plain(node: Any, shared: dict[str, Any]) -> Any:
+    """Return a golden value with its shared values in place, as far as lists and dicts go."""
+    while _tag(node) == TAG_SHARED:
+        _check_entries(node, TAG_SHARED)
+        if node[TAG_SHARED] not in shared:
+            raise ValueError(f"shared value {node[TAG_SHARED]!r} is not in the case")
+        node = shared[node[TAG_SHARED]]
+    return node
+
+
+def _same_value(left: Any, right: Any, shared: dict[str, Any]) -> bool:
+    """Return whether two golden values are the same, however their arrays are stored."""
+    document = {"shared": shared, "values": [left, right]}
+    one, other = normalize(document)["values"]
+    return first_difference(one, other) is None
+
+
+def _resolve(
+    path: Any, arguments: dict[str, Any], result: Any, has_result: bool, shared: dict[str, Any]
+) -> Any:
+    """Return the golden value that a path of an alias group leads to.
+
+    Args:
+        path: The path as the file holds it.
+        arguments: The arguments as they were when the groups were taken.
+        result: The result, if there was one then.
+        has_result: Whether there was a result then.
+        shared: The ``shared`` table of the case.
+
+    Raises:
+        ValueError: If the path is not a list of names and positions, or leads nowhere.
+    """
+    parts_ok = isinstance(path, list) and all(
+        type(part) is str or (type(part) is int and part >= 0) for part in path
+    )
+    if not parts_ok:
+        raise ValueError(f"a path is a list of names and positions, found {path!r}")
+    missing = ValueError(f"the path {path} does not exist in the call")
+    if len(path) >= 2 and path[0] == "args" and type(path[1]) is str:
+        if path[1] not in arguments:
+            raise missing
+        node, rest = arguments[path[1]], path[2:]
+    elif path[:1] == ["result"]:
+        if not has_result:
+            raise missing
+        node, rest = result, path[1:]
+    else:
+        raise ValueError(f"the path {path} does not start with an argument or the result")
+    for part in rest:
+        node = _plain(node, shared)
+        if type(part) is str and isinstance(node, dict) and _tag(node) is None and part in node:
+            node = node[part]
+        elif type(part) is int and isinstance(node, list) and part < len(node):
+            node = node[part]
+        else:
+            raise missing
+    return _plain(node, shared)
+
+
+def _occupied_bytes(inner: dict[str, Any], first: int) -> tuple[int, np.ndarray]:
+    """Return the lowest address of an array and the addresses of all its bytes, sorted.
+
+    Args:
+        inner: The inner object of a ``$nd`` value with at least one element.
+        first: The address of its first element.
+    """
+    size = np.dtype(inner["dtype"]).itemsize
+    elements = first + _element_addresses(tuple(inner["shape"]), array_strides(inner))
+    occupied = np.unique((elements[:, None] + np.arange(size, dtype=np.int64)).reshape(-1))
+    return int(elements.min()), occupied
+
+
+def _check_overlap(members: Any, resolve: Callable[[Any], Any]) -> list[Any]:
+    """Check the members of an overlap group, and return their paths.
+
+    The recorder writes such a group for arrays that are connected by shared elements
+    (``parity.case.aliases``), with the offset of each from the lowest address of the group.
+
+    Raises:
+        ValueError: If the members are not such arrays.
+    """
+    if not isinstance(members, list):
+        raise ValueError("members is not a list")
+    paths, places = [], []
+    for member in members:
+        if not isinstance(member, dict) or set(member) != {"path", "offset"}:
+            raise ValueError(f"a member holds 'path' and 'offset', found {member!r}")
+        path, offset = member["path"], member["offset"]
+        if type(offset) is not int or offset < 0:
+            raise ValueError(f"offset is not a count of bytes: {offset!r}")
+        node = resolve(path)
+        if _tag(node) != TAG_ARRAY:
+            raise ValueError(f"the path {path} leads to no array")
+        inner = node[TAG_ARRAY]
+        if 0 in inner["shape"]:
+            raise ValueError(f"the array at {path} has no elements to share")
+        low, occupied = _occupied_bytes(inner, offset)
+        paths.append(path)
+        places.append((low, np.dtype(inner["dtype"]).itemsize, occupied, offset))
+    if not places:
+        return paths
+    lowest = min(low for low, *_ in places)
+    if lowest != 0:
+        raise ValueError(
+            "the offsets of a group count from its lowest address, the lowest of these "
+            f"arrays is at {lowest}"
+        )
+    # The lowest address is that of an aligned array, so it is a multiple of the size of
+    # its elements, and so is the address of every array with elements of that size or a
+    # smaller one.
+    aligned = max(size for low, size, *_ in places if low == 0)
+    for path, (_, size, _, offset) in zip(paths, places, strict=True):
+        if size <= aligned and offset % size:
+            raise ValueError(
+                f"the offset {offset} of the array at {path} is not a multiple of the "
+                f"{size} bytes of its elements"
+            )
+    reached, todo = {0}, [0]
+    while todo:
+        one = places[todo.pop()][2]
+        for position, (_, _, other, _) in enumerate(places):
+            if position not in reached and np.intersect1d(one, other).size:
+                reached.add(position)
+                todo.append(position)
+    for position, path in enumerate(paths):
+        if position not in reached:
+            raise ValueError(f"the array at {path} shares no memory with the others of its group")
+    return paths
+
+
+def _check_groups(groups: Any, resolve: Callable[[Any], Any], shared: dict[str, Any]) -> None:
+    """Check the alias groups of a call against the values they name.
+
+    Raises:
+        ValueError: If a group is not one that the recorder writes for these values.
+    """
+    if not isinstance(groups, list):
+        raise ValueError("expected a list of groups")
+    for group in groups:
+        if not isinstance(group, dict):
+            raise ValueError(f"a group is an object, found {group!r}")
+        kind = group.get("kind")
+        if kind not in ("same", "overlap"):
+            raise ValueError(f"alias kind {kind!r} is not known")
+        content = "paths" if kind == "same" else "members"
+        for key in group:
+            if key not in ("kind", content):
+                raise ValueError(f"unexpected entry {key!r} in a group of the kind {kind!r}")
+        if content not in group:
+            raise ValueError(f"the entry {content!r} is missing")
+        if kind == "same":
+            if not isinstance(group["paths"], list):
+                raise ValueError("paths is not a list")
+            paths = group["paths"]
+            values = [resolve(path) for path in paths]
+            for path, value in zip(paths, values, strict=True):
+                mutable = isinstance(value, list) or _tag(value) in (None, TAG_ARRAY)
+                if not mutable or not isinstance(value, (list, dict)):
+                    raise ValueError(
+                        f"the path {path} leads to no object that can be changed in place"
+                    )
+                if not _same_value(values[0], value, shared):
+                    raise ValueError(
+                        f"the paths {paths[0]} and {path} are one object and hold different values"
+                    )
+        else:
+            paths = _check_overlap(group["members"], resolve)
+        if len(paths) < 2:
+            raise ValueError("an alias group holds at least two paths")
+        for position, path in enumerate(paths):
+            if path in paths[:position]:
+                raise ValueError(f"the path {path} is in the group twice")
+
+
+def _check_aliases(call: dict[str, Any], shared: dict[str, Any]) -> None:
+    """Check the ``aliases`` of a call against its values before and after it.
+
+    Raises:
+        ValueError: If the entry is not one that the recorder writes for this call. The
+            groups before the call are checked against the values after it as well if the
+            entry holds no groups of their own for then: they are those after the call.
+    """
+    entry = call["aliases"]
+    if not isinstance(entry, dict):
+        raise ValueError("aliases: expected an object")
+    for key in entry:
+        if key not in ("before", "after"):
+            raise ValueError(f"aliases: unexpected entry {key!r}")
+    if "before" not in entry:
+        raise ValueError("aliases: the entry 'before' is missing")
+    if "after" in entry and entry["after"] == entry["before"]:
+        raise ValueError(
+            "aliases: the groups after the call are only written if they differ from those "
+            "before it"
+        )
+    if not entry["before"] and not entry.get("after"):
+        raise ValueError("aliases: a call without alias groups has no entry")
+    arguments = call.get("args", {})
+    changed = {**arguments, **call.get("after", {})}
+    has_result = "result" in call
+    result = call.get("result")
+
+    def before(path: Any) -> Any:
+        return _resolve(path, arguments, None, False, shared)
+
+    def after(path: Any) -> Any:
+        return _resolve(path, changed, result, has_result, shared)
+
+    for groups, resolve, name in (
+        (entry["before"], before, "aliases.before"),
+        (entry.get("after", entry["before"]), after, "aliases.after"),
+    ):
+        if name == "aliases.after" and "after" not in entry:
+            name = "aliases.before, after the call"
+        try:
+            _check_groups(groups, resolve, shared)
+        except ValueError as error:
+            raise ValueError(f"{name}: {error}") from error
+
+
+def validate(document: dict[str, Any]) -> None:
+    """Check that the values and the aliases of a case are such that the recorder writes.
+
+    The Rust loader refuses the same records, so a file cannot be good for one reader and
+    malformed for the other: an unknown entry of a tagged value, a memory layout in
+    another form than the recorder's or one that no recorded array has, and alias groups
+    that do not fit the values of their call (``parity/README.md``). This is not the whole
+    check of the Rust loader: it does not look at the reference, the sweeps or the names.
+
+    Args:
+        document: A case, or a part of one, as ``json.loads`` returns it.
+
+    Raises:
+        ValueError: If a value or an alias entry is malformed, with the place.
+    """
+    shared = document.get("shared", {})
+    if not isinstance(shared, dict):
+        raise ValueError("shared: expected an object")
+
+    def check(node: Any, place: str) -> None:
+        tag = _tag(node)
+        try:
+            if tag == TAG_SHARED:
+                _plain(node, shared)
+            elif tag is not None:
+                decode(node)
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"{place}: {error}") from error
+        if tag is not None:
+            return
+        if isinstance(node, list):
+            for position, item in enumerate(node):
+                check(item, f"{place}[{position}]")
+        elif isinstance(node, dict):
+            for key, item in node.items():
+                check(item, f"{place}.{key}")
+
+    for name, node in shared.items():
+        check(node, f"shared.{name}")
+    for key, node in document.items():
+        if key not in ("shared", "calls"):
+            check(node, key)
+    calls = document.get("calls", [])
+    if not isinstance(calls, list):
+        raise ValueError("calls: expected a list")
+    for index, call in enumerate(calls):
+        if not isinstance(call, dict):
+            raise ValueError(f"calls[{index}]: expected an object")
+        for key in ("args", "after", "result"):
+            if key in call:
+                check(call[key], f"calls[{index}].{key}")
+        if "aliases" in call:
+            try:
+                _check_aliases(call, shared)
+            except (KeyError, TypeError) as error:
+                raise ValueError(f"calls[{index}].aliases: malformed ({error!r})") from error
+            except ValueError as error:
+                raise ValueError(f"calls[{index}].{error}") from error
+
+
 def loads(text: str) -> dict[str, Any]:
     """Return the case of a case file text.
 
     Raises:
-        ValueError: If the text is not a case of the supported format, or if an object of
-            it holds a key twice.
+        ValueError: If the text is not a case of the supported format, if an object of it
+            holds a key twice, or if a value or the aliases of a call are malformed (see
+            ``validate``).
     """
     document = json.loads(text, object_pairs_hook=_unique_keys)
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise ValueError(f"not a golden case of format {FORMAT}")
+    validate(document)
     return document
