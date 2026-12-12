@@ -15,9 +15,12 @@ use crate::json::{Json, Object};
 ///
 /// # Errors
 ///
-/// [`SchemaError::Serialization`] for bytes that are not UTF-8, an exception object or an
-/// object of an unknown type; [`SchemaError::Unsupported`] for a dict key other than a
-/// `str`, `int`, `bool` or `None`.
+/// [`SchemaError::UnicodeDecode`] for bytes that are not UTF-8 (pydantic-core raises a
+/// `UnicodeDecodeError`; the dump of a default raises a `PydanticSerializationError`
+/// instead, which the generator turns into a warning for both);
+/// [`SchemaError::Serialization`] for an exception object or an object of an unknown type;
+/// [`SchemaError::Unsupported`] for a dict key other than a `str`, `int`, `bool` or
+/// `None`.
 pub fn to_jsonable(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
     Ok(match value {
         Value::None => Json::Null,
@@ -27,11 +30,7 @@ pub fn to_jsonable(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
         Value::Str(text) => Json::Str(text.clone()),
         Value::Bytes(bytes) => match std::str::from_utf8(bytes) {
             Ok(text) => Json::str(text),
-            Err(_) => {
-                return Err(SchemaError::Serialization(
-                    "Error serializing to JSON: bytes that are not UTF-8".to_owned(),
-                ));
-            }
+            Err(error) => return Err(SchemaError::UnicodeDecode(decode_message(bytes, &error))),
         },
         Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
             Json::Array(
@@ -74,6 +73,24 @@ pub fn to_jsonable(value: &Value, by_alias: bool) -> Result<Json, SchemaError> {
             }
         },
     })
+}
+
+/// The text of the `UnicodeDecodeError` pydantic-core raises for bytes that are not UTF-8:
+/// the bad bytes start at `valid_up_to` and are `error_len` long, or run to the end of
+/// incomplete input; Python's `str()` names one byte by its value, several by their
+/// positions.
+fn decode_message(bytes: &[u8], error: &std::str::Utf8Error) -> String {
+    let start = error.valid_up_to();
+    let end = start + error.error_len().unwrap_or(bytes.len() - start);
+    match bytes.get(start) {
+        Some(byte) if end == start + 1 => format!(
+            "'utf-8' codec can't decode byte 0x{byte:02x} in position {start}: invalid utf-8"
+        ),
+        _ => format!(
+            "'utf-8' codec can't decode bytes in position {start}-{}: invalid utf-8",
+            end - 1
+        ),
+    }
 }
 
 /// The JSON key of a dict key, as pydantic-core's inference writes it.

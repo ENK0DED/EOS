@@ -326,7 +326,7 @@ fn build() -> Classes {
             Type::Int,
             Field::required()
                 .exclude()
-                .json_schema_extra(str_dict(vec![("x", bytes(b"\xff"))])),
+                .json_schema_extra(str_dict(vec![("x", bytes(b"ab\xe2\x82"))])),
         )
         .field("y", Type::Int, Field::default(0))
         .build();

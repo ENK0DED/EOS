@@ -208,7 +208,7 @@ class Huge(BaseModel):
 
 
 class ExcludedBytes(BaseModel):
-    x: int = Field(exclude=True, json_schema_extra={"x": b"\xff"})  # type: ignore[dict-item]
+    x: int = Field(exclude=True, json_schema_extra={"x": b"ab\xe2\x82"})  # type: ignore[dict-item]
     y: int = 0
 
 

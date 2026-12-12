@@ -22,10 +22,17 @@ pub enum SchemaError {
     /// `info`).
     InvalidForJsonSchema(String),
     /// `PydanticSerializationError`: a value of `examples` or `json_schema_extra` that
-    /// `to_jsonable_python` cannot convert (pydantic raises it when it builds the class).
+    /// `to_jsonable_python` cannot convert (pydantic raises it for `examples` when it builds
+    /// the class, for `json_schema_extra` when it writes the schema), or a default that
+    /// pydantic leaves out with a warning.
     Serialization(String),
-    /// A `ValueError` or `TypeError` pydantic raises for a declaration it refuses, with its
-    /// message.
+    /// `UnicodeDecodeError`: bytes that are not UTF-8 in a value `to_jsonable_python`
+    /// converts, with the message pydantic-core gives it (`'utf-8' codec can't decode byte
+    /// 0xff in position 0: invalid utf-8`).
+    UnicodeDecode(String),
+    /// An exception pydantic or Python raises for a declaration it refuses: its class
+    /// (`ValueError`, `TypeError`, `KeyError`, `LookupError`, `PydanticUserError`) and its
+    /// text.
     Declaration(&'static str, String),
     /// A declaration the port leaves out (`PORTING.md` lists them), with what it is.
     Unsupported(String),
@@ -41,7 +48,9 @@ impl fmt::Display for SchemaError {
                 f,
                 "{message}\n\nFor further information visit {ERRORS_URL}invalid-for-json-schema"
             ),
-            Self::Serialization(message) | Self::Declaration(_, message) => f.write_str(message),
+            Self::Serialization(message)
+            | Self::UnicodeDecode(message)
+            | Self::Declaration(_, message) => f.write_str(message),
             Self::Unsupported(what) => write!(f, "not ported: {what}"),
             Self::MissingClassInfo(name) => {
                 write!(
@@ -60,6 +69,7 @@ impl eos_numeric::PyException for SchemaError {
         match self {
             Self::InvalidForJsonSchema(_) => "PydanticInvalidForJsonSchema",
             Self::Serialization(_) => "PydanticSerializationError",
+            Self::UnicodeDecode(_) => "UnicodeDecodeError",
             Self::Declaration(class, _) => class,
             Self::Unsupported(_) => "NotPorted",
             Self::MissingClassInfo(_) => "MissingClassInfo",

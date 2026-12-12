@@ -888,7 +888,7 @@ impl Generator {
         }
         match to_jsonable(&default, self.by_alias) {
             Ok(encoded) => json.insert("default", encoded),
-            Err(SchemaError::Serialization(_)) => {
+            Err(SchemaError::Serialization(_) | SchemaError::UnicodeDecode(_)) => {
                 let detail = format!(
                     "Default value {} is not JSON serializable; excluding default from JSON schema",
                     default.str()
