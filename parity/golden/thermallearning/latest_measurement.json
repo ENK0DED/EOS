@@ -1,0 +1,665 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermallearning/latest_measurement",
+ "function": "parity.targets.thermallearning:latest_measurement",
+ "description": "The newest sample if it is a fresh measured value.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [25], "b64": "AGDosfAOBgAASY3n8A4GAAAyMh3xDgYAABvXUvEOBgAABHyI8Q4GAADtIL7xDgYAANbF8/EOBgAAv2op8g4GAACoD1/yDgYAAJG0lPIOBgAAelnK8g4GAABj/v/yDgYAAEyjNfMOBgAANUhr8w4GAAAe7aDzDgYAAAeS1vMOBgAA8DYM9A4GAADZ20H0DgYAAMKAd/QOBgAAqyWt9A4GAACUyuL0DgYAAH1vGPUOBgAAZhRO9Q4GAABPuYP1DgYAADheufUOBgA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAACANEDD9ShcjwI0QNejcD0KlzNAuB6F61E4M0DhehSuR+EyQGZmZmZmJjNApHA9CtdjM0CamZmZmZkzQEjhehSuxzNAH4XrUbheM0DD9ShcjwIzQDMzMzMzszJArkfhehRuMkBxPQrXozAyQHsUrkfh+jFACtejcD3KMUDhehSuR6ExQGZmZmZm5jFA4XoUrkchMkDXo3A9ClcyQEjhehSuhzJASOF6FK5HMkBSuB6F6xEyQKRwPQrX4zFAPQrXo3C9MUA="}},
+  "s2": {"$nd": {"dtype": "|b1", "shape": [25], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [25], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "ABvXUvEOBgAAfW8Y9Q4GAABmFE71DgYAANnbQfQOBgAAelnK8g4GAAA1SGvzDgYAAH1vGPUOBgAAqA9f8g4GAAA1SGvzDgYAAEyjNfMOBgAAHu2g8w4GAABJjefwDgYAADIyHfEOBgAABHyI8Q4GAAAEfIjxDgYAAGYUTvUOBgAAkbSU8g4GAACUyuL0DgYAAGDosfAOBgAAOF659Q4GAADwNgz0DgYAAGP+//IOBgAAT7mD9Q4GAAAHktbzDgYAAKslrfQOBgAAwoB39A4GAA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [26], "b64": "uB6F61E4M0BZqZuW9AkyQFK4HoXrETJAZmZmZmbmMUDD9ShcjwIzQHE9CtejMDJASOF6FK5HMkBI4XoUrsczQEaqpaQF7TFArkfhehRuMkB7FK5H4foxQMP1KFyPAjRA16NwPQqXM0DhehSuR+EyQII7wE0pNDNAEtul49HxMUAfhetRuF4zQEjhehSuhzJAAAAAAACANEA9CtejcL0xQOF6FK5HoTFAMzMzMzOzMkCkcD0K1+MxQArXo3A9yjFA16NwPQpXMkDhehSuRyEyQA=="}},
+  "s6": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAAE="}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAA=="}},
+  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgAAYOix8A4GAABg6LHwDgYA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "clean 0",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "clean 899",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 899
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "clean 900",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "clean 3600",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 3600
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "messy 0",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s4"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s6"},
+     "status": {"$shared": "s7"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "messy 899",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s4"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s6"},
+     "status": {"$shared": "s7"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 899
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "messy 900",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s4"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s6"},
+     "status": {"$shared": "s7"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "messy 3600",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s4"},
+     "values": {"$shared": "s5"},
+     "present": {"$shared": "s6"},
+     "status": {"$shared": "s7"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 3600
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "same stamp 0",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s8"},
+     "values": {"$shared": "s9"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
+     "status": {"$shared": "s10"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "same stamp 899",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s8"},
+     "values": {"$shared": "s9"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
+     "status": {"$shared": "s10"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 899
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "same stamp 900",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s8"},
+     "values": {"$shared": "s9"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
+     "status": {"$shared": "s10"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "same stamp 3600",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s8"},
+     "values": {"$shared": "s9"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
+     "status": {"$shared": "s10"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 3600
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "sparse 0",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
+     "status": {"$shared": "s13"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "sparse 899",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
+     "status": {"$shared": "s13"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 899
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "sparse 900",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
+     "status": {"$shared": "s13"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "sparse 3600",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
+     "status": {"$shared": "s13"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 3600
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "empty 0",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No measured source samples"
+   }
+  },
+  {
+   "label": "empty 899",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 899
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No measured source samples"
+   }
+  },
+  {
+   "label": "empty 900",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No measured source samples"
+   }
+  },
+  {
+   "label": "empty 3600",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "present": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 3600
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "No measured source samples"
+   }
+  },
+  {
+   "label": "exact age",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "result": {
+    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
+    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "microsecond over",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 15, 0, 1],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 900
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "sparse invalid newest",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
+     "status": {"$shared": "s13"},
+     "zone": ["timezone", 0, null]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 0, 0, 20, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "maximum_age_seconds": 60
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Missing, invalid or stale measurement: room"
+   }
+  },
+  {
+   "label": "naive now",
+   "args": {
+    "samples": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 6, 0, 0, 0],
+     0,
+     null
+    ],
+    "maximum_age_seconds": 900
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Timezone-aware sampling boundary required"
+   }
+  }
+ ]
+}

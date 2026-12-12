@@ -1,0 +1,353 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermallearning/rc2_transition",
+ "function": "parity.targets.thermallearning:rc2_transition",
+ "description": "The exact RC2 transition of both model classes, and the refused durations.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+ },
+ "calls": [
+  {
+   "label": "ThermalRC2Parameters 0.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "ThermalRC2Parameters 0.25",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "30CU0LL/7z/05ZoDN2IAPzGr+V1b030+vQ1rYR9N1z41N4QcrdTXPnFGpxX0/+8/ot6wWkg2Vj3uLdqGaFqxPQAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 60.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "404e000000000000", "repr": "60.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "FAosZP+37z+WuvyBW5B+P9j8zaPE1vs+ie34n8m/VT+EzbcYcTpWP+vCCuHg9O8/bV2rztV0Uz75wesSjmauPgAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 300",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": 300
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "fUyVMxOf7j/kvdhH97eiP7Y0+Pm/GCE/XtKT9qu2ej99K97cITp7PyAedd9cye8/aOVrfvb9nT47S8SSaG73PgAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 900.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "PHYDsfgP7D+k0h7wKbS6P4Ywocuwjzg/6O0VH0Iwkz8wmdBowWuTP51N6RAKY+8/u5oa48pQ0D7EkdkCPX4pPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 3600.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "sgPXC9Y94z9XYPO31ITVP3mvc8RNeFQ/K8L0gvn7rz99AGJR2EyvP7WW22Qf9e0/w4hT6WNBDD/XQkkOFhNmPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 604800.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "4122750000000000", "repr": "604800.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "frRhFlm/kz/d9O5vmlK/P2zZPOdIlJE/uBNP6bF36z8BVdwitseWP5D9FlwFEcI/t9VJDz4ikT/tXeP3gMXqPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalRC2Parameters 10000000.0",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "416312d000000000", "repr": "10000000.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "eSlXHRGaAz1N8k4leBcvPQ4TrkfhepQ/xf3/////7z9pajl4tJwGPUFMvszp7jE91RKuR+F6lD9p/f/////vPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 0.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 0.25",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "gTxXSsT/7z/LVVZoT9j1Po+5AmpUgWQ++CDS8gkF4D5AF1yAIU3XPj9VbFn0/+8/8RWyo+ncPT0lIeOHllS3PQAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 60.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "404e000000000000", "repr": "60.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "SMawRD3I7z8loCsRh2V0PyWEkr6LKOM+ee7EWVrvXT/ju2EjocFVP9y/CaEc9e8/u7muffssOj4agTB6JHO0PgAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 300",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": 300
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "V142AYDt7j+zSZvhiBWZP0HLP+Donwc/y9Yx7+10gj8VxscSo8F6P3lOkYI9yu8/Q20xw6Y6hD64Ov2QpJv/PgAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 900.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "cBghP5/n7D/pemtPpRGyP/N+hEY/IiE/XAYv3oLFmj/YPgyqBUaTP4qsDPqlY+8/N/x/rWIntj4L/YsXxU4xPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 3600.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "40ac200000000000", "repr": "3600.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "9MkMRtKF5T/ZYLE/KFDOPxTLWq6Brz0/qO42UB0xtz+nM/ghwCqwP5fEkFfd2+0/XXPk9eO08z4/9DQwpMpuPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 604800.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "4122750000000000", "repr": "604800.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "yesgwbEZeD+EdMtC8nidP7CvLfIhxXM/gmJnCgXk7j9KfFBY8W9/P5OdranuOKM/fF8Xkc2Ncz8zhbQykY3uPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "ThermalBuildingRC2Parameters 10000000.0",
+   "args": {
+    "model": {
+     "class": "ThermalBuildingRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fbc28f5c28f5c29", "repr": "0.11"},
+     "room_mass_exchange_per_hour": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "mass_capacity_ratio": {"$f64": "400e000000000000", "repr": "3.75"},
+     "heat_gain_kelvin_per_kwh": {"$f64": "3fe199999999999a", "repr": "0.55"}
+    },
+    "seconds": {"$f64": "416312d000000000", "repr": "10000000.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "teoxmByeEzvsPV79j/03O3sUrkfhenQ/AQAAAAAA8D8dUzH9/5YZO2NYJyM/Sz87exSuR+F6dD/////////vPwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "negative",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Transition duration must be finite and nonnegative"
+   }
+  },
+  {
+   "label": "negative zero",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "8000000000000000", "repr": "-0.0"}
+   },
+   "result": {"$shared": "s0"}
+  },
+  {
+   "label": "nan",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Transition duration must be finite and nonnegative"
+   }
+  },
+  {
+   "label": "inf",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Transition duration must be finite and nonnegative"
+   }
+  },
+  {
+   "label": "bool",
+   "args": {
+    "model": {
+     "class": "ThermalRC2Parameters",
+     "room_loss_per_hour": {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+     "room_mass_exchange_per_hour": {"$f64": "3fdccccccccccccd", "repr": "0.45"},
+     "mass_capacity_ratio": {"$f64": "4016000000000000", "repr": "5.5"},
+     "electric_gain_kelvin_per_kwh": {"$f64": "3ff999999999999a", "repr": "1.6"}
+    },
+    "seconds": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Transition duration must be finite and nonnegative"
+   }
+  }
+ ]
+}
