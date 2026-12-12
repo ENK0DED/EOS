@@ -350,6 +350,56 @@ fn newest_commit_or_dirty_datetime_tree() -> Result<(), Error> {
     Ok(())
 }
 
+/// `_long_folder` of the recorder: a folder below the root whose absolute path has
+/// `length` bytes, in names of at most 199 bytes.
+fn long_folder(root: &std::path::Path, length: usize) -> Result<std::path::PathBuf, Error> {
+    let mut remaining = length
+        .checked_sub(root.as_os_str().len() + 1)
+        .ok_or_else(|| Error::Value("the root is longer than the folder".into()))?;
+    let mut folder = root.to_path_buf();
+    while remaining > 200 {
+        folder.push("d".repeat(199));
+        remaining -= 200;
+    }
+    folder.push("d".repeat(remaining));
+    Ok(folder)
+}
+
+#[test]
+fn newest_commit_or_dirty_datetime_long_root() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/version/newest_commit_or_dirty_datetime_long_root")?.calls {
+        let tree = build(&Value::List(git_tree(call.arg("git")?)?))?;
+        let folder = long_folder(&tree.root, call.arg("length")?.as_usize()?)?;
+        fs::create_dir_all(&folder).map_err(|e| Error::Value(e.to_string()))?;
+        let package_root = PyPath::new(folder.as_os_str().as_encoded_bytes());
+        let date_file = package_root.join("core").join("_version_date.py");
+        let clock = now(call.arg("now")?)?;
+        let now_fn = move || clock;
+        let git = SystemGit {
+            program: OsString::from(tree.root.join("bin/git")),
+        };
+        let env = VersionEnv {
+            package_root,
+            fs: Fs::new(&tree.root),
+            version_date_file: date_file,
+            excluded_files: Vec::new(),
+            is_github_actions: false,
+            version_base: ver::VERSION_BASE.to_owned(),
+            git: &git,
+            now: &now_fn,
+        };
+        let result = ver::newest_commit_or_dirty_datetime(&env, &[]);
+        let outcome = match iso_value(&result)? {
+            Ok(date) => Ok(Value::list([date, git_calls(&tree)])),
+            Err(e) => Err(relative_error(&tree, e)),
+        };
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn version_date_hash_tree() -> Result<(), Error> {
     let mut report = Report::new();

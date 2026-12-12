@@ -341,6 +341,52 @@ def newest_commit_or_dirty_datetime_tree(
         return [_iso(result), _calls(root, os.path.join(root, "bin"))]
 
 
+def _long_folder(root: str, length: int) -> str:
+    """Return a folder below ``root`` whose absolute path is ``length`` bytes long.
+
+    Its names have at most 199 bytes; the last one takes the rest.
+    """
+    parts: list[str] = []
+    remaining = length - len(root) - 1
+    while remaining > 200:
+        parts.append("d" * 199)
+        remaining -= 200
+    parts.append("d" * remaining)
+    return "/".join(parts)
+
+
+def newest_commit_or_dirty_datetime_long_root(
+    length: int,
+    git: Optional[dict[str, Any]],
+    now: list[int],
+) -> list[Any]:
+    """Return ``newest_commit_or_dirty_datetime([])`` for a package root of ``length`` bytes.
+
+    The folder exists and can be searched; it has no version date file.
+    """
+    with _in_tree(_git_tree(git)) as root:
+        folder = _long_folder(root, length)
+        made = ""
+        for name in folder.split("/"):
+            made = os.path.join(made, name)
+            os.mkdir(made)
+        package = Path(root) / folder
+        if len(os.fsencode(package)) != length:
+            raise AssertionError("the folder has the wrong length")
+        with (
+            _path_env(os.path.join(root, "bin")),
+            _patched(
+                DIR_PACKAGE_ROOT=package.resolve(),
+                VERSION_DATE_FILE=package / "core" / "_version_date.py",
+                EXCLUDED_FILES=set(),
+                IS_GITHUB_ACTIONS=False,
+                datetime=_clock(now),
+            ),
+        ):
+            result = ver.newest_commit_or_dirty_datetime([])
+            return [_iso(result), _calls(root, os.path.join(root, "bin"))]
+
+
 def version_date_hash_tree(
     tree: list[dict[str, Any]],
     package_root: bytes,
@@ -756,6 +802,16 @@ def _git_cases() -> list[Case]:
     for label, scenario_tree, root, names in starts:
         newest.call(label, scenario_tree, root, names, _CLEAN, _NOW, False)
 
+    long_root = Case(
+        "core/version/newest_commit_or_dirty_datetime_long_root",
+        newest_commit_or_dirty_datetime_long_root,
+        "newest_commit_or_dirty_datetime with a package root that can be searched and whose "
+        "path has 4095 bytes, one less than PATH_MAX: a git that cannot run names 'git', "
+        "a git that runs gives the commit time.",
+    )
+    long_root.call("4095 bytes, a git that cannot run", 4095, {"broken": True}, _NOW)
+    long_root.call("4095 bytes, a clean git", 4095, _CLEAN, _NOW)
+
     date_hash = Case(
         "core/version/version_date_hash_tree",
         version_date_hash_tree,
@@ -865,7 +921,7 @@ def _git_cases() -> list[Case]:
     for text in ["0.4.0", "0.4.0rc7", "0.4.0rc7.dev123", "0.4.0.dev1", "dev", "main", "0.4.0rc0",
                  "0.4.0\n", "١.٢.٣", "0.4.0.dev", "0.4.0rc7.dev12a", ""]:  # fmt: skip
         accepts.call(repr(text), text)
-    return [newest, date_hash, calculate, info, accepts]
+    return [newest, long_root, date_hash, calculate, info, accepts]
 
 
 def record() -> list[Case]:

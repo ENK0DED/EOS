@@ -348,19 +348,34 @@ impl Git for SystemGit {
 }
 
 /// The stage of an error of [`Command::output`], which reports a failed `chdir` and a
-/// failed `exec` alike: the stage is the working folder when `<cwd>/.` cannot be
-/// looked up, as `chdir(cwd)` cannot then (it needs the same lookup, a folder and the
-/// right to search it). A folder changed between the two calls can mislead this.
+/// failed `exec` alike. It is the working folder only when [`chdir_error`] of the
+/// unchanged folder fails with the same error number; else it is the program. The two
+/// stages are then two system calls instead of the one the child of `subprocess` makes,
+/// so a folder changed between them can mislead this.
 fn start_stage(error: io::Error, cwd: &Path) -> StartError {
-    if error.raw_os_error().is_none() {
-        return StartError::Program(error);
+    match error.raw_os_error() {
+        Some(errno) if chdir_error(cwd) == Some(errno) => StartError::Cwd(error),
+        _ => StartError::Program(error),
     }
-    let mut probe = cwd.as_os_str().to_os_string();
-    probe.push("/.");
-    if std::fs::metadata(&probe).is_err() {
-        StartError::Cwd(error)
-    } else {
-        StartError::Program(error)
+}
+
+/// The error number of `chdir(cwd)` (a folder that can be searched), `None` when it
+/// succeeds or fails with `ENOENT`. It starts a child in `cwd` with the empty program
+/// name, which `execve` refuses with `ENOENT` after the change of folder succeeded.
+fn chdir_error(cwd: &Path) -> Option<i32> {
+    let probe = Command::new("")
+        .current_dir(cwd)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn();
+    match probe {
+        Ok(mut child) => {
+            // Not reached: no program has the empty name.
+            let _ = child.wait();
+            None
+        }
+        Err(e) => e.raw_os_error().filter(|&errno| errno != 2),
     }
 }
 
