@@ -874,7 +874,13 @@ cases named are in `parity/golden/pvlib/`.
   where pvlib does. Shifting or flooring the float seconds instead moves a time stamp by
   an ulp near 2^30 s and across midnight in its last nanosecond (`pvlib/tools/
   calendar_of_time_stamps`, `pvlib/eos/forecast_geometry_of_time_stamps`,
-  `physical_geometry_of_time_stamps`, `solar_basis_angles_of_time_stamps`).
+  `physical_geometry_of_time_stamps`, `solar_basis_angles_of_time_stamps`). A shift of
+  an index of nanoseconds whose sum does not fit int64 or lands on `NaT` raises the
+  `OverflowError` "Overflow in int64 addition" of pandas (`TimeError::Overflow`, the
+  edge calls of the three `*_of_time_stamps` cases). The port holds every unit in
+  nanoseconds, so a time stamp of a coarser unit beyond the nanoseconds of 64 bits
+  (before 1677-09-21 or after 2262-04-11), which pandas holds in its own ticks, is
+  `TimeError::OutOfRange`: a documented limit.
 - **A scalar is not an array of one value.** `ModelChain` passes the air temperature as
   a Series into the solar position, so refraction is computed per time step; a call
   without weather uses 12 °C (`pvlib/modelchain/run_model` against
