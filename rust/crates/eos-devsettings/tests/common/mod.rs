@@ -448,8 +448,26 @@ fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
 ///
 /// A case that does not load.
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
+    replay_validate_skipping(name, registry, |_| None)
+}
+
+/// [`replay_validate`] that skips the calls for which `skip` gives a reason: a gap of
+/// `eos-pydantic` the crate reports.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_validate_skipping(
+    name: &str,
+    registry: &Registry,
+    skip: impl Fn(&Call) -> Option<&'static str>,
+) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
+        if let Some(reason) = skip(call) {
+            call.skip(reason);
+            continue;
+        }
         let class = registry.model(str_arg(call, "model")?);
         let data = call.arg("data")?;
         let result = match str_arg(call, "kind")? {

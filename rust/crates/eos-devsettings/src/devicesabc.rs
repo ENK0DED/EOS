@@ -1,7 +1,9 @@
-//! The validators of `devices/devicesabc.py` that the device settings use.
+//! The validators and enums of `devices/devicesabc.py` that the device settings use.
+
+use std::sync::Arc;
 
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::Value;
+use eos_pydantic::value::{EnumClass, EnumKind, Value};
 
 use crate::common::{float_of, float_str, value_error};
 
@@ -118,4 +120,88 @@ pub fn validate_soc_value_steps(value: &Value) -> Result<Value, FnError> {
             .map(|(soc, amount)| Value::Tuple(vec![Value::Float(soc), Value::Float(amount)]))
             .collect(),
     ))
+}
+
+/// `ConsumerScheduleMode(StrEnum)`: how often a home appliance runs within the horizon.
+#[must_use]
+pub fn consumer_schedule_mode() -> Arc<EnumClass> {
+    EnumClass::new(
+        "ConsumerScheduleMode",
+        EnumKind::StrEnum,
+        vec![
+            ("ONCE", Value::from("ONCE")),
+            ("DAILY", Value::from("DAILY")),
+        ],
+    )
+}
+
+/// `ConsumerDeadlinePolicy(StrEnum)`: what happens when a deadline cannot be met.
+#[must_use]
+pub fn consumer_deadline_policy() -> Arc<EnumClass> {
+    EnumClass::new(
+        "ConsumerDeadlinePolicy",
+        EnumKind::StrEnum,
+        vec![
+            ("BEST_EFFORT", Value::from("BEST_EFFORT")),
+            ("STRICT", Value::from("STRICT")),
+        ],
+    )
+}
+
+/// `validate_home_appliance_load_definition`: either a full explicit power profile or both
+/// `consumption_wh` and `duration_h`; profile values finite and non-negative, a given
+/// interval positive. The arguments are the validated field values (`None` for `None`).
+///
+/// # Errors
+///
+/// The `ValueError` message of a conflicting, incomplete or invalid definition.
+pub fn validate_home_appliance_load_definition(
+    load_profile_power_w: &Value,
+    load_profile_interval_seconds: &Value,
+    consumption_wh: &Value,
+    duration_h: &Value,
+) -> Result<(), String> {
+    let given = |value: &Value| !matches!(value, Value::None);
+    let profile_given = given(load_profile_power_w);
+    let fallback_partial = given(consumption_wh) || given(duration_h);
+    let fallback_given = given(consumption_wh) && given(duration_h);
+    if profile_given && fallback_partial {
+        return Err(
+            "Conflicting home appliance load definition: provide either \
+                    load_profile_power_w or consumption_wh together with duration_h, not both."
+                .into(),
+        );
+    }
+    let profile = match load_profile_power_w {
+        Value::None => {
+            if !fallback_given {
+                return Err("Incomplete home appliance load definition: provide a full \
+                            load_profile_power_w or both consumption_wh and duration_h."
+                    .into());
+            }
+            return Ok(());
+        }
+        Value::List(items) => items.as_slice(),
+        _ => &[],
+    };
+    if let Value::Int(interval) = load_profile_interval_seconds
+        && interval.to_f64_saturating() <= 0.0
+    {
+        return Err("load_profile_interval_seconds must be greater than zero.".into());
+    }
+    if profile.is_empty() {
+        return Err("load_profile_power_w must not be empty.".into());
+    }
+    for item in profile {
+        let value = float_of(item);
+        if value.is_none_or(|value| value.is_nan() || value.is_infinite()) {
+            return Err(
+                "load_profile_power_w must contain only finite values (no NaN or infinity).".into(),
+            );
+        }
+        if value.is_some_and(|value| value < 0.0) {
+            return Err("load_profile_power_w must not contain negative values.".into());
+        }
+    }
+    Ok(())
 }

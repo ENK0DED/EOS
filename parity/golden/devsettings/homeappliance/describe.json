@@ -1,0 +1,313 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/homeappliance/describe",
+ "function": "parity.targets.devsettingshomeappliance:describe",
+ "description": "model_fields and model_computed_fields of the home appliance settings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HomeApplianceCommonSettings",
+   "args": {
+    "model": "HomeApplianceCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "device_id",
+      "required": false,
+      "default": null,
+      "factory": "<random device id>",
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of device",
+       "examples": ["list", "battery1", "ev1", "inverter1", "dishwasher"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "consumption_wh",
+      "required": false,
+      "default": 3000,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Energy consumption per run cycle [Wh].",
+       "examples": ["list", 2000],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "duration_h",
+      "required": false,
+      "default": 3,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Run duration per cycle [h] (1-24).",
+       "examples": ["list", 2],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "num_cycles",
+      "required": false,
+      "default": 1,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Number of times the appliance must run within the horizon. Required when cycle_time_windows is null (unconstrained). Ignored when cycle_time_windows is provided -- the number of distinct cycle indices in the windows defines num_cycles. Defaults to 1.",
+       "examples": ["list", 1, 2],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "min_cycle_gap_h",
+      "required": false,
+      "default": 0,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Minimum idle time between the end of one cycle and the start of the next [h]. Applies uniformly between all consecutive cycles. 0 means back-to-back runs are permitted.",
+       "examples": ["list", 0, 1, 4],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "cycles_completed_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Measurement store key holding the number of cycles already completed in the current planning day. Read by HomeApplianceDevice.setup_run via context.resolve_measurement. Defaults to '{device_id}.cycles_completed' when null.",
+       "examples": ["list", "dishwasher.cycles_completed", null],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "run_started_measurement_key",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Measurement store key holding the start of the run in progress as UNIX time in seconds, 0 when no run is in progress. The executor sets it when it switches the appliance on for a planned run and sets 0 when the device reports the run as finished (then it also increments the completed cycles). The OHMRAKEL42 optimizer keeps a run in progress until then. Defaults to '{device_id}.run_started_at' when null.",
+       "examples": ["list", "dishwasher.run_started_at", null],
+       "x-scope": ["list", "OHMRAKEL42"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "load_profile_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Explicit load profile describing a single complete run as a sequence of non-negative power values in watts. Each value covers 'load_profile_interval_seconds'. Mutually exclusive with consumption_wh/duration_h.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "4069000000000000", "repr": "200.0"},
+         {"$f64": "409f400000000000", "repr": "2000.0"},
+         {"$f64": "409c200000000000", "repr": "1800.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "load_profile_interval_seconds",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Duration of one 'load_profile_power_w' step in seconds. Defaults to the configured optimization interval when a profile is given.",
+       "examples": ["list", 900, 3600]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "schedule_mode",
+      "required": false,
+      "default": ["enum", "ConsumerScheduleMode", "ONCE"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Scheduling mode: ONCE (a single run within the horizon) or DAILY (one run per local calendar day with a feasible full run).",
+       "examples": ["list", "ONCE", "DAILY"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "deadline_policy",
+      "required": false,
+      "default": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "What to do when 'deadline_datetime' cannot be met: BEST_EFFORT runs as early as possible instead (warning logged), STRICT keeps the deadline (an appliance that cannot meet it is left out of the plan or planned without a run, with a warning).",
+       "examples": ["list", "BEST_EFFORT", "STRICT"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": ["cycle_time_windows", "time_windows", "earliest_start_datetime", "deadline_datetime"],
+    "computed": [
+     {
+      "name": "effective_num_cycles",
+      "description": "Number of cycles as seen by the optimizer.\n\nDerived from cycle_time_windows.num_cycles() when windows are\nprovided; falls back to the explicit num_cycles field otherwise.",
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "measurement_keys",
+      "description": "Measurement keys for the home appliance stati that are measurements.",
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  }
+ ]
+}

@@ -290,5 +290,11 @@ TARGETS = {
             "akkudoktoreos.devices.settings: heatsourcesettings, with the configuration models "
             "of devices/heatpump.py",
         ),
+        Target(
+            "devsettings_homeappliance",
+            "devsettings/homeappliance",
+            "parity.targets.devsettingshomeappliance",
+            "akkudoktoreos.devices.settings: homeappliancesettings",
+        ),
     )
 }

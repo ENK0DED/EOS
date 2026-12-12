@@ -25,6 +25,7 @@ pub mod devicesabc;
 pub mod gridsettings;
 pub mod heatpump;
 pub mod heatsourcesettings;
+pub mod homeappliancesettings;
 pub mod invertermeasurement;
 pub mod inverterresolution;
 pub mod invertersettings;

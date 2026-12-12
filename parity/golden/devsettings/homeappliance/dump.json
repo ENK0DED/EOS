@@ -1,0 +1,726 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/homeappliance/dump",
+ "function": "parity.targets.devsettingshomeappliance:dump",
+ "description": "model_dump and model_dump_json of the home appliance settings with the computed fields.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "defaults {}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "full {}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+   }
+  },
+  {
+   "label": "profile {}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "consumption_wh": null,
+     "duration_h": null,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "defaults {'mode': 'json'}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "ONCE",
+     "deadline_policy": "BEST_EFFORT",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "full {'mode': 'json'}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+   }
+  },
+  {
+   "label": "profile {'mode': 'json'}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "consumption_wh": null,
+     "duration_h": null,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "schedule_mode": "ONCE",
+     "deadline_policy": "BEST_EFFORT",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "defaults {'exclude_unset': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "full {'exclude_unset': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+   }
+  },
+  {
+   "label": "profile {'exclude_unset': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "consumption_wh": null,
+     "duration_h": null,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "defaults {'exclude_defaults': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "full {'exclude_defaults': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+   }
+  },
+  {
+   "label": "profile {'exclude_defaults': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "consumption_wh": null,
+     "duration_h": null,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dryer\",\"consumption_wh\":null,\"duration_h\":null,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "defaults {'exclude_none': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "full {'exclude_none': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\"device_id\":\"washing_machine\",\"consumption_wh\":2000,\"duration_h\":2,\"num_cycles\":2,\"min_cycle_gap_h\":1,\"cycles_completed_measurement_key\":\"washer.cycles\",\"run_started_measurement_key\":\"washer.started\",\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"STRICT\",\"effective_num_cycles\":2,\"measurement_keys\":[\"washer.cycles\",\"washer.started\"]}"
+   }
+  },
+  {
+   "label": "profile {'exclude_none': True}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dryer\",\"num_cycles\":1,\"min_cycle_gap_h\":0,\"load_profile_power_w\":[200.0,2000.0,1800.5,0.0],\"load_profile_interval_seconds\":900,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dryer.cycles_completed\",\"dryer.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "defaults {'indent': 2}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\n  \"device_id\": \"dishwasher\",\n  \"consumption_wh\": 3000,\n  \"duration_h\": 3,\n  \"num_cycles\": 1,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"ONCE\",\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dishwasher.cycles_completed\",\n    \"dishwasher.run_started_at\"\n  ]\n}"
+   }
+  },
+  {
+   "label": "full {'indent': 2}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "washing_machine",
+     "consumption_wh": 2000,
+     "duration_h": 2,
+     "num_cycles": 2,
+     "min_cycle_gap_h": 1,
+     "cycles_completed_measurement_key": "washer.cycles",
+     "run_started_measurement_key": "washer.started",
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "DAILY",
+     "deadline_policy": "STRICT",
+     "effective_num_cycles": 2,
+     "measurement_keys": ["list", "washer.cycles", "washer.started"]
+    },
+    "json": "{\n  \"device_id\": \"washing_machine\",\n  \"consumption_wh\": 2000,\n  \"duration_h\": 2,\n  \"num_cycles\": 2,\n  \"min_cycle_gap_h\": 1,\n  \"cycles_completed_measurement_key\": \"washer.cycles\",\n  \"run_started_measurement_key\": \"washer.started\",\n  \"load_profile_power_w\": null,\n  \"load_profile_interval_seconds\": null,\n  \"schedule_mode\": \"DAILY\",\n  \"deadline_policy\": \"STRICT\",\n  \"effective_num_cycles\": 2,\n  \"measurement_keys\": [\n    \"washer.cycles\",\n    \"washer.started\"\n  ]\n}"
+   }
+  },
+  {
+   "label": "profile {'indent': 2}",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dryer",
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      2000,
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dryer",
+     "consumption_wh": null,
+     "duration_h": null,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": [
+      "list",
+      {"$f64": "4069000000000000", "repr": "200.0"},
+      {"$f64": "409f400000000000", "repr": "2000.0"},
+      {"$f64": "409c220000000000", "repr": "1800.5"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     "load_profile_interval_seconds": 900,
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "ONCE"],
+     "deadline_policy": ["enum", "ConsumerDeadlinePolicy", "BEST_EFFORT"],
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dryer.cycles_completed", "dryer.run_started_at"]
+    },
+    "json": "{\n  \"device_id\": \"dryer\",\n  \"consumption_wh\": null,\n  \"duration_h\": null,\n  \"num_cycles\": 1,\n  \"min_cycle_gap_h\": 0,\n  \"cycles_completed_measurement_key\": null,\n  \"run_started_measurement_key\": null,\n  \"load_profile_power_w\": [\n    200.0,\n    2000.0,\n    1800.5,\n    0.0\n  ],\n  \"load_profile_interval_seconds\": 900,\n  \"schedule_mode\": \"ONCE\",\n  \"deadline_policy\": \"BEST_EFFORT\",\n  \"effective_num_cycles\": 1,\n  \"measurement_keys\": [\n    \"dryer.cycles_completed\",\n    \"dryer.run_started_at\"\n  ]\n}"
+   }
+  },
+  {
+   "label": "empty keys",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher",
+     "cycles_completed_measurement_key": ""
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": "",
+     "run_started_measurement_key": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "ONCE",
+     "deadline_policy": "BEST_EFFORT",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":\"\",\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"ONCE\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  },
+  {
+   "label": "member mode",
+   "args": {
+    "model": "HomeApplianceCommonSettings",
+    "data": {
+     "device_id": "dishwasher",
+     "schedule_mode": ["enum", "ConsumerScheduleMode", "DAILY"]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "device_id": "dishwasher",
+     "consumption_wh": 3000,
+     "duration_h": 3,
+     "num_cycles": 1,
+     "min_cycle_gap_h": 0,
+     "cycles_completed_measurement_key": null,
+     "run_started_measurement_key": null,
+     "load_profile_power_w": null,
+     "load_profile_interval_seconds": null,
+     "schedule_mode": "DAILY",
+     "deadline_policy": "BEST_EFFORT",
+     "effective_num_cycles": 1,
+     "measurement_keys": ["list", "dishwasher.cycles_completed", "dishwasher.run_started_at"]
+    },
+    "json": "{\"device_id\":\"dishwasher\",\"consumption_wh\":3000,\"duration_h\":3,\"num_cycles\":1,\"min_cycle_gap_h\":0,\"cycles_completed_measurement_key\":null,\"run_started_measurement_key\":null,\"load_profile_power_w\":null,\"load_profile_interval_seconds\":null,\"schedule_mode\":\"DAILY\",\"deadline_policy\":\"BEST_EFFORT\",\"effective_num_cycles\":1,\"measurement_keys\":[\"dishwasher.cycles_completed\",\"dishwasher.run_started_at\"]}"
+   }
+  }
+ ]
+}
