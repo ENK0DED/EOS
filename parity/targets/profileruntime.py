@@ -150,6 +150,25 @@ def reference_limit_lookup_each(
     )
 
 
+def reference_limit_lookup_axes(
+    document: str,
+    temperature_axis: list[float],
+    soc_axis: list[float],
+    temperature: float,
+    soc: float,
+) -> Optional[float]:
+    """``reference_limit_lookup`` of the charge grid with the axes of the document replaced.
+
+    ``Axes`` requires two points per axis, so a validated document never has an empty
+    axis; the axes are replaced in the instance dict of the validated document to reach
+    the branches of the lookup that touch an empty axis.
+    """
+    doc = BatteryProfileSettings.model_validate_json(document)
+    doc.axes.__dict__["temperature_degC"] = temperature_axis
+    doc.axes.__dict__["soc_percent"] = soc_axis
+    return rt.reference_limit_lookup(doc, doc.charge_limit_crate.values, temperature, soc)
+
+
 def reference_max_charge_crate_each(
     document: str, temperatures: np.ndarray, socs: np.ndarray
 ) -> dict[str, np.ndarray]:
@@ -775,7 +794,40 @@ def _limit_cases() -> list[Case]:
             "charge_limit_crate",
             *points,
         )
-    return [bracket, limit, charge, discharge, charge_method, discharge_method]
+    axes = Case(
+        "profile/runtime/reference_limit_lookup_axes",
+        reference_limit_lookup_axes,
+        "reference_limit_lookup with an empty temperature or SOC axis, per interpolation and "
+        "out-of-range behavior: the order in which the branches touch the axes (min() of "
+        "nothing, list index, membership), and queries outside the cutoffs and the axes.",
+    )
+    full = [0.0, 10.0, 25.0]
+    socs_full = [0.0, 50.0, 100.0]
+    for interpolation in ("bilinear", "nearest", "none"):
+        for behavior in ("clamp_to_nearest", "reject"):
+            document = _dumps(
+                _small_battery(interpolation=interpolation, out_of_range_behavior=behavior)
+            )
+            for axes_label, temps, socs in [
+                ("no temperatures", [], socs_full),
+                ("no SOCs", full, []),
+                ("no axes", [], []),
+            ]:
+                for point_label, temperature, soc in [
+                    ("inside", 5.0, 50.0),
+                    ("on a point", 10.0, 50.0),
+                    ("beyond the axis", 26.0, 50.0),
+                    ("outside the cutoffs", 40.0, 50.0),
+                ]:
+                    axes.call(
+                        f"{interpolation} {behavior} {axes_label} {point_label}",
+                        document,
+                        temps,
+                        socs,
+                        temperature,
+                        soc,
+                    )
+    return [bracket, limit, axes, charge, discharge, charge_method, discharge_method]
 
 
 def _compile_cases() -> list[Case]:

@@ -5002,7 +5002,7 @@ that was made to the port, and the first call that then failed.
 
 `src/akkudoktoreos/devices/profile/`: `profilecurve.py`, `batteryprofileruntime.py`,
 `batteryprofile.py`, `inverterprofile.py` and `profilestore.py`, one Rust module each. The
-golden cases are `profile/runtime/*` (28 functions), `profile/models/*` (validation,
+golden cases are `profile/runtime/*` (29 cases), `profile/models/*` (validation,
 assignment, dumps and field descriptions of the ten models) and `profile/store/*` (the
 registry functions and seven scenarios of the store on disk). Targets:
 `parity/targets/profileruntime.py`, `profilemodels.py`, `profilestore.py`.
@@ -5038,6 +5038,13 @@ registry functions and seven scenarios of the store on disk). Targets:
   any SOC index (`lookup_many` "grid smaller than counts"); `rint().astype(int64)` gives
   `i64::MIN` for NaN, infinity and values beyond 64 bits; `np.clip(i, 0, n - 1)` takes the
   maximum first, so `n = 0` gives `-1`.
+- `reference_limit_lookup` touches the axes only where Python does: the cutoffs first,
+  then `temps[0]`/`temps[-1]` in the branch of `reject` (the SOC ends only once the
+  temperature is inside), then the algorithm: `min()` of an empty axis is `ValueError:
+  min() iterable argument is empty` (nearest), `in` of an empty axis is `None` (none),
+  `_bracket` reads `axis[0]` (`IndexError`). Validation never gives an empty axis; the
+  case `reference_limit_lookup_axes` replaces the axes of a validated document (reading
+  both ends of both axes first fails 21 of its 72 calls).
 - A NaN cell of the grid gives `fill` (`battery_profile_each`, 9 calls).
 - `min(temps[0], charge_below, discharge_below)` is folded from the left with
   `py::min` in the order of the source: with a NaN the order decides

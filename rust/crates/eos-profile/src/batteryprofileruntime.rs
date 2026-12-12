@@ -477,9 +477,16 @@ pub fn bracket(axis: &[f64], x: f64) -> Result<(usize, usize, f64), Error> {
 }
 
 /// `min(range(len(axis)), key=lambda i: abs(axis[i] - x))`: the first strict minimum.
-fn nearest_index(axis: &[f64], x: f64) -> usize {
+///
+/// # Errors
+///
+/// `ValueError` `min() iterable argument is empty` of an empty axis.
+fn nearest_index(axis: &[f64], x: f64) -> Result<usize, Error> {
+    let Some(first) = axis.first() else {
+        return Err(Error::value("min() iterable argument is empty"));
+    };
     let mut best = 0;
-    let mut best_key = axis.first().map_or(f64::NAN, |first| (first - x).abs());
+    let mut best_key = (first - x).abs();
     for (index, &value) in axis.iter().enumerate().skip(1) {
         let key = (value - x).abs();
         if key < best_key {
@@ -487,7 +494,15 @@ fn nearest_index(axis: &[f64], x: f64) -> usize {
             best_key = key;
         }
     }
-    best
+    Ok(best)
+}
+
+/// `axis[0]` and `axis[-1]` of a Python list.
+fn ends(axis: &[f64]) -> Result<(f64, f64), Error> {
+    match (axis.first(), axis.last()) {
+        (Some(&first), Some(&last)) => Ok((first, last)),
+        _ => Err(list_index_error()),
+    }
 }
 
 /// `grid[row][column]` of nested Python lists.
@@ -502,8 +517,9 @@ fn grid_item(grid: &[Vec<f64>], row: usize, column: usize) -> Result<f64, Error>
 ///
 /// # Errors
 ///
-/// `IndexError` of a grid smaller than the axes; none for the grids of a validated
-/// document.
+/// `IndexError` of a grid smaller than the axes, and of an empty axis whose ends REJECT
+/// or the bilinear interpolation reads; `ValueError` of `min()` of an empty axis of the
+/// nearest neighbour. None for a validated document.
 pub fn reference_limit_lookup(
     document: &BatteryDocument,
     grid: &[Vec<f64>],
@@ -524,24 +540,22 @@ pub fn reference_limit_lookup(
     if temperature_deg_c < t_lo || temperature_deg_c > t_hi {
         return Ok(None);
     }
-    let (Some(&t_first), Some(&t_last)) = (temps.first(), temps.last()) else {
-        return Err(list_index_error());
-    };
-    let (Some(&s_first), Some(&s_last)) = (socs.first(), socs.last()) else {
-        return Err(list_index_error());
-    };
+    // The axes are touched only where Python touches them: the ends in the branch of
+    // REJECT (the SOC axis only once the temperature is inside), then by the algorithm.
     if document.out_of_range_behavior == OutOfRangeBehavior::Reject {
+        let (t_first, t_last) = ends(temps)?;
         if !(t_first <= temperature_deg_c && temperature_deg_c <= t_last) {
             return Ok(None);
         }
+        let (s_first, s_last) = ends(socs)?;
         if !(s_first <= soc_percent && soc_percent <= s_last) {
             return Ok(None);
         }
     }
     match document.interpolation {
         Interpolation::Nearest => {
-            let ti = nearest_index(temps, temperature_deg_c);
-            let si = nearest_index(socs, soc_percent);
+            let ti = nearest_index(temps, temperature_deg_c)?;
+            let si = nearest_index(socs, soc_percent)?;
             grid_item(grid, ti, si).map(Some)
         }
         Interpolation::None => {

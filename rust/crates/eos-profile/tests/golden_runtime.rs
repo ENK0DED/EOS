@@ -291,6 +291,25 @@ fn reference_limit_lookup_each_interpolates_grids() {
     });
 }
 
+/// The empty axes of `reference_limit_lookup_axes` cannot come from a validation
+/// (`Axes` requires two points): the axes of the validated document are replaced, as
+/// the target replaces them in the instance dict.
+#[test]
+fn reference_limit_lookup_touches_the_axes_in_python_order() {
+    replay("profile/runtime/reference_limit_lookup_axes", |call| {
+        let temperature_axis = numbers(call.arg("temperature_axis")?)?;
+        let soc_axis = numbers(call.arg("soc_axis")?)?;
+        let temperature = arg_number(call, "temperature")?;
+        let soc = arg_number(call, "soc")?;
+        Ok(battery(call)?.and_then(|mut document| {
+            document.temperature_deg_c = temperature_axis;
+            document.soc_percent = soc_axis;
+            rt::reference_limit_lookup(&document, &document.charge_limit_crate, temperature, soc)
+                .map(optional)
+        }))
+    });
+}
+
 type PointLookup = fn(&BatteryDocument, f64, f64) -> Result<Option<f64>, Error>;
 
 fn replay_points(name: &str, lookup: PointLookup) {
