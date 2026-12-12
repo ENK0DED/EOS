@@ -8,6 +8,7 @@ reference commit.
 from __future__ import annotations
 
 import functools
+import gzip
 import json
 from pathlib import Path
 from typing import Any
@@ -130,6 +131,7 @@ def _group_a() -> list[Scenario]:
     series = {"data": {"2026-09-16T08:00:00+00:00": 1.0}, "dtype": "float64", "tz": "UTC"}
     frame = {"data": {"2026-09-16T08:00:00+00:00": {"x": 1.0}}, "dtypes": {}, "tz": "UTC"}
     window = f"start={START}&end={END}".replace("+", "%2B")
+    unicode_id = "Gr%C3%BC%C3%9Fe%20%E2%98%80"
     return [
         _docs(),
         Scenario(
@@ -215,6 +217,13 @@ def _group_a() -> list[Scenario]:
                 ),
                 _get("tail", "/v1/logging/log?tail=true&limit=2"),
                 _get("bad time", "/v1/logging/log?from_time=yesterday"),
+                _get(
+                    "every filter",
+                    "/v1/logging/log?level=info&contains=plan&regex=ready%24&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
+                ),
+                _get("malformed regex", "/v1/logging/log?regex=%28"),
+                _get("limit zero", "/v1/logging/log?limit=0"),
+                _get("negative limit", "/v1/logging/log?limit=-1"),
             ),
             files=(("output/eos.log", LOG_FILE),),
         ),
@@ -343,8 +352,75 @@ def _group_a() -> list[Scenario]:
                 _get("user profile", "/v1/profile/battery/parity-test"),
                 _get("battery profiles after put", "/v1/profile/battery"),
                 Step("delete", "DELETE", "/v1/profile/battery/parity-test"),
+                _get("inverter schema", "/v1/profile/inverter/schema"),
+                Step(
+                    "override a packaged profile",
+                    "PUT",
+                    "/v1/profile/battery/generic-lfp",
+                    json={**lfp, "battery_model": "parity override"},
+                ),
+                _get("the override", "/v1/profile/battery/generic-lfp"),
+                Step("delete the override", "DELETE", "/v1/profile/battery/generic-lfp"),
+                _get("packaged again", "/v1/profile/battery/generic-lfp"),
             ),
             watch=("profile/*",),
+        ),
+        Scenario(
+            "a/wire",
+            "Wire formats: floats at the edges of their notation, a trailing slash on a "
+            "path parameter, an Accept of text/plain, a vendor JSON type with a charset, "
+            "invalid UTF-8, a gzip body, a query field twice and empty, a non-ASCII "
+            "resource id round trip.",
+            (
+                Step("configure", "PUT", "/v1/config/measurement", json=MEASUREMENT_SETTINGS),
+                *(
+                    Step(
+                        f"value {value}",
+                        "PUT",
+                        f"/v1/measurement/value?datetime=2026-09-16T0{hour}:00:00Z&key=load0_emr&value={value}",
+                    )
+                    for hour, value in ((1, "1e-7"), (2, "-0.0"), (3, "1e%2B20"), (4, "0.1"))
+                ),
+                _get("values back", "/v1/measurement/series?key=load0_emr"),
+                _get("trailing slash on a path", "/v1/config/general/latitude/"),
+                _get(
+                    "accept text",
+                    "/v1/config/general/latitude",
+                    headers=(("accept", "text/plain"),),
+                ),
+                Step(
+                    "vendor JSON with a charset",
+                    "PUT",
+                    "/v1/config/general/latitude",
+                    content=b"51.5",
+                    content_type="application/vnd.parity+json; charset=utf-8",
+                ),
+                Step(
+                    "invalid UTF-8",
+                    "PUT",
+                    "/v1/config/general/latitude",
+                    content=b'"\xff"',
+                    content_type="application/json",
+                ),
+                Step(
+                    "gzip body",
+                    "PUT",
+                    "/v1/config/general/latitude",
+                    content=gzip.compress(b"52.0", mtime=0),
+                    content_type="application/json",
+                    headers=(("content-encoding", "gzip"),),
+                ),
+                _get("latitude at the end", "/v1/config/general/latitude"),
+                _get("a query field twice", "/v1/measurement/series?key=load0_emr&key=nope"),
+                _get("an empty query field", "/v1/measurement/series?key="),
+                Step(
+                    "non-ASCII resource id",
+                    "PUT",
+                    f"/v1/resource/status?resource_id={unicode_id}",
+                    json=status,
+                ),
+                _get("non-ASCII resource id back", f"/v1/resource/status?resource_id={unicode_id}"),
+            ),
         ),
         Scenario(
             "a/optimize",
@@ -744,6 +820,8 @@ def _group_b() -> list[Scenario]:
                 _get("schema of an unknown kind", "/v1/profile/heatpump/schema"),
                 _get("unknown profile", "/v1/profile/battery/none", exclude=(BUNDLED_PROFILES,)),
                 _get("profile with an invalid name", "/v1/profile/battery/.hidden"),
+                _get("document of an unknown kind", "/v1/profile/heatpump/x"),
+                Step("delete with an invalid name", "DELETE", "/v1/profile/battery/.hidden"),
                 *_body_checks(
                     "profile",
                     "PUT",

@@ -336,6 +336,169 @@
    "outgoing": [],
    "exclude": [],
    "ends_server": false
+  },
+  {
+   "label": "inverter schema",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/inverter/schema",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "5299"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"$defs\":{\"InverterEfficiencyCurve\":{\"additionalProperties\":false,\"description\":\"Conversion efficiency of an inverter over its load fraction.\\n\\nThe load fraction is the AC power of the conversion relative to the nominal\\npower of the inverter. The efficiency is read linearly between the\\nbreakpoints and held at the end values beyond them.\",\"properties\":{\"description\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"Free-form note about the source or meaning of this curve.\",\"examples\":[\"Datasheet efficiency curve at nominal DC voltage\"],\"title\":\"Description\"},\"load_fraction\":{\"description\":\"Strictly increasing load fraction breakpoints: AC power relative to the nominal power [0.0 ... ].\",\"examples\":[[0.05,0.1,0.2,0.5,1.0]],\"items\":{\"type\":\"number\"},\"minItems\":2,\"title\":\"Load Fraction\",\"type\":\"array\"},\"efficiency\":{\"description\":\"Efficiency at each load fraction breakpoint (0.0 ... 1.0].\",\"examples\":[[0.88,0.93,0.96,0.97,0.96]],\"items\":{\"type\":\"number\"},\"minItems\":2,\"title\":\"Efficiency\",\"type\":\"array\"}},\"required\":[\"load_fraction\",\"efficiency\"],\"title\":\"InverterEfficiencyCurve\",\"type\":\"object\"},\"PowerDeratingCurve\":{\"additionalProperties\":false,\"description\":\"Allowed fraction of the nominal power of an inverter over the ambient temperature.\\n\\nThe fraction is read linearly between the breakpoints and held at the end\\nvalues beyond them.\",\"properties\":{\"description\":{\"anyOf\":[{\"type\":\"string\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"Free-form note about the source or meaning of this curve.\",\"examples\":[\"Datasheet derating at nominal DC voltage\"],\"title\":\"Description\"},\"temperature_degC\":{\"description\":\"Strictly increasing ambient temperature breakpoints [degC].\",\"examples\":[[45.0,60.0]],\"items\":{\"type\":\"number\"},\"minItems\":2,\"title\":\"Temperature Degc\",\"type\":\"array\"},\"power_fraction\":{\"description\":\"Allowed fraction of the nominal power at each temperature breakpoint [0.0 ... 1.0].\",\"examples\":[[1.0,0.5]],\"items\":{\"type\":\"number\"},\"minItems\":2,\"title\":\"Power Fraction\",\"type\":\"array\"}},\"required\":[\"temperature_degC\",\"power_fraction\"],\"title\":\"PowerDeratingCurve\",\"type\":\"object\"}},\"additionalProperties\":false,\"description\":\"Technical data of an inverter model.\\n\\nA profile contains every value the computation uses. The one exception is\\nthe nominal power of a generic profile: its efficiency curves are given over\\nthe load fraction, which scales with any nominal power, so it may leave the\\nnominal power out. The inverter device then has to provide it in its\\n``profile_adjustment``. Unknown keys are rejected.\\n\\nUse ``get_profile_store().get(InverterProfileSettings, name)`` to obtain the\\ncompiled ``InverterProfile``.\\n\\nAttributes:\\n    schema_version: Version of the JSON document format.\\n    inverter_model: Model name of the inverter.\\n    nominal_power_w: Nominal AC power of the model, None for a generic\\n        profile.\\n    max_ac_charge_power_w: AC charge power limit of the model.\\n    ac_charge_limits_total_charge: Whether the AC charge power limit also\\n        limits PV charging of the battery.\\n    dc_to_ac_efficiency: DC\u2192AC efficiency curve over the load fraction.\\n    ac_to_dc_efficiency: AC\u2192DC efficiency curve over the load fraction.\\n    power_derating: Optional power derating over the ambient temperature.\",\"properties\":{\"schema_version\":{\"default\":\"1.0\",\"description\":\"Version of this schema, for forward-compatibility.\",\"examples\":[\"1.0\"],\"title\":\"Schema Version\",\"type\":\"string\"},\"inverter_model\":{\"description\":\"Model name of the inverter.\",\"examples\":[\"Generic hybrid inverter\"],\"minLength\":1,\"title\":\"Inverter Model\",\"type\":\"string\"},\"nominal_power_w\":{\"anyOf\":[{\"exclusiveMinimum\":0,\"type\":\"number\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"Nominal AC power of this inverter model [W]. Required for the profile of a specific model. A generic profile leaves it out; the inverter device then has to set 'profile_adjustment.nominal_power_w'.\",\"examples\":[null,10000.0],\"title\":\"Nominal Power W\"},\"max_ac_charge_power_w\":{\"anyOf\":[{\"exclusiveMinimum\":0,\"type\":\"number\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"AC charge power limit of this inverter model [W]: the maximum AC power drawn from the grid to charge the battery. None if only the nominal power limits AC charging.\",\"examples\":[null,5000.0],\"title\":\"Max Ac Charge Power W\"},\"ac_charge_limits_total_charge\":{\"default\":false,\"description\":\"Whether the AC charge power limit also limits PV charging of the battery in the same slot. False if PV can charge the battery on top of the AC charge power.\",\"examples\":[false],\"title\":\"Ac Charge Limits Total Charge\",\"type\":\"boolean\"},\"dc_to_ac_efficiency\":{\"$ref\":\"#/$defs/InverterEfficiencyCurve\",\"description\":\"DC\u2192AC efficiency (battery discharge) over the load fraction.\"},\"ac_to_dc_efficiency\":{\"$ref\":\"#/$defs/InverterEfficiencyCurve\",\"description\":\"AC\u2192DC efficiency (battery charge from the grid) over the load fraction.\"},\"power_derating\":{\"anyOf\":[{\"$ref\":\"#/$defs/PowerDeratingCurve\"},{\"type\":\"null\"}],\"default\":null,\"description\":\"Allowed fraction of the nominal power over the ambient temperature. None if the inverter is not derated.\"}},\"required\":[\"inverter_model\",\"dc_to_ac_efficiency\",\"ac_to_dc_efficiency\"],\"title\":\"InverterProfileSettings\",\"type\":\"object\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "override a packaged profile",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/generic-lfp",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "3257"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"parity override\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "3415"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"parity override\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0.0,40.0,80.0,100.0]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"hard_cutoffs\":{\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\",\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0}}"
+    }
+   },
+   "files": {
+    "profile/battery/generic-lfp.json": {
+     "text": "{\n  \"schema_version\": \"1.0\",\n  \"battery_model\": \"parity override\",\n  \"chemistry\": \"LFP\",\n  \"nominal_voltage_v\": null,\n  \"nominal_capacity_wh\": null,\n  \"max_charge_power_w\": null,\n  \"max_discharge_power_w\": null,\n  \"technical_min_soc_percent\": 0.0,\n  \"technical_max_soc_percent\": 100.0,\n  \"full_charge_interval_days\": null,\n  \"full_charge_detect_percentage\": 99,\n  \"charge_efficiency\": {\n    \"description\": \"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\n    \"c_rate\": [\n      0.05,\n      0.1,\n      0.25,\n      0.5,\n      0.75,\n      1.0\n    ],\n    \"efficiency\": [\n      0.975,\n      0.975,\n      0.97,\n      0.96,\n      0.95,\n      0.94\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"discharge_efficiency\": {\n    \"description\": \"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\n    \"c_rate\": [\n      0.05,\n      0.1,\n      0.25,\n      0.5\n    ],\n    \"efficiency\": [\n      0.975,\n      0.975,\n      0.97,\n      0.96\n    ],\n    \"interpolation\": \"linear\",\n    \"out_of_range_behavior\": \"clamp_to_nearest\"\n  },\n  \"units\": {\n    \"temperature\": \"degC\",\n    \"soc\": \"percent\",\n    \"limit\": \"C-rate\"\n  },\n  \"interpolation\": \"bilinear\",\n  \"out_of_range_behavior\": \"clamp_to_nearest\",\n  \"axes\": {\n    \"temperature_degC\": [\n      -10.0,\n      -7.5,\n      -5.0,\n      -2.5,\n      0.0,\n      2.5,\n      5.0,\n      7.5,\n      10.0,\n      12.5,\n      15.0,\n      20.0,\n      25.0,\n      35.0,\n      48.0,\n      55.0,\n      60.0\n    ],\n    \"soc_percent\": [\n      0.0,\n      40.0,\n      80.0,\n      100.0\n    ]\n  },\n  \"charge_limit_crate\": {\n    \"description\": \"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\n    \"values\": [\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.1,\n        0.1,\n        0.1,\n        0.1\n      ],\n      [\n        0.1,\n        0.1,\n        0.1,\n        0.1\n      ],\n      [\n        0.38,\n        0.38,\n        0.38,\n        0.38\n      ],\n      [\n        0.38,\n        0.38,\n        0.38,\n        0.38\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        1.0,\n        1.0,\n        1.0,\n        0.75\n      ],\n      [\n        1.0,\n        1.0,\n        1.0,\n        0.8\n      ],\n      [\n        1.0,\n        1.0,\n        1.0,\n        0.8\n      ],\n      [\n        0.8,\n        0.8,\n        0.8,\n        0.8\n      ],\n      [\n        0.27,\n        0.27,\n        0.27,\n        0.27\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ]\n    ]\n  },\n  \"discharge_limit_crate\": {\n    \"description\": \"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\n    \"values\": [\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ],\n      [\n        0.1,\n        0.1,\n        0.1,\n        0.1\n      ],\n      [\n        0.2,\n        0.2,\n        0.2,\n        0.2\n      ],\n      [\n        0.3,\n        0.3,\n        0.3,\n        0.3\n      ],\n      [\n        0.3,\n        0.3,\n        0.3,\n        0.3\n      ],\n      [\n        0.3,\n        0.3,\n        0.3,\n        0.3\n      ],\n      [\n        0.3,\n        0.3,\n        0.3,\n        0.3\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.5,\n        0.5,\n        0.5,\n        0.5\n      ],\n      [\n        0.3,\n        0.3,\n        0.3,\n        0.3\n      ],\n      [\n        0.2,\n        0.2,\n        0.2,\n        0.2\n      ],\n      [\n        0.0,\n        0.0,\n        0.0,\n        0.0\n      ]\n    ]\n  },\n  \"hard_cutoffs\": {\n    \"description\": \"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\",\n    \"charge_allowed_below_degC\": 0.0,\n    \"charge_allowed_above_degC\": 60.0,\n    \"discharge_allowed_below_degC\": -10.0,\n    \"discharge_allowed_above_degC\": 60.0\n  }\n}"
+    }
+   },
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "the override",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/battery/generic-lfp",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "3415"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"parity override\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0.0,40.0,80.0,100.0]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"hard_cutoffs\":{\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\",\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete the override",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/profile/battery/generic-lfp",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "57"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"name\":\"generic-lfp\",\"source\":\"package\",\"packaged\":true}"
+    }
+   },
+   "files": {
+    "profile/battery/generic-lfp.json": null
+   },
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "packaged again",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/battery/generic-lfp",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "3424"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0.0,40.0,80.0,100.0]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"hard_cutoffs\":{\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\",\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
   }
  ],
  "shutdown": {

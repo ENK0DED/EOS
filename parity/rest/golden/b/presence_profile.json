@@ -835,6 +835,68 @@
    "ends_server": false
   },
   {
+   "label": "document of an unknown kind",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/heatpump/x",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Unknown profile kind\",\"status\":404,\"detail\":\"Unknown profile kind 'heatpump'.\",\"instance\":\"/v1/profile/heatpump/x\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete with an invalid name",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/profile/battery/.hidden",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "256"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile delete failed\",\"status\":422,\"detail\":\"Invalid battery profile name '.hidden': use letters, digits, '.', '_' and '-', starting with a letter or digit (at most 100 characters).\",\"instance\":\"/v1/profile/battery/.hidden\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
    "label": "profile: malformed json",
    "request": {
     "method": "PUT",

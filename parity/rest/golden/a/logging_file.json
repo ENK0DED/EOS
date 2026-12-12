@@ -305,6 +305,130 @@
    "outgoing": [],
    "exclude": [],
    "ends_server": false
+  },
+  {
+   "label": "every filter",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?level=info&contains=plan&regex=ready%24&from_time=2026-09-16T08:00:00Z&to_time=2026-09-16T08:15:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "187"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "malformed regex",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?regex=%28",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 500,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/internal-server-error\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"An unexpected error occurred.\",\"instance\":\"/v1/logging/log\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "limit zero",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?limit=0",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "94"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "negative limit",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?limit=-1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "94"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
   }
  ],
  "shutdown": {
