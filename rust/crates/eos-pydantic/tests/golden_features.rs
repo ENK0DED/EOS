@@ -2202,3 +2202,160 @@ fn repr_and_str() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// The declarations of `DECLARED` of the target: `Ok` if the class or adapter builds.
+#[allow(
+    clippy::too_many_lines,
+    reason = "one declaration per entry of the target"
+)]
+fn declaration(name: &str) -> Result<(), PyErrorValue> {
+    let same: eos_pydantic::validate::ValidatorFn = Arc::new(|value: &Value, _| Ok(value.clone()));
+    let same_wrapped: eos_pydantic::validate::WrapFn =
+        Arc::new(|value: &Value, handler: &mut Handler<'_>, _| handler.call(value));
+    let gt_float = || Type::annotated(Type::Int, vec![Meta::Gt(Value::Float(1.5))]);
+    let bad_pattern = || {
+        Type::annotated(
+            Type::Str,
+            vec![Meta::General {
+                pattern: Some("(".into()),
+                strip_whitespace: None,
+                allow_inf_nan: None,
+            }],
+        )
+    };
+    let huge = || Value::Int(Int::from_big(num_traits::pow(BigInt::from(10), 4300)));
+    let int_with = |metadata: Vec<Meta>| Type::annotated(Type::Int, metadata);
+    let adapter = |annotation: Type| TypeAdapter::try_new(&annotation).map(|_| ());
+    let model = |builder: ModelBuilder| builder.try_build().map(|_| ());
+    match name {
+        "list" => adapter(Type::list(gt_float())),
+        "set" => adapter(Type::set(gt_float())),
+        "tuple" => adapter(Type::Tuple(vec![Type::Int, gt_float()])),
+        "tuple variadic" => adapter(Type::tuple_of(gt_float())),
+        "dict key and value" => adapter(Type::dict(gt_float(), bad_pattern())),
+        "dict value" => adapter(Type::dict(Type::Str, bad_pattern())),
+        "Optional list" => adapter(Type::optional(Type::list(gt_float()))),
+        "Union" => adapter(Type::Union(vec![Type::Str, gt_float()])),
+        "Union with None" => adapter(Type::Union(vec![Type::Str, gt_float(), Type::None])),
+        "list list" => adapter(Type::list(Type::list(gt_float()))),
+        "after" => adapter(Type::annotated(
+            gt_float(),
+            vec![Meta::After(same, "_same".into())],
+        )),
+        "before" => adapter(Type::annotated(
+            gt_float(),
+            vec![Meta::Before(same, "_same".into())],
+        )),
+        "wrap" => adapter(Type::annotated(
+            gt_float(),
+            vec![Meta::Wrap(same_wrapped, "_same_wrapped".into())],
+        )),
+        "plain" => adapter(Type::annotated(
+            gt_float(),
+            vec![Meta::Plain(same, "_same".into())],
+        )),
+        "gt then lt" => adapter(int_with(vec![Meta::Gt(1.5.into()), Meta::Lt(2.5.into())])),
+        "lt then gt" => adapter(int_with(vec![Meta::Lt(2.5.into()), Meta::Gt(1.5.into())])),
+        "le then ge" => adapter(int_with(vec![Meta::Le(2.5.into()), Meta::Ge(1.5.into())])),
+        "lt then le" => adapter(int_with(vec![Meta::Lt(2.5.into()), Meta::Le(2.5.into())])),
+        "gt then ge" => adapter(int_with(vec![Meta::Gt(1.5.into()), Meta::Ge(1.5.into())])),
+        "gt then a valid gt" => adapter(int_with(vec![Meta::Gt(1.5.into()), Meta::Gt(2.into())])),
+        "gt then multiple_of=0" => adapter(int_with(vec![
+            Meta::Gt(1.5.into()),
+            Meta::MultipleOf(0.into()),
+        ])),
+        "gt then min_length" => adapter(int_with(vec![Meta::Gt(1.5.into()), Meta::MinLen(2)])),
+        "gt then strict" => adapter(int_with(vec![Meta::Gt(1.5.into()), Meta::Strict(true)])),
+        "float gt 10**400 then multiple_of=0" => adapter(Type::annotated(
+            Type::Float,
+            vec![
+                Meta::Gt(Value::Int(Int::from_big(num_traits::pow(
+                    BigInt::from(10),
+                    400,
+                )))),
+                Meta::MultipleOf(0.into()),
+            ],
+        )),
+        "float gt huge then multiple_of=0" => adapter(Type::annotated(
+            Type::Float,
+            vec![Meta::Gt(huge()), Meta::MultipleOf(0.into())],
+        )),
+        "Any multiple_of huge" => {
+            adapter(Type::annotated(Type::Any, vec![Meta::MultipleOf(huge())]))
+        }
+        "list of Any multiple_of huge" => adapter(Type::list(Type::annotated(
+            Type::Any,
+            vec![Meta::MultipleOf(huge())],
+        ))),
+        "gt then after then min_length" => adapter(Type::annotated(
+            gt_float(),
+            vec![Meta::After(same, "_same".into()), Meta::MinLen(1)],
+        )),
+        "model default" => {
+            model(ModelBuilder::new("Declared").field("x", gt_float(), Field::default(5)))
+        }
+        "model default_factory" => model(ModelBuilder::new("Declared").field(
+            "x",
+            gt_float(),
+            Field::factory("<lambda>", || Value::from(5)),
+        )),
+        "model field validator" => model(
+            ModelBuilder::new("Declared")
+                .field("x", gt_float(), Field::default(5))
+                .field_validator(&["x"], "check", FieldValidatorFn::After(same)),
+        ),
+        "model validators" => model(
+            ModelBuilder::new("Declared")
+                .field("x", gt_float(), Field::required())
+                .model_validator("after", ModelValidatorFn::After(Arc::clone(&same)))
+                .model_validator("before", ModelValidatorFn::Before(Arc::clone(&same)))
+                .model_validator("wrap", ModelValidatorFn::Wrap(same_wrapped))
+                .model_validator("before_too", ModelValidatorFn::Before(same)),
+        ),
+        "model second field" => model(
+            ModelBuilder::new("Declared")
+                .field("x", Type::Int, Field::required())
+                .field("y", gt_float(), Field::required()),
+        ),
+        "model RuntimeError after a SchemaError" => model(
+            ModelBuilder::new("Declared")
+                .field("x", gt_float(), Field::required())
+                .field("y", Type::Int, Field::required().allow_inf_nan(true)),
+        ),
+        "model Any multiple_of huge" => model(ModelBuilder::new("Declared").field(
+            "x",
+            Type::annotated(Type::Any, vec![Meta::MultipleOf(huge())]),
+            Field::required(),
+        )),
+        "model Any multiple_of huge then min_length" => model(ModelBuilder::new("Declared").field(
+            "x",
+            Type::annotated(Type::Any, vec![Meta::MultipleOf(huge()), Meta::MinLen(1)]),
+            Field::required(),
+        )),
+        "model Any multiple_of huge then strict" => model(ModelBuilder::new("Declared").field(
+            "x",
+            Type::annotated(
+                Type::Any,
+                vec![Meta::MultipleOf(huge()), Meta::Strict(true)],
+            ),
+            Field::required(),
+        )),
+        "root model" => model(ModelBuilder::root(
+            "Declared",
+            gt_float(),
+            Field::default(5),
+        )),
+        other => panic!("no declaration {other}"),
+    }
+}
+
+#[test]
+fn schema_errors_of_declarations() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/declared")?.calls {
+        let result = declaration(common::str_arg(call, "name")?);
+        report.add(call.compare_result(common::attempt_py(result.map(|()| Golden::Bool(true)))));
+    }
+    report.finish();
+    Ok(())
+}

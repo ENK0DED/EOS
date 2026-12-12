@@ -517,6 +517,19 @@ pub enum CoreSchema {
     },
     /// A validator another crate adds.
     Custom(Arc<dyn CustomValidator>),
+    /// A schema pydantic-core refuses to build (a constraint it cannot convert). It exists
+    /// only while a model or an adapter is declared: the declaration raises its
+    /// `SchemaError` once pydantic's own checks of the whole declaration have passed.
+    Refused(Box<RefusedSchema>),
+}
+
+/// A schema with the `SchemaError`s of the constraints pydantic-core refuses in it.
+#[derive(Clone)]
+pub struct RefusedSchema {
+    /// The schema without the refused constraints.
+    pub(crate) schema: CoreSchema,
+    /// The error of each refused constraint by its key (`""` for the validator itself).
+    pub(crate) errors: Vec<(String, PyErrorValue)>,
 }
 
 impl fmt::Debug for CoreSchema {
@@ -567,6 +580,7 @@ impl CoreSchema {
             Self::JsonOrPython { .. } => "json-or-python",
             Self::IsInstance { .. } => "is-instance",
             Self::Custom(custom) => return custom.schema_type(),
+            Self::Refused(refused) => return refused.schema.schema_type(),
         }
         .into()
     }
@@ -654,6 +668,7 @@ impl CoreSchema {
             ),
             Self::IsInstance { class, .. } => format!("is-instance[{class}]"),
             Self::Custom(custom) => custom.name(),
+            Self::Refused(refused) => refused.schema.name(),
         }
     }
 }
@@ -869,6 +884,8 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             })),
         },
         CoreSchema::Custom(custom) => custom.validate(input, state),
+        // A declaration with a refused schema raises; none is validated.
+        CoreSchema::Refused(refused) => validate(&refused.schema, input, state),
     }
 }
 

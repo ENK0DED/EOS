@@ -38,9 +38,17 @@ impl TypeAdapter {
     ///
     /// As [`crate::schema::ModelBuilder::try_build`].
     pub fn try_new(annotation: &Type) -> Result<Self, PyErrorValue> {
+        // `TypeAdapter` takes the repr of its type: what the repr of a bound raises.
+        if let Some(error) = crate::schema::type_repr_error(annotation) {
+            return Err(error);
+        }
+        let schema = type_schema(annotation, &Config::default())?;
+        if let Some(error) = crate::schema::build_error(&schema) {
+            return Err(error);
+        }
         Ok(Self {
             annotation: annotation.clone(),
-            schema: type_schema(annotation, &Config::default())?,
+            schema,
         })
     }
 

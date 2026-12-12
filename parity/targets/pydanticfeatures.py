@@ -44,6 +44,7 @@ from pydantic import (
     ValidationError,
     ValidationInfo,
     ValidatorFunctionWrapHandler,
+    WrapValidator,
     computed_field,
     create_model,
     field_serializer,
@@ -1434,6 +1435,178 @@ def ext_core_schema() -> dict[str, Any]:
     return plain(Celsius.__get_pydantic_core_schema__(Celsius, None))
 
 
+_GT_FLOAT = Annotated[int, Field(gt=1.5)]
+_BAD_PATTERN = Annotated[str, Field(pattern="(")]
+_HUGE = 10**4300
+
+
+def _same(value: Any) -> Any:
+    """Return ``value``."""
+    return value
+
+
+def _same_wrapped(value: Any, handler: ValidatorFunctionWrapHandler) -> Any:
+    """Return what the handler returns for ``value``."""
+    return handler(value)
+
+
+def _model_default() -> object:
+    class Declared(BaseModel):
+        x: _GT_FLOAT = 5
+
+    return Declared
+
+
+def _model_factory() -> object:
+    class Declared(BaseModel):
+        x: _GT_FLOAT = Field(default_factory=lambda: 5)
+
+    return Declared
+
+
+def _model_field_validator() -> object:
+    class Declared(BaseModel):
+        x: _GT_FLOAT = 5
+
+        @field_validator("x")
+        @classmethod
+        def check(cls, value: int) -> int:
+            return value
+
+    return Declared
+
+
+def _model_validators() -> object:
+    class Declared(BaseModel):
+        x: _GT_FLOAT
+
+        @model_validator(mode="after")
+        def after(self) -> "Declared":
+            return self
+
+        @model_validator(mode="before")
+        @classmethod
+        def before(cls, data: Any) -> Any:
+            return data
+
+        @model_validator(mode="wrap")
+        @classmethod
+        def wrap(cls, data: Any, handler: Callable[[Any], Any]) -> Any:
+            return handler(data)
+
+        @model_validator(mode="before")
+        @classmethod
+        def before_too(cls, data: Any) -> Any:
+            return data
+
+    return Declared
+
+
+def _model_second_field() -> object:
+    class Declared(BaseModel):
+        x: int
+        y: _GT_FLOAT
+
+    return Declared
+
+
+def _model_runtime_error_later() -> object:
+    class Declared(BaseModel):
+        x: _GT_FLOAT
+        y: Annotated[int, Field(allow_inf_nan=True)]
+
+    return Declared
+
+
+def _model_huge_multiple_of() -> object:
+    class Declared(BaseModel):
+        x: Annotated[Any, Field(multiple_of=_HUGE)]
+
+    return Declared
+
+
+def _model_huge_multiple_of_then_min_length() -> object:
+    class Declared(BaseModel):
+        x: Annotated[Any, Field(multiple_of=_HUGE), Field(min_length=1)]
+
+    return Declared
+
+
+def _model_huge_multiple_of_then_strict() -> object:
+    class Declared(BaseModel):
+        x: Annotated[Any, Field(multiple_of=_HUGE), Field(strict=True)]
+
+    return Declared
+
+
+def _root_model() -> object:
+    class Declared(RootModel[_GT_FLOAT]):
+        root: _GT_FLOAT = 5
+
+    return Declared
+
+
+DECLARED: dict[str, Callable[[], object]] = {
+    "list": lambda: TypeAdapter(list[_GT_FLOAT]),
+    "set": lambda: TypeAdapter(set[_GT_FLOAT]),
+    "tuple": lambda: TypeAdapter(tuple[int, _GT_FLOAT]),
+    "tuple variadic": lambda: TypeAdapter(tuple[_GT_FLOAT, ...]),
+    "dict key and value": lambda: TypeAdapter(dict[_GT_FLOAT, _BAD_PATTERN]),
+    "dict value": lambda: TypeAdapter(dict[str, _BAD_PATTERN]),
+    "Optional list": lambda: TypeAdapter(Optional[list[_GT_FLOAT]]),
+    "Union": lambda: TypeAdapter(Union[str, _GT_FLOAT]),
+    "Union with None": lambda: TypeAdapter(Union[str, _GT_FLOAT, None]),
+    "list list": lambda: TypeAdapter(list[list[_GT_FLOAT]]),
+    "after": lambda: TypeAdapter(Annotated[_GT_FLOAT, AfterValidator(_same)]),
+    "before": lambda: TypeAdapter(Annotated[_GT_FLOAT, BeforeValidator(_same)]),
+    "wrap": lambda: TypeAdapter(Annotated[_GT_FLOAT, WrapValidator(_same_wrapped)]),
+    "plain": lambda: TypeAdapter(Annotated[_GT_FLOAT, PlainValidator(_same)]),
+    "gt then lt": lambda: TypeAdapter(Annotated[int, Field(gt=1.5), Field(lt=2.5)]),
+    "lt then gt": lambda: TypeAdapter(Annotated[int, Field(lt=2.5), Field(gt=1.5)]),
+    "le then ge": lambda: TypeAdapter(Annotated[int, Field(le=2.5), Field(ge=1.5)]),
+    "lt then le": lambda: TypeAdapter(Annotated[int, Field(lt=2.5), Field(le=2.5)]),
+    "gt then ge": lambda: TypeAdapter(Annotated[int, Field(gt=1.5), Field(ge=1.5)]),
+    "gt then a valid gt": lambda: TypeAdapter(Annotated[int, Field(gt=1.5), Field(gt=2)]),
+    "gt then multiple_of=0": lambda: TypeAdapter(
+        Annotated[int, Field(gt=1.5), Field(multiple_of=0)]
+    ),
+    "gt then min_length": lambda: TypeAdapter(Annotated[int, Field(gt=1.5), Field(min_length=2)]),
+    "gt then strict": lambda: TypeAdapter(Annotated[int, Field(gt=1.5), Field(strict=True)]),
+    "float gt 10**400 then multiple_of=0": lambda: TypeAdapter(
+        Annotated[float, Field(gt=10**400), Field(multiple_of=0)]
+    ),
+    "float gt huge then multiple_of=0": lambda: TypeAdapter(
+        Annotated[float, Field(gt=_HUGE), Field(multiple_of=0)]
+    ),
+    "Any multiple_of huge": lambda: TypeAdapter(Annotated[Any, Field(multiple_of=_HUGE)]),
+    "list of Any multiple_of huge": lambda: TypeAdapter(
+        list[Annotated[Any, Field(multiple_of=_HUGE)]]
+    ),
+    "gt then after then min_length": lambda: TypeAdapter(
+        Annotated[Annotated[int, Field(gt=1.5)], AfterValidator(_same), Field(min_length=1)]
+    ),
+    "model default": _model_default,
+    "model default_factory": _model_factory,
+    "model field validator": _model_field_validator,
+    "model validators": _model_validators,
+    "model second field": _model_second_field,
+    "model RuntimeError after a SchemaError": _model_runtime_error_later,
+    "model Any multiple_of huge": _model_huge_multiple_of,
+    "model Any multiple_of huge then min_length": _model_huge_multiple_of_then_min_length,
+    "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
+    "root model": _root_model,
+}
+
+
+def declared(name: str) -> dict[str, Any]:
+    """Run the declaration ``name`` of ``DECLARED`` and return what it raises."""
+    try:
+        DECLARED[name]()
+    except Exception as error:  # noqa: BLE001 - the exception of the declaration is the result
+        return {"raised": [type(error).__name__, str(error)]}
+    return {"ok": True}
+
+
 def repr_str(model: str, data: Any) -> dict[str, Any]:
     """Validate ``data`` (values as they are) and return ``repr`` and ``str`` or what they raise."""
     instance = MODELS[model].model_validate(decode(data, ENUMS, MODELS))
@@ -2403,6 +2576,15 @@ def record() -> list[Case]:
     ):  # fmt: skip
         reprs.call(f"{repr_model} {repr_label}", repr_model, encode(repr_input))
     cases.append(reprs)
+    declaration_case = Case(
+        "pydantic/features/declared",
+        declared,
+        "The SchemaError of a declaration inside every validator around the refused one, "
+        "after pydantic's own exceptions; the order of the constraints pydantic-core builds.",
+    )
+    for declaration in DECLARED:
+        declaration_case.call(declaration, declaration)
+    cases.append(declaration_case)
 
     assignment = Case(
         "pydantic/features/assign",
@@ -2871,9 +3053,13 @@ def record() -> list[Case]:
                 constraint_inputs,
             )
     declarations: list[tuple[str, Any]] = [("gt", 1.5), ("gt", "a"), ("pattern", "(")]
-    for declared, declared_bound in declarations:
+    for declared_key, declared_bound in declarations:
         constraint_matrix.call(
-            f"int {declared}={declared_bound!r}", "int", declared, declared_bound, encode([])
+            f"int {declared_key}={declared_bound!r}",
+            "int",
+            declared_key,
+            declared_bound,
+            encode([]),
         )
     constraint_matrix.call("float gt='a'", "float", "gt", "a", encode([]))
     # The bounds of an int schema convert as lax int validation does; a float schema's bound

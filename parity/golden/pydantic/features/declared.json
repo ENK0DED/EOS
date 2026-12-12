@@ -1,0 +1,386 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/declared",
+ "function": "parity.targets.pydanticfeatures:declared",
+ "description": "The SchemaError of a declaration inside every validator around the refused one, after pydantic's own exceptions; the order of the constraints pydantic-core builds.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "list",
+   "args": {
+    "name": "list"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"list\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "set",
+   "args": {
+    "name": "set"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"set\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "tuple",
+   "args": {
+    "name": "tuple"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"tuple\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "tuple variadic",
+   "args": {
+    "name": "tuple variadic"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"tuple\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "dict key and value",
+   "args": {
+    "name": "dict key and value"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"dict\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "dict value",
+   "args": {
+    "name": "dict value"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"dict\" validator:\n  SchemaError: Error building \"str\" validator:\n  SchemaError: regex parse error:\n    (\n    ^\nerror: unclosed group"]
+   }
+  },
+  {
+   "label": "Optional list",
+   "args": {
+    "name": "Optional list"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"nullable\" validator:\n  SchemaError: Error building \"list\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "Union",
+   "args": {
+    "name": "Union"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"union\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "Union with None",
+   "args": {
+    "name": "Union with None"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"nullable\" validator:\n  SchemaError: Error building \"union\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "list list",
+   "args": {
+    "name": "list list"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"list\" validator:\n  SchemaError: Error building \"list\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "after",
+   "args": {
+    "name": "after"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-after\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "before",
+   "args": {
+    "name": "before"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-before\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "wrap",
+   "args": {
+    "name": "wrap"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-wrap\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "plain",
+   "args": {
+    "name": "plain"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "gt then lt",
+   "args": {
+    "name": "gt then lt"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'lt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "lt then gt",
+   "args": {
+    "name": "lt then gt"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'lt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "le then ge",
+   "args": {
+    "name": "le then ge"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'le' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "lt then le",
+   "args": {
+    "name": "lt then le"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'le' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "gt then ge",
+   "args": {
+    "name": "gt then ge"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'ge' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "gt then a valid gt",
+   "args": {
+    "name": "gt then a valid gt"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "gt then multiple_of=0",
+   "args": {
+    "name": "gt then multiple_of=0"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'multiple_of' must be a finite number greater than 0"]
+   }
+  },
+  {
+   "label": "gt then min_length",
+   "args": {
+    "name": "gt then min_length"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-after\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "gt then strict",
+   "args": {
+    "name": "gt then strict"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "float gt 10**400 then multiple_of=0",
+   "args": {
+    "name": "float gt 10**400 then multiple_of=0"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"float\" validator:\n  ValueError: 'multiple_of' must be a finite number greater than 0"]
+   }
+  },
+  {
+   "label": "float gt huge then multiple_of=0",
+   "args": {
+    "name": "float gt huge then multiple_of=0"
+   },
+   "result": {
+    "raised": ["ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+   }
+  },
+  {
+   "label": "Any multiple_of huge",
+   "args": {
+    "name": "Any multiple_of huge"
+   },
+   "result": {
+    "raised": ["ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+   }
+  },
+  {
+   "label": "list of Any multiple_of huge",
+   "args": {
+    "name": "list of Any multiple_of huge"
+   },
+   "result": {
+    "raised": ["ValueError", "Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+   }
+  },
+  {
+   "label": "gt then after then min_length",
+   "args": {
+    "name": "gt then after then min_length"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-after\" validator:\n  SchemaError: Error building \"function-after\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model default",
+   "args": {
+    "name": "model default"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"default\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model default_factory",
+   "args": {
+    "name": "model default_factory"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"default\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model field validator",
+   "args": {
+    "name": "model field validator"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"default\" validator:\n  SchemaError: Error building \"function-after\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model validators",
+   "args": {
+    "name": "model validators"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"function-wrap\" validator:\n  SchemaError: Error building \"function-after\" validator:\n  SchemaError: Error building \"model\" validator:\n  SchemaError: Error building \"function-before\" validator:\n  SchemaError: Error building \"function-before\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model second field",
+   "args": {
+    "name": "model second field"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"y\":\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  },
+  {
+   "label": "model RuntimeError after a SchemaError",
+   "args": {
+    "name": "model RuntimeError after a SchemaError"
+   },
+   "result": {
+    "raised": ["RuntimeError", "Unable to apply constraint 'allow_inf_nan' to schema of type 'int'"]
+   }
+  },
+  {
+   "label": "model Any multiple_of huge",
+   "args": {
+    "name": "model Any multiple_of huge"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"function-after\" validator:\n  ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+   }
+  },
+  {
+   "label": "model Any multiple_of huge then min_length",
+   "args": {
+    "name": "model Any multiple_of huge then min_length"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"x\":\n  SchemaError: Error building \"function-after\" validator:\n  SchemaError: Error building \"function-after\" validator:\n  ValueError: Exceeds the limit (4300 digits) for integer string conversion; use sys.set_int_max_str_digits() to increase the limit"]
+   }
+  },
+  {
+   "label": "model Any multiple_of huge then strict",
+   "args": {
+    "name": "model Any multiple_of huge then strict"
+   },
+   "result": {
+    "raised": ["RuntimeError", "Unable to apply constraint 'strict' to schema of type 'any'"]
+   }
+  },
+  {
+   "label": "root model",
+   "args": {
+    "name": "root model"
+   },
+   "result": {
+    "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
+   }
+  }
+ ]
+}

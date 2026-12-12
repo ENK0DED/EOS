@@ -24,8 +24,8 @@ use std::sync::Arc;
 use regex::Regex;
 
 use crate::validate::{
-    CoreSchema, FloatBounds, FnError, Handler, InPlaceFn, IntBounds, Lengths, StrConstraints,
-    ValidatorFn, WrapFn, enum_value,
+    CoreSchema, FloatBounds, FnError, Handler, InPlaceFn, IntBounds, Lengths, RefusedSchema,
+    StrConstraints, ValidatorFn, WrapFn, enum_value,
 };
 use crate::value::{EnumClass, Int, ModelInstance, PyErrorValue, Value};
 
@@ -1180,8 +1180,10 @@ impl ModelBuilder {
             .fields
             .iter()
             .map(|(name, annotation, field)| {
-                let mut schema = field_schema(annotation, field, &self.config)
-                    .map_err(|error| field_schema_error(name, error))?;
+                let mut schema =
+                    field_schema(annotation, field, &self.config).map_err(|error| {
+                        field_schema_error(name, field, self.root, &self.model_validators, error)
+                    })?;
                 for validator in &self.field_validators {
                     if validator.fields.iter().any(|f| f == name || f == "*") {
                         schema = wrap_validator(schema, &validator.func, &validator.name);
@@ -1210,7 +1212,19 @@ impl ModelBuilder {
                         .unwrap_or(self.config.validate_default),
                 })
             })
-            .collect::<Result<_, PyErrorValue>>()?;
+            .collect::<Result<Vec<ModelField>, PyErrorValue>>()?;
+        // pydantic-core builds the schema once pydantic has generated all of it.
+        for model_field in &fields {
+            if let Some(error) = build_error(&model_field.schema) {
+                return Err(field_schema_error(
+                    &model_field.name,
+                    &model_field.field,
+                    self.root,
+                    &self.model_validators,
+                    error,
+                ));
+            }
+        }
         Ok(Arc::new(ModelClass {
             name: self.name,
             module: self.module,
@@ -1409,18 +1423,46 @@ fn multiple_of_error(validator: &str) -> PyErrorValue {
 }
 
 /// The `SchemaError` of a field as `create_model` and a class statement raise it: the error
-/// of the field's schema inside the model's.
-fn field_schema_error(field: &str, error: PyErrorValue) -> PyErrorValue {
+/// of the field's schema inside its default, the field, the model's fields and the model,
+/// with the model validators of `mode="before"` around the fields and the others around
+/// the model, each in definition order. A root model has neither the fields nor the default.
+fn field_schema_error(
+    name: &str,
+    field: &Field,
+    root: bool,
+    validators: &[ModelValidator],
+    error: PyErrorValue,
+) -> PyErrorValue {
     if error.class != "SchemaError" {
         return error;
     }
-    declaration_error(
-        "SchemaError",
-        format!(
-            "Error building \"model\" validator:\n  SchemaError: Error building \"model-fields\" validator:\n  SchemaError: Field \"{field}\":\n  SchemaError: {}",
-            error.message
-        ),
-    )
+    let mut error = error;
+    if !root {
+        if !matches!(field.default, Default::Required) {
+            error = enclosing_error("default", error);
+        }
+        error = declaration_error(
+            "SchemaError",
+            format!("Field \"{name}\":\n  SchemaError: {}", error.message),
+        );
+        error = enclosing_error("model-fields", error);
+    }
+    for validator in validators {
+        if matches!(validator.func, ModelValidatorFn::Before(_)) {
+            error = enclosing_error("function-before", error);
+        }
+    }
+    error = enclosing_error("model", error);
+    for validator in validators {
+        error = match validator.func {
+            ModelValidatorFn::Before(_) => error,
+            ModelValidatorFn::After(_) | ModelValidatorFn::AfterInPlace(_) => {
+                enclosing_error("function-after", error)
+            }
+            ModelValidatorFn::Wrap(_) => enclosing_error("function-wrap", error),
+        };
+    }
+    error
 }
 
 /// The `RuntimeError` of `apply_known_metadata` for a constraint that neither the schema nor
@@ -1498,6 +1540,164 @@ fn general_parts(meta: &Meta) -> Option<Vec<Meta>> {
     (parts.len() != 1).then_some(parts)
 }
 
+/// The key of a constraint pydantic-core converts when it builds the schema.
+fn meta_key(meta: &Meta) -> Option<&'static str> {
+    match meta {
+        Meta::Gt(_) => Some("gt"),
+        Meta::Ge(_) => Some("ge"),
+        Meta::Lt(_) => Some("lt"),
+        Meta::Le(_) => Some("le"),
+        Meta::MultipleOf(_) => Some("multiple_of"),
+        Meta::General {
+            pattern: Some(_), ..
+        } => Some("pattern"),
+        _ => None,
+    }
+}
+
+/// The position of a constraint's key in the order pydantic-core's int and float schemas
+/// convert them (`multiple_of`, `le`, `lt`, `ge`, `gt`).
+fn build_rank(key: &str) -> u8 {
+    match key {
+        "multiple_of" => 0,
+        "le" => 1,
+        "lt" => 2,
+        "ge" => 3,
+        "gt" => 4,
+        _ => 5,
+    }
+}
+
+/// `schema` with the `SchemaError` of a refused constraint.
+fn refused(schema: CoreSchema, key: &str, error: PyErrorValue) -> CoreSchema {
+    CoreSchema::Refused(Box::new(RefusedSchema {
+        schema,
+        errors: vec![(key.to_owned(), error)],
+    }))
+}
+
+/// Applies one item of metadata (see [`apply_meta_checked`]). A `SchemaError`, which
+/// pydantic-core raises when it builds the finished schema, does not raise here: the
+/// schema without the constraint is kept with it ([`CoreSchema::Refused`]), so that
+/// pydantic's own exceptions of the rest of the declaration come first.
+fn apply_meta(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+    if let Some(parts) = general_parts(meta) {
+        let mut schema = schema;
+        for part in &parts {
+            schema = apply_meta(schema, part)?;
+        }
+        return Ok(schema);
+    }
+    let wraps = matches!(
+        meta,
+        Meta::Discriminator(_)
+            | Meta::Before(..)
+            | Meta::After(..)
+            | Meta::Wrap(..)
+            | Meta::Plain(..)
+    );
+    let fallback = schema.clone();
+    let applied = match schema {
+        CoreSchema::Refused(refused) if !wraps => apply_to_refused(*refused, meta),
+        schema => apply_meta_checked(schema, meta),
+    };
+    match applied {
+        Err(error) if error.class == "SchemaError" => {
+            Ok(refused(fallback, meta_key(meta).unwrap_or(""), error))
+        }
+        other => other,
+    }
+}
+
+/// Applies `meta` to a schema with refused constraints: a constraint the schema takes
+/// itself goes into it and replaces a refused one of its key; a validator around it wraps
+/// the refused schema.
+fn apply_to_refused(refused: RefusedSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+    let RefusedSchema { schema, mut errors } = refused;
+    let wrapper = matches!(
+        schema,
+        CoreSchema::Before { .. } | CoreSchema::After { .. } | CoreSchema::Wrap { .. }
+    );
+    let kind = std::mem::discriminant(&schema);
+    let (applied, new_errors) = match apply_meta(schema.clone(), meta)? {
+        CoreSchema::Refused(refused) => (refused.schema, refused.errors),
+        applied => (applied, Vec::new()),
+    };
+    if std::mem::discriminant(&applied) == kind && (!wrapper || matches!(meta, Meta::Strict(_))) {
+        if let Some(key) = meta_key(meta) {
+            errors.retain(|(refused_key, _)| refused_key != key);
+        }
+        errors.extend(new_errors);
+        if errors.is_empty() {
+            return Ok(applied);
+        }
+        return Ok(CoreSchema::Refused(Box::new(RefusedSchema {
+            schema: applied,
+            errors,
+        })));
+    }
+    python_constraint(
+        CoreSchema::Refused(Box::new(RefusedSchema { schema, errors })),
+        meta,
+    )
+}
+
+/// Wraps a `SchemaError` in the validator `name` that builds the schema it comes from.
+fn enclosing_error(name: &str, error: PyErrorValue) -> PyErrorValue {
+    if error.class != "SchemaError" {
+        return error;
+    }
+    schema_error(name, &format!("SchemaError: {}", error.message))
+}
+
+/// The `SchemaError` pydantic-core raises when it builds `schema`: the first refused
+/// schema in the order it builds them (inner validators first, a dict's keys before its
+/// values), inside the name of each validator around it.
+pub(crate) fn build_error(schema: &CoreSchema) -> Option<PyErrorValue> {
+    let first = |name: &str, children: &mut dyn Iterator<Item = &CoreSchema>| {
+        let mut found = None;
+        for child in children {
+            found = build_error(child);
+            if found.is_some() {
+                break;
+            }
+        }
+        found.map(|error| enclosing_error(name, error))
+    };
+    match schema {
+        CoreSchema::Refused(refused) => build_error(&refused.schema).or_else(|| {
+            refused
+                .errors
+                .iter()
+                .min_by_key(|(key, _)| build_rank(key))
+                .map(|(_, error)| error.clone())
+        }),
+        CoreSchema::Nullable(inner) => first("nullable", &mut std::iter::once(&**inner)),
+        CoreSchema::Union { choices, .. } => first("union", &mut choices.iter()),
+        CoreSchema::Tagged { choices, .. } => first(
+            "tagged-union",
+            &mut choices.iter().map(|(_, choice)| choice),
+        ),
+        CoreSchema::List { item, .. } => first("list", &mut std::iter::once(&**item)),
+        CoreSchema::Set { item, .. } => first("set", &mut std::iter::once(&**item)),
+        CoreSchema::Tuple { items, .. } => first("tuple", &mut items.iter()),
+        CoreSchema::Dict { key, value, .. } => first("dict", &mut [&**key, &**value].into_iter()),
+        CoreSchema::Before { inner, .. } => {
+            first("function-before", &mut std::iter::once(&**inner))
+        }
+        CoreSchema::After { inner, .. } => first("function-after", &mut std::iter::once(&**inner)),
+        CoreSchema::Wrap { inner, .. } => first("function-wrap", &mut std::iter::once(&**inner)),
+        CoreSchema::Chain(steps) => first("chain", &mut steps.iter()),
+        CoreSchema::LaxOrStrict {
+            lax, strict_schema, ..
+        } => first("lax-or-strict", &mut [&**lax, &**strict_schema].into_iter()),
+        CoreSchema::JsonOrPython { json, python } => {
+            first("json-or-python", &mut [&**json, &**python].into_iter())
+        }
+        _ => None,
+    }
+}
+
 /// Applies one item of metadata to a schema (`_apply_single_annotation` and
 /// `apply_known_metadata`): natively where the schema takes the constraint, else in an after
 /// validator or a chain of `_validators.py`.
@@ -1510,7 +1710,7 @@ fn general_parts(meta: &Meta) -> Option<Vec<Meta>> {
     clippy::too_many_lines,
     reason = "one arm per constraint, as pydantic's table"
 )]
-fn apply_meta(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+fn apply_meta_checked(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
     if let Some(parts) = general_parts(meta) {
         let mut schema = schema;
         for part in &parts {
@@ -1866,6 +2066,58 @@ fn unable_to_apply(key: &str, value: &Value) -> FnError {
     }
 }
 
+/// The repr of a bound, which pydantic-core takes to name the after validator of
+/// `_validators.py` (the repr of its `functools.partial`): what it raises (an int past 4300
+/// digits).
+pub(crate) fn bound_repr_error(meta: &Meta) -> Option<PyErrorValue> {
+    let (Meta::Gt(bound)
+    | Meta::Ge(bound)
+    | Meta::Lt(bound)
+    | Meta::Le(bound)
+    | Meta::MultipleOf(bound)) = meta
+    else {
+        return None;
+    };
+    match bound {
+        Value::Int(int) => int_digit_limit(int).err(),
+        other => other.try_repr().err(),
+    }
+}
+
+/// What `repr` of a type raises: the repr of a bound of its metadata, in the order
+/// `typing` writes them (an `Annotated` type before its metadata).
+pub(crate) fn type_repr_error(annotation: &Type) -> Option<PyErrorValue> {
+    match annotation {
+        Type::Optional(inner) | Type::List(inner) | Type::TupleOf(inner) | Type::Set(inner) => {
+            type_repr_error(inner)
+        }
+        Type::Union(members) | Type::Tuple(members) => members.iter().find_map(type_repr_error),
+        Type::Dict(key, value) => type_repr_error(key).or_else(|| type_repr_error(value)),
+        Type::Annotated(inner, metadata) => {
+            type_repr_error(inner).or_else(|| metadata.iter().find_map(bound_repr_error))
+        }
+        _ => None,
+    }
+}
+
+/// See [`python_constraint_checked`]. A bound whose repr raises refuses the after
+/// validator: pydantic-core names it by that repr.
+fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+    let repr_error = bound_repr_error(meta);
+    let schema = python_constraint_checked(schema, meta)?;
+    Ok(match repr_error {
+        Some(error) => refused(
+            schema,
+            "",
+            schema_error(
+                "function-after",
+                &format!("{}: {}", error.class, error.message),
+            ),
+        ),
+        None => schema,
+    })
+}
+
 /// A constraint the schema cannot take: pydantic wraps the schema in an after validator of
 /// `_validators.py`, or in a chain with a wrapped str schema for `pattern` and
 /// `strip_whitespace` (`apply_known_metadata`).
@@ -1877,27 +2129,8 @@ fn unable_to_apply(key: &str, value: &Value) -> FnError {
     clippy::too_many_lines,
     reason = "one arm per validator of _validators.py"
 )]
-fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
+fn python_constraint_checked(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
     use crate::value::{Unorderable, py_compare};
-    // pydantic-core names an after validator by the repr of its `functools.partial`, which
-    // writes the bound: a bound whose repr raises (an int past 4300 digits) fails the build.
-    if let Meta::Gt(bound)
-    | Meta::Ge(bound)
-    | Meta::Lt(bound)
-    | Meta::Le(bound)
-    | Meta::MultipleOf(bound) = meta
-    {
-        let repr = match bound {
-            Value::Int(int) => int_digit_limit(int),
-            other => other.try_repr().map(drop),
-        };
-        if let Err(error) = repr {
-            return Err(schema_error(
-                "function-after",
-                &format!("{}: {}", error.class, error.message),
-            ));
-        }
-    }
     let after = |name: &str, func: ValidatorFn, schema: CoreSchema| CoreSchema::After {
         func,
         name: name.into(),

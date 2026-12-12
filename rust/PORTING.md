@@ -4565,6 +4565,25 @@ that was made to the port, and the first call that then failed.
   float with Rust's `{}` (`9223372036854776000`), an int beyond the floats is a
   `TypeError` that the validator turns into "Unable to apply constraint". Case
   `constrained` (calls from "int gt='1'" on).
+- **Where a `SchemaError` comes from**: pydantic generates the whole core schema first
+  (its `RuntimeError` "Unable to apply constraint" and the other errors of pydantic
+  raise then, also after a refused bound), then pydantic-core builds it. The first
+  refused schema in build order (inner schemas first, a dict's key before its value, a
+  union's choices in order) raises. Every validator around it wraps it in
+  `Error building "<name>" validator:`, a new line and `  SchemaError: <inner>`: `list`,
+  `set`, `tuple`, `dict`, `nullable`, `union`, `tagged-union`, `function-before`, `function-after`,
+  `function-wrap`, `chain`, `lax-or-strict` and `json-or-python`; a plain validator
+  drops its inner schema and builds. An int or float schema converts its bounds in the
+  order `multiple_of`, `le`, `lt`, `ge`, `gt`; a later valid bound of the same key
+  replaces a refused one, and metadata the schema takes natively (`strict`) keeps the
+  refusal where it is. In a model the levels from outside in are: the after and wrap
+  model validators (the last defined outermost), `model`, the before model validators,
+  `model-fields`, `Field "<name>":`, `default` for a field with a default or factory, the
+  field validators, the field schema; a `RootModel` has only `model` around its root
+  schema. A bound whose `repr` raises (an int past 4300 digits) refuses the after
+  validator of `_validators.py` (`function-after`, with that `ValueError`); a
+  `TypeAdapter` takes the repr of its type first and raises the `ValueError` as it is.
+  Case `pydantic/features/declared`.
 - **`_validators.py` on enum members and on values whose `str` raises**: a member of an
   enum that is a str or an int is that str or int to `len`, `%`, the comparisons and
   `math.isinf` (`Color.RED` passes `min_length=2`, `Priority.HIGH` passes `multiple_of=2`
@@ -4757,10 +4776,6 @@ that was made to the port, and the first call that then failed.
   converts some extension values as numbers. Here such a bound raises "Unable to apply
   constraint". EOS declares one `multiple_of`, `multiple_of=900` on an int
   (`thermal/thermalsettings.py:257`; `git grep -n multiple_of src/akkudoktoreos`).
-- A `SchemaError` of a schema inside a list, a dict, a union or an `Optional` names only
-  the innermost validator (`Error building "str" validator: ...`); pydantic-core nests it
-  in every enclosing one (`Error building "list" validator:` first). Inside a model the
-  model, model-fields and field levels are written as pydantic does.
 - `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in.
 - Dict keys of JSON input with types other than str, int, float, bool, enums and
   literals.
