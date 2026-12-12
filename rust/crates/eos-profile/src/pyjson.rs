@@ -108,7 +108,7 @@ fn newline(indent: Option<usize>, level: usize) -> Result<Option<String>, Error>
     let Some(width) = indent else {
         return Ok(None);
     };
-    let spaces = width.checked_mul(level).unwrap_or(usize::MAX);
+    let spaces = width.saturating_mul(level);
     within_memory(spaces)?;
     Ok(Some(format!("\n{}", " ".repeat(spaces))))
 }
