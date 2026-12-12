@@ -1563,6 +1563,108 @@ def _guess_case() -> Case:
     return case
 
 
+# ---------------------------------------------------------------- zones
+
+
+def _zone_object(tz: Any) -> Any:
+    """Class, ``repr`` and ``str`` of a zone object, ``None`` for no zone."""
+    if tz is None:
+        return None
+    return {
+        "class": f"{type(tz).__module__}.{type(tz).__qualname__}",
+        "repr": repr(tz),
+        "str": str(tz),
+    }
+
+
+def zone_objects(ctx: dict[str, Any], how: str, tz: Any, values: Any) -> Any:
+    """The zone objects of an index made by ``how`` with the zone ``tz``.
+
+    ``index.tz``, ``index[0].tzinfo`` and whether both are one object, next to the index.
+    ``values`` are the naive or UTC values of the index, or the ``datetime`` objects of
+    ``to_datetime``.
+    """
+
+    def run() -> Any:
+        zone = decode(tz)
+        points = decode(values)
+        if how == "tz_localize":
+            index = points.tz_localize(zone)
+        elif how == "tz_convert":
+            index = points.tz_convert(zone)
+        elif how == "date_range":
+            index = pd.date_range(start="2024-03-31 00:00", periods=4, freq="1h", tz=zone)
+        elif how == "series":
+            series = pd.Series(points.tz_localize(zone))
+            return {
+                "index": encode(pd.DatetimeIndex(series)),
+                "index_tz": _zone_object(series.dt.tz),
+                "element_tz": _zone_object(series.iloc[0].tzinfo),
+                "same_object": series.dt.tz is series.iloc[0].tzinfo,
+            }
+        elif how == "to_datetime":
+            index = pd.to_datetime(points)
+        else:
+            index = pd.to_datetime(points, utc=True)
+        return {
+            "index": encode(index),
+            "index_tz": _zone_object(index.tz),
+            "element_tz": _zone_object(index[0].tzinfo),
+            "same_object": index.tz is index[0].tzinfo,
+        }
+
+    with dtu_target._context(ctx):
+        return run()
+
+
+_ZONE_KINDS: dict[str, Any] = {
+    "none": None,
+    "string berlin": "Europe/Berlin",
+    "string utc": "UTC",
+    "zoneinfo berlin": BERLIN,
+    "zoneinfo utc": UTC_ZI,
+    "timezone utc": _fixed(0),
+    "timezone plus one": _fixed(3600),
+    "timezone named": {"type": "timezone", "offset_us": 3_600_000_000, "name": "CET"},
+    "pendulum berlin": _PENDULUM_BERLIN,
+    "pendulum utc": {"type": "Timezone", "key": "UTC"},
+    "pendulum fixed": {"type": "FixedTimezone", "offset": 3600, "name": None},
+    "pendulum fixed zero": {"type": "FixedTimezone", "offset": 0, "name": None},
+}
+
+
+def _zone_case() -> Case:
+    case = dtu_target._case(
+        "pandasindex/zone_objects",
+        zone_objects,
+        "the zone object of an index and of its elements, by the kind of zone passed in",
+    )
+    # 00:00, 01:30 and 03:00 of the day Berlin moves its clock forward.
+    points = _hourly_utc("2024-03-31 00:00", 3, 5400, "us")
+    naive = _dti(points, "us")
+    utc = _dti(points, "us", UTC_ZI)
+    for name, kind in _ZONE_KINDS.items():
+        tz = kind if kind is None or isinstance(kind, str) else _zone(kind)
+        for how, values in (("tz_localize", naive), ("tz_convert", utc), ("series", naive)):
+            if how == "tz_convert" and kind is None:
+                values = utc
+            case.call(f"zone_objects {how} {name}", CTX, how=how, tz=tz, values=values)
+        case.call(f"zone_objects date_range {name}", CTX, how="date_range", tz=tz, values=None)
+        if isinstance(kind, str):
+            continue
+        cls = (
+            "pendulum"
+            if kind is not None and kind["type"] in ("Timezone", "FixedTimezone")
+            else "stdlib"
+        )
+        datetimes = [
+            dtu_target_dt(text, kind, cls) for text in ("2024-03-31 01:30", "2024-03-31 03:30")
+        ]
+        for how in ("to_datetime", "to_datetime utc"):
+            case.call(f"zone_objects {how} {name}", CTX, how=how, tz=None, values=datetimes)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the pandas datetime and timedelta indexes."""
     pt_target._check_versions()
@@ -1576,4 +1678,5 @@ def record() -> list[Case]:
             _date_range_case(),
             _to_datetime_case(),
             _guess_case(),
+            _zone_case(),
         ]

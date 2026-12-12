@@ -1,0 +1,3328 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandasindex/zone_objects",
+ "function": "parity.targets.pandasindex:zone_objects",
+ "description": "the zone object of an index and of its elements, by the kind of zone passed in",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AODYjekUBgAAVrbP6hQGAADMkxHsFAYA"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AODYjekUBgAAhGxk6hQGAAAoADvrFAYAAMyTEewUBgA="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFa2z+oUBgAAnt187BQGAA=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ADxFt+gUBgAAsiL56RQGAACEbGTqFAYA"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "ADxFt+gUBgAA4NiN6RQGAACEbGTqFAYAACgAO+sUBgA="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALIi+ekUBgAAVrbP6hQGAA=="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ADxFt+gUBgAAsiL56RQGAAAoADvrFAYA"}},
+  "s7": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALIi+ekUBgAA+kmm6xQGAA=="}}
+ },
+ "calls": [
+  {
+   "label": "zone_objects tz_localize none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": null,
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    },
+    "index_tz": null,
+    "element_tz": null,
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": null,
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    },
+    "index_tz": null,
+    "element_tz": null,
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": null,
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    },
+    "index_tz": null,
+    "element_tz": null,
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": null,
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    },
+    "index_tz": null,
+    "element_tz": null,
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": null,
+     "dtype": "datetime64[us]"
+    },
+    "index_tz": null,
+    "element_tz": null,
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc none",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": null
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize string berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": "Europe/Berlin",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert string berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": "Europe/Berlin",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series string berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": "Europe/Berlin",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range string berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": "Europe/Berlin",
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize string utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": "UTC",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert string utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": "UTC",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series string utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": "UTC",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range string utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": "UTC",
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc zoneinfo berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "zoneinfo.ZoneInfo",
+     "repr": "zoneinfo.ZoneInfo(key='UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc zoneinfo utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc timezone utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": null
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "UTC+01:00",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC+01:00]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600))",
+     "str": "UTC+01:00"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc timezone plus one",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, CET]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, CET]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, CET]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET"
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, CET]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": "CET"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": "CET"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 3600000000,
+      "name": "CET",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, CET]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone(datetime.timedelta(seconds=3600), 'CET')",
+     "str": "CET"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc timezone named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": "CET"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "timezone",
+       "offset_us": 3600000000,
+       "name": "CET"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s3"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     },
+     "dtype": "datetime64[us, Europe/Berlin]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('Europe/Berlin')",
+     "str": "Europe/Berlin"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s5"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.Timezone",
+     "repr": "Timezone('UTC')",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc pendulum utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "+01:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "+01:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s6"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "+01:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": null
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s4"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "+01:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 3600,
+      "name": "+01:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(3600, name=\"+01:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(3600, name=\"+01:00\")",
+     "str": "FixedTimezone(3600, name=\"+01:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 3600,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s7"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_localize pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_localize",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": "+00:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(0, name=\"+00:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects tz_convert pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "tz_convert",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": "+00:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(0, name=\"+00:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects series pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "series",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    },
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": null
+    }
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": "+00:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(0, name=\"+00:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects date_range pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "date_range",
+    "tz": {
+     "kind": "zone",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": null
+     }
+    },
+    "values": null
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s1"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": "+00:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(0, name=\"+00:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 0,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "FixedTimezone",
+      "offset": 0,
+      "name": "+00:00"
+     },
+     "dtype": "datetime64[us, FixedTimezone(0, name=\"+00:00\")]"
+    },
+    "index_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "element_tz": {
+     "class": "pendulum.tz.timezone.FixedTimezone",
+     "repr": "FixedTimezone(0, name=\"+00:00\")",
+     "str": "FixedTimezone(0, name=\"+00:00\")"
+    },
+    "same_object": true
+   }
+  },
+  {
+   "label": "zone_objects to_datetime utc pendulum fixed zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "how": "to_datetime utc",
+    "tz": null,
+    "values": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 1, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 0,
+       "name": null
+      }
+     },
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 3, 30, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "FixedTimezone",
+       "offset": 0,
+       "name": null
+      }
+     }
+    ]
+   },
+   "result": {
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s2"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    },
+    "index_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "element_tz": {
+     "class": "datetime.timezone",
+     "repr": "datetime.timezone.utc",
+     "str": "UTC"
+    },
+    "same_object": true
+   }
+  }
+ ]
+}

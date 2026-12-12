@@ -3910,6 +3910,35 @@ The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
 a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own zone object
 (pendulum `Timezone`, `ZoneInfo`, `timezone`) [`datetime 1`, `datetime 5`].
 
+The zone of an index and of its elements, by the kind of zone passed in [zone_objects]: an
+index made by `tz_localize(z)`, `tz_convert(z)`, `pd.Series(...).dt.tz`,
+`date_range(tz=z)`, and `pd.to_datetime` of `datetime`s that carry `z` (with and
+without `utc=True`). Every element (`index[0].tzinfo`) is the index's own zone object
+(`is` holds in all 68 calls), so the port gives both the same `Zone`.
+
+| Zone passed in (as EOS writes it) | `index.tz`: class, `repr`, `str` |
+|---|---|
+| `None` | `None` (`utc=True`: `datetime.timezone.utc`) |
+| `"Europe/Berlin"` (`config.general.timezone`, `ZONE`) | `zoneinfo.ZoneInfo`, `zoneinfo.ZoneInfo(key='Europe/Berlin')`, `Europe/Berlin` |
+| `"UTC"` (29 `tz="UTC"`, 14 `tz_convert("UTC")`) | `datetime.timezone`, `datetime.timezone.utc`, `UTC` |
+| `ZoneInfo("Europe/Berlin")` | itself |
+| `ZoneInfo("UTC")` | itself: `zoneinfo.ZoneInfo(key='UTC')`, not `timezone.utc` |
+| `datetime.timezone.utc` (`tz=timezone.utc`) | itself |
+| `timezone(timedelta(hours=1))`, with the name `"CET"` | itself: `datetime.timezone(datetime.timedelta(seconds=3600))`, `UTC+01:00`; `…, 'CET')`, `CET` |
+| pendulum `Timezone("Europe/Berlin")` (`TZ_LOCAL`, the `.tz` of pendulum values) | itself: `pendulum.tz.timezone.Timezone`, `Timezone('Europe/Berlin')`, `Europe/Berlin` |
+| pendulum `UTC` (`Timezone("UTC")`) | itself: `Timezone('UTC')`, not `timezone.utc` |
+| pendulum `FixedTimezone(3600)`, `FixedTimezone(0)` (EOS's ISO parser, `datetimeutil.py:893`) | itself: `pendulum.tz.timezone.FixedTimezone`, `FixedTimezone(3600, name="+01:00")` (also its `str`) |
+
+`utc=True` gives `datetime.timezone.utc` for every kind. Only the strings `"UTC"` and
+`"utc"` become `timezone.utc`; a `ZoneInfo("UTC")` or pendulum `UTC` passed in stays
+what it is. Sensitivity: 7 breaks of `zone.rs`, `index.rs` and `todatetime.rs` (string
+`UTC` to `ZoneInfo`, keys to pendulum zones, `ZoneInfo("UTC")` to `timezone.utc` in
+`tz_convert` and in `tz_localize`, an element's `ZoneInfo` replaced in `to_datetime`,
+`ZoneInfo("UTC")` for `utc=True`, an offset of zero kept as a fixed offset); the first
+six fail `zone_objects`. The seventh changes nothing: `std_timezone` gives the
+`timezone.utc` singleton for an offset of zero without a name, as `datetime.timezone`
+does.
+
 ### Not ported
 
 - Not ported yet: unit inference of arrays outside `to_datetime`, an index built from
@@ -3922,6 +3951,16 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
   `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
   `NaT.asm8`/`to_numpy`/`resolution`: `NotImplementedError`.
 - Strings that read the clock (see `Timestamp.now`).
+- None of the three items above is reached from `src/akkudoktoreos` (by `grep`, checked
+  at each match). The frequencies are `"1h"`, `"h"`, `"15min"`, `f"{n}min"` and
+  `f"{n}s"`, in `date_range`, `floor`, `ceil`, `resample("1h")`
+  (`prediction/elecpriceresidualload.py:165`) and `resample(f"{n}min", origin="epoch")`
+  (`prediction/pvforecastakkudoktorlocal.py:1378,1397`). There is no `Grouper`,
+  `asfreq` or `to_period`, and no calendar offset other than `pd.DateOffset(days=n)`
+  (11 calls, ported). No dateutil zone is made (`tzlocal`, `gettz` and `tzfile` have no
+  match). Every `.replace(` that is not a string replacement acts on a `datetime`, a pendulum
+  `DateTime`/`Time` or a `date`, never on a `pd.Timestamp`. `resample` itself belongs
+  to the frame part, not to this crate.
 - What still differs from pandas in the review's probe (83,346 calls of the recorder
   functions with random and boundary inputs, rerun after the fix round): 156 calls, each
   a typed `NotImplementedError` of the list above. 56 valid calendar frequencies (`1MS`,

@@ -603,3 +603,105 @@ fn to_datetime_cache_of_mixed_types_is_not_ported() {
     let converted = todatetime::to_datetime(&Input::List(ints), &Options::default());
     assert!(matches!(converted, Ok(Output::Index(i)) if i.len() == 60));
 }
+
+// ---------------------------------------------------------------- zones
+
+/// The Python class of a zone object.
+fn zone_class(zone: &Zone) -> &'static str {
+    match zone {
+        Zone::Py(Tz::Zone(z)) if z.class == ZoneClass::Pendulum => "pendulum.tz.timezone.Timezone",
+        Zone::Py(Tz::Zone(_)) => "zoneinfo.ZoneInfo",
+        Zone::Py(Tz::Fixed(_)) => "pendulum.tz.timezone.FixedTimezone",
+        Zone::Py(Tz::Std(_)) => "datetime.timezone",
+        Zone::DateutilOffset(_) => "dateutil.tz.tz.tzoffset",
+    }
+}
+
+fn zone_object(zone: Option<&Zone>) -> PdResult<Value> {
+    let Some(zone) = zone else {
+        return Ok(Value::Null);
+    };
+    Ok(map(vec![
+        ("class", s(zone_class(zone))),
+        ("repr", s(zone.repr())),
+        ("str", s(zone.str()?)),
+    ]))
+}
+
+fn zone_index(
+    how: &str,
+    tz: &TzArg,
+    index: Option<DatetimeIndex>,
+    values: Arg,
+) -> PdResult<DatetimeIndex> {
+    let to_datetime = |utc: bool| -> PdResult<DatetimeIndex> {
+        let Arg::List(items) = values else {
+            return Err(PdError::not_implemented(
+                "to_datetime values must be a list",
+            ));
+        };
+        let elements = items
+            .into_iter()
+            .map(element)
+            .collect::<PdResult<Vec<_>>>()?;
+        let opts = Options {
+            utc,
+            ..Options::default()
+        };
+        match todatetime::to_datetime(&Input::List(elements), &opts)? {
+            Output::Index(d) => Ok(d),
+            _ => Err(PdError::not_implemented(
+                "to_datetime of a list gives an index",
+            )),
+        }
+    };
+    match (how, index) {
+        ("date_range", _) => range::date_range(&DateRange {
+            start: endpoint(&Arg::Str("2024-03-31 00:00".to_owned()))?,
+            periods: Some(Periods::Int(4)),
+            freq: Some(Freq::Str("1h".to_owned())),
+            tz: tz.clone(),
+            ..DateRange::default()
+        }),
+        ("to_datetime", _) => to_datetime(false),
+        ("to_datetime utc", _) => to_datetime(true),
+        ("tz_convert", Some(d)) => d.tz_convert(tz),
+        ("tz_localize" | "series", Some(d)) => {
+            let (ambiguous, nonexistent) = localize_args(&[])?;
+            d.tz_localize(tz, &ambiguous, &nonexistent)
+        }
+        (other, _) => Err(PdError::not_implemented(format!("zone_objects {other}"))),
+    }
+}
+
+#[test]
+fn zone_objects() -> Result<(), Error> {
+    replay("pandasindex/zone_objects", |call| {
+        let how = call.arg("how")?.as_str()?.to_owned();
+        let tz = arg!(call, "tz");
+        let (index, values) = if how.starts_with("tz_") || how == "series" {
+            match decode_index(call.arg("values")?)? {
+                Ok(IArg::Datetimes(d)) => (Some(d), Arg::None),
+                Ok(_) => return Err(err("values must be a DatetimeIndex")),
+                Err(e) => return Ok(Err(e)),
+            }
+        } else {
+            (None, arg!(call, "values"))
+        };
+        Ok(tz_arg(&tz)
+            .and_then(|tz| zone_index(&how, &tz, index, values))
+            .and_then(|index| {
+                let first = index.get(0)?;
+                // pandas boxes each element with the index's own zone object.
+                Ok(map(vec![
+                    ("index", encode_dti(&index)?),
+                    ("index_tz", zone_object(index.tz())?),
+                    (
+                        "element_tz",
+                        zone_object(first.as_ref().and_then(|t| t.tz()))?,
+                    ),
+                    ("same_object", Value::Bool(true)),
+                ]))
+            }))
+    })
+}
