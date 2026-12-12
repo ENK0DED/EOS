@@ -180,10 +180,11 @@ fn has_computed_fields(schema: &Node) -> bool {
 }
 
 /// The cleaned core schema of `field._type_adapter`:
-/// `TypeAdapter(Annotated[annotation, *metadata, Field(**attributes)])`.
+/// `TypeAdapter(Annotated[field_info.annotation, field_info])`, the metadata of the field
+/// before those of the annotation.
 fn type_adapter_schema(registry: &Registry, field: &ApiField) -> Result<Node, SchemaError> {
     let mut session = Session::new(registry, Config::default());
-    let schema = session.type_adapter(&field.annotation, Some(&field.field))?;
+    let schema = session.field_type_adapter(&field.annotation, &field.field)?;
     session.finalize(&schema)
 }
 

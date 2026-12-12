@@ -696,19 +696,32 @@ enum Annotation<'a> {
 /// them: the annotation without the `Annotated` around it (nested ones flattened, as
 /// `typing` does), and the metadata of `Field(...)` before those of the `Annotated`.
 pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Type, Vec<Meta>) {
-    fn split<'t>(annotation: &'t Type, metadata: &mut Vec<Meta>) -> &'t Type {
-        match annotation {
-            Type::Annotated(inner, items) => {
-                let source = split(inner, metadata);
-                metadata.extend(items.iter().cloned());
-                source
-            }
-            other => other,
-        }
-    }
     let mut metadata = field.all_metadata();
-    let source = split(annotation, &mut metadata);
+    let source = split_annotated(annotation, &mut metadata);
     (source, metadata)
+}
+
+/// The type and metadata of `Annotated[annotation, *field.metadata, Field(...)]` in the
+/// written order, as `typing` flattens it: the metadata of the annotation, then those of
+/// the field.
+fn written_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Type, Vec<Meta>) {
+    let mut metadata = Vec::new();
+    let source = split_annotated(annotation, &mut metadata);
+    metadata.extend(field.all_metadata());
+    (source, metadata)
+}
+
+/// The annotation without the `Annotated` around it (nested ones flattened), its metadata
+/// appended to `metadata`.
+fn split_annotated<'t>(annotation: &'t Type, metadata: &mut Vec<Meta>) -> &'t Type {
+    match annotation {
+        Type::Annotated(inner, items) => {
+            let source = split_annotated(inner, metadata);
+            metadata.extend(items.iter().cloned());
+            source
+        }
+        other => other,
+    }
 }
 
 /// `_extract_json_schema_info_from_field_info`: the JSON Schema updates of a field
@@ -1491,21 +1504,42 @@ impl<'r> Session<'r> {
         self.store_definition(node)
     }
 
-    /// `TypeAdapter(Annotated[T, *metadata, Field(**attributes)])` or `TypeAdapter(T)`.
-    ///
-    /// The annotation and field are those of a `FieldInfo` (see [`field_metadata`]); each
-    /// item of its metadata is an annotation of its own, as `expand_grouped_metadata`
-    /// expands a `FieldInfo`, before the `FieldInfo` with the other attributes.
+    /// `TypeAdapter(Annotated[T, *field.metadata, Field(**attributes)])` or
+    /// `TypeAdapter(T)`: the metadata in the written order ([`written_metadata`]).
     pub(crate) fn type_adapter(
         &mut self,
         annotation: &Type,
         field: Option<&Field>,
     ) -> Result<Node, SchemaError> {
+        self.adapter(annotation, field, written_metadata)
+    }
+
+    /// FastAPI's `TypeAdapter(Annotated[field_info.annotation, field_info])` of a field
+    /// declared `name: annotation = field`: the metadata as `FieldInfo` collects them
+    /// ([`field_metadata`], those of the field first).
+    pub(crate) fn field_type_adapter(
+        &mut self,
+        annotation: &Type,
+        field: &Field,
+    ) -> Result<Node, SchemaError> {
+        self.adapter(annotation, Some(field), field_metadata)
+    }
+
+    /// A type adapter of the type and metadata `collect` takes from the annotation and
+    /// field: each item of the metadata is an annotation of its own, as
+    /// `expand_grouped_metadata` expands a `FieldInfo`, before the `FieldInfo` with the
+    /// other attributes.
+    fn adapter(
+        &mut self,
+        annotation: &Type,
+        field: Option<&Field>,
+        collect: for<'t> fn(&'t Type, &Field) -> (&'t Type, Vec<Meta>),
+    ) -> Result<Node, SchemaError> {
         depth::check_type(annotation)?;
         match field {
             None => self.generate_schema(annotation),
             Some(field) => {
-                let (source, metadata) = field_metadata(annotation, field);
+                let (source, metadata) = collect(annotation, field);
                 let mut annotations: Vec<Annotation<'_>> =
                     metadata.iter().map(Annotation::Meta).collect();
                 annotations.push(Annotation::FieldInfo(field));

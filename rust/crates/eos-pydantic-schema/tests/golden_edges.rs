@@ -621,6 +621,12 @@ fn adapter(key: &str) -> (Type, Field) {
             Field::required(),
         ),
         "literal_plain_twins" => (literal_of(&[(2, "X"), (3, "X")]), Field::required()),
+        // `Annotated[_Wrapped, Ge(1), Field()]`: the metadata of the annotation, then
+        // those given apart.
+        "written_order" => (
+            annotated(Type::Int, vec![wrap()]),
+            with_metadata(Field::required(), vec![Meta::Ge(Value::from(1))]),
+        ),
         other => panic!("no adapter {other}"),
     }
 }

@@ -118,8 +118,9 @@ fn generate(schema: &Node, options: &Options) -> Result<Generated, Failure> {
 }
 
 /// The cleaned core schema of `TypeAdapter(annotation)`, or with a field
-/// `TypeAdapter(Annotated[annotation, *field.metadata, Field(**attributes)])` as FastAPI
-/// builds it.
+/// `TypeAdapter(Annotated[annotation, *field.metadata, Field(**attributes)])`: the
+/// metadata of the annotation, then those of the field, as written. (FastAPI puts those of
+/// the field first: see [`fastapi::get_definitions`].)
 ///
 /// # Errors
 ///

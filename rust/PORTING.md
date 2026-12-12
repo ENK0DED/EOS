@@ -6495,7 +6495,12 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `Field(...)` before the metadata of a top-level `Annotated`, so
   `x: Annotated[int, WrapValidator(f)] = Field(ge=1)` writes `minimum`, while inside
   `Annotated[int, WrapValidator(f), Ge(1)]` the order is the written one and the bound
-  stays the raw `ge` of an after validator (edges "Ordered").
+  stays the raw `ge` of an after validator (edges "Ordered"). A model field and a field of
+  FastAPI (`TypeAdapter(Annotated[field_info.annotation, field_info])`) take the metadata
+  of the field first; `type_adapter_json_schema` of an annotation and a field is
+  `TypeAdapter(Annotated[annotation, *field.metadata, Field(...)])` and keeps the written
+  order, the metadata of the annotation first (`Annotated[_Wrapped, Ge(1), Field()]`
+  writes `ge`, edges "written_order").
 - **FastAPI**: `REF_TEMPLATE`, bytes as `contentMediaType: application/octet-stream`
   (pydantic's `format: binary` fails `get_definitions` call 0), the flat models of the
   fields added as fields of their own (leaving them out fails edges "excluded child"),

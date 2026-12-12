@@ -493,6 +493,28 @@
     "schema": "{\"enum\": [1, 1], \"type\": \"integer\"}",
     "warnings": []
    }
+  },
+  {
+   "label": "written_order validation",
+   "args": {
+    "annotation": "written_order",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"ge\": 1, \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "written_order serialization",
+   "args": {
+    "annotation": "written_order",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"ge\": 1, \"type\": \"integer\"}",
+    "warnings": []
+   }
   }
  ]
 }

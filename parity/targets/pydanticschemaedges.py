@@ -221,6 +221,10 @@ class PlainB(enum.Enum):
     X = 1
 
 
+# An annotation with a validator, under further metadata of a type adapter.
+_Wrapped = Annotated[int, WrapValidator(_wrap)]
+
+
 class WithEmpty(BaseModel):
     e: Empty
     maybe: Optional[Empty] = None
@@ -369,6 +373,7 @@ ADAPTERS: dict[str, Any] = {
     "literal_twins_same": Literal[TwinA.X, TwinA.X],  # noqa: PYI062 - typing merges them
     "literal_twins_union": Union[Literal[TwinA.X], Literal[TwinB.X]],
     "literal_plain_twins": Literal[PlainA.X, PlainB.X],
+    "written_order": Annotated[_Wrapped, Ge(1), Field()],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`
