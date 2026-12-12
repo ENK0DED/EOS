@@ -190,6 +190,20 @@ def _raised_by_target(error: Exception) -> bool:
     return raised_in.is_relative_to(Path(__file__).resolve().parent)
 
 
+def _raised(error: BaseException, causes: bool) -> dict[str, Any]:
+    """Return the class and message of an exception, and the chain of its ``__cause__``.
+
+    The chain only with ``causes`` (``Case(..., causes=True)``), and ``cause`` only for an
+    exception raised ``from`` another one. An implicit ``__context__`` is no cause.
+    """
+    # The one exemption from the recorded message, see TYPING_MESSAGE.
+    message = TYPING_MESSAGE if isinstance(error, TypingError) else str(error)
+    node: dict[str, Any] = {"type": type(error).__name__, "message": message}
+    if causes and error.__cause__ is not None:
+        node["cause"] = _raised(error.__cause__, causes)
+    return node
+
+
 def _length(value: Any) -> Optional[int]:
     """Return the length of the first dimension of an array or a list, None for other values."""
     if isinstance(value, np.ndarray):
@@ -207,9 +221,18 @@ class Case:
             ``models/inverter/ac_charge_factor``.
         function: The function of the reference that is called.
         description: What the case covers and how its inputs were made (e.g. a seed).
+        causes: Whether an exception is recorded with the chain of its ``__cause__``
+            (``raise ... from cause``), see ``_raised``. Off by default: a case without it
+            records class and message only, and its replay compares only these.
     """
 
-    def __init__(self, name: str, function: Callable[..., Any], description: str) -> None:
+    def __init__(
+        self,
+        name: str,
+        function: Callable[..., Any],
+        description: str,
+        causes: bool = False,
+    ) -> None:
         """Start a case without calls.
 
         Raises:
@@ -224,6 +247,7 @@ class Case:
         self.name = name
         self.function = function
         self.description = description
+        self.causes = causes
         self._signature = inspect.signature(getattr(function, "py_func", function))
         self._calls: list[dict[str, Any]] = []
 
@@ -346,9 +370,7 @@ class Case:
         elif swept is not None:
             raise ValueError(f"case {self.name}, {label!r}: a sweep must not raise") from error
         else:
-            # The one exemption from the recorded message, see TYPING_MESSAGE.
-            message = TYPING_MESSAGE if isinstance(error, TypingError) else str(error)
-            record["raises"] = {"type": type(error).__name__, "message": message}
+            record["raises"] = _raised(error, self.causes)
         after = {name: codec.encode(value) for name, value in bound.arguments.items()}
         changed = {
             name: value
@@ -381,14 +403,19 @@ class Case:
         """
         if not self._calls:
             raise ValueError(f"case {self.name} has no calls")
-        return codec.share(
+        document: dict[str, Any] = {
+            "format": codec.FORMAT,
+            "case": self.name,
+            "function": function_name(self.function),
+            "description": self.description,
+        }
+        if self.causes:
+            document["causes"] = True
+        document.update(
             {
-                "format": codec.FORMAT,
-                "case": self.name,
-                "function": function_name(self.function),
-                "description": self.description,
                 "reference": reference.describe(),
                 "pinned": dict(pinned),
                 "calls": self._calls,
             }
         )
+        return codec.share(document)

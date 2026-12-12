@@ -40,4 +40,11 @@ pub use view::View2;
 pub trait PyException: std::fmt::Display {
     /// Returns the name of the Python exception class, e.g. `ZeroDivisionError`.
     fn class_name(&self) -> &'static str;
+
+    /// Returns the exception this one was raised from (`raise ... from cause`, Python's
+    /// `__cause__`), `None` for one raised without a cause. The golden case records the
+    /// chain, and `eos_parity` compares every level of it.
+    fn cause(&self) -> Option<&dyn PyException> {
+        None
+    }
 }

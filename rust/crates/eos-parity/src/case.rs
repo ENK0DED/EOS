@@ -68,6 +68,45 @@ pub struct Raised {
     pub kind: String,
     /// The message of the exception.
     pub message: String,
+    /// The exception it was raised from (`__cause__`), `None` without a cause.
+    pub cause: Option<Box<Raised>>,
+}
+
+impl Raised {
+    /// The chain as text: `exception Class: message`, each cause after ` from `.
+    fn describe(&self) -> String {
+        let mut text = format!("exception {}: {}", self.kind, self.message);
+        let mut cause = self.cause.as_deref();
+        while let Some(raised) = cause {
+            text.push_str(&format!(" from {}: {}", raised.kind, raised.message));
+            cause = raised.cause.as_deref();
+        }
+        text
+    }
+
+    /// Returns whether `actual` is this exception: the same class and message, and with
+    /// `causes` the same at every level of the chain of causes, and a chain as long.
+    fn matches(&self, actual: &dyn PyException, causes: bool) -> bool {
+        self.kind == actual.class_name()
+            && self.message == actual.to_string()
+            && (!causes
+                || match (self.cause.as_deref(), actual.cause()) {
+                    (None, None) => true,
+                    (Some(expected), Some(actual)) => expected.matches(actual, causes),
+                    _ => false,
+                })
+    }
+}
+
+/// An error as text like [`Raised::describe`], with the chain of its causes if `causes`.
+fn describe_exception(actual: &dyn PyException, causes: bool) -> String {
+    let mut text = format!("exception {}: {actual}", actual.class_name());
+    let mut cause = actual.cause().filter(|_| causes);
+    while let Some(raised) = cause {
+        text.push_str(&format!(" from {}: {raised}", raised.class_name()));
+        cause = raised.cause();
+    }
+    text
 }
 
 /// A Python exception by class name and message, for a replay that has no error type of
@@ -76,6 +115,7 @@ pub struct Raised {
 pub struct Exception {
     class: &'static str,
     message: String,
+    cause: Option<Box<Exception>>,
 }
 
 impl Exception {
@@ -85,7 +125,15 @@ impl Exception {
         Self {
             class,
             message: message.into(),
+            cause: None,
         }
+    }
+
+    /// Returns the exception raised from `cause` (`raise self from cause`).
+    #[must_use]
+    pub fn with_cause(mut self, cause: Exception) -> Self {
+        self.cause = Some(Box::new(cause));
+        self
     }
 }
 
@@ -100,6 +148,10 @@ impl std::error::Error for Exception {}
 impl PyException for Exception {
     fn class_name(&self) -> &'static str {
         self.class
+    }
+
+    fn cause(&self) -> Option<&dyn PyException> {
+        self.cause.as_deref().map(|cause| cause as &dyn PyException)
     }
 }
 
@@ -296,6 +348,8 @@ pub struct Call {
     after: Map,
     result: Option<Value>,
     raised: Option<Raised>,
+    /// The case records the causes of exceptions, which are then compared.
+    causes: bool,
     aliases: Aliases,
     /// Where the comparisons of the call are noted.
     replay: replay::Place,
@@ -321,6 +375,8 @@ pub struct Case {
 /// Reads the parts of a case file. Messages say where in the file something is wrong.
 struct Reader<'a> {
     shared: &'a Map,
+    /// The case records the causes of exceptions (`"causes": true`).
+    causes: bool,
 }
 
 type Parsed<T> = Result<T, String>;
@@ -365,6 +421,26 @@ fn only(entries: &[(String, Json)], allowed: &[&str], place: &str) -> Parsed<()>
         Some((key, _)) => Err(format!("{place}: unexpected entry {key:?}")),
         None => Ok(()),
     }
+}
+
+/// Returns the exception of a `raises` entry, with the chain of its causes in a case that
+/// records them.
+fn raised(json: &Json, place: &str, causes: bool) -> Parsed<Raised> {
+    let allowed: &[&str] = if causes {
+        &["type", "message", "cause"]
+    } else {
+        &["type", "message"]
+    };
+    only(object(json, place)?, allowed, place)?;
+    let cause = match json.get("cause") {
+        Some(cause) => Some(Box::new(raised(cause, &format!("{place}.cause"), causes)?)),
+        None => None,
+    };
+    Ok(Raised {
+        kind: text(entry(json, "type", place)?, place)?,
+        message: text(entry(json, "message", place)?, place)?,
+        cause,
+    })
 }
 
 /// Returns the float of a `$f64` object, checked against its decimal text if it has one.
@@ -1209,10 +1285,7 @@ impl Reader<'_> {
             None => None,
         };
         let raised = match json.get("raises") {
-            Some(raises) => Some(Raised {
-                kind: text(entry(raises, "type", &place)?, &place)?,
-                message: text(entry(raises, "message", &place)?, &place)?,
-            }),
+            Some(raises) => Some(raised(raises, &format!("{place}.raises"), self.causes)?),
             None => None,
         };
         if result.is_some() == raised.is_some() {
@@ -1255,6 +1328,7 @@ impl Reader<'_> {
             after,
             result,
             raised,
+            causes: self.causes,
         })
     }
 }
@@ -1273,6 +1347,7 @@ fn parse(json: &Json) -> Parsed<Case> {
             "case",
             "function",
             "description",
+            "causes",
             "reference",
             "pinned",
             "shared",
@@ -1292,10 +1367,22 @@ fn parse(json: &Json) -> Parsed<Case> {
     let platform = entry(reference, "platform", "reference")?;
     let empty = Map::new();
     let shared = match json.get("shared") {
-        Some(shared) => Reader { shared: &empty }.map(shared, "shared")?,
+        Some(shared) => Reader {
+            shared: &empty,
+            causes: false,
+        }
+        .map(shared, "shared")?,
         None => Map::new(),
     };
-    let reader = Reader { shared: &shared };
+    let causes = match json.get("causes") {
+        None => false,
+        Some(Json::Bool(true)) => true,
+        Some(_) => return Err("causes: expected true, or no entry".to_owned()),
+    };
+    let reader = Reader {
+        shared: &shared,
+        causes,
+    };
     let calls = entry(json, "calls", "case")?
         .as_array()
         .ok_or("calls: expected a list")?
@@ -1647,7 +1734,7 @@ impl Call {
             .raised
             .as_ref()
             .expect("a call has a result or an exception");
-        format!("exception {}: {}", raised.kind, raised.message)
+        raised.describe()
     }
 
     /// Returns the recorded result, or a mismatch if the call raised.
@@ -1736,8 +1823,8 @@ impl Call {
     /// Compares the outcome of a function that can fail like the Python function raises.
     ///
     /// `Ok` is compared like [`Call::compare_result`]. `Err` holds the error that stands
-    /// for the Python exception, compared like [`Call::compare_raised`]: class and
-    /// message.
+    /// for the Python exception, compared like [`Call::compare_raised`]: class, message
+    /// and, where the case records them, causes.
     ///
     /// # Errors
     ///
@@ -1753,19 +1840,19 @@ impl Call {
     }
 
     /// Checks that the recorded call raised the exception an error stands for: the same
-    /// class and the same message.
+    /// class and the same message, and in a case that records causes (`"causes": true`)
+    /// the same at every level of the chain of causes ([`PyException::cause`],
+    /// `raise ... from cause`). Elsewhere the cause of `actual` is not compared.
     ///
     /// # Errors
     ///
-    /// If the recorded call returned, or raised another class or another message.
+    /// If the recorded call returned, or raised another class or another message at some
+    /// level, or a chain of another length.
     pub fn compare_raised(&self, actual: &impl PyException) -> Result<(), Mismatch> {
         let what = format!("{} result", self.place());
         let outcome = self.begin(&what).and_then(|()| {
-            let (class, message) = (actual.class_name(), actual.to_string());
             let expected = match (&self.raised, &self.result) {
-                (Some(raised), _) if raised.kind == class && raised.message == message => {
-                    return Ok(());
-                }
+                (Some(raised), _) if raised.matches(actual, self.causes) => return Ok(()),
                 (Some(_), _) => self.raised_text(),
                 (None, Some(result)) => result.describe(),
                 (None, None) => unreachable!("a call has a result or an exception"),
@@ -1773,7 +1860,7 @@ impl Call {
             Err(Mismatch::outcome(
                 what.clone(),
                 expected,
-                format!("exception {class}: {message}"),
+                describe_exception(actual, self.causes),
             ))
         });
         self.settle(Part::Outcome, outcome)
@@ -2028,6 +2115,117 @@ mod tests {
         let returns = case(r#""calls": [{"label": "one", "args": {}, "result": 1}]"#).unwrap();
         let raised = returns.calls[0].compare_raised(&same).unwrap_err();
         assert_eq!(raised.differences[0].expected, "int 1");
+    }
+
+    #[test]
+    fn a_raised_exception_matches_at_every_level_of_its_causes() {
+        let loaded = case(
+            r#""causes": true, "calls": [{"label": "chain", "args": {},
+                "raises": {"type": "ValueError", "message": "Invalid timezone: x",
+                    "cause": {"type": "KeyError", "message": "'x'",
+                        "cause": {"type": "OSError", "message": "deep"}}}}]"#,
+        )
+        .unwrap();
+        let call = &loaded.calls[0];
+        let chain = |outer: &str, middle: &str, deep: Option<&str>| {
+            let mut middle = Exception::new("KeyError", middle.to_owned());
+            if let Some(deep) = deep {
+                middle = middle.with_cause(Exception::new("OSError", deep.to_owned()));
+            }
+            Exception::new("ValueError", outer.to_owned()).with_cause(middle)
+        };
+        let same = chain("Invalid timezone: x", "'x'", Some("deep"));
+        assert!(call.compare_raised(&same).is_ok());
+        assert!(call.compare_outcome::<f64, _>(Err(same)).is_ok());
+        let recorded = "exception ValueError: Invalid timezone: x from KeyError: 'x' \
+                        from OSError: deep";
+        for (wrong, text) in [
+            (
+                chain("Invalid timezone: y", "'x'", Some("deep")),
+                "exception ValueError: Invalid timezone: y from KeyError: 'x' from OSError: deep",
+            ),
+            (
+                chain("Invalid timezone: x", "'y'", Some("deep")),
+                "exception ValueError: Invalid timezone: x from KeyError: 'y' from OSError: deep",
+            ),
+            (
+                chain("Invalid timezone: x", "'x'", Some("other")),
+                "exception ValueError: Invalid timezone: x from KeyError: 'x' from OSError: other",
+            ),
+            (
+                chain("Invalid timezone: x", "'x'", None),
+                "exception ValueError: Invalid timezone: x from KeyError: 'x'",
+            ),
+            (
+                Exception::new("ValueError", "Invalid timezone: x"),
+                "exception ValueError: Invalid timezone: x",
+            ),
+            (
+                Exception::new("TypeError", "Invalid timezone: x")
+                    .with_cause(Exception::new("KeyError", "'x'")),
+                "exception TypeError: Invalid timezone: x from KeyError: 'x'",
+            ),
+        ] {
+            let message = call.compare_raised(&wrong).unwrap_err().to_string();
+            assert!(
+                message.contains(&format!("expected {recorded}")),
+                "{message}"
+            );
+            assert!(message.contains(&format!("actual   {text}")), "{message}");
+        }
+
+        // In a case that records causes, an exception without a cause rejects an error
+        // with one. A case without causes compares class and message only.
+        let plain = r#""calls": [{"label": "plain", "args": {},
+                "raises": {"type": "ValueError", "message": "no"}}]"#;
+        let with_causes = case(&format!(r#""causes": true, {plain}"#)).unwrap();
+        let without = case(plain).unwrap();
+        let caused = Exception::new("ValueError", "no").with_cause(Exception::new("KeyError", "k"));
+        let bare = Exception::new("ValueError", "no");
+        assert!(with_causes.calls[0].compare_raised(&caused).is_err());
+        assert!(with_causes.calls[0].compare_raised(&bare).is_ok());
+        assert!(without.calls[0].compare_raised(&caused).is_ok());
+        assert!(without.calls[0].compare_raised(&bare).is_ok());
+        let other = Exception::new("ValueError", "yes").with_cause(Exception::new("KeyError", "k"));
+        let message = without.calls[0]
+            .compare_raised(&other)
+            .unwrap_err()
+            .to_string();
+        assert!(
+            message.contains("actual   exception ValueError: yes\n"),
+            "{message}"
+        );
+
+        // A cause is an entry only of a case that records causes, and its entries are
+        // checked like those of the exception.
+        let error = case(
+            r#""calls": [{"label": "bad", "args": {},
+                "raises": {"type": "ValueError", "message": "no",
+                    "cause": {"type": "KeyError", "message": "k"}}}]"#,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains("calls[0].raises: unexpected entry \"cause\""),
+            "{error}"
+        );
+        for causes in ["false", "1", "\"yes\""] {
+            let error = case(&format!(r#""causes": {causes}, {plain}"#))
+                .unwrap_err()
+                .to_string();
+            assert!(error.contains("causes: expected true"), "{error}");
+        }
+        let error = case(
+            r#""causes": true, "calls": [{"label": "bad", "args": {},
+                "raises": {"type": "ValueError", "message": "no",
+                    "cause": {"type": "KeyError", "message": "k", "notes": []}}}]"#,
+        )
+        .unwrap_err()
+        .to_string();
+        assert!(
+            error.contains("calls[0].raises.cause: unexpected entry \"notes\""),
+            "{error}"
+        );
     }
 
     #[test]
