@@ -676,6 +676,31 @@
    }
   },
   {
+   "label": "house: fixed, plan 0, vehicle soc of no dimension",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc of no dimension"
+   },
+   "result": {
+    "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
+    "terminal_value_eur": {"$f64": "3ff6f7828c134fac", "repr": "1.4354272338577898"},
+    "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ac_break_even_penalty_eur": {"$f64": "401380742ba04315", "repr": "4.875443154961222"},
+    "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "total_eur": {"$f64": "40146e5f996beaba", "repr": "5.107786557399487"},
+    "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
    "label": "house: auto, plan None",
    "args": {
     "problem": "house",
@@ -2633,6 +2658,31 @@
    "raises": {
     "type": "ValueError",
     "message": "could not broadcast input array from shape (2,2,48) into shape (2,48)"
+   }
+  },
+  {
+   "label": "many: targets, plan 0, vehicle soc of no dimension",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc of no dimension"
+   },
+   "result": {
+    "balance_eur": {"$f64": "4030e03a77034c70", "repr": "16.875892103486365"},
+    "terminal_value_eur": {"$f64": "3f9813c72d09e725", "repr": "0.023512947200720852"},
+    "vehicle_target_penalty_eur": {"$f64": "407a50d4d425914d", "repr": "421.0519601314052"},
+    "full_charge_penalty_eur": {"$f64": "4044a2007b2509d6", "repr": "41.265639679989974"},
+    "ac_break_even_penalty_eur": {"$f64": "404c0218e1798711", "repr": "56.01638430055585"},
+    "import_limit_penalty_eur": {"$f64": "404959b3c5a1d7e5", "repr": "50.700798706078594"},
+    "total_eur": {"$f64": "40a176cbb3097a88", "repr": "2235.3978503191065"},
+    "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "vehicle_value_eur": {"$f64": "3fd113ec0d18e37d", "repr": "0.26684094695115573"},
+    "reserve_penalty_eur": {"$f64": "4099c71c30a37edc", "repr": "1649.7775292917422"}
    }
   },
   {

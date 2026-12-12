@@ -162,6 +162,134 @@
     "in_objective": true
    },
    "result": true
+  },
+  {
+   "label": "mode AUTO",
+   "args": {
+    "changes": {
+     "mode": "AUTO"
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "mode AUTO, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "mode": "AUTO"
+    },
+    "in_objective": true
+   },
+   "result": false
+  },
+  {
+   "label": "another fixed price",
+   "args": {
+    "changes": {
+     "fixed_price_per_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"}
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "another fixed price, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "fixed_price_per_wh": {"$f64": "3f2a36e2eb1c432d", "repr": "0.0002"}
+    },
+    "in_objective": true
+   },
+   "result": false
+  },
+  {
+   "label": "lookahead",
+   "args": {
+    "changes": {
+     "lookahead": true
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "lookahead, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "lookahead": true
+    },
+    "in_objective": true
+   },
+   "result": false
+  },
+  {
+   "label": "other charge rates",
+   "args": {
+    "changes": {
+     "tail_charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "other charge rates, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "tail_charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "in_objective": true
+   },
+   "result": false
+  },
+  {
+   "label": "other export rates",
+   "args": {
+    "changes": {
+     "tail_export_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "other export rates, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "tail_export_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"}
+     ]
+    },
+    "in_objective": true
+   },
+   "result": false
+  },
+  {
+   "label": "PV charge not switchable",
+   "args": {
+    "changes": {
+     "tail_pv_charge_switchable": false
+    },
+    "in_objective": false
+   },
+   "result": false
+  },
+  {
+   "label": "PV charge not switchable, in ObjectiveSettings",
+   "args": {
+    "changes": {
+     "tail_pv_charge_switchable": false
+    },
+    "in_objective": true
+   },
+   "result": false
   }
  ]
 }

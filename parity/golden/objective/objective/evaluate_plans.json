@@ -376,6 +376,19 @@
    }
   },
   {
+   "label": "house: fixed, no plan, pv of two dimensions",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plans": [],
+    "variant": "pv of two dimensions"
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
    "label": "house: fixed, plans 0 and 3, pv trailing",
    "args": {
     "problem": "house",

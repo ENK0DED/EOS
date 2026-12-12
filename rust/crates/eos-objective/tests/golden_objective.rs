@@ -180,8 +180,6 @@ fn objective_curve_matches_python() -> Result<(), Error> {
     })
 }
 
-/// Simulates a plan from slot 0, or from a later slot with the state a run from slot 0
-/// reached there, and evaluates the result, as `objective.evaluate` of the target does.
 /// Returns a simulation result with a state of charge of another shape, as `_reshaped` of
 /// the target.
 fn reshaped(result: &SimulationResult, reshape: &str) -> Result<SimulationResult, Error> {
@@ -208,6 +206,7 @@ fn reshaped(result: &SimulationResult, reshape: &str) -> Result<SimulationResult
                 NdArray::filled(&[slots], 50.0)
             };
         }
+        "vehicle soc of no dimension" => changed.vehicle_soc_pct = NdArray::filled(&[], 40.0),
         "vehicle soc with a leading axis of 2" => {
             changed.vehicle_soc_pct = NdArray::from_vec(
                 &[2, count, slots],
@@ -220,6 +219,8 @@ fn reshaped(result: &SimulationResult, reshape: &str) -> Result<SimulationResult
     Ok(changed)
 }
 
+/// Simulates a plan from slot 0, or from a later slot with the state a run from slot 0
+/// reached there, and evaluates the result, as `objective.evaluate` of the target does.
 fn evaluate_call(
     setups: &mut Setups,
     call: &Call,
@@ -388,6 +389,7 @@ fn evaluate_plans_matches_python() -> Result<(), Error> {
                 pv_charge = NdArray::from_vec(&shape, pv_charge.as_slice().to_vec())
                     .expect("the same elements");
             }
+            Some("pv of two dimensions") => pv_charge = NdArray::filled(&[1, 1], 0.0),
             Some("parts width 2") => parts_shape.push(2),
             Some("parts width 0") => parts_shape.push(0),
             Some(other) => return Err(Error::Value(format!("an unknown variant {other}"))),
@@ -545,6 +547,10 @@ fn int_value(value: i128) -> Value {
 
 #[test]
 fn settings_compare_as_python() -> Result<(), Error> {
+    // A tuple of floats, recorded as a list.
+    let rates = |value: &Value| -> Result<Vec<f64>, Error> {
+        value.as_list()?.iter().map(Value::as_f64).collect()
+    };
     replay("objective/objective/settings_equal", |call, report| {
         let mut changed = TerminalValueSettings::default();
         for (name, value) in call.arg("changes")?.as_map()? {
@@ -556,6 +562,14 @@ fn settings_compare_as_python() -> Result<(), Error> {
                     changed.appliance_estimate_window_wh = Some(value.to_f64s()?);
                 }
                 "window_slots" => changed.window_slots = value.as_i64()?,
+                "mode" => value.as_str()?.clone_into(&mut changed.mode),
+                "fixed_price_per_wh" => changed.fixed_price_per_wh = value.as_f64()?,
+                "lookahead" => changed.lookahead = value.as_bool()?,
+                "tail_charge_rates" => changed.tail_charge_rates = rates(value)?,
+                "tail_export_rates" => changed.tail_export_rates = rates(value)?,
+                "tail_pv_charge_switchable" => {
+                    changed.tail_pv_charge_switchable = value.as_bool()?;
+                }
                 other => return Err(Error::Value(format!("an unknown field {other}"))),
             }
         }

@@ -115,6 +115,7 @@ def _reshaped(result: Any, reshape: str) -> Any:
             else np.full(vehicles.shape[1], 50.0)
         },
         "vehicle soc with a leading axis of 2": {"vehicle_soc_pct": np.stack([vehicles, vehicles])},
+        "vehicle soc of no dimension": {"vehicle_soc_pct": np.full((), 40.0)},
     }[reshape]
     return replace(result, **changed)
 
@@ -182,8 +183,9 @@ def evaluate_plans(
     which the function overwrites; it is returned. ``variant`` changes one argument:
     ``"flat s_tables"`` passes storage tables of one dimension, ``"scalar s_fields"``
     storage scalars of none, ``"pv trailing"`` PV charge permissions with a fourth dimension
-    of length 1, ``"parts width 2"`` and ``"parts width 0"`` a parts array with a third
-    dimension of that length.
+    of length 1, ``"pv of two dimensions"`` PV charge permissions of shape (1, 1),
+    ``"parts width 2"`` and ``"parts width 0"`` a parts array with a third dimension of that
+    length.
     """
     task = osc.problem(problem)
     objective = osc.objective(problem, settings)
@@ -212,10 +214,15 @@ def evaluate_plans(
         kernel[9] = np.zeros(1)
     elif variant == "scalar s_fields":
         kernel[8] = np.zeros(())
+    pv_charge = stack(2, batteries)
+    if variant == "pv trailing":
+        pv_charge = pv_charge[..., None]
+    elif variant == "pv of two dimensions":
+        pv_charge = np.zeros((1, 1))
     call: tuple[Any, ...] = (
         initial_state(task), *kernel, stack(0, batteries),
         stack(1, batteries),
-        stack(2, batteries)[..., None] if variant == "pv trailing" else stack(2, batteries),
+        pv_charge,
         stack(3, batteries),
         stack(4, len(task.vehicles)), starts, battery_columns, vehicle_columns, best, curve_x,
         curve_y, clamp, *rest, parts,
@@ -496,6 +503,7 @@ def _evaluate_cases() -> list[Case]:
                 "soc with a leading axis",
                 "vehicle soc of one dimension",
                 "vehicle soc with a leading axis of 2",
+                "vehicle soc of no dimension",
             ):
                 single.call(
                     f"{label}, plan 0, {reshape}", problem_name, settings_name, 0, 0, True, reshape
@@ -511,6 +519,10 @@ def _evaluate_cases() -> list[Case]:
     for variant in ("flat s_tables", "scalar s_fields"):
         plans.call(f"house: fixed, no plan, {variant}", "house", "fixed", [], variant)
         plans.call(f"house: fixed, plan 0, {variant}", "house", "fixed", [0], variant)
+    # A plan array of two dimensions, checked before the loop over no plan.
+    plans.call(
+        "house: fixed, no plan, pv of two dimensions", "house", "fixed", [], "pv of two dimensions"
+    )
     # More dimensions than the callers of EOS pass: numba takes a permission of one element
     # as that element and writes each part to every element of its part of the row.
     for variant in ("pv trailing", "parts width 2", "parts width 0"):
@@ -739,6 +751,13 @@ def _dataclass_cases() -> list[Case]:
             {"window_slots": 95, "appliance_estimate_tail_wh": np.array([1.0])},
         ),
         ("no change", {}),
+        # Each other field takes part.
+        ("mode AUTO", {"mode": "AUTO"}),
+        ("another fixed price", {"fixed_price_per_wh": 2e-4}),
+        ("lookahead", {"lookahead": True}),
+        ("other charge rates", {"tail_charge_rates": (0.5,)}),
+        ("other export rates", {"tail_export_rates": (0.5,)}),
+        ("PV charge not switchable", {"tail_pv_charge_switchable": False}),
     ):
         for in_objective in (False, True):
             where = ", in ObjectiveSettings" if in_objective else ""
