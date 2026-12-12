@@ -488,7 +488,7 @@ impl ExtObject for DurationObject {
         }
         let duration = match self.duration.class {
             DurClass::Timedelta => exact_as_duration(&self.duration.td),
-            _ => subclass_as_duration(self.duration.total_seconds())?,
+            _ => subclass_as_duration(self.duration.total_seconds()).ok()?,
         };
         Some(duration.to_string())
     }
@@ -599,11 +599,17 @@ fn exact_as_duration(td: &eos_time::timedelta::TimeDelta) -> speedate::Duration 
     }
 }
 
-/// `pytimedelta_subclass_as_duration`: the duration of `total_seconds()`, `None` where
-/// `Duration::new` fails (the serializer then raises).
-fn subclass_as_duration(total_seconds: f64) -> Option<speedate::Duration> {
+/// `pytimedelta_subclass_as_duration`: the duration of `total_seconds()`.
+///
+/// # Errors
+///
+/// The message of the `ValueError` pydantic-core raises: `NaN values not permitted`, or
+/// that of `Duration::new` (`duration_days_too_large` for
+/// `pendulum.Duration(days=999999999, seconds=86399, microseconds=999999)`, whose
+/// `total_seconds()` rounds up to 10**9 days).
+fn subclass_as_duration(total_seconds: f64) -> Result<speedate::Duration, &'static str> {
     if total_seconds.is_nan() {
-        return None;
+        return Err("NaN values not permitted");
     }
     let positive = total_seconds >= 0.0;
     let total_seconds = total_seconds.abs();
@@ -619,7 +625,41 @@ fn subclass_as_duration(total_seconds: f64) -> Option<speedate::Duration> {
         ((total_seconds as u64) % 86_400) as u32,
         microsecond.round() as u32,
     );
-    speedate::Duration::new(positive, day, second, microsecond)
+    speedate::Duration::new(positive, day, second, microsecond).map_err(|e| e.message())
+}
+
+/// Why pydantic-core's inference serializer fails to write a value of this crate as
+/// JSON.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum JsonFailure {
+    /// A `ValueError` with this message: a duration subclass whose `total_seconds()` is
+    /// NaN or beyond 999999999 days.
+    Value(String),
+    /// The `pyo3_runtime.PanicException` of speedate with this message: a time or
+    /// date-time whose offset has a field of two digits that wraps past ASCII.
+    Panic(String),
+}
+
+/// The failure of pydantic-core's inference serializer (`TemporalMode::Iso8601`,
+/// `TimedeltaMode::Iso8601`) for an object of this crate, `None` where it writes text
+/// (or where the object is not of this crate).
+#[must_use]
+pub fn json_failure(object: &dyn ExtObject) -> Option<JsonFailure> {
+    let any = object.as_any();
+    if let Some(d) = any.downcast_ref::<DurationObject>() {
+        if d.iso8601 || d.duration.class == DurClass::Timedelta {
+            return None;
+        }
+        return subclass_as_duration(d.duration.total_seconds())
+            .err()
+            .map(|message| JsonFailure::Value(message.into()));
+    }
+    let text = if let Some(dt) = any.downcast_ref::<DateTimeObject>() {
+        as_speedate(&dt.0)?.text()
+    } else {
+        time_as_speedate(&any.downcast_ref::<TimeObject>()?.0)?.text()
+    };
+    text.err().map(|panic| JsonFailure::Panic(panic.message))
 }
 
 /// A naive date-time of the standard library at midnight (`date_as_datetime`).

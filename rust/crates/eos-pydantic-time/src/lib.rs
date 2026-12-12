@@ -18,6 +18,7 @@
 pub mod core;
 pub mod objects;
 pub mod pendulum;
+pub mod serialize;
 pub mod speedate;
 pub mod value;
 pub mod zones;

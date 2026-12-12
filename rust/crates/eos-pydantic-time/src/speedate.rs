@@ -782,25 +782,60 @@ pub struct Duration {
 }
 
 impl Duration {
-    /// `Duration::new`: the normalized duration, `None` where speedate fails
-    /// (`DurationValueTooLarge`, `DurationDaysTooLarge`).
-    #[must_use]
-    pub fn new(positive: bool, day: u32, second: u32, microsecond: u32) -> Option<Self> {
+    /// `Duration::new`: the normalized duration.
+    ///
+    /// # Errors
+    ///
+    /// speedate's `DurationValueTooLarge` and `DurationDaysTooLarge`.
+    pub fn new(
+        positive: bool,
+        day: u32,
+        second: u32,
+        microsecond: u32,
+    ) -> Result<Self, DurationError> {
         let (mut day, mut second, mut microsecond) = (day, second, microsecond);
         if microsecond >= 1_000_000 {
-            second = second.checked_add(microsecond / 1_000_000)?;
+            second = second
+                .checked_add(microsecond / 1_000_000)
+                .ok_or(DurationError::ValueTooLarge)?;
             microsecond %= 1_000_000;
         }
         if second >= 86_400 {
-            day = day.checked_add(second / 86_400)?;
+            day = day
+                .checked_add(second / 86_400)
+                .ok_or(DurationError::ValueTooLarge)?;
             second %= 86_400;
         }
-        (day <= 999_999_999).then_some(Self {
+        if day > 999_999_999 {
+            return Err(DurationError::DaysTooLarge);
+        }
+        Ok(Self {
             positive,
             day,
             second,
             microsecond,
         })
+    }
+}
+
+/// The errors of speedate's `Duration::new`.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum DurationError {
+    /// `DurationValueTooLarge`.
+    ValueTooLarge,
+    /// `DurationDaysTooLarge`.
+    DaysTooLarge,
+}
+
+impl DurationError {
+    /// The `Display` of the error (`strum`, `snake_case`), the message of the
+    /// `ValueError` pydantic-core raises.
+    #[must_use]
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::ValueTooLarge => "duration_value_too_large",
+            Self::DaysTooLarge => "duration_days_too_large",
+        }
     }
 }
 
@@ -915,6 +950,22 @@ mod tests {
                           valid_up_to: 1, error_len: Some(1) }"
                     .into()
             })
+        );
+    }
+
+    #[test]
+    fn durations_fail_as_speedate_does() {
+        assert_eq!(
+            Duration::new(true, 999_999_999, 86_400, 0),
+            Err(DurationError::DaysTooLarge)
+        );
+        assert_eq!(
+            Duration::new(true, 0, u32::MAX, 1_000_000),
+            Err(DurationError::ValueTooLarge)
+        );
+        assert_eq!(
+            Duration::new(true, u32::MAX, 86_400, 0),
+            Err(DurationError::ValueTooLarge)
         );
     }
 }
