@@ -206,6 +206,50 @@ def _record_reductions() -> list[Case]:
     copied = {"6 rows, a NaN", "9 rows, a NaN"}
     if len(sums) != 8 or any((len(found) == 1) != (rows in copied) for rows, found in sums.items()):
         raise ValueError(f"the blocks do not show in the row sums as expected: {sums}")
+    # mean of int64 and bool columns: several blocks are each cast to float64 and then
+    # reduced like float64 blocks (_reduce_axis1); one block is nanmean of its sum.
+    big = 2**60
+    numbers = [
+        ("two int columns, 3 rows", frame({"a": [51, 52, 7], "b": [53, 54, -8]})),
+        ("two int columns, 8 rows", frame({"a": list(range(8)), "b": [3] * 8})),
+        ("an int array of 8 rows and 3 columns", encode(pd.DataFrame(np.arange(24).reshape(8, 3)))),
+        ("bool columns, 3 rows", frame({"a": [True, False, True], "b": [True, True, False]})),
+        ("bool columns, 7 rows", frame({"a": [True, False] * 3 + [True], "b": [False] * 7})),
+        ("an int and a float column, a NaN", frame({"a": [51, 52, 53], "b": [53.0, np.nan, 54.5]})),
+        (
+            "a float, an int and a bool column, 8 rows",
+            frame({"x": [0.1 * i for i in range(8)], "n": list(range(8)), "f": [True, False] * 4}),
+        ),
+        ("an int and a bool column", frame({"n": [1, 2, 3], "f": [True, False, True]})),
+        (
+            "int columns past 2**53 and a float column",
+            frame({"a": [big + 1, -big], "b": [big + 3, 7], "c": [0.1, 1e-3]}),
+        ),
+        (
+            "an int array of 8 rows and a float column",
+            encode(pd.DataFrame(np.arange(16).reshape(8, 2)).assign(f=np.linspace(0.0, 1.0, 8))),
+        ),
+        # The sum of each row depends on the order of the blocks.
+        (
+            "a float, an int and a bool block, sums that depend on the order",
+            frame({"x": [1e16, 1e16], "n": [1, 1], "b": [True, True]}),
+        ),
+    ]
+    # Nine int columns: the cast keeps the layout, which decides the order of the sum.
+    ones = np.ones((8, 9), dtype=np.int64)
+    ones[:, 0] = 10**16
+    ones[:, 5] = 3
+    for layout, block in (("Fortran", ones), ("C", ones.copy(order="C"))):
+        nine = pd.DataFrame(block, copy=False) if layout == "Fortran" else pd.DataFrame(block)
+        numbers.append(
+            (
+                f"nine int columns, a block in {layout} order, a float column",
+                encode(nine.assign(f=0.5)),
+            )
+        )
+    for label, value in numbers:
+        case.call(f"{label}, mean", value, "mean")
+        case.call(f"{label}, mean, skipna=False", value, "mean", skipna=False)
     cases = [case]
 
     masks = [

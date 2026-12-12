@@ -2798,7 +2798,9 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   (`_join_non_unique`, `union_with_duplicates`), alignment of indexes of different
   dtypes, a bool Series indexer with other labels, the `KeyError` repr of labels other
   than ints and strings, `interpolate(method="time")` over equal times (the order of
-  ties of `np.argsort`), row reductions of a frame without columns or of bool columns,
+  ties of `np.argsort`), row reductions of a frame without columns, `sum`, `max` and `min` along rows
+  of int64 or bool columns, a row `mean` of one int64 block whose values add up past
+  `2**53` (numpy's buffered cast decides the order there),
   a `RangeIndex` past int64, a uint64 result of `to_numeric`, `where` of int64 with a
   whole float from `2**63` on, `int32` keys (`DatetimeIndex.hour`; the port has no
   int32). Not ported at all: interpolation methods other than `linear` and `time`,

@@ -297,9 +297,18 @@ impl DataFrame {
     /// additions; a row of no value present is NaN for max and min. numpy reduces each
     /// array in the order of its memory ([`np::reduce_axis`]).
     ///
+    /// `mean` also takes int64 and bool columns: several blocks go through
+    /// `_reduce_axis1`, which first converts each block to float64 (`astype`, the layout
+    /// kept) and then reduces it like a float64 block. One block of int64 or bool is
+    /// `nanmean` of the block: its sum in float64 (int64, cast by numpy) or int64 (bool),
+    /// over the number of columns. The cast sum is exact only while the sums stay within
+    /// `2**53`; past that numpy's buffered cast decides the order of the additions.
+    ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for frames with columns that are not float64, or no columns.
+    /// [`Error::NotPorted`] for frames with columns that are not float64 (for `mean`: not
+    /// float64, int64 or bool), no columns, or one int64 block whose absolute values add
+    /// up past `2**53` in a row.
     pub fn reduce_rows(
         &self,
         how: RowReduction,
@@ -311,6 +320,19 @@ impl DataFrame {
             return Err(Error::NotPorted(
                 "reductions of a frame without columns".to_owned(),
             ));
+        }
+        let numeric = self
+            .data
+            .iter()
+            .all(|c| matches!(c, Column::Float64(_) | Column::Int64(_) | Column::Bool(_)));
+        let float = self.data.iter().all(|c| matches!(c, Column::Float64(_)));
+        if how == RowReduction::Mean && numeric && !float && rows > 0 {
+            return Ok(Series {
+                values: Column::Float64(self.mean_rows_of_numbers(skipna)?),
+                index: self.index.clone(),
+                name: Scalar::None,
+                stride: 1,
+            });
         }
         let arrays = self
             .blocks
@@ -342,6 +364,82 @@ impl DataFrame {
             name: Scalar::None,
             stride: 1,
         })
+    }
+
+    /// Returns `mean(axis=1)` of a frame of float64, int64 and bool columns, not all
+    /// float64, with at least one row (see [`Self::reduce_rows`]).
+    fn mean_rows_of_numbers(&self, skipna: bool) -> Result<Vec<f64>, Error> {
+        let rows = self.index.len();
+        if let [block] = self.blocks.as_slice() {
+            // `nanmean`: no value is missing; the sum over the number of columns.
+            let mut sums = vec![0_i128; rows];
+            let mut magnitudes = vec![0_u128; rows];
+            for &c in &block.columns {
+                let add = |sums: &mut [i128],
+                           magnitudes: &mut [u128],
+                           values: &mut dyn Iterator<Item = i64>| {
+                    for ((sum, magnitude), v) in
+                        sums.iter_mut().zip(magnitudes.iter_mut()).zip(values)
+                    {
+                        *sum = sum.saturating_add(i128::from(v));
+                        *magnitude = magnitude.saturating_add(u128::from(v.unsigned_abs()));
+                    }
+                };
+                match self.data.get(c) {
+                    Some(Column::Int64(v)) => {
+                        add(&mut sums, &mut magnitudes, &mut v.iter().copied())
+                    }
+                    Some(Column::Bool(v)) => add(
+                        &mut sums,
+                        &mut magnitudes,
+                        &mut v.iter().map(|&b| i64::from(b)),
+                    ),
+                    _ => return Err(Error::NotPorted("a block of other columns".to_owned())),
+                }
+            }
+            const EXACT: u128 = 1 << 53;
+            if magnitudes.iter().any(|&m| m > EXACT) {
+                return Err(Error::NotPorted(
+                    "a row mean of int64 values whose sums pass 2**53 (numpy's buffered cast decides the order)"
+                        .to_owned(),
+                ));
+            }
+            #[allow(clippy::cast_precision_loss)]
+            let count = block.columns.len() as f64;
+            #[allow(clippy::cast_precision_loss)]
+            return Ok(sums.into_iter().map(|s| s as f64 / count).collect());
+        }
+        // `_reduce_axis1`: every block cast to float64 first, keeping its layout.
+        let arrays = self
+            .blocks
+            .iter()
+            .map(|block| {
+                let mut flat = Vec::with_capacity(block.columns.len().saturating_mul(rows));
+                for &c in &block.columns {
+                    match self.data.get(c) {
+                        Some(Column::Float64(v)) => flat.extend_from_slice(v),
+                        #[allow(clippy::cast_precision_loss)]
+                        Some(Column::Int64(v)) => flat.extend(v.iter().map(|&x| x as f64)),
+                        Some(Column::Bool(v)) => {
+                            flat.extend(v.iter().map(|&b| f64::from(u8::from(b))))
+                        }
+                        _ => return Err(Error::NotPorted("a block of other columns".to_owned())),
+                    }
+                }
+                let array = NdArray::from_vec(&[block.columns.len(), rows], flat)
+                    .map_err(|e| Error::NotPorted(format!("array of a block: {e}")))?;
+                let strides = if matches!(
+                    self.data.get(block.columns.first().copied().unwrap_or(0)),
+                    Some(Column::Float64(_))
+                ) {
+                    block.strides
+                } else {
+                    cast_strides(block.strides, block.columns.len(), rows)
+                };
+                Ok((array, strides))
+            })
+            .collect::<Result<Vec<_>, Error>>()?;
+        reduce_blocks(RowReduction::Mean, &arrays, rows, skipna, 0)
     }
 
     /// Returns `DataFrame.all(axis=1)` or `any(axis=1)` of bool columns, a bool Series
@@ -401,6 +499,18 @@ fn reduce(
         np::AxisReduceError::NoIdentity(_) => Error::Value(e.to_string()),
         other => Error::NotPorted(other.to_string()),
     })
+}
+
+/// Returns the strides (in elements) of `block.astype(float64)` of a block of `columns x
+/// rows` with `strides`: numpy's order "K" keeps the order of the axes by stride in a new
+/// contiguous array, C order for equal strides.
+fn cast_strides(strides: [isize; 2], columns: usize, rows: usize) -> [isize; 2] {
+    let fortran = strides[0].unsigned_abs() < strides[1].unsigned_abs();
+    if fortran {
+        [1, isize::try_from(columns).unwrap_or(isize::MAX)]
+    } else {
+        [isize::try_from(rows).unwrap_or(isize::MAX), 1]
+    }
 }
 
 /// Returns the count of values present along `axis` of an array, per result.
