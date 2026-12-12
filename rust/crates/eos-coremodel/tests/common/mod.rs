@@ -125,6 +125,7 @@ fn register(class: &Arc<ModelClass>, module: &str, hints: Vec<(&str, Hint)>) {
     );
 }
 
+
 /// Python's `sum()` of ints, bools and floats.
 fn py_sum(items: &[Value]) -> Value {
     let mut int = BigInt::from(0);
@@ -675,6 +676,58 @@ fn build_registry() -> Registry {
         .build();
     register(&dumped, SMALL, vec![]);
     add(&dumped);
+
+    let blocked = pydantic_base_model("Blocked")
+        .field("x", Type::Int, Field::default(1))
+        .field_validator(
+            &["x"],
+            "blocked",
+            after(|_| {
+                Err(FnError::Other(PyErrorValue {
+                    class: "LookupError".to_owned(),
+                    message: "blocked".to_owned(),
+                }))
+            }),
+        )
+        .build();
+    register(&blocked, SMALL, vec![]);
+    add(&blocked);
+
+    let aliased = pydantic_base_model("Aliased")
+        .config(Config {
+            populate_by_name: true,
+            ..pydantic_base_config()
+        })
+        .field("long_name", Type::Int, Field::default(1).alias("longName"))
+        .field("plain", Type::Str, Field::default("p"))
+        .build();
+    register(&aliased, SMALL, vec![]);
+    add(&aliased);
+
+    let any_items = pydantic_base_model("AnyItems")
+        .field("a", Type::list(Type::Any), Field::factory("list", empty_list))
+        .field(
+            "b",
+            Type::list(Type::annotated(Type::Int, vec![Meta::Ge(Value::from(0))])),
+            Field::factory("list", empty_list),
+        )
+        .build();
+    register(
+        &any_items,
+        SMALL,
+        vec![(
+            "b",
+            generic(
+                Builtin::List,
+                vec![Hint::Annotated(
+                    Box::new(builtin(Builtin::Int)),
+                    "FieldInfo(annotation=NoneType, required=True, metadata=[Ge(ge=0)])"
+                        .to_owned(),
+                )],
+            ),
+        )],
+    );
+    add(&any_items);
 
     // -- prediction/elecpricetibber.py ---------------------------------------------------
     let price_point = pydantic_base_model("TibberPricePoint")
