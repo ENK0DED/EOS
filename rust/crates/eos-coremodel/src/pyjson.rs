@@ -14,7 +14,8 @@
 //! depend on the C stack of the caller, `rust/PORTING.md` states what was measured. A
 //! string with a lone surrogate (`"\ud800"`), which Python's `str` holds and a Rust
 //! `String` cannot, makes [`loads`] return the typed error `LoneSurrogate` once the whole
-//! text has been read without another error.
+//! text has been read without another error, if the str is still in the value: the value
+//! of a key that a later item of the same key replaces is not.
 
 use eos_pydantic::value::{Dict, EnumKind, Int, Value, py_compare, py_eq};
 use num_bigint::BigInt;
@@ -603,6 +604,11 @@ fn same_object(marker: &Value, found: &Value) -> bool {
         && py_eq(marker, found)
 }
 
+/// The scanner lost the container it was in: cannot happen.
+fn lost_frame() -> PyError {
+    PyError::new("RuntimeError", "the JSON scanner lost its place")
+}
+
 /// The encoder lost the kind of the value it was at: cannot happen.
 fn lost() -> PyError {
     PyError::new("RuntimeError", "the JSON encoder lost its place")
@@ -677,10 +683,49 @@ fn is_whitespace(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\r')
 }
 
-/// An open array or object of the scanner.
+/// An open array or object of the scanner, and whether it holds a lone surrogate.
 enum Frame {
-    Array(Vec<Value>),
-    Object(Dict, String),
+    /// The items, and whether one of them holds a lone surrogate.
+    Array(Vec<Value>, bool),
+    Object(Object),
+}
+
+/// An open object: the items so far, the key of the value being read, and which keys and
+/// values hold a lone surrogate.
+struct Object {
+    dict: Dict,
+    key: String,
+    key_lone: bool,
+    /// Whether one of the keys holds a lone surrogate: then the object holds one, whatever
+    /// the values (Python keeps the key and its last value).
+    keys_lone: bool,
+    /// Whether the value now stored under a key holds one: a later value of the same key
+    /// replaces the earlier, and its mark with it.
+    values_lone: std::collections::HashMap<String, bool>,
+}
+
+impl Object {
+    fn new(key: String, key_lone: bool) -> Self {
+        Self {
+            dict: Dict::new(),
+            key,
+            key_lone,
+            keys_lone: false,
+            values_lone: std::collections::HashMap::new(),
+        }
+    }
+
+    /// Stores `value` under the current key (replacing an earlier value of that key).
+    fn insert(&mut self, value: Value, lone: bool) {
+        let key = std::mem::take(&mut self.key);
+        self.keys_lone |= self.key_lone;
+        self.values_lone.insert(key.clone(), lone);
+        self.dict.insert(Value::Str(key), value);
+    }
+
+    fn lone(&self) -> bool {
+        self.keys_lone || self.values_lone.values().any(|lone| *lone)
+    }
 }
 
 /// What went wrong while scanning: a `JSONDecodeError` of the scanner, the `StopIteration`
@@ -698,7 +743,6 @@ impl From<PyError> for ScanError {
 
 struct Scanner<'a> {
     chars: &'a [char],
-    lone_surrogate: bool,
 }
 
 /// `json.loads(text)`.
@@ -707,7 +751,9 @@ struct Scanner<'a> {
 ///
 /// `JSONDecodeError` with the message and position of the C scanner, `ValueError` of an
 /// int of more than 4300 digits, `RecursionError` beyond [`LOADS_DEPTH_LIMIT`], the typed
-/// error `LoneSurrogate` for a string Rust cannot hold.
+/// error `LoneSurrogate` when the value holds a str with a lone surrogate, which Rust
+/// cannot hold: raised after every other error, and only for a str that is still in the
+/// value (not for the value of a key that a later item of the same key replaced).
 pub fn loads(text: &str) -> PyResult<Value> {
     let chars: Vec<char> = text.chars().collect();
     if chars.first() == Some(&'\u{feff}') {
@@ -717,12 +763,9 @@ pub fn loads(text: &str) -> PyResult<Value> {
             0,
         ));
     }
-    let mut scanner = Scanner {
-        chars: &chars,
-        lone_surrogate: false,
-    };
+    let mut scanner = Scanner { chars: &chars };
     let start = scanner.skip_whitespace(0);
-    let (value, end) = match scanner.scan(start) {
+    let (value, end, lone) = match scanner.scan(start) {
         Ok(found) => found,
         Err(ScanError::Stop(pos)) => return Err(decode_error("Expecting value", &chars, pos)),
         Err(ScanError::Raised(error)) => return Err(error),
@@ -731,7 +774,7 @@ pub fn loads(text: &str) -> PyResult<Value> {
     if end != chars.len() {
         return Err(decode_error("Extra data", &chars, end));
     }
-    if scanner.lone_surrogate {
+    if lone {
         return Err(PyError::new(
             "LoneSurrogate",
             "the text decodes to a str with a lone surrogate, which a Rust String cannot hold",
@@ -762,16 +805,19 @@ impl Scanner<'_> {
             .all(|(i, c)| self.at(idx + i) == Some(c))
     }
 
-    /// `scan_once_unicode` without recursion: the open containers are on a stack.
-    fn scan(&mut self, start: usize) -> Result<(Value, usize), ScanError> {
+    /// `scan_once_unicode` without recursion: the open containers are on a stack. Returns
+    /// the value, the position after it and whether it holds a lone surrogate.
+    fn scan(&mut self, start: usize) -> Result<(Value, usize, bool), ScanError> {
         let mut stack: Vec<Frame> = Vec::new();
         let mut idx = start;
         loop {
             // A value at idx: a scalar, or the start of a container.
+            let mut lone = false;
             let (mut value, mut next) = match self.at(idx) {
                 None => return Err(ScanError::Stop(idx)),
                 Some('"') => {
-                    let (text, next) = self.scan_string(idx + 1)?;
+                    let (text, next, text_lone) = self.scan_string(idx + 1)?;
+                    lone = text_lone;
                     (Value::Str(text), next)
                 }
                 Some('{') => {
@@ -780,8 +826,8 @@ impl Scanner<'_> {
                     if self.at(after) == Some('}') {
                         (Value::Dict(Dict::new()), after + 1)
                     } else {
-                        let (key, after) = self.scan_key(after)?;
-                        stack.push(Frame::Object(Dict::new(), key));
+                        let (key, key_lone, after) = self.scan_key(after)?;
+                        stack.push(Frame::Object(Object::new(key, key_lone)));
                         idx = after;
                         continue;
                     }
@@ -792,7 +838,7 @@ impl Scanner<'_> {
                     if self.at(after) == Some(']') {
                         (Value::List(Vec::new()), after + 1)
                     } else {
-                        stack.push(Frame::Array(Vec::new()));
+                        stack.push(Frame::Array(Vec::new(), false));
                         idx = after;
                         continue;
                     }
@@ -821,15 +867,17 @@ impl Scanner<'_> {
             // Hand the value to the open containers, closing those that end.
             loop {
                 match stack.last_mut() {
-                    None => return Ok((value, next)),
-                    Some(Frame::Array(items)) => {
+                    None => return Ok((value, next, lone)),
+                    Some(Frame::Array(items, items_lone)) => {
                         items.push(value);
+                        *items_lone |= lone;
                         let after = self.skip_whitespace(next);
                         if self.at(after) == Some(']') {
-                            let Some(Frame::Array(items)) = stack.pop() else {
-                                unreachable!("the frame just matched")
+                            let Some(Frame::Array(items, items_lone)) = stack.pop() else {
+                                return Err(ScanError::Raised(lost_frame()));
                             };
                             value = Value::List(items);
+                            lone = items_lone;
                             next = after + 1;
                             continue;
                         }
@@ -845,14 +893,15 @@ impl Scanner<'_> {
                         idx = following;
                         break;
                     }
-                    Some(Frame::Object(dict, key)) => {
-                        dict.insert(Value::Str(std::mem::take(key)), value);
+                    Some(Frame::Object(object)) => {
+                        object.insert(value, lone);
                         let after = self.skip_whitespace(next);
                         if self.at(after) == Some('}') {
-                            let Some(Frame::Object(dict, _)) = stack.pop() else {
-                                unreachable!("the frame just matched")
+                            let Some(Frame::Object(object)) = stack.pop() else {
+                                return Err(ScanError::Raised(lost_frame()));
                             };
-                            value = Value::Dict(dict);
+                            lone = object.lone();
+                            value = Value::Dict(object.dict);
                             next = after + 1;
                             continue;
                         }
@@ -865,8 +914,9 @@ impl Scanner<'_> {
                                 self.error("Illegal trailing comma before end of object", after)
                             );
                         }
-                        let (new_key, after_key) = self.scan_key(following)?;
-                        *key = new_key;
+                        let (key, key_lone, after_key) = self.scan_key(following)?;
+                        object.key = key;
+                        object.key_lone = key_lone;
                         idx = after_key;
                         break;
                     }
@@ -890,18 +940,18 @@ impl Scanner<'_> {
         Ok(())
     }
 
-    /// Reads `"key" :` and the white space after it; returns the key and the position of
-    /// the value.
-    fn scan_key(&mut self, idx: usize) -> Result<(String, usize), ScanError> {
+    /// Reads `"key" :` and the white space after it; returns the key, whether it holds a
+    /// lone surrogate, and the position of the value.
+    fn scan_key(&mut self, idx: usize) -> Result<(String, bool, usize), ScanError> {
         if self.at(idx) != Some('"') {
             return Err(self.error("Expecting property name enclosed in double quotes", idx));
         }
-        let (key, after) = self.scan_string(idx + 1)?;
+        let (key, after, lone) = self.scan_string(idx + 1)?;
         let after = self.skip_whitespace(after);
         if self.at(after) != Some(':') {
             return Err(self.error("Expecting ':' delimiter", after));
         }
-        Ok((key, self.skip_whitespace(after + 1)))
+        Ok((key, lone, self.skip_whitespace(after + 1)))
     }
 
     fn hex4(&self, from: usize, error_pos: usize) -> Result<u32, ScanError> {
@@ -916,11 +966,13 @@ impl Scanner<'_> {
         Ok(code)
     }
 
-    /// `scanstring_unicode` (strict): the string after the opening quote at `end - 1`.
-    fn scan_string(&mut self, mut end: usize) -> Result<(String, usize), ScanError> {
+    /// `scanstring_unicode` (strict): the string after the opening quote at `end - 1`, the
+    /// position after it, and whether it holds a lone surrogate (written as U+FFFD).
+    fn scan_string(&mut self, mut end: usize) -> Result<(String, usize, bool), ScanError> {
         let begin = end - 1;
         let len = self.chars.len();
         let mut text = String::new();
+        let mut lone = false;
         loop {
             let mut next = end;
             let mut c = '\0';
@@ -940,7 +992,7 @@ impl Scanner<'_> {
             text.extend(&self.chars[end..next]);
             next += 1;
             if c == '"' {
-                return Ok((text, next));
+                return Ok((text, next, lone));
             }
             if next == len {
                 return Err(self.error("Unterminated string starting at", begin));
@@ -967,7 +1019,7 @@ impl Scanner<'_> {
                 match char::from_u32(code) {
                     Some(decoded) => text.push(decoded),
                     None => {
-                        self.lone_surrogate = true;
+                        lone = true;
                         text.push('\u{fffd}');
                     }
                 }
