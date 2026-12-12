@@ -217,7 +217,7 @@ recorder. The PV forecast is also given to the energy dashboard through
 
 | Platform | Entities |
 |---|---|
-| sensor | mode now (enum), mode next (enum), next change (timestamp), planned state of charge (%, series as attribute) |
+| sensor | mode now (enum), mode next (enum), next change (timestamp), planned state of charge (%, the value at the start of the current slot; the series and the value at the start of the last slot as attributes, since the server gives no value at the end of the plan) |
 | number | minimum state of charge (%), maximum state of charge (%), maximum charge power (W), maximum discharge power (W), capacity (Wh, configuration) |
 | switch | grid charging for a due full charge (configuration) |
 | text | display name |

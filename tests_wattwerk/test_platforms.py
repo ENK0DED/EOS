@@ -675,3 +675,12 @@ async def test_forecasts_fetched_from_local_midnight(
     query = requests(aioclient_mock, "get", "/v1/prediction/dataframe")[0][1].query
     assert query["start_datetime"] == "2026-12-12T00:00:00+01:00"
     assert query["end_datetime"] == "2026-12-14T19:00:00+00:00"
+
+
+async def test_planned_soc_attributes(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """The last planned value is named for what it is: the start of the last slot."""
+    state = hass.states.get("sensor.house_battery_planned_state_of_charge")
+    forecast = state.attributes["forecast"]
+    assert "at_end" not in state.attributes
+    assert state.attributes["at_start_of_last_slot"] == round(forecast[-1]["value"], 1)
+    assert state.attributes["last_slot_start"] == forecast[-1]["start"]

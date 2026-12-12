@@ -380,11 +380,16 @@ def _planned_soc(sensor: WattwerkPlanSensor, data: PlanData, now: datetime) -> S
 def _planned_soc_attributes(
     sensor: WattwerkPlanSensor, data: PlanData, now: datetime
 ) -> dict[str, Any]:
-    """Return the planned state of charge as a series [%] and at the end of the plan."""
+    """Return the planned state of charge as a series [%] and in the last slot.
+
+    The server gives the state of charge at the start of each slot; the charge at the
+    end of the last slot is not known.
+    """
     points = _soc_points(sensor, data)
     return {
         "forecast": series_attribute(points, 100.0),
-        "at_end": round(points[-1].value * 100.0, 1) if points else None,
+        "at_start_of_last_slot": round(points[-1].value * 100.0, 1) if points else None,
+        "last_slot_start": points[-1].start.isoformat() if points else None,
     }
 
 
