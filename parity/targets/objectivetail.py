@@ -170,8 +170,16 @@ def _changed(curve: ValueCurve, change: str) -> ValueCurve:
         actions = trace.actions.copy()
         actions[:, 0] = 1e20
         return replace(curve, trace=replace(trace, actions=actions))
+    if change.startswith("DC flags of "):
+        actions = trace.actions.copy()
+        actions[:, 0] = float(change.removeprefix("DC flags of "))
+        return replace(curve, trace=replace(trace, actions=actions))
     if change == "no tariffs":
         return replace(curve, trace=replace(trace, arrays=(*trace.arrays[:3], np.zeros(0))))
+    if change == "actions (2, 4, 2), the last element 1":
+        actions = np.zeros((2, 4, 2))
+        actions[-1, -1, -1] = 1.0
+        return replace(curve, trace=replace(trace, actions=actions))
     actions = {
         "no action rows": np.zeros((0, 4)),
         "no actions": np.zeros((0, 0)),
@@ -192,7 +200,8 @@ def tail_plan(
     """
     curve = _changed(_curve(build), change)
     plan = tl.tail_plan(curve, energy_wh, control_horizon_hours)
-    return plan_columns(plan, change == "flags of 1e20")
+    # Flags as floats where they come from changed flags: the sign of a 0 shows.
+    return plan_columns(plan, change == "flags of 1e20" or change.startswith("DC flags of "))
 
 
 def tail_plan_of_curve(energy_wh: float) -> dict[str, Any]:
@@ -439,6 +448,20 @@ def record() -> list[Case]:
                 continuation_out=np.full(1, 0.25),
                 value_table=np.full((slots + 1, 1, 2), 0.25),
             )
+            # No slot and no state: the continuation fills every row of the part (2, 3).
+            solve.call(
+                "plain, no slot, no state, a table (1, 2, 3)",
+                **{
+                    **given,
+                    **{key: np.zeros(0) for key in ("prices", "loads", "pvs", "tariffs")},
+                    "states": np.zeros(0),
+                },
+                continuation_values=np.array([0.0, 1.0, 2.0]),
+                values_out=np.zeros(0),
+                operating_out=np.zeros(0),
+                continuation_out=np.zeros(0),
+                value_table=np.full((1, 2, 3), 0.25),
+            )
             for width in (2, 0):
                 replay.call(
                     f"plain, candidates with a third dimension of {width}",
@@ -513,6 +536,11 @@ def record() -> list[Case]:
         "actions of one dimension",
         "actions of three dimensions",
         "flags of 1e20",
+        # ``int()`` of the flags: toward zero, and Python's errors of NaN and infinity.
+        "DC flags of -0.75",
+        "DC flags of 2.25",
+        "DC flags of nan",
+        "DC flags of inf",
     ):
         plan.call(f"plain, 0.0 Wh, {change}", "plain", 0.0, 2.5, change)
     without = Case(
@@ -537,6 +565,8 @@ def record() -> list[Case]:
         "actions of three dimensions",
         "three columns",
         "no tariffs",
+        # ``actions[:, 3] > 0`` of parts of two values: an export in one element counts.
+        "actions (2, 4, 2), the last element 1",
     ):
         diagnostics.call(f"plain, {change}", "plain", change)
     slot = Case(

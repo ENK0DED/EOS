@@ -216,6 +216,33 @@
    }
   },
   {
+   "label": "plain, no slot, no state, a table (1, 2, 3)",
+   "args": {
+    "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "loads": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "pvs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "tariffs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "states": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABA"}},
+    "actions": {"$shared": "s6"},
+    "constants": {"$shared": "s7"},
+    "s_fields": {"$shared": "s8"},
+    "s_tables": {"$shared": "s9"},
+    "s_rates": {"$shared": "s10"},
+    "i_fields": {"$shared": "s11"},
+    "curve_x": {"$shared": "s12"},
+    "curve_y": {"$shared": "s12"},
+    "values_out": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_out": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "continuation_out": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "value_table": {"$nd": {"dtype": "<f8", "shape": [1, 2, 3], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/AAAAAAAA0D8AAAAAAADQPwAAAAAAANA/"}}
+   },
+   "result": null,
+   "after": {
+    "value_table": {"$nd": {"dtype": "<f8", "shape": [1, 2, 3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAAAAAAAAAAAADwPwAAAAAAAABA"}}
+   }
+  },
+  {
    "label": "plain, no slot",
    "args": {
     "prices": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},

@@ -138,7 +138,10 @@
   "s95": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "i5ZHJ0nLs7/M2vGASs5jP9uxqv+n6bI/4ZfeHQQSwD96pScWEuDWP9B7w/iJQt4/nbUizWFkwj87poQ4QLXePy6CQbpvH9U/rGWPNufYzj8rQyZSXaOvPxamvMOS2IM/"}},
   "s96": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "Ihz5LIViAkCr31iakV0CQByKW1pExgFAnqB9GCTFAEDdV3GrQ9L7P+l4QC2hQfQ/NSKc8xT18T9N8fXKiY/kP2xgqtuj/9M/WLaKAcFMsj8WprzDktiDPwAAAAAAAAAA"}},
   "s97": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s98": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "gLxZBiMzoz8A8kWSQ5BwPwBqo0WCG5U/AJ8V1BlUlj8AcnpzvoWWP8BxenO+hZY/AHJ6c76Flj8ApQgO45GWPyClCA7jkZY/YGlSOu2Rlj8w9yLJRJmWPxNWQrswjok/"}}
+  "s98": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "gLxZBiMzoz8A8kWSQ5BwPwBqo0WCG5U/AJ8V1BlUlj8AcnpzvoWWP8BxenO+hZY/AHJ6c76Flj8ApQgO45GWPyClCA7jkZY/YGlSOu2Rlj8w9yLJRJmWPxNWQrswjok/"}},
+  "s99": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAUTKsYQG4/AKDbnYsGMz8AAAAAAAAAAAAAAAAAAAAAAABmHDVJCD8AAAAAAAAAAAAAgIiTWIQ+AAA3Qjte/T4AXN8eMd+AP8AaUkBpVYc/"}},
+  "s100": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6LyIocZ5BEDxnxZMFYgEQF1dSlV0jARAOyUhsPqMBECNU82NTxoDQO0Yi4ma+P8/LPAFLdjf/T+dxuQeiDL2PwE/owes6vA/KCAsheMe6j+FPo7rMOHnP4IDfvt4NOc/"}},
+  "s101": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
  },
  "calls": [
   {
@@ -1243,7 +1246,7 @@
     "hour_from_start": {"$shared": "s1"},
     "action": ["PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION"],
     "alternative_action": ["SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "GRID_CHARGE", "GRID_CHARGE", "PV_CHARGE_ONLY", "GRID_CHARGE", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY"],
-    "decision_margin_euro": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAUTKsYQG4/AKDbnYsGMz8AAAAAAAAAAAAAAAAAAAAAAABmHDVJCD8AAAAAAAAAAAAAgIiTWIQ+AAA3Qjte/T4AXN8eMd+AP8AaUkBpVYc/"}},
+    "decision_margin_euro": {"$shared": "s99"},
     "soc_start_percentage": {"$shared": "s26"},
     "soc_end_percentage": {"$shared": "s27"},
     "pv_wh": {"$shared": "s5"},
@@ -1255,11 +1258,101 @@
     "import_price_euro_per_kwh": {"$shared": "s11"},
     "feed_in_tariff_euro_per_kwh": {"$shared": "s12"},
     "slot_value_euro": {"$shared": "s32"},
-    "remaining_value_euro": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6LyIocZ5BEDxnxZMFYgEQF1dSlV0jARAOyUhsPqMBECNU82NTxoDQO0Yi4ma+P8/LPAFLdjf/T+dxuQeiDL2PwE/owes6vA/KCAsheMe6j+FPo7rMOHnP4IDfvt4NOc/"}},
+    "remaining_value_euro": {"$shared": "s100"},
     "ac_charge_factor": {"$shared": "s15"},
     "dc_charge_allowed": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "QIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVE"}},
-    "discharge_allowed": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "discharge_allowed": {"$shared": "s101"},
     "battery_grid_export_factor": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, DC flags of -0.75",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "DC flags of -0.75"
+   },
+   "result": {
+    "slot": {"$shared": "s0"},
+    "hour_from_start": {"$shared": "s1"},
+    "action": ["HOLD", "HOLD", "DISCHARGE_ONLY", "DISCHARGE_ONLY", "HOLD", "HOLD", "DISCHARGE_ONLY", "HOLD", "DISCHARGE_ONLY", "DISCHARGE_ONLY", "DISCHARGE_ONLY", "DISCHARGE_ONLY"],
+    "alternative_action": ["DISCHARGE_ONLY", "DISCHARGE_ONLY", "HOLD", "HOLD", "GRID_CHARGE", "GRID_CHARGE", "HOLD", "GRID_CHARGE", "HOLD", "HOLD", "HOLD", "HOLD"],
+    "decision_margin_euro": {"$shared": "s99"},
+    "soc_start_percentage": {"$shared": "s26"},
+    "soc_end_percentage": {"$shared": "s27"},
+    "pv_wh": {"$shared": "s5"},
+    "load_wh": {"$shared": "s6"},
+    "grid_import_wh": {"$shared": "s28"},
+    "grid_export_wh": {"$shared": "s29"},
+    "battery_charge_wh": {"$shared": "s30"},
+    "battery_discharge_wh": {"$shared": "s31"},
+    "import_price_euro_per_kwh": {"$shared": "s11"},
+    "feed_in_tariff_euro_per_kwh": {"$shared": "s12"},
+    "slot_value_euro": {"$shared": "s32"},
+    "remaining_value_euro": {"$shared": "s100"},
+    "ac_charge_factor": {"$shared": "s15"},
+    "dc_charge_allowed": {"$shared": "s15"},
+    "discharge_allowed": {"$shared": "s101"},
+    "battery_grid_export_factor": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, DC flags of 2.25",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "DC flags of 2.25"
+   },
+   "result": {
+    "slot": {"$shared": "s0"},
+    "hour_from_start": {"$shared": "s1"},
+    "action": ["PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION"],
+    "alternative_action": ["SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "GRID_CHARGE", "GRID_CHARGE", "PV_CHARGE_ONLY", "GRID_CHARGE", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY"],
+    "decision_margin_euro": {"$shared": "s99"},
+    "soc_start_percentage": {"$shared": "s26"},
+    "soc_end_percentage": {"$shared": "s27"},
+    "pv_wh": {"$shared": "s5"},
+    "load_wh": {"$shared": "s6"},
+    "grid_import_wh": {"$shared": "s28"},
+    "grid_export_wh": {"$shared": "s29"},
+    "battery_charge_wh": {"$shared": "s30"},
+    "battery_discharge_wh": {"$shared": "s31"},
+    "import_price_euro_per_kwh": {"$shared": "s11"},
+    "feed_in_tariff_euro_per_kwh": {"$shared": "s12"},
+    "slot_value_euro": {"$shared": "s32"},
+    "remaining_value_euro": {"$shared": "s100"},
+    "ac_charge_factor": {"$shared": "s15"},
+    "dc_charge_allowed": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}},
+    "discharge_allowed": {"$shared": "s101"},
+    "battery_grid_export_factor": {"$shared": "s15"}
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, DC flags of nan",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "DC flags of nan"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "plain, 0.0 Wh, DC flags of inf",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "DC flags of inf"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
    }
   }
  ]

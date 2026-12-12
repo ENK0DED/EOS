@@ -567,6 +567,21 @@ fn changed(mut curve: ValueCurve, call: &Call) -> Result<ValueCurve, Error> {
                 trace.actions[[row, 0]] = 1e20;
             }
         }
+        "actions (2, 4, 2), the last element 1" => {
+            trace.actions = zeros(&[2, 4, 2]);
+            trace.actions[[1, 3, 1]] = 1.0;
+        }
+        flags if flags.starts_with("DC flags of ") => {
+            let flag: f64 = match &flags["DC flags of ".len()..] {
+                "nan" => f64::NAN,
+                "inf" => f64::INFINITY,
+                number => number.parse().expect("a recorded flag"),
+            };
+            let rows = trace.actions.shape()[0];
+            for row in 0..rows {
+                trace.actions[[row, 0]] = flag;
+            }
+        }
         "no action rows" => trace.actions = zeros(&[0, 4]),
         "no actions" => trace.actions = zeros(&[0, 0]),
         "actions of no dimension" => trace.actions = zeros(&[]),
@@ -592,8 +607,9 @@ fn tail_plan_matches_python() -> Result<(), Error> {
             .entry(name.clone())
             .or_insert_with(|| builds.of(&name).curve());
         let curve = &changed(curve.clone(), call)?;
-        let float_flags =
-            call.args().get("change").map(Value::as_str).transpose()? == Some("flags of 1e20");
+        let change = call.args().get("change").map(Value::as_str).transpose()?;
+        let float_flags = change
+            .is_some_and(|change| change == "flags of 1e20" || change.starts_with("DC flags of "));
         let actual = tail_plan(
             curve,
             number(call.arg("energy_wh")?)?,

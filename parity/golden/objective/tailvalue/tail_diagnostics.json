@@ -272,6 +272,24 @@
     "type": "ValueError",
     "message": "zero-size array to reduction operation minimum which has no identity"
    }
+  },
+  {
+   "label": "plain, actions (2, 4, 2), the last element 1",
+   "args": {
+    "build": "plain",
+    "change": "actions (2, 4, 2), the last element 1"
+   },
+   "result": {
+    "slots": 12,
+    "slot_hours": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "soc_grid_points": 101,
+    "min_import_price_euro_per_kwh": {"$f64": "3fc3a7820f9f6812", "repr": "0.1535494400293947"},
+    "max_import_price_euro_per_kwh": {"$f64": "3fd46ad829a0d0b2", "repr": "0.31902126374485384"},
+    "min_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "max_feed_in_tariff_euro_per_kwh": {"$f64": "3fb4538ef34d6a16", "repr": "0.0794"},
+    "negative_import_price_slots": 0,
+    "positive_battery_export_slots": 12
+   }
   }
  ]
 }
