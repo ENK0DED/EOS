@@ -329,6 +329,8 @@ def sequence_method(
             return encode(value)
 
         result = dtu_target._method(built, method)(*call_args)
+        if method == "__iter__":
+            result = list(result)
         return {"result": node(result), "windows": [index(w) for w in built.windows]}
 
     return dtu_target._call(ctx, run)
@@ -1037,7 +1039,7 @@ def _sequence_cases() -> list[Case]:
         args: list[Any],
         clock: Optional[dict[str, Any]] = None,
     ) -> None:
-        name = {"__len__": "len", "__getitem__": "getitem"}.get(method, method)
+        name = {"__len__": "len", "__getitem__": "getitem", "__iter__": "iter"}.get(method, method)
         if name not in cases:
             cases[name] = dtu_target._case(
                 f"timewindow/sequence_method_{name}",
@@ -1090,6 +1092,7 @@ def _sequence_cases() -> list[Case]:
                     [start, end, interval, True, "context", align],
                 )
         call("__len__", seq_name, "TimeWindowSequence", windows, [])
+        call("__iter__", seq_name, "TimeWindowSequence", windows, [])
         for index in (0, 1, -1, -2, 7, -8):
             call("__getitem__", f"{seq_name}/{index}", "TimeWindowSequence", windows, [index])
             call("remove_window", f"{seq_name}/{index}", "TimeWindowSequence", windows, [index])
@@ -1117,6 +1120,9 @@ def _sequence_cases() -> list[Case]:
             True,
         ],
     )
+    # Equal windows are distinct objects: iteration gives each in its place.
+    duplicates = [WINDOWS["daily"], WINDOWS["midnight"], WINDOWS["daily"], WINDOWS["daily"]]
+    call("__iter__", "duplicates", "TimeWindowSequence", duplicates, [])
     call(
         "sort_windows_by_start_time",
         "mixed_naive_aware",

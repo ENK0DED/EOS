@@ -1899,7 +1899,8 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   start of a zero duration with windows that do not apply last [`equal_starts`,
   `restricted`]. `remove_window` and `[]` raise "pop from empty list", "pop index out of
   range" and "list index out of range" [`sequence_method_remove_window`,
-  `sequence_method_getitem`].
+  `sequence_method_getitem`]. `iter()` gives the windows in their order, equal windows
+  each in its place [`sequence_method_iter` `duplicates`, `empty`].
 - **`to_array`**: the boundary is checked first ("Unsupported boundary 'x'. Only
   'context' is supported."); with `align_to_interval` and a positive interval the start
   moves back by `wall_s % interval_s`, where `wall_s` includes the microseconds; the grid

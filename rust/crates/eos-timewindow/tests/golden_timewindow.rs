@@ -906,6 +906,7 @@ fn time_window_sequence(call: &Call, method: &str, a: &[Value]) -> Result<Outcom
         }
         "__len__" => Ok(int(i64::try_from(seq.len()).unwrap_or(i64::MAX))),
         "__getitem__" => seq.get(arg(a, 0)?.as_i64()?).map(tagged_ref),
+        "__iter__" => Ok(Value::List(seq.iter().map(tagged_ref).collect())),
         "remove_window" => seq
             .remove_window(arg(a, 0)?.as_i64()?)
             .map(|w| tagged_ref(&w)),
@@ -1078,6 +1079,11 @@ fn sequence_method_to_array() -> Result<(), Error> {
 #[test]
 fn sequence_method_len() -> Result<(), Error> {
     replay("timewindow/sequence_method_len", sequence_method)
+}
+
+#[test]
+fn sequence_method_iter() -> Result<(), Error> {
+    replay("timewindow/sequence_method_iter", sequence_method)
 }
 
 #[test]
