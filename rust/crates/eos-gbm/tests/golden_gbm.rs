@@ -9,9 +9,9 @@
 
 use eos_gbm::binning::{self, BinMapper};
 use eos_gbm::random::{self, RandomState};
-use eos_gbm::{FitError, HistGradientBoostingRegressor, MonotonicConstraint, Params};
+use eos_gbm::{FitError, HistGradientBoostingRegressor, MonotonicConstraint, Params, ValueError};
 use eos_numeric::NdArray;
-use eos_parity::{Array, Call, Case, Error, Exception, Report, Value};
+use eos_parity::{Array, Call, Case, Error, Report, Value};
 
 /// Returns a one-dimensional float array as a recorded value.
 fn floats(values: &[f64]) -> Value {
@@ -49,12 +49,6 @@ fn matrix(call: &Call, name: &str) -> Result<NdArray<f64>, Error> {
     call.arg(name)?.as_array()?.in_c_order().to_ndarray_f64()
 }
 
-/// Returns a failure of the port as the Python exception it stands for: the name of the
-/// class and the message, which the comparison of the outcome checks against the case.
-fn raised(name: &'static str, message: &impl std::fmt::Display) -> Exception {
-    Exception::new(name, message.to_string())
-}
-
 /// Returns the bins of the reference, samples by features, from the columns of the port.
 fn binned(samples: usize, columns: &[Vec<u8>]) -> Value {
     let features = columns.len();
@@ -78,7 +72,7 @@ fn find_binning_thresholds() -> Result<(), Error> {
         );
         report.add(call.compare_outcome(match &actual {
             Ok(found) => Ok(floats(found)),
-            Err(error) => Err(raised(error.name(), error)),
+            Err(error) => Err(error.clone()),
         }));
     }
     report.finish();
@@ -112,9 +106,7 @@ fn bin_mapper() -> Result<(), Error> {
         let mapper = match BinMapper::fit(&x, seed) {
             Ok(mapper) => mapper,
             Err(error) => {
-                report.add(
-                    call.compare_outcome::<Value, Exception>(Err(raised(error.name(), &error))),
-                );
+                report.add(call.compare_outcome::<Value, ValueError>(Err(error)));
                 continue;
             }
         };
@@ -143,7 +135,7 @@ fn bin_mapper_transform() -> Result<(), Error> {
         let x_transform = matrix(call, "X_transform")?;
         report.add(call.compare_outcome(match mapper.transform(&x_transform) {
             Ok(columns) => Ok(binned(x_transform.shape()[0], &columns)),
-            Err(error) => Err(raised(error.name(), &error)),
+            Err(error) => Err(error),
         }));
     }
     report.finish();
@@ -163,7 +155,7 @@ fn random_seed() -> Result<(), Error> {
 }
 
 /// Returns what the target's `choice` returns: the drawn rows and the next 32 random bits.
-fn choice_outcome(seed: u32, population: usize, size: usize) -> Result<Value, Exception> {
+fn choice_outcome(seed: u32, population: usize, size: usize) -> Result<Value, ValueError> {
     let mut random_state = RandomState::new(seed);
     match random_state.choice(population, size) {
         Ok(drawn) => {
@@ -176,7 +168,7 @@ fn choice_outcome(seed: u32, population: usize, size: usize) -> Result<Value, Ex
                 ("next_draw", Value::from(i64::from(random_state.next_u32()))),
             ]))
         }
-        Err(error) => Err(raised(error.name(), &error)),
+        Err(error) => Err(error),
     }
 }
 
@@ -330,7 +322,7 @@ fn replay_fit_predict(name: &str) -> Result<(), Error> {
         );
         report.add(call.compare_outcome(match &actual {
             Ok(result) => Ok(result.clone()),
-            Err(error) => Err(raised(error.name(), error)),
+            Err(error) => Err(error.clone()),
         }));
     }
     report.finish();

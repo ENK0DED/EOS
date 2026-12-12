@@ -2,6 +2,8 @@
 
 use std::fmt;
 
+use eos_numeric::PyException;
+
 /// The name of the estimator in the messages of scikit-learn.
 const ESTIMATOR: &str = "HistGradientBoostingRegressor";
 
@@ -77,6 +79,12 @@ impl ValueError {
     #[must_use]
     pub const fn name(&self) -> &'static str {
         "ValueError"
+    }
+}
+
+impl PyException for ValueError {
+    fn class_name(&self) -> &'static str {
+        self.name()
     }
 }
 
@@ -176,6 +184,12 @@ impl InvalidParameterError {
     }
 }
 
+impl PyException for InvalidParameterError {
+    fn class_name(&self) -> &'static str {
+        self.name()
+    }
+}
+
 impl fmt::Display for InvalidParameterError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         // `validate_parameter_constraints`: the name, the constraints as `Interval.__str__`
@@ -235,6 +249,12 @@ impl FitError {
             Self::InvalidParameter(error) => error.name(),
             Self::Value(error) => error.name(),
         }
+    }
+}
+
+impl PyException for FitError {
+    fn class_name(&self) -> &'static str {
+        self.name()
     }
 }
 

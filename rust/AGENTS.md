@@ -88,6 +88,12 @@ Done means: every public function of the Python package has golden cases, they p
 - Commit your work on the branch of your checkout with a Conventional Commits message
   (`ai/skills/commit-messages/SKILL.md`) ending with
   `Assisted-by: <tool> (<model id>)`. Do not push, merge or switch branches.
+- Large temporary files (extra cargo target folders, copies of a checkout) go to
+  `/var/tmp/eos-<package>/`, never to `/tmp`: on this machine `/tmp` is a small RAM disk
+  with a quota, and filling it breaks every other session. Delete them when you are done.
+- A target that needs a module of `tests/` imports it as `tests.<module>` from the
+  checkout of the reference (`reference.source_checkout()` on `sys.path`), so that the
+  recorder checks where it came from.
 - Do not start subagents. `sleep` is blocked in the shell.
 
 ## Report
