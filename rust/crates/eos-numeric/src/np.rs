@@ -332,12 +332,17 @@ fn sum_of_layout(values: &NdArray<f64>, strides: &[isize], converted: bool) -> f
 /// `values` holds the elements in the order of the index (`values[[i, j]]` is `a[i, j]`),
 /// `strides` is `a.strides` of the numpy array. Any unit works as long as it is the same
 /// for every axis; the stride of an axis of one element is not read. The strides decide
-/// the result: numpy walks the array in the order of its memory, and where it cannot do
-/// that with one stride it adds chunk by chunk. A view of every second row of 4096 columns
-/// is copied in chunks of whole rows up to [`BUFFER_SIZE`] elements; with 4097 columns
-/// each row is summed on its own. Both differ from the sum of the copy in the last bits.
+/// the result in two ways. The order: numpy walks the memory, the axis with the smallest
+/// stride innermost, which is the order of the index for a view in C order and another
+/// one for Fortran order. The chunks: numpy joins the axes that one stride walks (every
+/// second of 10000 columns: after 5000 of them the stride arrives at the next row), and
+/// where several strides are left it adds chunk by chunk. A view of every second row of
+/// 4096 columns is copied in chunks of whole rows up to [`BUFFER_SIZE`] elements; with
+/// 4097 columns each row is summed on its own. Both differ from the sum of the copy in
+/// the last bits.
 ///
-/// For an array that numpy walks with one stride this is [`sum`] of its memory.
+/// For an array that one stride walks this is [`sum`] of its elements in memory order.
+/// An array without elements gives `0.0`.
 ///
 /// # Panics
 ///
@@ -371,7 +376,9 @@ pub fn mean_nd(values: &NdArray<f64>, strides: &[isize]) -> f64 {
 /// walk the whole array, a chunk ends with a row or a block of rows: every second row of
 /// an array of 4095 columns is added in chunks of 8190 elements, not of 8192.
 ///
-/// For an array that numpy walks with one stride this is [`sum_converted`] of its memory.
+/// For an array that one stride walks, after numpy has joined the axes it can, this is
+/// [`sum_converted`] of its elements in memory order (for Fortran order not the order of
+/// the index). An array without elements gives `0.0`.
 ///
 /// # Panics
 ///
@@ -541,7 +548,7 @@ pub fn linspace(start: f64, stop: f64, num: usize) -> Vec<f64> {
 /// # Panics
 ///
 /// If `start` and `stop` differ in length and neither has one element, with the message
-/// of numpy's `ValueError`.
+/// of numpy's `ValueError`: the length of `stop` first, and a space at its end.
 #[must_use]
 pub fn linspace_arrays(start: &[f64], stop: &[f64], num: usize) -> NdArray<f64> {
     let columns = match (start.len(), stop.len()) {

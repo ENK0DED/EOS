@@ -1817,8 +1817,11 @@ def _converted_sum_cases(rng: np.random.Generator) -> list[Case]:
 
 
 # Views that numpy sums without an axis, by label: the element type, the shape of the
-# array the view is taken of, the view, and whether numpy cannot walk it with one stride
-# (then its sum must differ from that of a copy in C order).
+# array the view is taken of, the view, and whether its sum must differ from that of a
+# copy in C order. numpy walks the memory, the axis with the smallest stride innermost,
+# and joins axes that one stride walks. The sum differs if several strides are left
+# after that (numpy then adds in chunks of rows), or if one stride walks the elements in
+# another order than the index (Fortran order).
 _View = Callable[[np.ndarray], np.ndarray]
 _SUM_VIEWS: tuple[tuple[str, Any, tuple[int, ...], _View, bool], ...] = (
     ("float32, every second of 6001 columns", np.float32, (5, 6001), lambda a: a[:, ::2], True),
@@ -1868,7 +1871,8 @@ _SUM_VIEWS: tuple[tuple[str, Any, tuple[int, ...], _View, bool], ...] = (
         lambda a: np.asfortranarray(a)[::2],
         True,
     ),
-    # One stride: the columns that are left out are as wide as the step from row to row.
+    # One stride in the order of the index: the stride of the columns arrives at the next
+    # row after 3000 of them.
     ("float32, every second of 6000 columns", np.float32, (5, 6000), lambda a: a[:, ::2], False),
     ("float32, C order", np.float32, (3, 5000), lambda a: a, False),
     ("int64, one dimension, every third value", np.int64, (27000,), lambda a: a[::3], False),
@@ -1906,31 +1910,57 @@ _FLOAT64_SUM_VIEWS: tuple[tuple[str, tuple[int, ...], _View, bool], ...] = (
 )
 
 
+def _call_without_elements(case: Case, label: str, values: np.ndarray) -> None:
+    """Record the sum and the mean of an array without elements.
+
+    numpy warns about the mean of nothing (it is NaN); the warning is not shown.
+    """
+    if values.size:
+        raise ValueError(f"{label}: the array has elements")
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", RuntimeWarning)
+        case.call(label, values)
+
+
 def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
     cases = []
+    # The values of the arrays with an axis of one element, apart from those of the
+    # other calls.
+    channels = np.random.default_rng(SEED + 8)
     case = Case(
         "numeric/numpy_sum_converted_nd",
         numpy_sum_converted_nd,
         "Sums and means with dtype=np.float64 of float32, int64 and uint64 arrays of "
-        "several dimensions without an axis, in layouts that numpy cannot walk with one "
-        "stride (gaps between the rows or columns, a transposed view, a broadcast row). "
-        "numpy then fills its buffer with whole rows, so the chunks of its sum are not "
-        "the 8192 values of an array in C order. The first three calls hold three values "
-        f"that cancel in one order only; the others values of numpy default_rng({SEED + 7}) "
-        "whose sum differs from that of a copy in C order, except for the last three "
-        "layouts, which numpy walks with one stride.",
+        "several dimensions without an axis, in layouts whose sum is not that of a copy in "
+        "C order. numpy walks the memory, the axis with the smallest stride innermost, and "
+        "joins axes that one stride walks. Fortran order is then one stride over the "
+        "elements in another order than the index. Where several strides are left (gaps "
+        "between the rows or columns, a transposed view of such, a broadcast row) numpy "
+        "fills its buffer with whole rows, so the chunks of its sum are not the 8192 "
+        "values of an array that one stride walks. The first three calls hold three values "
+        "whose sum depends on the chunks: for float32 and int64 2**60 and -2**60 cancel "
+        "before the 1 is added only if rows 0 and 1 are one chunk; the uint64 values "
+        "2**60, 128 and 128 are all positive and round, each 128 is lost when it is added "
+        "to 2**60 on its own and kept when the two are added first. The other calls hold "
+        f"values of numpy default_rng({SEED + 7}) whose sum differs from that of a copy in "
+        'C order, except for "float32, every second of 6000 columns", "float32, C order" '
+        'and "int64, one dimension, every third value", which one stride walks in the '
+        "order of the index, and for the calls that follow them: arrays without elements "
+        "(sum 0.0, mean NaN) and an axis of one element whose stride numpy does not read "
+        "(the sum of this one is that of the copy with and without that stride).",
     )
     # 2**60 and -2**60 cancel before the 1 is added only if rows 0 and 1 are one chunk.
-    for dtype, places, cancelling in (
-        (np.float32, (4276, 4506, 4600), (2**60, -(2**60), 1)),
-        (np.int64, (9470, 9207, 9959), (2**60, -(2**60), 1)),
-        (np.uint64, (7217, 4095, 712), (2**60, 128, 128)),
+    # 2**60 + 128 is halfway to the next float64 and rounds back to 2**60.
+    for dtype, places, triple, what in (
+        (np.float32, (4276, 4506, 4600), (2**60, -(2**60), 1), "cancel"),
+        (np.int64, (9470, 9207, 9959), (2**60, -(2**60), 1), "cancel"),
+        (np.uint64, (7217, 4095, 712), (2**60, 128, 128), "round"),
     ):
         gapped = np.zeros((6, 4095), dtype=dtype)[::2]
-        gapped.flat[list(places)] = cancelling
+        gapped.flat[list(places)] = triple
         if numpy_sum_converted_nd(gapped) == numpy_sum_converted_nd(gapped.copy()):
             raise ValueError(f"{dtype.__name__}: the gaps between the rows do not show")
-        case.call(f"{dtype.__name__}, every second row, three values that cancel", gapped)
+        case.call(f"{dtype.__name__}, every second row, three values that {what}", gapped)
     for label, dtype, shape, view, gapped_layout in _SUM_VIEWS:
         for _ in range(100):
             values = view(_pooled(rng, shape, dtype))
@@ -1941,20 +1971,40 @@ def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
         else:
             raise ValueError(f"{label}: the sum is not as the layout says")
         case.call(label, values)
+    for label, empty in (
+        ("float32, no rows", np.zeros((0, 5), dtype=np.float32)),
+        ("int64, no columns, every second row", np.zeros((6, 0), dtype=np.int64)[::2]),
+        ("uint64, three dimensions, none in the middle", np.zeros((2, 0, 3), dtype=np.uint64)),
+    ):
+        _call_without_elements(case, label, empty)
+    # One of two channels: 3000 columns, 16 bytes apart, arrive at the next row.
+    case.call(
+        "float32, an axis of one element with a stride of its own",
+        _pooled(channels, (3, 3000, 2), np.float32)[:, :, 1:],
+    )
     cases.append(case)
     case = Case(
         "numeric/numpy_sum_nd",
         numpy_sum_nd,
-        "Sums and means of float64 arrays of several dimensions without an axis, in layouts that "
-        "numpy cannot walk with one stride. It copies such an array through its buffer if "
-        "the rows are short (up to 4096 values), in chunks of whole rows, and adds row by "
-        f"row otherwise. Values of numpy default_rng({SEED + 7}) whose sum differs from "
-        "that of a copy in C order, except for the two layouts before the last two calls, "
-        "which numpy walks with one stride. The call before the last holds two rows with a "
-        "gap: a chunk of both rows fills the buffer as well as one row does for one stride, "
-        "and numpy takes the larger chunk, so the sum is that of the copy and not the sum "
-        "row by row. The last call holds windows of three values that overlap, two axes of "
-        "one stride: numpy keeps the order of the axes and adds window after window.",
+        "Sums and means of float64 arrays of several dimensions without an axis, in layouts "
+        "whose sum is not that of a copy in C order. numpy walks the memory, the axis with "
+        "the smallest stride innermost, and joins axes that one stride walks. Fortran order "
+        "is then one stride over the elements in another order than the index. Where "
+        "several strides are left (gaps between the rows or columns, a transposed view of "
+        "such, a broadcast row), numpy copies through its buffer if the rows that are left "
+        "are short (up to 4096 values), in chunks of whole rows, and adds row by row "
+        f"otherwise. Values of numpy default_rng({SEED + 7}) whose sum differs from that of "
+        'a copy in C order, except for "every second of 10000 columns" and "one dimension, '
+        'every third value", which one stride walks in the order of the index. The call '
+        '"two rows with a gap, added as one chunk" holds two rows with a gap: a chunk of '
+        "both rows fills the buffer as well as one row does for one stride, and numpy takes "
+        "the larger chunk, so the sum is that of the copy and not the sum row by row. The "
+        'call "windows of three values that overlap" holds two axes of one stride: numpy '
+        "keeps the order of the axes and adds window after window. The calls after it: "
+        "arrays without elements (sum 0.0, mean NaN), and an axis of one element whose "
+        "stride numpy does not read. Without that stride one stride walks the 9000 values "
+        "and their sum is that of the copy; with it they would be added in chunks of 8192, "
+        "which gives another sum.",
     )
     for label, shape, view, gapped_layout in _FLOAT64_SUM_VIEWS:
         for _ in range(100):
@@ -1981,6 +2031,25 @@ def _layout_sum_cases(rng: np.random.Generator) -> list[Case]:
     else:
         raise ValueError("windows that overlap: the sum is that of the transposed copy")
     case.call("windows of three values that overlap", values)
+    for label, empty in (
+        ("no rows", np.zeros((0, 5))),
+        ("no columns, every second row", np.zeros((6, 0))[::2]),
+        ("three dimensions, none in the middle", np.zeros((2, 0, 3))),
+    ):
+        _call_without_elements(case, label, empty)
+    # One of two channels: 3000 columns, 16 bytes apart, arrive at the next row. The
+    # stride of the channel (8 bytes) is the smallest one and belongs to no step.
+    for _ in range(100):
+        values = _pooled(channels, (3, 3000, 2), np.float64)[:, :, 1:]
+        flat = np.ascontiguousarray(values).reshape(-1)
+        chunked = float(flat[:8192].sum()) + float(flat[8192:].sum())
+        if numpy_sum_nd(values)["sum"] != chunked:
+            break
+    else:
+        raise ValueError("an axis of one element: the sum is that of chunks of 8192")
+    if values.strides != (48000, 16, 8) or numpy_sum_nd(values)["sum"] != float(flat.sum()):
+        raise ValueError("an axis of one element: the layout is not the one described")
+    case.call("an axis of one element with a stride of its own", values)
     cases.append(case)
     return cases
 
@@ -2029,7 +2098,9 @@ def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
         "np.linspace with arrays as ends: one column per pair of ends. If the step of any "
         "column is 0 (equal ends or an underflow), numpy computes all columns by dividing "
         "the index first, which changes the last bit of the other columns. An end of one "
-        "element is broadcast to the columns of the other end.",
+        "element is broadcast to the columns of the other end; ends of other lengths that "
+        "differ raise, with the shape of the stop first and a space at the end of the "
+        "message.",
     )
     for label, start, stop, num in (
         ("no step is zero", [0.0, 0.0], [10.0, 7.0], 4),
@@ -2047,6 +2118,9 @@ def _broadcast_loop_cases(rng: np.random.Generator) -> list[Case]:
         ("one start for two stops, one step is zero", [5e-324], [10.0, 5e-324], 4),
         ("one start and one stop", [0.25], [7.7], 4),
         ("one start for no stop", [0.25], [], 4),
+        # Ends that cannot be broadcast: numpy names the stop first.
+        ("two starts for three stops", [0.0, 1.0], [1.0, 2.0, 3.0], 3),
+        ("three starts for two stops", [0.0, 1.0, 2.0], [1.0, 2.0], 3),
     ):
         case.call(label, np.array(start), np.array(stop), num)
     cases.append(case)

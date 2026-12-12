@@ -180,10 +180,11 @@ fn sums_along_an_axis_that_convert_their_input_are_those_of_numpy() -> Result<()
 #[test]
 fn a_sum_without_an_axis_follows_the_layout_of_the_array() -> Result<(), Error> {
     let mut report = Report::new();
-    let (mut gapped, mut shows) = (0, 0);
+    let (mut gapped, mut shows, mut empty) = (0, 0, 0);
     for call in &Case::load("numeric/numpy_sum_converted_nd")?.calls {
         let array = call.arg("values")?.as_array()?;
         gapped += usize::from(matches!(array.layout(), Layout::Strided(_)));
+        empty += usize::from(array.is_empty());
         // The elements in the order of the index, and the strides numpy had for them.
         let elements = converted(&array.in_c_order())?;
         let values = NdArray::from_vec(array.shape(), elements).expect("the shape");
@@ -196,6 +197,7 @@ fn a_sum_without_an_axis_follows_the_layout_of_the_array() -> Result<(), Error> 
     for call in &Case::load("numeric/numpy_sum_nd")?.calls {
         let array = call.arg("values")?.as_array()?;
         gapped += usize::from(matches!(array.layout(), Layout::Strided(_)));
+        empty += usize::from(array.is_empty());
         let values = array.in_c_order().to_ndarray_f64()?;
         let strides = array.strides();
         let sum = np::sum_nd(&values, &strides);
@@ -205,6 +207,8 @@ fn a_sum_without_an_axis_follows_the_layout_of_the_array() -> Result<(), Error> 
     }
     report.finish();
     assert!(gapped >= 27, "only {gapped} arrays are views with gaps");
+    // The sum of nothing is +0.0 and its mean is NaN, on both paths.
+    assert!(empty >= 6, "only {empty} arrays have no elements");
     assert!(
         shows >= 25,
         "only {shows} calls differ from the sum of the copy"
@@ -215,10 +219,21 @@ fn a_sum_without_an_axis_follows_the_layout_of_the_array() -> Result<(), Error> 
 #[test]
 fn linspace_with_arrays_as_ends_is_that_of_numpy() -> Result<(), Error> {
     let mut report = Report::new();
-    let (mut shows, mut broadcast) = (0, 0);
+    let (mut shows, mut broadcast, mut refused) = (0, 0, 0);
     for call in &Case::load("numeric/numpy_linspace_arrays")?.calls {
         let (start, stop) = (floats(call, "start")?, floats(call, "stop")?);
         let num = call.arg("num")?.as_usize()?;
+        if call.raised().is_some() {
+            // Ends that numpy cannot broadcast: the port panics with numpy's message, the
+            // shape of the stop first and a space at the end.
+            let panic = std::panic::catch_unwind(|| np::linspace_arrays(&start, &stop, num))
+                .expect_err("ends of lengths that differ cannot be broadcast");
+            let message = panic.downcast_ref::<String>().cloned().unwrap_or_default();
+            let raised: Result<Value, Exception> = Err(Exception::new("ValueError", message));
+            report.add(call.compare_outcome(raised));
+            refused += 1;
+            continue;
+        }
         let actual = np::linspace_arrays(&start, &stop, num);
         // A column on its own is np.linspace of its ends, unless another column has a
         // step of 0. An end of one element is the end of every column.
@@ -234,6 +249,10 @@ fn linspace_with_arrays_as_ends_is_that_of_numpy() -> Result<(), Error> {
     report.finish();
     assert!(shows >= 4, "only {shows} calls show the shared step rule");
     assert!(broadcast >= 4, "only {broadcast} calls broadcast an end");
+    assert!(
+        refused >= 2,
+        "only {refused} calls have ends that numpy refuses"
+    );
     Ok(())
 }
 
