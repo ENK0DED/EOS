@@ -528,6 +528,19 @@ def _step(
         outcome = _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
         outcome.pop("profile", None)
         return outcome
+    if name == "save_failing_sync_into_directory":
+        # os.fsync puts a folder in place of the temporary file and raises, so that the
+        # cleanup, Path(tmp).unlink(missing_ok=True), fails too.
+        kind, profile, document, errno = args
+
+        def fail(fd: int) -> None:
+            temporary = os.readlink(f"/proc/self/fd/{fd}")
+            os.unlink(temporary)
+            os.mkdir(temporary)
+            raise OSError(errno, os.strerror(errno))
+
+        with mock.patch("os.fsync", side_effect=fail):
+            return text(str(store.save(profile, KINDS[kind].model_validate_json(document))))
     if name == "save_failing_sync":
         # os.fsync of the save raises OSError(errno, strerror).
         kind, profile, document, errno = args
@@ -770,6 +783,10 @@ def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["read", f"{USER}/a.json"],
                 ["get", "battery", "a", {}],
                 ["save", "battery", "a", OTHER_JSON],
+                ["read", f"{USER}/a.json"],
+                # The error of the cleanup replaces that of the sync; the folder stays.
+                ["save_failing_sync_into_directory", "battery", "a", SMALL_JSON, 5],
+                ["listdir", USER],
                 ["read", f"{USER}/a.json"],
             ],
         ),

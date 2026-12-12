@@ -10306,6 +10306,9 @@
       {}
      ],
      ["save", "battery", "a", "{\"battery_model\": \"other one\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91], \"interpolation\": \"nearest\"}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"],
+     ["read", "data/profile/battery/a.json"],
+     ["save_failing_sync_into_directory", "battery", "a", "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91], \"interpolation\": \"nearest\"}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}", 5],
+     ["listdir", "data/profile/battery"],
      ["read", "data/profile/battery/a.json"]
     ]
    },
@@ -10431,6 +10434,21 @@
       "result": "$ROOT/data/profile/battery/a.json",
       "log": ["Saved battery profile 'a' to $ROOT/data/profile/battery/a.json"]
      }
+    },
+    {
+     "ok": {
+      "bytes": {"$shared": "s9"},
+      "mode": 384
+     }
+    },
+    {
+     "raises": {
+      "type": "IsADirectoryError",
+      "message": "[Errno 21] Is a directory: '$ROOT/data/profile/battery/.a.json.XXXXXXXX.tmp'"
+     }
+    },
+    {
+     "ok": [".a.json.XXXXXXXX.tmp", "a.json"]
     },
     {
      "ok": {

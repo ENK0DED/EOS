@@ -8,7 +8,7 @@ use std::fs;
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicI32, Ordering as AtomicOrdering};
+use std::sync::atomic::{AtomicBool, AtomicI32, Ordering as AtomicOrdering};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant, SystemTime};
 
@@ -384,6 +384,8 @@ struct Scenario {
     elapsed: Arc<Mutex<Duration>>,
     /// The errno the next sync of the store fails with, 0 for none.
     sync_errno: Arc<AtomicI32>,
+    /// Whether that sync first puts a folder in place of the temporary file.
+    sync_into_directory: Arc<AtomicBool>,
 }
 
 impl Scenario {
@@ -500,6 +502,19 @@ impl Scenario {
                     .and_then(|document| self.store.save(&profile, &document))
                     .map(|logged| self.logged(logged));
                 self.sync_errno.store(0, AtomicOrdering::SeqCst);
+                saved
+            }
+            "save_failing_sync_into_directory" => {
+                let (kind, profile, text) = (text_arg(0)?, text_arg(1)?, text_arg(2)?);
+                let errno = i32::try_from(args[3].as_i64()?).expect("an errno");
+                self.sync_errno.store(errno, AtomicOrdering::SeqCst);
+                self.sync_into_directory.store(true, AtomicOrdering::SeqCst);
+                let saved = validated(&kind, &text)
+                    .and_then(|document| self.store.save(&profile, &document))
+                    .map(|logged| self.logged(logged));
+                self.sync_errno.store(0, AtomicOrdering::SeqCst);
+                self.sync_into_directory
+                    .store(false, AtomicOrdering::SeqCst);
                 saved
             }
             "pathlib" => {
@@ -706,12 +721,24 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
         let elapsed = Arc::clone(&elapsed);
         Arc::new(move || start + *elapsed.lock().expect("the clock"))
     };
+    let sync_into_directory = Arc::new(AtomicBool::new(false));
     let sync = {
         let sync_errno = Arc::clone(&sync_errno);
+        let into_directory = Arc::clone(&sync_into_directory);
         Arc::new(
             move |file: &fs::File| match sync_errno.load(AtomicOrdering::SeqCst) {
                 0 => pyos::fsync(file),
-                errno => Err(std::io::Error::from_raw_os_error(errno)),
+                errno => {
+                    // As the reference's os.fsync of the step: a folder takes the place
+                    // of the temporary file before the sync fails.
+                    if into_directory.load(AtomicOrdering::SeqCst) {
+                        let fd = std::os::fd::AsRawFd::as_raw_fd(file);
+                        let temporary = fs::read_link(format!("/proc/self/fd/{fd}"))?;
+                        fs::remove_file(&temporary)?;
+                        fs::create_dir(&temporary)?;
+                    }
+                    Err(std::io::Error::from_raw_os_error(errno))
+                }
             },
         )
     };
@@ -733,6 +760,7 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
         store,
         elapsed,
         sync_errno,
+        sync_into_directory,
         text: Text {
             relative_root: relative_root.to_string_lossy().into_owned(),
             root: root.to_string_lossy().into_owned(),
