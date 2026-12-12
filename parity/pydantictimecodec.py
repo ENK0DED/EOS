@@ -191,7 +191,7 @@ def _same(original: Any, decoded: Any) -> bool:
             for name in _DURATION_FIELDS
         )
     if isinstance(original, (datetime.datetime, datetime.time)):
-        fields = ("hour", "minute", "second", "microsecond", "fold")
+        fields: tuple[str, ...] = ("hour", "minute", "second", "microsecond", "fold")
         if isinstance(original, datetime.datetime):
             fields = ("year", "month", "day", *fields)
         return all(getattr(original, f) == getattr(decoded, f) for f in fields) and encode_zone(
