@@ -110,17 +110,32 @@ def _instances(value: Any) -> Any:
 
     ``parity.pydantictimecodec.decode`` passes an encoded instance to the codec of plain
     values, which knows no date-times. This decodes the fields here and builds the
-    instance with exactly its recorded fields set; the rest stays encoded.
+    instance with exactly its recorded fields set; the rest stays encoded. An instance is
+    the full tag ``["model", name, fields, fields_set, extra]``; the key and value pairs
+    of a tagged dict are no instances, even a pair whose key is ``"model"``.
     """
     if isinstance(value, dict):
         return {key: _instances(item) for key, item in value.items()}
     if not isinstance(value, list) or not value:
         return value
-    if value[0] != "model":
+    if value[0] == "dict":
+        return ["dict", *([_instances(key), _instances(item)] for key, item in value[1:])]
+    if not _is_instance(value):
         return [_instances(item) for item in value]
     _, name, fields, fields_set, _extra = value
     decoded = {key: decode(_instances(item), MODELS) for key, item in fields.items()}
     return MODELS[name].model_construct(_fields_set=set(fields_set), **decoded)
+
+
+def _is_instance(value: list[Any]) -> bool:
+    """Whether ``value`` is the codec's tag of a model instance."""
+    return (
+        len(value) == 5
+        and value[0] == "model"
+        and isinstance(value[1], str)
+        and isinstance(value[2], dict)
+        and isinstance(value[3], list)
+    )
 
 
 def describe(model: str) -> dict[str, Any]:
@@ -541,6 +556,9 @@ def _validate_case() -> Case:
         for name in ("ThermalComfortBand", "TemperatureInterval"):
             case.call(f"{name} UTC {kind} TemperatureInterval instance", UTC_CTX, name,
                       interval, kind)  # fmt: skip
+    # A dict with the key "model" is no instance: its pair ["model", 1] stays data.
+    case.call("ThermalModel UTC python dict with the key model", UTC_CTX, "ThermalModel",
+              encode({"model": 1, 2: 3}), "python")  # fmt: skip
     # The longest plan and one interval more (the bound does not depend on the mode).
     case.call("ThermalPlan UTC json 384 intervals", UTC_CTX, "ThermalPlan",
               json.dumps(_contiguous(384)), "json")  # fmt: skip
