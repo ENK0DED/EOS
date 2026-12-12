@@ -17,7 +17,7 @@ use eos_pydantic::schema::{
     Config, Default as FieldDefault, Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn,
     Type,
 };
-use eos_pydantic::value::{EnumClass, EnumKind, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
 
 use crate::encode::to_jsonable;
 use crate::error::SchemaError;
@@ -104,14 +104,16 @@ pub enum JsFunction {
 }
 
 /// The `metadata` of a core schema that the JSON Schema generator reads.
-#[derive(Debug, Clone, Default, PartialEq)]
+#[derive(Debug, Clone, Default)]
 pub struct Metadata {
     /// `pydantic_js_functions`.
     pub js_functions: Vec<JsFunction>,
     /// `pydantic_js_updates`, already converted to JSON.
     pub js_updates: Option<Object>,
-    /// `pydantic_js_extra` (a dict), already converted to JSON.
-    pub js_extra: Option<Object>,
+    /// `pydantic_js_extra` (a dict) as declared: the generator converts it with
+    /// `to_jsonable_python` only when it writes the schema it belongs to, so the extra of a
+    /// field that the schema leaves out is never converted.
+    pub js_extra: Option<Dict>,
 }
 
 impl Metadata {
@@ -121,8 +123,9 @@ impl Metadata {
         self.js_functions.is_empty() && self.js_updates.is_none() && self.js_extra.is_none()
     }
 
-    /// `update_core_metadata(metadata, pydantic_js_updates=..., pydantic_js_extra=...)`.
-    pub fn update(&mut self, js_updates: Option<Object>, js_extra: Option<Object>) {
+    /// `update_core_metadata(metadata, pydantic_js_updates=..., pydantic_js_extra=...)`: an
+    /// extra merges into the existing one as `{**existing, **extra}`.
+    pub fn update(&mut self, js_updates: Option<Object>, js_extra: Option<Dict>) {
         if let Some(updates) = js_updates.filter(|u| !u.is_empty()) {
             match &mut self.js_updates {
                 Some(existing) => existing.update(&updates),
@@ -131,7 +134,11 @@ impl Metadata {
         }
         if let Some(extra) = js_extra {
             match &mut self.js_extra {
-                Some(existing) => existing.update(&extra),
+                Some(existing) => {
+                    for (key, value) in extra.into_pairs() {
+                        existing.insert(key, value);
+                    }
+                }
                 None => self.js_extra = Some(extra),
             }
         }
@@ -707,7 +714,7 @@ pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> (&'t Ty
 /// (`title`, `description`, `deprecated`, `examples`) and its `json_schema_extra`.
 pub(crate) fn field_json_info(
     field: &Field,
-) -> Result<(Option<Object>, Option<Object>), SchemaError> {
+) -> Result<(Option<Object>, Option<Dict>), SchemaError> {
     let mut updates = Object::new();
     if let Some(title) = &field.title {
         updates.insert("title", Json::str(title));
@@ -724,19 +731,31 @@ pub(crate) fn field_json_info(
     let extra = field
         .json_schema_extra
         .as_ref()
-        .map(extra_object)
+        .map(extra_dict)
         .transpose()?;
     Ok(((!updates.is_empty()).then_some(updates), extra))
+}
+
+/// The dict of a `json_schema_extra`, unconverted.
+pub(crate) fn extra_dict(extra: &Value) -> Result<Dict, SchemaError> {
+    match extra {
+        Value::Dict(dict) => Ok(dict.clone()),
+        _ => Err(not_a_dict(extra)),
+    }
+}
+
+fn not_a_dict(extra: &Value) -> SchemaError {
+    SchemaError::Unsupported(format!(
+        "json_schema_extra that is not a dict: {}",
+        extra.repr()
+    ))
 }
 
 /// `to_jsonable_python(json_schema_extra)` of a dict.
 pub(crate) fn extra_object(extra: &Value) -> Result<Object, SchemaError> {
     match to_jsonable(extra, true)? {
         Json::Object(object) => Ok(object),
-        _ => Err(SchemaError::Unsupported(format!(
-            "json_schema_extra that is not a dict: {}",
-            extra.repr()
-        ))),
+        _ => Err(not_a_dict(extra)),
     }
 }
 
@@ -1432,7 +1451,7 @@ impl<'r> Session<'r> {
                 let extra = field
                     .json_schema_extra
                     .as_ref()
-                    .map(extra_object)
+                    .map(extra_dict)
                     .transpose()?;
                 let mut metadata = Metadata::default();
                 metadata.update(Some(updates), extra);

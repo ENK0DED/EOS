@@ -376,7 +376,7 @@ impl Generator {
         if let Some(extra) = &metadata.js_extra
             && !extra.is_empty()
         {
-            json.update(extra);
+            json.update(&extra_object(&Value::Dict(extra.clone()))?);
         }
         for function in &metadata.js_functions {
             json = self.js_function(function, item, json)?;
