@@ -555,6 +555,21 @@ def _fit_case(utc: Any, berlin: Any) -> Case:
             sparse = room.copy()
             sparse[::5] = np.nan
             case.call("no full windows", grid(n, utc), sparse, sim["outdoor"], sim["power"], {})
+    # Near 20 °C every error is a multiple of 2**-48 and its sum is exact in any order;
+    # shifted to 0 °C (the model is linear in the outdoor temperature) the order counts.
+    sim = _simulate(999, 72, 300, ELECTRIC)
+    n = len(sim["us"])
+    room = sim["room"] - 20.5 + rng.normal(0.0, 0.02, n)
+    case.call("shifted to zero", grid(n, utc), room, sim["outdoor"] - 20.5, sim["power"], {})
+    # More seeded rooms of other lengths: each held-out mean is a new pairwise sum.
+    for k, hours in enumerate((36, 44, 60, 84, 100, 120, 130, 150)):
+        model = BUILDING if k % 2 else ELECTRIC
+        sim = _simulate(1000 + k, hours, 300, model)
+        n = len(sim["us"])
+        room = sim["room"] + rng.normal(0.0, 0.01 + 0.01 * k, n)
+        basis = {"input_basis": "thermal"} if model is BUILDING else {}
+        case.call(f"seed {k} {hours} hours", grid(n, utc), room, sim["outdoor"], sim["power"],
+                  basis)  # fmt: skip
     return case
 
 
