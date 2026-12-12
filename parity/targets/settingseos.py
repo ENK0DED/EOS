@@ -41,6 +41,7 @@ class Penalties(enum.StrEnum):
     """A ``str`` enum whose values are JSON texts, as a former ``penalties`` may be."""
 
     TEXT = '{"a": [1, 2]}'
+    LONE = '"\\ud800"'
 
 
 ENUMS: dict[str, type[enum.Enum]] = {"Penalties": Penalties}
@@ -686,6 +687,11 @@ def record() -> list[Case]:
         ("penalties not text", [{"optimization": {"genetic": {"penalties": {"a": "1"}}}}], 0),
         ("penalties too deep", [{"optimization": {"genetic": {"penalties": "[" * 10000}}}], 0),
         ("penalties str enum", [{"optimization": {"genetic": {"penalties": Penalties.TEXT}}}], 0),
+        ("penalties replaced, lone surrogate", [{"optimization": {"penalties": 7, "genetic": {"penalties": '"\\ud800"'}}}], 0),
+        ("penalties replaced, lone surrogate in a list", [{"optimization": {"penalties": 7, "genetic": {"penalties": '["\\udc00"]'}}}], 0),
+        ("penalties replaced, broken", [{"optimization": {"penalties": 7, "genetic": {"penalties": "{"}}}], 0),
+        ("penalties replaced, str enum of a lone surrogate", [{"optimization": {"genetic": {"penalties": Penalties.LONE}, "penalties": 7}}], 0),
+        ("penalties replaced below the section", [{"optimization": {"z": 1, "genetic": {"penalties": '"\\ud800"', "interval_sec": 5}, "penalties": {"b": 2}}}], 0),
         ("other keys kept in place", [{"a": 1, "optimization": {"z": 0, "genetic": {"interval_sec": 1}}, "b": 2}], 0),
     ]:  # fmt: skip
         loaded_case.call(label, encode(loaded), position)

@@ -520,6 +520,21 @@ pub const FORMER_PLANNING_FIELDS: [&str; 8] = [
 /// `RecursionError`, a lone surrogate), `NotPorted` for a member of a `str` enum whose
 /// value is no `str`.
 pub fn former_planning_values(section: &str, former: &Dict) -> Result<Deep<Dict>, Error> {
+    planning_values(section, former, false)
+}
+
+/// [`former_planning_values`]; with `penalties_replaced` (a value above replaces them), a
+/// decoded `penalties` that holds a lone surrogate takes its place as `None`.
+fn planning_values(
+    section: &str,
+    former: &Dict,
+    penalties_replaced: bool,
+) -> Result<Deep<Dict>, Error> {
+    // `json.loads` raises its syntax errors before a lone surrogate counts.
+    let decode = |text: &str| match crate::pyjson::loads(text) {
+        Err(crate::pyjson::JsonError::LoneSurrogate) if penalties_replaced => Ok(Value::None),
+        other => other,
+    };
     let mut pairs = Vec::new();
     for name in FORMER_PLANNING_FIELDS {
         if section == "genetic0" && name == "horizon_hours" {
@@ -530,13 +545,13 @@ pub fn former_planning_values(section: &str, former: &Dict) -> Result<Deep<Dict>
             continue;
         };
         let value = match value {
-            Value::Str(text) if name == "penalties" => crate::pyjson::loads(text)?,
+            Value::Str(text) if name == "penalties" => decode(text)?,
             Value::Enum(member)
                 if name == "penalties"
                     && matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
             {
                 match member.value() {
-                    Value::Str(text) => crate::pyjson::loads(text)?,
+                    Value::Str(text) => decode(text)?,
                     _ => {
                         return Err(Error::NotPorted(
                             "json.loads of a str enum member whose value is no str",
@@ -555,7 +570,9 @@ pub fn former_planning_values(section: &str, former: &Dict) -> Result<Deep<Dict>
 /// source; where its `optimization` holds the former section `section` as a dict, the
 /// planning values of that section ([`former_planning_values`]) go first into a new
 /// `optimization`, and the values of `optimization` follow, replacing those of the same
-/// name: `{**settings, "optimization": {**moved, **optimization}}`.
+/// name: `{**settings, "optimization": {**moved, **optimization}}`. Where `optimization`
+/// holds `penalties` itself, the decoded `penalties` of the section only keep the place of
+/// the key, so one that holds a lone surrogate is no error.
 ///
 /// # Errors
 ///
@@ -567,7 +584,10 @@ pub fn loaded_source(settings: &Dict, section: &str) -> Result<Deep<Dict>, Error
     let Some(Value::Dict(former)) = optimization.get_str(section) else {
         return Ok(Deep::new(deep::clone_dict(settings)));
     };
-    let mut moved = former_planning_values(section, former)?;
+    let replaced = optimization
+        .get(&Value::Str("penalties".to_owned()))
+        .is_some();
+    let mut moved = planning_values(section, former, replaced)?;
     for (key, value) in optimization.iter() {
         deep::insert(&mut moved, deep::clone(key), deep::clone(value));
     }

@@ -5645,9 +5645,14 @@ that was made to the port, and a call (by its label) that then failed.
   `eosconfig::former_planning_values`): a former section that is a dict gives its
   planning fields in the order of `FORMER_PLANNING_FIELDS` (`optimization.py:41-50`),
   `genetic0` without `horizon_hours`, `penalties` given as text decoded with `json.loads`
-  (its errors raised), followed by the values of `optimization`, which replace those of the
-  same name. Case `settings/eos/loaded_source` ("former genetic", "top level first",
-  "genetic0 without horizon", "penalties text", "penalties broken").
+  (its errors raised; also the value of a member of a `str` enum), followed by the values
+  of `optimization`, which replace those of the same name in their place. Where
+  `optimization` holds `penalties` itself, the decoded `penalties` of the section only keep
+  that place, so one that holds a lone surrogate is no error (syntax errors still raise).
+  Case `settings/eos/loaded_source` ("former genetic", "top level first", "genetic0 without
+  horizon", "penalties text", "penalties broken", "penalties str enum", "penalties
+  replaced, lone surrogate", "penalties replaced, broken", "penalties replaced below the
+  section").
 - `_merge_settings` (`config.py:161-187`) of dicts and other values: case
   `settings/eos/merge_settings` (no recursion: "deep").
 - `_keep_out_of_config_file` (`config.py:193-252`): case

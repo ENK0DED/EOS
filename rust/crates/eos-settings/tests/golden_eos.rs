@@ -195,7 +195,10 @@ fn registry() -> &'static Registry {
         let penalties = EnumClass::new(
             "Penalties",
             EnumKind::StrEnum,
-            vec![("TEXT", Value::from(r#"{"a": [1, 2]}"#))],
+            vec![
+                ("TEXT", Value::from(r#"{"a": [1, 2]}"#)),
+                ("LONE", Value::from(r#""\ud800""#)),
+            ],
         );
         registry.enums.insert("Penalties".to_owned(), penalties);
         registry

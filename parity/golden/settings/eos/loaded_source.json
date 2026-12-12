@@ -487,6 +487,136 @@
    }
   },
   {
+   "label": "penalties replaced, lone surrogate",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "penalties": 7,
+       "genetic": {
+        "penalties": "\"\\ud800\""
+       }
+      }
+     }
+    ],
+    "position": 0
+   },
+   "result": {
+    "optimization": {
+     "penalties": 7,
+     "genetic": {
+      "penalties": "\"\\ud800\""
+     }
+    }
+   }
+  },
+  {
+   "label": "penalties replaced, lone surrogate in a list",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "penalties": 7,
+       "genetic": {
+        "penalties": "[\"\\udc00\"]"
+       }
+      }
+     }
+    ],
+    "position": 0
+   },
+   "result": {
+    "optimization": {
+     "penalties": 7,
+     "genetic": {
+      "penalties": "[\"\\udc00\"]"
+     }
+    }
+   }
+  },
+  {
+   "label": "penalties replaced, broken",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "penalties": 7,
+       "genetic": {
+        "penalties": "{"
+       }
+      }
+     }
+    ],
+    "position": 0
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+   }
+  },
+  {
+   "label": "penalties replaced, str enum of a lone surrogate",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "genetic": {
+        "penalties": ["enum", "Penalties", "LONE"]
+       },
+       "penalties": 7
+      }
+     }
+    ],
+    "position": 0
+   },
+   "result": {
+    "optimization": {
+     "penalties": 7,
+     "genetic": {
+      "penalties": ["enum", "Penalties", "LONE"]
+     }
+    }
+   }
+  },
+  {
+   "label": "penalties replaced below the section",
+   "args": {
+    "loaded": [
+     "list",
+     {
+      "optimization": {
+       "z": 1,
+       "genetic": {
+        "penalties": "\"\\ud800\"",
+        "interval_sec": 5
+       },
+       "penalties": {
+        "b": 2
+       }
+      }
+     }
+    ],
+    "position": 0
+   },
+   "result": {
+    "optimization": {
+     "interval_sec": 5,
+     "penalties": {
+      "b": 2
+     },
+     "z": 1,
+     "genetic": {
+      "penalties": "\"\\ud800\"",
+      "interval_sec": 5
+     }
+    }
+   }
+  },
+  {
    "label": "other keys kept in place",
    "args": {
     "loaded": [
