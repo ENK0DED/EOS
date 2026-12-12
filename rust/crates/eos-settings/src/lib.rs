@@ -9,7 +9,7 @@
 //!   validation.
 //! - [`config`][]: `SettingsConfigDict`.
 //! - [`base`]: `InitSettingsSource`, `DefaultSettingsSource` and `deep_update`.
-//! - [`env`][]: `EnvSettingsSource`.
+//! - [`env`](mod@env): `EnvSettingsSource`.
 //! - [`json`][]: `JsonConfigSettingsSource`.
 //! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
 //! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.

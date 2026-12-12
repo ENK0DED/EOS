@@ -33,7 +33,7 @@ const DUMP_GUARD: usize = 255;
 /// serializer, other values inferred.
 ///
 /// The dict itself is typed, its values are inferred: a value at level `n` (the values of
-/// the dict at 1) is dumped at guard depth `n - 1`, and from guard depth [`DUMP_GUARD`] on
+/// the dict at 1) is dumped at guard depth `n - 1`, and from guard depth `DUMP_GUARD` (255) on
 /// returned as it is. The lists, tuples and dicts above that are rebuilt here without
 /// recursion; any other value goes to `eos_pydantic::serialize::model_dump` wrapped in as
 /// many lists as its guard depth, so that the guard counts the same.
