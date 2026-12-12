@@ -322,6 +322,30 @@ class AnyItems(PydanticBaseModel):
     b: list[Annotated[int, Field(ge=0)]] = Field(default_factory=list)
 
 
+#: The number of reads of the computed fields of ``Counted`` since the last reset.
+COUNTED_READS: list[int] = [0]
+
+
+class Counted(PydanticBaseModel):
+    """Computed fields that count how often they are read (``COUNTED_READS``)."""
+
+    flag: int = 0
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def total(self) -> int:
+        """Two, counted."""
+        COUNTED_READS[0] += 1
+        return 2
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def pair(self) -> dict[str, list[int]]:
+        """``{"a": [1, 2]}``, counted."""
+        COUNTED_READS[0] += 1
+        return {"a": [1, 2]}
+
+
 SMALL: tuple[type[BaseModel], ...] = (
     Address,
     Item,
@@ -339,6 +363,7 @@ SMALL: tuple[type[BaseModel], ...] = (
     Blocked,
     Aliased,
     AnyItems,
+    Counted,
 )
 
 REAL: tuple[type[BaseModel], ...] = (

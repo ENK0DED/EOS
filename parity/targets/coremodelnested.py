@@ -103,6 +103,32 @@ def set_nested_value(
     return {"model": encode(instance), "log": log, "error": error}
 
 
+def set_nested_value_reads(track: list[str], path: str) -> dict[str, Any]:
+    """Return how often ``Counted()``'s computed fields were read by ``set_nested_value``.
+
+    A callback that does nothing is registered for each path of ``track`` first; then the
+    counter is reset and ``set_nested_value(path, 3)`` called. ``set_nested_value`` reads
+    the old value at ``path`` on every call, with or without callbacks, and drops the
+    errors of that read.
+    """
+    from parity.coremodelmodels import COUNTED_READS, Counted
+
+    instance = Counted()
+
+    def callback(target: Any, set_path: str, old: Any, new: Any) -> None:
+        """Do nothing."""
+
+    for tracked in track:
+        instance.track_nested_value(tracked, callback)
+    COUNTED_READS[0] = 0
+    error = None
+    try:
+        instance.set_nested_value(path, 3)
+    except Exception as raised:
+        error = exception(raised)
+    return {"error": error, "reads": COUNTED_READS[0], "model": encode(instance)}
+
+
 def copy_set_nested_value(
     model: str,
     data: Any,
@@ -885,6 +911,26 @@ def _copy_case() -> Case:
     return case
 
 
+def _reads_case() -> Case:
+    case = Case(
+        "coremodel/nested/set_nested_value_reads",
+        set_nested_value_reads,
+        "The reads of computed fields by set_nested_value: the old value at the path is "
+        "read on every call, with and without callbacks, also where the set then fails.",
+    )
+    for label, track, path in (
+        ("computed field, no callbacks", [], "total"),
+        ("computed field, a callback on flag", ["flag"], "total"),
+        ("below a computed field, no callbacks", [], "pair/a/1"),
+        ("below a computed field, a callback on flag", ["flag"], "pair/a/1"),
+        ("field, no callbacks", [], "flag"),
+        ("field, a callback on it", ["flag"], "flag"),
+        ("missing name", [], "nothing"),
+    ):
+        case.call(label, track, path)
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the nested-value mixin."""
     return [
@@ -894,5 +940,6 @@ def record() -> list[Case]:
         _initialize_case(),
         _track_case(),
         _set_case(),
+        _reads_case(),
         _copy_case(),
     ]
