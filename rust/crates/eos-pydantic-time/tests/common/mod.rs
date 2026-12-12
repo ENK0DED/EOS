@@ -979,6 +979,37 @@ pub fn replay_equal(name: &str, registry: &Registry) -> Result<(), Error> {
     Ok(())
 }
 
+/// Replays a case of `values_equal(ctx, first, second)`: `first == second` of the decoded
+/// values, which may raise.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_values_equal(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut replay = Replay::new(name);
+    for call in &Case::load(name)?.calls {
+        if replay.rebase_round(call) {
+            continue;
+        }
+        let (first, second) = (call.arg("first")?, call.arg("second")?);
+        let decoded =
+            decode(first, registry).and_then(|first| Ok((first, decode(second, registry)?)));
+        let (first, second) = match decoded {
+            Ok(pair) => pair,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
+        let outcome = with_context(context(call)?, || {
+            try_py_eq(&first, &second).map_err(|e| raised(&exception(&e)))
+        });
+        replay.add(call.compare_outcome(outcome));
+    }
+    replay.finish();
+    Ok(())
+}
+
 /// Replays a case of a zone validator `function(value)`.
 ///
 /// # Errors

@@ -1,0 +1,302 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/values_equal",
+ "function": "parity.targets.pydantictime:values_equal",
+ "description": "== of dicts and lists: entries compare in the order of the left side, and the error of a comparison propagates.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "dict, a differing entry first",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "a": 1,
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "a": 2,
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "dict, the raising entry first",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ],
+     "a": 1
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ],
+     "a": 2
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "dict, the right side in another order",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "a": 1,
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ],
+     "a": 1
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "dict, a missing key",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "y": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "dict, another length",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ]
+    },
+    "second": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 86400, "+24:00"]
+     ],
+     "a": 1
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "dict in a list",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": [
+     "list",
+     {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     }
+    ],
+    "second": [
+     "list",
+     {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "list in a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "first": {
+     "x": [
+      "list",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     ]
+    },
+    "second": {
+     "x": [
+      "list",
+      [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  }
+ ]
+}

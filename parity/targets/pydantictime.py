@@ -250,6 +250,12 @@ def dumps(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
         return outcome
 
 
+def values_equal(ctx: dict[str, Any], first: Any, second: Any) -> bool:
+    """``first == second`` of two decoded values, which may raise."""
+    with _context(ctx):
+        return bool(decode(first, MODELS, ENUMS) == decode(second, MODELS, ENUMS))
+
+
 def round_trip(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
     """Validate ``data``, then validate both dumps again and compare with ``==``.
 
@@ -593,6 +599,38 @@ def _instance_case() -> Case:
     return case
 
 
+def _values_equal_case() -> Case:
+    """``==`` of containers holding date-times whose ``utcoffset()`` raises."""
+    case = Case(
+        "pydantic/time/values_equal",
+        values_equal,
+        "== of dicts and lists: entries compare in the order of the left side, and the "
+        "error of a comparison propagates.",
+    )
+
+    def raising() -> Any:
+        # A fresh zone of 24 hours for each side: == calls utcoffset(), which raises.
+        return encode(datetime.datetime(2024, 1, 1, tzinfo=FixedTimezone(86400)))
+
+    pairs = [
+        ("dict", {"x": raising()}, {"x": raising()}),
+        ("dict, a differing entry first", {"a": 1, "x": raising()}, {"a": 2, "x": raising()}),
+        ("dict, the raising entry first", {"x": raising(), "a": 1}, {"x": raising(), "a": 2}),
+        (
+            "dict, the right side in another order",
+            {"a": 1, "x": raising()},
+            {"x": raising(), "a": 1},
+        ),
+        ("dict, a missing key", {"x": raising()}, {"y": raising()}),
+        ("dict, another length", {"x": raising()}, {"x": raising(), "a": 1}),
+        ("dict in a list", ["list", {"x": raising()}], ["list", {"x": raising()}]),
+        ("list in a dict", {"x": ["list", raising()]}, {"x": ["list", raising()]}),
+    ]
+    for label, first, second in pairs:
+        case.call(label, UTC_CTX, first, second)
+    return case
+
+
 def _equal_case() -> Case:
     """``==`` of two instances of a model, by the clock (winter, summer) and across midnight."""
     case = Case(
@@ -654,6 +692,22 @@ def _equal_case() -> Case:
             model,
             {"x": "2024-01-01T01:00:00+01:00"},
             {"x": "2024-01-01T00:00:00Z"},
+        )
+
+    def raising() -> Any:
+        return encode(datetime.datetime(2024, 1, 1, tzinfo=FixedTimezone(86400)))
+
+    # A dict in a model, and a dict in a list in a model: the error propagates.
+    for label, wrap in (
+        ("dict", lambda v: {"x": v}),
+        ("list of a dict", lambda v: ["list", {"x": v}]),
+    ):
+        case.call(
+            f"AnyField +24:00 objects in a {label}",
+            UTC_CTX,
+            "AnyField",
+            {"x": wrap(raising())},
+            {"x": wrap(raising())},
         )
     return case
 
@@ -750,6 +804,7 @@ def record() -> list[Case]:
             )
         cases.append(trips)
         cases.append(_equal_case())
+        cases.append(_values_equal_case())
         any_dumps = Case(
             "pydantic/time/any_field/dumps",
             dumps,

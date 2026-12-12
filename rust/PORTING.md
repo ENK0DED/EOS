@@ -6890,7 +6890,12 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   the offsets (`pydantic/time/equal`). `==` of date-times calls `utcoffset()`, which raises
   for a zone of 24 hours or more: `ValueError` from `==` (`equal` `+24:00 objects`,
   `round_trip` `+24:00`). `ExtObject::equals` returns `bool`, so callers compare with
-  `pt::objects::try_py_eq`, which returns the error.
+  `pt::objects::try_py_eq`, which returns the error. It compares lists and tuples item by
+  item and dicts as `dict_equal` does: the same length, then each entry of the left side
+  in its order, where a key the right side lacks is `False` and the values compare
+  (`pydantic/time/values_equal`: `{"a": 1, "x": t}` against `{"a": 2, "x": t}` is
+  `False` before `t` is compared, `{"x": t, "a": 1}` raises; also a dict in a list, a list
+  in a dict, and a dict in a model, `equal` `AnyField +24:00 objects in a dict`).
 - `UTCDatetime` raises `OverflowError: date value out of range` where the conversion leaves
   the years 1 to 9999 (`pydantic/time/utc_datetime/validate` `str #92`, `#93`; `#94`, `#95`
   stay inside).

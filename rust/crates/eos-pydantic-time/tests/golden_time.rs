@@ -134,6 +134,11 @@ fn nested_field() -> Result<(), Error> {
 }
 
 #[test]
+fn values_equal() -> Result<(), Error> {
+    common::replay_values_equal("pydantic/time/values_equal", registry())
+}
+
+#[test]
 fn equal() -> Result<(), Error> {
     common::replay_equal("pydantic/time/equal", registry())
 }

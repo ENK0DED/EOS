@@ -325,7 +325,8 @@ pub fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
 /// `x == y` where a comparison of date objects may raise (`datetime.__eq__` calls
 /// `utcoffset()`, which raises for a zone of 24 hours or more): models compare as
 /// `BaseModel.__eq__` does (class, private attributes, extra, then the fields in order),
-/// lists and tuples item by item, date objects of this crate with their own `__eq__`;
+/// lists and tuples item by item, dicts entry by entry in the order of `x`, date objects
+/// of this crate with their own `__eq__`;
 /// everything else is `eos_pydantic::value::py_eq`.
 ///
 /// # Errors
@@ -353,6 +354,22 @@ pub fn try_py_eq(x: &Value, y: &Value) -> PyResult<bool> {
                 return Ok(false);
             }
             for (p, q) in a.iter().zip(b) {
+                if !try_py_eq(p, q)? {
+                    return Ok(false);
+                }
+            }
+            Ok(true)
+        }
+        // `dict_equal`: the same length, then each entry of `x` in its order: a key `y`
+        // lacks is `False`, else the values compare (and may raise).
+        (Value::Dict(a), Value::Dict(b)) => {
+            if a.len() != b.len() {
+                return Ok(false);
+            }
+            for (key, p) in a.iter() {
+                let Some(q) = b.get(key) else {
+                    return Ok(false);
+                };
                 if !try_py_eq(p, q)? {
                     return Ok(false);
                 }

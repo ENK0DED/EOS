@@ -903,6 +903,84 @@
     }
    },
    "result": true
+  },
+  {
+   "label": "AnyField +24:00 objects in a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "first": {
+     "x": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     }
+    },
+    "second": {
+     "x": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["FixedTimezone", 86400, "+24:00"]
+      ]
+     }
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
+  },
+  {
+   "label": "AnyField +24:00 objects in a list of a dict",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "first": {
+     "x": [
+      "list",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 86400, "+24:00"]
+       ]
+      }
+     ]
+    },
+    "second": {
+     "x": [
+      "list",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["FixedTimezone", 86400, "+24:00"]
+       ]
+      }
+     ]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "offset must be a timedelta strictly between -timedelta(hours=24) and timedelta(hours=24)."
+   }
   }
  ]
 }
