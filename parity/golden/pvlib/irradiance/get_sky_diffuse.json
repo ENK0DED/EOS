@@ -618,6 +618,24 @@
     "type": "ValueError",
     "message": "invalid model selection liujordan"
    }
+  },
+  {
+   "label": "perez, clearness at the edge of the first bin",
+   "args": {
+    "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+    "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+    "sky": {
+     "solar_zenith": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "solar_azimuth": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAACAZkA="}},
+     "dni": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAGkA="}},
+     "ghi": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAACgWkA="}},
+     "dhi": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAWUA="}},
+     "dni_extra": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZYlUA="}},
+     "airmass": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "model": "perez"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "FmEzCMbYVkA="}}
   }
  ]
 }

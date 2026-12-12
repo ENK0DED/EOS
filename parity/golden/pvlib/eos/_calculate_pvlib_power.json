@@ -505,6 +505,74 @@
    }
   },
   {
+   "label": "loss nan",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1,
+      "loss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$shared": "s12"},
+    "ac_power": {"$shared": "s12"}
+   }
+  },
+  {
+   "label": "loss 2.57",
+   "args": {
+    "weather": {
+     "unix_seconds": {"$shared": "s6"},
+     "temp_air": {"$shared": "s7"},
+     "wind_speed": {"$shared": "s8"},
+     "ghi": {"$shared": "s9"},
+     "dni": {"$shared": "s10"},
+     "dhi": {"$shared": "s11"}
+    },
+    "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+    "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+    "altitude_raw": 18,
+    "planes": [
+     {
+      "surface_tilt": 7,
+      "surface_azimuth": 170,
+      "userhorizon": [20, 27, 22, 20],
+      "peakpower": {"$f64": "4014000000000000", "repr": "5.0"},
+      "module_model": "AXITEC_AC_410MH_144S",
+      "inverter_model": "Sungrow__SH25T",
+      "inverter_paco": 10000,
+      "modules_per_string": 12,
+      "strings_per_inverter": 1,
+      "loss": {"$f64": "40048f5c28f5c28f", "repr": "2.57"}
+     }
+    ]
+   },
+   "result": {
+    "pv_dc_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBgY8Er9iXnpA1GHQ0tck30F4x3qRBgM602DHCQtE27ov6100Jt8fabu0nIHNtf3Nb8N6hz2N199uexnqcPKZR/YhIVyHLSXa5+5kJrv8PrRzjOn6xocWKf9fLRgW5nDlU0hbh8nlTq0iRyZkPc8x2HDhcPT/zOGOdiEsh95PtvUAWY/977orU1vlc0ZBhgAAExWPUM="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYBhcYOPCZ6frTBodni/k1F1/tsrB9InH/jMSHQ5R8rvcznqVOsDUnb82L7VeTdAhIOzkLsf5PQ4mKx92XtpY7mBs3KFzjaPEgWGIAABCKR4c"}}
+   }
+  },
+  {
    "label": "second plane without surface_tilt",
    "args": {
     "weather": {

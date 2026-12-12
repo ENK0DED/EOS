@@ -140,3 +140,44 @@ fn solar_position() -> Result<(), Error> {
     let _ = array(&[]);
     Ok(())
 }
+
+#[test]
+fn functions() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/spa/functions")?.calls {
+        let arguments = call.arg("arguments")?.as_list()?;
+        let actual: Vec<f64> = match call.arg("name")?.as_str()? {
+            "heliocentric_longitude" => arguments[0]
+                .to_f64s()?
+                .into_iter()
+                .map(spa::heliocentric_longitude)
+                .collect(),
+            "heliocentric_radius_vector" => arguments[0]
+                .to_f64s()?
+                .into_iter()
+                .map(spa::heliocentric_radius_vector)
+                .collect(),
+            "atmospheric_refraction_correction" => {
+                let pressure = arguments[0].as_f64()?;
+                let temperature = arguments[1].as_f64()?;
+                let refraction = arguments[3].as_f64()?;
+                arguments[2]
+                    .to_f64s()?
+                    .into_iter()
+                    .map(|elevation| {
+                        spa::atmospheric_refraction_correction(
+                            pressure,
+                            temperature,
+                            elevation,
+                            refraction,
+                        )
+                    })
+                    .collect()
+            }
+            name => panic!("no port of pvlib.spa.{name}"),
+        };
+        report.add(call.compare_result(array(&actual)));
+    }
+    report.finish();
+    Ok(())
+}

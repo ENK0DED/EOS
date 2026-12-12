@@ -371,6 +371,16 @@ def spa_terms(unixtime: np.ndarray, delta_t: float) -> dict[str, np.ndarray]:
     }
 
 
+def spa_function(name: str, arguments: list[Any]) -> np.ndarray:
+    """Return a function of ``pvlib.spa`` (numpy code path) of the arguments."""
+    return np.asarray(getattr(spa, name)(*arguments))
+
+
+def _bits(*patterns: str) -> np.ndarray:
+    """Return the floats of big-endian hexadecimal bit patterns."""
+    return np.array([struct.unpack(">d", bytes.fromhex(pattern))[0] for pattern in patterns])
+
+
 def _spa_cases() -> list[Case]:
     rng = _rng(2)
     rough = rng.uniform(946684800.0, 2524608000.0, SWEEP)
@@ -426,7 +436,22 @@ def _spa_cases() -> list[Case]:
         69.184,
         0.6,
     )
-    return [terms, position]
+    functions = Case(
+        "pvlib/spa/functions",
+        spa_function,
+        "Functions of pvlib.spa on arrays at inputs where a product and pow, or a "
+        "comparison and its strict form, differ: the review of the port found them.",
+    )
+    functions.call("heliocentric_longitude", "heliocentric_longitude", [_bits("bf31f2ab6743fffe")])
+    functions.call(
+        "heliocentric_radius_vector", "heliocentric_radius_vector", [_bits("bfd328fda30a906d")]
+    )
+    functions.call(
+        "refraction at the elevation where it starts",
+        "atmospheric_refraction_correction",
+        [1010.0, 12.0, _bits("bfeaaaf78feef5ec"), 0.5667],
+    )
+    return [terms, position, functions]
 
 
 # ----------------------------------------------------------------------- solarposition
@@ -1129,6 +1154,23 @@ def _irradiance_cases() -> list[Case]:
     disc_case.call(
         "random, La Paz", sky["ghi"], sky["solar_zenith"], times, float(atmosphere.alt2pres(3640.0))
     )
+    disc_case.call(
+        "zenith 87, the edge of the cut",
+        np.array([25.0]),
+        np.array([87.0]),
+        _grid(100, 1),
+        101325.0,
+    )
+    edge = {
+        "solar_zenith": np.array([0.0]),
+        "solar_azimuth": np.array([180.0]),
+        "dni": np.array([6.5]),
+        "ghi": np.array([106.5]),
+        "dhi": np.array([100.0]),
+        "dni_extra": np.array([1366.1]),
+        "airmass": np.array([1.0]),
+    }
+    diffuse.call("perez, clearness at the edge of the first bin", 30.0, 180.0, edge, "perez")
     return [extra, angle, ground, diffuse, total, components, clearness, kn, disc_case]
 
 
@@ -2912,6 +2954,8 @@ def _database_cases() -> list[Case]:
         "it's",
         "1__0",
         "",
+        "1_",
+        "1e_2",
     ):
         lookup.call(f"module {spec!r}", spec, "module")
     for spec in (
@@ -3521,6 +3565,8 @@ def _chain_cases() -> list[Case]:
     calm = {name: values.copy() for name, values in winter.items()}
     calm["wind_speed"][:] = np.nan
     power.call("NaN in wind_speed", calm, 52.52, 13.405, raw, [TEST_PLANE])
+    for loss in (math.nan, 2.57):
+        power.call(f"loss {loss!r}", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "loss": loss}])
     for setting in (
         "surface_tilt",
         "surface_azimuth",
@@ -3802,6 +3848,15 @@ def _chain_cases() -> list[Case]:
             "equation_of_time": 0.0,
         }.items()
     }
+    plane.call(
+        "horizon at the sun overhead, flat plane",
+        {**LOCAL_SETTINGS, "transposition_model": "isotropic", "apply_iam": False},
+        {"surface_tilt": 0.0, "peakpower": 0.35, "userhorizon": [90.0]},
+        noon,
+        overhead,
+        np.array([1366.1]),
+        np.array([1.0]),
+    )
     plane.call(
         "defaults of the settings, sun overhead",
         {

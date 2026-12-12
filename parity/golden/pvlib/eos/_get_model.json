@@ -540,6 +540,28 @@
    }
   },
   {
+   "label": "module '1_'",
+   "args": {
+    "model_spec": "1_",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'1_'"
+   }
+  },
+  {
+   "label": "module '1e_2'",
+   "args": {
+    "model_spec": "1e_2",
+    "device_type": "module"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'1e_2'"
+   }
+  },
+  {
    "label": "inverter 'Sungrow__SH25T'",
    "args": {
     "model_spec": "Sungrow__SH25T",

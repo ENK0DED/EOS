@@ -1380,6 +1380,48 @@
    }
   },
   {
+   "label": "horizon at the sun overhead, flat plane",
+   "args": {
+    "settings": {
+     "albedo": {"$f64": "3fc999999999999a", "repr": "0.2"},
+     "transposition_model": "isotropic",
+     "apply_iam": false,
+     "temperature_coefficient": {"$f64": "bfd7ae147ae147ae", "repr": "-0.37"},
+     "inverter_efficiency": {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+    },
+    "plane": {
+     "surface_tilt": {"$f64": "0000000000000000", "repr": "0.0"},
+     "peakpower": {"$f64": "3fd6666666666666", "repr": "0.35"},
+     "userhorizon": [
+      {"$f64": "4056800000000000", "repr": "90.0"}
+     ]
+    },
+    "weather": {
+     "unix_seconds": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "QNI3agAAAAA="}},
+     "shortwave_radiation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAj0A="}},
+     "diffuse_radiation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "direct_normal_irradiance": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAj0A="}},
+     "temperature_2m": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAOUA="}},
+     "wind_speed_10m": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "solpos": {
+     "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "zenith": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAACAVkA="}},
+     "elevation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAACAVkA="}},
+     "azimuth": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAACAZkA="}},
+     "equation_of_time": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "dni_extra": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZYlUA="}},
+    "airmass": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   },
+   "result": {
+    "dc_power": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2yFdry9qbkA="}},
+    "ac_power": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "3K86I70ybUA="}},
+    "poa_global": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAj0A="}}
+   }
+  },
+  {
    "label": "defaults of the settings, sun overhead",
    "args": {
     "settings": {
