@@ -121,10 +121,22 @@ fn register(class: &Arc<ModelClass>, module: &str, hints: Vec<(&str, Hint)>) {
                 .into_iter()
                 .map(|(name, hint)| (name.to_owned(), hint))
                 .collect(),
+            mixin: false,
         },
     );
 }
 
+/// [`register`] of a class with `PydanticModelNestedValueMixin` among its bases.
+fn register_mixin(class: &Arc<ModelClass>, module: &str) {
+    hint::register_model(
+        class,
+        ClassInfo {
+            module: module.to_owned(),
+            hints: Vec::new(),
+            mixin: true,
+        },
+    );
+}
 
 /// Python's `sum()` of ints, bools and floats.
 fn py_sum(items: &[Value]) -> Value {
@@ -257,7 +269,7 @@ fn build_registry() -> Registry {
             Field::factory("list", empty_list),
         )
         .build();
-    register(&plain_mixin, SMALL, vec![]);
+    register_mixin(&plain_mixin, SMALL);
     add(&plain_mixin);
 
     let open = pydantic_base_model("Open")

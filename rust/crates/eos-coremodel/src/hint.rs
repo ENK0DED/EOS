@@ -131,6 +131,9 @@ pub struct ClassInfo {
     pub module: String,
     /// `(field, hint)`: the annotation of the field as pydantic holds it.
     pub hints: Vec<(String, Hint)>,
+    /// The class has `PydanticModelNestedValueMixin` among its bases without being a
+    /// `PydanticBaseModel` (`SettingsEOS`): its instances have the methods of the mixin.
+    pub mixin: bool,
 }
 
 type ModelEntry = (Weak<ModelClass>, ClassInfo);
@@ -168,6 +171,12 @@ fn model_info(class: &ModelClass) -> Option<ClassInfo> {
         .iter()
         .find(|(weak, _)| weak.strong_count() > 0 && std::ptr::eq(weak.as_ptr(), class))
         .map(|(_, info)| info.clone())
+}
+
+/// Whether a model class is registered with [`ClassInfo::mixin`].
+#[must_use]
+pub fn is_mixin(class: &ModelClass) -> bool {
+    model_info(class).is_some_and(|info| info.mixin)
 }
 
 /// `__module__` of a model class.

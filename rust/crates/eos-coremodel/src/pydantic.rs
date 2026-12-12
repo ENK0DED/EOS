@@ -409,8 +409,85 @@ impl PrivateStore {
 // getattr
 // --------------------------------------------------------------------------------------
 
-/// The attributes of `pydantic.BaseModel` that are no dunder names (`dir(BaseModel)`).
-const BASE_MODEL_ATTRIBUTES: [&str; 35] = [
+/// The dunder names of an instance of a pydantic model (`dir(instance)`, pydantic 2 of
+/// `uv.lock`, the same for `BaseModel`, the mixin and `PydanticBaseModel`): attributes of the
+/// class the port does not reproduce, apart from `__dict__`.
+const DUNDER_ATTRIBUTES: [&str; 71] = [
+    "__abstractmethods__",
+    "__annotations__",
+    "__class__",
+    "__class_getitem__",
+    "__class_vars__",
+    "__copy__",
+    "__deepcopy__",
+    "__delattr__",
+    "__dict__",
+    "__dir__",
+    "__doc__",
+    "__eq__",
+    "__fields__",
+    "__fields_set__",
+    "__firstlineno__",
+    "__format__",
+    "__ge__",
+    "__get_pydantic_core_schema__",
+    "__get_pydantic_json_schema__",
+    "__getattr__",
+    "__getattribute__",
+    "__getstate__",
+    "__gt__",
+    "__hash__",
+    "__init__",
+    "__init_subclass__",
+    "__iter__",
+    "__le__",
+    "__lt__",
+    "__module__",
+    "__ne__",
+    "__new__",
+    "__pretty__",
+    "__private_attributes__",
+    "__pydantic_complete__",
+    "__pydantic_computed_fields__",
+    "__pydantic_core_schema__",
+    "__pydantic_custom_init__",
+    "__pydantic_decorators__",
+    "__pydantic_extra__",
+    "__pydantic_extra_info__",
+    "__pydantic_fields__",
+    "__pydantic_fields_set__",
+    "__pydantic_generic_metadata__",
+    "__pydantic_init_subclass__",
+    "__pydantic_on_complete__",
+    "__pydantic_parent_namespace__",
+    "__pydantic_post_init__",
+    "__pydantic_private__",
+    "__pydantic_root_model__",
+    "__pydantic_serializer__",
+    "__pydantic_setattr_handlers__",
+    "__pydantic_validator__",
+    "__reduce__",
+    "__reduce_ex__",
+    "__replace__",
+    "__repr__",
+    "__repr_args__",
+    "__repr_name__",
+    "__repr_recursion__",
+    "__repr_str__",
+    "__rich_repr__",
+    "__setattr__",
+    "__setstate__",
+    "__signature__",
+    "__sizeof__",
+    "__slots__",
+    "__static_attributes__",
+    "__str__",
+    "__subclasshook__",
+    "__weakref__",
+];
+
+/// The other attributes of the class of every pydantic model (`dir(BaseModel())`).
+const BASE_MODEL_ATTRIBUTES: [&str; 34] = [
     "_abc_impl",
     "_calculate_keys",
     "_copy_and_set_values",
@@ -445,11 +522,11 @@ const BASE_MODEL_ATTRIBUTES: [&str; 35] = [
     "schema_json",
     "update_forward_refs",
     "validate",
-    "_field_extra_dict",
 ];
 
-/// The methods of the mixin and of `PydanticBaseModel`.
-const MIXIN_ATTRIBUTES: [&str; 15] = [
+/// The methods of `PydanticModelNestedValueMixin`, which a model has when it is a
+/// `PydanticBaseModel` or registered with [`ClassInfo::mixin`].
+const MIXIN_ATTRIBUTES: [&str; 7] = [
     "_get_key_types",
     "_initialize_value",
     "_set_nested_value",
@@ -457,6 +534,11 @@ const MIXIN_ATTRIBUTES: [&str; 15] = [
     "get_nested_value",
     "set_nested_value",
     "track_nested_value",
+];
+
+/// The methods `PydanticBaseModel` adds.
+const PYDANTIC_BASE_MODEL_ATTRIBUTES: [&str; 9] = [
+    "_field_extra_dict",
     "field_deprecated",
     "field_description",
     "field_examples",
@@ -470,9 +552,11 @@ const MIXIN_ATTRIBUTES: [&str; 15] = [
 /// Whether `getattr(instance, name)` finds an attribute of the class (a method, a
 /// validator, `model_config`, a dunder name), which the port does not reproduce.
 fn is_class_attribute(class: &ModelClass, name: &str) -> bool {
-    (name.len() > 4 && name.starts_with("__") && name.ends_with("__"))
+    let base = is_base_model(class);
+    DUNDER_ATTRIBUTES.contains(&name)
         || BASE_MODEL_ATTRIBUTES.contains(&name)
-        || MIXIN_ATTRIBUTES.contains(&name)
+        || ((base || crate::hint::is_mixin(class)) && MIXIN_ATTRIBUTES.contains(&name))
+        || (base && PYDANTIC_BASE_MODEL_ATTRIBUTES.contains(&name))
         || class.field_validators.iter().any(|v| v.name == name)
         || class.model_validators.iter().any(|v| v.name == name)
         || class.field_serializers.iter().any(|s| s.name == name)
@@ -486,18 +570,25 @@ fn no_attribute(model: &ModelInstance, name: &str) -> PyError {
     ))
 }
 
-/// `getattr(instance, name)` of a pydantic model: a computed field, `__dict__`, a private
-/// attribute, an extra attribute (`BaseModel.__getattr__`).
+/// `getattr(instance, name)` of a pydantic model: a computed field, `__dict__` (a dict of
+/// the fields), a field, a private attribute, an extra attribute (`BaseModel.__getattr__`).
 ///
 /// # Errors
 ///
 /// `AttributeError` of a name the instance does not have (from the `KeyError` of the
 /// private or extra attributes, if it has some); `Unported` for an attribute of the class
-/// (a method, `model_config`, a dunder name).
+/// (a method, `model_config`, a dunder name of `dir(instance)` other than `__dict__`).
 pub fn getattr(model: &ModelInstance, name: &str) -> PyResult<Value> {
     let class = &model.class;
     if let Some(computed) = class.computed.iter().find(|c| c.name == name) {
         return Ok((computed.func)(model));
+    }
+    if name == "__dict__" {
+        let mut dict = Dict::new();
+        for (field, value) in &model.dict {
+            dict.insert(Value::Str(field.clone()), value.clone());
+        }
+        return Ok(Value::Dict(dict));
     }
     if let Some((_, value)) = model.dict.iter().find(|(key, _)| key == name) {
         return Ok(value.clone());
