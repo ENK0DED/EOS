@@ -247,6 +247,66 @@ fn deeper_values_raise_recursion_error() {
             .expect("in bounds");
         core::set_nested_value(&mut shallow, &mut store, "payload", &lists(599))
             .expect("in bounds");
+        // The same at a dict: below the model and the dict, 598 lists make 600 levels, and
+        // one dict deeper 597.
+        let class_k = core::pydantic_base_model("K")
+            .field(
+                "table",
+                Type::dict(Type::Str, Type::list(Type::Int)),
+                Field::default(Value::Dict(Dict::new())),
+            )
+            .field(
+                "tables",
+                Type::dict(Type::Str, Type::dict(Type::Str, Type::list(Type::Int))),
+                Field::default(Value::Dict(Dict::new())),
+            )
+            .build();
+        let mut keyed = model::model_construct(
+            &class_k,
+            vec![(
+                "tables".to_owned(),
+                Value::Dict(Dict::from_str_pairs(vec![(
+                    "inner".to_owned(),
+                    Value::Dict(Dict::new()),
+                )])),
+            )],
+        );
+        recursion_error(core::set_nested_value(
+            &mut keyed,
+            &mut store,
+            "table/k",
+            &lists(599),
+        ));
+        core::set_nested_value(&mut keyed, &mut store, "table/k", &lists(598)).expect("in bounds");
+        recursion_error(core::set_nested_value(
+            &mut keyed,
+            &mut store,
+            "tables/inner/k",
+            &lists(598),
+        ));
+        core::set_nested_value(&mut keyed, &mut store, "tables/inner/k", &lists(597))
+            .expect("in bounds");
+        // A value too deep for its place is refused before the walk changes anything:
+        // `grid` stays empty (Python appends the two lists and assigns).
+        let mut empty_grid = model::model_construct(
+            &class_d(),
+            vec![("grid".to_owned(), Value::List(Vec::new()))],
+        );
+        recursion_error(core::set_nested_value(
+            &mut empty_grid,
+            &mut store,
+            "grid/0/0",
+            &lists(598),
+        ));
+        let grid = core::get_nested_value(&empty_grid, "grid").expect("the grid");
+        assert!(
+            matches!(&grid, Value::List(items) if items.is_empty()),
+            "{grid:?}"
+        );
+        core::set_nested_value(&mut empty_grid, &mut store, "grid/0/0", &lists(597))
+            .expect("in bounds");
+        dismantle(keyed);
+        dismantle(empty_grid);
         // get copies the value it finds, not the instance.
         recursion_error(core::get_nested_value(&d_with(lists(601)), "payload"));
         core::get_nested_value(&d_with(lists(600)), "payload").expect("in bounds");

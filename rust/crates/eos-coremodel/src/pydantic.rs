@@ -1188,6 +1188,17 @@ fn extension_allowed(len: usize, target: usize) -> bool {
     target - len < LIST_EXTENSION_LIMIT
 }
 
+/// The index up to which `_set_nested_value` extends `items` for `index`, which is at or
+/// beyond their end; `None` where it would append more than [`LIST_EXTENSION_LIMIT`]
+/// items (Python's `MemoryError`).
+fn extension_target(items: &[Value], index: &Index) -> Option<usize> {
+    match index {
+        Index::Small(target) => usize::try_from(*target).ok(),
+        _ => None,
+    }
+    .filter(|target| extension_allowed(items.len(), *target))
+}
+
 // --------------------------------------------------------------------------------------
 // The nested-value mixin: get, validate
 // --------------------------------------------------------------------------------------
@@ -1792,9 +1803,22 @@ fn check_type(next_type: &Hint, key: &str, path: &str, value: &Value) -> PyResul
     Ok(())
 }
 
+/// The bound [`DEPTH_LIMIT`] on `value` at the end of a path of `segments` keys, checked
+/// once, before the walk of `_set_nested_value` changes anything (an attribute, a list or a
+/// dict it fills in on the way): the value the port refuses leaves the instance as it was.
+/// Each key goes one level down, so this is the bound the last step checks again.
+fn before_change(checked: &mut bool, value: &Value, segments: usize) -> PyResult<()> {
+    if !*checked {
+        check_depth(value, segments)?;
+        *checked = true;
+    }
+    Ok(())
+}
+
 /// `PydanticModelNestedValueMixin._set_nested_value(path, value)`.
 fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
     let elements = segments(path);
+    let mut checked = false;
     let mut steps: Vec<Step> = Vec::new();
     let mut parent_steps: Vec<Step> = Vec::new();
     let mut parent_key: Vec<String> = Vec::new();
@@ -1852,6 +1876,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                             &parent_key_types,
                         ));
                     };
+                    before_change(&mut checked, value, elements.len())?;
                     with_mut(root, &parent_steps, |parent| {
                         model::setattr(parent, key, next_value)
                     })
@@ -1893,12 +1918,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                         )),
                     };
                     let mut first = Some(initialize()?);
-                    let target = match index {
-                        Index::Small(target) => usize::try_from(target).ok(),
-                        _ => None,
-                    }
-                    .filter(|target| extension_allowed(len, *target))
-                    .ok_or_else(|| {
+                    let target = extension_target(items, &index).ok_or_else(|| {
                         PyError::new(
                             "MemoryError",
                             format!(
@@ -1907,6 +1927,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                             ),
                         )
                     })?;
+                    before_change(&mut checked, value, elements.len())?;
                     for _ in len..=target {
                         let next_value = match first.take() {
                             Some(next_value) => next_value,
@@ -1958,6 +1979,7 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                             &parent_key_types,
                         ));
                     };
+                    before_change(&mut checked, value, elements.len())?;
                     with_mut(root, &steps, |target| {
                         if let Value::Dict(dict) = target {
                             dict.insert(wanted, next_value);
@@ -2391,7 +2413,9 @@ pub fn field_examples(class: &ModelClass, field_name: &str) -> Option<Value> {
 
 #[cfg(test)]
 mod tests {
-    use super::extension_allowed;
+    use eos_pydantic::value::Value;
+
+    use super::{Index, extension_allowed, extension_target};
 
     /// The bound on the items `_set_nested_value` appends, as numbers (no list of that
     /// size is built): `target - len + 1` items, at most 1,048,576.
@@ -2403,5 +2427,24 @@ mod tests {
         assert!(extension_allowed(10, 1_048_585));
         assert!(!extension_allowed(10, 1_048_586));
         assert!(extension_allowed(2_000_000, 2_000_000));
+    }
+
+    /// The decision `_set_nested_value` takes on a list it extends, with the length of the
+    /// list itself: from ten items it appends up to index 1,048,585.
+    #[test]
+    fn a_list_that_is_not_empty_extends_from_its_end() {
+        let ten = vec![Value::None; 10];
+        assert_eq!(
+            extension_target(&ten, &Index::Small(1_048_585)),
+            Some(1_048_585)
+        );
+        assert_eq!(extension_target(&ten, &Index::Small(1_048_586)), None);
+        assert_eq!(extension_target(&ten, &Index::Small(10)), Some(10));
+        assert_eq!(
+            extension_target(&[], &Index::Small(1_048_575)),
+            Some(1_048_575)
+        );
+        assert_eq!(extension_target(&[], &Index::Small(1_048_576)), None);
+        assert_eq!(extension_target(&ten, &Index::HugePositive), None);
     }
 }

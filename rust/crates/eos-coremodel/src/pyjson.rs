@@ -335,7 +335,7 @@ pub fn dumps(value: &Value, options: &DumpsOptions<'_>) -> PyResult<String> {
         Some(Indent::Text(text)) => Some(text.clone()),
         Some(Indent::Width(width)) => {
             let width = usize::try_from(*width).unwrap_or(0);
-            if width > INDENT_LIMIT {
+            if !indent_allowed(width) {
                 return Err(PyError::new("MemoryError", ""));
             }
             Some(" ".repeat(width))
@@ -355,6 +355,11 @@ pub fn dumps(value: &Value, options: &DumpsOptions<'_>) -> PyResult<String> {
     };
     encoder.run(value)?;
     Ok(encoder.out)
+}
+
+/// Whether [`dumps`] builds an indent of `width` spaces: up to [`INDENT_LIMIT`].
+fn indent_allowed(width: usize) -> bool {
+    width <= INDENT_LIMIT
 }
 
 /// `float.__repr__`, or `NaN`, `Infinity`, `-Infinity` (`_floatstr`).
@@ -1568,5 +1573,17 @@ impl Scanner<'_> {
             PyError::value(format!("invalid literal for int() with base 10: {text}"))
         })?;
         Ok((Value::Int(Int::from_big(int)), idx))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::indent_allowed;
+
+    /// The widest indent, as numbers (no indent of that width is built).
+    #[test]
+    fn an_indent_of_16_777_216_spaces_is_the_widest() {
+        assert!(indent_allowed(16_777_216));
+        assert!(!indent_allowed(16_777_217));
     }
 }

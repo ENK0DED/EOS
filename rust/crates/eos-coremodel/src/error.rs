@@ -182,3 +182,28 @@ impl From<eos_time::error::PyError> for PyError {
         Self::new(class_name(error.kind.name()), error.message)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use eos_pydantic::value::PyErrorValue;
+
+    use super::{CLASSES, PyError, class_name};
+
+    /// Every class the port names, and any other, keeps its name through the conversions.
+    #[test]
+    fn exception_classes_keep_their_names() {
+        assert_eq!(class_name("UnicodeDecodeError"), "UnicodeDecodeError");
+        for class in CLASSES.iter().copied().chain(["SomeOtherError"]) {
+            assert_eq!(class_name(class), class);
+            let raised = PyErrorValue {
+                class: class.to_owned(),
+                message: "m".to_owned(),
+            };
+            assert_eq!(PyError::from(&raised).class, class);
+        }
+        assert!(std::ptr::eq(
+            class_name("SomeOtherError"),
+            class_name("SomeOtherError")
+        ));
+    }
+}
