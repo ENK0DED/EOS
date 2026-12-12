@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "coremodel/nested/copy_set_nested_value",
  "function": "parity.targets.coremodelnested:copy_set_nested_value",
- "description": "set_nested_value on a model_copy of an instance that registered callbacks: the copy shares the _uuid; its private state is the instance's only while the copy compares equal to the instance.",
+ "description": "set_nested_value on a model_copy of an instance that registered callbacks: the copy shares the _uuid; its private state is the instance's only while the copy compares equal to the instance, also after the instance changed through set_nested_value.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -51,6 +51,7 @@
     "track": [
      ["value", "a"]
     ],
+    "before": [],
     "path": "value",
     "value": 4
    },
@@ -92,6 +93,7 @@
     "track": [
      ["value", "a"]
     ],
+    "before": [],
     "path": "value",
     "value": 1
    },
@@ -135,6 +137,7 @@
     "track": [
      ["value", "a"]
     ],
+    "before": [],
     "path": "name",
     "value": "j"
    },
@@ -174,6 +177,7 @@
      "value": 1
     },
     "track": [],
+    "before": [],
     "path": "value",
     "value": 4
    },
@@ -201,6 +205,99 @@
      null
     ],
     "log": [],
+    "error": null
+   }
+  },
+  {
+   "label": "original changed, copy equal",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [
+     ["value", "a"]
+    ],
+    "before": [
+     ["value", 4]
+    ],
+    "path": "value",
+    "value": 4
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 4,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 4,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [
+     ["a", false, "value", 1, 4],
+     ["a", true, "value", 4, 4]
+    ],
+    "error": null
+   }
+  },
+  {
+   "label": "original changed, copy differs",
+   "args": {
+    "model": "Item",
+    "data": {
+     "name": "i",
+     "value": 1
+    },
+    "track": [
+     ["value", "a"]
+    ],
+    "before": [
+     ["value", 4]
+    ],
+    "path": "value",
+    "value": 5
+   },
+   "result": {
+    "model": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 5,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "original": [
+     "model",
+     "Item",
+     {
+      "name": "i",
+      "value": 4,
+      "tags": ["list"]
+     },
+     ["name", "value"],
+     null
+    ],
+    "log": [
+     ["a", false, "value", 1, 4]
+    ],
     "error": null
    }
   }

@@ -11,10 +11,9 @@
 //!   changes that value in place, so what Python changes through a reference (a list it
 //!   appends to, a nested model it assigns to) changes inside the instance here too.
 //! - Python keeps the private state of `set_private_attr` in a module-level
-//!   `WeakKeyDictionary` keyed by the instance (its hash, `hash(_uuid)`, and `==`). The
-//!   port keeps it in a [`PrivateStore`] the caller owns and passes, keyed by the `_uuid`
-//!   of the instance: two instances with the same `_uuid` share an entry here, in Python
-//!   only while they also compare equal.
+//!   `WeakKeyDictionary` keyed by the instance (its hash, `hash(_uuid)`, and `==` with the
+//!   instance that made the entry). The port keeps it in a [`PrivateStore`] the caller owns
+//!   and passes, which compares with a copy of that instance (see there for what differs).
 //! - A callback of `track_nested_value` is a Python function object: here a
 //!   [`Value::Ext`] made by [`function`], so the registry of callbacks is a plain dict of
 //!   lists as in Python, and `id(callback)` is the address of the shared object.
@@ -33,7 +32,7 @@ use eos_pydantic::schema::{
 };
 use eos_pydantic::serialize::{self, DumpOptions};
 use eos_pydantic::value::{
-    Dict, ExtObject, ExtValue, ModelInstance, PyErrorValue, Value, py_eq, py_hash,
+    Dict, ExtObject, ExtValue, ModelInstance, PyErrorValue, Value, model_eq, py_eq, py_hash,
 };
 use eos_time::pystr;
 
@@ -495,9 +494,60 @@ pub fn model_hash(instance: &Value) -> PyResult<i64> {
 
 /// The private state of `set_private_attr`, `get_private_attr` and `del_private_attr`
 /// (the module-level `_model_private_state` of the reference), owned by the caller.
+///
+/// Python keeps the state in a `WeakKeyDictionary`: an entry is keyed by the instance that
+/// made it (the owner), found by `hash(instance)` (`hash(_uuid)`) and then by `==` with the
+/// owner as it is at the time of the lookup, and dropped with the owner. A copy that shares
+/// the `_uuid` (`model_copy`) finds the owner's entry while it compares equal to the owner,
+/// and makes an entry of its own once it differs.
+///
+/// The store cannot see the owner: the caller owns the instance, and `eos-pydantic` gives
+/// no handle that several owners share. An entry keeps instead the owner's identity (the
+/// address of its `ModelInstance`) and a copy of the owner (a snapshot), made when the
+/// store last saw the owner: at [`PrivateStore::set`] and [`PrivateStore::del`] through
+/// the owner, at [`track_nested_value`] and [`set_nested_value`] on it. A lookup takes the
+/// first entry, in the order they were made, with an equal `_uuid` whose owner is the
+/// instance itself or whose snapshot is equal to it.
+///
+/// What remains different from Python:
+///
+/// - A change the store does not see (`model::setattr` by the caller) leaves the snapshot
+///   behind. Python: `set_private_attr(a, "k", 1); a.x = 2; get_private_attr(copy_of_a_before,
+///   "k")` is `None` (the copy is no longer equal to `a`); here it is `1` (the copy is equal
+///   to the snapshot).
+/// - An entry lives as long as the store, not as long as its owner: after the owner is
+///   dropped, an equal copy still finds it (Python: the entry is gone), unless the caller
+///   calls [`PrivateStore::forget`] for the owner first. A new instance at the address of a
+///   dropped owner, with the same `_uuid`, counts as the owner.
+///
+/// The exact behaviour would need a model instance behind a shared handle (an `Arc` with
+/// interior mutability in `eos-pydantic`'s `Value`), so that an entry could hold a `Weak`
+/// reference to its owner, compare with the owner's current state and end with it.
 #[derive(Debug, Clone, Default)]
 pub struct PrivateStore {
-    entries: Vec<(Value, Vec<(String, Value)>)>,
+    entries: Vec<Entry>,
+}
+
+/// An entry of the [`PrivateStore`].
+#[derive(Debug, Clone)]
+struct Entry {
+    /// The `_uuid` of the owner (the value itself for a value that is no model).
+    uuid: Value,
+    /// The address of the owner's `ModelInstance`.
+    owner: Option<usize>,
+    /// The owner when the store last saw it.
+    snapshot: Value,
+    /// The private attributes.
+    attrs: Vec<(String, Value)>,
+}
+
+/// The identity of an instance: the address of its `ModelInstance`, which stays where it
+/// is while the `Value` holding it moves.
+fn identity(instance: &Value) -> Option<usize> {
+    match instance {
+        Value::Model(model) => Some(std::ptr::from_ref::<ModelInstance>(model) as usize),
+        _ => None,
+    }
 }
 
 /// The key of an instance in the store: its `_uuid`, after `hash(instance)` succeeded.
@@ -511,6 +561,16 @@ fn store_key(instance: &Value) -> PyResult<Value> {
     }
 }
 
+/// `snapshot == instance`: `BaseModel.__eq__` of two models.
+fn same_state(snapshot: &Value, instance: &Value) -> PyResult<bool> {
+    check_depth(snapshot, 0)?;
+    check_depth(instance, 0)?;
+    Ok(match (snapshot, instance) {
+        (Value::Model(x), Value::Model(y)) => model_eq(x, y),
+        (x, y) => py_eq(x, y),
+    })
+}
+
 impl PrivateStore {
     /// An empty store.
     #[must_use]
@@ -518,67 +578,133 @@ impl PrivateStore {
         Self::default()
     }
 
-    fn entry(&self, key: &Value) -> Option<&Vec<(String, Value)>> {
-        self.entries
-            .iter()
-            .find(|(existing, _)| py_eq(existing, key))
-            .map(|(_, attrs)| attrs)
+    /// The position of the entry of an instance (see [`PrivateStore`]).
+    fn find(&self, instance: &Value) -> PyResult<Option<usize>> {
+        let uuid = store_key(instance)?;
+        let address = identity(instance);
+        for (position, entry) in self.entries.iter().enumerate() {
+            if !py_eq(&entry.uuid, &uuid) {
+                continue;
+            }
+            if (address.is_some() && entry.owner == address)
+                || same_state(&entry.snapshot, instance)?
+            {
+                return Ok(Some(position));
+            }
+        }
+        Ok(None)
+    }
+
+    /// The position of the entry of an instance, made if there is none.
+    fn find_or_make(&mut self, instance: &Value) -> PyResult<usize> {
+        if let Some(position) = self.find(instance)? {
+            return Ok(position);
+        }
+        self.entries.push(Entry {
+            uuid: store_key(instance)?,
+            owner: identity(instance),
+            snapshot: checked_clone(instance)?,
+            attrs: Vec::new(),
+        });
+        Ok(self.entries.len() - 1)
+    }
+
+    /// Copies the instance into the snapshots of the entries it owns.
+    fn refresh(&mut self, instance: &Value) -> PyResult<()> {
+        let Some(address) = identity(instance) else {
+            return Ok(());
+        };
+        for entry in &mut self.entries {
+            if entry.owner == Some(address) {
+                entry.snapshot = checked_clone(instance)?;
+            }
+        }
+        Ok(())
+    }
+
+    /// The owner at `before` is now at `after` (`eos-pydantic` may build an instance again
+    /// on an assignment).
+    fn moved(&mut self, before: Option<usize>, after: Option<usize>) {
+        if before == after {
+            return;
+        }
+        for entry in &mut self.entries {
+            if before.is_some() && entry.owner == before {
+                entry.owner = after;
+            }
+        }
+    }
+
+    /// Whether an entry with the `_uuid` of the instance holds callbacks of
+    /// `track_nested_value`.
+    fn may_call_back(&self, instance: &Value) -> bool {
+        let uuid = match instance {
+            Value::Model(model) => private_value(model, "_uuid"),
+            other => Some(other),
+        };
+        uuid.is_some_and(|uuid| {
+            self.entries.iter().any(|entry| {
+                py_eq(&entry.uuid, uuid) && entry.attrs.iter().any(|(name, _)| name == CALLBACKS)
+            })
+        })
     }
 
     /// `set_private_attr(model, key, value)`.
     ///
     /// # Errors
     ///
-    /// The `TypeError` of an instance without a hash (see [`model_hash`]).
+    /// The `TypeError` of an instance without a hash (see [`model_hash`]); `RecursionError`
+    /// of an instance deeper than [`DEPTH_LIMIT`].
     pub fn set(&mut self, instance: &Value, key: &str, value: Value) -> PyResult<()> {
-        let id = store_key(instance)?;
-        let position = match self
-            .entries
-            .iter()
-            .position(|(existing, _)| py_eq(existing, &id))
-        {
-            Some(position) => position,
-            None => {
-                self.entries.push((id, Vec::new()));
-                self.entries.len() - 1
-            }
-        };
-        let attrs = &mut self.entries[position].1;
+        let position = self.find_or_make(instance)?;
+        let attrs = &mut self.entries[position].attrs;
         match attrs.iter_mut().find(|(name, _)| name == key) {
             Some(entry) => entry.1 = value,
             None => attrs.push((key.to_owned(), value)),
         }
-        Ok(())
+        self.refresh(instance)
     }
 
     /// `get_private_attr(model, key, default)`.
     ///
     /// # Errors
     ///
-    /// The `TypeError` of an instance without a hash.
+    /// The `TypeError` of an instance without a hash; `RecursionError` of an instance or a
+    /// value deeper than [`DEPTH_LIMIT`].
     pub fn get(&self, instance: &Value, key: &str, default: Value) -> PyResult<Value> {
-        let id = store_key(instance)?;
-        Ok(self
-            .entry(&id)
-            .and_then(|attrs| attrs.iter().find(|(name, _)| name == key))
-            .map_or(Ok(default), |(_, value)| checked_clone(value))?)
+        let Some(position) = self.find(instance)? else {
+            return Ok(default);
+        };
+        match self.entries[position]
+            .attrs
+            .iter()
+            .find(|(name, _)| name == key)
+        {
+            Some((_, value)) => checked_clone(value),
+            None => Ok(default),
+        }
     }
 
     /// `del_private_attr(model, key)`.
     ///
     /// # Errors
     ///
-    /// The `TypeError` of an instance without a hash.
+    /// The `TypeError` of an instance without a hash; `RecursionError` of an instance
+    /// deeper than [`DEPTH_LIMIT`].
     pub fn del(&mut self, instance: &Value, key: &str) -> PyResult<()> {
-        let id = store_key(instance)?;
-        if let Some((_, attrs)) = self
-            .entries
-            .iter_mut()
-            .find(|(existing, _)| py_eq(existing, &id))
-        {
-            attrs.retain(|(name, _)| name != key);
+        if let Some(position) = self.find(instance)? {
+            self.entries[position].attrs.retain(|(name, _)| name != key);
         }
-        Ok(())
+        self.refresh(instance)
+    }
+
+    /// Drops the entries the instance owns: what Python does when the owner is garbage
+    /// collected. Call it before an instance with private state is dropped.
+    pub fn forget(&mut self, instance: &Value) {
+        let address = identity(instance);
+        if address.is_some() {
+            self.entries.retain(|entry| entry.owner != address);
+        }
     }
 }
 
@@ -1683,7 +1809,8 @@ const CALLBACKS: &str = "nested_value_callbacks";
 /// registered path, in the order of registration.
 ///
 /// The callbacks receive the instance after the change, the stripped path, the old value
-/// (`None` if `get_nested_value` raised) and `value` as given (not as validated).
+/// (`None` if `get_nested_value` raised) and `value` as given (not as validated). The store
+/// sees the change: the instance stays the owner of its entries (see [`PrivateStore`]).
 ///
 /// # Errors
 ///
@@ -1694,14 +1821,24 @@ const CALLBACKS: &str = "nested_value_callbacks";
 /// than [`DEPTH_LIMIT`] or of a value that would be deeper than it at its place.
 pub fn set_nested_value(
     instance: &mut Value,
-    store: &PrivateStore,
+    store: &mut PrivateStore,
     path: &str,
     value: &Value,
 ) -> PyResult<()> {
     check_depth(instance, 0)?;
     let path = path.trim_matches('/');
-    let old_value = get_nested_value(instance, path).unwrap_or(Value::None);
-    set_core(instance, path, value)?;
+    // The old value is copied only for callbacks that may be called.
+    let old_value = if store.may_call_back(instance) {
+        get_nested_value(instance, path).unwrap_or(Value::None)
+    } else {
+        Value::None
+    };
+    let before = identity(instance);
+    let changed = set_core(instance, path, value);
+    store.moved(before, identity(instance));
+    let refreshed = store.refresh(instance);
+    changed?;
+    refreshed?;
     let registry = store.get(instance, CALLBACKS, Value::Dict(Dict::new()))?;
     let Value::Dict(registry) = registry else {
         return Err(PyError::attribute(format!(

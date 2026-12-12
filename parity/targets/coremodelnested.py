@@ -104,13 +104,20 @@ def set_nested_value(
 
 
 def copy_set_nested_value(
-    model: str, data: Any, track: list[list[str]], path: str, value: Any
+    model: str,
+    data: Any,
+    track: list[list[str]],
+    before: list[list[Any]],
+    path: str,
+    value: Any,
 ) -> dict[str, Any]:
     """Register callbacks on an instance, then ``set_nested_value`` on its ``model_copy()``.
 
-    The copy has the ``_uuid`` of the instance, so the private state of the instance is
-    found for the copy while the copy compares equal to it. The outcome holds the copy, the
-    instance, the calls of the callbacks (``target is copy``) and the exception or None.
+    ``before`` holds ``[path, value]`` pairs set on the instance with ``set_nested_value``
+    before it is copied. The copy has the ``_uuid`` of the instance, so the private state
+    of the instance is found for the copy while the copy compares equal to it. The outcome
+    holds the copy, the instance, the calls of the callbacks (``target is copy``) and the
+    exception or None.
     """
     from parity.coremodelmodels import ENUMS
     from parity.pydanticcodec import decode
@@ -124,8 +131,11 @@ def copy_set_nested_value(
 
         return callback
 
+    copy: Any = None
     for tracked, name in track:
         instance.track_nested_value(tracked, make(name))
+    for before_path, before_value in before:
+        instance.set_nested_value(before_path, decode(before_value, ENUMS, MODELS))
     copy = instance.model_copy()
     error = None
     try:
@@ -857,17 +867,21 @@ def _copy_case() -> Case:
         copy_set_nested_value,
         "set_nested_value on a model_copy of an instance that registered callbacks: the "
         "copy shares the _uuid; its private state is the instance's only while the copy "
-        "compares equal to the instance.",
+        "compares equal to the instance, also after the instance changed through "
+        "set_nested_value.",
     )
     item: dict[str, Any] = {"name": "i", "value": 1}
-    calls = [
-        ("copy changed", "Item", item, [["value", "a"]], "value", 4),
-        ("copy unchanged", "Item", item, [["value", "a"]], "value", 1),
-        ("copy other field", "Item", item, [["value", "a"]], "name", "j"),
-        ("copy no callbacks", "Item", item, [], "value", 4),
+    tracked = [["value", "a"]]
+    calls: list[tuple[str, str, Any, list[list[str]], list[list[Any]], str, Any]] = [
+        ("copy changed", "Item", item, tracked, [], "value", 4),
+        ("copy unchanged", "Item", item, tracked, [], "value", 1),
+        ("copy other field", "Item", item, tracked, [], "name", "j"),
+        ("copy no callbacks", "Item", item, [], [], "value", 4),
+        ("original changed, copy equal", "Item", item, tracked, [["value", 4]], "value", 4),
+        ("original changed, copy differs", "Item", item, tracked, [["value", 4]], "value", 5),
     ]
-    for label, model, data, track, path, value in calls:
-        case.call(label, model, data, track, path, value)
+    for label, model, data, track, before, path, value in calls:
+        case.call(label, model, data, track, before, path, value)
     return case
 
 

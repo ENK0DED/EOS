@@ -206,6 +206,14 @@ fn deeper_values_raise_recursion_error() {
         recursion_error(core::merge_models(&instance, &Value::Dict(Dict::new())));
         recursion_error(core::to_json(&instance));
         recursion_error(core::reset_to_defaults(&mut instance));
+        // The store keeps a copy of the instance that registers.
+        let callback = core::function(|_, _, _, _| Ok(()));
+        recursion_error(core::track_nested_value(
+            &instance,
+            &mut store,
+            "flag",
+            &callback,
+        ));
         let data = Value::Dict(Dict::from_str_pairs(vec![(
             "payload".to_owned(),
             lists(deep),

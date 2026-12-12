@@ -10,6 +10,7 @@ use common::{build, decode, encode, exception, registry, str_arg};
 use eos_coremodel::error::PyError;
 use eos_coremodel::pydantic::{self as core, PrivateStore};
 use eos_parity::{Case, Error, Map, Report, Value as Golden};
+use eos_pydantic::model;
 use eos_pydantic::value::{Dict, Value};
 
 #[test]
@@ -162,7 +163,7 @@ fn set_nested_value_changes_validates_and_calls_back() -> Result<(), Error> {
         let value = decode(call.arg("value")?);
         target.store(std::ptr::from_ref(&instance) as usize, Ordering::SeqCst);
         if let Err(raised) =
-            core::set_nested_value(&mut instance, &store, str_arg(call, "path"), &value)
+            core::set_nested_value(&mut instance, &mut store, str_arg(call, "path"), &value)
         {
             error = Some(exception(&raised));
         }
@@ -170,6 +171,59 @@ fn set_nested_value_changes_validates_and_calls_back() -> Result<(), Error> {
         outcome.insert("model", encode(&instance));
         outcome.insert("log", Golden::List(log.lock().expect("one thread").clone()));
         outcome.insert("error", error.unwrap_or(Golden::Null));
+        report.add(call.compare_result(Golden::Map(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn set_nested_value_on_a_copy_of_the_registering_instance() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/nested/copy_set_nested_value")?.calls {
+        let mut instance = build(str_arg(call, "model"), call.arg("data")?);
+        let mut store = PrivateStore::new();
+        let log: Arc<Mutex<Vec<Golden>>> = Arc::default();
+        // The address of the copy, for `target is copy`.
+        let target = Arc::new(AtomicUsize::new(0));
+        for pair in call.arg("track")?.as_list()? {
+            let pair = pair.as_list()?;
+            let (tracked, name) = (pair[0].as_str()?, pair[1].as_str()?.to_owned());
+            let (log, target) = (Arc::clone(&log), Arc::clone(&target));
+            let callback = core::function(move |model, set_path, old, new| {
+                let same = std::ptr::from_ref(model) as usize == target.load(Ordering::SeqCst);
+                log.lock().expect("one thread").push(Golden::List(vec![
+                    Golden::from(name.as_str()),
+                    Golden::Bool(same),
+                    Golden::from(set_path),
+                    encode(old),
+                    encode(new),
+                ]));
+                Ok(())
+            });
+            if let Err(raised) = core::track_nested_value(&instance, &mut store, tracked, &callback)
+            {
+                panic!("{}: track {tracked}: {raised}", call.place());
+            }
+        }
+        for pair in call.arg("before")?.as_list()? {
+            let pair = pair.as_list()?;
+            let (path, value) = (pair[0].as_str()?, decode(&pair[1]));
+            if let Err(raised) = core::set_nested_value(&mut instance, &mut store, path, &value) {
+                panic!("{}: set {path}: {raised}", call.place());
+            }
+        }
+        let mut copy = model::model_copy(&instance, None, false);
+        let value = decode(call.arg("value")?);
+        target.store(std::ptr::from_ref(&copy) as usize, Ordering::SeqCst);
+        let error = core::set_nested_value(&mut copy, &mut store, str_arg(call, "path"), &value)
+            .err()
+            .map_or(Golden::Null, |raised| exception(&raised));
+        let mut outcome = Map::new();
+        outcome.insert("model", encode(&copy));
+        outcome.insert("original", encode(&instance));
+        outcome.insert("log", Golden::List(log.lock().expect("one thread").clone()));
+        outcome.insert("error", error);
         report.add(call.compare_result(Golden::Map(outcome)));
     }
     report.finish();

@@ -239,20 +239,32 @@ fn field_extra_description_deprecated_and_examples() -> Result<(), Error> {
 
 /// The steps of `private_attr_steps` on two new instances.
 fn private_steps(model_name: &str, steps: &[Golden]) -> PyResult<Golden> {
-    let first = try_build(model_name, &Golden::Map(Map::new()))?;
-    let second = try_build(model_name, &Golden::Map(Map::new()))?;
+    let mut first = try_build(model_name, &Golden::Map(Map::new()))?;
+    let mut second = try_build(model_name, &Golden::Map(Map::new()))?;
     let mut store = PrivateStore::new();
     let mut results = Vec::new();
     for step in steps {
         let step = step.as_list().expect("a step");
         let op = step[0].as_str().expect("an op");
-        let instance = if step[1].as_str().expect("an instance") == "first" {
-            &first
-        } else {
-            &second
-        };
+        let is_first = step[1].as_str().expect("an instance") == "first";
+        if op == "copy" {
+            // `instance = first.model_copy()`: the copy has the `_uuid` of `first`.
+            let copy = model::model_copy(&first, None, false);
+            if is_first {
+                first = copy;
+            } else {
+                second = copy;
+            }
+            results.push(Golden::Null);
+            continue;
+        }
+        let instance = if is_first { &mut first } else { &mut second };
         let key = step[2].as_str().expect("a key");
         match op {
+            "assign" => {
+                model::setattr(instance, key, decode(&step[3]))?;
+                results.push(Golden::Null);
+            }
             "set" => {
                 store.set(instance, key, decode(&step[3]))?;
                 results.push(Golden::Null);

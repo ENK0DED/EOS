@@ -32,17 +32,17 @@ fn an_indent_wider_than_the_limit_is_a_memory_error() {
 #[test]
 fn a_list_extended_beyond_the_limit_is_a_memory_error() {
     let mut instance = build("Settings", &Golden::map([("name", Golden::from("n"))]));
-    let store = PrivateStore::new();
+    let mut store = PrivateStore::new();
     let path = format!("numbers/{LIST_EXTENSION_LIMIT}");
-    let error = core::set_nested_value(&mut instance, &store, &path, &Value::from(1))
+    let error = core::set_nested_value(&mut instance, &mut store, &path, &Value::from(1))
         .expect_err("refused before the allocation");
     assert_eq!(error.class, "MemoryError");
     let huge = format!("numbers/{}", "9".repeat(30));
     let error =
-        core::set_nested_value(&mut instance, &store, &huge, &Value::from(1)).expect_err("refused");
+        core::set_nested_value(&mut instance, &mut store, &huge, &Value::from(1)).expect_err("refused");
     assert_eq!(error.class, "MemoryError");
     // Below the limit the list grows: index 3 of an empty list appends four items.
-    core::set_nested_value(&mut instance, &store, "numbers/3", &Value::from(7))
+    core::set_nested_value(&mut instance, &mut store, "numbers/3", &Value::from(7))
         .expect("a short extension");
     let item = core::get_nested_value(&instance, "numbers/3").expect("the item");
     assert!(matches!(item, Value::Int(Int::Small(7))));
