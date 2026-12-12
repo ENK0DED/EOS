@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "pvlib/pvsystem/_parse_raw_sam_df_errors",
  "function": "parity.targets.pvlibmodel:parse_raw_sam_df",
- "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError), a first row with two fields beyond the header (ParserError). A file with a header only is an empty database; a first row with one field beyond the header makes the first column an index without a name. The parameter ADRCoefficients, which pvlib turns into lists of floats: the AttributeError of a value that is not text, the ValueError of float() for a word that is not a number, and the errors of storing the lists in a frame of dtype str (TypeError, and ValueError 'assignment destination is read-only' if the first list is empty).",
+ "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError), a first row with two fields beyond the header (ParserError). A file with a header only is an empty database; a first row with one field beyond the header makes the first column an index without a name. The parameter ADRCoefficients, which pvlib turns into lists of floats: the AttributeError of a value that is not text, the ValueError of float() for a word that is not a number, and the errors of storing the lists in a frame of dtype str (ValueError 'assignment destination is read-only' if ADRCoefficients is the only parameter and the first list is empty or holds only NaN, TypeError otherwise).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -429,6 +429,86 @@
    "raises": {
     "type": "AttributeError",
     "message": "'float' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, a NaN list first",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[NaN]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "assignment destination is read-only"
+   }
+  },
+  {
+   "label": "ADRCoefficients, a NaN list before a list",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[+NaN -nan]\ny,[1]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "assignment destination is read-only"
+   }
+  },
+  {
+   "label": "ADRCoefficients, NaN and a number first",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[nan 1]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, a list before a NaN list",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1]\ny,[NaN]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, text frame, an empty list first",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[],t"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, text frame, a NaN list first",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[NaN],t\ny,[],t"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients last, text frame, an empty list first",
+   "args": {
+    "csv": "Name,B,ADRCoefficients\nUnits,,\n[0],,\nx,t,[]\ny,t,[1]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients last, text frame, a NaN list first",
+   "args": {
+    "csv": "Name,B,ADRCoefficients\nUnits,,\n[0],,\nx,t,[NaN]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
    }
   }
  ]

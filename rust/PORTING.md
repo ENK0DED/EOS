@@ -905,7 +905,9 @@ cases named are in `parity/golden/pvlib/`.
   the texts as they are, `NA` included; then pvlib's `.str` raises its `AttributeError`.
   pvlib turns `ADRCoefficients` into lists of floats and raises for a value that is not
   text (`AttributeError`), a word that `float()` refuses (`ValueError`) and for lists in a
-  frame of dtype str (`TypeError`, or `ValueError` if the first list is empty). Every
+  frame of dtype str (`ValueError` "assignment destination is read-only" where
+  `ADRCoefficients` is the only parameter and the first list is empty or holds only
+  NaN, `TypeError` otherwise). Every
   exception of pandas and pvlib comes before the port's own refusal. Files that the port
   does not hold are refused with `SamError::Unsupported` and are meant to give no other
   table: NaN product names, ints beyond signed 64 bits that stay ints, chunks of

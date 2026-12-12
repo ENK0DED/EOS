@@ -3174,8 +3174,9 @@ def _database_cases() -> list[Case]:
         "The parameter ADRCoefficients, which pvlib turns into lists of floats: the "
         "AttributeError of a value that is not text, the ValueError of float() for a "
         "word that is not a number, and the errors of storing the lists in a frame of "
-        "dtype str (TypeError, and ValueError 'assignment destination is read-only' if "
-        "the first list is empty).",
+        "dtype str (ValueError 'assignment destination is read-only' if ADRCoefficients "
+        "is the only parameter and the first list is empty or holds only NaN, TypeError "
+        "otherwise).",
     )
     broken.call("empty", "")
     broken.call("blank lines only", "\n\n")
@@ -3222,6 +3223,20 @@ def _database_cases() -> list[Case]:
         "ADRCoefficients, an unsigned int": f"{adr}x,{2**63}",
         "ADRCoefficients, a big int": f"{adr}x,{big}",
         "ADRCoefficients, missing and a big int": f"{adr}x,\ny,{big}",
+        # Review 3, finding 1: a list of NaN counts as an empty one, and only where
+        # ADRCoefficients is the only parameter.
+        "ADRCoefficients, a NaN list first": f"{adr}x,[NaN]",
+        "ADRCoefficients, a NaN list before a list": f"{adr}x,[+NaN -nan]\ny,[1]",
+        "ADRCoefficients, NaN and a number first": f"{adr}x,[nan 1]",
+        "ADRCoefficients, a list before a NaN list": f"{adr}x,[1]\ny,[NaN]",
+        "ADRCoefficients, text frame, an empty list first": f"{adr_b}x,[],t",
+        "ADRCoefficients, text frame, a NaN list first": f"{adr_b}x,[NaN],t\ny,[],t",
+        "ADRCoefficients last, text frame, an empty list first": (
+            "Name,B,ADRCoefficients\nUnits,,\n[0],,\nx,t,[]\ny,t,[1]"
+        ),
+        "ADRCoefficients last, text frame, a NaN list first": (
+            "Name,B,ADRCoefficients\nUnits,,\n[0],,\nx,t,[NaN]"
+        ),
     }.items():
         broken.call(label, text)
 

@@ -89,10 +89,12 @@ pub enum SamError {
     /// `ValueError` of `float`).
     AdrNotNumber(FloatError),
     /// The lists of floats pvlib makes of `ADRCoefficients` do not go into a frame of
-    /// dtype str (`TypeError`).
+    /// dtype str (`TypeError`): where `ADRCoefficients` is one of several parameters, or
+    /// the only one and the first list holds a number other than NaN.
     AdrInStrFrame,
-    /// The first list of floats pvlib makes of `ADRCoefficients` is empty, which a frame of
-    /// dtype str refuses as `ValueError: assignment destination is read-only`.
+    /// `ADRCoefficients` is the only parameter of a frame of dtype str and the first list
+    /// of floats pvlib makes of it is empty or holds only NaN
+    /// (`ValueError: assignment destination is read-only` of numpy).
     AdrReadOnly,
     /// The port does not read the file (see [`Unsupported`]).
     Unsupported(Unsupported),
@@ -458,7 +460,8 @@ fn adr_words(text: &str) -> impl Iterator<Item = &str> {
 }
 
 /// Returns what `pvlib/pvsystem.py:_parse_raw_sam_df` does with the parameter
-/// `ADRCoefficients`, the column `column` of a file whose frame has dtype `dtype`:
+/// `ADRCoefficients`, the column `column` of a file of `parameters` parameters whose frame
+/// has dtype `dtype`:
 ///
 /// ```python
 /// df.loc[ad_ce] = df.loc[ad_ce].map(lambda x: list(
@@ -471,26 +474,34 @@ fn adr_words(text: &str) -> impl Iterator<Item = &str> {
 /// # Errors
 ///
 /// The exceptions pvlib raises: [`SamError::AdrNotText`] and [`SamError::AdrNotNumber`] of
-/// the first product they occur for, then [`SamError::AdrReadOnly`] and
-/// [`SamError::AdrInStrFrame`] for the lists of a frame of dtype str.
-fn adr_coefficients(column: &Column, products: usize, dtype: Dtype) -> Result<bool, SamError> {
-    let mut first_empty = false;
+/// the first product they occur for, once every word is read; then
+/// [`SamError::AdrReadOnly`] and [`SamError::AdrInStrFrame`] for the lists of a frame of
+/// dtype str.
+fn adr_coefficients(
+    column: &Column,
+    products: usize,
+    parameters: usize,
+    dtype: Dtype,
+) -> Result<bool, SamError> {
+    let mut first_missing = false;
     for row in 0..products {
         let text = python_value(column, row, dtype).map_err(SamError::AdrNotText)?;
-        let mut words = 0;
+        let mut only_nan = true;
         for word in adr_words(text) {
-            pystr::float(word).map_err(SamError::AdrNotNumber)?;
-            words += 1;
+            only_nan &= pystr::float(word).map_err(SamError::AdrNotNumber)?.is_nan();
         }
         if row == 0 {
-            first_empty = words == 0;
+            first_missing = only_nan;
         }
     }
     match dtype {
         _ if products == 0 => Ok(false),
-        // numpy assigns the first list as a sequence to the read-only values of the str
-        // array, which refuses an empty one before the type of its elements matters.
-        Dtype::Str if first_empty => Err(SamError::AdrReadOnly),
+        // With one parameter, pandas 3.1.1 sets the row through `Block.setitem`: where the
+        // first list is empty or holds only NaN, the check of the StringArray passes and
+        // the write into its numpy array raises the ValueError; any other first list
+        // fails the check (TypeError). With several parameters it sets the row through
+        // `self.values[:] = values`, whose check fails for every list (TypeError).
+        Dtype::Str if parameters == 1 && first_missing => Err(SamError::AdrReadOnly),
         Dtype::Str => Err(SamError::AdrInStrFrame),
         _ => Ok(true),
     }
@@ -723,7 +734,7 @@ impl SamDatabase {
             .collect();
         let (dtype, big) = frame_dtype(&table.data);
         let adr_lists = match parameters.iter().position(|name| name == "ADRCoefficients") {
-            Some(row) => adr_coefficients(&table.data[row], names.len(), dtype)?,
+            Some(row) => adr_coefficients(&table.data[row], names.len(), parameters.len(), dtype)?,
             None => false,
         };
         let names = names
