@@ -19,7 +19,7 @@ use num_bigint::BigInt;
 
 use crate::json::{JsonOut, NanMode, write_json};
 use crate::schema::{Default, Extra, ModelClass, Type};
-use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set};
+use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set, unhashable_type};
 
 /// The keywords of `model_dump` and `model_dump_json`.
 #[derive(Debug, Clone, Default)]
@@ -890,6 +890,18 @@ fn nested(options: &DumpOptions) -> DumpOptions {
 // Python mode
 // --------------------------------------------------------------------------------------
 
+/// `PySet::new` of the dumped items: the `TypeError` of the first unhashable item (a model
+/// dumps to a dict).
+fn hashed_set(items: Vec<Value>) -> Result<Vec<Value>, SerializationError> {
+    match items.iter().find_map(unhashable_type) {
+        Some(name) => Err(SerializationError {
+            class: "TypeError",
+            message: format!("unhashable type: '{name}'"),
+        }),
+        None => Ok(py_set(items)),
+    }
+}
+
 fn to_python(
     value: &Value,
     include: Option<&Value>,
@@ -977,8 +989,8 @@ fn to_python(
         }
         Value::List(list) => Value::List(items(list, true)?),
         Value::Tuple(tuple) => Value::Tuple(items(tuple, true)?),
-        Value::Set(set) => Value::Set(py_set(items(set, false)?)),
-        Value::FrozenSet(set) => Value::FrozenSet(py_set(items(set, false)?)),
+        Value::Set(set) => Value::Set(hashed_set(items(set, false)?)?),
+        Value::FrozenSet(set) => Value::FrozenSet(hashed_set(items(set, false)?)?),
         Value::Dict(dict) => {
             let mut output = Dict::new();
             for (key, item) in dict.iter() {

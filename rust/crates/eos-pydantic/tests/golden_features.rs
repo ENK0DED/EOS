@@ -649,6 +649,23 @@ fn registry() -> &'static Registry {
                 Field::factory("set", || Value::Set(Vec::new())),
             )
             .build();
+        let any_containers = ModelBuilder::new("AnyContainers")
+            .field(
+                "anyset",
+                Type::set(Type::Any),
+                Field::factory("set", || Value::Set(Vec::new())),
+            )
+            .field(
+                "anylist",
+                Type::list(Type::Any),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "anytuple",
+                Type::tuple_of(Type::Any),
+                Field::default(Value::Tuple(Vec::new())),
+            )
+            .build();
         let frozen = ModelBuilder::new("Frozen")
             .config(Config {
                 frozen: true,
@@ -1166,6 +1183,7 @@ fn registry() -> &'static Registry {
             &raising,
             &needs_field,
             &tuple_set,
+            &any_containers,
             &frozen,
             &assigned,
             &grow_after,

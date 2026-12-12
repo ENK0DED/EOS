@@ -15,7 +15,7 @@ use crate::json::{JsonValue, number_int};
 use crate::schema::ModelClass;
 use crate::value::{
     Dict, EnumClass, EnumKind, EnumMember, Int, PyErrorValue, Value, int_of_whole_float, py_eq,
-    py_set,
+    py_hashable, py_set,
 };
 
 // --------------------------------------------------------------------------------------
@@ -694,7 +694,13 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             lengths,
             strict,
         } => {
-            let (items, exact) = sequence(input, state.strict_or(*strict), SequenceKind::List)?;
+            let mut pairs = Vec::new();
+            let (items, exact) = sequence(
+                input,
+                state.strict_or(*strict),
+                SequenceKind::List,
+                &mut pairs,
+            )?;
             if !exact {
                 state.floor_exactness(Exactness::Lax);
             }
@@ -713,7 +719,13 @@ pub fn validate(schema: &CoreSchema, input: Input<'_>, state: &mut State) -> Val
             lengths,
             strict,
         } => {
-            let (items, exact) = sequence(input, state.strict_or(*strict), SequenceKind::Set)?;
+            let mut pairs = Vec::new();
+            let (items, exact) = sequence(
+                input,
+                state.strict_or(*strict),
+                SequenceKind::Set,
+                &mut pairs,
+            )?;
             if !exact {
                 state.floor_exactness(Exactness::Lax);
             }
@@ -1651,11 +1663,14 @@ impl<'a> Item<'a> {
 }
 
 /// `validate_list`, `validate_tuple` and `validate_set`: the items of a sequence input and
-/// whether it was the exact type.
+/// whether it was the exact type. In lax mode a model is an iterable that is not a mapping
+/// (`extract_sequence_iterable`): `BaseModel.__iter__` yields the `(name, value)` pairs of
+/// `__dict__` without a leading underscore, then those of the extra, kept in `pairs`.
 fn sequence<'a>(
     input: Input<'a>,
     strict: bool,
     kind: SequenceKind,
+    pairs: &'a mut Vec<Value>,
 ) -> ValResult<(Vec<Item<'a>>, bool)> {
     let type_error = match kind {
         SequenceKind::List => "list_type",
@@ -1677,10 +1692,32 @@ fn sequence<'a>(
                     | Value::FrozenSet(items),
                     _,
                 ) if !strict => (items, false),
+                (Value::Model(model), _) if !strict => {
+                    pairs.extend(
+                        model
+                            .dict
+                            .iter()
+                            .filter(|(key, _)| !key.starts_with('_'))
+                            .chain(model.extra.iter().flatten())
+                            .map(|(key, value)| {
+                                Value::Tuple(vec![Value::Str(key.clone()), value.clone()])
+                            }),
+                    );
+                    (&*pairs, false)
+                }
                 _ => return Err(error(type_error, input)),
             };
             Ok((items.iter().map(Item::Py).collect(), exact))
         }
+    }
+}
+
+/// The length pydantic-core reports in `too_long`: `None` for an input it iterates without a
+/// length (`generic_len` of a model is `None`).
+fn known_length(input: Input<'_>, length: usize) -> Option<usize> {
+    match input {
+        Input::Py(Value::Model(_)) => None,
+        _ => Some(length),
     }
 }
 
@@ -1727,7 +1764,12 @@ fn validate_list_items(
         if let Some(max_length) = max_length
             && index + 1 > max_length
         {
-            return Err(too_long("List", max_length, Some(items.len()), input));
+            return Err(too_long(
+                "List",
+                max_length,
+                known_length(input, items.len()),
+                input,
+            ));
         }
         match result {
             Ok(value) => output.push(value),
@@ -1762,6 +1804,16 @@ fn validate_set_items(
     let mut errors = Vec::new();
     for (index, item) in items.iter().enumerate() {
         match validate(schema, item.input(), state) {
+            // `validate_add`: `set.add` raises TypeError for an item without a hash.
+            Ok(value) if !py_hashable(&value) => {
+                errors.push(
+                    LineError::new(
+                        ErrorKind::simple("set_item_not_hashable"),
+                        item.input().to_value(),
+                    )
+                    .with_outer(LocItem::from(index)),
+                );
+            }
             Ok(value) => {
                 if !output.iter().any(|existing| py_eq(existing, &value)) {
                     distinct += 1;
@@ -1837,7 +1889,7 @@ impl<'a> Counting<'a, '_> {
 /// The output and the errors of a tuple validation in progress (`validators/tuple.rs`).
 struct TupleRun<'i> {
     input: Input<'i>,
-    actual_length: usize,
+    actual_length: Option<usize>,
     max_length: Option<usize>,
     output: Vec<Value>,
     errors: Vec<LineError>,
@@ -1845,7 +1897,7 @@ struct TupleRun<'i> {
 
 impl TupleRun<'_> {
     fn too_long(&self, max_length: usize) -> ValError {
-        too_long("Tuple", max_length, Some(self.actual_length), self.input)
+        too_long("Tuple", max_length, self.actual_length, self.input)
     }
 
     /// `push_output_item`: the `max_length` of the schema is checked after every item.
@@ -1913,13 +1965,19 @@ fn validate_tuple(
     input: Input<'_>,
     state: &mut State,
 ) -> ValResult<Value> {
-    let (values, exact) = sequence(input, state.strict_or(strict), SequenceKind::Tuple)?;
+    let mut pairs = Vec::new();
+    let (values, exact) = sequence(
+        input,
+        state.strict_or(strict),
+        SequenceKind::Tuple,
+        &mut pairs,
+    )?;
     if !exact {
         state.floor_exactness(Exactness::Lax);
     }
     let mut run = TupleRun {
         input,
-        actual_length: values.len(),
+        actual_length: known_length(input, values.len()),
         max_length: lengths.max_length,
         output: Vec::with_capacity(values.len().min(validators.len().max(1))),
         errors: Vec::new(),

@@ -158,6 +158,7 @@ fn templates(type_name: &str) -> (&'static str, Option<&'static str>) {
             "Input should be a valid set",
             Some("Input should be a valid array"),
         ),
+        "set_item_not_hashable" => ("Set items should be hashable", None),
         "frozen_set_type" => (
             "Input should be a valid frozenset",
             Some("Input should be a valid array"),

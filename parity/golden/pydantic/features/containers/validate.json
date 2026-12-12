@@ -41,6 +41,4819 @@
  },
  "calls": [
   {
+   "label": "Containers python items=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 1],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "b", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "2 validation errors for Containers\nitems.0\n  Input should be a valid integer [type=int_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nitems.1\n  Input should be a valid integer [type=int_type, input_value=('b', 'b'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid integer\",\"input\":[\"b\",\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict items=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems\n  Input should be a valid list [type=list_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"items\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python items=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 1],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "b", ""],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 2],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "q", 2],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "3 validation errors for Containers\nitems.0\n  Input should be a valid integer [type=int_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nitems.1\n  Input should be a valid integer [type=int_type, input_value=('b', ''), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nitems.2\n  Input should be a valid integer [type=int_type, input_value=('q', 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid integer\",\"input\":[\"b\",\"\"],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"items\",2],\"msg\":\"Input should be a valid integer\",\"input\":[\"q\",2],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict items=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems\n  Input should be a valid list [type=list_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"items\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python items=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 0],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems.0\n  Input should be a valid integer [type=int_type, input_value=('a', 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",0],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict items=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems\n  Input should be a valid list [type=list_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"items\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python items=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "tuple",
+        "root",
+        ["list", 3]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems.0\n  Input should be a valid integer [type=int_type, input_value=('root', [3]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"root\",[3]],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict items=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "items": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nitems\n  Input should be a valid list [type=list_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"items\"],\"msg\":\"Input should be a valid list\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python variadic=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 0],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 1],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "b", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "2 validation errors for Containers\nvariadic.0\n  Input should be a valid number [type=float_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nvariadic.1\n  Input should be a valid number [type=float_type, input_value=('b', 'b'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"variadic\",0],\"msg\":\"Input should be a valid number\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"variadic\",1],\"msg\":\"Input should be a valid number\",\"input\":[\"b\",\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict variadic=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "variadic"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic\n  Input should be a valid tuple [type=tuple_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"variadic\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python variadic=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 0],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 1],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "b", ""],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 2],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "q", 2],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for Containers\nvariadic.0\n  Input should be a valid number [type=float_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nvariadic.1\n  Input should be a valid number [type=float_type, input_value=('b', ''), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\nvariadic.2\n  Input should be a valid number [type=float_type, input_value=('q', 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"variadic\",0],\"msg\":\"Input should be a valid number\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"variadic\",1],\"msg\":\"Input should be a valid number\",\"input\":[\"b\",\"\"],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"variadic\",2],\"msg\":\"Input should be a valid number\",\"input\":[\"q\",2],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict variadic=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "variadic"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic\n  Input should be a valid tuple [type=tuple_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"variadic\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python variadic=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 0],
+       "msg": "Input should be a valid number",
+       "input": ["tuple", "a", 0],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic.0\n  Input should be a valid number [type=float_type, input_value=('a', 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"variadic\",0],\"msg\":\"Input should be a valid number\",\"input\":[\"a\",0],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict variadic=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "variadic"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic\n  Input should be a valid tuple [type=tuple_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"variadic\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python variadic=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "variadic", 0],
+       "msg": "Input should be a valid number",
+       "input": [
+        "tuple",
+        "root",
+        ["list", 3]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic.0\n  Input should be a valid number [type=float_type, input_value=('root', [3]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"variadic\",0],\"msg\":\"Input should be a valid number\",\"input\":[\"root\",[3]],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict variadic=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "variadic": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "variadic"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nvariadic\n  Input should be a valid tuple [type=tuple_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"variadic\"],\"msg\":\"Input should be a valid tuple\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python pair=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "pair", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "pair", 1],
+       "msg": "Input should be a valid string",
+       "input": ["tuple", "b", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "2 validation errors for Containers\npair.0\n  Input should be a valid integer [type=int_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\npair.1\n  Input should be a valid string [type=string_type, input_value=('b', 'b'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"pair\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"string_type\",\"loc\":[\"pair\",1],\"msg\":\"Input should be a valid string\",\"input\":[\"b\",\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict pair=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\npair\n  Input should be a valid tuple [type=tuple_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python pair=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "pair"],
+       "msg": "Tuple should have at most 2 items after validation, not more",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "ctx": {
+        "field_type": "Tuple",
+        "max_length": 2,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for Containers\npair\n  Tuple should have at most 2 items after validation, not more [type=too_long, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"pair\"],\"msg\":\"Tuple should have at most 2 items after validation, not more\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"ctx\":{\"field_type\":\"Tuple\",\"max_length\":2,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict pair=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\npair\n  Input should be a valid tuple [type=tuple_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python pair=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "pair", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 0],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "pair", 1],
+       "msg": "Field required",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for Containers\npair.0\n  Input should be a valid integer [type=int_type, input_value=('a', 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\npair.1\n  Field required [type=missing, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"pair\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",0],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"missing\",\"loc\":[\"pair\",1],\"msg\":\"Field required\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict pair=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\npair\n  Input should be a valid tuple [type=tuple_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python pair=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "pair", 0],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "tuple",
+        "root",
+        ["list", 3]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "missing",
+       "loc": ["tuple", "pair", 1],
+       "msg": "Field required",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "2 validation errors for Containers\npair.0\n  Input should be a valid integer [type=int_type, input_value=('root', [3]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\npair.1\n  Field required [type=missing, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"pair\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"root\",[3]],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"missing\",\"loc\":[\"pair\",1],\"msg\":\"Field required\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict pair=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "pair": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for Containers\npair\n  Input should be a valid tuple [type=tuple_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"pair\"],\"msg\":\"Input should be a valid tuple\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python numbers=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 1],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "b", "b"],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "2 validation errors for Containers\nnumbers.0\n  Input should be a valid integer [type=int_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnumbers.1\n  Input should be a valid integer [type=int_type, input_value=('b', 'b'), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"numbers\",1],\"msg\":\"Input should be a valid integer\",\"input\":[\"b\",\"b\"],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict numbers=Inner(a=1, b='b')",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers\n  Input should be a valid set [type=set_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python numbers=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 1],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "b", ""],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      },
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 2],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "q", 2],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "3 validation errors for Containers\nnumbers.0\n  Input should be a valid integer [type=int_type, input_value=('a', 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnumbers.1\n  Input should be a valid integer [type=int_type, input_value=('b', ''), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type\nnumbers.2\n  Input should be a valid integer [type=int_type, input_value=('q', 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",1],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"numbers\",1],\"msg\":\"Input should be a valid integer\",\"input\":[\"b\",\"\"],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"},{\"type\":\"int_type\",\"loc\":[\"numbers\",2],\"msg\":\"Input should be a valid integer\",\"input\":[\"q\",2],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict numbers=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers\n  Input should be a valid set [type=set_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python numbers=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer",
+       "input": ["tuple", "a", 0],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers.0\n  Input should be a valid integer [type=int_type, input_value=('a', 0), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"a\",0],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict numbers=Frozen(a=0)",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers\n  Input should be a valid set [type=set_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers python numbers=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer",
+       "input": [
+        "tuple",
+        "root",
+        ["list", 3]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers.0\n  Input should be a valid integer [type=int_type, input_value=('root', [3]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer\",\"input\":[\"root\",[3]],\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Containers strict numbers=Numbers(root=[3])",
+   "args": {
+    "model": "Containers",
+    "data": {
+     "numbers": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Containers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for Containers\nnumbers\n  Input should be a valid set [type=set_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid set\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ListBounds python items=Containers()",
+   "args": {
+    "model": "ListBounds",
+    "data": {
+     "items": [
+      "model",
+      "Containers",
+      {
+       "items": ["list"],
+       "variadic": ["tuple"],
+       "pair": ["tuple", 0, ""],
+       "numbers": ["set"],
+       "mapping": {},
+       "by_int": {}
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "ListBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "items"],
+       "msg": "List should have at most 3 items after validation, not more",
+       "input": [
+        "model",
+        "Containers",
+        {
+         "items": ["list"],
+         "variadic": ["tuple"],
+         "pair": ["tuple", 0, ""],
+         "numbers": ["set"],
+         "mapping": {},
+         "by_int": {}
+        },
+        [],
+        null
+       ],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 3,
+        "actual_length": null
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for ListBounds\nitems\n  List should have at most 3 items after validation, not more [type=too_long, input_value=Containers(items=[], vari..., mapping={}, by_int={}), input_type=Containers]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"items\"],\"msg\":\"List should have at most 3 items after validation, not more\",\"input\":{\"items\":[],\"variadic\":[],\"pair\":[0,\"\"],\"numbers\":[],\"mapping\":{},\"by_int\":{}},\"ctx\":{\"field_type\":\"List\",\"max_length\":3,\"actual_length\":null},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "set_item_not_hashable",
+       "loc": ["tuple", "anyset", 0],
+       "msg": "Set items should be hashable",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/set_item_not_hashable"
+      },
+      {
+       "type": "set_item_not_hashable",
+       "loc": ["tuple", "anyset", 1],
+       "msg": "Set items should be hashable",
+       "input": {
+        "n": "2"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/set_item_not_hashable"
+      }
+     ],
+     "str": "2 validation errors for AnyContainers\nanyset.0\n  Set items should be hashable [type=set_item_not_hashable, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_item_not_hashable\nanyset.1\n  Set items should be hashable [type=set_item_not_hashable, input_value={'n': '2'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_item_not_hashable",
+     "json": {
+      "ok": "[{\"type\":\"set_item_not_hashable\",\"loc\":[\"anyset\",0],\"msg\":\"Set items should be hashable\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/set_item_not_hashable\"},{\"type\":\"set_item_not_hashable\",\"loc\":[\"anyset\",1],\"msg\":\"Set items should be hashable\",\"input\":{\"n\":\"2\"},\"url\":\"https://errors.pydantic.dev/2.14/v/set_item_not_hashable\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=[[1], {'n': '2'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[[1],{\"n\":\"2\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_item_not_hashable",
+       "loc": ["tuple", "anyset", 0],
+       "msg": "Set items should be hashable",
+       "input": [
+        "tuple",
+        1,
+        ["list", 2]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_item_not_hashable"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset.0\n  Set items should be hashable [type=set_item_not_hashable, input_value=(1, [2]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_item_not_hashable",
+     "json": {
+      "ok": "[{\"type\":\"set_item_not_hashable\",\"loc\":[\"anyset\",0],\"msg\":\"Set items should be hashable\",\"input\":[1,[2]],\"url\":\"https://errors.pydantic.dev/2.14/v/set_item_not_hashable\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=[(1, [2])], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[[1,[2]]],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={(1, 2), 'x'}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": [
+        "set",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        ["list", 1, 2],
+        "x"
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[[1,2],\"x\"],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=[(1, 2), 'x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[[1,2],\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_item_not_hashable",
+       "loc": ["tuple", "anyset", 0],
+       "msg": "Set items should be hashable",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_item_not_hashable"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset.0\n  Set items should be hashable [type=set_item_not_hashable, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_item_not_hashable",
+     "json": {
+      "ok": "[{\"type\":\"set_item_not_hashable\",\"loc\":[\"anyset\",0],\"msg\":\"Set items should be hashable\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/set_item_not_hashable\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        [
+         "model",
+         "Inner",
+         {
+          "a": 1,
+          "b": "b"
+         },
+         ["a"],
+         null
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=[Inner(a=1, b='b')], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[{\"a\":1,\"b\":\"b\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={Frozen(a=0)}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "raised": ["TypeError", "unhashable type: 'dict'"]
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        {
+         "a": 0
+        }
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[{\"a\":0}],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "list",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=[Frozen(a=0)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[{\"a\":0}],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={('a', 1), ('b', 'b')}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": [
+        "set",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", "b"]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[[\"a\",1],[\"b\",\"b\"]],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={('a', 1), ('b', ''), ('q', 2)}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": [
+        "set",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", ""],
+        ["list", "q", 2]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[[\"a\",1],[\"b\",\"\"],[\"q\",2]],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={('a', 0)}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        ["tuple", "a", 0]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": [
+        "set",
+        ["tuple", "a", 0]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        ["list", "a", 0]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[[\"a\",0]],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anyset=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_item_not_hashable",
+       "loc": ["tuple", "anyset", 0],
+       "msg": "Set items should be hashable",
+       "input": [
+        "tuple",
+        "root",
+        ["list", 3]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_item_not_hashable"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset.0\n  Set items should be hashable [type=set_item_not_hashable, input_value=('root', [3]), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_item_not_hashable",
+     "json": {
+      "ok": "[{\"type\":\"set_item_not_hashable\",\"loc\":[\"anyset\",0],\"msg\":\"Set items should be hashable\",\"input\":[\"root\",[3]],\"url\":\"https://errors.pydantic.dev/2.14/v/set_item_not_hashable\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anyset=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "set_type",
+       "loc": ["tuple", "anyset"],
+       "msg": "Input should be a valid set",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/set_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanyset\n  Input should be a valid set [type=set_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/set_type",
+     "json": {
+      "ok": "[{\"type\":\"set_type\",\"loc\":[\"anyset\"],\"msg\":\"Input should be a valid set\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/set_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[[1], {'n': '2'}], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1],{\"n\":\"2\"}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[[1], {'n': '2'}], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1],{\"n\":\"2\"}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[(1, [2])], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        [
+         "list",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1,[2]]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[(1, [2])], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        [
+         "list",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1,[2]]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[(1, 2), 'x'], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", 1, 2],
+        "x"
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1,2],\"x\"],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[(1, 2), 'x'], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", 1, 2],
+        "x"
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[1,2],\"x\"],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[Inner(a=1, b='b')], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "model",
+         "Inner",
+         {
+          "a": 1,
+          "b": "b"
+         },
+         ["a"],
+         null
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[{\"a\":1,\"b\":\"b\"}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[Inner(a=1, b='b')], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "model",
+         "Inner",
+         {
+          "a": 1,
+          "b": "b"
+         },
+         ["a"],
+         null
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[{\"a\":1,\"b\":\"b\"}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[Frozen(a=0)], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        {
+         "a": 0
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        {
+         "a": 0
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[{\"a\":0}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[Frozen(a=0)], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        {
+         "a": 0
+        }
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        {
+         "a": 0
+        }
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[{\"a\":0}],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[('a', 1), ('b', 'b')], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", "b"]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[\"a\",1],[\"b\",\"b\"]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "anylist"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanylist\n  Input should be a valid list [type=list_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"anylist\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[('a', 1), ('b', ''), ('q', 2)], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", ""],
+        ["list", "q", 2]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[\"a\",1],[\"b\",\"\"],[\"q\",2]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "anylist"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanylist\n  Input should be a valid list [type=list_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"anylist\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[('a', 0)], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 0]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        ["tuple", "a", 0]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        ["list", "a", 0]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[\"a\",0]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "anylist"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanylist\n  Input should be a valid list [type=list_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"anylist\"],\"msg\":\"Input should be a valid list\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anylist=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[('root', [3])], anytuple=())"
+     },
+     "fields_set": ["anylist"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         "root",
+         ["list", 3]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      },
+      ["anylist"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": [
+        "list",
+        [
+         "tuple",
+         "root",
+         ["list", 3]
+        ]
+       ],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": [
+        "list",
+        [
+         "list",
+         "root",
+         ["list", 3]
+        ]
+       ],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[[\"root\",[3]]],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anylist=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anylist": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "anylist"],
+       "msg": "Input should be a valid list",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanylist\n  Input should be a valid list [type=list_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"anylist\"],\"msg\":\"Input should be a valid list\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=([1], {'n': '2'}))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[1],{\"n\":\"2\"}]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=[[1], {'n': '2'}]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      ["list", 1],
+      {
+       "n": "2"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        ["list", 1],
+        {
+         "n": "2"
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=[[1], {'n': '2'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[[1],{\"n\":\"2\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=((1, [2]),))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        [
+         "list",
+         1,
+         ["list", 2]
+        ]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[1,[2]]]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=[(1, [2])]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "tuple",
+       1,
+       ["list", 2]
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        [
+         "tuple",
+         1,
+         ["list", 2]
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=[(1, [2])], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[[1,[2]]],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=((1, 2), 'x'))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", 1, 2],
+        "x"
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", 1, 2],
+        "x"
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        ["list", 1, 2],
+        "x"
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[1,2],\"x\"]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=[(1, 2), 'x']",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      ["tuple", 1, 2],
+      "x"
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        ["tuple", 1, 2],
+        "x"
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=[(1, 2), 'x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[[1,2],\"x\"],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(Inner(a=1, b='b'),))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "model",
+         "Inner",
+         {
+          "a": 1,
+          "b": "b"
+         },
+         ["a"],
+         null
+        ]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        {
+         "a": 1,
+         "b": "b"
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[{\"a\":1,\"b\":\"b\"}]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=[Inner(a=1, b='b')]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "model",
+       "Inner",
+       {
+        "a": 1,
+        "b": "b"
+       },
+       ["a"],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        [
+         "model",
+         "Inner",
+         {
+          "a": 1,
+          "b": "b"
+         },
+         ["a"],
+         null
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=[Inner(a=1, b='b')], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"a\":1,\"b\":\"b\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(Frozen(a=0),))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        {
+         "a": 0
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        {
+         "a": 0
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[{\"a\":0}]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=[Frozen(a=0)]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "list",
+      [
+       "model",
+       "Frozen",
+       {
+        "a": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "list",
+        [
+         "model",
+         "Frozen",
+         {
+          "a": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=[Frozen(a=0)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[{\"a\":0}],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(('a', 1), ('b', 'b')))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 1],
+        ["tuple", "b", "b"]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", "b"]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[\"a\",1],[\"b\",\"b\"]]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=Inner(a=1, b='b')",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Inner",
+      {
+       "a": 1,
+       "b": "b"
+      },
+      ["a"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Inner",
+        {
+         "a": 1,
+         "b": "b"
+        },
+        ["a"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=Inner(a=1, b='b'), input_type=Inner]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"b\"},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(('a', 1), ('b', ''), ('q', 2)))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 1],
+        ["tuple", "b", ""],
+        ["tuple", "q", 2]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        ["list", "a", 1],
+        ["list", "b", ""],
+        ["list", "q", 2]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[\"a\",1],[\"b\",\"\"],[\"q\",2]]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=ExtraAllow(a=1, b='', q=2)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "ExtraAllow",
+      {
+       "a": 1,
+       "b": ""
+      },
+      ["a", "q"],
+      {
+       "q": 2
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "ExtraAllow",
+        {
+         "a": 1,
+         "b": ""
+        },
+        ["a", "q"],
+        {
+         "q": 2
+        }
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=ExtraAllow(a=1, b='', q=2), input_type=ExtraAllow]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":1,\"b\":\"\",\"q\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(('a', 0),))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 0]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        ["tuple", "a", 0]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        ["list", "a", 0]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[\"a\",0]]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=Frozen(a=0)",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Frozen",
+      {
+       "a": 0
+      },
+      [],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Frozen",
+        {
+         "a": 0
+        },
+        [],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=Frozen(a=0), input_type=Frozen]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":{\"a\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AnyContainers python anytuple=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset=set(), anylist=[], anytuple=(('root', [3]),))"
+     },
+     "fields_set": ["anytuple"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "tuple",
+         "root",
+         ["list", 3]
+        ]
+       ]
+      },
+      ["anytuple"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": ["set"],
+       "anylist": ["list"],
+       "anytuple": [
+        "tuple",
+        [
+         "tuple",
+         "root",
+         ["list", 3]
+        ]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": ["list"],
+       "anylist": ["list"],
+       "anytuple": [
+        "list",
+        [
+         "list",
+         "root",
+         ["list", 3]
+        ]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[],\"anylist\":[],\"anytuple\":[[\"root\",[3]]]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AnyContainers strict anytuple=Numbers(root=[3])",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anytuple": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "AnyContainers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "tuple_type",
+       "loc": ["tuple", "anytuple"],
+       "msg": "Input should be a valid tuple",
+       "input": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 3]
+        },
+        ["root"],
+        null
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/tuple_type"
+      }
+     ],
+     "str": "1 validation error for AnyContainers\nanytuple\n  Input should be a valid tuple [type=tuple_type, input_value=Numbers(root=[3]), input_type=Numbers]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+     "json": {
+      "ok": "[{\"type\":\"tuple_type\",\"loc\":[\"anytuple\"],\"msg\":\"Input should be a valid tuple\",\"input\":[3],\"url\":\"https://errors.pydantic.dev/2.14/v/tuple_type\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "Containers python items=[]",
    "args": {
     "model": "Containers",

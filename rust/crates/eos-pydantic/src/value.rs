@@ -913,6 +913,32 @@ pub fn py_hash(value: &Value) -> Option<i64> {
     }
 }
 
+/// Returns whether `hash(value)` succeeds in Python: lists, dicts, sets and models that are
+/// not frozen have no hash, nor has a tuple that holds one of them or a frozen model whose
+/// fields do (pydantic's `hash_func` hashes the tuple of the field values).
+#[must_use]
+pub fn py_hashable(value: &Value) -> bool {
+    unhashable_type(value).is_none()
+}
+
+/// The type in `TypeError: unhashable type: '{type}'` that `hash(value)` raises, `None` for a
+/// hashable value: a list, a dict, a set, a model that is not frozen, or the first such value
+/// in a tuple or among the field values of a frozen model.
+#[must_use]
+pub fn unhashable_type(value: &Value) -> Option<String> {
+    match value {
+        Value::List(_) | Value::Dict(_) | Value::Set(_) => Some(value.type_name()),
+        Value::Tuple(items) => items.iter().find_map(unhashable_type),
+        Value::Model(model) if !model.class.config.frozen => Some(model.class.name.clone()),
+        Value::Model(model) => model
+            .dict
+            .iter()
+            .filter(|(key, _)| model.class.field(key).is_some())
+            .find_map(|(_, value)| unhashable_type(value)),
+        _ => None,
+    }
+}
+
 fn int_hash(int: &Int) -> i64 {
     let modulus = BigInt::from(HASH_MODULUS);
     let big = int.to_big();

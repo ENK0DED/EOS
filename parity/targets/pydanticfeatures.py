@@ -358,6 +358,14 @@ class Containers(BaseModel):
     by_int: dict[int, float] = Field(default_factory=dict)
 
 
+class AnyContainers(BaseModel):
+    """``set``, ``list`` and ``tuple`` of ``Any``."""
+
+    anyset: set[Any] = Field(default_factory=set)
+    anylist: list[Any] = Field(default_factory=list)
+    anytuple: tuple[Any, ...] = ()
+
+
 class Inner(BaseModel):
     """A nested model."""
 
@@ -896,7 +904,7 @@ MODELS: dict[str, type[BaseModel]] = {
         StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
-        UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
+        UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1503,6 +1511,30 @@ def record() -> list[Case]:
     )
     sequences = [[], [1, 2], (1, 2), {1, 2}, frozenset({2}), [1, "x", 3.5, None], "ab", {"a": 1}, 5, None,
                  [1, 1, 2], [True, 1.0, "3"]]  # fmt: skip
+    iterated: list[Any] = [Inner(a=1), ExtraAllow(a=1, q=2), Frozen(), Numbers([3])]
+    for field in ("items", "variadic", "pair", "numbers"):
+        _calls(
+            containers,
+            "Containers",
+            [(f"{field}={v!r}", {field: v}) for v in iterated],
+            ("python", "strict"),
+        )
+    _calls(containers, "ListBounds", [("items=Containers()", {"items": Containers()})], ("python",))
+    unhashable: list[Any] = [
+        [[1], {"n": "2"}],
+        [(1, [2])],
+        [(1, 2), "x"],
+        [Inner(a=1)],
+        [Frozen()],
+        *iterated,
+    ]
+    for field in ("anyset", "anylist", "anytuple"):
+        _calls(
+            containers,
+            "AnyContainers",
+            [(f"{field}={v!r}", {field: v}) for v in unhashable],
+            ("python", "strict"),
+        )
     for field in ("items", "variadic", "pair", "numbers"):
         _calls(
             containers,
