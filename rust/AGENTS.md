@@ -122,6 +122,17 @@ Done means: every public function of the Python package has golden cases, they p
 - Large temporary files (extra cargo target folders, copies of a checkout) go to
   `/var/tmp/eos-<package>/`, never to `/tmp`: on this machine `/tmp` is a small RAM disk
   with a quota, and filling it breaks every other session. Delete them when you are done.
+- One cargo build at a time per agent, with limited jobs and memory: `export
+  CARGO_BUILD_JOBS=4`, and run cargo under `ulimit -v 12000000`. Other sessions build
+  on this machine at the same time.
+- After a deliberate change (step 5 of a work package, a change back to see a test
+  fail), restore the file with a fresh modification time: `git checkout -- <file> &&
+  touch <file>`, or write the file again. cargo decides by modification times what to
+  build again; a restored file with its old time keeps the build of the changed one,
+  and the next `cargo test` tests the broken code.
+- A test never allocates by the size it checks. A test of a limit (a shape that is too
+  large, a count beyond a bound, a length that overflows) states the size as a number
+  and hands over little data; it does not build the array of that size.
 - A target that needs a module of `tests/` imports it as `tests.<module>` from the
   checkout of the reference (`reference.source_checkout()` on `sys.path`), so that the
   recorder checks where it came from.

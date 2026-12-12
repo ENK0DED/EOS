@@ -245,7 +245,17 @@ impl Array {
     }
 
     /// Returns the distance in bytes of neighbouring elements in memory for each
-    /// dimension, as numpy's `strides` gives it for the layout of the reference.
+    /// dimension.
+    ///
+    /// For a strided layout these are the recorded strides, numpy's own. For C and Fortran
+    /// order they are computed from the shape and the element size, because a case holds
+    /// none: the stride of a dimension is the size of an element times the lengths of the
+    /// dimensions after it (C) or before it (Fortran), and an array without elements has
+    /// zeros. numpy's `strides` of the reference can be others where no element is reached
+    /// by them: for `a = np.arange(6.).reshape(2, 3)`, `a[:0]` has `(24, 8)` in numpy and
+    /// `[0, 0]` here, and `a[:, None, :]` has `(24, 0, 8)` in numpy and `[24, 24, 8]` here.
+    /// Which elements two arrays share is the same with both. A port that reads the stride
+    /// of a dimension of the length 0 or 1 cannot take it from here.
     #[must_use]
     pub fn strides(&self) -> Vec<isize> {
         if let Layout::Strided(recorded) = &self.layout {
@@ -253,7 +263,8 @@ impl Array {
         }
         let mut strides = vec![0_isize; self.shape.len()];
         if self.shape.contains(&0) {
-            // numpy gives an array without elements the strides 0.
+            // A new array without elements has the strides 0 in numpy (`np.zeros((3, 0))`);
+            // an empty view keeps those of its base, which the case does not hold.
             return strides;
         }
         let mut order: Vec<usize> = (0..self.shape.len()).collect();

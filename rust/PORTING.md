@@ -47,7 +47,7 @@ runtime of the source line.
 | `a / b` (numpy scalars and arrays) | `py::true_div` | `a / b` | numpy gives `inf` or NaN and a warning, no exception. | `numpy_true_div` |
 | `a // b`, `a % b` of ints | `/`, `%`, `div_euclid`, `rem_euclid` (denied) | `py::floor_div_int`, `py::modulo_int`; njit: `njit::floor_div_int`, `njit::modulo_int` | Python rounds the quotient down and the remainder has the sign of the divisor. Rust truncates; the Euclid methods differ for negative divisors. A zero divisor raises: Python `integer division or modulo by zero` (`//`) and `integer modulo by zero` (`%`), compiled code `integer division by zero` and `integer modulo by zero`. `(-2**63) // -1` is `2**63` in Python (`py::floor_div_int` panics: no `i64` holds it) and **0** in compiled code. | `*_floor_div_mod_int`, `*_zero_division` |
 | `a // b`, `a % b` of floats | `(a / b).floor()`, `%`, `rem_euclid` (denied) | `py::floor_div`, `py::modulo`; njit: `njit::floor_div`, `njit::modulo` | Both are computed from `fmod`, so `a // b` is not `floor(a / b)` when the division rounds (`1.0 // 0.1` is `9.0`). A zero divisor raises: Python `float floor division by zero` and `float modulo by zero`, compiled code `division by zero` and `modulo by zero`. Used in `optimization/planner.py:128`, `devices/appliancescheduling.py:93`. | `*_floor_div_mod_float`, `*_zero_division` |
-| `divmod(a, b)` | `(py::floor_div(a, b)?, py::modulo(a, b)?)` | `py::divmod`, `py::divmod_int`; njit: `njit::divmod`, `njit::divmod_int` | The results of `//` and `%`, but a zero divisor has **messages of its own**: Python `float divmod()` for floats and `integer division or modulo by zero` for ints, compiled code `modulo by zero` for floats and `integer divmod by zero` for ints. `divmod(-2**63, -1)` is `(0, 0)` in compiled code. numpy scalars do not raise. Used in plain Python: `utils/datetimeutil.py:1154`, `optimization/solution.py:192`, `prediction/elecpriceresidualloadcore.py:278`. | `python_divmod`, `njit_divmod` |
+| `divmod(a, b)` | `(py::floor_div(a, b)?, py::modulo(a, b)?)` | `py::divmod`, `py::divmod_int`; njit: `njit::divmod`, `njit::divmod_int` | The results of `//` and `%`, but a zero divisor has **messages of its own**: Python `float divmod()` for floats and `integer division or modulo by zero` for ints, compiled code `modulo by zero` for floats and `integer divmod by zero` for ints. `divmod(-2**63, -1)` is `(0, 0)` in compiled code. numpy scalars do not raise. With **two NaN operands** the helpers return another NaN than compiled code, see below the table. Used in plain Python: `utils/datetimeutil.py:1154`, `optimization/solution.py:192`, `prediction/elecpriceresidualloadcore.py:278`. | `python_divmod`, `njit_divmod` |
 | `int(x)` (Python) | `x as i64` | `py::int(x)` (`None` where Python raises or needs more than 64 bits) | Truncates towards zero. Python raises for NaN and infinity; `as` returns 0 or saturates. | `python_int` |
 | `int(x)` (njit) | `x as i64` | `njit::int(x)` (also `py::njit_int`) | Compiled code does not raise: NaN, infinity and values outside 64 bits give `i64::MIN` on x86-64 (the result of the processor instruction; another value on aarch64). | `njit_int` |
 | `round(x)` | `x.round()` (denied) | `py::round(x)` (`None` where Python raises); njit: `njit::round(x)` | Halves go to the even neighbour (`round(2.5)` is 2); the result is an int. Compiled code returns `i64::MIN` for NaN, infinity and values outside 64 bits. | `python_round`, `njit_round` |
@@ -70,6 +70,23 @@ runtime of the source line.
 | `abs(x)`, `-x`, `math.isinf`, `np.floor`, `np.ceil` | | `x.abs()`, `-x`, `x.is_infinite()`, `x.floor()`, `x.ceil()` | Exact in both, the result is a float. | |
 | `math.floor(x)`, `math.ceil(x)` | `x.floor()` | `py::floor(x)?`, `py::ceil(x)?`; njit: `njit::floor(x)`, `njit::ceil(x)` | The result is an **int** (`math.floor(-0.0)` is `0`). Python raises `ValueError("cannot convert float NaN to integer")` and `OverflowError("cannot convert float infinity to integer")`; compiled code returns `i64::MIN` there and outside 64 bits. | `python_floor_ceil`, `python_floor_ceil_raises`, `njit_floor_ceil` |
 | `math.sqrt`, `math.exp`, `math.log`, `math.sin`, `math.cos`, `math.tanh`, `math.pow` in plain Python | `x.sqrt()`, `x.exp()`, ... where the argument is not checked | `eos_numeric::math::sqrt(x)?`, ... | Python raises `ValueError("math domain error")` (`sqrt(-1.0)`, `log(0.0)`, `sin(inf)`) and `OverflowError("math range error")` (`exp(1000.0)`). In compiled code they do not raise: plain `x.sqrt()`, `x.exp()`. | `libm/*` (`math`, `math_error`) |
+
+**The NaN of `divmod` with two NaN operands.** Sign and payload of a NaN are outside
+the comparison of a golden case (`parity/README.md`), so no case shows this, and
+`njit::divmod` is not made to follow it. Measured for 49 pairs of seven NaNs (both
+signs, quiet and signalling, with payloads; signalling ones come back quiet):
+
+- Python returns the NaN of `a` as quotient and as remainder, and so do `py::divmod`
+  and `njit::divmod`.
+- Compiled code returns the NaN of `a` as quotient and, as remainder, the NaN with the
+  larger payload, the positive one if the payloads are equal (the choice of the x87
+  remainder instruction). `divmod(-nan, nan)` is `(-nan, nan)` there and `(-nan, -nan)`
+  in Python; 21 of the 49 pairs differ.
+
+With one NaN operand the two agree. A port of compiled code that reads the sign or the
+payload of such a remainder (`math.copysign(1.0, r)`, the bits) needs a golden case of
+its own on those bits (`njit_pow_bits` is the pattern) and that choice of the
+remainder.
 
 **What the compiler does to `pow`.** numba compiles `**` with a float exponent,
 `math.pow` and `np.power` of scalars to the same `pow` call, and LLVM replaces that call
@@ -341,8 +358,12 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   - `float32`: a product with a Python float stays float32 (also for a float32 scalar);
     with an `np.float64` scalar or a float64 array it is float64.
   - `uint8`: the validity masks of `optimization/search/actions.py` (lines 393 and 479,
-    `np.ones(..., dtype=np.uint8)`). `+` and `*` with itself or a Python int stay uint8
-    and wrap around (`200 + 100` is `44`); `sum()` and `cumsum()` are **uint64**
+    `np.ones(..., dtype=np.uint8)`). `+` and `*` with itself or with a Python int **from
+    0 to 255** stay uint8 and wrap around (`200 + 100` is `44`). A Python int outside
+    that range does not wrap: `a + (-1)` and `a * 256` raise
+    `OverflowError("Python integer -1 out of bounds for uint8")` (`... 256 out of bounds
+    ...`), so `wrapping_add(operand as u8)` is wrong for it (it would give `199` and
+    `200` for `[200]`). `sum()` and `cumsum()` are **uint64**
     (`table.valid.sum()` in `search/moves.py:201`), `mean()` is float64
     (`numpy_uint8_types`). Use `u64` for the sums, not `i64`: the numpy scalar of a
     golden case has the type.
@@ -358,9 +379,16 @@ Probed on the reference, but without Rust form and golden case yet. Add both in
   strides to `np::sum_nd` and `np::sum_converted_nd` (`Array::strides` of a golden case),
   which follow the order and the chunks of numpy for every layout.
 - **Read-only arrays.** `np.broadcast_to`, a view of `bytes` and an array with
-  `flags.writeable = False` cannot be written to: a function that tries raises
-  `ValueError("assignment destination is read-only")`. A golden case records the mark
-  (`Array::is_read_only`), for arguments and for results.
+  `flags.writeable = False` cannot be written to. What a function that tries does
+  depends on where it runs: in plain Python the assignment raises
+  `ValueError("assignment destination is read-only")` when it is reached; a function
+  compiled by numba is not compiled for such an argument at all, the **call** raises
+  `numba.core.errors.TypingError` (no `setitem` for a `readonly array`) before any line
+  of it ran, also if the assignment would not have been reached (measured for
+  `a = np.broadcast_to(np.array([1.0]), 3)` and for `flags.writeable = False`, with
+  `a[0] = 1.0`). `eos-numeric` has no helper for the assignment: a port returns the
+  error of its runtime. A golden case records the mark (`Array::is_read_only`), for
+  arguments and for results.
 - **One array under two names.** If a function gets the same array twice (`f(a, a)`,
   `out` that is also an input) or two views of one array, a write through one changes
   the other. A golden case records that (`aliases`): which values are one object
