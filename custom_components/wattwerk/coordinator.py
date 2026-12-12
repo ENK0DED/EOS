@@ -55,6 +55,8 @@ class WattwerkRuntimeData:
     pusher: MeasurementPusher | None = None
     #: Device registry id of the system device, the parent of all other devices.
     system_device_id: str | None = None
+    #: Whether this entry pointed ``ems.notify_url`` of the server to its webhook.
+    notify_url_set: bool = False
 
 
 WattwerkConfigEntry: TypeAlias = ConfigEntry[WattwerkRuntimeData]

@@ -112,8 +112,11 @@ together like this:
 - **Options**, in a menu:
   - *Updates*: polling interval (10 to 3600 s, default 30 s) and "instant
     updates": when on, the integration registers a webhook and writes its URL to
-    `ems/notify_url`; when off or when the entry is removed, it clears the
-    setting if it still points to this Home Assistant.
+    `ems/notify_url`. A `notify_url` that points elsewhere is never replaced:
+    instant updates then stay off and a repair issue explains how to free it.
+    When instant updates are off, on unload (also before a change of the server
+    address) and when the entry is removed, the integration reads the setting
+    again and clears it only if it still points to this entry's webhook.
   - *Measurements*: one entity selector per measurement key the server reports
     (`GET /v1/measurement/keys`). Mapped entities are pushed as measurements.
     Units are converted to the typed channel of the key first

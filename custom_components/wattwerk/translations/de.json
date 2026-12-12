@@ -391,6 +391,12 @@
       "message": "Der Wert enthält eine Zahl, die nicht endlich ist (NaN oder unendlich)."
     }
   },
+  "issues": {
+    "notify_url_in_use": {
+      "title": "Sofortige Aktualisierung von {title} ist aus",
+      "description": "Der Server schickt seine Benachrichtigungen nach einer Optimierung bereits an eine andere Adresse. Wattwerk ersetzt sie nicht, daher bleibt die sofortige Aktualisierung aus und Home Assistant bekommt den neuen Plan mit der nächsten Abfrage. Um die sofortige Aktualisierung zu nutzen, lösche die Benachrichtigungsadresse (ems/notify_url) in der Konfiguration des Servers und lade die Integration neu."
+    }
+  },
   "selector": {
     "forecast_kind": {
       "options": {

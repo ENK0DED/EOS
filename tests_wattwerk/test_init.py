@@ -16,17 +16,19 @@ from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
 
 from custom_components.wattwerk.const import (
     CONF_INSTANT_UPDATES,
+    CONF_VERIFY_SSL,
     CONF_WEBHOOK_ID,
     DOMAIN,
     EVENT_PLAN_UPDATED,
 )
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.const import CONF_URL, STATE_OFF, STATE_ON, STATE_UNAVAILABLE
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.setup import async_setup_component
 
-from .conftest import BASE_URL, body, config_with, mock_server, requests, thermal_plans
+from .conftest import ROUTES, BASE_URL, body, config_with, mock_server, requests, thermal_plans
 
 PLAN_VALID = "binary_sensor.wattwerk_eos_test_plan_valid"
 CONNECTED = "binary_sensor.wattwerk_eos_test_server_connected"
@@ -312,6 +314,7 @@ async def _setup_instant(
     )
     mock_server(aioclient_mock, bodies={"config": config_with({"ems/notify_url": notify_url})})
     aioclient_mock.put(f"{BASE_URL}/v1/config/ems/notify_url", json=body("config"))
+    aioclient_mock.get(f"{BASE_URL}/v1/config/ems/notify_url", json=notify_url)
     await _setup(hass, entry)
     return requests(aioclient_mock, "put", "/v1/config/ems/notify_url")
 
@@ -361,17 +364,98 @@ async def test_instant_updates_off_keeps_foreign_notify_url(
     assert writes == []
 
 
+async def test_unload_retires_notify_url(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Unloading the entry clears the notify URL that points to its webhook."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    assert await _setup_instant(hass, entry, aioclient_mock, True, url) == []
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    writes = requests(aioclient_mock, "put", "/v1/config/ems/notify_url")
+    assert [write[2] for write in writes] == ["null"]
+
+
+async def test_unload_keeps_notify_url_changed_meanwhile(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A destination set by someone else after the setup is not cleared on unload."""
+    await _setup_instant(hass, entry, aioclient_mock, True, None)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{BASE_URL}/v1/config/ems/notify_url", json="http://other.test/hook")
+    mock_server(aioclient_mock)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert requests(aioclient_mock, "put", "/v1/config/ems/notify_url") == []
+
+
 async def test_remove_entry_clears_notify_url(
     hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
 ) -> None:
-    """Removing the entry clears the notify URL that points to its webhook."""
+    """Removing an entry that is not loaded clears the notify URL of its webhook."""
     url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
-    await _setup_instant(hass, entry, aioclient_mock, True, url)
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_INSTANT_UPDATES: True, CONF_WEBHOOK_ID: WEBHOOK_ID}
+    )
     aioclient_mock.get(f"{BASE_URL}/v1/config/ems/notify_url", json=url)
+    aioclient_mock.put(f"{BASE_URL}/v1/config/ems/notify_url", json=body("config"))
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     writes = requests(aioclient_mock, "put", "/v1/config/ems/notify_url")
     assert [write[2] for write in writes] == ["null"]
+
+
+async def test_instant_updates_never_replace_foreign_notify_url(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """Another destination is kept; instant updates stay off and a repair says why."""
+    writes = await _setup_instant(hass, entry, aioclient_mock, True, "http://other.test/hook")
+    assert writes == []
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"notify_url_in_use_{entry.entry_id}")
+    assert issue is not None
+    assert issue.translation_key == "notify_url_in_use"
+    client = await hass_client_no_auth()
+    response = await client.post(f"/api/webhook/{WEBHOOK_ID}", json={})
+    plans = len(requests(aioclient_mock, "get", "/v1/energy-management/plan"))
+    await hass.async_block_till_done()
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == plans
+    assert response.status == 200  # webhook answers 200 for unknown ids as well
+
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert requests(aioclient_mock, "put", "/v1/config/ems/notify_url") == []
+
+
+async def test_reconfigure_retires_notify_url_on_old_server(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """After a change of the server address the old server no longer calls the hook."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    await _setup_instant(hass, entry, aioclient_mock, True, url)
+    new = "http://new.test:8503"
+    aioclient_mock.get(f"{new}/v1/health", json=body("health"))
+    for method, path, name in ROUTES.values():
+        aioclient_mock.request(method, new + path, json=body(name))
+    aioclient_mock.get(f"{new}/v1/config/ems/notify_url", json=None)
+    aioclient_mock.put(f"{new}/v1/config/ems/notify_url", json=body("config"))
+    result = await entry.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_URL: new, CONF_VERIFY_SSL: True}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    writes = [
+        (call[1].host, call[2])
+        for call in aioclient_mock.mock_calls
+        if call[0].lower() == "put" and call[1].path == "/v1/config/ems/notify_url"
+    ]
+    assert writes[0] == ("eos.test", "null")
+    assert writes.count(("eos.test", "null")) == 1
+    assert writes[-1] == ("new.test", f'"{url}"')
 
 
 async def test_remove_entry_without_webhook(

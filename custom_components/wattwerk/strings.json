@@ -391,6 +391,12 @@
       "message": "The value contains a number that is not finite (NaN or infinity)."
     }
   },
+  "issues": {
+    "notify_url_in_use": {
+      "title": "Instant updates of {title} are off",
+      "description": "The server already sends its notifications after an optimization to another address. Wattwerk does not replace it, so instant updates stay off and Home Assistant gets the new plan with the next poll. To use instant updates, clear the notification address (ems/notify_url) in the configuration of the server, then reload the integration."
+    }
+  },
   "selector": {
     "forecast_kind": {
       "options": {
