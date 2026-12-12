@@ -11,7 +11,8 @@
 //!
 //! Positions count code points, as Python's do. Duplicate keys keep the place of the first
 //! and the value of the last. `NaN`, `Infinity` and `-Infinity` are floats. An int of more
-//! than 4300 digits raises `ValueError` (`sys.int_info.str_digits_check_threshold`).
+//! than 4300 digits raises `ValueError` (the default limit,
+//! `sys.int_info.default_max_str_digits`).
 
 use std::fmt;
 

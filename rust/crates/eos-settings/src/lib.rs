@@ -13,6 +13,8 @@
 //! - [`json`][]: `JsonConfigSettingsSource`.
 //! - [`utils`]: the helpers of `sources/utils.py` and `utils.py`.
 //! - [`exceptions`]: `SettingsError` and the exceptions the sources raise.
+//! - [`fs`]: `Path.exists`, `is_file` and `is_dir` of pathlib, and the `OSError` of a
+//!   failed system call.
 //! - [`deep`]: copy, comparison, drop and merge of values at any depth, without recursion.
 //! - [`eosconfig`]: the pure parts of `config.py`, with `former_planning_values` of
 //!   `optimization/optimization.py`.
