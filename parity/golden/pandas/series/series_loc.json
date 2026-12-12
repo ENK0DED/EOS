@@ -229,6 +229,28 @@
    }
   },
   {
+   "label": "missing str label with control characters",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": "t",
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s5"}
+    },
+    "key": "z\u001c\u0000\u200b'"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"z\\x1c\\x00\\u200b'\""
+   }
+  },
+  {
    "label": "int label of a RangeIndex",
    "args": {
     "series": {

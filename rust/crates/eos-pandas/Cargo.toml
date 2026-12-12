@@ -13,6 +13,8 @@ workspace = true
 
 [dependencies]
 eos-numeric.workspace = true
+# Python's `float(str)` and `repr(str)` with the Unicode tables of the reference.
+eos-pvlib.workspace = true
 
 [dev-dependencies]
 eos-parity.workspace = true

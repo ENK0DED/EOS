@@ -1471,12 +1471,11 @@ fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
             for item in v {
                 out.push(match item {
                     Scalar::None => f64::NAN,
-                    Scalar::Str(s) => py_float(s).ok_or_else(|| {
-                        Error::Value(format!(
-                            "could not convert string to float: {}",
-                            str_repr(s)
-                        ))
-                    })?,
+                    // Python's `float(str)`: digits of every script, Unicode white space,
+                    // underscores between digits; the message shows `repr`.
+                    Scalar::Str(s) => {
+                        eos_pvlib::pystr::float(s).map_err(|e| Error::Value(e.to_string()))?
+                    }
                     other => other.as_number().unwrap_or(f64::NAN),
                 });
             }
@@ -1484,27 +1483,6 @@ fn cast_values_strict(values: &Column, target: Dtype) -> Result<Column, Error> {
         }
         _ => cast_values(values, target)?,
     })
-}
-
-/// Returns Python's `float(text)`: surrounding whitespace ignored, underscores between
-/// digits, `inf`, `infinity` and `nan` in any case with a sign; `None` where Python raises
-/// `ValueError`. Digits of other scripts than ASCII are not ported (they give `None`).
-fn py_float(text: &str) -> Option<f64> {
-    let text = text.trim_matches(|c: char| c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c));
-    let chars: Vec<char> = text.chars().collect();
-    let digit = |k: Option<usize>| {
-        k.and_then(|k| chars.get(k))
-            .is_some_and(char::is_ascii_digit)
-    };
-    let underscores_between_digits = chars
-        .iter()
-        .enumerate()
-        .filter(|&(_, &c)| c == '_')
-        .all(|(k, _)| digit(k.checked_sub(1)) && digit(k.checked_add(1)));
-    if !underscores_between_digits {
-        return None;
-    }
-    text.replace('_', "").parse::<f64>().ok()
 }
 
 /// A value of an object or `str` column, for [`Series::to_numeric`].
@@ -1584,6 +1562,9 @@ fn numeric_values<'a>(items: impl Iterator<Item = Item<'a>>) -> Result<Column, E
     })
 }
 
+/// The digits Python's `int()` of a string accepts (`sys.int_info.default_max_str_digits`).
+const PY_INT_MAX_STR_DIGITS: usize = 4300;
+
 /// Returns the number of a string as pandas' `floatify` reads it, and the whole number
 /// of an int string (no point, no exponent; Python's `int(val)`, saturated past i128).
 ///
@@ -1626,6 +1607,11 @@ fn numeric_text(text: &str) -> Option<(f64, Option<i128>)> {
         let value = body.parse::<f64>().ok()?;
         if point || exponent {
             return Some((value, None));
+        }
+        // Python's `int()` refuses more digits than its limit, leading zeros counted:
+        // pandas then coerces the value.
+        if whole > PY_INT_MAX_STR_DIGITS {
+            return None;
         }
         let digits = body.get(sign_end..)?.trim_start_matches('0');
         let magnitude = if digits.len() > 30 {

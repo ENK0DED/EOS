@@ -519,6 +519,7 @@ def _record_selection() -> list[Case]:
     case.call("repeated label", duplicated, 1)
     case.call("str label", text, "b")
     case.call("missing str label", text, "z")
+    case.call("missing str label with control characters", text, "z\x1c\x00\u200b'")
     case.call("int label of a RangeIndex", ranged, 3)
     case.call("int64 value", integers, 1)
     case.call("list of labels", labelled, [40, 10])
@@ -1208,6 +1209,13 @@ def _record_elementwise() -> list[Case]:
         ("past uint64", ["18446744073709551616"]),
         ("below int64", ["-9223372036854775809"]),
         ("past int64 in float", ["1" + "0" * 30]),
+        # Python's int() takes at most 4300 digits, leading zeros counted; then pandas
+        # coerces. A fraction or an exponent is a float of any length.
+        ("int strings of 4300 digits", ["1" * 4300, "-" + "1" * 4300, "0" * 4299 + "1"]),
+        ("an int string of 4301 digits", ["1" * 4301]),
+        ("an int string of 4301 digits with leading zeros", ["0" * 4300 + "1"]),
+        ("an int string of 4301 digits with a sign", ["+" + "1" * 4301]),
+        ("a fraction of 4301 digits", ["1" * 4301 + ".0", "1" * 4301 + "e0"]),
         ("a long fraction", ["1." + "0" * 300, "0.1", "123456789012345678901.5"]),
         ("true words", ["true", "True"]),
         ("all missing", [None, None]),
@@ -1235,6 +1243,7 @@ def _record_elementwise() -> list[Case]:
         ("an int, None and a bool", [1, None, True]),
         ("int64 ends", [2**63 - 1, -(2**63)]),
         ("no values", []),
+        ("an int string of 5001 digits with leading zeros", ["0" * 5000 + "1"]),
     ]
     for label, object_values in numeric_objects:
         case.call(f"object, {label}", series(object_values, dtype=object))
@@ -1272,6 +1281,37 @@ def _record_elementwise() -> list[Case]:
     )
     for text in ("1__0", "_1", "1_", "0x10", "", "1.5.2", "nan_"):
         case.call(f"object string {text!r} to float", series(["1", text], dtype=object), "float")
+    # Python's float(): digits of every script and Unicode white space are read, ASCII
+    # control characters are not; the message shows repr() with its escapes.
+    case.call(
+        "object strings of other scripts and spaces to float",
+        series(
+            [
+                "\uff11\uff10",
+                "\u0662",
+                "1\u0663",
+                "\xa01",
+                "\u30001\u2003",
+                "\x851",
+                "\uff11.\uff15",
+            ],
+            dtype=object,
+        ),
+        "float",
+    )
+    for text in (
+        "\x1c1",
+        "1\x1f",
+        "1\x00",
+        " 1\x00",
+        "1\x00.25",
+        "1\x7f",
+        "\xa0",
+        "1\u200b",
+        "a'b",
+        "\u0661\xa0\u0662",
+    ):
+        case.call(f"object string {text!r} to float", series([text], dtype=object), "float")
     cases.append(case)
     return cases
 

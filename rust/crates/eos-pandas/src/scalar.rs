@@ -166,33 +166,12 @@ pub fn int_equals_float(i: i64, x: f64) -> bool {
     back == i
 }
 
-/// Returns Python's `repr` of a string: single quotes unless the text holds one and no
-/// double quote. Control characters are not escaped here: the labels of the reference
-/// are printable.
+/// Returns Python's `repr` of a string ([`eos_pvlib::pystr::repr`]): single quotes unless
+/// the text holds one and no double quote, characters that `str.isprintable()` refuses
+/// escaped.
 #[must_use]
 pub fn str_repr(text: &str) -> String {
-    let quote = if text.contains('\'') && !text.contains('"') {
-        '"'
-    } else {
-        '\''
-    };
-    let mut out = String::with_capacity(text.len().saturating_add(2));
-    out.push(quote);
-    for c in text.chars() {
-        match c {
-            '\\' => out.push_str("\\\\"),
-            '\n' => out.push_str("\\n"),
-            '\t' => out.push_str("\\t"),
-            '\r' => out.push_str("\\r"),
-            c if c == quote => {
-                out.push('\\');
-                out.push(c);
-            }
-            c => out.push(c),
-        }
-    }
-    out.push(quote);
-    out
+    eos_pvlib::pystr::repr(text)
 }
 
 impl fmt::Display for Scalar {

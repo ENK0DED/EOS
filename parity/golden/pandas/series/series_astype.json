@@ -550,6 +550,268 @@
    }
   },
   {
+   "label": "object strings of other scripts and spaces to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 7,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["\uff11\uff10", "\u0662", "1\u0663", "\u00a01", "\u30001\u2003", "\u00851", "\uff11.\uff15"]
+    },
+    "dtype": "float"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 7,
+     "step": 1
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAJEAAAAAAAAAAQAAAAAAAACpAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA+D8="}}
+   }
+  },
+  {
+   "label": "object string '\\x1c1' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["\u001c1"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '\\x1c1'"
+   }
+  },
+  {
+   "label": "object string '1\\x1f' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1\u001f"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1\\x1f'"
+   }
+  },
+  {
+   "label": "object string '1\\x00' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1\u0000"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1\\x00'"
+   }
+  },
+  {
+   "label": "object string ' 1\\x00' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": [" 1\u0000"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: ' 1\\x00'"
+   }
+  },
+  {
+   "label": "object string '1\\x00.25' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1\u0000.25"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1\\x00.25'"
+   }
+  },
+  {
+   "label": "object string '1\\x7f' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1\u007f"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1\\x7f'"
+   }
+  },
+  {
+   "label": "object string '\\xa0' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["\u00a0"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '\\xa0'"
+   }
+  },
+  {
+   "label": "object string '1\\u200b' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["1\u200b"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '1\\u200b'"
+   }
+  },
+  {
+   "label": "object string \"a'b\" to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["a'b"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: \"a'b\""
+   }
+  },
+  {
+   "label": "object string '\u0661\\xa0\u0662' to float",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 1,
+      "step": 1
+     },
+     "dtype": "object",
+     "values": ["\u0661\u00a0\u0662"]
+    },
+    "dtype": "float"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: '\u0661\\xa0\u0662'"
+   }
+  },
+  {
    "label": "a view of step 2, float64 to float",
    "args": {
     "series": {
