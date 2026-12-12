@@ -12,6 +12,9 @@
 //!   (`sum`, `max`, `min`).
 //! - [`np`]: numpy functions (`interp`, `sum`, `mean`, `linspace`, `clip`, `maximum`,
 //!   `minimum`, `max`, `min`, `power`, `round`, `searchsorted`, a stable `argsort`).
+//! - [`npsort`]: `np.argsort` with its default kind, whose order of equal values is
+//!   numpy's (x86-simd-sort on AVX2 for int64 and float64, numpy's introsort for the
+//!   others).
 //! - [`math`]: the functions of Python's `math` module with their exceptions.
 //! - [`NdArray`]: the dense array the ported code works on.
 //! - [`View2`]: a two-dimensional window into an array, numpy's `a[i]`.
@@ -24,6 +27,7 @@ mod array;
 pub mod math;
 pub mod njit;
 pub mod np;
+pub mod npsort;
 pub mod py;
 pub mod pyfmt;
 pub mod unchecked;

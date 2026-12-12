@@ -6,6 +6,7 @@ use crate::error::Error;
 use crate::index::{Index, Labels, compare, same_label, slice_indices};
 use crate::nanops::{self, Extreme};
 use crate::scalar::{Scalar, str_repr};
+use eos_numeric::npsort;
 
 /// A Series: values, their labels and a name.
 #[derive(Clone, Debug, PartialEq)]
@@ -1037,14 +1038,12 @@ impl Series {
     /// Returns `Series.sort_index(ascending)`.
     ///
     /// A monotonic index (in the order asked for) is kept as it is. Otherwise pandas
-    /// sorts the labels with numpy's `argsort(kind="quicksort")`, which is not stable:
-    /// the order of equal labels belongs to numpy's vector sort and is not ported.
-    /// Missing labels go last.
+    /// sorts the labels with [`nargsort`]: equal labels end in the order numpy's
+    /// `argsort(kind="quicksort")` leaves them, missing labels last.
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for an unsorted index with equal labels or labels that do
-    /// not compare.
+    /// [`Error::NotPorted`] for labels that do not compare.
     pub fn sort_index(&self, ascending: bool) -> Result<Self, Error> {
         let sorted = if ascending {
             self.index.is_monotonic_increasing()
@@ -1054,26 +1053,20 @@ impl Series {
         if sorted {
             return Ok(self.clone());
         }
-        if !self.index.is_unique() {
-            return Err(Error::NotPorted(
-                "sort_index of unsorted equal labels".to_owned(),
-            ));
-        }
-        let order = argsort(&self.index.column(), ascending)?;
+        let order = nargsort(&self.index.column(), ascending)?;
         Ok(self.take_in_range(&order))
     }
 
-    /// Returns `Series.sort_values(ascending)`: missing values last. Equal values make
-    /// the order numpy's (not ported).
+    /// Returns `Series.sort_values(ascending)`: [`nargsort`] of the values, without the
+    /// shortcut of `sort_index` for values in order, so numpy's sort decides the order of
+    /// equal values even there. Missing values last; an order that keeps every position
+    /// returns the Series as it is.
     ///
     /// # Errors
     ///
-    /// [`Error::NotPorted`] for equal values or values that do not compare.
+    /// [`Error::NotPorted`] for values that do not compare.
     pub fn sort_values(&self, ascending: bool) -> Result<Self, Error> {
-        if !Index::new(self.values.clone(), Scalar::None).is_unique() {
-            return Err(Error::NotPorted("sort_values of equal values".to_owned()));
-        }
-        let order = argsort(&self.values, ascending)?;
+        let order = nargsort(&self.values, ascending)?;
         Ok(self.take_in_range(&order))
     }
 
@@ -1218,6 +1211,78 @@ pub(crate) fn argsort(values: &Column, ascending: bool) -> Result<Vec<usize>, Er
     }
     present.extend(missing);
     Ok(present)
+}
+
+/// Returns pandas' `nargsort(values, kind="quicksort", ascending, na_position="last")`:
+/// the positions of the values that are present sorted with numpy's `argsort`
+/// ([`npsort`]), for a descending order reversed before and after the sort, then the
+/// positions of the missing values in their order.
+///
+/// numpy's sort depends on the dtype: int64 and float64 take x86-simd-sort (AVX2),
+/// datetime64, timedelta64 and bool numpy's introsort, `str` and object the generic
+/// introsort with Python's `<`. None of them is stable.
+///
+/// # Errors
+///
+/// [`Error::NotPorted`] for values that do not compare, or where numpy's vector sort
+/// would return its padding position ([`npsort::ArgsortError`]).
+pub(crate) fn nargsort(values: &Column, ascending: bool) -> Result<Vec<usize>, Error> {
+    let (mut present, missing): (Vec<usize>, Vec<usize>) =
+        (0..values.len()).partition(|&i| !values.is_na(i));
+    if !ascending {
+        present.reverse();
+    }
+    fn gather<T: Copy>(v: &[T], positions: &[usize]) -> Vec<T> {
+        positions
+            .iter()
+            .filter_map(|&i| v.get(i).copied())
+            .collect()
+    }
+    let simd = |result: Result<Vec<usize>, npsort::ArgsortError>| {
+        result.map_err(|e| Error::NotPorted(e.to_string()))
+    };
+    let order = match values {
+        Column::Int64(v) => simd(npsort::argsort_i64(&gather(v, &present)))?,
+        Column::Float64(v) => simd(npsort::argsort_f64(&gather(v, &present)))?,
+        Column::Datetime64(_, v) | Column::Timedelta64(_, v) => {
+            let keys = gather(v, &present);
+            npsort::argsort_by(keys.len(), false, |a, b| keys.get(a) < keys.get(b))
+        }
+        Column::Bool(v) => {
+            let keys = gather(v, &present);
+            npsort::argsort_by(keys.len(), false, |a, b| keys.get(a) < keys.get(b))
+        }
+        Column::Str(_) | Column::Object(_) => {
+            let mut failed = false;
+            let order = npsort::argsort_by(present.len(), true, |a, b| {
+                match (present.get(a), present.get(b)) {
+                    (Some(&i), Some(&j)) => match compare(values, i, j) {
+                        Some(ordering) => ordering == std::cmp::Ordering::Less,
+                        None => {
+                            failed = true;
+                            false
+                        }
+                    },
+                    _ => false,
+                }
+            });
+            if failed {
+                return Err(Error::NotPorted(
+                    "sorting values that do not compare".to_owned(),
+                ));
+            }
+            order
+        }
+    };
+    let mut indexer: Vec<usize> = order
+        .iter()
+        .filter_map(|&o| present.get(o).copied())
+        .collect();
+    if !ascending {
+        indexer.reverse();
+    }
+    indexer.extend(missing);
+    Ok(indexer)
 }
 
 /// A fill method of `reindex`.

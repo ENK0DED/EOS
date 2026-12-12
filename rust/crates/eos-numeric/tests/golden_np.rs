@@ -1,5 +1,6 @@
 //! Replays the golden cases of the numpy functions (outside compiled code).
 
+use eos_numeric::npsort;
 use eos_numeric::{NdArray, np, py};
 use eos_parity::{Array, Call, Case, DType, Error, Exception, Layout, Report, Value};
 
@@ -626,6 +627,52 @@ fn the_stable_argsort_is_that_of_numpy() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("numeric/numpy_argsort_stable")?.calls {
         let order = np::argsort_stable(&floats(call, "values")?);
+        report.add(call.compare_result(indexes(order)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn the_default_argsort_leaves_equal_values_where_numpy_does() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_argsort")?.calls {
+        let order = match call.arg("dtype")?.as_str()? {
+            "int64" => npsort::argsort_i64(&call.arg("values")?.to_i64s()?)
+                .expect("numpy returned no padding position"),
+            "float64" => {
+                // The random draws are int64 arrays, converted to float64 by the call.
+                let values = floats(call, "values").or_else(|_| {
+                    call.arg("values")?
+                        .to_i64s()
+                        .map(|v| v.into_iter().map(|x| x as f64).collect())
+                })?;
+                npsort::argsort_f64(&values).expect("numpy returned no padding position")
+            }
+            "str" => {
+                let texts: Vec<String> = call
+                    .arg("values")?
+                    .to_i64s()?
+                    .iter()
+                    .map(|v| format!("k{v:08}"))
+                    .collect();
+                npsort::argsort_by(texts.len(), true, |a, b| texts[a] < texts[b])
+            }
+            "bool" => {
+                let flags: Vec<bool> = call
+                    .arg("values")?
+                    .to_i64s()?
+                    .iter()
+                    .map(|&v| v != 0)
+                    .collect();
+                npsort::argsort_by(flags.len(), false, |a, b| !flags[a] && flags[b])
+            }
+            "datetime64[ns]" => {
+                let counts = call.arg("values")?.to_i64s()?;
+                npsort::argsort_by(counts.len(), false, |a, b| counts[a] < counts[b])
+            }
+            other => panic!("no argsort for {other}"),
+        };
         report.add(call.compare_result(indexes(order)));
     }
     report.finish();

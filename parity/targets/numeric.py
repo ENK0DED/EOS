@@ -405,6 +405,16 @@ def numpy_argsort_stable(values: np.ndarray) -> np.ndarray:
     return np.argsort(values, kind="stable")
 
 
+def numpy_argsort(values: np.ndarray, dtype: str) -> np.ndarray:
+    """Return ``np.argsort(values.astype(dtype))``, numpy's default kind ("quicksort").
+
+    ``dtype`` "str" makes an object array of the texts ``f"k{v:08d}"`` of int values.
+    """
+    if dtype == "str":
+        return np.argsort(np.array([f"k{int(v):08d}" for v in values], dtype=object))
+    return np.argsort(values.astype(dtype))
+
+
 def njit_argsort_mergesort(values: np.ndarray) -> np.ndarray:
     """Return ``np.argsort(values, kind="mergesort")`` as compiled code computes it."""
     return np.asarray(_njit_argsort(values))
@@ -1546,6 +1556,171 @@ def _reduction_and_order_cases(rng: np.random.Generator) -> list[Case]:
     return cases
 
 
+def _adversary(n: int, sort: Callable[[int, Callable[[int, int], bool]], None]) -> list[int]:
+    """Return McIlroy's adversarial input for a quicksort (``A Killer Adversary``, 1999).
+
+    ``sort(n, less)`` sorts ``n`` positions with ``less``; every value starts as "gas",
+    larger than all others, and one of two gas values compared becomes the next smallest.
+    The last position stays above all values (for a NaN) if ``sort`` is ``_std_sort``.
+    """
+    gas = n
+    values = [gas] * n
+    state = {"solid": 0, "candidate": 0}
+
+    def less(x: int, y: int) -> bool:
+        if values[x] == gas and values[y] == gas:
+            frozen = x if x == state["candidate"] else y
+            values[frozen] = state["solid"]
+            state["solid"] += 1
+        if values[x] == gas:
+            state["candidate"] = x
+        elif values[y] == gas:
+            state["candidate"] = y
+        return values[x] < values[y]
+
+    sort(n, less)
+    return values
+
+
+class _Compared:
+    """A position whose ``<`` asks the adversary, for numpy's sort of objects."""
+
+    def __init__(self, position: int, less: Callable[[int, int], bool]) -> None:
+        self.position = position
+        self.less = less
+
+    def __lt__(self, other: "_Compared") -> bool:
+        return self.less(self.position, other.position)
+
+    def __gt__(self, other: "_Compared") -> bool:
+        return self.less(other.position, self.position)
+
+
+def _numpy_object_sort(n: int, less: Callable[[int, int], bool]) -> None:
+    np.argsort(np.array([_Compared(i, less) for i in range(n)], dtype=object))
+
+
+def _std_sort(n: int, less: Callable[[int, int], bool]) -> None:
+    """Sort positions with the steps of libstdc++'s ``std::sort``, to drive the adversary.
+
+    The last position is a NaN, larger than every other value. Only the comparisons
+    matter here: the recorded results are numpy's.
+    """
+    nan = n - 1
+    arg = list(range(n))
+
+    def lt(a: int, b: int) -> bool:
+        if a == nan or b == nan:
+            return a != nan
+        return less(a, b)
+
+    def introsort(first: int, last: int, depth: int) -> None:
+        while last - first > 16:
+            if depth == 0:
+                arg[first:last] = sorted(arg[first:last], key=_KeyBy(lt))
+                return
+            depth -= 1
+            mid = first + (last - first) // 2
+            a, b, c = first + 1, mid, last - 1
+            if lt(arg[a], arg[b]):
+                m = b if lt(arg[b], arg[c]) else (c if lt(arg[a], arg[c]) else a)
+            else:
+                m = a if lt(arg[a], arg[c]) else (c if lt(arg[b], arg[c]) else b)
+            arg[first], arg[m] = arg[m], arg[first]
+            lo, hi = first + 1, last
+            while True:
+                while lt(arg[lo], arg[first]):
+                    lo += 1
+                hi -= 1
+                while lt(arg[first], arg[hi]):
+                    hi -= 1
+                if lo >= hi:
+                    break
+                arg[lo], arg[hi] = arg[hi], arg[lo]
+                lo += 1
+            introsort(lo, last, depth)
+            last = lo
+
+    introsort(0, n, 2 * (n.bit_length() - 1))
+
+
+class _KeyBy:
+    """``functools.cmp_to_key`` of a ``less``."""
+
+    def __init__(self, less: Callable[[int, int], bool]) -> None:
+        self.less = less
+
+    def __call__(self, position: int) -> "_KeyOf":
+        return _KeyOf(position, self.less)
+
+
+class _KeyOf:
+    def __init__(self, position: int, less: Callable[[int, int], bool]) -> None:
+        self.position = position
+        self.less = less
+
+    def __lt__(self, other: "_KeyOf") -> bool:
+        return self.less(self.position, other.position)
+
+
+def _argsort_cases(rng: np.random.Generator) -> list[Case]:
+    case = Case(
+        "numeric/numpy_argsort",
+        numpy_argsort,
+        "np.argsort with the default kind on an x86-64 processor with AVX2 (numpy's X86_V3 "
+        "target): int64 and float64 through x86-simd-sort (bitonic networks up to 256 "
+        "values, std::sort past 2 log2(n) levels, std::sort with NaN last for NaN), "
+        "datetime64 and bool through numpy's introsort, an object array of str through "
+        "the generic introsort. Equal values end where each sort leaves them. Adversarial "
+        "inputs (McIlroy) reach the heap sorts of numpy and of std::sort; numpy "
+        f"default_rng({SEED + 12}).",
+    )
+    lengths = (2, 3, 5, 8, 16, 17, 31, 40, 64, 65, 129, 256, 257, 300, 513, 1000)
+    for dtype in ("int64", "float64", "datetime64[ns]", "bool", "str"):
+        for length in lengths:
+            for distinct in (2, 3, 10):
+                case.call(
+                    f"{dtype}, {length} values of {distinct} kinds",
+                    rng.integers(0, distinct, length),
+                    dtype,
+                )
+            mostly = np.where(rng.random(length) < 0.9, 0, rng.integers(-5, 5, length))
+            case.call(f"{dtype}, {length} values, nine in ten equal", mostly, dtype)
+        swapped = np.sort(rng.integers(0, 10, 300))
+        swapped[[100, 101]] = swapped[[101, 100]]
+        case.call(f"{dtype}, 300 sorted values with ties, two swapped", swapped, dtype)
+        case.call(f"{dtype}, 300 sorted values with ties", np.sort(swapped), dtype)
+    for length in (17, 40, 300):
+        zeros = rng.choice(np.array([0.0, -0.0, 1.0]), length)
+        case.call(f"float64, {length} zeros of both signs and ones", zeros, "float64")
+        nans = rng.choice(np.array([0.0, 1.0, 2.0, math.nan]), length)
+        case.call(f"float64, {length} values with NaN", nans, "float64")
+    for length in (5, 40, 300):
+        top = rng.choice(np.array([np.iinfo(np.int64).max, 1, -(2**63)]), length)
+        case.call(f"int64, {length} values with the largest int64", top, "int64")
+        inf = rng.choice(np.array([math.inf, 1.0, -math.inf]), length)
+        case.call(f"float64, {length} values with infinities", inf, "float64")
+    for length in (100, 600):
+        values = _adversary(length, _numpy_object_sort)
+        for dtype in ("datetime64[ns]", "str"):
+            for tie in (1, 2):
+                case.call(
+                    f"{dtype}, McIlroy's input of {length} for numpy's sort, halved {tie - 1} times",
+                    np.array(values) // tie,
+                    dtype,
+                )
+        values = _adversary(length, _std_sort)
+        for tie in (1, 2, 4):
+            adversarial = np.array(values, dtype=float) // tie
+            adversarial[-1] = math.nan
+            case.call(
+                f"float64, McIlroy's input of {length} for std::sort, a NaN, ties of {tie}",
+                adversarial,
+                "float64",
+            )
+    return [case]
+
+
 def _partition_cases(rng: np.random.Generator) -> list[Case]:
     case = Case(
         "numeric/numpy_partition",
@@ -2489,4 +2664,5 @@ def record() -> list[Case]:
         *_partition_cases(np.random.default_rng(SEED + 9)),
         *_reduceat_cases(np.random.default_rng(SEED + 10)),
         *_reduce_axis_cases(np.random.default_rng(SEED + 11)),
+        *_argsort_cases(np.random.default_rng(SEED + 12)),
     ]

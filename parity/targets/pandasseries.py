@@ -1336,6 +1336,36 @@ def _record_order() -> list[Case]:
         encode(pd.Series([1.0, 2.0, 3.0], index=_times(3)[[2, 0, 1]])),
     )
     case.call("sorted with repeated labels", series([1.0, 2.0, 3.0], index=[1, 1, 2]))
+    # Repeated labels end where numpy's argsort leaves them: x86-simd-sort for int64 and
+    # float64, numpy's introsort for datetime64 and bool, the generic one for str.
+    rng = _rng(40)
+    case.call("a repeated int label", series([1.0, 2.0, 3.0], index=[3, 1, 3]))
+    case.call("a repeated int label, descending", series([1.0, 2.0, 3.0], index=[3, 1, 3]), False)
+    times = _times(6)
+    for n in (20, 40, 300):
+        positions = np.arange(n, dtype=float)
+        labels: dict[str, Any] = {
+            "ints": rng.integers(0, 4, n),
+            "floats with zeros of both signs and NaN": rng.choice(
+                np.array([0.0, -0.0, 1.5, nan]), n
+            ),
+            "datetimes": times[rng.integers(0, 6, n)],
+            "str": np.array([f"k{v}" for v in rng.integers(0, 4, n)], dtype=object),
+            "bools": rng.integers(0, 2, n).astype(bool),
+        }
+        for kind, index in labels.items():
+            for ascending in (True, False):
+                order = "" if ascending else ", descending"
+                case.call(
+                    f"{n} {kind} of few kinds{order}",
+                    encode(pd.Series(positions, index=index)),
+                    ascending,
+                )
+    mostly = np.where(rng.random(1000) < 0.9, 0, rng.integers(-5, 5, 1000))
+    case.call(
+        "1000 int labels, nine in ten equal (numpy's quicksort falls back to std::sort)",
+        series(np.arange(1000, dtype=float), index=mostly),
+    )
     cases.append(case)
 
     case = Case(
@@ -1346,6 +1376,25 @@ def _record_order() -> list[Case]:
     case.call("with NaN", unique)
     case.call("descending", unique, False)
     case.call("str", series(["b", "a", "c"]))
+    rng = _rng(41)
+    for n in (20, 300):
+        index = np.arange(n) * 10
+        values = {
+            "ints": rng.integers(0, 4, n),
+            "floats with NaN": rng.choice(np.array([0.0, -0.0, 1.5, nan]), n),
+            "bools": rng.integers(0, 2, n).astype(bool),
+            "str": np.array([f"k{v}" for v in rng.integers(0, 4, n)], dtype=object),
+            "sorted ints": np.sort(rng.integers(0, 4, n)),
+            "sorted bools": np.sort(rng.integers(0, 2, n).astype(bool)),
+        }
+        for kind, data in values.items():
+            for ascending in (True, False):
+                order = "" if ascending else ", descending"
+                case.call(
+                    f"{n} {kind} of few kinds{order}",
+                    series(data, index=index),
+                    ascending,
+                )
     cases.append(case)
 
     for function in (series_duplicated, series_drop_duplicates):
