@@ -4475,15 +4475,23 @@ dates and durations, the 3 `BaseSettings` classes, 31 generic models, the mixin 
 **Declaring a model.** A model is declared in Rust by plain functions, one call per
 line of the Python class (`schema::ModelBuilder`, `Type`, `Field`, `Meta`):
 `.field(name, Type, Field::default(..).ge(..).alias(..))`, `.field_validator(...)`,
-`.model_validator(...)`, `.computed(...)`, `.config(...)`. The builder generates the
+`.model_validator(...)`, `.computed_field(...)` (`.try_computed_field(...)` for a
+function that raises), `.config(...)`, then `.try_build()`. The builder generates the
 core schema pydantic generates (`_generate_schema.py`, `_known_annotated_metadata.py`):
 the order of constraints and validators, where `Strict` and `AllowInfNan` apply, which
 defaults count as set. The twelve models of EOS are declared in
 `crates/eos-pydantic/tests/golden_models.rs`; `pydantic/models/describe` records
 `model_fields` and `model_computed_fields` of each (required, default, factory, aliases,
 title, description, examples, deprecated, `json_schema_extra`, exclude, frozen, repr) and
-the config that differs from the defaults, and the test
+the config that differs from the defaults, with the annotation, its metadata in order,
+the validators with their modes and the return types of computed fields, and the test
 `declarations_match_the_field_descriptions` compares every declaration with it.
+`try_build` returns the exception pydantic raises when the class statement runs (a
+constraint the type cannot take, a pattern that does not compile, `multiple_of` not
+positive; case `pydantic/features/constrained`); `build` panics with it, for declarations
+that are known to be valid. `adapter::TypeAdapter` (`try_new`, `validate_python`,
+`validate_json`, `title`) validates a bare annotation as `TypeAdapter(annotation)` does,
+and `serialize::to_jsonable_python` dumps any value as `pydantic_core.to_jsonable_python`.
 
 **What a validator closure may do.** A validator is a Rust closure
 `Fn(&Value, &Info) -> Result<Value, FnError>` (`WrapFn` gets a `Handler` as well), the
@@ -4505,23 +4513,30 @@ is a bug of the declaration.
 - Validation of a Python value walks the declared type, never deeper; `Any` takes a
   value without walking it.
 - The dumps follow pydantic-core's recursion guard of 255 levels, see the rule below.
-- A `Value` is a tree; dropping, cloning, comparing and `repr` of a value recurse into
-  it. A value nested deeper than the stack of the calling thread holds, which only a
-  caller can build (JSON stops at 200), is outside parity: Python raises `RecursionError`
-  there, Rust ends the process.
-- Tests never allocate by the size they check: the depth cases build at most 300 levels.
+- A `Value` is a tree. Cloning, `py_eq` and `repr` continue on a helper thread with a
+  fresh stack once they used 256 KiB of the caller's stack (`stack::deep`), so a value
+  nested 9,000 levels (which CPython 3.13 loads, compares and prints) clones, compares and
+  prints on a 2 MiB thread; dropping recurses and fits 30,000 levels there. `Debug` of a
+  value recurses. Case: the test `deep_values`.
+- Tests never allocate by the size they check: the depth cases build at most 300 levels,
+  `deep_values` 9,000.
 
 **Rules, each with the case that fails without it.** In parentheses: a deliberate change
 that was made to the port, and the first call that then failed.
 - **Lax and strict tables** of `input_python.rs` and `input_json.rs` for bool, int,
   float, str and bytes: `str_as_bool` ("yes", "on", "f", ...), `str_as_int` with
   underscores, whitespace and leading zeros, `float_as_int` with the i64 bounds as
-  floats, `int_parsing_size`, the fractional-part error, `allow_inf_nan`, strict refusing
-  every conversion. Cases `pydantic/features/{bool,int,float,str,bytes}/validate`
-  (without "yes": `bool/validate` call 68 and `assign` call 8 fail).
+  floats, `int_parsing_size`, the fractional-part error, `allow_inf_nan`. Strict mode
+  refuses every conversion except these, as pydantic-core does: a strict float takes an
+  int (`1` becomes `1.0`), and in JSON a strict bytes field takes a str, a strict enum the
+  value of a member and a strict UUID a str (JSON has no other form for them; a value a
+  before validator hands on in JSON validation counts as JSON). Cases
+  `pydantic/features/{bool,int,float,str,bytes}/validate` (without "yes": `bool/validate`
+  call 68 and `assign` call 8 fail) and `enum/validate`.
 - **Error rendering**: the templates of `errors/types.rs` with their plurals, `ctx` in
   `errors()` with hidden placeholders replaced first, the input value in `str()` as its
-  `repr` cut in the middle to 50 characters (`truncate`), `json()` with `url` on every
+  `repr` cut in the middle to about 50 bytes of UTF-8 at character boundaries
+  (`truncate`, `write_truncated_to_limited_bytes`), `json()` with `url` on every
   error, also a custom one (`errors()` and `str()` leave it out there). Every
   `*/validate` case (a tail one character longer fails six cases or more).
 - **jiter's messages and positions**: `EOF while parsing ...`, `trailing comma`,
@@ -4530,10 +4545,16 @@ that was made to the port, and the first call that then failed.
 - **Keys of a JSON object** are their own input (`impl Input for str`): `str` strict,
   bool, int and float parsed laxly also in strict mode, bytes strict, containers a type
   error. Case `pydantic/features/containers/validate`.
-- **Constraints in pydantic-core's order** (`gt`, `ge`, `lt`, `le`, `multiple_of` for
-  ints and floats; `StringConstraints` with strip, lower, upper, lengths and pattern;
-  list lengths): case `pydantic/features/constraints/validate` (`le` reported as `lt`
-  fails call 124 and two cases of models).
+- **Constraints in pydantic-core's order**: an int and a float check `multiple_of`,
+  `le`, `lt`, `ge`, `gt` in this order and report the first that fails; a str strips
+  whitespace, then checks the lengths and the pattern; lists, sets, dicts and tuples
+  check their lengths. `Meta::string_constraints` takes `strict`, `min_length`,
+  `max_length`, `pattern` and `strip_whitespace`; `to_lower` and `to_upper` of
+  `StringConstraints` are not ported (no model of EOS uses them). A constraint the core
+  schema of a type cannot take becomes the after validator of `_validators.py` or the
+  error pydantic raises, for every constraint on every type of the case. Cases
+  `pydantic/features/constraints/validate` (`le` reported as `lt` fails call 124 and two
+  cases of models) and `constrained`.
 - **Literal and enum lookup** (`LiteralLookup`): bools, ints and strs looked up apart, an
   int beyond i64 raising `int_parsing_size` where the literal holds ints, `use_enum_values`,
   `StrEnum` against `str, Enum` and plain enums. Cases `literal_enum/validate`,
@@ -4593,7 +4614,8 @@ that was made to the port, and the first call that then failed.
   `core/pydantic.py`, the config package and FastAPI: other work packages. They plug in
   through `ExtType`, `ExtObject` and `CustomValidator`, which `Path` and `UUID` prove.
 - Generic models (`TypeVar`), recursive models, `RootModel` beyond a root field,
-  `from_attributes`, `strict` per call except `model_validate(strict=True)`, validation
+  `from_attributes`, `strict` per call except `model_validate(strict=True)`,
+  `model_validate_json(strict=True)` and the adapter's, validation
   context, JSON schema generation, `__get_pydantic_json_schema__`: no date-free model of
   EOS in the scope needs them.
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
@@ -4602,5 +4624,21 @@ that was made to the port, and the first call that then failed.
   (Python's depends on the hash seed); such items keep the order they were added in.
 - What Python decides by identity: a value that holds itself, and `[nan] == [nan]`, true
   in Python for the same object and false here (the targets use distinct NaN objects).
+  A `Value` has no identity: the same Python object at two places is two values here, and
+  `model_copy` copies the whole tree whether `deep` is set or not, so a shallow copy that
+  shares a mutable list with its original in Python shares nothing here.
+- Lone surrogates: Python keeps `"\ud800"` and `"\udfff"` in a `str` field as code points;
+  `Value::Str` holds UTF-8 and cannot represent them, so such a Python input has no
+  `Value`. In JSON input jiter reads a lone surrogate escape as pydantic-core does (case
+  `json/validate`).
+- `multiple_of` on a value that is a str (a union of str and a number): Python's `%`
+  formats a str with a conversion such as `'%s'` and then reports `multiple_of`; here
+  every str raises `TypeError` "Unable to apply constraint 'multiple_of' to supplied
+  value ...", which Python raises for a str without a conversion.
+- A `SchemaError` of a schema inside a list, a dict, a union or an `Optional` names only
+  the innermost validator (`Error building "str" validator: ...`); pydantic-core nests it
+  in every enclosing one (`Error building "list" validator:` first). Inside a model the
+  model, model-fields and field levels are written as pydantic does.
+- `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in.
 - Dict keys of JSON input with types other than str, int, float, bool, enums and
   literals.
