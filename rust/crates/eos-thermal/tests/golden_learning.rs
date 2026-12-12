@@ -6,7 +6,9 @@ mod support;
 use eos_parity::{Array, Call, Case, Error, Map, Report, Value as Golden};
 use eos_thermal::thermallearning::{self as tl, Diagnostic, StateOptions};
 use eos_thermal::thermalmodels::{RoomModel, RoomModelKind};
-use support::{datetime, number, optional_samples, room_model, sample_table, samples, setup, times};
+use support::{
+    datetime, number, optional_samples, room_model, sample_table, samples, setup, times,
+};
 
 /// Replays each call of a case with `replay`, which returns the outcome to compare.
 fn replay(
@@ -104,7 +106,10 @@ fn rc2_transition_sweep() -> Result<(), Error> {
                 Err(error) => return Ok(Some(Err(error))),
             }
         }
-        Ok(Some(Ok(Golden::Array(Array::from_f64(&[count, 4, 4], &out)))))
+        Ok(Some(Ok(Golden::Array(Array::from_f64(
+            &[count, 4, 4],
+            &out,
+        )))))
     })
 }
 

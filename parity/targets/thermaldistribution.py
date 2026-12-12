@@ -151,26 +151,56 @@ def _bounds(low: float, high: float) -> dict[str, Any]:
 
 
 def _settings() -> dict[str, dict[str, Any]]:
-    air = {"kind": "air", "air_capacity_j_per_k": 50000.0,
-           "air_temperature_bounds": _bounds(15.0, 45.0),
-           "fan_levels": [{"level_id": "low", "conductance_w_per_k": 120.0},
-                          {"level_id": "high", "conductance_w_per_k": 340.5,
-                           "electric_power_w": 25.0, "electricity_included_in_cop": False},
-                          {"level_id": "cop", "conductance_w_per_k": 200.0,
-                           "electric_power_w": 10.0, "electricity_included_in_cop": True}],
-           "default_fan_level_id": "low"}
-    water = {"kind": "water", "emitter_type": "radiator", "water_capacity_j_per_k": 210000.0,
-             "emitter_capacity_j_per_k": 150000.0, "water_to_emitter_conductance_w_per_k": 410.0,
-             "emitter_to_room_conductance_w_per_k": 255.0,
-             "water_temperature_bounds": _bounds(20.0, 60.0),
-             "emitter_temperature_bounds": _bounds(18.0, 55.0)}
-    flow = {**water, "source_mass_flow_kg_per_s": 0.25, "fluid_specific_heat_j_per_kg_k": 4186.0,
-            "pump_electric_power_w": 35.0, "pump_electricity_included_in_cop": False,
-            "circulation_operation": "fixed_entire_horizon"}
-    buffer = {"capacity_j_per_k": 1.25e6, "temperature_bounds": _bounds(20.0, 70.0),
-              "transfer_conductance_w_per_k": 650.0}
-    flow_buffer = {"capacity_j_per_k": 8.0e5, "temperature_bounds": _bounds(25.0, 65.0),
-                   "transfer_mass_flow_kg_per_s": 0.15, "fluid_specific_heat_j_per_kg_k": 4180.0}
+    air = {
+        "kind": "air",
+        "air_capacity_j_per_k": 50000.0,
+        "air_temperature_bounds": _bounds(15.0, 45.0),
+        "fan_levels": [
+            {"level_id": "low", "conductance_w_per_k": 120.0},
+            {
+                "level_id": "high",
+                "conductance_w_per_k": 340.5,
+                "electric_power_w": 25.0,
+                "electricity_included_in_cop": False,
+            },
+            {
+                "level_id": "cop",
+                "conductance_w_per_k": 200.0,
+                "electric_power_w": 10.0,
+                "electricity_included_in_cop": True,
+            },
+        ],
+        "default_fan_level_id": "low",
+    }
+    water = {
+        "kind": "water",
+        "emitter_type": "radiator",
+        "water_capacity_j_per_k": 210000.0,
+        "emitter_capacity_j_per_k": 150000.0,
+        "water_to_emitter_conductance_w_per_k": 410.0,
+        "emitter_to_room_conductance_w_per_k": 255.0,
+        "water_temperature_bounds": _bounds(20.0, 60.0),
+        "emitter_temperature_bounds": _bounds(18.0, 55.0),
+    }
+    flow = {
+        **water,
+        "source_mass_flow_kg_per_s": 0.25,
+        "fluid_specific_heat_j_per_kg_k": 4186.0,
+        "pump_electric_power_w": 35.0,
+        "pump_electricity_included_in_cop": False,
+        "circulation_operation": "fixed_entire_horizon",
+    }
+    buffer = {
+        "capacity_j_per_k": 1.25e6,
+        "temperature_bounds": _bounds(20.0, 70.0),
+        "transfer_conductance_w_per_k": 650.0,
+    }
+    flow_buffer = {
+        "capacity_j_per_k": 8.0e5,
+        "temperature_bounds": _bounds(25.0, 65.0),
+        "transfer_mass_flow_kg_per_s": 0.15,
+        "fluid_specific_heat_j_per_kg_k": 4180.0,
+    }
     return {
         "direct": {"kind": "direct"},
         "air": air,
@@ -293,9 +323,11 @@ def _dynamics_case() -> Case:
             case.call(f"{label} {seconds!r}", building, data, seconds, {})
         case.call(f"{label} light", buildings["light building"], data, 900.0, {})
     settings = _settings()
-    for label, seconds in (("negative", -1.0), ("nan", float("nan")), ("bool", True),
-                           ("str", "60"), ("huge", 1e300)):  # fmt: skip
-        case.call(f"water {label} seconds", building, settings["water"], seconds, {})
+    refused: tuple[tuple[str, Any], ...] = (
+        ("negative", -1.0), ("nan", float("nan")), ("bool", True), ("str", "60"), ("huge", 1e300),
+    )  # fmt: skip
+    for label, duration in refused:
+        case.call(f"water {label} seconds", building, settings["water"], duration, {})
     for signal in ("high", "unknown level", "flow", "negative flow", "bool flow"):
         for label in ("direct", "air", "water flow", "water"):
             case.call(f"{label} {signal}", building, settings[label], 300.0, SIGNALS[signal])
@@ -313,8 +345,7 @@ def _step_case() -> Case:
     case = Case(
         "thermaldistribution/step_distribution",
         step_distribution,
-        "One integrated step of each distribution with its heat balances, and every refused "
-        "input.",
+        "One integrated step of each distribution with its heat balances, and every refused input.",
     )
     buildings = _buildings()
     building = buildings["building"]

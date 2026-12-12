@@ -131,7 +131,12 @@ pub fn error_element(error: &eos_thermal::Error) -> Golden {
 /// The epoch in UTC of the standard library: `datetime(1970, 1, 1, tzinfo=timezone.utc)`.
 fn epoch() -> Result<DateTime, Error> {
     let naive = Naive::new(1970, 1, 1, 0, 0, 0, 0).map_err(setup)?;
-    Ok(DateTime::new(naive, 0, Some(tz::std_utc()), DtClass::Stdlib))
+    Ok(DateTime::new(
+        naive,
+        0,
+        Some(tz::std_utc()),
+        DtClass::Stdlib,
+    ))
 }
 
 /// `(EPOCH + timedelta(microseconds=us)).astimezone(zone)` of the target.

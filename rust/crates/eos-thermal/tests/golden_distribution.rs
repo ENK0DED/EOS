@@ -14,9 +14,8 @@ fn replay(
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
-        match replay(call)? {
-            Some(outcome) => report.add(call.compare_outcome(outcome)),
-            None => {}
+        if let Some(outcome) = replay(call)? {
+            report.add(call.compare_outcome(outcome));
         }
     }
     report.finish();
@@ -44,46 +43,59 @@ fn distribution_additional_state_names() -> Result<(), Error> {
 
 #[test]
 fn distribution_temperature_bounds() -> Result<(), Error> {
-    replay("thermaldistribution/distribution_temperature_bounds", |call| {
-        let d = distribution(call.arg("distribution")?)?;
-        let bounds = td::distribution_temperature_bounds(&d)
-            .into_iter()
-            .map(|(low, high)| Golden::List(vec![Golden::Float(low), Golden::Float(high)]))
-            .collect();
-        Ok(Some(Ok(Golden::List(bounds))))
-    })
+    replay(
+        "thermaldistribution/distribution_temperature_bounds",
+        |call| {
+            let d = distribution(call.arg("distribution")?)?;
+            let bounds = td::distribution_temperature_bounds(&d)
+                .into_iter()
+                .map(|(low, high)| Golden::List(vec![Golden::Float(low), Golden::Float(high)]))
+                .collect();
+            Ok(Some(Ok(Golden::List(bounds))))
+        },
+    )
 }
 
 #[test]
 fn source_temperature_state_index() -> Result<(), Error> {
-    replay("thermaldistribution/source_temperature_state_index", |call| {
-        let d = distribution(call.arg("distribution")?)?;
-        let index = td::source_temperature_state_index(&d)
-            .map_or(Golden::Null, |i| Golden::Int(i64::try_from(i).unwrap_or(-1)));
-        Ok(Some(Ok(index)))
-    })
+    replay(
+        "thermaldistribution/source_temperature_state_index",
+        |call| {
+            let d = distribution(call.arg("distribution")?)?;
+            let index = td::source_temperature_state_index(&d).map_or(Golden::Null, |i| {
+                Golden::Int(i64::try_from(i).unwrap_or(-1))
+            });
+            Ok(Some(Ok(index)))
+        },
+    )
 }
 
 #[test]
 fn source_flow_conductance_w_per_k() -> Result<(), Error> {
-    replay("thermaldistribution/source_flow_conductance_w_per_k", |call| {
-        let d = distribution(call.arg("distribution")?)?;
-        let signal = flow_or_fan(call.arg("options")?)?;
-        Ok(Some(
-            td::source_flow_conductance_w_per_k(&d, &signal).map(optional),
-        ))
-    })
+    replay(
+        "thermaldistribution/source_flow_conductance_w_per_k",
+        |call| {
+            let d = distribution(call.arg("distribution")?)?;
+            let signal = flow_or_fan(call.arg("options")?)?;
+            Ok(Some(
+                td::source_flow_conductance_w_per_k(&d, &signal).map(optional),
+            ))
+        },
+    )
 }
 
 #[test]
 fn distribution_electric_power_w() -> Result<(), Error> {
-    replay("thermaldistribution/distribution_electric_power_w", |call| {
-        let d = distribution(call.arg("distribution")?)?;
-        let signal = flow_or_fan(call.arg("options")?)?;
-        Ok(Some(td::distribution_electric_power_w(&d, &signal).map(
-            |(power, flags)| Golden::List(vec![optional(power), strs(&flags)]),
-        )))
-    })
+    replay(
+        "thermaldistribution/distribution_electric_power_w",
+        |call| {
+            let d = distribution(call.arg("distribution")?)?;
+            let signal = flow_or_fan(call.arg("options")?)?;
+            Ok(Some(td::distribution_electric_power_w(&d, &signal).map(
+                |(power, flags)| Golden::List(vec![optional(power), strs(&flags)]),
+            )))
+        },
+    )
 }
 
 #[test]
@@ -99,13 +111,16 @@ fn distribution_quality_flags() -> Result<(), Error> {
 
 #[test]
 fn distribution_capacities_j_per_k() -> Result<(), Error> {
-    replay("thermaldistribution/distribution_capacities_j_per_k", |call| {
-        let building = room_model(call.arg("building")?)?;
-        let d = distribution(call.arg("distribution")?)?;
-        Ok(Some(
-            td::distribution_capacities_j_per_k(&building, &d).map(Golden::from),
-        ))
-    })
+    replay(
+        "thermaldistribution/distribution_capacities_j_per_k",
+        |call| {
+            let building = room_model(call.arg("building")?)?;
+            let d = distribution(call.arg("distribution")?)?;
+            Ok(Some(
+                td::distribution_capacities_j_per_k(&building, &d).map(Golden::from),
+            ))
+        },
+    )
 }
 
 #[test]
@@ -134,7 +149,10 @@ fn build_distribution_dynamics() -> Result<(), Error> {
             .enumerate()
             .map(|(i, array)| {
                 // The reference returns views into the augmented transition matrix.
-                match recorded.and_then(|items| items.get(i)).map(Golden::as_array) {
+                match recorded
+                    .and_then(|items| items.get(i))
+                    .map(Golden::as_array)
+                {
                     Some(Ok(view)) => Golden::Array(array.as_recorded(view)),
                     _ => Golden::Array(array),
                 }
@@ -167,8 +185,10 @@ fn step_distribution() -> Result<(), Error> {
         let result =
             td::step_distribution(&building, &d, &states, power, outdoor, seconds, &signal);
         Ok(Some(match result {
-            Ok(value) => Ok(common::instance_outcome(&value)
-                .map_err(|e| support::setup(format!("{e:?}")))?),
+            Ok(value) => {
+                Ok(common::instance_outcome(&value)
+                    .map_err(|e| support::setup(format!("{e:?}")))?)
+            }
             Err(error) => Err(error),
         }))
     })

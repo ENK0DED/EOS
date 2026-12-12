@@ -31,7 +31,7 @@ EPOCH = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 T0 = 1_705_276_800
 US = 1_000_000
 
-MODELS = {
+MODELS: dict[str, type[ThermalRC2Parameters] | type[ThermalBuildingRC2Parameters]] = {
     "ThermalRC2Parameters": ThermalRC2Parameters,
     "ThermalBuildingRC2Parameters": ThermalBuildingRC2Parameters,
 }
@@ -52,7 +52,7 @@ def _samples(table: dict[str, Any] | None) -> list[MeasurementSample] | None:
             date_time=(EPOCH + datetime.timedelta(microseconds=int(us))).astimezone(zone),
             key=table["key"],
             value=float(value) if present else None,
-            quality=SampleQuality(status=STATUS[int(status)]),
+            quality=SampleQuality.model_validate({"status": STATUS[int(status)]}),
         )
         for us, value, present, status in zip(
             table["us"], table["values"], table["present"], table["status"]
@@ -72,7 +72,9 @@ def _table_of(rows: list[MeasurementSample]) -> dict[str, Any]:
 
 def _times(grid: dict[str, Any]) -> list[datetime.datetime]:
     zone = decode_zone(grid["zone"])
-    return [(EPOCH + datetime.timedelta(microseconds=int(us))).astimezone(zone) for us in grid["us"]]
+    return [
+        (EPOCH + datetime.timedelta(microseconds=int(us))).astimezone(zone) for us in grid["us"]
+    ]
 
 
 def measured_samples(samples: dict[str, Any], now: Any) -> dict[str, Any]:
@@ -248,8 +250,11 @@ def _simulate(seed: int, hours: float, step: int, model: dict[str, Any]) -> dict
 
 def _perturb(seed: int, table: dict[str, Any], *, gaps: tuple[tuple[int, int], ...] = (),
              duplicates: int = 0, invalid: int = 0, shuffle: bool = False) -> dict[str, Any]:  # fmt: skip
-    """The table with gaps (index ranges dropped), duplicate timestamps with other values,
-    invalid statuses or missing values, and shuffled order."""
+    """Return the table with gaps, duplicates, invalid samples and shuffled order.
+
+    Gaps are index ranges dropped; duplicates repeat timestamps with other values; invalid
+    samples get another status, half of them without a value.
+    """
     rng = np.random.default_rng(seed)
     keep = np.ones(len(table["us"]), dtype=bool)
     for begin, length in gaps:
@@ -373,11 +378,11 @@ def _transition_case() -> list[Case]:
         "mass_capacity_ratio": np.exp(rng.uniform(np.log(0.2), np.log(40.0), size)),
         "gain_kelvin_per_kwh": np.exp(rng.uniform(np.log(0.02), np.log(30.0), size)),
     }
-    seconds = rng.uniform(0.0, 4.0 * 3600.0, size)
-    seconds[:3] = (0.0, 60.0, 300.0)
+    durations = rng.uniform(0.0, 4.0 * 3600.0, size)
+    durations[:3] = (0.0, 60.0, 300.0)
     swept = (*rates, "seconds")
     for model_class in MODELS:
-        sweep.sweep(model_class, swept, *rates.values(), seconds, model_class)
+        sweep.sweep(model_class, swept, *rates.values(), durations, model_class)
     return [case, sweep]
 
 
@@ -486,8 +491,10 @@ def _state_case(utc: Any, berlin: Any) -> Case:
     end1 = 30 * 3600
     for label, window in (("one minute", None), ("one minute window 600", 600),
                           ("one minute window 3600", 3600)):  # fmt: skip
-        options = {} if window is None else {"room_observation_window_seconds": window}
-        call(label, one, now=_dt(end1 + 5, utc), start=_dt(end1 + 605, utc), age=1200, **options)
+        windowed: dict[str, Any] = (
+            {} if window is None else {"room_observation_window_seconds": window}
+        )
+        call(label, one, now=_dt(end1 + 5, utc), start=_dt(end1 + 605, utc), age=1200, **windowed)
     # Values bunched at the end of the window: three measured values, coverage below 80 %.
     us = minute["room"]["us"]
     bunched = {**minute, "room": _perturb(43, minute["room"], gaps=((len(us) - 31, 28),))}

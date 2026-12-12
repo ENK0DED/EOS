@@ -125,8 +125,12 @@ _AT = "2024-01-01T00:00:00Z"
 
 
 def _rc2(gain: str) -> list[tuple[str, Any]]:
-    base = {"room_loss_per_hour": 0.1, "room_mass_exchange_per_hour": 0.3,
-            "mass_capacity_ratio": 4.0, gain: 1.0}
+    base = {
+        "room_loss_per_hour": 0.1,
+        "room_mass_exchange_per_hour": 0.3,
+        "mass_capacity_ratio": 4.0,
+        gain: 1.0,
+    }
     return [
         ("valid", base),
         ("ints", {**base, "room_loss_per_hour": 1, gain: 2}),
@@ -188,9 +192,16 @@ def _plan() -> list[tuple[str, Any]]:
     a = _interval("2024-01-01T00:00:00Z", "2024-01-01T00:15:00Z")
     b = _interval("2024-01-01T00:15:00Z", "2024-01-01T00:30:00Z")
     c = _interval("2024-01-01T00:45:00Z", "2024-01-01T01:00:00Z")
-    base = {"zone_id": "living", "plan_id": "p1", "source": "eos", "revision": 0,
-            "basis_control_revision": 3, "issued_at": "2024-01-01T00:00:00Z",
-            "valid_until": "2024-01-01T00:20:00Z", "intervals": [a, b]}
+    base = {
+        "zone_id": "living",
+        "plan_id": "p1",
+        "source": "eos",
+        "revision": 0,
+        "basis_control_revision": 3,
+        "issued_at": "2024-01-01T00:00:00Z",
+        "valid_until": "2024-01-01T00:20:00Z",
+        "intervals": [a, b],
+    }
     return [
         ("valid", base),
         ("flags", {**base, "defrost_flags": ["a", "b"], "intervals": (a, b)}),
@@ -341,13 +352,20 @@ def _distribution_models() -> dict[str, list[tuple[str, Any]]]:
 
 
 def _step_result() -> list[tuple[str, Any]]:
-    base = {"state_names": ["room_temperature_c", "mass_temperature_c"],
-            "temperatures_c": [20.0, 19.5], "source_thermal_energy_j": 1.0,
-            "delivered_to_room_energy_j": 1.0, "outdoor_heat_loss_j": -0.5,
-            "stored_energy_change_j": 0.5, "building_stored_energy_change_j": 0.5,
-            "distribution_stored_energy_change_j": 0.0, "total_energy_balance_error_j": 0.0,
-            "building_energy_balance_error_j": 0.0,
-            "endpoint_temperature_bound_violation_c": 0.0, "quality_flags": ["x"]}
+    base = {
+        "state_names": ["room_temperature_c", "mass_temperature_c"],
+        "temperatures_c": [20.0, 19.5],
+        "source_thermal_energy_j": 1.0,
+        "delivered_to_room_energy_j": 1.0,
+        "outdoor_heat_loss_j": -0.5,
+        "stored_energy_change_j": 0.5,
+        "building_stored_energy_change_j": 0.5,
+        "distribution_stored_energy_change_j": 0.0,
+        "total_energy_balance_error_j": 0.0,
+        "building_energy_balance_error_j": 0.0,
+        "endpoint_temperature_bound_violation_c": 0.0,
+        "quality_flags": ["x"],
+    }
     return [
         ("valid", base),
         ("all", {**base, "buffer_to_water_energy_j": 2.0, "modeled_return_temperature_c": 30,
@@ -360,13 +378,22 @@ def _step_result() -> list[tuple[str, Any]]:
 
 
 def _fit_result() -> list[tuple[str, Any]]:
-    electric = {"room_loss_per_hour": 0.1, "room_mass_exchange_per_hour": 0.3,
-                "mass_capacity_ratio": 4.0, "electric_gain_kelvin_per_kwh": 1.0}
+    electric = {
+        "room_loss_per_hour": 0.1,
+        "room_mass_exchange_per_hour": 0.3,
+        "mass_capacity_ratio": 4.0,
+        "electric_gain_kelvin_per_kwh": 1.0,
+    }
     thermal = {**electric}
     thermal["heat_gain_kelvin_per_kwh"] = thermal.pop("electric_gain_kelvin_per_kwh")
-    base = {"model": electric, "training_intervals": 120, "validation_origins": 8,
-            "heldout_known_input_mae_c": 0.25, "fitted_until": "2024-01-02T00:00:00+01:00",
-            "input_basis": "electric"}
+    base = {
+        "model": electric,
+        "training_intervals": 120,
+        "validation_origins": 8,
+        "heldout_known_input_mae_c": 0.25,
+        "fitted_until": "2024-01-02T00:00:00+01:00",
+        "input_basis": "electric",
+    }
     return [
         ("electric", base),
         ("thermal", {**base, "model": thermal, "input_basis": "thermal"}),
@@ -381,12 +408,19 @@ def _fit_result() -> list[tuple[str, Any]]:
 
 
 def _emitter_estimate() -> list[tuple[str, Any]]:
-    base = {"temperature_c": 30.0, "lower_temperature_c": 29.5, "upper_temperature_c": 30.5,
-            "remaining_initial_uncertainty_c": 1.0, "history_start": _AT,
-            "estimated_at": "2024-01-01T06:00:00+01:00",
-            "based_on_observed_at": "2024-01-01T04:59:00Z",
-            "continuous_history_seconds": 18000.0, "used_segments": 3,
-            "discarded_gap_segments": 0, "quality_flags": ["a"]}
+    base = {
+        "temperature_c": 30.0,
+        "lower_temperature_c": 29.5,
+        "upper_temperature_c": 30.5,
+        "remaining_initial_uncertainty_c": 1.0,
+        "history_start": _AT,
+        "estimated_at": "2024-01-01T06:00:00+01:00",
+        "based_on_observed_at": "2024-01-01T04:59:00Z",
+        "continuous_history_seconds": 18000.0,
+        "used_segments": 3,
+        "discarded_gap_segments": 0,
+        "quality_flags": ["a"],
+    }
     return [
         ("valid", base),
         ("negative width", {**base, "remaining_initial_uncertainty_c": -1.0}),
@@ -408,8 +442,10 @@ def _state() -> list[tuple[str, Any]]:
     temps = {"room_temperature_c": 21.0, "mass_temperature_c": 20.0}
     return [
         ("same", {"estimated_at": _AT, "based_on_observed_at": _AT, **temps}),
-        ("after", {"estimated_at": _AT, "based_on_observed_at": "2024-01-01T00:00:00.000001Z",
-                   **temps}),
+        (
+            "after",
+            {"estimated_at": _AT, "based_on_observed_at": "2024-01-01T00:00:00.000001Z", **temps},
+        ),
     ]
 
 
