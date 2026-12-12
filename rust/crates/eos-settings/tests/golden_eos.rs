@@ -16,7 +16,7 @@ use eos_numeric::PyException;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::ext::PathObject;
 use eos_pydantic::value::{Dict, Value};
-use eos_settings::deep;
+use eos_settings::deep::{self, Deep};
 use eos_settings::eosconfig::{self, PathArg};
 use eos_settings::settings::{self, InitArgs, Inputs};
 
@@ -447,7 +447,7 @@ fn loaded_source() -> Result<(), Error> {
             .get(position)
             .ok_or_else(|| Error::Value("no source at the position".into()))?;
         report.add(match eosconfig::loaded_source(settings, section) {
-            Ok(values) => call.compare_result(common::encode(&Value::Dict(values))),
+            Ok(values) => call.compare_result(common::encode(&Value::Dict(values.into_inner()))),
             Err(error) => call.compare_raised(&error),
         });
     }
@@ -524,13 +524,16 @@ fn settings_eos_build() -> Result<(), Error> {
                             .map(|(name, state)| {
                                 Golden::List(vec![
                                     Golden::Str(name.clone()),
-                                    common::encode(&Value::Dict(state.clone())),
+                                    common::encode(&Value::Dict(deep::clone_dict(state))),
                                 ])
                             })
                             .collect(),
                     ),
                 ),
-                ("values", common::encode(&Value::Dict(built.values))),
+                (
+                    "values",
+                    common::encode(&Value::Dict(deep::clone_dict(&built.values))),
+                ),
             ])),
             Err(error) => call.compare_raised(&error),
         });
@@ -572,15 +575,17 @@ fn config_eos_source_values() -> Result<(), Error> {
             .map_err(|e| Error::Value(e.to_string()))?;
         let mut result = Vec::new();
         let mut state = Dict::new();
-        for source in eosconfig::config_eos_sources(values) {
+        for source in
+            eosconfig::config_eos_sources(values.into_iter().map(Deep::into_inner).collect())
+        {
             let settings::Source::Function { name, values } = source else {
                 return Err(Error::Value("not a function source".into()));
             };
             result.push(Golden::List(vec![
                 Golden::Str(name),
-                common::encode(&Value::Dict(values.clone())),
+                common::encode(&Value::Dict(deep::clone_dict(&values))),
             ]));
-            state = eos_settings::base::deep_update_owned(values, state);
+            state = eos_settings::base::deep_update_owned(values.into_inner(), state).into_inner();
         }
         result.push(common::encode(&Value::Dict(state)));
         report.add(call.compare_result(Golden::List(result)));
@@ -623,7 +628,7 @@ fn deep_merges() {
         if !deep::eq(&merged, &expected) {
             return Err("merge_settings".into());
         }
-        deep::drop_value(merged);
+        drop(merged);
         let Value::Dict(mut config) = nested("a", LEVELS, pairs(&[("x", 1), ("w", 0)])) else {
             return Err("no dict".into());
         };

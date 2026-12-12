@@ -21,7 +21,7 @@ use eos_pydantic::ext::PathObject;
 use eos_pydantic::schema::{Config, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, EnumKind, Value, py_eq};
 
-use crate::deep;
+use crate::deep::{self, Deep};
 use crate::exceptions::{Error, PyError};
 use crate::settings::{BuiltinSources, CustomiseFn, SettingsClass, Source};
 
@@ -519,7 +519,7 @@ pub const FORMER_PLANNING_FIELDS: [&str; 8] = [
 /// What `json.loads` raises for the text of `penalties` (`JSONDecodeError`,
 /// `RecursionError`, a lone surrogate), `NotPorted` for a member of a `str` enum whose
 /// value is no `str`.
-pub fn former_planning_values(section: &str, former: &Dict) -> Result<Dict, Error> {
+pub fn former_planning_values(section: &str, former: &Dict) -> Result<Deep<Dict>, Error> {
     let mut pairs = Vec::new();
     for name in FORMER_PLANNING_FIELDS {
         if section == "genetic0" && name == "horizon_hours" {
@@ -548,7 +548,7 @@ pub fn former_planning_values(section: &str, former: &Dict) -> Result<Dict, Erro
         };
         pairs.push((key, value));
     }
-    Ok(deep::dict_of(pairs))
+    Ok(Deep::new(deep::dict_of(pairs)))
 }
 
 /// `loaded(position)()` of `ConfigEOS.settings_customise_sources`: the settings of a
@@ -560,18 +560,18 @@ pub fn former_planning_values(section: &str, former: &Dict) -> Result<Dict, Erro
 /// # Errors
 ///
 /// As [`former_planning_values`].
-pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
+pub fn loaded_source(settings: &Dict, section: &str) -> Result<Deep<Dict>, Error> {
     let Some(Value::Dict(optimization)) = settings.get_str("optimization") else {
-        return Ok(deep::clone_dict(settings));
+        return Ok(Deep::new(deep::clone_dict(settings)));
     };
     let Some(Value::Dict(former)) = optimization.get_str(section) else {
-        return Ok(deep::clone_dict(settings));
+        return Ok(Deep::new(deep::clone_dict(settings)));
     };
     let mut moved = former_planning_values(section, former)?;
     for (key, value) in optimization.iter() {
-        moved.insert(deep::clone(key), deep::clone(value));
+        deep::insert(&mut moved, deep::clone(key), deep::clone(value));
     }
-    let mut moved = Some(Value::Dict(moved));
+    let mut moved = Some(Value::Dict(moved.into_inner()));
     let name = Value::Str("optimization".to_owned());
     let pairs = settings
         .iter()
@@ -584,7 +584,7 @@ pub fn loaded_source(settings: &Dict, section: &str) -> Result<Dict, Error> {
             (deep::clone(key), new.unwrap_or_else(|| deep::clone(value)))
         })
         .collect();
-    Ok(deep::dict_of(pairs))
+    Ok(Deep::new(deep::dict_of(pairs)))
 }
 
 /// `SettingsEOS.settings_customise_sources`: the init values only.
@@ -629,7 +629,7 @@ pub fn config_eos_sources(values: Vec<Dict>) -> Vec<Source> {
         .zip(values)
         .map(|((name, _), values)| Source::Function {
             name: (*name).to_owned(),
-            values,
+            values: Deep::new(values),
         })
         .collect()
 }
@@ -641,7 +641,7 @@ pub fn config_eos_sources(values: Vec<Dict>) -> Vec<Source> {
 ///
 /// `NotPorted` for a model in the settings: merging into a `SettingsBaseModel` needs
 /// `core/pydantic.py:merge_models` and its `model_dump`, which `eos-coremodel` ports.
-pub fn merge_settings(settings: &Value, update: &Value) -> Result<Value, Error> {
+pub fn merge_settings(settings: &Value, update: &Value) -> Result<Deep<Value>, Error> {
     const MODEL: &str = "merging into a SettingsBaseModel (core/pydantic.py:merge_models)";
     match (settings, update) {
         (Value::Model(_), Value::Dict(_)) => Err(Error::NotPorted(MODEL)),
@@ -650,9 +650,9 @@ pub fn merge_settings(settings: &Value, update: &Value) -> Result<Value, Error> 
             deep::clone_dict(update),
             deep::Update::Settings,
         )
-        .map(Value::Dict)
+        .map(|merged| Deep::new(Value::Dict(merged)))
         .map_err(|deep::DictOverModel| Error::NotPorted(MODEL)),
-        _ => Ok(deep::clone(update)),
+        _ => Ok(Deep::new(deep::clone(update))),
     }
 }
 

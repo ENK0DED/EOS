@@ -592,6 +592,27 @@ fn classes() -> &'static Classes {
             },
             Some(json_customise("init env json")),
         );
+        add(
+            settings_model(
+                "Container",
+                false,
+                false,
+                vec![
+                    ("given", Type::Any, Field::default(Value::None)),
+                    (
+                        "obj",
+                        Type::dict(Type::Str, Type::Any),
+                        Field::default(empty_dict()),
+                    ),
+                ],
+            ),
+            SettingsConfig {
+                env_prefix: "P_".into(),
+                env_nested_delimiter: Some("__".into()),
+                ..SettingsConfig::default()
+            },
+            None,
+        );
         registry.add(&[&deep, &sub, &cat, &dog, &rated]);
         let models: Vec<Arc<ModelClass>> = settings.iter().map(|s| Arc::clone(&s.model)).collect();
         registry.add(&models.iter().collect::<Vec<_>>());
@@ -757,11 +778,11 @@ fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
             .map(|(name, state)| {
                 Golden::List(vec![
                     Golden::Str(name.clone()),
-                    encode(&Value::Dict(state.clone())),
+                    encode(&Value::Dict(deep::clone_dict(state))),
                 ])
             })
             .collect();
-        let validated = match settings::validate(class, &built.values) {
+        let validated = match settings::validate(class, &built.values).map(deep::Deep::into_inner) {
             Ok(instance) => Golden::map([("ok", common::instance_outcome(&instance)?)]),
             Err(SettingsError::Validation(error)) => {
                 let outcome = common::error_outcome(&error)
@@ -772,7 +793,10 @@ fn build(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
         };
         Ok(Golden::map([
             ("states", Golden::List(states)),
-            ("values", encode(&Value::Dict(built.values))),
+            (
+                "values",
+                encode(&Value::Dict(deep::clone_dict(&built.values))),
+            ),
             ("outcome", validated),
         ]))
     })();
@@ -967,7 +991,7 @@ fn build_deep(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
             .iter()
             .map(|(name, state)| Golden::List(vec![Golden::Str(name.clone()), shapes(state)]))
             .collect();
-        let validated = match settings::validate(class, &built.values) {
+        let validated = match settings::validate(class, &built.values).map(deep::Deep::into_inner) {
             Ok(Value::Model(instance)) => {
                 let mut fields = Dict::new();
                 for field in &class.model.fields {
@@ -1049,11 +1073,153 @@ fn deepest_json() {
             return Err(PyError::new("AssertionError", format!("{found:?}")).into());
         }
         let instance = settings::validate(class, &built.values)?;
-        deep::drop_value(instance);
-        for (_, state) in built.states {
-            deep::drop_dict(state);
+        drop(instance);
+        drop(built);
+        Ok(())
+    });
+}
+
+/// `_deep_value(spec)`: `0` in nested lists or dicts of `"a"`, a settings instance holding
+/// such a value as `given`, or the spec itself.
+fn deep_value(spec: &Golden) -> Result<Value, Error> {
+    let nested = |count: &Golden, wrap: fn(Value) -> Value| -> Result<Value, Error> {
+        let Golden::Int(count) = count else {
+            return Err(Error::Value("a count".into()));
+        };
+        Ok((0..*count).fold(Value::from(0), |value, _| wrap(value)))
+    };
+    let Golden::List(items) = spec else {
+        return Ok(common::decode(spec, &classes().registry));
+    };
+    match (items.first().map(Golden::as_str), items.as_slice()) {
+        (Some(Ok("lists")), [_, count]) => nested(count, |v| Value::List(vec![v])),
+        (Some(Ok("dicts")), [_, count]) => nested(count, |v| {
+            Value::Dict(Dict::from_str_pairs(vec![("a".into(), v)]))
+        }),
+        (Some(Ok("model")), [_, name, inner]) => {
+            let args = InitArgs {
+                values: Dict::from_str_pairs(vec![("given".into(), deep_value(inner)?)]),
+                ..InitArgs::default()
+            };
+            let inputs = Inputs {
+                environ: &[],
+                cwd: Path::new("."),
+            };
+            let instance = settings::construct(settings_class(name.as_str()?), &args, inputs)
+                .map_err(|e| Error::Value(e.to_string()))?;
+            deep::drop_dict(args.values);
+            Ok(instance.into_inner())
         }
-        deep::drop_dict(built.values);
+        _ => Err(Error::Value("an unknown spec".into())),
+    }
+}
+
+/// `_deep_shape`: `shape` of a value that may be a model.
+fn deep_shape(value: &Value) -> Golden {
+    let Value::Model(instance) = value else {
+        return shape(value);
+    };
+    let mut fields = Map::new();
+    for field in &instance.class.fields {
+        let item = instance.get(&field.name).unwrap_or(&Value::None);
+        fields.insert(field.name.clone(), deep_shape(item));
+    }
+    let set = instance.fields_set_sorted().into_iter().map(Golden::Str);
+    Golden::map([
+        ("model", Golden::Str(instance.class.name.clone())),
+        ("fields_set", Golden::List(set.collect())),
+        ("fields", Golden::Map(fields)),
+    ])
+}
+
+/// `construct_deep(settings, environ, init)`: built, compared and dropped on the thread of
+/// the caller.
+fn construct_deep_call(call: &Call) -> Result<Result<(), eos_parity::Mismatch>, Error> {
+    let class = settings_class(call.arg("settings")?.as_str()?);
+    let mut environ = Vec::new();
+    for variable in call.arg("environ")?.as_list()? {
+        let [prefix, unit, Golden::Int(count), value] = variable.as_list()? else {
+            return Err(Error::Value("[prefix, unit, count, value]".into()));
+        };
+        let count = usize::try_from(*count).map_err(|e| Error::Value(e.to_string()))?;
+        let (prefix, repeated, value) = (
+            prefix.as_str()?,
+            unit.as_str()?.repeat(count),
+            value.as_str()?,
+        );
+        environ.push(if value.is_empty() {
+            (prefix.to_owned(), repeated)
+        } else {
+            (format!("{prefix}{repeated}"), value.to_owned())
+        });
+    }
+    let mut values = Dict::new();
+    for (key, spec) in map_arg(call, "init")? {
+        values.insert(Value::Str(key.clone()), deep_value(spec)?);
+    }
+    let args = InitArgs {
+        values,
+        ..InitArgs::default()
+    };
+    let inputs = Inputs {
+        environ: &environ,
+        cwd: Path::new("."),
+    };
+    let outcome = match settings::construct(class, &args, inputs) {
+        Ok(instance) => call.compare_result(deep_shape(&instance)),
+        Err(error) => call.compare_raised(&error),
+    };
+    deep::drop_dict(args.values);
+    Ok(outcome)
+}
+
+/// Values 30000 levels deep below nested delimiters and in a model given as init, built and
+/// dropped on a thread of 2 MiB: a stack overflow ends the child process.
+#[test]
+fn construct_deep() {
+    child::on_small_stack("construct_deep", || -> Result<(), Error> {
+        let mut report = Report::new();
+        for call in &Case::load("settings/sources/construct_deep")?.calls {
+            report.add(construct_deep_call(call)?);
+        }
+        report.finish();
+        Ok(())
+    });
+}
+
+/// `0` in `levels` nested dicts of the key `"a"`.
+fn nested_dicts(levels: usize) -> Value {
+    (0..levels).fold(Value::from(0), |value, _| {
+        Value::Dict(Dict::from_str_pairs(vec![("a".into(), value)]))
+    })
+}
+
+/// The walks of `deep` on a thread of 2 MiB: the copy of init values holding a model of
+/// 9000 nested lists, the drop of a model holding 30000 nested dicts, and the drop of 30000
+/// nested dicts. A walk that recurses ends the child process with a stack overflow.
+#[test]
+fn deep_walks() {
+    child::on_small_stack("deep_walks", || -> Result<(), SettingsError> {
+        let class = settings_class("Container");
+        let lists = (0..9000).fold(Value::from(0), |value, _| Value::List(vec![value]));
+        let given = Dict::from_str_pairs(vec![("given".into(), lists)]);
+        let held = settings::validate(class, &given)?;
+        deep::drop_dict(given);
+        let init = Dict::from_str_pairs(vec![("given".into(), held.into_inner())]);
+        let copy = Value::Dict(deep::clone_dict(&init));
+        // The dict, the model and the lists.
+        let levels = deep::depth(&copy);
+        deep::drop_value(copy);
+        let given = Dict::from_str_pairs(vec![("given".into(), nested_dicts(30000))]);
+        let held = settings::validate(class, &given)?;
+        deep::drop_dict(given);
+        let dict_levels = deep::depth(&held);
+        deep::drop_value(held.into_inner());
+        deep::drop_value(nested_dicts(30000));
+        deep::drop_dict(init);
+        if (levels, dict_levels) != (9002, 30001) {
+            return Err(PyError::new("AssertionError", format!("{levels} {dict_levels}")).into());
+        }
         Ok(())
     });
 }

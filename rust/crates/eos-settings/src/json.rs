@@ -17,6 +17,7 @@ use eos_pydantic::value::{Dict, Value};
 
 use crate::base::InitSettingsSource;
 use crate::config::SettingsConfig;
+use crate::deep::Deep;
 use crate::exceptions::{Error, PyError};
 use crate::pyjson;
 
@@ -94,7 +95,7 @@ impl JsonConfigSettingsSource {
     /// # Errors
     ///
     /// `PydanticSerializationError` of the dump with `nested_model_default_partial_update`.
-    pub fn call(&self) -> Result<Dict, Error> {
+    pub fn call(&self) -> Result<Deep<Dict>, Error> {
         self.init.call()
     }
 }

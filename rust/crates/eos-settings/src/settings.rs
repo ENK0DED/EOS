@@ -12,7 +12,7 @@ use eos_pydantic::value::{Dict, Value};
 
 use crate::base::{DefaultSettingsSource, InitSettingsSource, deep_update_owned};
 use crate::config::{PrefixTarget, SettingsConfig};
-use crate::deep;
+use crate::deep::{self, Deep};
 use crate::env::{EnvOptions, EnvSettingsSource};
 use crate::exceptions::{Error, PyError};
 use crate::json::JsonConfigSettingsSource;
@@ -40,7 +40,7 @@ pub enum Source {
         /// `source.__name__`.
         name: String,
         /// `source()`.
-        values: Dict,
+        values: Deep<Dict>,
     },
 }
 
@@ -65,14 +65,14 @@ impl Source {
     /// # Errors
     ///
     /// What the source raises.
-    pub fn call(&self, current_state: &Dict) -> Result<Dict, Error> {
+    pub fn call(&self, current_state: &Dict) -> Result<Deep<Dict>, Error> {
         match self {
             Self::Init(source) => source.call(),
             Self::Env(source) => source.call(),
-            Self::DotEnv | Self::Secrets => Ok(Dict::new()),
+            Self::DotEnv | Self::Secrets => Ok(Deep::default()),
             Self::Json(source) => source.call(),
-            Self::Default(source) => Ok(source.call(current_state)),
-            Self::Function { values, .. } => Ok(deep::clone_dict(values)),
+            Self::Default(source) => Ok(Deep::new(source.call(current_state))),
+            Self::Function { values, .. } => Ok(values.clone()),
         }
     }
 }
@@ -146,7 +146,7 @@ pub struct InitArgs {
 }
 
 /// `cls._settings_init_sources(...)`: the sources in priority order (the default source
-/// last) and the init values.
+/// last) and the init values, a copy of `args.values`.
 ///
 /// # Errors
 ///
@@ -156,7 +156,7 @@ pub fn settings_init_sources(
     class: &SettingsClass,
     args: &InitArgs,
     inputs: Inputs<'_>,
-) -> Result<(Vec<Source>, Dict), Error> {
+) -> Result<(Vec<Source>, Deep<Dict>), Error> {
     let config = &class.config;
     let nested = args
         .nested_model_default_partial_update
@@ -191,7 +191,7 @@ pub fn settings_init_sources(
         None => vec![builtin.init, builtin.env, builtin.dotenv, builtin.secrets],
     };
     sources.push(Source::Default(default));
-    Ok((sources, deep::clone_dict(&args.values)))
+    Ok((sources, Deep::new(deep::clone_dict(&args.values))))
 }
 
 /// What `_settings_build_values` computes: the values to validate and, as the debug log
@@ -199,9 +199,9 @@ pub fn settings_init_sources(
 #[derive(Debug, Clone)]
 pub struct Built {
     /// The values passed to the model.
-    pub values: Dict,
+    pub values: Deep<Dict>,
     /// `states`: source name to its values.
-    pub states: Vec<(String, Dict)>,
+    pub states: Vec<(String, Deep<Dict>)>,
 }
 
 /// `cls._settings_build_values(sources, init_kwargs)`.
@@ -216,38 +216,39 @@ pub fn settings_build_values(
 ) -> Result<Built, Error> {
     if sources.is_empty() {
         return Ok(Built {
-            values: Dict::new(),
+            values: Deep::default(),
             states: Vec::new(),
         });
     }
-    let mut state = Dict::new();
-    let mut defaults = Dict::new();
-    let mut states: Vec<(String, Dict)> = Vec::new();
+    // Held in `Deep` so that an error of a source drops them level by level too.
+    let mut state: Deep<Dict> = Deep::default();
+    let mut defaults: Deep<Dict> = Deep::default();
+    let mut states: Vec<(String, Deep<Dict>)> = Vec::new();
     for source in sources {
         let name = source.name();
         let source_state = source.call(&state)?;
         if let Source::Default(_) = source {
-            defaults = deep::clone_dict(&source_state);
+            defaults = source_state.clone();
         }
-        let copy = deep::clone_dict(&source_state);
+        let copy = source_state.clone();
         match states.iter_mut().find(|(n, _)| *n == name) {
-            Some(entry) => deep::drop_dict(std::mem::replace(&mut entry.1, copy)),
+            Some(entry) => entry.1 = copy,
             None => states.push((name, copy)),
         }
-        state = deep_update_owned(source_state, state);
+        state = deep_update_owned(source_state.into_inner(), state.into_inner());
     }
-    let mut stripped = Dict::new();
-    for (key, value) in state.into_pairs() {
+    let mut stripped: Deep<Dict> = Deep::default();
+    for (key, value) in state.into_inner().into_pairs() {
         let keep = defaults
             .get(&key)
             .is_none_or(|default| !deep::eq(default, &value));
         if keep {
-            stripped.insert(key, value);
+            deep::insert(&mut stripped, key, value);
         } else {
             deep::drop_value(value);
+            deep::drop_value(key);
         }
     }
-    deep::drop_dict(defaults);
     restore_init_kwarg_names(&class.model, init_kwargs, &mut stripped)?;
     Ok(Built {
         values: stripped,
@@ -307,11 +308,13 @@ fn restore_init_kwarg_names(
             return Err(PyError::new("KeyError", eos_pvlib::pystr::repr(&source_key)).into());
         };
         for key in state_name.iter() {
-            if key != source_key {
-                state.remove(&Value::Str(key.to_owned()));
+            if key != source_key
+                && let Some(other) = state.remove(&Value::Str(key.to_owned()))
+            {
+                deep::drop_value(other);
             }
         }
-        state.insert(Value::Str(target.to_owned()), value);
+        deep::insert(state, Value::Str(target.to_owned()), value);
     }
     Ok(())
 }
@@ -322,19 +325,20 @@ fn restore_init_kwarg_names(
 ///
 /// `TypeError: keywords must be strings` for a key that is no `str`, the
 /// `ValidationError`, or an exception of a validator function.
-pub fn validate(class: &SettingsClass, values: &Dict) -> Result<Value, Error> {
+pub fn validate(class: &SettingsClass, values: &Dict) -> Result<Deep<Value>, Error> {
     if values.iter().any(|(k, _)| !matches!(k, Value::Str(_))) {
         return Err(PyError::new("TypeError", "keywords must be strings").into());
     }
     let values = Value::Dict(deep::clone_dict(values));
     let validated = deep::on_stack_for(deep::depth(&values), || {
         model::model_validate(&class.model, &values, None)
-    })?;
+    });
     deep::drop_value(values);
-    Ok(validated?)
+    Ok(Deep::new(validated??))
 }
 
-/// `cls(**args)`: the settings instance.
+/// `cls(**args)`: the settings instance. The sources and the values merged for it are
+/// dropped level by level.
 ///
 /// # Errors
 ///
@@ -343,7 +347,7 @@ pub fn construct(
     class: &SettingsClass,
     args: &InitArgs,
     inputs: Inputs<'_>,
-) -> Result<Value, Error> {
+) -> Result<Deep<Value>, Error> {
     let (sources, init_kwargs) = settings_init_sources(class, args, inputs)?;
     let built = settings_build_values(class, &sources, &init_kwargs)?;
     validate(class, &built.values)

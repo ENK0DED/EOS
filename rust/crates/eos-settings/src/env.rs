@@ -14,7 +14,7 @@ use eos_pydantic::value::{Dict, ExtObject, ExtValue, Value};
 
 use crate::base::deep_update_owned;
 use crate::config::{PrefixTarget, SettingsConfig};
-use crate::deep;
+use crate::deep::{self, Deep};
 use crate::exceptions::{Error, PyError};
 use crate::pyjson;
 use crate::utils::{
@@ -369,16 +369,16 @@ impl EnvSettingsSource {
         field: &FieldInfo,
         value: Option<Value>,
         value_is_complex: bool,
-    ) -> Result<Option<Value>, Error> {
+    ) -> Result<Option<Deep<Value>>, Error> {
         let (is_complex, allow_parse_failure) = Self::field_is_complex(field);
         let value = value.map(|v| self.parse_enums(&field.annotation, v));
         if is_complex || value_is_complex {
             match value {
-                Some(value) if as_env_none(&value).is_some() => return Ok(Some(value)),
+                Some(value) if as_env_none(&value).is_some() => return Ok(Some(Deep::new(value))),
                 None => {
                     let built = self.explode_env_vars(field_name, field)?;
                     if !built.is_empty() {
-                        return Ok(Some(Value::Dict(built)));
+                        return Ok(Some(Deep::new(Value::Dict(built.into_inner()))));
                     }
                 }
                 Some(value) => {
@@ -389,19 +389,20 @@ impl EnvSettingsSource {
                     };
                     if let Value::Dict(dict) = decoded {
                         let exploded = self.explode_env_vars(field_name, field)?;
-                        return Ok(Some(Value::Dict(deep_update_owned(dict, exploded))));
+                        let merged = deep_update_owned(dict, exploded.into_inner());
+                        return Ok(Some(Deep::new(Value::Dict(merged.into_inner()))));
                     }
-                    return Ok(Some(decoded));
+                    return Ok(Some(Deep::new(decoded)));
                 }
             }
         } else if let Some(value) = value {
-            return Ok(Some(self.coerce_env_val_strict(
+            return Ok(Some(Deep::new(self.coerce_env_val_strict(
                 Some(&Target::Field(
                     Box::new(field.clone()),
                     self.class.config.clone(),
                 )),
                 value,
-            )?));
+            )?)));
         }
         Ok(None)
     }
@@ -458,13 +459,17 @@ impl EnvSettingsSource {
     /// # Errors
     ///
     /// What decoding a complex nested field raises.
-    pub fn explode_env_vars(&self, field_name: &str, field: &FieldInfo) -> Result<Dict, Error> {
+    pub fn explode_env_vars(
+        &self,
+        field_name: &str,
+        field: &FieldInfo,
+    ) -> Result<Deep<Dict>, Error> {
         let Some(delimiter) = self
             .env_nested_delimiter
             .as_deref()
             .filter(|d| !d.is_empty())
         else {
-            return Ok(Dict::new());
+            return Ok(Deep::default());
         };
         let is_dict = matches!(field.annotation, Type::Dict(_, _));
         let prefixes: Vec<String> = self
@@ -473,7 +478,8 @@ impl EnvSettingsSource {
             .map(|(_, env_name, _)| format!("{env_name}{delimiter}"))
             .collect();
         let top = Target::Field(Box::new(field.clone()), self.class.config.clone());
-        let mut result = Dict::new();
+        // In `Deep`, so that an error drops it level by level.
+        let mut result: Deep<Dict> = Deep::default();
         for (env_name, raw) in &self.env_vars {
             let Some(prefix) = prefixes.iter().find(|p| env_name.starts_with(p.as_str())) else {
                 continue;
@@ -536,7 +542,8 @@ impl EnvSettingsSource {
                 };
                 if assign {
                     let coerced = self.coerce_env_val_strict(target.as_ref(), env_val)?;
-                    node.insert(Value::Str(last_key.clone()), coerced);
+                    // The value it replaces may be as deep as a name has delimiters.
+                    deep::insert(node, Value::Str(last_key.clone()), coerced);
                 } else {
                     deep::drop_value(env_val);
                 }
@@ -621,8 +628,8 @@ impl EnvSettingsSource {
     ///
     /// `SettingsError` "error parsing value for field ..." from a `ValueError` of decoding;
     /// a `RecursionError` or `TypeError` of decoding as it is.
-    pub fn call(&self) -> Result<Dict, Error> {
-        let mut data = Dict::new();
+    pub fn call(&self) -> Result<Deep<Dict>, Error> {
+        let mut data: Deep<Dict> = Deep::default();
         for model_field in &self.class.fields {
             let info = FieldInfo::of(model_field);
             let (value, key, complex) = self.get_resolved_field_value(&info, &model_field.name);
@@ -640,24 +647,31 @@ impl EnvSettingsSource {
                 Err(error) => return Err(error),
             };
             // `if field_value is not None`: also a decoded JSON `null`.
-            let Some(mut value) = value.filter(|v| !matches!(v, Value::None)) else {
+            let Some(value) = value.filter(|v| !matches!(**v, Value::None)) else {
                 continue;
             };
+            let mut value = value.into_inner();
             if self.env_parse_none_str.is_some() {
-                if let Value::Dict(dict) = &value {
-                    value = Value::Dict(replace_env_none_type_values(dict));
-                } else if as_env_none(&value).is_some() {
-                    value = Value::None;
-                }
+                value = match value {
+                    Value::Dict(dict) => {
+                        let replaced = replace_env_none_type_values(&dict);
+                        deep::drop_dict(dict);
+                        Value::Dict(replaced)
+                    }
+                    other if as_env_none(&other).is_some() => Value::None,
+                    other => other,
+                };
             }
             match value {
                 Value::Dict(dict) if !self.case_sensitive => {
-                    data.insert(
+                    let replaced = replace_field_names_case_insensitively(&info, dict);
+                    deep::insert(
+                        &mut data,
                         Value::Str(key),
-                        Value::Dict(replace_field_names_case_insensitively(&info, dict)),
+                        Value::Dict(replaced.into_inner()),
                     );
                 }
-                value => data.insert(Value::Str(key), value),
+                value => deep::insert(&mut data, Value::Str(key), value),
             }
         }
         Ok(data)
@@ -682,9 +696,9 @@ fn type_adapter_validate(annotation: &Type, value: &Value) -> Result<Option<Valu
             Ok(_) | Err(model::Error::Validation(_)) => Ok(None),
             Err(model::Error::Raised(raised)) => Err(Error::Raised(raised)),
         }
-    })?;
+    });
     deep::drop_value(data);
-    validated
+    validated?
 }
 
 /// `_replace_env_none_type_values(field_value)`: `None` for each `EnvNoneType` in the dict
@@ -733,11 +747,11 @@ fn model_of(annotation: &Type) -> Option<Arc<ModelClass>> {
 ///
 /// It recurses only into the dicts of nested models, as deep as the models nest.
 #[must_use]
-pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -> Dict {
-    let mut out = Dict::new();
+pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -> Deep<Dict> {
+    let mut out: Deep<Dict> = Deep::default();
     for (name, value) in values.into_pairs() {
         let Some(class) = model_of(&field.annotation) else {
-            out.insert(name, value);
+            deep::insert(&mut out, name, value);
             continue;
         };
         let wanted = name.as_str_like().map(eos_time::pystr::lower);
@@ -754,17 +768,19 @@ pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -
             }
         }
         let Some((key, info)) = found else {
-            out.insert(name, value);
+            deep::insert(&mut out, name, value);
             continue;
         };
         match value {
             Value::Dict(dict) if model_of(&info.annotation).is_some() => {
-                out.insert(
+                let replaced = replace_field_names_case_insensitively(&info, dict);
+                deep::insert(
+                    &mut out,
                     Value::Str(key),
-                    Value::Dict(replace_field_names_case_insensitively(&info, dict)),
+                    Value::Dict(replaced.into_inner()),
                 );
             }
-            value => out.insert(Value::Str(key), value),
+            value => deep::insert(&mut out, Value::Str(key), value),
         }
     }
     out

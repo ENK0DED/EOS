@@ -401,6 +401,19 @@ class Deeper(BaseSettings):
         return (init_settings, env_settings, JsonConfigSettingsSource(settings_cls))
 
 
+class Container(BaseSettings):
+    """A field of any value and a dict of nested delimiters, without partial updates.
+
+    The init values may hold an instance of the class itself, so a model holds the deep
+    value.
+    """
+
+    model_config = SettingsConfigDict(env_prefix="P_", env_nested_delimiter="__")
+
+    given: Any = None
+    obj: dict[str, Any] = {}
+
+
 SETTINGS: dict[str, type[BaseSettings]] = {
     cls.__name__: cls
     for cls in (
@@ -428,6 +441,7 @@ SETTINGS: dict[str, type[BaseSettings]] = {
         Raising,
         EmptyAlias,
         Deeper,
+        Container,
     )
 }
 MODEL_CLASSES: tuple[type[BaseModel], ...] = (Deep, Sub, Cat, Dog, Rated, *SETTINGS.values())
@@ -686,6 +700,77 @@ def _deep_builds(case: Case) -> None:
         case.call(label, "Deeper", environ, files, init, None)
     for level in (254, 255, 256):
         case.call(f"init model at level {level}", "Deeper", [], {}, "{}", level)
+
+
+def _deep_value(spec: Any) -> Any:
+    """The value a spec of ``construct_deep`` stands for.
+
+    ``["lists", n]`` is ``0`` in ``n`` nested lists, ``["dicts", n]`` is ``0`` in ``n``
+    nested dicts of the key ``"a"``, ``["model", name, spec]`` is ``name(given=value)``
+    built in the current world; any other value stands for itself.
+    """
+    if isinstance(spec, list) and spec and spec[0] == "lists":
+        value: Any = 0
+        for _ in range(spec[1]):
+            value = [value]
+        return value
+    if isinstance(spec, list) and spec and spec[0] == "dicts":
+        value = 0
+        for _ in range(spec[1]):
+            value = {"a": value}
+        return value
+    if isinstance(spec, list) and spec and spec[0] == "model":
+        return SETTINGS[spec[1]](given=_deep_value(spec[2]))
+    return spec
+
+
+def _deep_shape(value: Any) -> dict[str, Any]:
+    """``_shape`` of a value that may be a model.
+
+    A model is its class, its fields set and the shape of each field.
+    """
+    if isinstance(value, BaseModel):
+        fields = {name: _deep_shape(getattr(value, name)) for name in type(value).model_fields}
+        return {
+            "model": type(value).__name__,
+            "fields_set": sorted(value.model_fields_set),
+            "fields": fields,
+        }
+    return _shape(value)
+
+
+def construct_deep(settings: str, environ: list[list[Any]], init: dict[str, Any]) -> dict[str, Any]:
+    """``cls(**init)`` of values deeper than ``json.loads`` decodes: the shape of each field.
+
+    A variable of ``environ`` is ``[prefix, unit, count, value]``: the name ``prefix``
+    followed by ``count`` times ``unit`` if ``value`` is not empty, else the name ``prefix``
+    and the value ``count`` times ``unit``; a value of ``init`` is a spec of ``_deep_value``.
+    """
+    cls = SETTINGS[settings]
+    names = [
+        [prefix + unit * count, value] if value else [prefix, unit * count]
+        for prefix, unit, count, value in environ
+    ]
+    with world(names, {}, []):
+        values = {key: _deep_value(spec) for key, spec in init.items()}
+        instance = cls(**values)
+        return _deep_shape(instance)
+
+
+CONSTRUCT_DEEP_CALLS: list[tuple[str, list[list[Any]], dict[str, Any]]] = [
+    ("30000 delimiters", [["P_OBJ", "__k", 30000, "0"]], {}),
+    ("30000 delimiters, then a variable over them", [
+        ["P_OBJ", "__k", 30000, "0"], ["P_OBJ__k", "", 0, "1"]], {}),
+    ("30000 delimiters, then a variable that raises", [
+        ["P_OBJ", "__k", 30000, "0"], ["P_OBJ__a__b", "[", 10000, ""]], {}),
+    ("9000 delimiters", [["P_OBJ", "__k", 9000, "0"]], {}),
+    ("9000 delimiters, then a variable over them", [
+        ["P_OBJ", "__k", 9000, "0"], ["P_OBJ__k", "", 0, "1"]], {}),
+    ("a model of 9000 lists as init", [], {"given": ["model", "Container", ["lists", 9000]]}),
+    ("a model of 30000 dicts as init", [], {"given": ["model", "Container", ["dicts", 30000]]}),
+    ("30000 dicts as init", [], {"given": ["dicts", 30000]}),
+]  # fmt: skip
+"""The calls of ``construct_deep``: labels, variables and init values."""
 
 
 LOADS_DEPTH = 50
@@ -1281,6 +1366,15 @@ def record() -> list[Case]:
         causes=True,
     )
     _deep_builds(deep_builds)
+    deep_constructs = Case(
+        "settings/sources/construct_deep",
+        construct_deep,
+        "cls(...) of values nested 30000 levels deep: below the nested delimiters of a "
+        "name, a variable over them, a model holding a deep value as init: the shape of "
+        "each field of the instance.",
+    )
+    for label, environ, init in CONSTRUCT_DEEP_CALLS:
+        deep_constructs.call(label, "Container", environ, init)
     expansions = Case(
         "settings/sources/json/expanduser",
         expanduser,
@@ -1349,6 +1443,7 @@ def record() -> list[Case]:
         builds,
         json_builds,
         deep_builds,
+        deep_constructs,
         constructs,
         expansions,
         encodings,

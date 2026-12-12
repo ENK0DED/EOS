@@ -5665,23 +5665,42 @@ that was made to the port, and a call (by its label) that then failed.
 top level decodes 9998 levels, the recorder fewer (9998 levels raised there), so the exact
 boundary depends on the caller and is outside parity. The port raises `RecursionError`
 beyond 9998 (`pyjson::MAX_DEPTH`); the cases prove 9000 levels (every caller) and 10000
-(no caller). Every other walk over a value whose depth the input sets keeps its own stack
-on the heap (module `deep`): the merge of the sources (`deep_update`), the stripping of
-defaults (`deep::eq`), the descent along nested delimiters (`deep::at_path`), the copies of
-the states and the init values (`deep::clone`), the dump of the init values,
-`_merge_settings`, `_keep_out_of_config_file`, and the drop of values given up
-(`deep::drop_value`). Validation and the coercion of strict unions call the recursive
-`eos_pydantic::model::model_validate`: for a value of more than 64 levels they run on a
-thread with 16 KiB of stack a level (validation takes about 1.7 KiB a level without
-optimization), and a system that gives no such thread raises `MemoryError`. Case
-`settings/sources/build_deep` (each source with 9000 levels from the environment, 9000
-nested delimiters, also over a list of 9000 levels, a JSON file, init values, and the
-validated fields; each value as its chain of single items) replays on a 2 MiB thread in a
-child process (`tests/child`), and so do the tests `deepest_json` (9998 levels, also below
-9000 delimiters and merged along them) and `deep_merges` (`_merge_settings` and
-`_keep_out_of_config_file` 9000 levels deep); a recursive walk taken back aborts the child.
-`Drop` of a `Value` still recurses: about 20,000 levels of dicts fit a 2 MiB stack, so a
-caller that keeps deeper values drops them with `deep::drop_value`.
+(no caller). The nested delimiters of a name and the init values set any depth (Python
+builds both without recursion). Every other walk over a value whose depth the input sets
+keeps its own stack on the heap (module `deep`), and walks model instances (their fields,
+extra and private values) like lists and dicts: the merge of the sources
+(`deep_update`), the stripping of defaults (`deep::eq`), the descent along nested
+delimiters (`deep::at_path`), the copies of the states and the init values
+(`deep::clone`), the dump of the init values, `_merge_settings`,
+`_keep_out_of_config_file`, a value replaced under a key (`deep::insert`), and the drop of
+values given up (`deep::drop_value`), also of what a source or a walk leaves when it
+raises. `Drop` of a `Value` recurses (eos-pydantic): 30,000 levels of dicts end the process
+with a stack overflow on a 2 MiB thread. So what the crate returns and holds whose depth
+the input sets is a `deep::Deep` (the instance of `settings::construct` and `validate`, the
+values of each source, `Built`, the init values of a source, the results of
+`deep_update`, `merge_settings` and `loaded_source`), which drops it with
+`deep::drop_value`; a value taken out with `Deep::into_inner` is the caller's to drop
+that way. `deep::clone` returns a plain `Value`, as does `pyjson::loads` (9998 levels at
+most, which `Drop` takes on a 2 MiB thread). The serializer and validation of eos-pydantic
+recurse: the dump of a model in the init values, validation and the coercion of strict
+unions run, for a value of more than 64 levels, on a thread with 16 KiB of stack a level
+(validation takes about 1.7 KiB a level without optimization), and a system that gives no
+such thread raises `MemoryError`. Case `settings/sources/build_deep` (each source with 9000
+levels from the environment, 9000 nested delimiters, also over a list of 9000 levels, a
+JSON file, init values, and the validated fields; each value as its chain of single items)
+replays on a 2 MiB thread in a child process (`tests/child`), and so do case
+`settings/sources/construct_deep` (`cls(...)` with 30000 nested delimiters, a variable
+over them, a variable that raises after them, a model of 9000 lists and one of 30000 dicts
+as init value, the instance dropped by the test), the tests `deep_walks` (the copy of init
+values that hold a model of 9000 lists, the drop of a model of 30000 dicts and of 30000
+dicts), `deepest_json` (9998 levels, also below 9000 delimiters and merged along them) and
+`deep_merges` (`_merge_settings` and `_keep_out_of_config_file` 9000 levels deep). Measured
+by taking each back: the recursive state copy aborts `deep_builds` and `deepest_json`;
+models walked as leaves in the copy or the drop, `Dict::insert` in place of `deep::insert`
+below the delimiters, the plain `Drop` in `Deep`, the plain `Drop` in `deep::drop_value`,
+and a plain `Dict` for the result of `explode_env_vars` abort `construct_deep` (the copy and
+the drop also `deep_walks`); keeping what a failed walk rebuilt aborts the unit test
+`rebuild_drops_what_an_error_leaves`.
 
 **`RecursionError` of the Python walks: not emulated.** `deep_update` of pydantic,
 `_replace_env_none_type_values` of the environment source, and `_merge_settings` and
