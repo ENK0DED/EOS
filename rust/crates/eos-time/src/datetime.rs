@@ -195,7 +195,7 @@ fn trunc_i64(x: f64) -> PyResult<i64> {
     Ok(x.trunc() as i64)
 }
 
-/// Durations of `pendulum.DateTime.add` (`int` years/months/weeks/days, numbers for the rest).
+/// Durations of `pendulum.DateTime.add` (`int` years and months, numbers for the rest).
 #[derive(Clone, Copy, Debug)]
 pub struct Units {
     /// Years.
@@ -203,9 +203,9 @@ pub struct Units {
     /// Months.
     pub months: i64,
     /// Weeks.
-    pub weeks: i64,
+    pub weeks: Num,
     /// Days.
-    pub days: i64,
+    pub days: Num,
     /// Hours.
     pub hours: Num,
     /// Minutes.
@@ -221,8 +221,8 @@ impl Default for Units {
         Self {
             years: 0,
             months: 0,
-            weeks: 0,
-            days: 0,
+            weeks: Num::ZERO,
+            days: Num::ZERO,
             hours: Num::ZERO,
             minutes: Num::ZERO,
             seconds: Num::ZERO,
@@ -231,73 +231,138 @@ impl Default for Units {
     }
 }
 
-impl Units {
-    fn neg(self) -> Self {
+/// A number of `add_duration`: an `int`, wide enough for every sum of 64-bit arguments
+/// Python forms there, or a `float`.
+#[derive(Clone, Copy, Debug)]
+enum Wide {
+    Int(i128),
+    Float(f64),
+}
+
+impl Wide {
+    fn of(x: Num) -> Self {
+        match x {
+            Num::Int(i) => Wide::Int(i128::from(i)),
+            Num::Float(f) => Wide::Float(f),
+        }
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    fn as_f64(self) -> f64 {
+        match self {
+            // int.__float__ rounds half to even, as `as` does.
+            Wide::Int(i) => i as f64,
+            Wide::Float(f) => f,
+        }
+    }
+
+    fn truthy(self) -> bool {
+        match self {
+            Wide::Int(i) => i != 0,
+            Wide::Float(f) => f != 0.0,
+        }
+    }
+
+    fn abs_gt(self, limit: i128) -> bool {
+        match self {
+            Wide::Int(i) => i.abs() > limit,
+            #[allow(clippy::cast_precision_loss)]
+            Wide::Float(f) => f.abs() > limit as f64,
+        }
+    }
+
+    /// `int(copysign(1, x))`.
+    fn sign(self) -> i128 {
+        let negative = match self {
+            Wide::Int(i) => i < 0,
+            Wide::Float(f) => f.is_sign_negative(),
+        };
+        if negative { -1 } else { 1 }
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    fn mul(self, k: i128) -> Self {
+        match self {
+            Wide::Int(i) => Wide::Int(i * k),
+            Wide::Float(f) => Wide::Float(f * k as f64),
+        }
+    }
+
+    fn add(self, other: Self) -> Self {
+        match (self, other) {
+            (Wide::Int(a), Wide::Int(b)) => Wide::Int(a + b),
+            _ => Wide::Float(self.as_f64() + other.as_f64()),
+        }
+    }
+
+    /// Python `divmod(x, n)` for a positive `n`.
+    fn divmod(self, n: i64) -> (Self, Self) {
+        match self {
+            Wide::Int(i) => {
+                let (d, m) = divmod_i128(i, i128::from(n));
+                (Wide::Int(d), Wide::Int(m))
+            }
+            Wide::Float(f) => {
+                let (d, m) = num_divmod(Num::Float(f), n);
+                (Wide::of(d), Wide::of(m))
+            }
+        }
+    }
+
+    /// The value as an argument of `timedelta`, `None` for an `int` beyond 64 bits.
+    fn num(self) -> Option<Num> {
+        match self {
+            Wide::Int(i) => i64::try_from(i).ok().map(Num::Int),
+            Wide::Float(f) => Some(Num::Float(f)),
+        }
+    }
+}
+
+/// Python `divmod(a, n)` of ints for a positive `n`.
+fn divmod_i128(a: i128, n: i128) -> (i128, i128) {
+    let (mut d, mut m) = (a / n, a % n);
+    if m != 0 && (m < 0) != (n < 0) {
+        d -= 1;
+        m += n;
+    }
+    (d, m)
+}
+
+/// The arguments of `add`, negated by `subtract` (`-years`, ... of Python ints).
+#[derive(Clone, Copy, Debug)]
+struct WideUnits {
+    years: i128,
+    months: i128,
+    weeks: Wide,
+    days: Wide,
+    hours: Wide,
+    minutes: Wide,
+    seconds: Wide,
+    microseconds: Wide,
+}
+
+impl WideUnits {
+    fn of(u: &Units, sign: i128) -> Self {
         Self {
-            years: -self.years,
-            months: -self.months,
-            weeks: -self.weeks,
-            days: -self.days,
-            hours: num_neg(self.hours),
-            minutes: num_neg(self.minutes),
-            seconds: num_neg(self.seconds),
-            microseconds: num_neg(self.microseconds),
+            years: i128::from(u.years) * sign,
+            months: i128::from(u.months) * sign,
+            weeks: Wide::of(u.weeks).mul_sign(sign),
+            days: Wide::of(u.days).mul_sign(sign),
+            hours: Wide::of(u.hours).mul_sign(sign),
+            minutes: Wide::of(u.minutes).mul_sign(sign),
+            seconds: Wide::of(u.seconds).mul_sign(sign),
+            microseconds: Wide::of(u.microseconds).mul_sign(sign),
         }
     }
 }
 
-fn num_neg(x: Num) -> Num {
-    match x {
-        Num::Int(i) => Num::Int(-i),
-        Num::Float(f) => Num::Float(-f),
-    }
-}
-
-fn num_abs(x: Num) -> Num {
-    match x {
-        Num::Int(i) => Num::Int(i.abs()),
-        Num::Float(f) => Num::Float(f.abs()),
-    }
-}
-
-fn num_gt(x: Num, limit: i64) -> bool {
-    match x {
-        Num::Int(i) => i > limit,
-        Num::Float(f) => f > limit as f64,
-    }
-}
-
-/// `int(copysign(1, x))`.
-fn num_sign(x: Num) -> i64 {
-    match x {
-        Num::Int(i) => {
-            if i < 0 {
-                -1
-            } else {
-                1
-            }
+impl Wide {
+    /// `x` or `-x`.
+    fn mul_sign(self, sign: i128) -> Self {
+        match self {
+            Wide::Int(i) => Wide::Int(i * sign),
+            Wide::Float(f) => Wide::Float(if sign < 0 { -f } else { f }),
         }
-        Num::Float(f) => {
-            if f.is_sign_negative() {
-                -1
-            } else {
-                1
-            }
-        }
-    }
-}
-
-fn num_mul(x: Num, k: i64) -> Num {
-    match x {
-        Num::Int(i) => Num::Int(i * k),
-        Num::Float(f) => Num::Float(f * k as f64),
-    }
-}
-
-fn num_add(x: Num, y: Num) -> Num {
-    match (x, y) {
-        (Num::Int(a), Num::Int(b)) => Num::Int(a + b),
-        _ => Num::Float(x.as_f64() + y.as_f64()),
     }
 }
 
@@ -309,6 +374,7 @@ pub fn num_divmod(x: Num, n: i64) -> (Num, Num) {
             (Num::Int(d), Num::Int(m))
         }
         Num::Float(vx) => {
+            #[allow(clippy::cast_precision_loss)]
             let wx = n as f64;
             let mut m = vx % wx;
             let mut div = (vx - m) / wx;
@@ -334,45 +400,66 @@ pub fn num_divmod(x: Num, n: i64) -> (Num, Num) {
     }
 }
 
+/// `is_leap(year)` of pendulum's compiled extension, which takes a Rust `i32`.
+fn extension_is_leap(year: i128) -> PyResult<bool> {
+    if i64::try_from(year).is_err() {
+        return Err(PyError::overflow(
+            "Python int too large to convert to C long",
+        ));
+    }
+    if year > i128::from(i32::MAX) {
+        return Err(PyError::overflow("number too large to fit in target type"));
+    }
+    if year < i128::from(i32::MIN) {
+        return Err(PyError::overflow("number too small to fit in target type"));
+    }
+    Ok(year % 4 == 0 && (year % 100 != 0 || year % 400 == 0))
+}
+
+/// `DAYS_PER_MONTHS` of `pendulum.constants`.
+const DAYS_PER_MONTHS: [[i64; 13]; 2] = [
+    [-1, 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+    [-1, 31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31],
+];
+
 /// `pendulum.helpers.add_duration` for a naive date-time.
-pub fn add_duration(dt: &Naive, u: &Units) -> PyResult<Naive> {
-    let days = u.days + u.weeks * 7;
+fn add_duration(dt: &Naive, u: &WideUnits) -> PyResult<Naive> {
+    let mut days = u.days.add(u.weeks.mul(7));
     let (mut years, mut months) = (u.years, u.months);
     let (mut hours, mut minutes, mut seconds, mut microseconds) =
         (u.hours, u.minutes, u.seconds, u.microseconds);
-    if num_gt(num_abs(microseconds), 999_999) {
-        let s = num_sign(microseconds);
-        let (div, m) = num_divmod(num_mul(microseconds, s), 1_000_000);
-        microseconds = num_mul(m, s);
-        seconds = num_add(seconds, num_mul(div, s));
+    if microseconds.abs_gt(999_999) {
+        let s = microseconds.sign();
+        let (div, m) = microseconds.mul(s).divmod(1_000_000);
+        microseconds = m.mul(s);
+        seconds = seconds.add(div.mul(s));
     }
-    if num_gt(num_abs(seconds), 59) {
-        let s = num_sign(seconds);
-        let (div, m) = num_divmod(num_mul(seconds, s), 60);
-        seconds = num_mul(m, s);
-        minutes = num_add(minutes, num_mul(div, s));
+    if seconds.abs_gt(59) {
+        let s = seconds.sign();
+        let (div, m) = seconds.mul(s).divmod(60);
+        seconds = m.mul(s);
+        minutes = minutes.add(div.mul(s));
     }
-    if num_gt(num_abs(minutes), 59) {
-        let s = num_sign(minutes);
-        let (div, m) = num_divmod(num_mul(minutes, s), 60);
-        minutes = num_mul(m, s);
-        hours = num_add(hours, num_mul(div, s));
+    if minutes.abs_gt(59) {
+        let s = minutes.sign();
+        let (div, m) = minutes.mul(s).divmod(60);
+        minutes = m.mul(s);
+        hours = hours.add(div.mul(s));
     }
-    let mut extra_days = Num::Int(0);
-    if num_gt(num_abs(hours), 23) {
-        let s = num_sign(hours);
-        let (div, m) = num_divmod(num_mul(hours, s), 24);
-        hours = num_mul(m, s);
-        extra_days = num_mul(div, s);
+    if hours.abs_gt(23) {
+        let s = hours.sign();
+        let (div, m) = hours.mul(s).divmod(24);
+        hours = m.mul(s);
+        days = days.add(div.mul(s));
     }
     if months.abs() > 11 {
         let s = if months < 0 { -1 } else { 1 };
-        let (div, m) = divmod(months * s, 12);
+        let (div, m) = divmod_i128(months * s, 12);
         months = m * s;
         years += div * s;
     }
-    let mut year = dt.year + years;
-    let mut month = i64::from(dt.month);
+    let mut year = i128::from(dt.year) + years;
+    let mut month = i128::from(dt.month);
     if months != 0 {
         month += months;
         if month > 12 {
@@ -383,30 +470,44 @@ pub fn add_duration(dt: &Naive, u: &Units) -> PyResult<Naive> {
             month += 12;
         }
     }
-    let leap_year = if (calendar::MINYEAR..=calendar::MAXYEAR).contains(&year) {
-        year
-    } else {
-        2001
-    };
-    let dim = i64::from(days_in_month(leap_year, month as u32));
-    let day = dim.min(i64::from(dt.day));
+    let leap = extension_is_leap(year)?;
+    let month_index = usize::try_from(month).unwrap_or(0);
+    let day = DAYS_PER_MONTHS[usize::from(leap)][month_index].min(i64::from(dt.day));
+    // `dt.replace(year=...)`: the year fits a C int here, outside 1..9999 it raises.
     let replaced = Naive::new(
-        year,
-        month,
+        i64::try_from(year).unwrap_or(i64::MAX),
+        i64::try_from(month).unwrap_or(0),
         day,
         i64::from(dt.hour),
         i64::from(dt.minute),
         i64::from(dt.second),
         i64::from(dt.microsecond),
     )?;
-    let total_days = num_add(Num::Int(days), extra_days);
+    let num = |w: Wide| w.num().unwrap_or(Num::ZERO);
+    let parts = [days, hours, minutes, seconds, microseconds];
+    if parts.iter().any(|w| w.num().is_none()) {
+        // An `int` beyond 64 bits (only days can be one): timedelta checks the
+        // microseconds, seconds, minutes and hours first, then cannot hold the days.
+        TimeDelta::new(
+            Num::ZERO,
+            num(seconds),
+            num(microseconds),
+            Num::ZERO,
+            num(minutes),
+            num(hours),
+            Num::ZERO,
+        )?;
+        return Err(PyError::overflow(
+            "Python int too large to convert to C int",
+        ));
+    }
     let delta = TimeDelta::new(
-        total_days,
-        seconds,
-        microseconds,
+        num(days),
+        num(seconds),
+        num(microseconds),
         Num::ZERO,
-        minutes,
-        hours,
+        num(minutes),
+        num(hours),
         Num::ZERO,
     )?;
     replaced.add(&delta)
@@ -876,8 +977,25 @@ impl DateTime {
     }
 
     /// `.add(years=..., ...)`.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` and `OverflowError` of `pendulum.helpers.add_duration`.
     pub fn add(&self, u: &Units) -> PyResult<DateTime> {
-        let variable = u.years != 0 || u.months != 0 || u.weeks != 0 || u.days != 0;
+        self.add_wide(&WideUnits::of(u, 1))
+    }
+
+    /// `.subtract(...)`: `add` of the negated arguments.
+    ///
+    /// # Errors
+    ///
+    /// As `add`.
+    pub fn subtract(&self, u: &Units) -> PyResult<DateTime> {
+        self.add_wide(&WideUnits::of(u, -1))
+    }
+
+    fn add_wide(&self, u: &WideUnits) -> PyResult<DateTime> {
+        let variable = u.years != 0 || u.months != 0 || u.weeks.truthy() || u.days.truthy();
         let mut current = self.n;
         if !variable
             && let Some(offset) = self.utcoffset()?
@@ -910,11 +1028,6 @@ impl DateTime {
             class: self.class,
             ..converted
         })
-    }
-
-    /// `.subtract(...)`.
-    pub fn subtract(&self, u: &Units) -> PyResult<DateTime> {
-        self.add(&u.neg())
     }
 
     /// `.day_of_week` (Monday = 0).
@@ -955,7 +1068,7 @@ impl DateTime {
             "week" => {
                 let mut dt = self.clone();
                 if self.day_of_week() != 0 {
-                    dt = self.previous(0)?;
+                    dt = self.previous(Some(0), false)?;
                 }
                 dt.start_of("day")
             }
@@ -1002,7 +1115,7 @@ impl DateTime {
             "week" => {
                 let mut dt = self.clone();
                 if self.day_of_week() != 6 {
-                    dt = self.next(6)?;
+                    dt = self.next(Some(6), false)?;
                 }
                 dt.end_of("day")
             }
@@ -1020,28 +1133,41 @@ impl DateTime {
         }
     }
 
-    /// `.next(day_of_week)` without `keep_time`.
-    pub fn next(&self, day_of_week: u32) -> PyResult<DateTime> {
-        let one = Units {
-            days: 1,
-            ..Units::default()
-        };
-        let mut dt = self.start_of("day")?.add(&one)?;
-        while dt.day_of_week() != day_of_week {
-            dt = dt.add(&one)?;
-        }
-        Ok(dt)
+    /// `.next(day_of_week, keep_time)`: `None` is the own day of the week.
+    ///
+    /// # Errors
+    ///
+    /// `ValueError: Invalid day of week` outside 0..=6, and the errors of `add`.
+    pub fn next(&self, day_of_week: Option<i64>, keep_time: bool) -> PyResult<DateTime> {
+        self.step_to(day_of_week, keep_time, 1)
     }
 
-    /// `.previous(day_of_week)` without `keep_time`.
-    pub fn previous(&self, day_of_week: u32) -> PyResult<DateTime> {
+    /// `.previous(day_of_week, keep_time)`.
+    ///
+    /// # Errors
+    ///
+    /// As `next`.
+    pub fn previous(&self, day_of_week: Option<i64>, keep_time: bool) -> PyResult<DateTime> {
+        self.step_to(day_of_week, keep_time, -1)
+    }
+
+    fn step_to(&self, day_of_week: Option<i64>, keep_time: bool, step: i64) -> PyResult<DateTime> {
+        let target = day_of_week.unwrap_or_else(|| i64::from(self.day_of_week()));
+        if !(0..=6).contains(&target) {
+            return Err(PyError::value("Invalid day of week"));
+        }
         let one = Units {
-            days: 1,
+            days: Num::Int(step),
             ..Units::default()
         };
-        let mut dt = self.start_of("day")?.subtract(&one)?;
-        while dt.day_of_week() != day_of_week {
-            dt = dt.subtract(&one)?;
+        let start = if keep_time {
+            self.clone()
+        } else {
+            self.start_of("day")?
+        };
+        let mut dt = start.add(&one)?;
+        while i64::from(dt.day_of_week()) != target {
+            dt = dt.add(&one)?;
         }
         Ok(dt)
     }

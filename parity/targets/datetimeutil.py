@@ -239,6 +239,9 @@ def decode(desc: Any) -> Any:
             days=desc.get("days", 0),
             seconds=desc.get("seconds", 0),
             microseconds=desc.get("microseconds", 0),
+            minutes=desc.get("minutes", 0),
+            hours=desc.get("hours", 0),
+            weeks=desc.get("weeks", 0),
             years=desc.get("years", 0),
             months=desc.get("months", 0),
         )
@@ -1345,6 +1348,24 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
         "99999999999999999999 hours",
         "3000000000 hours",
         "-3000000000 minutes",
+        "1" * 100 + " hours",
+        "0.999999999999999999999999999999 hours",
+        "2024-01-01/2024-01-02",
+        "2024-03-31/2024-01-01",
+        "2024-01-31/2024-03-01",
+        "2020-02-29/2024-02-28",
+        "2024-01-01/2023-12-31",
+        "12:00/14:00",
+        "T12:00/T13:00",
+        "12:00/2024-01-01",
+        "2024-01-01/12:00",
+        "12:00/PT1H",
+        "PT1H/12:00",
+        "2024-01-01T10:00/12:00",
+        "2024-01-01/P1Y",
+        "P1M/2024-01-01",
+        "2024-01-01T00:00Z/P1M",
+        "2024-01-01T00:00/2024-01-01T00:00Z",
     ):
         values[repr(text)] = text
     values.update(
@@ -1379,6 +1400,24 @@ def _to_duration_case(tests: types.ModuleType) -> Case:
             },
             "pydantic duration": {"kind": "duration", "class": "pydantic", "seconds": 5400},
             "list floats": [0.5, 1.5, 2.5, 3.5],
+            "list fractional day": [1.5, 0, 0, 0],
+            "list negative fractional day": [-0.75, 0, 0, 0],
+            "list str seconds": [1, 2, 3, "4"],
+            "list str days": ["1", 0, 0, 0],
+            "list None days": [None, 0, 0, 0],
+            "list None hours": [0, None, 0, 0],
+            "list str minutes": [0, 0, "x", 0],
+            "list list days": [[1], 0, 0, 0],
+            "list tuple days": [{"kind": "tuple", "items": [1]}, 0, 0, 0],
+            "list bool": [True, False, True, 0],
+            "list datetime days": [_dt((2024, 1, 1), _tz("UTC")), 0, 0, 0],
+            "list timedelta hours": [
+                0,
+                {"kind": "duration", "class": "timedelta", "days": 1},
+                0,
+                0,
+            ],
+            "list None everywhere": [None, None, None, None],
             "list five": [1, 2, 3, 4, 5],
             "tuple negative": {"kind": "tuple", "items": [0, -1, 0, 0]},
         }
@@ -2248,6 +2287,82 @@ def _datetime_method_case() -> Case:
     return case
 
 
+def _datetime_limits_case() -> Case:
+    case = Case(
+        "datetimeutil/datetime_limits",
+        datetime_method,
+        "pendulum 3.3.0 DateTime.add and subtract at the limits of 64-bit ints and floats "
+        "(the OverflowError texts of the compiled is_leap, of timedelta and of the date "
+        "range), fractional days and weeks, adding durations of fractional days, and next "
+        "and previous with every day of the week, None, invalid days and keep_time.",
+    )
+    big, small = 2**63 - 1, -(2**63)
+    values = {
+        "UTC": _dt((2024, 1, 1), _tz("UTC")),
+        "Europe/Berlin": _dt((2024, 3, 30, 2, 30), _tz("Europe/Berlin")),
+        "naive": _dt((2024, 1, 31, 12)),
+        "max": _dt((9999, 12, 30), _tz("UTC")),
+        "min": _dt((1, 1, 2), _tz("UTC")),
+    }
+    ops: list[tuple[str, list[Any]]] = []
+    for units in (
+        {"years": big},
+        {"years": small},
+        {"years": 2**31},
+        {"years": -(2**31)},
+        {"years": 2**31 - 2025},
+        {"years": -2024},
+        {"months": big},
+        {"months": small},
+        {"months": 12 * 2**31},
+        {"weeks": big},
+        {"weeks": small},
+        {"days": big},
+        {"days": small},
+        {"days": 999999999},
+        {"hours": big},
+        {"hours": small},
+        {"minutes": big},
+        {"minutes": small},
+        {"seconds": big},
+        {"seconds": small},
+        {"microseconds": big},
+        {"microseconds": small},
+        {"days": big, "seconds": float("nan")},
+        {"days": 1e300},
+        {"days": float("nan")},
+        {"days": float("inf")},
+        {"days": -float("inf")},
+        {"seconds": float("nan")},
+        {"hours": 1e300},
+        {"weeks": 0.5},
+        {"weeks": -0.25},
+        {"days": 1.5},
+        {"days": -0.75},
+        {"days": 1e-7},
+        {"days": 0.0},
+        {"weeks": 1e17},
+        {"years": 1, "days": 0.5},
+    ):
+        ops += [("add", [units]), ("subtract", [units])]
+    for duration in (
+        {"days": 1.5},
+        {"days": -0.75},
+        {"weeks": 0.5},
+        {"weeks": 1.25, "days": -0.5},
+        {"days": 1, "hours": 0.5},
+    ):
+        ops.append(("plus", [{"kind": "duration", "class": "pendulum", **duration}]))
+        ops.append(("minus", [{"kind": "duration", "class": "pendulum", **duration}]))
+    for method in ("next", "previous"):
+        for day in (None, -1, 0, 1, 3, 6, 7, big):
+            ops += [(method, [day]), (method, [day, True])]
+    for name, value in values.items():
+        for op, args in ops:
+            case.call(f"{name} {op} {args!r}", _ctx(), value, op, args)
+    return case
+
+
 def _zone_sweep_case(rng: np.random.Generator) -> Case:
     case = Case(
         "datetimeutil/zone_sweep",
@@ -2315,6 +2430,7 @@ def record() -> list[Case]:
             *_small_cases(tests),
             *_time_cases(tests),
             _datetime_method_case(),
+            _datetime_limits_case(),
             _zone_sweep_case(rng),
             _location_case(rng),
         ]

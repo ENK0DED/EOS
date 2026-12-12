@@ -14,7 +14,7 @@ use eos_time::datetime::{
     Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass, Units, utc_from_timestamp,
 };
 use eos_time::datetimeutil::{self as dtu, Formatted, Input};
-use eos_time::duration::{DurClass, Duration};
+use eos_time::duration::{DurClass, Duration, IntervalEnd};
 use eos_time::error::{PyError, PyResult};
 use eos_time::formatter::{self, Target};
 use eos_time::timedelta::{Num, TimeDelta};
@@ -165,9 +165,9 @@ fn decode(desc: &Value) -> Result<Input, Error> {
                                     seconds,
                                     us,
                                     z,
-                                    z,
-                                    z,
-                                    z,
+                                    get("minutes")?,
+                                    get("hours")?,
+                                    get("weeks")?,
                                     int("years")?,
                                     int("months")?,
                                     class,
@@ -341,8 +341,15 @@ fn encode_duration(d: &Duration) -> PyResult<Value> {
         ("microseconds", int(d.microseconds())),
     ];
     if let Some(i) = &d.interval {
-        entries.push(("start", encode_datetime(&i.start)?));
-        entries.push(("end", encode_datetime(&i.end)?));
+        for (key, end) in [("start", &i.start), ("end", &i.end)] {
+            entries.push((
+                key,
+                match end {
+                    IntervalEnd::DateTime(dt) => encode_datetime(dt)?,
+                    IntervalEnd::Date(d) => encode_date(d),
+                },
+            ));
+        }
         entries.push(("invert", Value::Bool(i.invert)));
     }
     if d.class != DurClass::Timedelta {
@@ -661,13 +668,13 @@ fn units(desc: &Input) -> Result<Units, Error> {
         };
         let whole = || match n {
             Num::Int(i) => Ok(i),
-            Num::Float(_) => Err(err("float years, months, weeks or days")),
+            Num::Float(_) => Err(err("float years or months")),
         };
         match key.as_str() {
             "years" => u.years = whole()?,
             "months" => u.months = whole()?,
-            "weeks" => u.weeks = whole()?,
-            "days" => u.days = whole()?,
+            "weeks" => u.weeks = n,
+            "days" => u.days = n,
             "hours" => u.hours = n,
             "minutes" => u.minutes = n,
             "seconds" => u.seconds = n,
@@ -695,7 +702,16 @@ fn dt_result(r: PyResult<DateTime>) -> PyResult<Value> {
 
 #[test]
 fn datetime_method() -> Result<(), Error> {
-    replay("datetime_method", |call| {
+    replay("datetime_method", datetime_method_call)
+}
+
+#[test]
+fn datetime_limits() -> Result<(), Error> {
+    replay("datetime_limits", datetime_method_call)
+}
+
+fn datetime_method_call(call: &Call) -> Result<PyResult<Value>, Error> {
+    {
         let method = call.arg("method")?.as_str()?.to_owned();
         let args: Vec<Input> = call
             .arg("args")?
@@ -752,9 +768,22 @@ fn datetime_method() -> Result<(), Error> {
             "date" => Ok(encode_date(&dt.date())),
             "time" => Ok(encode_time(&dt.time())),
             "format" => formatter::format(Target::DateTime(&dt), &text()?).map(s),
+            "next" | "previous" => {
+                let day = match args.first() {
+                    None | Some(Input::None) => None,
+                    Some(Input::Int(i)) => Some(*i),
+                    Some(other) => return Err(err(format!("day of week {other:?}"))),
+                };
+                let keep_time = bool_arg(&args, 1).unwrap_or(false);
+                dt_result(if method == "next" {
+                    dt.next(day, keep_time)
+                } else {
+                    dt.previous(day, keep_time)
+                })
+            }
             other => return Err(err(format!("unknown method {other}"))),
         })
-    })
+    }
 }
 
 /// `wall // 1_000_000` etc.: Python floor division of microseconds.

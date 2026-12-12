@@ -43,10 +43,8 @@ impl Default for Options {
 pub enum Value {
     /// A `pendulum.DateTime`.
     DateTime(DateTime),
-    /// A `pendulum.Duration` or `pendulum.Interval` of date-times.
+    /// A `pendulum.Duration` or `pendulum.Interval` (of date-times or of dates).
     Duration(Duration),
-    /// A `pendulum.Interval` of two `pendulum.Date`s (start, end).
-    DateInterval(Date, Date),
 }
 
 impl Value {
@@ -56,7 +54,6 @@ impl Value {
             Value::DateTime(_) => "DateTime",
             Value::Duration(d) if d.interval.is_some() => "Interval",
             Value::Duration(_) => "Duration",
-            Value::DateInterval(..) => "Interval",
         }
     }
 
@@ -351,8 +348,8 @@ fn duration_units(d: &IsoDuration) -> Units {
     Units {
         years: i64::from(d.years),
         months: i64::from(d.months),
-        weeks: i64::from(d.weeks),
-        days: i64::from(d.days),
+        weeks: Num::Int(i64::from(d.weeks)),
+        days: Num::Int(i64::from(d.days)),
         hours: Num::Int(i64::from(d.hours)),
         minutes: Num::Int(i64::from(d.minutes)),
         seconds: Num::Int(i64::from(d.seconds)),
@@ -366,15 +363,29 @@ fn unexpected_keyword(class: &str, method: &str, keyword: &str) -> PyError {
     ))
 }
 
-fn interval_of(start: End, end: End) -> PyResult<Value> {
+/// `pendulum.interval(start, end)` of two `pendulum.instance(...)` values.
+fn interval_of(start: End, end: End, tz: &TzArg) -> PyResult<Value> {
     match (start, end) {
         (End::DateTime(a), End::DateTime(b)) => {
             Ok(Value::Duration(crate::duration::interval(&a, &b, false)?))
         }
-        (End::Date(a), End::Date(b)) => Ok(Value::DateInterval(a, b)),
-        (End::Time, End::Time) => Err(PyError::new(
+        (End::Date(a), End::Date(b)) => Ok(Value::Duration(crate::duration::date_interval(
+            &a, &b, false,
+        )?)),
+        // `Interval.__new__` computes `_end - _start`. `Time.instance` gives the times the
+        // zone of the `tz` option, and `Time.__sub__` refuses aware times.
+        (End::Time, End::Time) if matches!(tz, TzArg::Local) => Err(PyError::new(
             Kind::NotImplementedError,
-            "pendulum intervals of times are not ported",
+            "pendulum.parse(tz=None) of an interval of times is not ported",
+        )),
+        (End::Time, End::Time) => Err(PyError::type_error(
+            "Cannot subtract aware times to or from Time.",
+        )),
+        (End::Time, End::Date(_)) => Err(PyError::type_error(
+            "unsupported operand type(s) for -: 'datetime.date' and 'Time'",
+        )),
+        (End::Date(_), End::Time) => Err(PyError::type_error(
+            "unsupported operand type(s) for -: 'Time' and 'datetime.date'",
         )),
         _ => Err(PyError::value(
             "Both start and end of an Interval must have the same type",
@@ -458,7 +469,7 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
                 match instance(&start, tz)? {
                     End::DateTime(dt) => {
                         let later = dt.add(&duration_units(&dur))?;
-                        interval_of(End::DateTime(dt), End::DateTime(later))
+                        interval_of(End::DateTime(dt), End::DateTime(later), tz)
                     }
                     End::Date(_) => Err(unexpected_keyword("Date", "add", "hours")),
                     End::Time => Err(unexpected_keyword("Time", "add", "years")),
@@ -469,14 +480,14 @@ pub fn parse(text: &str, options: &Options) -> PyResult<Value> {
                 match instance(&end, tz)? {
                     End::DateTime(dt) => {
                         let earlier = dt.subtract(&duration_units(&dur))?;
-                        interval_of(End::DateTime(earlier), End::DateTime(dt))
+                        interval_of(End::DateTime(earlier), End::DateTime(dt), tz)
                     }
                     End::Date(_) => Err(unexpected_keyword("Date", "subtract", "hours")),
                     End::Time => Err(unexpected_keyword("Time", "subtract", "years")),
                 }
             }
             (Some(start), Some(end), None) => {
-                interval_of(instance(&start, tz)?, instance(&end, tz)?)
+                interval_of(instance(&start, tz)?, instance(&end, tz)?, tz)
             }
             _ => Err(PyError::new(Kind::NotImplementedError, "")),
         },

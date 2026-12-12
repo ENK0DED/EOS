@@ -5682,6 +5682,1430 @@
    }
   },
   {
+   "label": "'1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours",
+    "as_string": null
+   },
+   "raises": {
+    "type": "InvalidOperation",
+    "message": "[<class 'decimal.DivisionImpossible'>]"
+   }
+  },
+  {
+   "label": "'1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours",
+    "as_string": true
+   },
+   "raises": {
+    "type": "InvalidOperation",
+    "message": "[<class 'decimal.DivisionImpossible'>]"
+   }
+  },
+  {
+   "label": "'1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "InvalidOperation",
+    "message": "[<class 'decimal.DivisionImpossible'>]"
+   }
+  },
+  {
+   "label": "'1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "InvalidOperation",
+    "message": "[<class 'decimal.DivisionImpossible'>]"
+   }
+  },
+  {
+   "label": "'1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "1111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "InvalidOperation",
+    "message": "[<class 'decimal.DivisionImpossible'>]"
+   }
+  },
+  {
+   "label": "'0.999999999999999999999999999999 hours' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.999999999999999999999999999999 hours",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 hour"
+   }
+  },
+  {
+   "label": "'0.999999999999999999999999999999 hours' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.999999999999999999999999999999 hours",
+    "as_string": true
+   },
+   "result": "PT1H"
+  },
+  {
+   "label": "'0.999999999999999999999999999999 hours' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.999999999999999999999999999999 hours",
+    "as_string": "human"
+   },
+   "result": "1 hour"
+  },
+  {
+   "label": "'0.999999999999999999999999999999 hours' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.999999999999999999999999999999 hours",
+    "as_string": "pandas"
+   },
+   "result": "1h"
+  },
+  {
+   "label": "'0.999999999999999999999999999999 hours' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "0.999999999999999999999999999999 hours",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "3600 60 1 1 hour"
+  },
+  {
+   "label": "'2024-01-01/2024-01-02' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2024-01-02",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 1,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 1, 1]
+    },
+    "end": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 1, 2]
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "1 day"
+   }
+  },
+  {
+   "label": "'2024-01-01/2024-01-02' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2024-01-02",
+    "as_string": true
+   },
+   "result": "P1D"
+  },
+  {
+   "label": "'2024-01-01/2024-01-02' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2024-01-02",
+    "as_string": "human"
+   },
+   "result": "1 day"
+  },
+  {
+   "label": "'2024-01-01/2024-01-02' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2024-01-02",
+    "as_string": "pandas"
+   },
+   "result": "24h"
+  },
+  {
+   "label": "'2024-01-01/2024-01-02' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2024-01-02",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "86400 1440 24 1 day"
+  },
+  {
+   "label": "'2024-03-31/2024-01-01' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-03-31/2024-01-01",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": -90,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 3, 31]
+    },
+    "end": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 1, 1]
+    },
+    "invert": true,
+    "years": 0,
+    "months": -2,
+    "words": "-2 months -4 weeks -2 days"
+   }
+  },
+  {
+   "label": "'2024-03-31/2024-01-01' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-03-31/2024-01-01",
+    "as_string": true
+   },
+   "result": "P-90D"
+  },
+  {
+   "label": "'2024-03-31/2024-01-01' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-03-31/2024-01-01",
+    "as_string": "human"
+   },
+   "result": "-2 months -4 weeks -2 days"
+  },
+  {
+   "label": "'2024-03-31/2024-01-01' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-03-31/2024-01-01",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (-7776000 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'2024-03-31/2024-01-01' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-03-31/2024-01-01",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "-7776000 -129600 -2160 -2 months -4 weeks -2 days"
+  },
+  {
+   "label": "'2024-01-31/2024-03-01' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-31/2024-03-01",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 30,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 1, 31]
+    },
+    "end": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 3, 1]
+    },
+    "invert": false,
+    "years": 0,
+    "months": 1,
+    "words": "1 month 1 day"
+   }
+  },
+  {
+   "label": "'2024-01-31/2024-03-01' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-31/2024-03-01",
+    "as_string": true
+   },
+   "result": "P30D"
+  },
+  {
+   "label": "'2024-01-31/2024-03-01' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-31/2024-03-01",
+    "as_string": "human"
+   },
+   "result": "1 month 1 day"
+  },
+  {
+   "label": "'2024-01-31/2024-03-01' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-31/2024-03-01",
+    "as_string": "pandas"
+   },
+   "result": "720h"
+  },
+  {
+   "label": "'2024-01-31/2024-03-01' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-31/2024-03-01",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "2592000 43200 720 1 month 1 day"
+  },
+  {
+   "label": "'2020-02-29/2024-02-28' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2020-02-29/2024-02-28",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 1460,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2020, 2, 29]
+    },
+    "end": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 2, 28]
+    },
+    "invert": false,
+    "years": 3,
+    "months": 11,
+    "words": "3 years 11 months 4 weeks 2 days"
+   }
+  },
+  {
+   "label": "'2020-02-29/2024-02-28' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2020-02-29/2024-02-28",
+    "as_string": true
+   },
+   "result": "P1460D"
+  },
+  {
+   "label": "'2020-02-29/2024-02-28' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2020-02-29/2024-02-28",
+    "as_string": "human"
+   },
+   "result": "3 years 11 months 4 weeks 2 days"
+  },
+  {
+   "label": "'2020-02-29/2024-02-28' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2020-02-29/2024-02-28",
+    "as_string": "pandas"
+   },
+   "result": "35040h"
+  },
+  {
+   "label": "'2020-02-29/2024-02-28' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2020-02-29/2024-02-28",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "126144000 2102400 35040 3 years 11 months 4 weeks 2 days"
+  },
+  {
+   "label": "'2024-01-01/2023-12-31' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2023-12-31",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": -1,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2024, 1, 1]
+    },
+    "end": {
+     "kind": "date",
+     "class": "pendulum",
+     "fields": [2023, 12, 31]
+    },
+    "invert": true,
+    "years": 0,
+    "months": 0,
+    "words": "-1 day"
+   }
+  },
+  {
+   "label": "'2024-01-01/2023-12-31' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2023-12-31",
+    "as_string": true
+   },
+   "result": "P-1D"
+  },
+  {
+   "label": "'2024-01-01/2023-12-31' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2023-12-31",
+    "as_string": "human"
+   },
+   "result": "-1 day"
+  },
+  {
+   "label": "'2024-01-01/2023-12-31' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2023-12-31",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (-86400 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'2024-01-01/2023-12-31' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/2023-12-31",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "-86400 -1440 -24 -1 day"
+  },
+  {
+   "label": "'12:00/14:00' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/14:00",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'12:00/14:00' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/14:00",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'12:00/14:00' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/14:00",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'12:00/14:00' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/14:00",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'12:00/14:00' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/14:00",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'T12:00/T13:00' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T12:00/T13:00",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'T12:00/T13:00' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T12:00/T13:00",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'T12:00/T13:00' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T12:00/T13:00",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'T12:00/T13:00' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T12:00/T13:00",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'T12:00/T13:00' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "T12:00/T13:00",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Cannot subtract aware times to or from Time."
+   }
+  },
+  {
+   "label": "'12:00/2024-01-01' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/2024-01-01",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'datetime.date' and 'Time'"
+   }
+  },
+  {
+   "label": "'12:00/2024-01-01' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/2024-01-01",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'datetime.date' and 'Time'"
+   }
+  },
+  {
+   "label": "'12:00/2024-01-01' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/2024-01-01",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'datetime.date' and 'Time'"
+   }
+  },
+  {
+   "label": "'12:00/2024-01-01' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/2024-01-01",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'datetime.date' and 'Time'"
+   }
+  },
+  {
+   "label": "'12:00/2024-01-01' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/2024-01-01",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'datetime.date' and 'Time'"
+   }
+  },
+  {
+   "label": "'2024-01-01/12:00' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/12:00",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'Time' and 'datetime.date'"
+   }
+  },
+  {
+   "label": "'2024-01-01/12:00' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/12:00",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'Time' and 'datetime.date'"
+   }
+  },
+  {
+   "label": "'2024-01-01/12:00' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/12:00",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'Time' and 'datetime.date'"
+   }
+  },
+  {
+   "label": "'2024-01-01/12:00' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/12:00",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'Time' and 'datetime.date'"
+   }
+  },
+  {
+   "label": "'2024-01-01/12:00' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/12:00",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for -: 'Time' and 'datetime.date'"
+   }
+  },
+  {
+   "label": "'12:00/PT1H' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/PT1H",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.add() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'12:00/PT1H' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/PT1H",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.add() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'12:00/PT1H' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/PT1H",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.add() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'12:00/PT1H' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/PT1H",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.add() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'12:00/PT1H' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "12:00/PT1H",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.add() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'PT1H/12:00' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT1H/12:00",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.subtract() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'PT1H/12:00' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT1H/12:00",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.subtract() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'PT1H/12:00' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT1H/12:00",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.subtract() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'PT1H/12:00' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT1H/12:00",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.subtract() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'PT1H/12:00' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "PT1H/12:00",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Time.subtract() got an unexpected keyword argument 'years'"
+   }
+  },
+  {
+   "label": "'2024-01-01T10:00/12:00' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T10:00/12:00",
+    "as_string": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Both start and end of an Interval must have the same type"
+   }
+  },
+  {
+   "label": "'2024-01-01T10:00/12:00' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T10:00/12:00",
+    "as_string": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Both start and end of an Interval must have the same type"
+   }
+  },
+  {
+   "label": "'2024-01-01T10:00/12:00' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T10:00/12:00",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Both start and end of an Interval must have the same type"
+   }
+  },
+  {
+   "label": "'2024-01-01T10:00/12:00' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T10:00/12:00",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Both start and end of an Interval must have the same type"
+   }
+  },
+  {
+   "label": "'2024-01-01T10:00/12:00' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T10:00/12:00",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Both start and end of an Interval must have the same type"
+   }
+  },
+  {
+   "label": "'2024-01-01/P1Y' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/P1Y",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.add() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'2024-01-01/P1Y' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/P1Y",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.add() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'2024-01-01/P1Y' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/P1Y",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.add() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'2024-01-01/P1Y' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/P1Y",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.add() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'2024-01-01/P1Y' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01/P1Y",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.add() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1M/2024-01-01' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1M/2024-01-01",
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1M/2024-01-01' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1M/2024-01-01",
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1M/2024-01-01' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1M/2024-01-01",
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1M/2024-01-01' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1M/2024-01-01",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'P1M/2024-01-01' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "P1M/2024-01-01",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Date.subtract() got an unexpected keyword argument 'hours'"
+   }
+  },
+  {
+   "label": "'2024-01-01T00:00Z/P1M' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00Z/P1M",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 31,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 2, 1, 0, 0, 0, 0],
+     "fold": 1,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1706745600000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 1,
+    "words": "1 month"
+   }
+  },
+  {
+   "label": "'2024-01-01T00:00Z/P1M' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00Z/P1M",
+    "as_string": true
+   },
+   "result": "P31D"
+  },
+  {
+   "label": "'2024-01-01T00:00Z/P1M' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00Z/P1M",
+    "as_string": "human"
+   },
+   "result": "1 month"
+  },
+  {
+   "label": "'2024-01-01T00:00Z/P1M' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00Z/P1M",
+    "as_string": "pandas"
+   },
+   "result": "744h"
+  },
+  {
+   "label": "'2024-01-01T00:00Z/P1M' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00Z/P1M",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "2678400 44640 744 1 month"
+  },
+  {
+   "label": "'2024-01-01T00:00/2024-01-01T00:00Z' as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00/2024-01-01T00:00Z",
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "interval",
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     },
+     "offset_us": 0,
+     "epoch_us": 1704067200000000,
+     "tzname": "UTC",
+     "dst_us": 0
+    },
+    "invert": false,
+    "years": 0,
+    "months": 0,
+    "words": "0 microseconds"
+   }
+  },
+  {
+   "label": "'2024-01-01T00:00/2024-01-01T00:00Z' as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00/2024-01-01T00:00Z",
+    "as_string": true
+   },
+   "result": "PT0S"
+  },
+  {
+   "label": "'2024-01-01T00:00/2024-01-01T00:00Z' as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00/2024-01-01T00:00Z",
+    "as_string": "human"
+   },
+   "result": "0 microseconds"
+  },
+  {
+   "label": "'2024-01-01T00:00/2024-01-01T00:00Z' as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00/2024-01-01T00:00Z",
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (0 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "'2024-01-01T00:00/2024-01-01T00:00Z' as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": "2024-01-01T00:00/2024-01-01T00:00Z",
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "0 0 0 0 microseconds"
+  },
+  {
    "label": "int 0 as None",
    "args": {
     "ctx": {
@@ -6740,6 +8164,1196 @@
     "as_string": "{S} {M} {H} {f}"
    },
    "result": "48753 812 13 13 hours 32 minutes 33 seconds"
+  },
+  {
+   "label": "list fractional day as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     0,
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 43200,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day 12 hours"
+   }
+  },
+  {
+   "label": "list fractional day as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     0,
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "result": "P1DT12H"
+  },
+  {
+   "label": "list fractional day as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "result": "1 day 12 hours"
+  },
+  {
+   "label": "list fractional day as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "result": "36h"
+  },
+  {
+   "label": "list fractional day as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "129600 2160 36 1 day 12 hours"
+  },
+  {
+   "label": "list negative fractional day as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "bfe8000000000000", "repr": "-0.75"},
+     0,
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": -1,
+    "seconds": -64800,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "-18 hours"
+   }
+  },
+  {
+   "label": "list negative fractional day as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "bfe8000000000000", "repr": "-0.75"},
+     0,
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "result": "P-1DT6H"
+  },
+  {
+   "label": "list negative fractional day as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "bfe8000000000000", "repr": "-0.75"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "result": "-18 hours"
+  },
+  {
+   "label": "list negative fractional day as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "bfe8000000000000", "repr": "-0.75"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Cannot express a non-positive duration (-64800 seconds) as a pandas frequency string."
+   }
+  },
+  {
+   "label": "list negative fractional day as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {"$f64": "bfe8000000000000", "repr": "-0.75"},
+     0,
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "-64800 -1080 -18 -18 hours"
+  },
+  {
+   "label": "list str seconds as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [1, 2, 3, "4"],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "list str seconds as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [1, 2, 3, "4"],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "list str seconds as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [1, 2, 3, "4"],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "list str seconds as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [1, 2, 3, "4"],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "list str seconds as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [1, 2, 3, "4"],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta seconds component: str"
+   }
+  },
+  {
+   "label": "list str days as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ["1", 0, 0, 0],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "list str days as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ["1", 0, 0, 0],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "list str days as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ["1", 0, 0, 0],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "list str days as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ["1", 0, 0, 0],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "list str days as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": ["1", 0, 0, 0],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate str (not \"int\") to str"
+   }
+  },
+  {
+   "label": "list None days as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, 0, 0, 0],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None days as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, 0, 0, 0],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None days as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, 0, 0, 0],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None days as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, 0, 0, 0],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None days as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, 0, 0, 0],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None hours as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, null, 0, 0],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: NoneType"
+   }
+  },
+  {
+   "label": "list None hours as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, null, 0, 0],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: NoneType"
+   }
+  },
+  {
+   "label": "list None hours as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, null, 0, 0],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: NoneType"
+   }
+  },
+  {
+   "label": "list None hours as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, null, 0, 0],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: NoneType"
+   }
+  },
+  {
+   "label": "list None hours as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, null, 0, 0],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: NoneType"
+   }
+  },
+  {
+   "label": "list str minutes as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, 0, "x", 0],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta minutes component: str"
+   }
+  },
+  {
+   "label": "list str minutes as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, 0, "x", 0],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta minutes component: str"
+   }
+  },
+  {
+   "label": "list str minutes as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, 0, "x", 0],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta minutes component: str"
+   }
+  },
+  {
+   "label": "list str minutes as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, 0, "x", 0],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta minutes component: str"
+   }
+  },
+  {
+   "label": "list str minutes as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [0, 0, "x", 0],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta minutes component: str"
+   }
+  },
+  {
+   "label": "list list days as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     [1],
+     0,
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "list list days as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     [1],
+     0,
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "list list days as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     [1],
+     0,
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "list list days as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     [1],
+     0,
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "list list days as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     [1],
+     0,
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate list (not \"int\") to list"
+   }
+  },
+  {
+   "label": "list tuple days as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "tuple",
+      "items": [1]
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "list tuple days as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "tuple",
+      "items": [1]
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "list tuple days as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "tuple",
+      "items": [1]
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "list tuple days as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "tuple",
+      "items": [1]
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "list tuple days as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "tuple",
+      "items": [1]
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "can only concatenate tuple (not \"int\") to tuple"
+   }
+  },
+  {
+   "label": "list bool as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [true, false, true, 0],
+    "as_string": null
+   },
+   "result": {
+    "kind": "duration",
+    "class": "pendulum",
+    "days": 1,
+    "seconds": 60,
+    "microseconds": 0,
+    "years": 0,
+    "months": 0,
+    "words": "1 day 1 minute"
+   }
+  },
+  {
+   "label": "list bool as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [true, false, true, 0],
+    "as_string": true
+   },
+   "result": "P1DT1M"
+  },
+  {
+   "label": "list bool as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [true, false, true, 0],
+    "as_string": "human"
+   },
+   "result": "1 day 1 minute"
+  },
+  {
+   "label": "list bool as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [true, false, true, 0],
+    "as_string": "pandas"
+   },
+   "result": "1441min"
+  },
+  {
+   "label": "list bool as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [true, false, true, 0],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "result": "86460 1441 24 1 day 1 minute"
+  },
+  {
+   "label": "list datetime days as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'DateTime' and 'int'"
+   }
+  },
+  {
+   "label": "list datetime days as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'DateTime' and 'int'"
+   }
+  },
+  {
+   "label": "list datetime days as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'DateTime' and 'int'"
+   }
+  },
+  {
+   "label": "list datetime days as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'DateTime' and 'int'"
+   }
+  },
+  {
+   "label": "list datetime days as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 1, 1],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     },
+     0,
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'DateTime' and 'int'"
+   }
+  },
+  {
+   "label": "list timedelta hours as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     0,
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     },
+     0,
+     0
+    ],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: datetime.timedelta"
+   }
+  },
+  {
+   "label": "list timedelta hours as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     0,
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     },
+     0,
+     0
+    ],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: datetime.timedelta"
+   }
+  },
+  {
+   "label": "list timedelta hours as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     0,
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     },
+     0,
+     0
+    ],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: datetime.timedelta"
+   }
+  },
+  {
+   "label": "list timedelta hours as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     0,
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     },
+     0,
+     0
+    ],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: datetime.timedelta"
+   }
+  },
+  {
+   "label": "list timedelta hours as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [
+     0,
+     {
+      "kind": "duration",
+      "class": "timedelta",
+      "days": 1
+     },
+     0,
+     0
+    ],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported type for timedelta hours component: datetime.timedelta"
+   }
+  },
+  {
+   "label": "list None everywhere as None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, null, null, null],
+    "as_string": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None everywhere as True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, null, null, null],
+    "as_string": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None everywhere as 'human'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, null, null, null],
+    "as_string": "human"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None everywhere as 'pandas'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, null, null, null],
+    "as_string": "pandas"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
+  },
+  {
+   "label": "list None everywhere as '{S} {M} {H} {f}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": [null, null, null, null],
+    "as_string": "{S} {M} {H} {f}"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unsupported operand type(s) for +: 'NoneType' and 'int'"
+   }
   },
   {
    "label": "list five as None",

@@ -7,7 +7,7 @@
 //! (`_add_timedelta_`, `_subtract_timedelta`, `__sub__`) and the English locale
 //! `pendulum/locales/en/locale.py`.
 
-use crate::datetime::{DateTime, DtClass, Units};
+use crate::datetime::{Date, DateTime, DtClass, Naive, Units};
 use crate::error::{PyError, PyResult};
 use crate::timedelta::{Num, TimeDelta};
 use crate::tz::{Tz, TzArg};
@@ -46,13 +46,22 @@ pub struct PreciseDiff {
     pub total_days: i64,
 }
 
+/// `.start` or `.end` of an `Interval`.
+#[derive(Clone, Debug)]
+pub enum IntervalEnd {
+    /// A `pendulum.DateTime`.
+    DateTime(DateTime),
+    /// A `pendulum.Date`.
+    Date(Date),
+}
+
 /// The parts of an `Interval` beyond a `Duration`.
 #[derive(Clone, Debug)]
 pub struct IntervalData {
     /// `.start` (a pendulum value).
-    pub start: DateTime,
+    pub start: IntervalEnd,
     /// `.end`.
-    pub end: DateTime,
+    pub end: IntervalEnd,
     /// `_invert`.
     pub invert: bool,
     /// `_delta`.
@@ -188,14 +197,8 @@ impl Duration {
         let signature = Units {
             years,
             months,
-            weeks: match weeks {
-                Num::Int(w) => w,
-                Num::Float(w) => w as i64,
-            },
-            days: match days {
-                Num::Int(d) => d,
-                Num::Float(d) => d as i64,
-            },
+            weeks,
+            days,
             hours,
             minutes,
             seconds,
@@ -622,8 +625,63 @@ pub fn interval(start: &DateTime, end: &DateTime, absolute: bool) -> PyResult<Du
         },
     )?;
     d.interval = Some(Box::new(IntervalData {
-        start: ps,
-        end: pe,
+        start: IntervalEnd::DateTime(ps),
+        end: IntervalEnd::DateTime(pe),
+        invert,
+        delta: diff,
+    }));
+    Ok(d)
+}
+
+/// `pendulum.Interval(start, end, absolute)` for two `pendulum.Date`s.
+///
+/// # Errors
+///
+/// `OverflowError` where the `timedelta` of the days is out of range (it never is for
+/// two valid dates).
+pub fn date_interval(start: &Date, end: &Date, absolute: bool) -> PyResult<Duration> {
+    let key = |d: &Date| (d.year, d.month, d.day);
+    let number = |d: &Date| day_number(d.year, i64::from(d.month), i64::from(d.day));
+    // __new__: `_end - _start` of the plain dates, swapped first when absolute.
+    let (mut a, mut b) = (start, end);
+    if absolute && key(a) > key(b) {
+        std::mem::swap(&mut a, &mut b);
+    }
+    let days = TimeDelta::new(
+        Num::Int(number(b) - number(a)),
+        Num::ZERO,
+        Num::ZERO,
+        Num::ZERO,
+        Num::ZERO,
+        Num::ZERO,
+        Num::ZERO,
+    )?;
+    let mut d = Duration::from_seconds(Num::Float(days.total_seconds()))?;
+    d.class = DurClass::Interval;
+    // __init__: precise_diff of two dates (no time of day, no offsets).
+    let (mut s, mut e) = (*start, *end);
+    let invert = key(&s) > key(&e);
+    if invert && absolute {
+        std::mem::swap(&mut s, &mut e);
+    }
+    let midnight = |d: &Date| -> PyResult<DateTime> {
+        let n = Naive::new(d.year, i64::from(d.month), i64::from(d.day), 0, 0, 0, 0)?;
+        Ok(DateTime::new(n, 0, None, DtClass::Stdlib))
+    };
+    let (ds, de) = (midnight(&s)?, midnight(&e)?);
+    let diff = precise_diff(
+        &DiffSide {
+            dt: &ds,
+            is_datetime: false,
+        },
+        &DiffSide {
+            dt: &de,
+            is_datetime: false,
+        },
+    )?;
+    d.interval = Some(Box::new(IntervalData {
+        start: IntervalEnd::Date(s),
+        end: IntervalEnd::Date(e),
         invert,
         delta: diff,
     }));
@@ -656,8 +714,8 @@ impl DateTime {
             return self.add(&Units {
                 years: i.delta.years,
                 months: i.delta.months,
-                weeks: delta.weeks(),
-                days: delta.remaining_days(),
+                weeks: Num::Int(delta.weeks()),
+                days: Num::Int(delta.remaining_days()),
                 hours: Num::Int(delta.hours()),
                 minutes: Num::Int(delta.minutes()),
                 seconds: Num::Int(delta.remaining_seconds()),

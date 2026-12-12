@@ -1551,6 +1551,38 @@ pub fn duration_to_iso8601(duration: &Duration) -> PyResult<String> {
     Ok(parts)
 }
 
+/// `value + 0` with an `int` 0.
+fn plus_zero(value: &Input) -> PyResult<Num> {
+    match value {
+        Input::Int(i) => Ok(Num::Int(*i)),
+        Input::Bool(b) => Ok(Num::Int(i64::from(*b))),
+        Input::Float(f) => Ok(Num::Float(*f)),
+        Input::Str(_) | Input::List(_) | Input::Tuple(_) => {
+            let ty = value.short_type();
+            Err(PyError::type_error(format!(
+                "can only concatenate {ty} (not \"int\") to {ty}"
+            )))
+        }
+        other => Err(PyError::type_error(format!(
+            "unsupported operand type(s) for +: '{}' and 'int'",
+            other.short_type()
+        ))),
+    }
+}
+
+/// The type check of `accum` in `timedelta.__new__` for the component `name`.
+fn component(value: &Input, name: &str) -> PyResult<Num> {
+    match value {
+        Input::Int(i) => Ok(Num::Int(*i)),
+        Input::Bool(b) => Ok(Num::Int(i64::from(*b))),
+        Input::Float(f) => Ok(Num::Float(*f)),
+        other => Err(PyError::type_error(format!(
+            "unsupported type for timedelta {name} component: {}",
+            other.short_type()
+        ))),
+    }
+}
+
 fn num_of(value: &Input) -> PyResult<Num> {
     match value {
         Input::Int(i) => Ok(Num::Int(*i)),
@@ -1581,12 +1613,6 @@ fn duration_of_string(input: &str) -> PyResult<Duration> {
     ) {
         Ok(parsing::Value::Duration(d)) => return Ok(d),
         Ok(parsing::Value::DateTime(dt)) => return dt.minus_datetime(&dt.start_of("day")?),
-        Ok(parsing::Value::DateInterval(..)) => {
-            return Err(PyError::new(
-                Kind::NotImplementedError,
-                "to_duration of an interval of dates is not ported",
-            ));
-        }
         Err(e) if e.is_pendulum_parser_error() => {}
         Err(e) => return Err(e),
     }
@@ -1639,12 +1665,12 @@ pub fn to_duration(input_value: &Input, as_string: &Input) -> PyResult<Formatted
                 )));
             }
             let z = Num::ZERO;
-            let (days, hours, minutes, seconds) = (
-                num_of(&items[0])?,
-                num_of(&items[1])?,
-                num_of(&items[2])?,
-                num_of(&items[3])?,
-            );
+            // Duration.__new__: `days + years * 365 + months * 30` first, then
+            // timedelta.__new__ checks seconds, minutes, hours and days in this order.
+            let days = plus_zero(&items[0])?;
+            let seconds = component(&items[3], "seconds")?;
+            let minutes = component(&items[2], "minutes")?;
+            let hours = component(&items[1], "hours")?;
             Duration::new(
                 days,
                 seconds,
@@ -1954,7 +1980,7 @@ pub fn hours_in_day(dt: Option<&DateTime>) -> PyResult<i64> {
         DtClass::Pendulum,
     )?;
     let end = start.add(&Units {
-        days: 1,
+        days: Num::Int(1),
         ..Units::default()
     })?;
     py_int(end.minus_datetime(&start)?.total_hours())
