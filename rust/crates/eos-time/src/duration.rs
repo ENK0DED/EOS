@@ -137,6 +137,12 @@ fn sign(v: i64) -> i64 {
     if v < 0 { -1 } else { 1 }
 }
 
+/// `f(abs(v))` with the sign of `sign`: `abs` of `i64::MIN` exceeds 64 bits, so the value
+/// is read with `unsigned_abs`. `f` divides, so its result fits in an `i64`.
+fn abs_part(v: i64, f: impl Fn(u64) -> u64, sign_of: i64) -> i64 {
+    i64::try_from(f(v.unsigned_abs())).unwrap_or(i64::MAX) * sign(sign_of)
+}
+
 impl Duration {
     /// A plain `datetime.timedelta`.
     pub fn timedelta(td: TimeDelta) -> Self {
@@ -361,15 +367,15 @@ impl Duration {
 
     /// `.weeks`.
     pub fn weeks(&self) -> i64 {
-        self.interval
-            .as_ref()
-            .map_or(self.weeks, |i| i.delta.days.abs() / 7 * sign(i.delta.days))
+        self.interval.as_ref().map_or(self.weeks, |i| {
+            abs_part(i.delta.days, |d| d / 7, i.delta.days)
+        })
     }
 
     /// `.remaining_days`.
     pub fn remaining_days(&self) -> i64 {
         self.interval.as_ref().map_or(self.remaining_days, |i| {
-            i.delta.days.abs() % 7 * sign(self.p_days)
+            abs_part(i.delta.days, |d| d % 7, self.p_days)
         })
     }
 
@@ -379,8 +385,8 @@ impl Duration {
             return i.delta.hours;
         }
         let s = self.p_seconds;
-        if s.abs() >= 3600 {
-            (s.abs() / 3600 % 24) * sign(s)
+        if s.unsigned_abs() >= 3600 {
+            abs_part(s, |s| s / 3600 % 24, s)
         } else {
             0
         }
@@ -392,8 +398,8 @@ impl Duration {
             return i.delta.minutes;
         }
         let s = self.p_seconds;
-        if s.abs() >= 60 {
-            (s.abs() / 60 % 60) * sign(s)
+        if s.unsigned_abs() >= 60 {
+            abs_part(s, |s| s / 60 % 60, s)
         } else {
             0
         }
@@ -401,7 +407,7 @@ impl Duration {
 
     /// `.remaining_seconds`.
     pub fn remaining_seconds(&self) -> i64 {
-        self.p_seconds.abs() % 60 * sign(self.p_seconds)
+        abs_part(self.p_seconds, |s| s % 60, self.p_seconds)
     }
 
     /// `.in_words()` in the English locale.
@@ -425,7 +431,7 @@ impl Duration {
         if parts.is_empty() {
             let us = self.p_microseconds;
             if us != 0 {
-                let count = format!("{:.2}", (us.abs() as f64) / 1e6);
+                let count = format!("{:.2}", (us.unsigned_abs() as f64) / 1e6);
                 // Duration uses plural(0) ("other"), Interval plural(1) ("one").
                 if self.interval.is_some() {
                     parts.push(format!("{count} second"));
@@ -887,5 +893,35 @@ mod tests {
             .map(|x| py_round(x).ok())
             .collect();
         assert_eq!(rounded, [2, 4, -2, 0, 2, 2, 0].map(Some));
+    }
+
+    /// The fields are public, so a `Duration` may hold `i64::MIN`: the parts are read with
+    /// `unsigned_abs`, as Python's integers have no bounds.
+    #[test]
+    fn parts_of_the_lowest_values_do_not_overflow() {
+        let mut d = Duration::timedelta(TimeDelta::ZERO);
+        d.class = DurClass::Pendulum;
+        d.p_seconds = i64::MIN;
+        d.p_microseconds = i64::MIN;
+        // -2**63 s: 2**63 // 3600 % 24 = 15, 2**63 // 60 % 60 = 30, 2**63 % 60 = 8.
+        assert_eq!(
+            (d.hours(), d.minutes(), d.remaining_seconds()),
+            (-15, -30, -8)
+        );
+        assert_eq!(d.in_words(), "-15 hours -30 minutes -8 seconds");
+        d.p_seconds = 0;
+        assert_eq!(d.in_words(), "9223372036854.78 seconds");
+        let day = |n| Date::new(2024, 1, n, crate::datetime::DateClass::Pendulum);
+        let mut i = date_interval(&day(1).expect("a date"), &day(2).expect("a date"), false)
+            .expect("an interval");
+        if let Some(data) = i.interval.as_mut() {
+            data.delta.days = i64::MIN;
+        }
+        // 2**63 // 7 = 1317624576693539401 and 2**63 % 7 = 1, the days with the sign of
+        // `_days` (1).
+        assert_eq!(
+            (i.weeks(), i.remaining_days()),
+            (-1_317_624_576_693_539_401, 1)
+        );
     }
 }

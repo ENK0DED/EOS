@@ -775,3 +775,25 @@ pub fn midnight(date: &Date) -> DateTime {
         DtClass::Stdlib,
     )
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use eos_time::timedelta::TimeDelta;
+
+    /// The fields of a `Duration` are public, so one may hold `i64::MIN`. Python's
+    /// integers have no bounds: `-(2**63) // 1000` is `-9223372036854776` and `% 1000` is
+    /// `192`, and the hours, minutes and seconds are `-15`, `-30` and `-8`.
+    #[test]
+    fn the_lowest_parts_of_a_duration_are_written() {
+        let mut d = Duration::timedelta(TimeDelta::ZERO);
+        d.class = DurClass::Pydantic;
+        d.p_seconds = i64::MIN;
+        d.p_microseconds = i64::MIN;
+        assert_eq!(to_iso8601_string(&d), "PT-15H-30M-8.-9223372036854776192S");
+        assert_eq!(
+            pendulum_duration_repr(&d),
+            "Duration(hours=-15, minutes=-30, seconds=-8, microseconds=-9223372036854775808)"
+        );
+    }
+}
