@@ -256,12 +256,13 @@ def replay_case(
     watch = tuple(setup["watch"])
     base = urllib.parse.urlsplit(base_url)
     problems = []
+    # Before the first request the watched files are those of the start, also for a
+    # server started by hand. The end is compared only for a server this client started.
     files = scenario_module.snapshot(root, watch)
-    if process is not None:
-        problems += [
-            f"start: {item}"
-            for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
-        ]
+    problems += [
+        f"start: {item}"
+        for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
+    ]
     ended = False
     for exchange in document["exchanges"]:
         label = exchange["label"]
@@ -402,7 +403,12 @@ def main(arguments: Optional[list[str]] = None) -> int:
         names = _selected([options.base_url, *options.cases] if options.base_url else options.cases)
         if len(names) != 1:
             parser.error("--prepare takes one case")
-        environment = scenario_module.prepare_root(fmt.load(names[0])["setup"], options.prepare)
+        # The resolved, absolute root: the server resolves its folders and changes into
+        # the root, a relative path would name another folder there.
+        root = options.prepare.resolve()
+        if root.exists() and any(root.iterdir()):
+            parser.error(f"--prepare wants a new or empty root, {root} holds files")
+        environment = scenario_module.prepare_root(fmt.load(names[0])["setup"], root)
         for variable, value in environment.items():
             print(f"{variable}={value}")
         return 0
@@ -424,7 +430,8 @@ def main(arguments: Optional[list[str]] = None) -> int:
     else:
         if len(names) != 1 or options.root is None:
             parser.error("without --launch, give one case and --root")
-        results = [(names[0], replay_case(fmt.load(names[0]), options.base_url, options.root), "")]
+        root = options.root.resolve()
+        results = [(names[0], replay_case(fmt.load(names[0]), options.base_url, root), "")]
     exchanges = 0
     differing = 0
     for name, problems, log in results:

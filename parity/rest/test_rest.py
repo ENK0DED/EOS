@@ -307,6 +307,40 @@ class TestReplay:
         assert compare(right) == []
         assert any("not JSON" in problem for problem in compare(wrong))
 
+    def test_prepare_resolves_a_relative_root_and_wants_an_empty_one(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        assert replay.main(["--prepare", "rel/root", "a/health"]) == 0
+        printed = dict(line.split("=", 1) for line in capsys.readouterr().out.splitlines())
+        assert printed["EOS_DIR"] == str((tmp_path / "rel" / "root").resolve())
+        (tmp_path / "rel" / "root" / "left-over").write_text("x")
+        with pytest.raises(SystemExit):
+            replay.main(["--prepare", "rel/root", "a/health"])
+
+    def test_a_server_started_by_hand_is_replayed_with_a_relative_root(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    ) -> None:
+        monkeypatch.chdir(tmp_path)
+        assert replay.main(["--prepare", "root", "a/health"]) == 0
+        setup = dict(line.split("=", 1) for line in capsys.readouterr().out.splitlines())
+        port = replay._free_port()
+        command = [sys.executable, "-m", "parity.rest.serve", "--port", str(port)]
+        process = subprocess.Popen(  # noqa: S603 - fixed arguments
+            command, cwd=ROOT, env=replay.target_environment(setup), stderr=subprocess.DEVNULL
+        )
+        try:
+            assert replay._wait_for_port("127.0.0.1", port, process) is None
+            url = f"http://127.0.0.1:{port}"
+            assert replay.main([url, "a/health", "--root", "root"]) == 0
+            # The start is compared in this mode too.
+            (tmp_path / "root" / "EOS.config.json").write_text("{}")
+            assert replay.main([url, "a/health", "--root", "root"]) == 1
+            assert "start: file EOS.config.json" in capsys.readouterr().out
+        finally:
+            process.terminate()
+            process.wait()
+
     def test_a_changed_recording_shows_every_difference(self, tmp_path: Path) -> None:
         document: dict[str, Any] = copy.deepcopy(fmt.load("c/migration"))
         exchanges = document["exchanges"]

@@ -597,8 +597,11 @@ uv run --frozen --no-sync python -m parity.rest.replay 'http://127.0.0.1:{port}'
 `--check --keep DIR` writes the cases that differ into `DIR`. `--launch` takes any
 command with `{port}`; the client sets the variables of the set-up contract below for
 it. Without `--launch` the client replays one case against a server started by hand:
-`--prepare ROOT CASE` writes the root of the case and prints the variables, then
-`python -m parity.rest.replay http://127.0.0.1:8503 CASE --root ROOT`.
+`--prepare ROOT CASE` writes the root of the case (a new or empty folder) and prints the
+variables, then `python -m parity.rest.replay http://127.0.0.1:8503 CASE --root ROOT`.
+Both resolve `ROOT` to an absolute path without symlinks, which the printed variables
+hold. In this mode the files of the start are compared, those of the end are not: the
+client does not end the server.
 
 ### Recording
 
