@@ -405,6 +405,94 @@
     "message": "unhashable type: 'dict'",
     "warnings": []
    }
+  },
+  {
+   "label": "literal_twins validation",
+   "args": {
+    "annotation": "literal_twins",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"enum\": [\"x\", \"x\"], \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_twins serialization",
+   "args": {
+    "annotation": "literal_twins",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"enum\": [\"x\", \"x\"], \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_twins_same validation",
+   "args": {
+    "annotation": "literal_twins_same",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"const\": \"x\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_twins_same serialization",
+   "args": {
+    "annotation": "literal_twins_same",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"const\": \"x\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_twins_union validation",
+   "args": {
+    "annotation": "literal_twins_union",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"const\": \"x\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_twins_union serialization",
+   "args": {
+    "annotation": "literal_twins_union",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"const\": \"x\", \"type\": \"string\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_plain_twins validation",
+   "args": {
+    "annotation": "literal_plain_twins",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"enum\": [1, 1], \"type\": \"integer\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "literal_plain_twins serialization",
+   "args": {
+    "annotation": "literal_plain_twins",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"enum\": [1, 1], \"type\": \"integer\"}",
+    "warnings": []
+   }
   }
  ]
 }

@@ -28,6 +28,8 @@ struct Classes {
     registry: Registry,
     models: Vec<(&'static str, Arc<ModelClass>)>,
     color: Arc<EnumClass>,
+    /// `TwinA`, `TwinB`, `PlainA` and `PlainB`.
+    twins: Vec<Arc<EnumClass>>,
 }
 
 impl Classes {
@@ -149,6 +151,12 @@ fn build() -> Classes {
         vec![("RED", Value::from("red")), ("GREEN", Value::from("green"))],
     );
     let empty = EnumClass::new("Empty", EnumKind::Plain, Vec::new());
+    let twins = vec![
+        EnumClass::new("TwinA", EnumKind::StrMixin, vec![("X", Value::from("x"))]),
+        EnumClass::new("TwinB", EnumKind::StrMixin, vec![("X", Value::from("x"))]),
+        EnumClass::new("PlainA", EnumKind::Plain, vec![("X", Value::from(1))]),
+        EnumClass::new("PlainB", EnumKind::Plain, vec![("X", Value::from(1))]),
+    ];
     let path = PathType::annotation;
     let tens = || Type::Ext(Arc::new(TensType));
 
@@ -428,6 +436,23 @@ fn build() -> Classes {
         ),
     );
     registry.enum_class(&empty, ClassInfo::new(MODULE, "Empty", Some("No members.")));
+    for twin in &twins {
+        let doc = format!(
+            "A {} enum with the value of ``{}``.",
+            if twin.kind == EnumKind::Plain {
+                "plain"
+            } else {
+                "string"
+            },
+            match twin.name.as_str() {
+                "TwinA" => "TwinB",
+                "TwinB" => "TwinA",
+                "PlainA" => "PlainB",
+                _ => "PlainA",
+            }
+        );
+        registry.enum_class(twin, ClassInfo::new(MODULE, &twin.name, Some(&doc)));
+    }
     registry.model(
         &inner,
         ClassInfo::new(FEATURES, "Inner", Some("An inner model.")),
@@ -515,6 +540,7 @@ fn build() -> Classes {
         registry,
         models: registered.into_iter().chain(models).collect(),
         color,
+        twins,
     }
 }
 
@@ -529,6 +555,17 @@ fn mode_of(text: &str) -> Mode {
         "serialization" => Mode::Serialization,
         other => panic!("no mode {other}"),
     }
+}
+
+/// `Literal[...]` of members of the twin enums, by index in `Classes::twins` and name.
+fn literal_of(members: &[(usize, &str)]) -> Type {
+    let twins = &classes().twins;
+    Type::Literal(
+        members
+            .iter()
+            .map(|(index, name)| twins[*index].member(name))
+            .collect(),
+    )
 }
 
 /// The annotation and `FieldInfo` of a type adapter of the target's `ADAPTERS`:
@@ -577,6 +614,13 @@ fn adapter(key: &str) -> (Type, Field) {
             Type::Str,
             with_metadata(Field::required(), vec![same(), Meta::MaxLen(1 << 63)]),
         ),
+        "literal_twins" => (literal_of(&[(0, "X"), (1, "X")]), Field::required()),
+        "literal_twins_same" => (literal_of(&[(0, "X"), (0, "X")]), Field::required()),
+        "literal_twins_union" => (
+            Type::Union(vec![literal_of(&[(0, "X")]), literal_of(&[(1, "X")])]),
+            Field::required(),
+        ),
+        "literal_plain_twins" => (literal_of(&[(2, "X"), (3, "X")]), Field::required()),
         other => panic!("no adapter {other}"),
     }
 }
@@ -929,6 +973,22 @@ fn a_chain_of_classes_built_one_by_one_is_not_ported_past_the_limit() {
             "{failure}"
         );
     });
+}
+
+/// `Union[Literal[TwinA.X], Literal[TwinB.X]]`: `typing` keeps both members, since the
+/// class of a member is part of a literal's identity, so the core schema is a union of
+/// two choices, as `TypeAdapter(...).core_schema` of Python (the JSON Schema merges the
+/// two equal choices).
+#[test]
+fn a_union_of_literals_of_two_enum_classes_keeps_both() {
+    let annotation = Type::Union(vec![literal_of(&[(0, "X")]), literal_of(&[(1, "X")])]);
+    let schema =
+        eos_pydantic_schema::type_adapter_core_schema(&classes().registry, &annotation, None)
+            .expect("a core schema");
+    let Kind::Union(choices) = &schema.kind else {
+        panic!("a union");
+    };
+    assert_eq!(choices.len(), 2);
 }
 
 /// Two `Annotated` members of a union whose metadata are equal by value: `typing` merges

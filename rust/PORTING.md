@@ -6403,7 +6403,10 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   nested `Union` and `Optional` flattened in place (`Union[Optional[int], str]` is
   `int | None | str`, so `null` comes last in the `anyOf`), members deduplicated by
   `==` keeping the first, `Literal` values deduplicated by value and type (`1` and `True`
-  stay apart) (edges "Normalized"). `Annotated` members compare by their metadata, as
+  stay apart) (edges "Normalized"); the type of an enum member is its class, so members
+  of two enum classes with equal values stay apart in a `Literal` (`{"enum": ["x",
+  "x"]}`, edges "literal_twins", "literal_plain_twins") and as union members
+  (`a_union_of_literals_of_two_enum_classes_keeps_both`). `Annotated` members compare by their metadata, as
   `typing` does: different values are different members; two `annotated_types` objects
   with equal values (`Ge(1)` and `Ge(1.0)`) would merge in Python, while `Field(ge=1)`
   compares by identity and does not, and `eos-pydantic` declares both alike, so such a

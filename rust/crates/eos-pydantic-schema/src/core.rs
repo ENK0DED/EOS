@@ -1602,15 +1602,23 @@ impl<'r> Session<'r> {
     }
 }
 
+/// Whether two values of `Literal[...]` are one for `typing` (`_value_and_type_iter`):
+/// equal and of the same type, the type of an enum member being its class (`TwinA.X` and
+/// `TwinB.X` of two string enums are equal and kept apart).
+fn literal_same(a: &Value, b: &Value) -> bool {
+    let same_type = match (a, b) {
+        (Value::Enum(x), Value::Enum(y)) => Arc::ptr_eq(&x.class, &y.class),
+        _ => std::mem::discriminant(a) == std::mem::discriminant(b),
+    };
+    same_type && eos_pydantic::value::py_eq(a, b)
+}
+
 /// The values of `Literal[...]` as `typing` keeps them: a value repeated with the same
-/// type is dropped (`1` and `True` are kept apart).
+/// type is dropped (`1` and `True` are kept apart, so are members of two enum classes).
 fn literal_values(values: &[Value]) -> Vec<Value> {
     let mut kept: Vec<Value> = Vec::new();
     for value in values {
-        let repeated = kept.iter().any(|k| {
-            std::mem::discriminant(k) == std::mem::discriminant(value)
-                && eos_pydantic::value::py_eq(k, value)
-        });
+        let repeated = kept.iter().any(|k| literal_same(k, value));
         if !repeated {
             kept.push(value.clone());
         }
@@ -1736,12 +1744,7 @@ fn type_eq(a: &Type, b: &Type) -> Result<bool, SchemaError> {
         | (Type::Bytes, Type::Bytes) => true,
         (Type::Literal(x), Type::Literal(y)) => {
             let (x, y) = (literal_values(x), literal_values(y));
-            let has = |values: &[Value], v: &Value| {
-                values.iter().any(|w| {
-                    std::mem::discriminant(w) == std::mem::discriminant(v)
-                        && eos_pydantic::value::py_eq(w, v)
-                })
-            };
+            let has = |values: &[Value], v: &Value| values.iter().any(|w| literal_same(w, v));
             x.len() == y.len() && x.iter().all(|v| has(&y, v))
         }
         (Type::Enum(x), Type::Enum(y)) => Arc::ptr_eq(x, y),

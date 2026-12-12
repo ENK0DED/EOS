@@ -197,6 +197,30 @@ class Empty(enum.Enum):
     """No members."""
 
 
+class TwinA(str, enum.Enum):
+    """A string enum with the value of ``TwinB``."""
+
+    X = "x"
+
+
+class TwinB(str, enum.Enum):
+    """A string enum with the value of ``TwinA``."""
+
+    X = "x"
+
+
+class PlainA(enum.Enum):
+    """A plain enum with the value of ``PlainB``."""
+
+    X = 1
+
+
+class PlainB(enum.Enum):
+    """A plain enum with the value of ``PlainA``."""
+
+    X = 1
+
+
 class WithEmpty(BaseModel):
     e: Empty
     maybe: Optional[Empty] = None
@@ -341,6 +365,10 @@ ADAPTERS: dict[str, Any] = {
     "after_huge": Annotated[str, AfterValidator(_same), MaxLen(2**63), Field()],
     "ref_none": Annotated[int, Field(json_schema_extra={"$ref": None})],
     "ref_dict": Annotated[int, Field(json_schema_extra={"$ref": {}})],
+    "literal_twins": Literal[TwinA.X, TwinB.X],
+    "literal_twins_same": Literal[TwinA.X, TwinA.X],  # noqa: PYI062 - typing merges them
+    "literal_twins_union": Union[Literal[TwinA.X], Literal[TwinB.X]],
+    "literal_plain_twins": Literal[PlainA.X, PlainB.X],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`
