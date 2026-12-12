@@ -5675,8 +5675,14 @@ at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (
   `settings_cached`. The set of init names counts only `str` keys, so a non-`str` key
   that reaches `_settings_restore_init_kwarg_names` (only with a case-sensitive config)
   could change the order of a colliding set.
-- `json.loads` of a `\ud800` escape without a low surrogate returns a lone surrogate,
-  which a Rust `String` cannot hold (`JsonError::LoneSurrogate`, not recorded).
+- `json.loads` of a lone surrogate escape, a high one (`\ud800`) that no low one follows or
+  a low one (`\udc00`) alone, gives a `str` with a lone surrogate, which a Rust `String`
+  cannot hold. Such escapes are plain ASCII, so they reach the scanner from an environment
+  variable or a file. The port decodes the whole document first, so a syntax error comes
+  first and a string that a later duplicate key replaces is no reason; it returns
+  `JsonError::LoneSurrogate` only where a lone surrogate is left in the result. The
+  recorder writes such a result as `{"lone_surrogate": true}` (case `pyjson/loads`, calls
+  `'{"a": "\\udc00", "a": 0}' (23)`, `'["\\ud800",]' (11)`, `'"\\ud800"' (8)`).
 - `config.py`, other packages: `GeneralSettings` and its validators (`config.py:255-399`),
   the model types of the `SettingsEOS` fields (`config.py:401-480`), `SettingsEOSDefaults`
   and its validators (`config.py:500-612`), `ConfigEOS` as a singleton with its life cycle

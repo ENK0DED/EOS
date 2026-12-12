@@ -1032,6 +1032,10 @@ fn json_loads() -> Result<(), Error> {
         let text = call.arg("text")?.as_str()?;
         report.add(match pyjson::loads(text) {
             Ok(value) => call.compare_result(loads_outcome(&value)),
+            // Python's value holds a lone surrogate: the recorder's `{"lone_surrogate": true}`.
+            Err(pyjson::JsonError::LoneSurrogate) => {
+                call.compare_result(Golden::map([("lone_surrogate", Golden::Bool(true))]))
+            }
             Err(error) => call.compare_raised(&error),
         });
     }

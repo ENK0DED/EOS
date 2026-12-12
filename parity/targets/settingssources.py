@@ -650,14 +650,36 @@ LOADS_DEPTH = 50
 """Nesting up to which ``loads`` returns the whole value."""
 
 
+def _lone_surrogate(value: Any) -> bool:
+    """Whether a ``str`` in ``value`` (a key or a value) holds a lone surrogate."""
+    stack = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            try:
+                item.encode("utf-8")
+            except UnicodeEncodeError:
+                return True
+        elif isinstance(item, list):
+            stack.extend(item)
+        elif isinstance(item, dict):
+            stack.extend(item.keys())
+            stack.extend(item.values())
+    return False
+
+
 def loads(text: str) -> Any:
     """``json.loads(text)`` in the golden form.
 
     ``{"value": ...}`` encoded, or for a value nested deeper than ``LOADS_DEPTH`` its depth
     and innermost value (``{"depth": n, "leaf": ...}``). A list or a dict counts one level; the innermost value is the first item of the
-    deepest list or the first value of the deepest dict, the empty one itself.
+    deepest list or the first value of the deepest dict, the empty one itself. A value that
+    holds a lone surrogate, which a golden file and a Rust string cannot hold, is
+    ``{"lone_surrogate": true}``.
     """
     value = json.loads(text)
+    if _lone_surrogate(value):
+        return {"lone_surrogate": True}
     depth = 0
     leaf = value
     while isinstance(leaf, (list, dict)) and leaf:
@@ -1144,6 +1166,11 @@ JSON_TEXTS: list[str] = [
     '{"a":' * 10000 + "1" + "}" * 10000, "[" * 10000, "[" * 9000, "[{" * 3000,
     "[" * 9000 + "1" + "]" * 8999 + ",]",
     '"😀"', "[1, \"x\", 2.5, true, null, [], {}]",
+    '"\\ud800"', '"\\udc00"', '"\\udc00\\ud800"', '"\\ud800\\u0041"', '"\\ud800',
+    '{"\\ud800": 1}', '{"\\ud800": 1, "\\ud801": 2}', '{"\\ud800": 1, "\\ud800": 2}',
+    '{"a": "\\udc00", "a": 0}', '["\\ud800",]', '{"a": {"b": "\\ud800"}, "a": 1}',
+    '{"a": "\\ud800", "a": "\\uffff"}', '["\\uffff", "\\ud800x"]', '"\\uffff\uffff"',
+    '[{"a": "\\ud800"}, "\\ud800" 1]', '{"\\ud800": 1, "\\ud800": 2, "\\ud800": 3}',
 ]  # fmt: skip
 
 HASHED_TEXTS: list[str] = [

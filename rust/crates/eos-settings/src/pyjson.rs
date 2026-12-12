@@ -44,8 +44,10 @@ pub enum JsonError {
     IntDigits(String),
     /// `RecursionError` beyond [`MAX_DEPTH`] levels.
     Recursion(String),
-    /// A `\ud800` escape that no low surrogate follows: Python returns a `str` with a lone
-    /// surrogate, which a Rust `String` cannot hold. Outside parity.
+    /// The value Python returns holds a lone surrogate (`"\ud800"`, `"\udc00"`, a high one
+    /// that no low one follows) in a key or a string, which a Rust `String` cannot hold.
+    /// Raised only after the whole document was decoded: a syntax error comes first, and a
+    /// string that a later duplicate key replaces is no reason.
     LoneSurrogate,
 }
 
@@ -110,10 +112,15 @@ impl From<JsonError> for Stop {
 
 /// `json.loads(text)` for a `str`.
 ///
+/// A lone surrogate is decoded as Python decodes it, as far as the outcome goes: the first
+/// pass stops at one; a second pass decodes the whole document with each lone surrogate
+/// marked, so its errors come first, and looks for a mark in the result; where none is
+/// left, a third pass decodes with the lone surrogates dropped.
+///
 /// # Errors
 ///
-/// `JSONDecodeError`, `ValueError` of a too long int, `RecursionError`, or a lone
-/// surrogate that a Rust string cannot hold.
+/// `JSONDecodeError`, `ValueError` of a too long int, `RecursionError`, or
+/// [`JsonError::LoneSurrogate`] where the result holds a lone surrogate.
 pub fn loads(text: &str) -> Result<Value, JsonError> {
     let doc: Vec<char> = text.chars().collect();
     if doc.first() == Some(&'\u{feff}') {
@@ -123,18 +130,79 @@ pub fn loads(text: &str) -> Result<Value, JsonError> {
             0,
         ));
     }
-    let mut scanner = Scanner { s: &doc, depth: 0 };
-    let start = skip_ws(&doc, 0);
+    match decode(&doc, Surrogates::Raise) {
+        Err(JsonError::LoneSurrogate) => {}
+        other => return other,
+    }
+    if holds_mark(&decode(&doc, Surrogates::Mark)?) {
+        return Err(JsonError::LoneSurrogate);
+    }
+    decode(&doc, Surrogates::Drop)
+}
+
+/// `JSONDecoder.decode(s)`: one value between white space.
+fn decode(doc: &[char], surrogates: Surrogates) -> Result<Value, JsonError> {
+    let mut scanner = Scanner {
+        s: doc,
+        depth: 0,
+        surrogates,
+    };
+    let start = skip_ws(doc, 0);
     let (value, end) = match scanner.scan_once(start) {
         Ok(found) => found,
-        Err(Stop::Iteration(pos)) => return Err(decode_error("Expecting value", &doc, pos)),
+        Err(Stop::Iteration(pos)) => return Err(decode_error("Expecting value", doc, pos)),
         Err(Stop::Raised(error)) => return Err(error),
     };
-    let end = skip_ws(&doc, end);
+    let end = skip_ws(doc, end);
     if end != doc.len() {
-        return Err(decode_error("Extra data", &doc, end));
+        return Err(decode_error("Extra data", doc, end));
     }
     Ok(value)
+}
+
+/// What `scanstring` does with a lone surrogate, which a Rust string cannot hold.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Surrogates {
+    /// Raise [`JsonError::LoneSurrogate`] at once.
+    Raise,
+    /// Write [`MARK`] and the private-use character `U+E000 + (code - 0xD800)`, and every
+    /// `U+FFFF` of the text as two: distinct strings stay distinct, so duplicate keys merge
+    /// as in Python, and a mark followed by no second `U+FFFF` is a lone surrogate.
+    Mark,
+    /// Leave it out: only where no lone surrogate is left in the result.
+    Drop,
+}
+
+/// The mark of [`Surrogates::Mark`], a noncharacter.
+const MARK: char = '\u{ffff}';
+
+/// Whether a key or a string in `value` holds a lone surrogate as [`Surrogates::Mark`]
+/// writes it. Walks with its own stack.
+fn holds_mark(value: &Value) -> bool {
+    let marked = |text: &str| {
+        let mut chars = text.chars();
+        while let Some(c) = chars.next() {
+            if c == MARK && chars.next() != Some(MARK) {
+                return true;
+            }
+        }
+        false
+    };
+    let mut stack = vec![value];
+    while let Some(item) = stack.pop() {
+        match item {
+            Value::Str(text) if marked(text) => return true,
+            Value::List(items) => stack.extend(items.iter()),
+            Value::Dict(dict) => {
+                for (key, value) in dict.iter() {
+                    stack.push(key);
+                    stack.push(value);
+                }
+            }
+            _ => {}
+        }
+    }
+    false
 }
 
 /// `WHITESPACE.match(s, idx).end()` of `decoder.py`: `[ \t\n\r]*`.
@@ -152,6 +220,7 @@ fn is_ws(c: char) -> bool {
 struct Scanner<'a> {
     s: &'a [char],
     depth: usize,
+    surrogates: Surrogates,
 }
 
 /// An array or an object that `scan_once` is inside of, waiting for its next value.
@@ -188,7 +257,7 @@ impl Scanner<'_> {
             let (mut value, mut next) = match s.get(idx) {
                 None => return Err(Stop::Iteration(idx)),
                 Some('"') => {
-                    let (text, end) = scanstring(s, idx + 1)?;
+                    let (text, end) = scanstring(s, idx + 1, self.surrogates)?;
                     (Value::Str(text), end)
                 }
                 Some('{') => {
@@ -280,7 +349,7 @@ impl Scanner<'_> {
                 decode_error("Expecting property name enclosed in double quotes", s, idx).into(),
             );
         }
-        let (key, next) = scanstring(s, idx + 1)?;
+        let (key, next) = scanstring(s, idx + 1, self.surrogates)?;
         let colon = skip_ws(s, next);
         if !self.at(colon, ':') {
             return Err(decode_error("Expecting ':' delimiter", s, colon).into());
@@ -365,10 +434,17 @@ fn match_number(s: &[char], start: usize) -> Result<(Value, usize), Stop> {
 }
 
 /// `scanstring_unicode(pystr, end, strict=True)`: `end` is just after the opening quote.
-fn scanstring(s: &[char], mut end: usize) -> Result<(String, usize), Stop> {
+/// A lone surrogate as `surrogates` says.
+fn scanstring(s: &[char], mut end: usize, surrogates: Surrogates) -> Result<(String, usize), Stop> {
     let len = s.len();
     let begin = end - 1;
     let mut out = String::new();
+    let push = |out: &mut String, c: char| {
+        out.push(c);
+        if c == MARK && surrogates == Surrogates::Mark {
+            out.push(MARK);
+        }
+    };
     loop {
         let mut c = '\0';
         let mut next = end;
@@ -385,7 +461,9 @@ fn scanstring(s: &[char], mut end: usize) -> Result<(String, usize), Stop> {
         if !(c == '"' || c == '\\') || next >= len {
             return Err(decode_error("Unterminated string starting at", s, begin).into());
         }
-        out.extend(&s[end..next]);
+        for &c in &s[end..next] {
+            push(&mut out, c);
+        }
         next += 1;
         if c == '"' {
             end = next;
@@ -410,7 +488,7 @@ fn scanstring(s: &[char], mut end: usize) -> Result<(String, usize), Stop> {
                     return Err(decode_error("Invalid \\escape", s, end - 2).into());
                 }
             };
-            out.push(decoded);
+            push(&mut out, decoded);
             continue;
         }
         next += 1;
@@ -434,9 +512,14 @@ fn scanstring(s: &[char], mut end: usize) -> Result<(String, usize), Stop> {
                 end += 6;
             }
         }
-        match char::from_u32(code) {
-            Some(ch) => out.push(ch),
-            None => return Err(Stop::Raised(JsonError::LoneSurrogate)),
+        match (char::from_u32(code), surrogates) {
+            (Some(ch), _) => push(&mut out, ch),
+            (None, Surrogates::Raise) => return Err(Stop::Raised(JsonError::LoneSurrogate)),
+            (None, Surrogates::Mark) => {
+                out.push(MARK);
+                out.extend(char::from_u32(0xE000 + (code - 0xD800)));
+            }
+            (None, Surrogates::Drop) => {}
         }
     }
     Ok((out, end))

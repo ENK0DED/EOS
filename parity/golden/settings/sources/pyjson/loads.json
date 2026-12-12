@@ -923,6 +923,159 @@
      {}
     ]
    }
+  },
+  {
+   "label": "'\"\\\\ud800\"' (8)",
+   "args": {
+    "text": "\"\\ud800\""
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'\"\\\\udc00\"' (8)",
+   "args": {
+    "text": "\"\\udc00\""
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'\"\\\\udc00\\\\ud800\"' (14)",
+   "args": {
+    "text": "\"\\udc00\\ud800\""
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'\"\\\\ud800\\\\u0041\"' (14)",
+   "args": {
+    "text": "\"\\ud800\\u0041\""
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'\"\\\\ud800' (7)",
+   "args": {
+    "text": "\"\\ud800"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Invalid \\uXXXX escape: line 1 column 3 (char 2)"
+   }
+  },
+  {
+   "label": "'{\"\\\\ud800\": 1}' (13)",
+   "args": {
+    "text": "{\"\\ud800\": 1}"
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'{\"\\\\ud800\": 1, \"\\\\ud801\": 2}' (26)",
+   "args": {
+    "text": "{\"\\ud800\": 1, \"\\ud801\": 2}"
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'{\"\\\\ud800\": 1, \"\\\\ud800\": 2}' (26)",
+   "args": {
+    "text": "{\"\\ud800\": 1, \"\\ud800\": 2}"
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'{\"a\": \"\\\\udc00\", \"a\": 0}' (23)",
+   "args": {
+    "text": "{\"a\": \"\\udc00\", \"a\": 0}"
+   },
+   "result": {
+    "value": {
+     "a": 0
+    }
+   }
+  },
+  {
+   "label": "'[\"\\\\ud800\",]' (11)",
+   "args": {
+    "text": "[\"\\ud800\",]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Illegal trailing comma before end of array: line 1 column 10 (char 9)"
+   }
+  },
+  {
+   "label": "'{\"a\": {\"b\": \"\\\\ud800\"}, \"a\": 1}' (30)",
+   "args": {
+    "text": "{\"a\": {\"b\": \"\\ud800\"}, \"a\": 1}"
+   },
+   "result": {
+    "value": {
+     "a": 1
+    }
+   }
+  },
+  {
+   "label": "'{\"a\": \"\\\\ud800\", \"a\": \"\\\\uffff\"}' (30)",
+   "args": {
+    "text": "{\"a\": \"\\ud800\", \"a\": \"\\uffff\"}"
+   },
+   "result": {
+    "value": {
+     "a": "\uffff"
+    }
+   }
+  },
+  {
+   "label": "'[\"\\\\uffff\", \"\\\\ud800x\"]' (21)",
+   "args": {
+    "text": "[\"\\uffff\", \"\\ud800x\"]"
+   },
+   "result": {
+    "lone_surrogate": true
+   }
+  },
+  {
+   "label": "'\"\\\\uffff\\uffff\"' (9)",
+   "args": {
+    "text": "\"\\uffff\uffff\""
+   },
+   "result": {
+    "value": "\uffff\uffff"
+   }
+  },
+  {
+   "label": "'[{\"a\": \"\\\\ud800\"}, \"\\\\ud800\" 1]' (29)",
+   "args": {
+    "text": "[{\"a\": \"\\ud800\"}, \"\\ud800\" 1]"
+   },
+   "raises": {
+    "type": "JSONDecodeError",
+    "message": "Expecting ',' delimiter: line 1 column 28 (char 27)"
+   }
+  },
+  {
+   "label": "'{\"\\\\ud800\": 1, \"\\\\ud800\": 2, \"\\\\ud800\": 3}' (39)",
+   "args": {
+    "text": "{\"\\ud800\": 1, \"\\ud800\": 2, \"\\ud800\": 3}"
+   },
+   "result": {
+    "lone_surrogate": true
+   }
   }
  ]
 }
