@@ -123,12 +123,17 @@ def drop_retired_fields(data: Any) -> dict[str, Any]:
 # --------------------------------------------------------------------------------------
 
 
-def resolve_profile(document: dict[str, Any], construct: bool) -> Any:
-    """``HeatPumpConfiguration.resolve_profile`` of a validated or constructed document."""
+def resolve_profile(document: Any, construct: bool) -> Any:
+    """``HeatPumpConfiguration.resolve_profile`` of a validated or constructed document.
+
+    The document is in the tagged form of ``parity/pydanticcodec.py``, so that a
+    constructed configuration can hold values of any type.
+    """
+    values = REGISTRY.decode(document)
     if construct:
-        configuration = HeatPumpConfiguration.model_construct(**document)
+        configuration = HeatPumpConfiguration.model_construct(**values)
     else:
-        configuration = HeatPumpConfiguration.model_validate(document)
+        configuration = HeatPumpConfiguration.model_validate(values)
     return encode(configuration.resolve_profile())
 
 
@@ -723,8 +728,26 @@ def _method_cases() -> list[Case]:
         ("preset weishaupt_11", {"preset": "weishaupt_11"}, False),
         ("constructed without map", {}, True),
         ("constructed unknown preset", {"preset": "aira_9"}, True),
+        ("constructed custom dict and preset", {"custom_profile": {}, "preset": "aira_8"}, True),
+        ("constructed custom dict", {"custom_profile": {"profile_id": "x"}}, True),
+        ("constructed custom list", {"custom_profile": [1]}, True),
+        ("constructed custom zero", {"custom_profile": 0}, True),
+        (
+            "constructed custom of another model",
+            {"custom_profile": HeatPumpCOPPoint(**_cop(-7.0, 35.0, 2.8))},
+            True,
+        ),
+        ("constructed custom none", {"custom_profile": None, "preset": "aira_8"}, True),
+        ("constructed preset int", {"preset": 3}, True),
+        ("constructed preset float", {"preset": 3.5}, True),
+        ("constructed preset bool", {"preset": True}, True),
+        ("constructed preset empty", {"preset": ""}, True),
+        ("constructed preset list", {"preset": []}, True),
+        ("constructed preset dict", {"preset": {"a": 1}}, True),
+        ("constructed preset tuple", {"preset": ("aira_8",)}, True),
+        ("constructed preset tuple of a list", {"preset": ("aira_8", [])}, True),
     ):
-        resolve.call(label, document, construct)
+        resolve.call(label, encode(document), construct)
     startup = Case(
         "devsettings/heatsource/startup_modelled",
         startup_modelled,

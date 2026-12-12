@@ -15,7 +15,7 @@ use common::stubs::plain;
 use eos_devsettings::heatpump::{
     HEAT_PUMP_PRESET_IDS, HeatPumpPresets, heat_pump_capacity_point, heat_pump_cop_point,
     heat_pump_defrost_settings, heat_pump_electrical_settings, heat_pump_operating_point,
-    heat_pump_profile, heat_pump_provenance, startup_modelled, water_heating_curve,
+    heat_pump_profile, heat_pump_provenance, missing_preset, startup_modelled, water_heating_curve,
 };
 use eos_devsettings::heatsourcesettings::{
     HeatSourceError, heat_pump_configuration, heat_source_settings, resolve_profile,
@@ -120,11 +120,11 @@ fn drop_retired_fields() -> Result<(), Error> {
 struct Catalog(HashMap<String, Golden>);
 
 impl HeatPumpPresets for Catalog {
-    fn get_heat_pump_preset(&self, preset_id: &str) -> Result<Value, PyErrorValue> {
-        let entry = self.0.get(preset_id).ok_or_else(|| PyErrorValue {
-            class: "ValueError".into(),
-            message: format!("Unknown heat-pump preset: {preset_id}"),
-        })?;
+    fn get_heat_pump_preset(&self, preset_id: &Value) -> Result<Value, PyErrorValue> {
+        let entry = preset_id
+            .as_str_like()
+            .and_then(|preset_id| self.0.get(preset_id))
+            .ok_or_else(|| missing_preset(preset_id))?;
         Ok(model_validate(&profile_class(), &plain(entry), None).expect("a valid entry"))
     }
 }
@@ -185,7 +185,7 @@ fn document(call: &Call) -> Value {
 #[test]
 fn resolve_profile_cases() -> Result<(), Error> {
     replay("devsettings/heatsource/resolve_profile", |call| {
-        let data = document(call);
+        let data = common::decode(call.arg("document").expect("a document"), registry());
         let construct = call
             .arg("construct")
             .and_then(Golden::as_bool)

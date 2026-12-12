@@ -175,14 +175,24 @@ pub fn resolve_profile(
     presets: &dyn HeatPumpPresets,
 ) -> Result<Value, HeatSourceError> {
     let custom_profile = field(configuration, "custom_profile");
-    if let Value::Model(custom) = custom_profile {
+    if !matches!(custom_profile, Value::None) {
+        if !matches!(custom_profile, Value::Model(_)) {
+            return Err(HeatSourceError {
+                class: "AttributeError".into(),
+                message: format!(
+                    "'{}' object has no attribute 'model_dump'",
+                    custom_profile.type_name()
+                ),
+            });
+        }
         let data = model_dump(custom_profile, &DumpOptions::default()).map_err(|error| {
             HeatSourceError {
                 class: error.class.to_owned(),
                 message: error.message,
             }
         })?;
-        return model_validate(&custom.class, &data, None).map_err(|error| match error {
+        // `HeatPumpProfile.model_validate`, whatever the class of the instance.
+        return model_validate(&heat_pump_profile(), &data, None).map_err(|error| match error {
             eos_pydantic::model::Error::Validation(error) => HeatSourceError {
                 class: "ValidationError".into(),
                 message: error.to_string(),
@@ -190,12 +200,12 @@ pub fn resolve_profile(
             eos_pydantic::model::Error::Raised(error) => error.into(),
         });
     }
-    match field(configuration, "preset").as_str_like() {
-        Some(preset) => Ok(presets.get_heat_pump_preset(preset)?),
-        None => Err(HeatSourceError {
+    match field(configuration, "preset") {
+        Value::None => Err(HeatSourceError {
             class: "ValueError".into(),
             message: "No heat-pump performance map selected".into(),
         }),
+        preset => Ok(presets.get_heat_pump_preset(preset)?),
     }
 }
 

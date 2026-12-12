@@ -50,13 +50,46 @@ pub const HEAT_PUMP_PRESET_IDS: [&str; 26] = [
 
 /// `get_heat_pump_preset` of `devices/heatpump.py`: the catalog profile of a preset.
 pub trait HeatPumpPresets: Send + Sync {
-    /// The validated `HeatPumpProfile` of the preset.
+    /// The validated `HeatPumpProfile` of the preset: `_read_catalog()[preset_id]`.
+    ///
+    /// The preset is the value the configuration holds; an instance built without
+    /// validation (`model_construct`) can hold any type. Python reads the catalog first and
+    /// then looks the value up in a dict of str keys: an implementation returns the error of
+    /// reading the catalog, else the profile of a str (or str enum) key, else
+    /// [`missing_preset`] of the value.
     ///
     /// # Errors
     ///
-    /// `ValueError("Unknown heat-pump preset: ...")` for an unknown identifier, or the
-    /// exception of reading the catalog.
-    fn get_heat_pump_preset(&self, preset_id: &str) -> Result<Value, PyErrorValue>;
+    /// The exception of reading the catalog, or [`missing_preset`].
+    fn get_heat_pump_preset(&self, preset_id: &Value) -> Result<Value, PyErrorValue>;
+}
+
+/// The error of `get_heat_pump_preset` for a value that is no key of the catalog:
+/// `TypeError("unhashable type: ...")` for a value a dict cannot look up, else the
+/// `ValueError("Unknown heat-pump preset: {preset_id}")` of the `KeyError`.
+#[must_use]
+pub fn missing_preset(preset_id: &Value) -> PyErrorValue {
+    match unhashable(preset_id) {
+        Some(type_name) => PyErrorValue {
+            class: "TypeError".into(),
+            message: format!("unhashable type: '{type_name}'"),
+        },
+        None => PyErrorValue {
+            class: "ValueError".into(),
+            message: format!("Unknown heat-pump preset: {}", preset_id.str()),
+        },
+    }
+}
+
+/// The type name `hash()` refuses in a value: a list, dict or set, a model that is not
+/// frozen, also inside a tuple.
+fn unhashable(value: &Value) -> Option<String> {
+    match value {
+        Value::List(_) | Value::Dict(_) | Value::Set(_) => Some(value.type_name()),
+        Value::Model(model) if !model.class.config.frozen => Some(value.type_name()),
+        Value::Tuple(items) => items.iter().find_map(unhashable),
+        _ => None,
+    }
 }
 
 /// `Literal[...]` of texts.

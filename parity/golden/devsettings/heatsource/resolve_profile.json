@@ -48,6 +48,7 @@
       "profile_id": "custom",
       "heat_pump_type": "air_to_water",
       "cop_points": [
+       "list",
        {
         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
@@ -65,6 +66,7 @@
        }
       ],
       "thermal_max_points": [
+       "list",
        {
         "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
@@ -77,6 +79,7 @@
        }
       ],
       "thermal_min_points": [
+       "list",
        {
         "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
@@ -232,6 +235,7 @@
       "profile_id": "paired",
       "heat_pump_type": "air_to_air",
       "thermal_max_points": [
+       "list",
        {
         "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
@@ -239,6 +243,7 @@
        }
       ],
       "operating_points": [
+       "list",
        {
         "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
         "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
@@ -272,7 +277,7 @@
        "quality": "measured",
        "source_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
        "electric_power_basis": "total_system",
-       "assumptions": ["indoor 20 C"]
+       "assumptions": ["list", "indoor 20 C"]
       },
       "cop_includes_defrost": true
      }
@@ -692,6 +697,327 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown heat-pump preset: aira_9"
+   }
+  },
+  {
+   "label": "constructed custom dict and preset",
+   "args": {
+    "document": {
+     "custom_profile": {},
+     "preset": "aira_8"
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'model_dump'"
+   }
+  },
+  {
+   "label": "constructed custom dict",
+   "args": {
+    "document": {
+     "custom_profile": {
+      "profile_id": "x"
+     }
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'model_dump'"
+   }
+  },
+  {
+   "label": "constructed custom list",
+   "args": {
+    "document": {
+     "custom_profile": ["list", 1]
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'list' object has no attribute 'model_dump'"
+   }
+  },
+  {
+   "label": "constructed custom zero",
+   "args": {
+    "document": {
+     "custom_profile": 0
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'model_dump'"
+   }
+  },
+  {
+   "label": "constructed custom of another model",
+   "args": {
+    "document": {
+     "custom_profile": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4006666666666666", "repr": "2.8"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ]
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValidationError",
+    "message": "7 validation errors for HeatPumpProfile\nprofile_id\n  Field required [type=missing, input_value={'outdoor_temperature_c':...re_c': 35.0, 'cop': 2.8}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nheat_pump_type\n  Field required [type=missing, input_value={'outdoor_temperature_c':...re_c': 35.0, 'cop': 2.8}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nthermal_max_points\n  Field required [type=missing, input_value={'outdoor_temperature_c':...re_c': 35.0, 'cop': 2.8}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\nprovenance\n  Field required [type=missing, input_value={'outdoor_temperature_c':...re_c': 35.0, 'cop': 2.8}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing\noutdoor_temperature_c\n  Extra inputs are not permitted [type=extra_forbidden, input_value=-7.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\ndelivery_temperature_c\n  Extra inputs are not permitted [type=extra_forbidden, input_value=35.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\ncop\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2.8, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden"
+   }
+  },
+  {
+   "label": "constructed custom none",
+   "args": {
+    "document": {
+     "custom_profile": null,
+     "preset": "aira_8"
+    },
+    "construct": true
+   },
+   "result": [
+    "model",
+    "HeatPumpProfile",
+    {
+     "profile_id": "aira_8",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      [
+       "model",
+       "HeatPumpCOPPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4003333333333333", "repr": "2.4"}
+       },
+       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCOPPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "400ca3d70a3d70a4", "repr": "3.58"}
+       },
+       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCOPPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4012eb851eb851ec", "repr": "4.73"}
+       },
+       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCOPPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "4028000000000000", "repr": "12.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "cop": {"$f64": "4019d70a3d70a3d7", "repr": "6.46"}
+       },
+       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCOPPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "404b800000000000", "repr": "55.0"},
+        "cop": {"$f64": "3ffc000000000000", "repr": "1.75"}
+       },
+       ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+       null
+      ]
+     ],
+     "thermal_max_points": [
+      "tuple",
+      [
+       "model",
+       "HeatPumpCapacityPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40bf400000000000", "repr": "8000.0"}
+       },
+       ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCapacityPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "4000000000000000", "repr": "2.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40c3880000000000", "repr": "10000.0"}
+       },
+       ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+       null
+      ],
+      [
+       "model",
+       "HeatPumpCapacityPoint",
+       {
+        "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+        "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+        "thermal_power_w": {"$f64": "40c7700000000000", "repr": "12000.0"}
+       },
+       ["delivery_temperature_c", "outdoor_temperature_c", "thermal_power_w"],
+       null
+      ]
+     ],
+     "thermal_min_points": ["tuple"],
+     "cop_includes_defrost": null,
+     "provenance": [
+      "model",
+      "HeatPumpProvenance",
+      {
+       "source": "User-supplied annual heat-pump sizing HTML; numeric WP_PRESETS only",
+       "quality": "unverified_html",
+       "source_sha256": "d736b640594185d2a71d6ce941b38320108d9c0f8612796a5ab6b0461620951c",
+       "electric_power_basis": "unspecified",
+       "assumptions": ["tuple", "Capacity outdoor curves are assigned to W35 as in the HTML; original manufacturer rating conditions are unverified.", "No W55 capacity derating, missing-COP imputation, missing minimum-capacity estimate, or cycling loss has been imported."]
+      },
+      ["assumptions", "quality", "source", "source_sha256"],
+      null
+     ],
+     "operating_points": ["tuple"],
+     "operating_point_interpolation": "exact",
+     "minimum_operating_outdoor_temperature_c": null,
+     "maximum_operating_outdoor_temperature_c": null
+    },
+    ["cop_includes_defrost", "cop_points", "heat_pump_type", "profile_id", "provenance", "thermal_max_points", "thermal_min_points"],
+    null
+   ]
+  },
+  {
+   "label": "constructed preset int",
+   "args": {
+    "document": {
+     "preset": 3
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown heat-pump preset: 3"
+   }
+  },
+  {
+   "label": "constructed preset float",
+   "args": {
+    "document": {
+     "preset": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown heat-pump preset: 3.5"
+   }
+  },
+  {
+   "label": "constructed preset bool",
+   "args": {
+    "document": {
+     "preset": true
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown heat-pump preset: True"
+   }
+  },
+  {
+   "label": "constructed preset empty",
+   "args": {
+    "document": {
+     "preset": ""
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown heat-pump preset: "
+   }
+  },
+  {
+   "label": "constructed preset list",
+   "args": {
+    "document": {
+     "preset": ["list"]
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "constructed preset dict",
+   "args": {
+    "document": {
+     "preset": {
+      "a": 1
+     }
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "constructed preset tuple",
+   "args": {
+    "document": {
+     "preset": ["tuple", "aira_8"]
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Unknown heat-pump preset: ('aira_8',)"
+   }
+  },
+  {
+   "label": "constructed preset tuple of a list",
+   "args": {
+    "document": {
+     "preset": [
+      "tuple",
+      "aira_8",
+      ["list"]
+     ]
+    },
+    "construct": true
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
    }
   }
  ]
