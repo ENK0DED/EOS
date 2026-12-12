@@ -14,6 +14,34 @@
     "label": "Holiday",
     "start": "2026-12-12T20:08:21.267667+01:00",
     "zone_ids": []
+   },
+   {
+    "end": null,
+    "id": "a39aaef2a221",
+    "label": "Holiday",
+    "start": "2026-12-12T20:08:30.438469+01:00",
+    "zone_ids": []
+   },
+   {
+    "end": null,
+    "id": "9bf434b72080",
+    "label": "Holiday",
+    "start": "2026-12-12T20:09:44.585964+01:00",
+    "zone_ids": []
+   },
+   {
+    "end": null,
+    "id": "254b27bdeeb9",
+    "label": "Holiday",
+    "start": "2026-12-12T20:09:55.113958+01:00",
+    "zone_ids": []
+   },
+   {
+    "end": null,
+    "id": "cd06001ab733",
+    "label": "Holiday",
+    "start": "2026-12-12T20:10:07.065198+01:00",
+    "zone_ids": []
    }
   ],
   "active": {
@@ -24,7 +52,7 @@
    "zone_ids": []
   },
   "next": null,
-  "now": "2026-12-12T20:08:30.437656+01:00",
+  "now": "2026-12-12T20:10:23.787198+01:00",
   "timezone": "Europe/Berlin"
  },
  "status": 200

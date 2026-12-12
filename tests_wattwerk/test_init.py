@@ -1,0 +1,436 @@
+"""Tests of setup, unloading, the coordinators, instant updates and the devices."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from typing import Any
+
+from freezegun.api import FrozenDateTimeFactory
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry,
+    async_capture_events,
+    async_fire_time_changed,
+)
+from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
+from pytest_homeassistant_custom_component.typing import ClientSessionGenerator
+
+from custom_components.wattwerk.const import (
+    CONF_INSTANT_UPDATES,
+    CONF_WEBHOOK_ID,
+    DOMAIN,
+    EVENT_PLAN_UPDATED,
+)
+from homeassistant.config_entries import ConfigEntryState
+from homeassistant.const import STATE_OFF, STATE_ON, STATE_UNAVAILABLE
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr
+from homeassistant.setup import async_setup_component
+
+from .conftest import BASE_URL, body, config_with, mock_server, requests, thermal_plans
+
+PLAN_VALID = "binary_sensor.wattwerk_eos_test_plan_valid"
+CONNECTED = "binary_sensor.wattwerk_eos_test_server_connected"
+PRICE_FAILING = "binary_sensor.wattwerk_eos_test_electricity_price_failing"
+BATTERY_MODE = "sensor.house_battery_mode_now"
+WEBHOOK_ID = "wattwerk_test_webhook"
+
+
+async def _setup(hass: HomeAssistant, entry: MockConfigEntry) -> None:
+    """Set up the entry and wait until it is done."""
+    await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+
+async def _tick(hass: HomeAssistant, freezer: FrozenDateTimeFactory, seconds: int) -> None:
+    """Move the time and let the coordinators poll."""
+    freezer.tick(timedelta(seconds=seconds))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+async def test_setup_and_unload(hass: HomeAssistant, loaded: MockConfigEntry) -> None:
+    """The entry loads, creates its devices and unloads cleanly."""
+    assert loaded.state is ConfigEntryState.LOADED
+    devices = dr.async_entries_for_config_entry(dr.async_get(hass), loaded.entry_id)
+    names = sorted(device.name for device in devices)
+    assert names == [
+        "House battery",
+        "Wattwerk (eos.test)",
+        "dishwasher",
+        "ev1",
+        "heater1",
+        "inverter1",
+    ]
+    system = next(device for device in devices if device.name == "Wattwerk (eos.test)")
+    assert system.sw_version == "0.4.0rc7.dev2612111285354784"
+    assert all(device.via_device_id == system.id for device in devices if device is not system)
+    assert hass.states.get(PLAN_VALID).state == STATE_ON
+
+    assert await hass.config_entries.async_unload(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert loaded.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_setup_retry_when_unreachable(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A server that cannot be reached makes the setup retry later."""
+    aioclient_mock.get(f"{BASE_URL}/v1/config", exc=TimeoutError())
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_setup_retry_when_health_fails(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A failing health check makes the setup retry later."""
+    mock_server(aioclient_mock, health="config_revert_unknown")
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.SETUP_RETRY
+
+
+async def test_missing_documents_are_no_error(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A server without plan, solution or forecasts still loads."""
+    mock_server(
+        aioclient_mock,
+        plan="prediction_series_unknown",
+        solution="prediction_series_unknown",
+        details="prediction_series_unknown",
+        dataframe="prediction_series_unknown",
+        log="prediction_series_unknown",
+        config_backups="config_revert_unknown",
+    )
+    await _setup(hass, entry)
+    assert entry.state is ConfigEntryState.LOADED
+    assert hass.states.get(PLAN_VALID).state == STATE_OFF
+    assert hass.states.get(BATTERY_MODE).state == "unknown"
+    assert hass.states.get("sensor.wattwerk_eos_test_pv_forecast").state == "unknown"
+    assert hass.states.get("sensor.wattwerk_eos_test_configuration_backups").state == "0"
+
+
+async def test_polls_health_and_fetches_on_new_run(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """Only the health is polled until a new optimization finished."""
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == 1
+    await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/health")) == 2
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == 1
+
+    health = body("health")
+    health["energy-management"]["last_run_datetime"] = "2026-12-12T19:30:10Z"
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock, bodies={"health": health})
+    await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == 1
+    assert hass.states.get("sensor.wattwerk_eos_test_last_optimization").state == (
+        "2026-12-12T19:30:10+00:00"
+    )
+
+
+async def test_refetches_stale_data(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """Plan and forecasts are fetched again after 15 minutes without a new run."""
+    for _ in range(30):
+        await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) >= 2
+    assert len(requests(aioclient_mock, "get", "/v1/prediction/dataframe")) >= 2
+
+
+async def test_unavailable_and_recovery(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """Entities become unavailable when the server is gone and recover after."""
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{BASE_URL}/v1/health", exc=TimeoutError())
+    await _tick(hass, frozen_time, 31)
+    assert hass.states.get(BATTERY_MODE).state == STATE_UNAVAILABLE
+    assert hass.states.get(CONNECTED).state == STATE_OFF
+
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock)
+    await _tick(hass, frozen_time, 31)
+    assert hass.states.get(BATTERY_MODE).state == "self_consumption"
+    assert hass.states.get(CONNECTED).state == STATE_ON
+
+
+async def test_unavailable_when_details_fail(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A server that answers the health but not the plan fails the update."""
+    health = body("health")
+    health["energy-management"]["last_run_datetime"] = "2026-12-12T19:30:10Z"
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(f"{BASE_URL}/v1/health", json=health)
+    aioclient_mock.get(f"{BASE_URL}/v1/energy-management/plan", exc=TimeoutError())
+    await _tick(hass, frozen_time, 31)
+    assert hass.states.get(BATTERY_MODE).state == STATE_UNAVAILABLE
+
+
+async def test_config_coordinator_failure(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """Configuration entities become unavailable when the configuration cannot be read."""
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock, config="config_revert_unknown")
+    await _tick(hass, frozen_time, 301)
+    assert hass.states.get("number.house_battery_minimum_state_of_charge").state == (
+        STATE_UNAVAILABLE
+    )
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock)
+    await _tick(hass, frozen_time, 301)
+    assert hass.states.get("number.house_battery_minimum_state_of_charge").state == "10.0"
+
+
+async def test_plan_event(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A new plan fires the bus event and the event entity."""
+    events = async_capture_events(hass, EVENT_PLAN_UPDATED)
+    mock_server(aioclient_mock)
+    await _setup(hass, entry)
+    assert len(events) == 1
+    assert events[0].data["first"] is True
+    assert events[0].data["plan_id"] == body("plan")["id"]
+    assert events[0].data["config_entry_id"] == entry.entry_id
+
+    plan = body("plan")
+    plan["id"] = "plan-new"
+    health = body("health")
+    health["energy-management"]["last_run_datetime"] = "2026-12-12T19:30:10Z"
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock, bodies={"plan": plan, "health": health})
+    await _tick(hass, frozen_time, 31)
+    assert len(events) == 2
+    assert events[1].data == {
+        "config_entry_id": entry.entry_id,
+        "plan_id": "plan-new",
+        "generated_at": plan["generated_at"],
+        "valid_from": plan["valid_from"],
+        "valid_until": plan["valid_until"],
+        "first": False,
+    }
+    state = hass.states.get("event.wattwerk_eos_test_plan_updates")
+    assert state.attributes["event_type"] == "plan_updated"
+    assert state.attributes["plan_id"] == "plan-new"
+
+
+async def test_provider_failing_from_log(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A provider the log reports as failing is shown as a problem."""
+    config = config_with({"elecprice/provider": "ElecPriceImport"})
+    mock_server(aioclient_mock, bodies={"config": config})
+    await _setup(hass, entry)
+    state = hass.states.get(PRICE_FAILING)
+    assert state.state == STATE_ON
+    assert state.attributes["reason"] == "update_failed"
+    assert state.attributes["provider"] == "ElecPriceImport"
+    assert hass.states.get("binary_sensor.wattwerk_eos_test_pv_forecast_failing").state == (
+        STATE_OFF
+    )
+
+
+async def test_provider_failing_without_current_value(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A forecast without value for now is shown as a problem; a missing log is no error."""
+    mock_server(
+        aioclient_mock,
+        dataframe="prediction_dataframe_price_failing",
+        log="prediction_series_unknown",
+    )
+    await _setup(hass, entry)
+    state = hass.states.get(PRICE_FAILING)
+    assert state.state == STATE_ON
+    assert state.attributes["reason"] == "no_current_value"
+
+
+async def test_log_is_not_read_again_when_unavailable(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """A server without log file is asked for its log only once."""
+    mock_server(aioclient_mock, log="prediction_series_unknown")
+    await _setup(hass, entry)
+    for _ in range(30):
+        await _tick(hass, frozen_time, 31)
+    assert len(requests(aioclient_mock, "get", "/v1/logging/log")) == 1
+
+
+async def test_thermal_plan_entities(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Heat sources with a zone show the target temperature of the thermal plan."""
+    config = config_with({"devices/heat_sources/heater1/zone_ids": ["living"]})
+    config["devices"]["heat_sources"]["heater1"]["enabled"] = True
+    mock_server(aioclient_mock, bodies={"config": config, "thermal_plan": thermal_plans()})
+    await _setup(hass, entry)
+    assert hass.states.get("sensor.heater1_planned_room_temperature").state == "21.0"
+    assert hass.states.get("binary_sensor.heater1_heating_allowed_now").state == STATE_ON
+    assert hass.states.get("switch.heater1_include_in_planning").state == STATE_ON
+
+
+async def _setup_instant(
+    hass: HomeAssistant,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    instant: bool,
+    notify_url: str | None,
+) -> list[tuple[Any, ...]]:
+    """Set up an entry with a webhook id and return the writes of ``ems/notify_url``."""
+    await async_setup_component(hass, "webhook", {})
+    await hass.config.async_update(internal_url="http://ha.test:8123")
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_INSTANT_UPDATES: instant, CONF_WEBHOOK_ID: WEBHOOK_ID}
+    )
+    mock_server(aioclient_mock, bodies={"config": config_with({"ems/notify_url": notify_url})})
+    aioclient_mock.put(f"{BASE_URL}/v1/config/ems/notify_url", json=body("config"))
+    await _setup(hass, entry)
+    return requests(aioclient_mock, "put", "/v1/config/ems/notify_url")
+
+
+async def test_instant_updates_set_notify_url(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    hass_client_no_auth: ClientSessionGenerator,
+) -> None:
+    """With instant updates the server is told the webhook; a call fetches the new plan."""
+    writes = await _setup_instant(hass, entry, aioclient_mock, True, None)
+    assert len(writes) == 1
+    assert writes[0][2] == f'"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"'
+
+    plans_before = len(requests(aioclient_mock, "get", "/v1/energy-management/plan"))
+    client = await hass_client_no_auth()
+    response = await client.post(f"/api/webhook/{WEBHOOK_ID}", json={})
+    assert response.status == 200
+    await hass.async_block_till_done()
+    assert len(requests(aioclient_mock, "get", "/v1/energy-management/plan")) == plans_before + 1
+
+
+async def test_instant_updates_keep_matching_notify_url(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A notify URL that already points to the webhook is not written again."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    assert await _setup_instant(hass, entry, aioclient_mock, True, url) == []
+
+
+async def test_instant_updates_off_clears_notify_url(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Turning instant updates off clears a notify URL that points to the webhook."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    writes = await _setup_instant(hass, entry, aioclient_mock, False, url)
+    assert [write[2] for write in writes] == ["null"]
+
+
+async def test_instant_updates_off_keeps_foreign_notify_url(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A notify URL of somebody else is left alone."""
+    writes = await _setup_instant(hass, entry, aioclient_mock, False, "http://other.test/hook")
+    assert writes == []
+
+
+async def test_remove_entry_clears_notify_url(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Removing the entry clears the notify URL that points to its webhook."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    await _setup_instant(hass, entry, aioclient_mock, True, url)
+    aioclient_mock.get(f"{BASE_URL}/v1/config/ems/notify_url", json=url)
+    assert await hass.config_entries.async_remove(entry.entry_id)
+    await hass.async_block_till_done()
+    writes = requests(aioclient_mock, "put", "/v1/config/ems/notify_url")
+    assert [write[2] for write in writes] == ["null"]
+
+
+async def test_remove_entry_without_webhook(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Without a webhook nothing is written on removal."""
+    assert await hass.config_entries.async_remove(loaded.entry_id)
+    await hass.async_block_till_done()
+    assert requests(aioclient_mock, "put", "/v1/config/ems/notify_url") == []
+
+
+async def test_options_change_reloads(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Changed options reload the entry."""
+    before = len(requests(aioclient_mock, "get", "/v1/config"))
+    hass.config_entries.async_update_entry(loaded, options={"scan_interval": 60})
+    await hass.async_block_till_done()
+    assert loaded.state is ConfigEntryState.LOADED
+    assert len(requests(aioclient_mock, "get", "/v1/config")) == before + 1
+
+
+async def test_new_and_removed_devices(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+    hass_ws_client: Any,
+) -> None:
+    """A device added on the server appears; a removed one may be deleted."""
+    config = config_with({})
+    battery = config["devices"]["batteries"]["battery1"]
+    config["devices"]["batteries"]["battery2"] = {**battery, "device_id": "battery2"}
+    del config["devices"]["home_appliances"]["dishwasher"]
+    aioclient_mock.clear_requests()
+    mock_server(aioclient_mock, bodies={"config": config})
+    await _tick(hass, frozen_time, 301)
+    assert hass.states.get("sensor.battery2_mode_now") is not None
+
+    registry = dr.async_get(hass)
+    dishwasher, battery1, system = (
+        registry.async_get_device_by_identifier((DOMAIN, identifier), loaded.entry_id)
+        for identifier in (
+            f"{loaded.entry_id}_dishwasher",
+            f"{loaded.entry_id}_battery1",
+            loaded.entry_id,
+        )
+    )
+    assert dishwasher and battery1 and system
+
+    await async_setup_component(hass, "config", {})
+    client = await hass_ws_client(hass)
+    for device, allowed in ((dishwasher, True), (battery1, False), (system, False)):
+        await client.send_json_auto_id(
+            {
+                "type": "config/device_registry/remove_config_entry",
+                "config_entry_id": loaded.entry_id,
+                "device_id": device.id,
+            }
+        )
+        response = await client.receive_json()
+        assert response["success"] is allowed

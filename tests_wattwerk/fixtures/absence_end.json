@@ -1,0 +1,14 @@
+{
+ "body": {
+  "ended": [
+   {
+    "end": null,
+    "id": "58ebcddb3686",
+    "label": "Holiday",
+    "start": "2026-12-12T20:16:35.719309+01:00",
+    "zone_ids": []
+   }
+  ]
+ },
+ "status": 200
+}

@@ -1,0 +1,6 @@
+# Lint settings of the tests of the Wattwerk integration: the rules of the project,
+# with plain `assert`, which pytest needs.
+extend = "../pyproject.toml"
+
+[lint.per-file-ignores]
+"*.py" = ["S101"]

@@ -8,6 +8,7 @@ the first slot of the recorded plan.
 from __future__ import annotations
 
 from collections.abc import Generator
+import copy
 import json
 from pathlib import Path
 from typing import Any
@@ -46,7 +47,9 @@ def body(name: str) -> Any:
     return load(name)[1]
 
 
-def answer(aioclient_mock: AiohttpClientMocker, method: str, path: str, name: str, **kwargs: Any) -> None:
+def answer(
+    aioclient_mock: AiohttpClientMocker, method: str, path: str, name: str, **kwargs: Any
+) -> None:
     """Register a recorded answer.
 
     Args:
@@ -60,15 +63,78 @@ def answer(aioclient_mock: AiohttpClientMocker, method: str, path: str, name: st
     aioclient_mock.request(method, BASE_URL + path, status=status, json=content, **kwargs)
 
 
-def mock_server(aioclient_mock: AiohttpClientMocker, **overrides: str) -> None:
+def mock_server(
+    aioclient_mock: AiohttpClientMocker,
+    bodies: dict[str, Any] | None = None,
+    **overrides: str,
+) -> None:
     """Register the answers of a healthy server.
 
     Args:
         aioclient_mock: The HTTP mocker.
+        bodies: Bodies (status 200) that replace the default answer, by key of ``ROUTES``.
         **overrides: Fixture names that replace the default answer, by key of ``ROUTES``.
     """
     for key, (method, path, name) in ROUTES.items():
-        answer(aioclient_mock, method, path, overrides.get(key, name))
+        if bodies and key in bodies:
+            aioclient_mock.request(method, BASE_URL + path, json=bodies[key])
+        else:
+            answer(aioclient_mock, method, path, overrides.get(key, name))
+
+
+def config_with(changes: dict[str, Any]) -> dict[str, Any]:
+    """Return the recorded configuration with some values changed.
+
+    Args:
+        changes: New values by ``/``-separated path.
+    """
+    config = copy.deepcopy(body("config"))
+    for path, value in changes.items():
+        *parents, last = path.split("/")
+        node = config
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return config
+
+
+def thermal_plans() -> list[dict[str, Any]]:
+    """Return a synthetic thermal plan for zone ``living`` of ``heater1``.
+
+    The recorded server has no thermal zone, so its thermal plan list is empty. This plan
+    follows the ``ThermalPlan`` schema of ``openapi.json``: heating is allowed until
+    21:00 local time at 21 °C, then barred.
+    """
+    return [
+        {
+            "zone_id": "living",
+            "plan_id": "thermal-1",
+            "source": "synthetic",
+            "revision": 1,
+            "basis_control_revision": 0,
+            "issued_at": "2026-12-12T19:10:23Z",
+            "valid_until": "2026-12-13T19:00:00Z",
+            "intervals": [
+                {
+                    "start_datetime": "2026-12-12T19:00:00Z",
+                    "end_datetime": "2026-12-12T20:00:00Z",
+                    "min_temperature_c": 19.0,
+                    "target_temperature_c": 21.0,
+                    "max_temperature_c": 23.0,
+                    "heating_allowed": True,
+                },
+                {
+                    "start_datetime": "2026-12-12T20:00:00Z",
+                    "end_datetime": "2026-12-13T19:00:00Z",
+                    "min_temperature_c": 17.0,
+                    "target_temperature_c": 18.5,
+                    "max_temperature_c": 23.0,
+                    "heating_allowed": False,
+                },
+            ],
+            "defrost_flags": [],
+        }
+    ]
 
 
 #: Default answers by key: method, path and fixture name.
@@ -77,7 +143,11 @@ ROUTES: dict[str, tuple[str, str, str]] = {
     "config_backups": ("get", "/v1/config/backup", "config_backups"),
     "config": ("get", "/v1/config", "config"),
     "plan": ("get", "/v1/energy-management/plan", "plan"),
-    "details": ("get", "/v1/energy-management/optimization/solution/OHMRAKEL42", "optimizer_details"),
+    "details": (
+        "get",
+        "/v1/energy-management/optimization/solution/OHMRAKEL42",
+        "optimizer_details",
+    ),
     "solution": ("get", "/v1/energy-management/optimization/solution", "solution"),
     "thermal_plan": ("get", "/v1/energy-management/thermal-plan", "thermal_plan"),
     "dataframe": ("get", "/v1/prediction/dataframe", "prediction_dataframe"),

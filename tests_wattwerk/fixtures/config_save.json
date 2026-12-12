@@ -565,12 +565,12 @@
    "smard": {}
   },
   "general": {
-   "config_file_path": "/var/tmp/eos-ha/server/eos/EOS.config.json",
-   "config_folder_path": "/var/tmp/eos-ha/server/eos",
+   "config_file_path": "/data/EOS.config.json",
+   "config_folder_path": "/data",
    "config_save_interval_sec": 60,
    "config_save_mode": "MANUAL",
-   "data_folder_path": "/var/tmp/eos-ha/server/eos/data",
-   "data_output_path": "/var/tmp/eos-ha/server/eos/data/output",
+   "data_folder_path": "/data/data",
+   "data_output_path": "/data/data/output",
    "data_output_subpath": "output",
    "latitude": 52.52,
    "longitude": 13.405,
@@ -602,7 +602,7 @@
    "api_level": null,
    "console_level": null,
    "file_level": "WARNING",
-   "file_path": "/var/tmp/eos-ha/server/eos/data/output/eos.log"
+   "file_path": "/data/data/output/eos.log"
   },
   "measurement": {
    "channels": {},

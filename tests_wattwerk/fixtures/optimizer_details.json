@@ -142,28 +142,28 @@
     0.0
    ]
   },
-  "energy_management_plan_id": "plan-ohmrakel42@2026-12-12T19:08:30.239611Z",
-  "first_slot_fraction": 0.8584141488888889,
-  "generated_at": "2026-12-12T19:08:30.240049Z",
-  "id": "ohmrakel42@2026-12-12T19:08:30.240036Z",
+  "energy_management_plan_id": "plan-ohmrakel42@2026-12-12T19:10:23.519112Z",
+  "first_slot_fraction": 0.826927551111111,
+  "generated_at": "2026-12-12T19:10:23.519611Z",
+  "id": "ohmrakel42@2026-12-12T19:10:23.519599Z",
   "interval_seconds": 3600,
   "objective": {
    "ac_break_even_penalty_eur": 0.0,
-   "balance_eur": -1.3238110989793423,
+   "balance_eur": -1.3249910720386888,
    "comfort_penalty_eur": 0.0,
    "full_charge_penalty_eur": 0.0,
    "heat_terminal_eur": 0.0,
    "import_limit_penalty_eur": 0.0,
    "protection_penalty_eur": 0.0,
    "terminal_value_eur": 0.0,
-   "total_eur": -1.3238110989793423,
+   "total_eur": -1.3249910720386888,
    "vehicle_target_penalty_eur": 0.0,
    "vehicle_value_eur": 0.0
   },
-  "observation_datetime": "2026-12-12T20:08:29.709064+01:00",
-  "optimization_solution_id": "optimization-ohmrakel42@2026-12-12T19:08:30.235010Z",
+  "observation_datetime": "2026-12-12T20:10:23.060816+01:00",
+  "optimization_solution_id": "optimization-ohmrakel42@2026-12-12T19:10:23.514258Z",
   "start_datetime": "2026-12-12T20:00:00+01:00",
-  "start_objective_eur": -1.3238110989793423,
+  "start_objective_eur": -1.3249910720386888,
   "statistics": {
    "accepted": {
     "appliance": 8,
@@ -186,7 +186,7 @@
     "vehicle": 15,
     "vehicle_frozen": 3
    },
-   "seconds": 0.351,
+   "seconds": 0.3,
    "starts": 11,
    "stop": "converged",
    "unchanged": {
