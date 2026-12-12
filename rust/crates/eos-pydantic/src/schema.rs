@@ -210,6 +210,10 @@ pub enum Meta {
     Wrap(WrapFn, String),
     /// `PlainValidator(func)`.
     Plain(ValidatorFn, String),
+    /// `Field(discriminator=...)` (or `Discriminator`) in `Annotated`: the union it annotates
+    /// becomes a tagged union, wherever the annotation stands (an item of a list, a value of
+    /// a dict, inside an `Optional`).
+    Discriminator(String),
 }
 
 impl Meta {
@@ -262,6 +266,9 @@ impl Meta {
             Self::MultipleOf(v) => format!("MultipleOf(multiple_of={})", v.repr()),
             Self::MinLen(n) => format!("MinLen(min_length={n})"),
             Self::MaxLen(n) => format!("MaxLen(max_length={n})"),
+            Self::Discriminator(key) => {
+                format!("discriminator={}", Value::from(key.as_str()).repr())
+            }
             Self::General {
                 pattern,
                 strip_whitespace,
@@ -1132,6 +1139,7 @@ fn constraint_float(bound: &Value) -> f64 {
 )]
 fn apply_meta(schema: CoreSchema, meta: &Meta) -> CoreSchema {
     match meta {
+        Meta::Discriminator(discriminator) => return apply_discriminator(schema, discriminator),
         Meta::Before(func, name) => {
             return CoreSchema::Before {
                 func: Arc::clone(func),
@@ -1543,6 +1551,20 @@ fn apply_discriminator(schema: CoreSchema, discriminator: &str) -> CoreSchema {
                 choices: tagged,
             }
         }
-        other => other,
+        other => {
+            // A declaration error, raised by pydantic when the class is created.
+            let kind = other.name();
+            let mut message = format!(
+                "The core schema type '{kind}' is not a valid discriminated union variant."
+            );
+            if matches!(other, CoreSchema::List { .. }) {
+                message.push_str(
+                    " If you are making use of a list of union types, make sure the discriminator \
+                     is applied to the union type and not the list (e.g. \
+                     `list[Annotated[<T> | <U>, Field(discriminator=...)]]`).",
+                );
+            }
+            panic!("TypeError: {message}");
+        }
     }
 }

@@ -1552,8 +1552,24 @@ fn tag_of(discriminator: &str, input: Input<'_>) -> ValResult<Option<Value>> {
     match input {
         Input::Py(Value::Dict(dict)) => Ok(dict.get_str(discriminator).cloned()),
         Input::Py(Value::Model(model)) => Ok(model.get(discriminator).cloned()),
-        Input::Py(Value::Ext(_) | Value::Enum(_) | Value::Exception(_)) => Ok(None),
-        Input::Py(Value::Tuple(items)) if items.len() == 2 => Ok(None),
+        // An object whose class is not of `builtins`, `datetime` or `collections`
+        // (`from_attributes_applicable`): its attributes, which the port does not read.
+        Input::Py(Value::Ext(_) | Value::Enum(_)) => Ok(None),
+        // `(obj, kwargs)`: the kwargs first, then the attributes of `obj`.
+        Input::Py(Value::Tuple(items))
+            if items.len() == 2
+                && matches!(items[1], Value::Dict(_))
+                && matches!(items[0], Value::Model(_) | Value::Ext(_) | Value::Enum(_)) =>
+        {
+            let (Value::Dict(kwargs), object) = (&items[1], &items[0]) else {
+                return Ok(None);
+            };
+            Ok(match (kwargs.get_str(discriminator), object) {
+                (Some(tag), _) => Some(tag.clone()),
+                (None, Value::Model(model)) => model.get(discriminator).cloned(),
+                (None, _) => None,
+            })
+        }
         Input::Py(_) => Err(error("model_attributes_type", input)),
         Input::Json(JsonValue::Object(pairs)) => Ok(pairs
             .iter()

@@ -285,6 +285,28 @@ fn registry() -> &'static Registry {
                     .expect("a cat")
             }
         };
+        let pet = || {
+            Type::Annotated(
+                Box::new(union(vec![
+                    Type::Model(Arc::clone(&cat)),
+                    Type::Model(Arc::clone(&dog)),
+                ])),
+                vec![Meta::Discriminator("kind".into())],
+            )
+        };
+        let tagged_items = ModelBuilder::new("TaggedItems")
+            .field(
+                "items",
+                Type::list(pet()),
+                Field::factory("list", || Value::List(Vec::new())),
+            )
+            .field(
+                "by_key",
+                Type::dict(Type::Str, pet()),
+                Field::factory("dict", || Value::Dict(Dict::new())),
+            )
+            .field("maybe", Type::optional(pet()), Field::default(Value::None))
+            .build();
         let score_a = ModelBuilder::new("ScoreA")
             .field("kind", Type::Literal(vec!["a".into()]), Field::default("a"))
             .field("n", Type::Int, Field::required())
@@ -926,6 +948,7 @@ fn registry() -> &'static Registry {
             &dog,
             &union_scalars,
             &union_models,
+            &tagged_items,
             &score_a,
             &score_b,
             &score_first,

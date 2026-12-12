@@ -12174,6 +12174,1053 @@
    }
   },
   {
+   "label": "Tagged python pet=(1, 2)",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": ["tuple", 1, 2]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "pet"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": ["tuple", 1, 2],
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[1,2],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Tagged python pet=(Cat(kind='cat', lives=9), {'kind': 'dog'})",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": [
+      "tuple",
+      [
+       "model",
+       "Cat",
+       {
+        "kind": "cat",
+        "lives": 9
+       },
+       [],
+       null
+      ],
+      {
+       "kind": "dog"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "pet", "dog"],
+       "msg": "Input should be a valid dictionary or instance of Dog",
+       "input": [
+        "tuple",
+        [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ],
+        {
+         "kind": "dog"
+        }
+       ],
+       "ctx": {
+        "class_name": "Dog"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet.dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=(Cat(kind='cat', lives=9), {'kind': 'dog'}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Tagged python pet=(Cat(kind='cat', lives=9), {})",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": [
+      "tuple",
+      [
+       "model",
+       "Cat",
+       {
+        "kind": "cat",
+        "lives": 9
+       },
+       [],
+       null
+      ],
+      {}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "pet", "cat"],
+       "msg": "Input should be a valid dictionary or instance of Cat",
+       "input": [
+        "tuple",
+        [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ],
+        {}
+       ],
+       "ctx": {
+        "class_name": "Cat"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet.cat\n  Input should be a valid dictionary or instance of Cat [type=model_type, input_value=(Cat(kind='cat', lives=9), {}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"cat\"],\"msg\":\"Input should be a valid dictionary or instance of Cat\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{}],\"ctx\":{\"class_name\":\"Cat\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Tagged python pet=(Dog(kind='dog', name='rex'), {'name': 'x'})",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": [
+      "tuple",
+      [
+       "model",
+       "Dog",
+       {
+        "kind": "dog",
+        "name": "rex"
+       },
+       [],
+       null
+      ],
+      {
+       "name": "x"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "pet", "dog"],
+       "msg": "Input should be a valid dictionary or instance of Dog",
+       "input": [
+        "tuple",
+        [
+         "model",
+         "Dog",
+         {
+          "kind": "dog",
+          "name": "rex"
+         },
+         [],
+         null
+        ],
+        {
+         "name": "x"
+        }
+       ],
+       "ctx": {
+        "class_name": "Dog"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet.dog\n  Input should be a valid dictionary or instance of Dog [type=model_type, input_value=(Dog(kind='dog', name='rex'), {'name': 'x'}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"pet\",\"dog\"],\"msg\":\"Input should be a valid dictionary or instance of Dog\",\"input\":[{\"kind\":\"dog\",\"name\":\"rex\"},{\"name\":\"x\"}],\"ctx\":{\"class_name\":\"Dog\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Tagged python pet=({'kind': 'cat'}, {})",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": [
+      "tuple",
+      {
+       "kind": "cat"
+      },
+      {}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "pet"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": [
+        "tuple",
+        {
+         "kind": "cat"
+        },
+        {}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=({'kind': 'cat'}, {}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\"},{}],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "Tagged python pet=(Cat(kind='cat', lives=9), {'kind': 'dog'}, 1)",
+   "args": {
+    "model": "Tagged",
+    "data": {
+     "pet": [
+      "tuple",
+      [
+       "model",
+       "Cat",
+       {
+        "kind": "cat",
+        "lives": 9
+       },
+       [],
+       null
+      ],
+      {
+       "kind": "dog"
+      },
+      1
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Tagged",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "pet"],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": [
+        "tuple",
+        [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         [],
+         null
+        ],
+        {
+         "kind": "dog"
+        },
+        1
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "1 validation error for Tagged\npet\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=(Cat(kind='cat', lives=9), {'kind': 'dog'}, 1), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"pet\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\"},1],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python items ok",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "kind": "cat"
+      },
+      {
+       "kind": "dog",
+       "name": "d"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TaggedItems(items=[Cat(kind='cat', lives=9), Dog(kind='dog', name='d')], by_key={}, maybe=None)",
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "TaggedItems",
+      {
+       "items": [
+        "list",
+        [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         ["kind"],
+         null
+        ],
+        [
+         "model",
+         "Dog",
+         {
+          "kind": "dog",
+          "name": "d"
+         },
+         ["kind", "name"],
+         null
+        ]
+       ],
+       "by_key": {},
+       "maybe": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "items": [
+       "list",
+       {
+        "kind": "cat",
+        "lives": 9
+       },
+       {
+        "kind": "dog",
+        "name": "d"
+       }
+      ],
+      "by_key": {},
+      "maybe": null
+     },
+     "dump_json": "{\"items\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\",\"name\":\"d\"}],\"by_key\":{},\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict items ok",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "kind": "cat"
+      },
+      {
+       "kind": "dog",
+       "name": "d"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TaggedItems(items=[Cat(kind='cat', lives=9), Dog(kind='dog', name='d')], by_key={}, maybe=None)",
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "TaggedItems",
+      {
+       "items": [
+        "list",
+        [
+         "model",
+         "Cat",
+         {
+          "kind": "cat",
+          "lives": 9
+         },
+         ["kind"],
+         null
+        ],
+        [
+         "model",
+         "Dog",
+         {
+          "kind": "dog",
+          "name": "d"
+         },
+         ["kind", "name"],
+         null
+        ]
+       ],
+       "by_key": {},
+       "maybe": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "items": [
+       "list",
+       {
+        "kind": "cat",
+        "lives": 9
+       },
+       {
+        "kind": "dog",
+        "name": "d"
+       }
+      ],
+      "by_key": {},
+      "maybe": null
+     },
+     "dump_json": "{\"items\":[{\"kind\":\"cat\",\"lives\":9},{\"kind\":\"dog\",\"name\":\"d\"}],\"by_key\":{},\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python items no tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "n": 1
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "items", 0],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict items no tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "n": 1
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "items", 0],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python items bad tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "kind": "cow"
+      },
+      {
+       "kind": "cat"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "cow"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "cow",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.0\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict items bad tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": [
+      "list",
+      {
+       "kind": "cow"
+      },
+      {
+       "kind": "cat"
+      }
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "cow"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "cow",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.0\n  Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'cow'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"items\",0],\"msg\":\"Input tag 'cow' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"cow\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cow\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python items not a dict",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": ["list", 1, null]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      },
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "items", 1],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "2 validation errors for TaggedItems\nitems.0\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type\nitems.1\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict items not a dict",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "items": ["list", 1, null]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "items", 0],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      },
+      {
+       "type": "model_attributes_type",
+       "loc": ["tuple", "items", 1],
+       "msg": "Input should be a valid dictionary or object to extract fields from",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+      }
+     ],
+     "str": "2 validation errors for TaggedItems\nitems.0\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type\nitems.1\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+     "json": "[{\"type\":\"model_attributes_type\",\"loc\":[\"items\",0],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"},{\"type\":\"model_attributes_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python by_key",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "by_key": {
+      "a": {
+       "kind": "dog"
+      },
+      "b": {
+       "lives": 2
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "by_key", "b"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {
+        "lives": 2
+       },
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nby_key.b\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict by_key",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "by_key": {
+      "a": {
+       "kind": "dog"
+      },
+      "b": {
+       "lives": 2
+      }
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "by_key", "b"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {
+        "lives": 2
+       },
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nby_key.b\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'lives': 2}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"by_key\",\"b\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"lives\":2},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python maybe none",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TaggedItems(items=[], by_key={}, maybe=None)",
+     "fields_set": ["maybe"],
+     "value": [
+      "model",
+      "TaggedItems",
+      {
+       "items": ["list"],
+       "by_key": {},
+       "maybe": null
+      },
+      ["maybe"],
+      null
+     ],
+     "dump": {
+      "items": ["list"],
+      "by_key": {},
+      "maybe": null
+     },
+     "dump_json": "{\"items\":[],\"by_key\":{},\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict maybe none",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TaggedItems(items=[], by_key={}, maybe=None)",
+     "fields_set": ["maybe"],
+     "value": [
+      "model",
+      "TaggedItems",
+      {
+       "items": ["list"],
+       "by_key": {},
+       "maybe": null
+      },
+      ["maybe"],
+      null
+     ],
+     "dump": {
+      "items": ["list"],
+      "by_key": {},
+      "maybe": null
+     },
+     "dump_json": "{\"items\":[],\"by_key\":{},\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python maybe cat",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": {
+      "kind": "cat",
+      "lives": "x"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "maybe", "cat", "lives"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nmaybe.cat.lives\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict maybe cat",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": {
+      "kind": "cat",
+      "lives": "x"
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "maybe", "cat", "lives"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nmaybe.cat.lives\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": "[{\"type\":\"int_type\",\"loc\":[\"maybe\",\"cat\",\"lives\"],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems python maybe no tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": {}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "maybe"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nmaybe\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems strict maybe no tag",
+   "args": {
+    "model": "TaggedItems",
+    "data": {
+     "maybe": {}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "maybe"],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {},
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nmaybe\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"maybe\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems json json {\"items\": [{\"n\": 1}]}",
+   "args": {
+    "model": "TaggedItems",
+    "data": "{\"items\": [{\"n\": 1}]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_not_found",
+       "loc": ["tuple", "items", 0],
+       "msg": "Unable to extract tag using discriminator 'kind'",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "discriminator": "'kind'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.0\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+     "json": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"items\",0],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems json json {\"items\": [{\"kind\": \"dog\"}, 3]}",
+   "args": {
+    "model": "TaggedItems",
+    "data": "{\"items\": [{\"kind\": \"dog\"}, 3]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "items", 1],
+       "msg": "Input should be an object",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nitems.1\n  Input should be an object [type=dict_type, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": "[{\"type\":\"dict_type\",\"loc\":[\"items\",1],\"msg\":\"Input should be an object\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "TaggedItems json json {\"maybe\": {\"kind\": \"x\"}}",
+   "args": {
+    "model": "TaggedItems",
+    "data": "{\"maybe\": {\"kind\": \"x\"}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "TaggedItems",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "union_tag_invalid",
+       "loc": ["tuple", "maybe"],
+       "msg": "Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog'",
+       "input": {
+        "kind": "x"
+       },
+       "ctx": {
+        "discriminator": "'kind'",
+        "tag": "x",
+        "expected_tags": "'cat', 'dog'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+      }
+     ],
+     "str": "1 validation error for TaggedItems\nmaybe\n  Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog' [type=union_tag_invalid, input_value={'kind': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+     "json": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"maybe\"],\"msg\":\"Input tag 'x' found using 'kind' does not match any of the expected tags: 'cat', 'dog'\",\"input\":{\"kind\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"x\",\"expected_tags\":\"'cat', 'dog'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+    }
+   }
+  },
+  {
    "label": "UnionModels python shape=[1, 2]",
    "args": {
     "model": "UnionModels",

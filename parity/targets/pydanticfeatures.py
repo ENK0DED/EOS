@@ -285,6 +285,17 @@ class UnionModels(BaseModel):
     shape: Union[list[int], dict[str, int]] = Field(default_factory=list)
 
 
+Pet = Annotated[Union[Cat, Dog], Field(discriminator="kind")]
+
+
+class TaggedItems(BaseModel):
+    """A discriminator on the items of a list, the values of a dict and inside ``Optional``."""
+
+    items: list[Pet] = Field(default_factory=list)
+    by_key: dict[str, Pet] = Field(default_factory=dict)
+    maybe: Optional[Pet] = None
+
+
 class ScoreA(BaseModel):
     """A member of the nested unions of :class:`ScoredUnions`."""
 
@@ -740,7 +751,7 @@ MODELS: dict[str, type[BaseModel]] = {
         StrField, StrStrict, BytesField, NoneField, AnyField, OptionalInt, UuidField,
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
-        UnionModels, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
+        UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
         AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1250,6 +1261,26 @@ def record() -> list[Case]:
         '{"pair": {"a": {"n": 2}, "b": {"n": 1}, "c": 3}}',
     ):
         _calls(unions, "ScoredUnions", [(f"json {text}", text)], ("json",))
+    sources: list[Any] = [(1, 2), (Cat(), {"kind": "dog"}), (Cat(), {}), (Dog(), {"name": "x"}),
+                          ({"kind": "cat"}, {}), (Cat(), {"kind": "dog"}, 1)]  # fmt: skip
+    _calls(unions, "Tagged", [(f"pet={v!r}", {"pet": v}) for v in sources], ("python",))
+    items: list[tuple[str, Any]] = [
+        ("items ok", {"items": [{"kind": "cat"}, {"kind": "dog", "name": "d"}]}),
+        ("items no tag", {"items": [{"n": 1}]}),
+        ("items bad tag", {"items": [{"kind": "cow"}, {"kind": "cat"}]}),
+        ("items not a dict", {"items": [1, None]}),
+        ("by_key", {"by_key": {"a": {"kind": "dog"}, "b": {"lives": 2}}}),
+        ("maybe none", {"maybe": None}),
+        ("maybe cat", {"maybe": {"kind": "cat", "lives": "x"}}),
+        ("maybe no tag", {"maybe": {}}),
+    ]
+    _calls(unions, "TaggedItems", items, ("python", "strict"))
+    for text in (
+        '{"items": [{"n": 1}]}',
+        '{"items": [{"kind": "dog"}, 3]}',
+        '{"maybe": {"kind": "x"}}',
+    ):
+        _calls(unions, "TaggedItems", [(f"json {text}", text)], ("json",))
     shapes = [[1, 2], {"a": 1}, (1,), {"a": "x"}, ["x"], "ab", 5]
     _calls(unions, "UnionModels", [(f"shape={v!r}", {"shape": v}) for v in shapes], ("python",))
     cases.append(unions)
