@@ -1,0 +1,543 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/logging/read_file_log_wide_limit",
+ "function": "parity.targets.corelogging:read_file_log_wide_limit",
+ "description": "read_file_log with limits beyond 64 bits (given as decimal text), and the 64-bit extremes, in both modes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "text: limit 9223372036854775808",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "9223372036854775808",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit 18446744073709551621",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "18446744073709551621",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit 1000000000000000000000000000000",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "1000000000000000000000000000000",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit 9223372036854775807",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "9223372036854775807",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}\n",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]\n",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit -9223372036854775808",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-9223372036854775808",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit -9223372036854775809",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-9223372036854775809",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "text: limit -1000000000000000000000000000000",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-1000000000000000000000000000000",
+    "tail": false
+   },
+   "result": {
+    "entries": [
+     {}
+    ],
+    "loads": [
+     [
+      "{}\n",
+      {
+       "value": {}
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: limit 9223372036854775808",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "9223372036854775808",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: limit 18446744073709551621",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "18446744073709551621",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: limit 1000000000000000000000000000000",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "1000000000000000000000000000000",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: limit 9223372036854775807",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "9223372036854775807",
+    "tail": true
+   },
+   "result": {
+    "entries": [
+     {},
+     {
+      "a": 1
+     },
+     [2],
+     {
+      "b": 3
+     }
+    ],
+    "loads": [
+     [
+      "{}",
+      {
+       "value": {}
+      }
+     ],
+     [
+      "{\"a\": 1}",
+      {
+       "value": {
+        "a": 1
+       }
+      }
+     ],
+     [
+      "[2]",
+      {
+       "value": [2]
+      }
+     ],
+     [
+      "{\"b\": 3}",
+      {
+       "value": {
+        "b": 3
+       }
+      }
+     ]
+    ]
+   }
+  },
+  {
+   "label": "tail: limit -9223372036854775808",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-9223372036854775808",
+    "tail": true
+   },
+   "result": {
+    "entries": [],
+    "loads": []
+   }
+  },
+  {
+   "label": "tail: limit -9223372036854775809",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-9223372036854775809",
+    "tail": true
+   },
+   "result": {
+    "entries": [],
+    "loads": []
+   }
+  },
+  {
+   "label": "tail: limit -1000000000000000000000000000000",
+   "args": {
+    "content": {"$bytes": "e30KeyJhIjogMX0KWzJdCgp7ImIiOiAzfQ=="},
+    "limit": "-1000000000000000000000000000000",
+    "tail": true
+   },
+   "result": {
+    "entries": [],
+    "loads": []
+   }
+  }
+ ]
+}

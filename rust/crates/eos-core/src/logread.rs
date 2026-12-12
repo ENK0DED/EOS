@@ -37,6 +37,7 @@ use std::io::{self, Read, Seek, SeekFrom};
 
 use eos_time::error::{Kind, PyError, PyResult};
 use eos_time::parsing::{self, Options, Value as Parsed};
+use eos_time::pyint::BigInt;
 use eos_time::timedelta::TimeDelta;
 use eos_time::{pyre, pystr};
 use regex::Regex;
@@ -119,7 +120,7 @@ pub trait JsonLoads {
 /// The arguments of `read_file_log` after `log_path`.
 #[derive(Debug, Clone, Copy)]
 pub struct ReadOptions<'a> {
-    /// `limit` (default 100).
+    /// `limit` (default 100); a Python int beyond 64 bits through [`saturating_limit`].
     pub limit: i64,
     /// `level`.
     pub level: Option<&'a str>,
@@ -147,6 +148,22 @@ impl Default for ReadOptions<'_> {
             tail: false,
         }
     }
+}
+
+/// [`ReadOptions::limit`] of a `limit` of Python's whole int range (the route takes an
+/// unbounded int), saturated to `i64`.
+///
+/// The result cannot differ from Python's: `limit` enters only as `len(matched_logs) >=
+/// limit` and `len(lines) < limit * 5`. Both lengths count lines of one file, at most
+/// one per byte, and a file holds less than `2**63` bytes (`off_t`), so every limit of
+/// `i64::MAX` and above reads and returns everything, and every limit of 0 and below
+/// behaves as 0 does (one entry in text mode, no line in tail mode).
+pub fn saturating_limit(limit: &BigInt) -> i64 {
+    limit.to_i64().unwrap_or(if limit.is_negative() {
+        i64::MIN
+    } else {
+        i64::MAX
+    })
 }
 
 /// The size of the chunks `TextIOWrapper` decodes (`_CHUNK_SIZE`).

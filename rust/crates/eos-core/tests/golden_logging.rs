@@ -21,6 +21,7 @@ use eos_core::pathlib::{Fs, PyPath};
 use eos_parity::{Call, Case, Error, Map, PyException, Report, Value};
 use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::error::{Kind, PyError, PyResult};
+use eos_time::pyint::BigInt;
 use eos_time::timedelta::{Num, TimeDelta};
 use eos_time::tz;
 
@@ -483,6 +484,34 @@ fn read_file_log_file() -> Result<(), Error> {
             call.skip("a call the port refuses with NotImplementedError");
             continue;
         }
+        report.add(call.compare_result(read_value(outcome, &mut table)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn read_file_log_wide_limit() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/logging/read_file_log_wide_limit")?.calls {
+        let mut table = table_of(call)?;
+        let tree = build(&Value::List(Vec::new()))?;
+        fs::write(tree.root.join("log.json"), call.arg("content")?.as_bytes()?)
+            .map_err(|e| Error::Value(e.to_string()))?;
+        // `str(limit)` of a Python int: an optional `-` and decimal digits.
+        let text = call.arg("limit")?.as_str()?;
+        let (negative, digits) = match text.strip_prefix('-') {
+            Some(digits) => (true, digits),
+            None => (false, text),
+        };
+        let limit = BigInt::from_ascii_digits(digits.as_bytes(), negative);
+        let options = ReadOptions {
+            limit: logread::saturating_limit(&limit),
+            tail: call.arg("tail")?.as_bool()?,
+            ..ReadOptions::default()
+        };
+        let fs = Fs::new(&tree.root);
+        let outcome = logread::read_file_log(&fs, &PyPath::new("log.json"), &options, &mut table);
         report.add(call.compare_result(read_value(outcome, &mut table)));
     }
     report.finish();

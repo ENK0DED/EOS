@@ -168,6 +168,11 @@ def read_file_log_file(
     return {"entries": [_storable(entry) for entry in entries], "loads": recorder.table}
 
 
+def read_file_log_wide_limit(content: bytes, limit: str, tail: bool) -> dict[str, Any]:
+    """Call ``read_file_log`` with the limit ``int(limit)``, which may exceed 64 bits."""
+    return read_file_log_file(content, "file", int(limit), None, None, None, None, None, tail)
+
+
 def read_file_log_border(border: int, head: bytes, tail: bytes) -> dict[str, Any]:
     """Call ``read_file_log`` in text mode on a file whose byte ``border`` follows ``head``.
 
@@ -733,7 +738,18 @@ def _read_cases() -> list[Case]:
     call("invalid to_time", flat, to_time="2026-13-01")
     call("empty filters are none", flat, level="", contains="", regex="", from_time="",
          to_time="")  # fmt: skip
-    return [read, _border_case()]
+    wide = Case(
+        "core/logging/read_file_log_wide_limit",
+        read_file_log_wide_limit,
+        "read_file_log with limits beyond 64 bits (given as decimal text), and the 64-bit "
+        "extremes, in both modes.",
+    )
+    lines = b'{}\n{"a": 1}\n[2]\n\n{"b": 3}'
+    for tail in [False, True]:
+        mode = "tail" if tail else "text"
+        for limit in [2**63, 2**64 + 5, 10**30, 2**63 - 1, -(2**63), -(2**63) - 1, -(10**30)]:
+            wide.call(f"{mode}: limit {limit}", lines, str(limit), tail)
+    return [read, wide, _border_case()]
 
 
 def _border_case() -> Case:
