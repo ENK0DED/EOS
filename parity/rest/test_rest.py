@@ -14,6 +14,7 @@ import pytest
 
 from parity.rest import format as fmt
 from parity.rest import replay
+from parity.rest import scenario as scenario_module
 from parity.rest.cases import scenarios
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -456,3 +457,45 @@ class TestHeaders:
         ]
         problems = self._compare(exchange, headers)
         assert any("recorded content-length" in problem for problem in problems)
+
+
+WRAPPER = """
+import signal, subprocess, sys
+child = subprocess.Popen([sys.executable, "-m", "parity.rest.serve", *sys.argv[1:]])
+signal.signal(signal.SIGTERM, lambda *_: child.terminate())
+child.wait()
+sys.exit(37)
+"""
+
+
+class TestServerEnd:
+    """The way the server ends is part of the case."""
+
+    def test_an_unexpected_exit_status_fails_the_case(self, tmp_path: Path) -> None:
+        wrapper = tmp_path / "wrapper.py"
+        wrapper.write_text(WRAPPER)
+        command = f"{sys.executable} {wrapper} --port {{port}}"
+        document = fmt.load("a/health")
+        problems, _ = replay.launch_case(
+            document, "http://127.0.0.1:{port}", command, tmp_path / "scratch"
+        )
+        total = len(document["exchanges"])
+        assert problems == [
+            "end: exit status 37, expected one of [0, -15, 143]",
+            f"sent {total} of {total} requests",
+        ]
+
+    def test_a_server_ended_early_shows_how_many_requests_were_sent(self, tmp_path: Path) -> None:
+        document = fmt.load("a/config")
+        root = tmp_path / "root"
+        scenario_module.prepare_root(document["setup"], root)
+        process = subprocess.Popen(  # noqa: S603 - fixed arguments
+            [sys.executable, "-c", "pass"]
+        )
+        process.wait()
+        port = replay._free_port()
+        problems = replay.replay_case(document, f"http://127.0.0.1:{port}", root, process)
+        # No server wrote the start files; the first request finds no server.
+        assert any(problem.startswith("config: no answer") for problem in problems)
+        assert "end: the server had ended before (exit status 0)" in problems
+        assert problems[-1] == f"sent 1 of {len(document['exchanges'])} requests"

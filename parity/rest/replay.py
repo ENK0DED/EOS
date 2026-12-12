@@ -306,10 +306,12 @@ def replay_case(
     ]
     ended = False
     values: dict[str, str] = {}
+    sent = 0
     for exchange in document["exchanges"]:
         label = exchange["label"]
         scenario_module.pin_backup_times(root, setup["now"])
         try:
+            sent += 1
             status, headers, body = _send(base, exchange["request"])
         except (OSError, http.client.HTTPException) as error:
             problems.append(f"{label}: no answer ({error})")
@@ -325,9 +327,29 @@ def replay_case(
         ]
         files = after
         ended = exchange["ends_server"]
-    if process is None:
-        return problems
+    if process is not None:
+        problems += _end_problems(document, process, ended, files, root)
+    if problems:
+        problems.append(f"sent {sent} of {len(document['exchanges'])} requests")
+    return problems
+
+
+def _end_problems(
+    document: dict[str, Any],
+    process: subprocess.Popen[bytes],
+    ended: bool,
+    files: dict[str, Any],
+    root: Path,
+) -> list[str]:
+    """End the server (unless its last exchange ended it) and compare its end.
+
+    A server that a request ended must exit with status 0; one ended by ``SIGTERM`` with
+    0 or by the signal (``-15``, or ``143`` from a shell that ran it).
+    """
+    problems = []
     if not ended:
+        if process.poll() is not None:
+            problems.append(f"end: the server had ended before (exit status {process.returncode})")
         process.send_signal(signal.SIGTERM)
     try:
         process.wait(timeout=_END_TIMEOUT)
@@ -336,10 +358,14 @@ def replay_case(
         process.kill()
         process.wait()
         return problems
+    allowed = (0,) if ended else (0, -signal.SIGTERM, 128 + signal.SIGTERM)
+    if process.returncode not in allowed and not problems:
+        problems.append(f"end: exit status {process.returncode}, expected one of {list(allowed)}")
+    watch = tuple(document["setup"]["watch"])
     after = scenario_module.snapshot(root, watch)
     problems += [
         f"end: {item}"
-        for item in _files_difference(document["shutdown"]["files"], files, after, shown_root)
+        for item in _files_difference(document["shutdown"]["files"], files, after, str(root))
     ]
     return problems
 

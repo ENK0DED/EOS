@@ -714,8 +714,15 @@ Per case the client takes a free port and a new root (below `TMPDIR`), writes th
 of the case, starts the server, waits until the port accepts connections and compares
 the files the server wrote at its start. Every request goes out as recorded: method,
 target, headers in their order, body bytes, on a new connection. An answer must have the
-recorded status, the recorded headers (names without case, order free, transport headers
-ignored), a `content-length` that is the length of its body, and the recorded body after
-the exclusions; the watched files must change as recorded. At the end the client sends
+recorded status, the recorded headers (names without case, order free, each header as
+often as recorded, transport headers ignored), a `content-length` that is the length of
+its body, and the recorded body after the exclusions; the watched files must change as
+recorded. An excluded part must still have its form (each rule names it `value`: the
+process id a positive JSON integer, the bundled profile folder an absolute path), and one
+rule must give the same value in every answer of a case. At the end the client sends
 `SIGTERM` (unless the last request ended the server) and compares the files written at
-the end. Outgoing requests are not compared: a server on a port does not report them.
+the end. A server that a request ended must exit with status 0; one ended by `SIGTERM`
+with 0 or by the signal (`-15`, or `143` through a shell). A server that ended before the
+end, or with another status, fails the case; a failed case ends with the number of
+requests sent. Outgoing requests are not compared: a server on a port does not report
+them.
