@@ -1742,6 +1742,7 @@ deadline slots of `FullChargeTarget`).
 | `np.median` of the positive tariffs | sort, then the middle value, or `np::mean` of the two middle values | The mean of the two middle values rounds. | `objective/terminalvalue/build_continuation_curve` "export allowed, 11 positive tariffs" (the middle value), "export allowed, 12 positive tariffs" (the mean of two), "a median that rounds" |
 | `total += comfort + protection + terminal` (`evaluate`) and `total += sum(shared)` (`evaluate_batch`) | `a + b + c` from the left, and `py::sum` (compensated, as Python's `sum` of floats) | The two totals of one plan can differ in the last bit. | `objective/objective/evaluate_each` "rough: targets, all plans"; `objective/objective/evaluate_batch` "heated: thermal, idle plan" |
 | `(a, b) == (c, d)` of curves and charge levels (`combine_batteries`) | compare item by item; a pair of NaN items is unknown, a pair that differs decides | Python compares the items of tuples by identity first: a NaN equals itself as one object, not as two. The first battery is compared with itself and is equal. A result that depends on it is `Undefined` (`tests/undefined.rs`). | `objective/terminalvalue/combine_batteries` "three with equal curves", "three with different curves" |
+| `==` of `TerminalValueSettings` (a dataclass) | compare the fields with `==` of `f64`, the two estimates left out | Python takes an object as equal to itself before it compares the values, as for the items of tuples; the port keeps no identity and compares the values only. Settings with `fixed_price_per_wh=NaN`, `tail_charge_rates=(NaN,)` or `tail_export_rates=(NaN,)`: `s == s` is True in Python 3.13 in all three, false here; `s == dataclasses.replace(s, appliance_estimate_tail_wh=[1.0])` is False, True, True in Python (the rate tuples are the same objects in both) and false here in all three. Not changed: `==` of settings decides nothing in the objective. | none (measured with Python 3.13, not recorded) |
 | `{inverter.battery_index: inverter for inverter in inverters}` | a map by battery; the last inverter of a battery counts | A battery without inverter is `KeyError` whose message is the `repr` of the key: `0`. | `objective/terminalvalue/combine_batteries` "two batteries, two inverters of battery 0 (the last counts)", "two batteries, inverter 1 missing" |
 | `isinstance(reserve_percent, (int, float))` | `ReservePercent::One(float(value))` | A bool is an int: `True` is a reserve of 1 %. | `objective/reserve/reserve_targets` "an int", "a bool" |
 | `max(candidates)` of `(value, position)` tuples (`tail_plan`, the alternative action) | the largest value; of equal values the last position | | `objective/tailvalue/tail_plan` "plain, -500.0 Wh" |
@@ -1772,6 +1773,14 @@ deadline slots of `FullChargeTarget`).
   whose aliases the test checks).
 - **`ValueCurve` compares its trace.** The reference excludes `trace` from `==`
   (`compare=False`); the port derives `PartialEq` over all fields.
+- **The flags of `TailPlanSlot` are `f64`.** `dc_charge_allowed` and
+  `discharge_allowed` are ints of the model; the port holds them in an `f64`, which is
+  exact for every flag `tail_plan` makes (`int()` of a float of the action table, also
+  `1e20`). An int beyond 2^53 that a caller passes directly is rounded:
+  `TailPlanSlot(slot=3, action="HOLD", dc_charge_allowed=9007199254740993,
+  discharge_allowed=9223372036854775807, ...)` with the other numbers 0 keeps both ints
+  in Python's `model_dump`; the port holds 9007199254740992 and 9223372036854775808
+  (test `a_flag_beyond_64_bits_is_written_as_text`).
 - **The trace keeps no load table.** `TailTrace::inputs` takes the table of the kernel,
   which is the one the reference keeps (`load_table` of `objective.curve_fields` is
   true in every recorded curve).

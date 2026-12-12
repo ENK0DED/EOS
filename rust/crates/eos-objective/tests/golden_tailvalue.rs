@@ -451,10 +451,10 @@ fn plan_columns(plan: &[TailPlanSlot], float_flags: bool) -> Value {
     ])
 }
 
-/// Returns one slot as the dict of `TailPlanSlot.model_dump()`.
-/// Returns a flag of a `TailPlanSlot` as the int of the model.
+/// Returns a flag of a `TailPlanSlot` as the int of the model: beyond 64 bits as its
+/// decimal text, as the recorder writes such ints.
 fn flag_value(flag: f64) -> Value {
-    Value::from(py::int(flag).expect("a flag of 64 bits"))
+    py::int(flag).map_or_else(|| Value::from(format!("{flag:.0}")), Value::from)
 }
 
 /// Returns a recorded int flag as the port holds it.
@@ -464,6 +464,7 @@ fn flag(value: &Value) -> Result<f64, Error> {
     Ok(flag as f64)
 }
 
+/// Returns one slot as the dict of `TailPlanSlot.model_dump()`.
 fn slot_value(slot: &TailPlanSlot) -> Value {
     Value::map([
         ("slot", Value::from(slot.slot)),
@@ -633,6 +634,29 @@ fn tail_diagnostics_match_python() -> Result<(), Error> {
         report.add(compare_outcome(call, actual));
         Ok(())
     })
+}
+
+/// A flag beyond 64 bits, as `int()` of a flag of `1e20` or a caller gives it: written as
+/// its decimal text. A caller's int beyond 2^53 is already rounded in the `f64` of the
+/// port: `9223372036854775807` is `9223372036854775808` (`rust/PORTING.md`).
+#[test]
+fn a_flag_beyond_64_bits_is_written_as_text() -> Result<(), Error> {
+    #[allow(clippy::cast_precision_loss, reason = "the rounding the test shows")]
+    let slot = TailPlanSlot {
+        dc_charge_allowed: 9_007_199_254_740_993_i64 as f64,
+        discharge_allowed: i64::MAX as f64,
+        ..TailPlanSlot::default()
+    };
+    let value = slot_value(&slot);
+    assert_eq!(
+        value.get("dc_charge_allowed")?.as_i64()?,
+        9_007_199_254_740_992
+    );
+    assert_eq!(
+        value.get("discharge_allowed")?.as_str()?,
+        "9223372036854775808"
+    );
+    Ok(())
 }
 
 #[test]
