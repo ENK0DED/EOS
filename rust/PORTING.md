@@ -1612,6 +1612,22 @@ the bullet says how it was checked.
   (`to_datetime` "pendulum naive, in Europe/Berlin").
 - `Interval.__new__` swaps start and end for `absolute`, `__init__` gets the original
   order and sets `invert` from it (`datetime_method` "max diff").
+- `a - b` of two date-times (`DateTime::minus_datetime`, `pendulum_operand`): two
+  standard-library values give a `timedelta`. Otherwise pendulum's `__sub__` (or
+  `b.__rsub__(a)` for a standard-library `a`) converts the operand that is not an
+  instance of the class of the other one: a naive one with `pendulum.naive` (class
+  pendulum, fold 1), an aware one with `instance` of that class, which moves a
+  nonexistent local time forward and keeps that class. A pydantic-extra-types value is
+  an instance of pendulum's `DateTime`, so a pydantic operand of a pendulum left side
+  stays as it is, and a pendulum operand of a pydantic left side is converted
+  (`datetime_method` "mixed *": every pair of the classes across the Berlin gap and
+  fold, the Kiritimati day skip and naive values, with `minus`, `diff`, `==`, `<`).
+  Only `__sub__` and `__rsub__` test the class in pendulum 3.3.0: `diff` is `Interval`
+  of both values as they are, `__add__`/`__radd__` test for a `timedelta` only,
+  `instance` creates the class it is called on, comparisons are the standard
+  library's; `Date.__sub__` and `Time.__sub__`/`__rsub__` convert a standard-library
+  operand to their class (`operation`). pydantic-extra-types 2.11 tests only
+  `isinstance` in its validators.
 - `datetime.replace` (Argument Clinic `int`) raises "Python int too large to convert to C
   int" for every value outside the C `int` range (`to_duration` "3000000000 hours"); the
   constructor (`PyArg` "i") raises "signed integer is greater than maximum"
@@ -1853,7 +1869,7 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   value as given and the locale as `str()` (`'None'`, `''`) [`validate_day_of_week_with_locale`,
   `time_window` `day_*`, `process_last_duplicate`, `day_process_german`].
 - **Babel's locale lookup**: `C` and `POSIX` (any case, with a `.charset`) are
-  `en_US_POSIX`; `.charset` and `@modifier` are dropped; the language is lowered, a
+  `en_US_POSIX`; `.charset` is dropped and `@modifier` kept; the language is lowered, a
   script of 4 letters title-cased (`str.title`), a territory of 2 letters upper-cased or
   of 3 digits kept, a last part of 4 characters starting with a digit or of 5 or more
   starting with a letter is the variant; anything left is "... is not a valid locale
@@ -1861,8 +1877,10 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   `ValueError`, so pydantic wraps them). Then the locale file, the aliases of language,
   territory, script and variant, `ZZ`/`Zzzz` dropped, and the likely subtags of the full
   identifier and of the language, each tried with fewer parts; else
-  `UnknownLocaleError("unknown locale 'x'")`, which pydantic does not wrap. The file is
-  found by the base name of the identifier (`en@x/de` reads `de`) [`day_names`: every
+  `UnknownLocaleError("unknown locale 'x'")`, which pydantic does not wrap. Each try
+  (`Locale(...)`) looks up the identifier with its `@modifier` first, then without it.
+  The file is found by the base name of the identifier (`en@x/de`, the modifier `x/de`,
+  reads `de`) [`day_names`: every
   locale file and 70 other identifiers; `validate_day_of_week_with_locale` `babel_*`;
   `time_window` `day_locale_*`].
 - **`_window_start_end`**: the start is the reference date's start of day with the clock
@@ -1885,7 +1903,10 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   and its `+`, `-` are the standard library's; a pendulum or pydantic date-time uses
   pendulum's operators, and a standard-library left operand minus a pendulum one goes
   through pendulum's `__rsub__` [`window_method_*` with the reference dates 12 and 13,
-  `sequence_method_to_array` `stdlib_aligned`].
+  `sequence_method_to_array` `stdlib_aligned`]. The grid of `to_array` subtracts each
+  pendulum step from the end: a pydantic end converts the step with its `instance`,
+  which moves a step in a gap forward (eos-time's rule above), so the grid gets other
+  lengths [`sequence_method_*` `mixed/kiritimati`, `mixed/berlin/*`].
 - **`earliest_start_time`, `latest_start_time`, `can_fit_duration`,
   `available_duration`**: `None` without a matching start date; `latest_start_time` is
   `None` for a duration longer than the window and for a latest start before the start;
@@ -1936,9 +1957,31 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
 
 - A grid loop that does not advance (an interval of 0 seconds, or one that rounds to 0
   microseconds) over a range that is not empty never ends in Python (the list grows until
-  its memory ends); the port returns `MemoryError` at once. A grid of more than 2^32 steps
-  (2^35 bytes of floats, the bound of `eos-numeric`) is a `MemoryError` too (unit tests in
-  `configabc.rs`). Neither has a golden case: the reference does not return.
+  its memory ends, or, with `dropna` and windows without values, the loop runs for ever);
+  the port returns `MemoryError` at once (unit test `zero_interval_over_a_range_is_a_memory_error`).
+  The values of a grid count against 2^32 (2^35 bytes of floats, the bound of
+  `eos-numeric`): a grid of exactly 2^32 values passes, the `MemoryError` comes before the
+  value beyond them would be appended, and a step that appends nothing (`dropna` without
+  a value) is not counted. The unit tests `the_grid_limit_counts_appended_values` and
+  `the_grid_limit_skips_steps_that_append_nothing` check this with a limit of 3, 4 and 0
+  in place of 2^32 (`to_array_within`); 2^32 itself is not run. Neither has a golden
+  case: the reference does not return or ends on its machine's memory.
+- The fields of `eos-time`'s `DateTime`, `Date` and `Time` are public and can hold
+  values that no Python object holds (month 13, day 0, hour 24, fold 2). The constructors,
+  the methods of `TimeWindow` (for the argument and the window's own `start_time`,
+  `end_time` and `date`) and the grids return `NotImplementedError` for them before
+  anything else, where the calendar would be indexed by them (unit tests
+  `date_fields_outside_python_are_not_implemented`,
+  `window_fields_outside_python_are_not_implemented`: month 13, month 0, day 0, day 32).
+- Narrowed: the invalid-type branch of the weekday validator. In Python
+  `TimeWindow.model_construct(start_time=..., day_of_week=1.5)` builds a window without
+  validation, and calling its model validator `validate_day_of_week_with_locale()` then
+  raises `ValueError("Invalid type for day_of_week: <class 'float'>")`
+  (`configabc.py:281`). `DayOfWeek` holds only an int or a str, so the port has no such
+  input. No route of the project reaches it: the validator runs with `mode="after"`,
+  after pydantic has typed `day_of_week` as `int`, `str` or `None`; `model_construct`
+  runs no validator, and EOS calls it only with the defaults of the fields
+  (`server/dash/carditems.py:66`, `core/pydantic.py:664`), where `day_of_week` is `None`.
 - `babel::day_names("")` is `NotImplementedError` (Babel reads the locale of the process);
   the validator never asks for it (`if self.locale:`). A locale whose normalized name
   matches a file that its base name does not (`en_US_POSIX ` with a space, which Python
@@ -1962,6 +2005,12 @@ upper-case, C/POSIX, aliases, `ZZ` and likely subtags, the order of the runtime 
 the text of an `Interval`, the stdlib `AttributeError`, the fold of pendulum times, the
 microseconds of the floor and the extra look-back day each failed a case. Keeping a
 non-`ValueError` of a field after an earlier `ValueError` (S13) fails
-`start_offset_zone_then_infinite`. One change is equivalent for every input the types
+`start_offset_zone_then_infinite`; an empty iterator fails `sequence_method_iter`,
+dropping the one-element broadcast of `cycles_to_matrix` or changing its message fails
+`cycles_to_matrix`, refusing a boundary other than "context" in `cycle_to_array` fails
+`boundary/*`, ignoring the weekday of a window with a date fails `restricted/*`, and
+rounding each value of `to_array` through `f32` fails `to_array_sweep` and
+`value/decimals/*`. Converting only standard-library operands of a subtraction fails
+`datetime_method` `mixed *` (30 calls) and the `mixed/*` grids. One change is equivalent for every input the types
 express: taking the first instead of the last remaining part as Babel's variant (with
 more than one part left the identifier is refused either way).
