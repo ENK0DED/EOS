@@ -39,14 +39,24 @@ fn registry() -> &'static Registry {
                     Field::default(eos_pydantic::value::Value::None),
                 )
         };
+        let pendulum_datetime = model("DateTimeField", pt::pendulum_datetime).build();
+        let datetime = model("DatetimeField", pt::datetime).build();
+        let nested = ModelBuilder::new("NestedField")
+            .field("x", Type::Model(datetime.clone()), Field::required())
+            .field(
+                "y",
+                Type::optional(Type::Model(pendulum_datetime.clone())),
+                Field::default(eos_pydantic::value::Value::None),
+            )
+            .build();
         let classes = [
-            model("DateTimeField", pt::pendulum_datetime).build(),
+            pendulum_datetime,
             model("DurationField", pt::pendulum_duration).build(),
             model("DateField", pt::pendulum_date).build(),
             model("TimeField", pt::time)
                 .field_serializer(&["x", "y"], "_serialize", pt::time_field_serializer())
                 .build(),
-            model("DatetimeField", pt::datetime).build(),
+            datetime,
             model("AwareField", pt::aware_datetime).build(),
             model("UTCField", pt::utc_datetime).build(),
             model("IntOrDatetimeField", || {
@@ -61,6 +71,7 @@ fn registry() -> &'static Registry {
             ModelBuilder::new("AnyField")
                 .field("x", Type::Any, Field::required())
                 .build(),
+            nested,
         ];
         registry.add(&classes.iter().collect::<Vec<&Arc<_>>>());
         registry
@@ -115,6 +126,11 @@ fn zone_override_field() -> Result<(), Error> {
 #[test]
 fn zone_key_field() -> Result<(), Error> {
     common::replay_validate("pydantic/time/zone_key_field/validate", registry())
+}
+
+#[test]
+fn nested_field() -> Result<(), Error> {
+    common::replay_validate("pydantic/time/nested_field/validate", registry())
 }
 
 #[test]

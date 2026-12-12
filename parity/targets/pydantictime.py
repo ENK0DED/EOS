@@ -553,6 +553,32 @@ def _validate_case(model: str, description: str) -> Case:
     return case
 
 
+def _instance_case() -> Case:
+    """Model instances with date fields as input: a model-typed field and ``model_validate``."""
+    case = Case(
+        "pydantic/time/nested_field/validate",
+        validate,
+        "Instances of models with date fields, held in a model-typed field and given to "
+        "model_validate: pydantic keeps an instance of the class as it is.",
+    )
+    utc = DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.UTC))
+    berlin = DateTimeField(x=pendulum.datetime(2024, 10, 27, 2, 30, tz="Europe/Berlin"))
+    calls = [
+        ("NestedField", "instance in x", {"x": encode(utc)}),
+        ("NestedField", "instances in x and y", {"x": encode(utc), "y": encode(berlin)}),
+        ("NestedField", "dict in x", {"x": {"x": "2024-01-01T12:00:00Z"}}),
+        ("NestedField", "instance of another model in x", {"x": encode(berlin)}),
+        ("NestedField", "instance", encode(NestedField(x=utc, y=berlin))),
+        ("DatetimeField", "instance", encode(utc)),
+        ("DateTimeField", "instance", encode(berlin)),
+        ("DatetimeField", "instance of another model", encode(berlin)),
+    ]
+    for kind in ("python", "strict"):
+        for model, label, data in calls:
+            case.call(f"{model} UTC {kind} {label}", UTC_CTX, model, data, kind)
+    return case
+
+
 def _equal_case() -> Case:
     """``==`` of two instances of a model, by the clock (winter, summer) and across midnight."""
     case = Case(
@@ -718,6 +744,7 @@ def record() -> list[Case]:
         for label, value in _objects():
             any_dumps.call(f"AnyField object {label}", UTC_CTX, "AnyField", {"x": encode(value)})
         cases.append(any_dumps)
+        cases.append(_instance_case())
         for function in (validate_timezone_override, validate_timezone):
             zones = Case(
                 f"pydantic/time/zones/{function.__name__}",

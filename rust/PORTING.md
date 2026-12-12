@@ -6907,6 +6907,11 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   and a `+24:00` zone raises (above). A model of `PydanticBaseModel` is never equal to its
   round trip, because its private `_uuid` differs (`pydantic/time_models/round_trip`
   `PresenceCorrection`), so the declaration gives every instance a new `_uuid`.
+- A model instance with date fields as input (`pydantic/time/nested_field/validate`, in a
+  model-typed field and to `model_validate`): pydantic keeps an instance of the class as it
+  is, in both modes; a dict in the field is validated (strict mode refuses its text); an
+  instance of another model is `model_type`. The recorder's codec decodes the fields of an
+  instance with the date tags (`parity/pydantictimecodec.py`).
 - The model validators of `ThermalState`, `PresenceCorrection` and `AbsenceRecord` compare
   date-times in UTC, so the fold of a Berlin wall time decides
   (`pydantic/time_models/thermal_state/validate` `fold`, `absence_record/validate` `fold

@@ -1,0 +1,1328 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/nested_field/validate",
+ "function": "parity.targets.pydantictime:validate",
+ "description": "Instances of models with date fields, held in a model-typed field and given to model_validate: pydantic keeps an instance of the class as it is.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "NestedField UTC python instance in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": null
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": null
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC python instances in x and y",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "y": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None))",
+     "fields_set": ["x", "y"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ]
+      },
+      ["x", "y"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      }
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": {
+       "x": "2024-10-27T02:30:00+01:00",
+       "y": null
+      }
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}}"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC python dict in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": {
+      "x": "2024-01-01T12:00:00Z"
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, tzinfo=TzInfo(0)), y=None), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 0],
+          0,
+          ["TzInfo", 0]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": null
+      },
+      "y": null
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00Z",
+       "y": null
+      },
+      "y": null
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00Z\",\"y\":null},\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC python instance of another model in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "NestedField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid dictionary or instance of DatetimeField",
+       "input": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "ctx": {
+        "class_name": "DatetimeField"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for NestedField\nx\n  Input should be a valid dictionary or instance of DatetimeField [type=model_type, input_value=DateTimeField(x=DateTime(...urope/Berlin')), y=None), input_type=DateTimeField]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or instance of DatetimeField\",\"input\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null},\"ctx\":{\"class_name\":\"DatetimeField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC python instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": [
+     "model",
+     "NestedField",
+     {
+      "x": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 500000],
+         0,
+         ["timezone", 0, null]
+        ],
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "y": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x"],
+       null
+      ]
+     },
+     ["x", "y"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None))",
+     "fields_set": ["x", "y"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ]
+      },
+      ["x", "y"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      }
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": {
+       "x": "2024-10-27T02:30:00+01:00",
+       "y": null
+      }
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": [
+     "model",
+     "DatetimeField",
+     {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 500000],
+       0,
+       ["timezone", 0, null]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 500000],
+       0,
+       ["timezone", 0, null]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T12:00:00.500000Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DateTimeField UTC python instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": [
+     "model",
+     "DateTimeField",
+     {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-10-27T02:30:00+01:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC python instance of another model",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": [
+     "model",
+     "DateTimeField",
+     {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of DatetimeField",
+       "input": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "ctx": {
+        "class_name": "DatetimeField"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\n  Input should be a valid dictionary or instance of DatetimeField [type=model_type, input_value=DateTimeField(x=DateTime(...urope/Berlin')), y=None), input_type=DateTimeField]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of DatetimeField\",\"input\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null},\"ctx\":{\"class_name\":\"DatetimeField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC strict instance in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": null
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": null
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC strict instances in x and y",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "y": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None))",
+     "fields_set": ["x", "y"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ]
+      },
+      ["x", "y"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      }
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": {
+       "x": "2024-10-27T02:30:00+01:00",
+       "y": null
+      }
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}}"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC strict dict in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": {
+      "x": "2024-01-01T12:00:00Z"
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "NestedField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "x", "x"],
+       "msg": "Input should be a valid datetime",
+       "input": "2024-01-01T12:00:00Z",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for NestedField\nx.x\n  Input should be a valid datetime [type=datetime_type, input_value='2024-01-01T12:00:00Z', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"x\",\"x\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"2024-01-01T12:00:00Z\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC strict instance of another model in x",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": {
+     "x": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "NestedField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "x"],
+       "msg": "Input should be a valid dictionary or instance of DatetimeField",
+       "input": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "ctx": {
+        "class_name": "DatetimeField"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for NestedField\nx\n  Input should be a valid dictionary or instance of DatetimeField [type=model_type, input_value=DateTimeField(x=DateTime(...urope/Berlin')), y=None), input_type=DateTimeField]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or instance of DatetimeField\",\"input\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null},\"ctx\":{\"class_name\":\"DatetimeField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "NestedField UTC strict instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "NestedField",
+    "data": [
+     "model",
+     "NestedField",
+     {
+      "x": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 12, 0, 0, 500000],
+         0,
+         ["timezone", 0, null]
+        ],
+        "y": null
+       },
+       ["x"],
+       null
+      ],
+      "y": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         1,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": null
+       },
+       ["x"],
+       null
+      ]
+     },
+     ["x", "y"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "NestedField(x=DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None), y=DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None))",
+     "fields_set": ["x", "y"],
+     "value": [
+      "model",
+      "NestedField",
+      {
+       "x": [
+        "model",
+        "DatetimeField",
+        {
+         "x": [
+          "datetime",
+          "stdlib",
+          [2024, 1, 1, 12, 0, 0, 500000],
+          0,
+          ["timezone", 0, null]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "y": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ]
+      },
+      ["x", "y"],
+      null
+     ],
+     "dump": {
+      "x": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      "y": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      }
+     },
+     "dump_python_json": {
+      "x": {
+       "x": "2024-01-01T12:00:00.500000Z",
+       "y": null
+      },
+      "y": {
+       "x": "2024-10-27T02:30:00+01:00",
+       "y": null
+      }
+     },
+     "dump_json": "{\"x\":{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null},\"y\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": [
+     "model",
+     "DatetimeField",
+     {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 500000],
+       0,
+       ["timezone", 0, null]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 12, 0, 0, 500000, tzinfo=datetime.timezone.utc), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DatetimeField",
+      {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 12, 0, 0, 500000],
+        0,
+        ["timezone", 0, null]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 12, 0, 0, 500000],
+       0,
+       ["timezone", 0, null]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-01-01T12:00:00.500000Z",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-01-01T12:00:00.500000Z\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DateTimeField UTC strict instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": [
+     "model",
+     "DateTimeField",
+     {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('Europe/Berlin')), y=None)",
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "DateTimeField",
+      {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        1,
+        ["Timezone", "Europe/Berlin"]
+       ],
+       "y": null
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     "dump_python_json": {
+      "x": "2024-10-27T02:30:00+01:00",
+      "y": null
+     },
+     "dump_json": "{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}"
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC strict instance of another model",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": [
+     "model",
+     "DateTimeField",
+     {
+      "x": [
+       "datetime",
+       "pydantic",
+       [2024, 10, 27, 2, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ],
+      "y": null
+     },
+     ["x"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DatetimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of DatetimeField",
+       "input": [
+        "model",
+        "DateTimeField",
+        {
+         "x": [
+          "datetime",
+          "pydantic",
+          [2024, 10, 27, 2, 30, 0, 0],
+          1,
+          ["Timezone", "Europe/Berlin"]
+         ],
+         "y": null
+        },
+        ["x"],
+        null
+       ],
+       "ctx": {
+        "class_name": "DatetimeField"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for DatetimeField\n  Input should be a valid dictionary or instance of DatetimeField [type=model_type, input_value=DateTimeField(x=DateTime(...urope/Berlin')), y=None), input_type=DateTimeField]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of DatetimeField\",\"input\":{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null},\"ctx\":{\"class_name\":\"DatetimeField\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  }
+ ]
+}
