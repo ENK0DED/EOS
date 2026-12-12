@@ -901,9 +901,11 @@ cases named are in `parity/golden/pvlib/`.
   text (`AttributeError`), a word that `float()` refuses (`ValueError`) and for lists in a
   frame of dtype str (`TypeError`, or `ValueError` if the first list is empty). Every
   exception of pandas and pvlib comes before the port's own refusal. Files that the port
-  does not hold are `SamError::Unsupported`, never another table: NaN product names,
-  ints beyond signed 64 bits that stay ints, chunks of different types, a parameter name
-  twice, the lists of `ADRCoefficients` in a frame of dtype object, NUL. Chunks of
+  does not hold are refused with `SamError::Unsupported` and are meant to give no other
+  table: NaN product names, ints beyond signed 64 bits that stay ints, chunks of
+  different types, a parameter name twice, the lists of `ADRCoefficients` in a frame of
+  dtype object, NUL. The second review found texts that gave another table; the recorded
+  texts and the random ones below show none now, which is not a proof for every text. Chunks of
   different types and NUL stop the port before pvlib's steps, so they are also returned
   for files where pvlib raises later (`pvlib/pvsystem/_parse_raw_sam_df*`, `pvlib/pvsystem/retrieve_sam`,
   `pvlib/eos/cec_database`). Random texts check this beyond the recorded ones:

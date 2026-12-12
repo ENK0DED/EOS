@@ -704,7 +704,8 @@ impl SamDatabase {
     /// `read_csv` is the C parser of pandas with the options pvlib passes (see the module
     /// `readcsv`). pvlib then turns the values of a parameter `ADRCoefficients` into lists
     /// of floats. The exceptions of pandas and pvlib come first; a table that the port
-    /// does not hold is [`SamError::Unsupported`], never another table.
+    /// does not hold is refused with [`SamError::Unsupported`]. The golden cases and
+    /// random texts of the tests find no text that gives another table than pandas.
     ///
     /// # Errors
     ///
