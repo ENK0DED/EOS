@@ -54,6 +54,13 @@ PINNED = {
 # configuration.
 KEPT = ("HOME", "PATH", "TMPDIR")
 
+# numpy's settings a recording runs with (its defaults). The buffer size decides the
+# order of every sum that converts or copies its input (``rust/PORTING.md``: chunks of
+# 8192 values), the error handling whether an overflow or a division by zero is a warning
+# or an exception.
+NUMPY_BUFFER_SIZE = 8192
+NUMPY_ERRORS = {"divide": "warn", "over": "warn", "under": "ignore", "invalid": "warn"}
+
 # Where numba keeps compiled code. A path of the caller is kept: it changes no result.
 _NUMBA_CACHE = "NUMBA_CACHE_DIR"
 
@@ -107,8 +114,8 @@ def process_problems() -> list[str]:
     """Return which pinned settings are not in effect in this process.
 
     The environment says what was asked for. This looks at what Python, numba and numpy
-    made of it: a variable set after the start, or a setting changed by a target, shows
-    here.
+    made of it: a variable set after the start, or a setting changed by a target
+    (``np.setbufsize``, ``np.seterr`` without restoring), shows here.
     """
     problems = environment_problems(os.environ)
     if time.timezone != 0 or time.daylight != 0:
@@ -134,6 +141,14 @@ def process_problems() -> list[str]:
         found = getattr(config, name, None)
         if found != value:
             problems.append(f"numba's {name} is {found!r}, the reference is {value!r}")
+    import numpy as np
+
+    if np.getbufsize() != NUMPY_BUFFER_SIZE:
+        problems.append(
+            f"numpy's buffer size is {np.getbufsize()}, the reference is {NUMPY_BUFFER_SIZE}"
+        )
+    if np.geterr() != NUMPY_ERRORS:
+        problems.append(f"numpy's error handling is {np.geterr()}, the reference is {NUMPY_ERRORS}")
     return problems
 
 

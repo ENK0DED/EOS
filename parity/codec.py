@@ -12,7 +12,9 @@ objects with one reserved key (a tag):
   little-endian bytes in C order (the order of its indices), base64 encoded. Larger arrays
   that compress hold ``zlib`` (base64 of the zlib stream) instead of ``b64``. An array
   whose memory is not C-contiguous also holds ``"order": "F"`` (Fortran-contiguous) or
-  ``"order": "strided"`` with its ``strides`` in bytes.
+  ``"order": "strided"`` with its ``strides`` in bytes, and an array that cannot be
+  written to holds ``"writeable": false``. Only plain ``ndarray`` objects in aligned
+  memory and native byte order are arrays of a case, see ``_check_plain_array``.
 - ``{"$bytes": "..."}``: bytes, base64 encoded.
 - ``{"$shared": "<name>"}``: a value of the ``shared`` table of the case, see ``share``.
 
@@ -29,7 +31,7 @@ from typing import Any, Optional
 
 import numpy as np
 
-FORMAT = "eos-golden/2"
+FORMAT = "eos-golden/3"
 
 TAG_FLOAT = "$f64"
 TAG_SCALAR = "$np"
@@ -73,9 +75,16 @@ def _element_type(dtype: np.dtype) -> str:
 
     Raises:
         TypeError: If the type is not supported or not in native byte order. A byte-swapped
-            array is another input than a native one (numba does not take it), so it is not
-            converted silently.
+            array is another input than a native one (numba does not take it, and numpy
+            sums it in chunks of its buffer), so it is not converted silently.
     """
+    if not dtype.isnative:
+        raise TypeError(
+            f"element type {dtype.str} ({dtype}) is not in native byte order: numpy copies "
+            "such an array through its buffer, so its results are not those of a native "
+            "array (rust/PORTING.md), and a case holds little-endian bytes only; convert the "
+            "value in the target"
+        )
     if dtype.str not in DTYPES:
         raise TypeError(
             f"element type {dtype.str} ({dtype}) is not supported, see parity/codec.py; "
@@ -98,8 +107,41 @@ def _raw_bytes(array: np.ndarray) -> bytes:
     return raw
 
 
+def _check_plain_array(array: np.ndarray) -> None:
+    """Check that an array is one a case can hold.
+
+    Raises:
+        TypeError: If the array is an object of a subclass of ``ndarray`` (a masked array,
+            ``np.matrix``, a record array): its operations are not those of an array with
+            the same elements, and a case cannot say which class it was.
+        ValueError: If the memory of the array is not aligned (``np.frombuffer`` with an odd
+            offset, a field of a packed record): numpy copies such an array through its
+            buffer, so e.g. its sum is another one than that of the same values in aligned
+            memory, and a case cannot say that it was unaligned.
+    """
+    if type(array) is not np.ndarray:
+        kind = type(array)
+        raise TypeError(
+            f"an array of the subclass {kind.__module__}.{kind.__qualname__} is not supported: "
+            "its operations are not those of a plain ndarray with the same elements; convert "
+            "the value in the target (np.asarray, or the data and the mask as two arrays)"
+        )
+    if not array.flags.aligned:
+        raise ValueError(
+            "the memory of an array is not aligned: numpy copies such an array through its "
+            "buffer, so its results are not those of an aligned array (rust/PORTING.md), and "
+            "a case cannot say that it was unaligned; copy the array in the target"
+        )
+
+
 def _encode_array(array: np.ndarray) -> dict[str, Any]:
-    """Encode a numpy array as a ``$nd`` object."""
+    """Encode a numpy array as a ``$nd`` object.
+
+    Raises:
+        TypeError: If the array is of a subclass or of an unsupported element type.
+        ValueError: If its memory is not aligned.
+    """
+    _check_plain_array(array)
     node: dict[str, Any] = {
         "dtype": _element_type(array.dtype),
         "shape": [int(n) for n in array.shape],
@@ -110,6 +152,8 @@ def _encode_array(array: np.ndarray) -> dict[str, Any]:
         else:
             node["order"] = ORDER_STRIDED
             node["strides"] = [int(n) for n in array.strides]
+    if not array.flags.writeable:
+        node["writeable"] = False
     raw = _raw_bytes(array)
     packed = zlib.compress(raw, 9) if len(raw) >= COMPRESS_MIN_BYTES else raw
     if len(packed) < len(raw):
@@ -147,9 +191,11 @@ def encode(value: Any) -> Any:
         A structure of dict, list, str, int, bool and None that ``dumps`` writes.
 
     Raises:
-        TypeError: If the value or a part of it has an unsupported type.
+        TypeError: If the value or a part of it has an unsupported type (an array of a
+            subclass of ``ndarray`` or in another byte order among them).
         ValueError: If an int does not fit 64 bits, a dict key is a reserved tag, a string
-            cannot be written as UTF-8 or a bool array holds other bytes than 0 and 1.
+            cannot be written as UTF-8, a bool array holds other bytes than 0 and 1 or the
+            memory of an array is not aligned.
     """
     kind = type(value)
     if value is None or kind is bool:
@@ -203,7 +249,15 @@ def _tag(node: Any) -> Optional[str]:
 
 
 def array_bytes(node: dict[str, Any]) -> bytes:
-    """Return the raw bytes of the inner object of a ``$nd`` or ``$np`` value."""
+    """Return the raw bytes of the inner object of a ``$nd`` or ``$np`` value.
+
+    Raises:
+        ValueError: If the bytes cannot be read, or if the object holds them twice (as
+            ``b64`` and as ``zlib``): one of the two would be read and the other could say
+            anything.
+    """
+    if "zlib" in node and "b64" in node:
+        raise ValueError("an array holds its bytes once, as 'b64' or as 'zlib'")
     try:
         if "zlib" in node:
             return zlib.decompress(base64.b64decode(node["zlib"], validate=True))
@@ -231,9 +285,10 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
         shared: The ``shared`` table of the case, needed if the value refers to it.
 
     Returns:
-        float for ``$f64``, a numpy scalar for ``$np``, a writable numpy array for ``$nd``
-        (in Fortran order if it was recorded so; a strided array comes back C-contiguous),
-        bytes for ``$bytes``, lists and dicts for JSON arrays and objects.
+        float for ``$f64``, a numpy scalar for ``$np``, a numpy array for ``$nd`` (in
+        Fortran order if it was recorded so; a strided array comes back C-contiguous;
+        read-only if it was recorded so), bytes for ``$bytes``, lists and dicts for JSON
+        arrays and objects.
 
     Raises:
         ValueError: If the value is malformed.
@@ -249,7 +304,13 @@ def decode(node: Any, shared: Optional[dict[str, Any]] = None) -> Any:
         order = inner.get("order")
         if order not in (None, ORDER_FORTRAN, ORDER_STRIDED):
             raise ValueError(f"array order {order!r} is not supported")
-        return np.asfortranarray(array) if order == ORDER_FORTRAN else array
+        if inner.get("writeable", False) is not False:
+            raise ValueError("the key 'writeable' of an array is only written as false")
+        if order == ORDER_FORTRAN:
+            array = np.asfortranarray(array)
+        if "writeable" in inner:
+            array.flags.writeable = False
+        return array
     if tag == TAG_BYTES:
         return base64.b64decode(node[TAG_BYTES], validate=True)
     if tag == TAG_SHARED:
@@ -434,13 +495,28 @@ def dumps(document: dict[str, Any]) -> str:
     return "".join(parts)
 
 
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Return the object of a JSON text, refusing a key that occurs twice.
+
+    ``json.loads`` keeps the last value of a repeated key without a word. A file with such
+    a key has two readings, and the Rust loader rejects it.
+    """
+    node: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in node:
+            raise ValueError(f"the key {key!r} occurs twice in one object")
+        node[key] = value
+    return node
+
+
 def loads(text: str) -> dict[str, Any]:
     """Return the case of a case file text.
 
     Raises:
-        ValueError: If the text is not a case of the supported format.
+        ValueError: If the text is not a case of the supported format, or if an object of
+            it holds a key twice.
     """
-    document = json.loads(text)
+    document = json.loads(text, object_pairs_hook=_unique_keys)
     if not isinstance(document, dict) or document.get("format") != FORMAT:
         raise ValueError(f"not a golden case of format {FORMAT}")
     return document

@@ -3,7 +3,7 @@
 A target creates a ``Case`` for a function of the reference and calls the function through
 it. The case keeps the arguments as they were before each call, the result or the exception,
 the arguments the call changed, and which arguments and results were one object or shared
-memory.
+memory, before the call and after it.
 """
 
 import dataclasses
@@ -22,6 +22,11 @@ TARGET_MISTAKES = (AttributeError, ImportError, NameError)
 # Kinds of an alias group: the paths are one Python object, or arrays that share memory.
 ALIAS_SAME = "same"
 ALIAS_OVERLAP = "overlap"
+
+# A path of a part of a call: names (of an argument, a dict key, a field) and positions (in
+# a list or tuple), starting with "args" or "result". A list, so that a dict key with a dot
+# or a bracket in it cannot look like a nested value.
+PartPath = tuple[str | int, ...]
 
 
 def function_name(function: Callable[..., Any]) -> str:
@@ -50,46 +55,67 @@ def names_function(case: str, function: str) -> bool:
     )
 
 
-def _mutable_parts(value: Any, path: str, found: list[tuple[str, Any]]) -> None:
+def _mutable_parts(value: Any, path: PartPath, found: list[tuple[PartPath, Any]]) -> None:
     """Collect the parts of a value that can be changed in place, with their paths."""
     if isinstance(value, np.ndarray):
         found.append((path, value))
     elif isinstance(value, list):
         found.append((path, value))
         for position, item in enumerate(value):
-            _mutable_parts(item, f"{path}[{position}]", found)
+            _mutable_parts(item, (*path, position), found)
     elif isinstance(value, tuple):
         for position, item in enumerate(value):
-            _mutable_parts(item, f"{path}[{position}]", found)
+            _mutable_parts(item, (*path, position), found)
     elif isinstance(value, dict):
         found.append((path, value))
         for key, item in value.items():
-            _mutable_parts(item, f"{path}.{key}", found)
+            _mutable_parts(item, (*path, key), found)
     elif dataclasses.is_dataclass(value) and not isinstance(value, type):
         if not value.__dataclass_params__.frozen:  # type: ignore[attr-defined]
             found.append((path, value))
         for field in dataclasses.fields(value):
-            _mutable_parts(getattr(value, field.name), f"{path}.{field.name}", found)
+            _mutable_parts(getattr(value, field.name), (*path, field.name), found)
 
 
-def aliases(parts: list[tuple[str, Any]]) -> list[dict[str, Any]]:
+def _memory_bounds(array: np.ndarray) -> tuple[int, int]:
+    """Return the addresses of the first byte of an array and of the byte after its last."""
+    first = int(array.__array_interface__["data"][0])
+    low = high = first
+    for length, stride in zip(array.shape, array.strides, strict=True):
+        if length == 0:
+            return first, first
+        if stride < 0:
+            low += (length - 1) * stride
+        else:
+            high += (length - 1) * stride
+    return low, high + array.itemsize
+
+
+def aliases(parts: list[tuple[PartPath, Any]]) -> list[dict[str, Any]]:
     """Return the alias groups of the mutable parts of a call.
 
     Args:
         parts: Paths and objects, as ``_mutable_parts`` collects them.
 
     Returns:
-        First a group of kind ``same`` for each object that has several paths, then a group
-        of kind ``overlap`` for each set of different arrays that share memory (views).
-        Each group lists its paths in the order of ``parts``.
+        First a group of kind ``same`` for each object that has several paths, with its
+        ``paths``. Then a group of kind ``overlap`` for each set of different arrays that
+        are connected by shared elements (views), with its ``members`` in the order of
+        ``parts``: the ``path`` of each array and its ``offset``, the distance in bytes of
+        its first element from the lowest address of the group. With the shape and the
+        strides of each array (a recorded array holds both) the offsets say which elements
+        of two members are the same memory. Members need not overlap in pairs: of ``x[:2]``,
+        ``x[1:4]`` and ``x[3:]`` the first and the last share nothing.
     """
-    by_object: dict[int, list[str]] = {}
+    by_object: dict[int, list[PartPath]] = {}
     objects: dict[int, Any] = {}
     for path, part in parts:
         by_object.setdefault(id(part), []).append(path)
         objects[id(part)] = part
     groups: list[dict[str, Any]] = [
-        {"kind": ALIAS_SAME, "paths": paths} for paths in by_object.values() if len(paths) > 1
+        {"kind": ALIAS_SAME, "paths": [list(path) for path in paths]}
+        for paths in by_object.values()
+        if len(paths) > 1
     ]
     arrays = [key for key, part in objects.items() if isinstance(part, np.ndarray)]
     component = {key: key for key in arrays}
@@ -110,8 +136,20 @@ def aliases(parts: list[tuple[str, Any]]) -> list[dict[str, Any]]:
         members.setdefault(root(key), []).append(key)
     for keys in members.values():
         if len(keys) > 1:
-            paths = [path for path, part in parts if id(part) in keys]
-            groups.append({"kind": ALIAS_OVERLAP, "paths": paths})
+            lowest = min(_memory_bounds(objects[key])[0] for key in keys)
+            groups.append(
+                {
+                    "kind": ALIAS_OVERLAP,
+                    "members": [
+                        {
+                            "path": list(path),
+                            "offset": int(part.__array_interface__["data"][0]) - lowest,
+                        }
+                        for path, part in parts
+                        if id(part) in keys
+                    ],
+                }
+            )
     return groups
 
 
@@ -176,7 +214,8 @@ class Case:
         Arguments are recorded by parameter name, defaults included. An argument the call
         changed (an output array) is also recorded as it is afterwards. An exception of the
         call is recorded and not raised. Arguments and results that are one object or
-        arrays that share memory are recorded as ``aliases``.
+        arrays that share memory are recorded as ``aliases``: as the function got its
+        arguments, and as arguments and result are after the call.
 
         Output arrays must hold defined values before the call: ``np.empty`` holds whatever
         the memory held, which would be recorded as the argument.
@@ -262,9 +301,12 @@ class Case:
             count = self._sweep_count(label, swept, bound.arguments)
             record["sweep"] = {"count": count, "args": list(swept)}
         record["args"] = before
-        parts: list[tuple[str, Any]] = []
+        parts: list[tuple[PartPath, Any]] = []
         for name, value in bound.arguments.items():
-            _mutable_parts(value, f"args.{name}", parts)
+            _mutable_parts(value, ("args", name), parts)
+        # Before the call: it can put one argument into another, or replace a part. The
+        # list keeps the objects alive, so that no new object takes the identity of one.
+        aliases_before = aliases(parts)
         result: Any = None
         error: Optional[Exception] = None
         try:
@@ -281,7 +323,6 @@ class Case:
             if swept is not None:
                 self._check_sweep_result(label, record["sweep"]["count"], result)
             record["result"] = codec.encode(result)
-            _mutable_parts(result, "result", parts)
         elif swept is not None:
             raise ValueError(f"case {self.name}, {label!r}: a sweep must not raise") from error
         else:
@@ -294,9 +335,16 @@ class Case:
         }
         if changed:
             record["after"] = changed
-        shared = aliases(parts)
-        if shared:
-            record["aliases"] = shared
+        parts_after: list[tuple[PartPath, Any]] = []
+        for name, value in bound.arguments.items():
+            _mutable_parts(value, ("args", name), parts_after)
+        if error is None:
+            _mutable_parts(result, ("result",), parts_after)
+        aliases_after = aliases(parts_after)
+        if aliases_before or aliases_after:
+            record["aliases"] = {"before": aliases_before}
+            if aliases_after != aliases_before:
+                record["aliases"]["after"] = aliases_after
         self._calls.append(record)
         return result
 

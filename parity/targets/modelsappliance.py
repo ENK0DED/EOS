@@ -66,7 +66,7 @@ def _load_case() -> Case:
         "Each appliance with no start, one start, a start that is not run (negative), "
         "overlapping cycles, a cycle cut off by the end of the horizon and starts at and "
         "behind the end. Starts one slot apart, in rising and in falling order, and random "
-        f"starts of numpy default_rng({SEED}) on a cycle of very different energies: there "
+        f"starts of numpy default_rng({SEED + 1}) on a cycle of very different energies: there "
         "the result depends on the order in which the cycles are added. The output array "
         "holds other values before each call.",
     )
