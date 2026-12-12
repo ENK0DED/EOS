@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "pvlib/tools/_degrees_to_index_errors",
  "function": "parity.targets.pvlibmodel:degrees_to_index",
- "description": "pvlib.tools._degrees_to_index of coordinates outside the range by more than 1e-6 of a cell: ValueError with the coordinate formatted by %g; NaN raises the ValueError of int(). The last call of each axis is just inside.",
+ "description": "pvlib.tools._degrees_to_index of coordinates outside the range by more than 1e-6 of a cell: ValueError with the coordinate formatted by %g (with values halfway between two of its six digits: 100000.5, -100001.5, 1234.125, 999999.5, which %g rounds to the even digit); NaN raises the ValueError of int(). The last call of each axis is just inside.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -114,6 +114,39 @@
    "raises": {
     "type": "ValueError",
     "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "latitude 100000.5",
+   "args": {
+    "degrees": {"$f64": "40f86a0800000000", "repr": "100000.5"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 100000, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude -100001.5",
+   "args": {
+    "degrees": {"$f64": "c0f86a1800000000", "repr": "-100001.5"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, -100002, is out of range (90, -90)."
+   }
+  },
+  {
+   "label": "latitude 1234.125",
+   "args": {
+    "degrees": {"$f64": "4093488000000000", "repr": "1234.125"},
+    "coordinate": "latitude"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Input, 1234.12, is out of range (90, -90)."
    }
   },
   {

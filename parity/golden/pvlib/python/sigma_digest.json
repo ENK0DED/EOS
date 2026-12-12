@@ -1,0 +1,56 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/python/sigma_digest",
+ "function": "parity.targets.pvlibmodel:sigma_digest",
+ "description": "The SHA-256 of the lower case of a capital sigma next to every code point c (surrogates left out), see sigma_digest of the target: whether Python 3.13 treats c as cased or case-ignorable in the rule of the final sigma.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "U+0000 to U+007F",
+   "args": {
+    "first": 0,
+    "last": 127
+   },
+   "result": "4432cd233db5c2393e4142a820299deb47d93fee7775a0851863a1a25e54f5b6"
+  },
+  {
+   "label": "U+0080 to U+FFFF",
+   "args": {
+    "first": 128,
+    "last": 65535
+   },
+   "result": "52239bc4f4f5f02cfcd2365db1591c6a43a94bbebc501c59d1e3aed12c2cbb3b"
+  },
+  {
+   "label": "U+10000 to U+10FFFF",
+   "args": {
+    "first": 65536,
+    "last": 1114111
+   },
+   "result": "73dcab165b0b1c55137f296063d8852b6b8ec0c2cfb58f0b790034d53dde5b87"
+  }
+ ]
+}

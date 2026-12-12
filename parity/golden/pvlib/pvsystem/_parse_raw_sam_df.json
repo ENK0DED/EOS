@@ -165,6 +165,33 @@
      ]
     ]
    }
+  },
+  {
+   "label": "names only",
+   "args": {
+    "csv": "Name\nUnits\n[0]\nx\ny\n"
+   },
+   "result": {
+    "parameters": [],
+    "names": ["x", "y"],
+    "dtypes": ["float64", "float64"],
+    "values": [
+     [],
+     []
+    ]
+   }
+  },
+  {
+   "label": "ADRCoefficients without products",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\n"
+   },
+   "result": {
+    "parameters": ["ADRCoefficients"],
+    "names": [],
+    "dtypes": [],
+    "values": []
+   }
   }
  ]
 }

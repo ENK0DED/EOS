@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "pvlib/pvsystem/_parse_raw_sam_df_errors",
  "function": "parity.targets.pvlibmodel:parse_raw_sam_df",
- "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError), a first row with two fields beyond the header (ParserError). A file with a header only is an empty database; a first row with one field beyond the header makes the first column an index without a name.",
+ "description": "pvlib.pvsystem._parse_raw_sam_df of texts it cannot read: no header (EmptyDataError), a line with more fields than the header after the first line of data (ParserError), and a first column that holds numbers or truth values instead of names (AttributeError), a first row with two fields beyond the header (ParserError). A file with a header only is an empty database; a first row with one field beyond the header makes the first column an index without a name. The parameter ADRCoefficients, which pvlib turns into lists of floats: the AttributeError of a value that is not text, the ValueError of float() for a word that is not a number, and the errors of storing the lists in a frame of dtype str (TypeError, and ValueError 'assignment destination is read-only' if the first list is empty).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -209,6 +209,226 @@
    "raises": {
     "type": "AttributeError",
     "message": "Can only use .str accessor with string values, not integer"
+   }
+  },
+  {
+   "label": "ADRCoefficients, an int",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,1"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, a float",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,1.5"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'float' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, a bool",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,True"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'bool' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, missing",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'float' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, missing after a list",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1 2]\ny,"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'float' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, not a number",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1 a]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'a'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, NaN and inf in text",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[nan -inf 1_0]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, text",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1 2]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, text and a number",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1 2]\ny,3"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, Unicode spaces",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1\u20032\u001c3]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, an empty list first",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[]\ny,[1]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "assignment destination is read-only"
+   }
+  },
+  {
+   "label": "ADRCoefficients, only an empty list",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx, [ ]"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "assignment destination is read-only"
+   }
+  },
+  {
+   "label": "ADRCoefficients, an empty list later",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,[1]\ny,[]"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients, object, not a number",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[1 a],3"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'a'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, object, missing",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,,3"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'float' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, object, an int",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,1,3"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, object, a bool",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,True,b"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'bool' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, text frame",
+   "args": {
+    "csv": "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[1 2],b"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value for dtype 'str'. Value should be a string or missing value (or array of those)."
+   }
+  },
+  {
+   "label": "ADRCoefficients and a repeated parameter",
+   "args": {
+    "csv": "Name,A B,A_B,ADRCoefficients\nUnits,,,\n[0],,,\nx,1,2,3"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, an unsigned int",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,9223372036854775808"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, a big int",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,18446744073709551616"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'strip'"
+   }
+  },
+  {
+   "label": "ADRCoefficients, missing and a big int",
+   "args": {
+    "csv": "Name,ADRCoefficients\nUnits,\n[0],\nx,\ny,18446744073709551616"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'float' object has no attribute 'strip'"
    }
   }
  ]

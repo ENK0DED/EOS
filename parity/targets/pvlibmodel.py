@@ -158,6 +158,16 @@ def numpy_binary(name: str, a: np.ndarray, b: np.ndarray) -> np.ndarray:
     return getattr(np, name)(a, b)
 
 
+def numpy_broadcast(name: str, a: Any, b: Any) -> np.ndarray:
+    """Return a numpy function of two arguments: two arrays, or an array and a Python float."""
+    return np.asarray(getattr(np, name)(a, b))
+
+
+def numpy_scalars(name: str, a: float, b: float) -> Any:
+    """Return a numpy function of two arguments, applied to two numpy float scalars."""
+    return getattr(np, name)(np.float64(a), np.float64(b))
+
+
 def numpy_power(x: np.ndarray, exponent: Any) -> np.ndarray:
     """Return ``x ** exponent`` of an array and a Python number."""
     return x**exponent
@@ -242,6 +252,41 @@ def _npmath_cases() -> list[Case]:
     for name in ("maximum", "minimum", "fmax", "fmin"):
         binary.call(name, name, edge_a, edge_b)
 
+    ties = Case(
+        "pvlib/npmath/zero_ties",
+        numpy_broadcast,
+        "np.fmax, np.fmin, np.maximum and np.minimum of zeros of different sign, which "
+        "compare equal, on new output arrays: which operand an element of np.fmax and "
+        "np.fmin is depends on its position and the length of the array (the AVX2 loops "
+        "of numpy 2.4.6: elements in complete groups of four give b; of a remainder of "
+        "one, two or three elements the first two give a, the third b). np.maximum and "
+        "np.minimum give b everywhere. Arrays of 1 to 11 zeros against zeros of the other "
+        "sign in both orders, against a Python float -0.0 or 0.0 and the float against "
+        "them, and zeros among other values (NaN, ones) at every position.",
+    )
+    mixed_a = np.array([1.0, -0.0, 0.0, np.nan, -0.0, 2.0, 0.0, -0.0, 0.0, -0.0, 0.0])
+    mixed_b = np.array([0.0, 0.0, -0.0, -0.0, 0.0, 1.0, -0.0, np.nan, -0.0, 0.0, -0.0])
+    for name in ("fmax", "fmin", "maximum", "minimum"):
+        for length in range(1, 12):
+            plus = np.zeros(length)
+            minus = -np.zeros(length)
+            ties.call(f"{name}, {length} of +0 and -0", name, plus, minus)
+            ties.call(f"{name}, {length} of -0 and +0", name, minus, plus)
+            ties.call(f"{name}, {length} of +0 and float -0", name, plus, -0.0)
+            ties.call(f"{name}, {length} of -0 and float +0", name, minus, 0.0)
+            ties.call(f"{name}, float -0 and {length} of +0", name, -0.0, plus)
+            ties.call(f"{name}, mixed, {length}", name, mixed_a[:length], mixed_b[:length])
+    tie_scalars = Case(
+        "pvlib/npmath/zero_tie_scalars",
+        numpy_scalars,
+        "np.fmax, np.fmin, np.maximum and np.minimum of two numpy float scalars that are "
+        "zeros of different sign: np.fmax and np.fmin give a, np.maximum and np.minimum "
+        "give b.",
+    )
+    for name in ("fmax", "fmin", "maximum", "minimum"):
+        tie_scalars.call(f"{name}, +0 and -0", name, 0.0, -0.0)
+        tie_scalars.call(f"{name}, -0 and +0", name, -0.0, 0.0)
+
     power = Case(
         "pvlib/npmath/power",
         numpy_power,
@@ -312,7 +357,7 @@ def _npmath_cases() -> list[Case]:
             power_scalars.call(f"edges, {exponent!r}", edges, exponent)
     for exponent in (2.0, 0.5, -1.0):
         power.call(f"exponent array of {exponent!r}", base, np.full(SWEEP, exponent))
-    return [unary, scalars, binary, power, power_scalars, power_floats]
+    return [unary, scalars, binary, ties, tie_scalars, power, power_scalars, power_floats]
 
 
 # -------------------------------------------------------------------------------- spa
@@ -785,6 +830,30 @@ def _time_stamp_cases() -> list[Case]:
     basis.call("H2, ns", np.array([h2_plus], dtype="int64"), "ns", 52.52, 13.405)
     basis.call("midnights, ms", _whole(midnights, "ms"), "ms", 0.0, 180.0)
     basis.call("random, ns", randoms, "ns", -33.8688, 151.2093)
+
+    # Review 2, finding 5: pandas adds a duration to an index of nanoseconds with a check
+    # of the int64 sum (add_overflowsafe), which raises OverflowError also for a sum that
+    # is NaT, the smallest int64.
+    shift = 450_000_000_000
+    top = 2**63 - 1
+    bottom = -(2**63)
+    edges = {
+        "review 2: the last time that fits, ns": top - shift,
+        "review 2: one ns beyond, ns": top - shift + 1,
+        "review 2: the largest time, ns": top,
+    }
+    for label, time in edges.items():
+        basis.call(label, np.array([time], dtype="int64"), "ns", 52.52, 13.405)
+    edges = {
+        "review 2: the first time that fits, ns": bottom + shift + 1,
+        "review 2: a difference that is NaT, ns": bottom + shift,
+        "review 2: one ns beyond NaT, ns": bottom + shift - 1,
+        "review 2: the smallest time, ns": bottom + 1,
+    }
+    for label, time in edges.items():
+        times = np.array([time], dtype="int64")
+        physical.call(label, times, "ns", 52.52, 13.405, 38.0, raw)
+        forecast.call(label, times, "ns", 15, 0.0, 180.0, 0.0)
     return [calendar_case, forecast, physical, basis]
 
 
@@ -1070,7 +1139,9 @@ def _irradiance_cases() -> list[Case]:
         "offers (isotropic, klucher, haydavies, reindl, king, perez with the "
         "coefficients allsitescomposite1990), each with fixed and moving surfaces. The "
         "relative air mass is the one of the zenith angle, NaN below the horizon. A "
-        "model pvlib does not know raises.",
+        "model pvlib does not know raises; the name in the message is lowered by "
+        "str.lower() of Python 3.13 (letters of Unicode 15.1, a final sigma), which "
+        "also selects the model (the Kelvin sign U+212A of a name is k).",
     )
     total = Case(
         "pvlib/irradiance/get_total_irradiance",
@@ -1087,6 +1158,10 @@ def _irradiance_cases() -> list[Case]:
         total.call(f"{model}, moving, albedo per time", tilts, azimuths, sky, albedos, model)
     diffuse.call("upper case name", 30.0, 180.0, sky, "HayDavies")
     diffuse.call("unknown model", 30.0, 180.0, sky, "liujordan")
+    # Names lowered by str.lower() of Python 3.13: letters whose lower case Rust's tables
+    # of another Unicode version give otherwise, a final sigma, the Kelvin sign.
+    for name in ("\u1c89", "\ua7cb", "\u039f\u0394\u039f\u03a3", "\u03a3A.", "\u212aing", "KLUCHER"):
+        diffuse.call(f"model {name!r}", 30.0, 180.0, sky, name)
 
     components = Case(
         "pvlib/irradiance/poa_components",
@@ -2001,8 +2076,10 @@ def _location_cases() -> list[Case]:
         "pvlib/tools/_degrees_to_index_errors",
         degrees_to_index,
         "pvlib.tools._degrees_to_index of coordinates outside the range by more than "
-        "1e-6 of a cell: ValueError with the coordinate formatted by %g; NaN raises the "
-        "ValueError of int(). The last call of each axis is just inside.",
+        "1e-6 of a cell: ValueError with the coordinate formatted by %g (with values "
+        "halfway between two of its six digits: 100000.5, -100001.5, 1234.125, 999999.5, "
+        "which %g rounds to the even digit); NaN raises the ValueError of int(). The last "
+        "call of each axis is just inside.",
     )
     for degrees in (
         90.05,
@@ -2013,6 +2090,9 @@ def _location_cases() -> list[Case]:
         -1.2345e-5 - 90.0,
         np.inf,
         np.nan,
+        100000.5,
+        -100001.5,
+        1234.125,
         90.00000008,
     ):
         outside.call(f"latitude {degrees!r}", degrees, "latitude")
@@ -2217,6 +2297,91 @@ def repr_digest(first: int, last: int, size: int) -> str:
     return digest.hexdigest()
 
 
+def _long_text(parts: list[tuple[str, int]]) -> str:
+    """Return the text of pieces, each repeated: ``[(piece, count), ...]``.
+
+    The Rust tests build the same texts (``long_text`` of their helpers), so that a case
+    file does not hold texts of a megabyte.
+    """
+    return "".join(piece * count for piece, count in parts)
+
+
+def float_long(parts: list[tuple[str, int]]) -> float:
+    """Return ``float(text)`` of Python for a long text built by ``_long_text``."""
+    return float(_long_text(parts))
+
+
+def lower_each(texts: list[str]) -> list[str]:
+    """Return ``text.lower()`` of Python for each text."""
+    return [text.lower() for text in texts]
+
+
+def lower_digest(first: int, last: int, size: int) -> str:
+    """Return the SHA-256 of ``str.lower`` of the code points in a range, ``size`` to a string.
+
+    The results are UTF-8, each followed by a line feed.
+    """
+    characters = list(_code_points(first, last))
+    digest = hashlib.sha256()
+    for start in range(0, len(characters), size):
+        digest.update("".join(characters[start : start + size]).lower().encode() + b"\n")
+    return digest.hexdigest()
+
+
+def sigma_digest(first: int, last: int) -> str:
+    """Return the SHA-256 of the lower case of a capital sigma next to each code point.
+
+    For a character ``c``: ``("A" + c + "\u03a3").lower()``, ``("A\u03a3" + c).lower()``
+    and ``("A\u03a3" + c + "b").lower()``, UTF-8, each followed by a line feed. Whether the
+    sigma becomes the final form depends on whether ``c`` is cased or case-ignorable for
+    Python, which these three texts tell apart.
+    """
+    digest = hashlib.sha256()
+    for character in _code_points(first, last):
+        for text in ("A" + character + "\u03a3", "A\u03a3" + character, "A\u03a3" + character + "b"):
+            digest.update(text.lower().encode() + b"\n")
+    return digest.hexdigest()
+
+
+# Long texts for float() and the number parser of pandas: mantissas of a million digits
+# whose exponent brings them back to ordinary numbers, ties and their neighbours far
+# behind the 17th digit, and exponents with a million leading zeros.
+_LONG_NUMBERS = {
+    "410 and a million zeros, e-1000000": [("410", 1), ("0", 1000000), ("e-1000000", 1)],
+    "1 and a million zeros, e-1000000": [("1", 1), ("0", 1000000), ("e-1000000", 1)],
+    "0. a million zeros 1e1000000": [("0.", 1), ("0", 1000000), ("1e1000000", 1)],
+    "-0. a million zeros 1e1000000": [("-0.", 1), ("0", 1000000), ("1e1000000", 1)],
+    "+1 and a million zeros, e-1000000": [("+1", 1), ("0", 1000000), ("e-1000000", 1)],
+    "1.2 repeated, e-1000000": [("1", 1), ("2", 1000000), ("e-1000000", 1)],
+    "2**53 + 1 and a million zeros, e-1000000 (a tie)": [
+        ("9007199254740993", 1),
+        ("0", 1000000),
+        ("e-1000000", 1),
+    ],
+    "2**53 + 1 and a million zeros and 1, e-1000001": [
+        ("9007199254740993", 1),
+        ("0", 1000000),
+        ("1e-1000001", 1),
+    ],
+    "1 + 2**-53 (a tie) and a million zeros": [
+        ("1.00000000000000011102230246251565404236316680908203125", 1),
+        ("0", 1000000),
+    ],
+    "1 + 2**-53, a million zeros and 1": [
+        ("1.00000000000000011102230246251565404236316680908203125", 1),
+        ("0", 1000000),
+        ("1", 1),
+    ],
+    "a million leading zeros, 1.5": [("0", 1000000), ("1.5", 1)],
+    "1e, a million zeros, 5": [("1e", 1), ("0", 1000000), ("5", 1)],
+    "1e-, a million zeros, 5": [("1e-", 1), ("0", 1000000), ("5", 1)],
+    "1 and a million zeros": [("1", 1), ("0", 1000000)],
+    "0. a million zeros 1": [("0.", 1), ("0", 1000000), ("1", 1)],
+    "1 and 400 zeros, e-400": [("1", 1), ("0", 400), ("e-400", 1)],
+    "1 and 70000 zeros, e-70000": [("1", 1), ("0", 70000), ("e-70000", 1)],
+}
+
+
 # Pieces of texts for float(): digits, signs, points, exponents, underscores, the words
 # of infinity and NaN, hexadecimal, ASCII and Unicode white space, Unicode digits (Arabic
 # Indic, Devanagari, full width, mathematical bold), characters that look like digits but
@@ -2299,10 +2464,63 @@ def _python_string_cases() -> list[Case]:
     )
     for first, last in planes:
         repr_codes.call(f"U+{first:04X} to U+{last:04X}", first, last, 64)
-    return [floats, float_codes, reprs, repr_codes]
+
+    long_floats = Case(
+        "pvlib/python/float_long",
+        float_long,
+        "float(text) of Python 3.13 for long texts that _long_text of the target builds "
+        "from pieces and counts: mantissas of a million digits with an exponent that "
+        "brings them back to ordinary numbers (review finding 2: '410' followed by a "
+        "million zeros and e-1000000 is 410.0), ties and their neighbours a million digits "
+        "behind the 17th, exponents with a million leading zeros, overflow and underflow.",
+    )
+    for label, parts in _LONG_NUMBERS.items():
+        long_floats.call(label, parts)
+
+    lowered = Case(
+        "pvlib/python/lower",
+        lower_each,
+        "str.lower() of Python 3.13 for strings: the letters of review finding 8 (U+1C89, "
+        "U+A7CB, capitals of Unicode 16 that Python 3.13 with Unicode 15.1 leaves alone), "
+        "the capital sigma at "
+        "the end of a word, before case-ignorable characters and alone, the dotted capital "
+        "I (two characters in lower case) and the Kelvin sign.",
+    )
+    lowered.call(
+        "examples",
+        [
+            "\u1c89", "\ua7cb", "\u039f\u0394\u039f\u03a3", "\u039f\u0394\u039f\u03a3 \u039f\u0394\u039f\u03a3",
+            "\u03a3", "A\u03a3", "\u03a3A", "A\u03a3.", "A\u03a3'", "A'\u03a3", "A\u03a3'B", "A\u03a3\u0301",
+            "A\u0301\u03a3", "1\u03a3", "A\u03a3\u03a3", "\u0130", "I\u0307", "\u212aing", "HayDavies",
+            "\u1e9e", "\u2c2f", "\U0001e921", "",
+        ],
+    )  # fmt: skip
+    lower_codes = Case(
+        "pvlib/python/lower_digest",
+        lower_digest,
+        "The SHA-256 of str.lower() of every code point (surrogates left out), 64 to a "
+        "string, see lower_digest of the target: the lower case mapping of Python 3.13.",
+    )
+    sigma_codes = Case(
+        "pvlib/python/sigma_digest",
+        sigma_digest,
+        "The SHA-256 of the lower case of a capital sigma next to every code point c "
+        "(surrogates left out), see sigma_digest of the target: whether Python 3.13 "
+        "treats c as cased or case-ignorable in the rule of the final sigma.",
+    )
+    for first, last in planes:
+        lower_codes.call(f"U+{first:04X} to U+{last:04X}", first, last, 64)
+        sigma_codes.call(f"U+{first:04X} to U+{last:04X}", first, last)
+    return [floats, float_codes, reprs, repr_codes, long_floats, lowered, lower_codes, sigma_codes]
 
 
 # ------------------------------------------------------------------- the SAM databases
+
+
+def _text_bytes(text: str) -> bytes:
+    """Return a text as its UTF-8 bytes after their number and a colon: ``3:abc``."""
+    encoded = text.encode()
+    return str(len(encoded)).encode() + b":" + encoded
 
 
 def _cell(value: Any) -> bytes:
@@ -2315,7 +2533,7 @@ def _cell(value: Any) -> bytes:
     if isinstance(value, float):
         return b"n\n" if value != value else b"f" + struct.pack("<d", value).hex().encode() + b"\n"
     if isinstance(value, str):
-        return b"s" + value.encode() + b"\n"
+        return b"s" + _text_bytes(value) + b"\n"
     raise TypeError(f"{type(value).__name__} in a SAM database")
 
 
@@ -2325,8 +2543,11 @@ def _digest(table: pd.DataFrame) -> dict[str, Any]:
     A database has too many values for a case file. ``rows`` holds the SHA-256 of the
     values of each parameter over all products, every value as ``_cell`` writes it: a
     letter for the type (b bool, i int, f float, n NaN, s str), the value (floats as the
-    hex of their bytes) and a line feed. ``kinds`` counts the types per parameter in
-    that order, ``names`` is the SHA-256 of the product names joined by line feeds.
+    hex of their bytes, texts after the number of their UTF-8 bytes and a colon) and a
+    line feed. ``kinds`` counts the types per parameter in that order. ``names`` is the
+    SHA-256 of the product names, each written as ``_text_bytes`` and followed by a line
+    feed, ``dtypes`` the SHA-256 of the dtypes of the products, each followed by a line
+    feed: neither can be the digest of other names or texts.
     """
     rows = []
     kinds = []
@@ -2340,10 +2561,12 @@ def _digest(table: pd.DataFrame) -> dict[str, Any]:
             ]
         )
     names = [str(name) for name in table.columns]
+    dtypes = [str(table.iloc[:, column].dtype) for column in range(table.shape[1])]
     return {
         "parameters": [str(parameter) for parameter in table.index],
         "count": len(names),
-        "names": hashlib.sha256("\n".join(names).encode()).hexdigest(),
+        "names": hashlib.sha256(b"".join(_text_bytes(name) + b"\n" for name in names)).hexdigest(),
+        "dtypes": hashlib.sha256("".join(dtype + "\n" for dtype in dtypes).encode()).hexdigest(),
         "rows": rows,
         "kinds": kinds,
     }
@@ -2379,6 +2602,14 @@ def parse_raw_sam_df(csv: str) -> dict[str, Any]:
     return _contents(pvsystem._parse_raw_sam_df(io.StringIO(csv)))
 
 
+def parse_raw_sam_df_long(parts: list[tuple[str, int]]) -> dict[str, Any]:
+    """Return ``parse_raw_sam_df`` of a file whose product x has a long value of A.
+
+    The value is the text ``_long_text`` builds from the pieces.
+    """
+    return parse_raw_sam_df("Name,A\nUnits,\n[0],\nx," + _long_text(parts) + "\n")
+
+
 def cec_database(device_type: str) -> dict[str, Any]:
     """Return the digest of the database ``_update_cec_database`` of the reference builds."""
     modules, inverters = _databases()
@@ -2409,6 +2640,45 @@ class _Provider:
 
     def __init__(self, config: Any = None) -> None:
         self.config = config
+
+
+def series_values(values: list[Any], dtype: str) -> list[Any]:
+    """Return the values of ``pd.Series(values, dtype=dtype)``, as Python values."""
+    return [_plain(value) for value in pd.Series(values, dtype=dtype).tolist()]
+
+
+def _merged(texts: list[str]) -> pd.DataFrame:
+    """Return the database ``_update_cec_database`` merges from SAM library files.
+
+    The first file without its repeated names, then for each further file the products
+    whose names the database does not hold yet, appended with ``pd.concat``.
+    """
+    database = pvsystem._parse_raw_sam_df(io.StringIO(texts[0]))
+    database = database.loc[:, ~database.columns.duplicated()]
+    for text in texts[1:]:
+        other = pvsystem._parse_raw_sam_df(io.StringIO(text))
+        cols_to_keep = [col for col in other.columns if col not in database.columns]
+        database = pd.concat([database, other[cols_to_keep]], axis=1)
+    return database
+
+
+def models_of_texts(target_power: Any, texts: list[str], device_type: str) -> dict[str, Any]:
+    """Return the power ratings and the closest product of a database merged from texts.
+
+    ``powers`` are ``PVForecastPVLib._get_model_power`` of each product in the order of
+    the columns, ``closest`` is the name ``_find_closest_model`` finds for the target.
+    """
+    database = _merged(texts)
+    provider = _Provider()
+    found = provider._find_closest_model(target_power, database, device_type)
+    return {
+        "dtypes": [str(database.iloc[:, column].dtype) for column in range(database.shape[1])],
+        "powers": [
+            _plain(provider._get_model_power(database.iloc[:, column], device_type))
+            for column in range(database.shape[1])
+        ],
+        "closest": None if found is None else str(found.name),
+    }
 
 
 def _table(models: dict[str, dict[str, Any]]) -> pd.DataFrame:
@@ -2452,6 +2722,12 @@ def get_model(model_spec: Any, device_type: str) -> Any:
             model_spec, modules if device_type == "module" else inverters, device_type
         )
     )
+
+
+def get_model_long(parts: list[tuple[str, int]], device_type: str) -> Any:
+    """Return the name ``get_model`` finds for a long text built by ``_long_text``."""
+    found = get_model(_long_text(parts), device_type)
+    return None if found is None else found["name"]
 
 
 SAM_FILES = (
@@ -2500,6 +2776,8 @@ _SAM_TEXTS = {
         "A,0x10,1_000,nan,1 2\n"
         "B,16,1000,Infinity,3\n"
     ),
+    "names only": "Name\nUnits\n[0]\nx\ny\n",
+    "ADRCoefficients without products": "Name,ADRCoefficients\nUnits,\n[0],\n",
 }
 
 
@@ -2658,7 +2936,8 @@ def _unsupported(text: str) -> str:
     """Return why SamDatabase.parse does not read a text that pandas reads, or ''.
 
     The reasons are those of ``Unsupported`` in rust/crates/eos-pvlib/src/sam.rs, found
-    with pandas itself.
+    with pandas itself. A text can have several, joined by commas; the port names one of
+    them. A text pvlib raises for has none: the port raises the same exception.
     """
     if "\0" in text:
         return "NUL"
@@ -2666,18 +2945,19 @@ def _unsupported(text: str) -> str:
         table = pvsystem._parse_raw_sam_df(io.StringIO(text))
     except Exception:  # noqa: BLE001 - pvlib raises the error the port raises too
         return ""
+    reasons = []
     if any(isinstance(name, float) for name in table.columns):
-        return "name missing"
+        reasons.append("name missing")
     if any(
         isinstance(_plain(value), int) and not -(2**63) <= _plain(value) < 2**63
         for value in table.to_numpy().ravel()
     ):
-        return "ints beyond 64 bits"
+        reasons.append("ints beyond signed 64 bits")
     if table.index.duplicated().any():
-        return "repeated parameter"
-    if "ADRCoefficients" in table.index:
-        return "ADRCoefficients"
-    return ""
+        reasons.append("repeated parameter")
+    if "ADRCoefficients" in table.index and table.shape[1] > 0:
+        reasons.append("ADRCoefficients")
+    return ", ".join(reasons)
 
 
 _BLOCK = 256 * 1024
@@ -2757,11 +3037,51 @@ def _parse_raw_sam_df_texts(count: int, salt: int) -> Case:
         "label with 'unsupported' marks a text the port does not read, recorded with the "
         "reason only (see _unsupported).",
     )
+    head = "Name,A\nUnits,\n[0],\n"
+    big = "18446744073709551616"
+    unsigned = "9223372036854775808"
     review = {
         "review: quoted line break": 'Name,A\nUnits,\n[0],\nx,"a\nb"\n',
         "review: unterminated quote": 'Name,A\nUnits,\n[0],\nx,"a\n',
         "review: line of blanks": "Name,A\nUnits,\n[0],\nx,1\n   \ny,2\n",
         "review: one dtype after the transpose": "Name,A,B\nUnits,,\n[0],,\nx,1,2.5\n",
+        # Review 2, finding 3: names after an int overflow are read without missing
+        # values, and pandas infers the types of the index a second time.
+        "review 2: NA among names after an overflow": f"{head}NA,1\n{big},2\nx,3",
+        "review 2: names that are a big int and a float": f"{head}{big},1\n3.5,2",
+        "review 2: -0 and an unsigned int": f"{head}-0,1\n{unsigned},2",
+        "review 2: NA, an unsigned and a signed int": f"{head}NA,1\n{unsigned},2\n-1,3",
+        "review 2: an unsigned int, NA and a signed int": f"{head}{unsigned},1\nNA,2\n-1,3",
+        "review 2: an unsigned int and an empty name": f"{head}{unsigned},1\n,2",
+        "review 2: an unsigned int and -x": f"{head}{unsigned},1\n-x,2",
+        "review 2: an unsigned int and -0": f"{head}{unsigned},1\n-0,2",
+        "review 2: an unsigned int and a float": f"{head}{unsigned},1\n1.0,2",
+        "review 2: big ints, an unsigned int and NA": f"{head}{big},1\n{unsigned},2\nNA,3",
+        "review 2: a big int and -1, unsigned": f"{head}{big},1\n-1,2\n{unsigned},3",
+        "review 2: a big int, True and NA": f"{head}{big},1\nTrue,2\nNA,3",
+        "review 2: a big int, an empty name and x": f"{head}{big},1\n,2\nx,3",
+        "review 2: a big int and 0x10": f"{head}{big},1\n0x10,2",
+        "review 2: a big int and inf": f"{head}{big},1\ninf,2",
+        "review 2: a big int and 1e5": f"{head}{big},1\n1e5,2",
+        "review 2: a big int and blanks around 12": f"{head}{big},1\n 12 ,2",
+        "review 2: a big int and +5": f"{head}{big},1\n+5,2",
+        "review 2: a big int and +1.5 with a blank": f"{head}{big},1\n+1.5 ,2",
+        "review 2: a big int and -1.#IND": f"{head}{big},1\n-1.#IND,2",
+        "review 2: a big int, #N/A and 1.5": f"{head}{big},1\n#N/A,2\n1.5,3",
+        "review 2: a big int and a name of 4301 digits": f"{head}{big},1\n{'1' * 4301},2",
+        "review 2: an unsigned int and a name of 4301 digits": f"{head}{unsigned},1\n{'1' * 4301},2",
+        "review 2: an index without a name, NA after an overflow": (
+            f"Name,A\nUnits,\n[0],\nNA,1,2\n{big},3,4\nx,5,6"
+        ),
+        "review 2: ADRCoefficients in an object frame": (
+            "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[1 2],3\ny, [ 1_0 -2e3 ] ,4\nz,[],5"
+        ),
+        "review 2: ADRCoefficients of text in an object frame": (
+            "Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[1 2],3\ny,4,5\nz,5.5,6"
+        ),
+        "review 2: ADRCoefficients and a big int": (
+            f"Name,ADRCoefficients,B\nUnits,,\n[0],,\nx,[1 2],{big}"
+        ),
     }
     rng = _rng(salt)
     generated = {f"text {number}": _fuzz_text(rng) for number in range(count)}
@@ -2806,7 +3126,12 @@ def _database_cases() -> list[Case]:
         "of data (ParserError), and a first column that holds numbers or truth values "
         "instead of names (AttributeError), a first row with two fields beyond the header "
         "(ParserError). A file with a header only is an empty database; a first row with "
-        "one field beyond the header makes the first column an index without a name.",
+        "one field beyond the header makes the first column an index without a name. "
+        "The parameter ADRCoefficients, which pvlib turns into lists of floats: the "
+        "AttributeError of a value that is not text, the ValueError of float() for a "
+        "word that is not a number, and the errors of storing the lists in a frame of "
+        "dtype str (TypeError, and ValueError 'assignment destination is read-only' if "
+        "the first list is empty).",
     )
     broken.call("empty", "")
     broken.call("blank lines only", "\n\n")
@@ -2826,6 +3151,35 @@ def _database_cases() -> list[Case]:
     broken.call("names are big ints", f"Name,A\nUnits,\n[0],\n{big},1\n-{big},2\n")
     broken.call("names are big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1\nNA,2\n")
     broken.call("an index of big ints and NaN", f"Name,A\nUnits,\n[0],\n{big},1,2\nNA,3,4\n")
+    adr = "Name,ADRCoefficients\nUnits,\n[0],\n"
+    adr_b = "Name,ADRCoefficients,B\nUnits,,\n[0],,\n"
+    for label, text in {
+        "ADRCoefficients, an int": f"{adr}x,1",
+        "ADRCoefficients, a float": f"{adr}x,1.5",
+        "ADRCoefficients, a bool": f"{adr}x,True",
+        "ADRCoefficients, missing": f"{adr}x,",
+        "ADRCoefficients, missing after a list": f"{adr}x,[1 2]\ny,",
+        "ADRCoefficients, not a number": f"{adr}x,[1 a]",
+        "ADRCoefficients, NaN and inf in text": f"{adr}x,[nan -inf 1_0]",
+        "ADRCoefficients, text": f"{adr}x,[1 2]",
+        "ADRCoefficients, text and a number": f"{adr}x,[1 2]\ny,3",
+        "ADRCoefficients, Unicode spaces": f"{adr}x,[1\u20032\x1c3]",
+        "ADRCoefficients, an empty list first": f"{adr}x,[]\ny,[1]",
+        "ADRCoefficients, only an empty list": f"{adr}x, [ ]",
+        "ADRCoefficients, an empty list later": f"{adr}x,[1]\ny,[]",
+        "ADRCoefficients, object, not a number": f"{adr_b}x,[1 a],3",
+        "ADRCoefficients, object, missing": f"{adr_b}x,,3",
+        "ADRCoefficients, object, an int": f"{adr_b}x,1,3",
+        "ADRCoefficients, object, a bool": f"{adr_b}x,True,b",
+        "ADRCoefficients, text frame": f"{adr_b}x,[1 2],b",
+        "ADRCoefficients and a repeated parameter": (
+            "Name,A B,A_B,ADRCoefficients\nUnits,,,\n[0],,,\nx,1,2,3"
+        ),
+        "ADRCoefficients, an unsigned int": f"{adr}x,{2**63}",
+        "ADRCoefficients, a big int": f"{adr}x,{big}",
+        "ADRCoefficients, missing and a big int": f"{adr}x,\ny,{big}",
+    }.items():
+        broken.call(label, text)
 
     fuzzed = _parse_raw_sam_df_texts(400, 23)
 
@@ -2893,6 +3247,11 @@ def _database_cases() -> list[Case]:
     power.call("module with text times float", {"I_mp_ref": "ab", "V_mp_ref": 2.0}, "module")
     power.call("module with text times text", {"I_mp_ref": "ab", "V_mp_ref": "c"}, "module")
     power.call("module with int and float", {"I_mp_ref": 9, "V_mp_ref": 41.5}, "module")
+    power.call("module with bool times float", {"I_mp_ref": True, "V_mp_ref": 41.5}, "module")
+    power.call("module with float times bool", {"I_mp_ref": 41.5, "V_mp_ref": True}, "module")
+    power.call("module with False times float", {"I_mp_ref": False, "V_mp_ref": 41.5}, "module")
+    power.call("module with float times False", {"I_mp_ref": -2.5, "V_mp_ref": False}, "module")
+    power.call("module with bool times NaN", {"I_mp_ref": True, "V_mp_ref": np.nan}, "module")
     power.call("int64 module", {"I_mp_ref": 9, "V_mp_ref": 41}, "module", "int64")
     power.call(
         "int64 module that wraps", {"I_mp_ref": 2**40, "V_mp_ref": 2**40 + 3}, "module", "int64"
@@ -2928,6 +3287,52 @@ def _database_cases() -> list[Case]:
     # floats both would be 256 from it and A, the first, would win.
     exact = {"A": {"STC": float(2**60 + 256)}, "B": {"STC": 2**60 + 200}}
     closest.call("ints compared exactly", 2**60, exact, "module")
+
+    merged = Case(
+        "pvlib/eos/models_of_texts",
+        models_of_texts,
+        "The power ratings (PVForecastPVLib._get_model_power) of the products of a "
+        "database merged from SAM library texts as _update_cec_database merges them (see "
+        "_merged of the target), their dtypes, and the name _find_closest_model finds for "
+        "a target. A product whose parameters pandas reads as a bool and a float, and the "
+        "two files of the second review in both orders: a Python int rating (object "
+        "dtype, a big int and text) and a numpy float rating (float64), compared with an "
+        "int target as numpy compares them (the int rounded to a float).",
+    )
+    rated = "Name,I_mp_ref,V_mp_ref\nU,,\nV,,\n"
+    merged.call("bool times float", 1, [f"{rated}x,True,41.5\n"], "module")
+    merged.call("False times float", 1, [f"{rated}x,False,41.5\ny,True,2.5\n"], "module")
+    merged.call("float times bool", 1, [f"{rated}x,1.5,True\n"], "module")
+    merged.call("float times bools", 1, [f"{rated}x,1.5,True\ny,2.5,False\n"], "module")
+    exact_int = "Name,STC,X\nU,,\nV,,\nA,9007199254740993,text\n"
+    numpy_float = "Name,STC,X\nU,,\nV,,\nB,9007199254740992.0,1.0\n"
+    merged.call("a Python int, then a numpy float", 0, [exact_int, numpy_float], "module")
+    merged.call("a numpy float, then a Python int", 0, [numpy_float, exact_int], "module")
+    merged.call(
+        "a numpy float, then a Python int, float target", 0.0, [numpy_float, exact_int], "module"
+    )
+    merged.call(
+        "a Python int, then a numpy float, big target",
+        2**53 + 1,
+        [exact_int, numpy_float],
+        "module",
+    )
+
+    coerced = Case(
+        "pvlib/pandas/series_values",
+        series_values,
+        "The values of pd.Series(values, dtype=dtype): how pandas stores Python values in "
+        "a series of the dtypes of a SAM database, the conversions and the errors "
+        "(ValueError, OverflowError) that SamDatabase::from_models follows.",
+    )
+    for dtype, values in {
+        "float64": [[9], [True], [False, 2], [1.5], ["1.5"], ["x"], [None], [2**63 - 1]],
+        "int64": [[9.0], [True], [9.5], [np.nan], [float(2**63)], [-(2**63)], ["7"]],
+        "bool": [[9], [np.nan], [0.0], [0], ["x"], [""], [None]],
+        "str": [[9], [np.nan], [1.5], [True], [None], ["x"]],
+    }.items():
+        for value in values:
+            coerced.call(f"{dtype} {value!r}", value, dtype)
 
     lookup = Case(
         "pvlib/eos/_get_model",
@@ -2970,7 +3375,47 @@ def _database_cases() -> list[Case]:
         "Sungrow: SH25T",
     ):
         lookup.call(f"inverter {spec!r}", spec, "inverter")
-    return [files, texts, broken, fuzzed, large, database, models, power, closest, lookup]
+
+    long_texts = Case(
+        "pvlib/pvsystem/_parse_raw_sam_df_long",
+        parse_raw_sam_df_long,
+        "pvlib.pvsystem._parse_raw_sam_df of a file whose one value is a long number, "
+        "built from pieces (text, count) at the time of the test (_long_text of the "
+        "target): mantissas and exponents of a million digits, which pandas reads correctly "
+        "rounded and with an exponent that stops growing at 0x10000000.",
+    )
+    for label, parts in _LONG_NUMBERS.items():
+        long_texts.call(label, parts)
+
+    long_models = Case(
+        "pvlib/eos/_get_model_long",
+        get_model_long,
+        "The name PVForecastPVLib._get_model finds in the module database of the reference "
+        "for a power rating as a long text (see pvlib/python/float_long), or None.",
+    )
+    for label in (
+        "410 and a million zeros, e-1000000",
+        "0. a million zeros 1e1000000",
+        "1.2 repeated, e-1000000",
+        "2**53 + 1 and a million zeros, e-1000000 (a tie)",
+    ):
+        long_models.call(label, _LONG_NUMBERS[label], "module")
+    return [
+        files,
+        texts,
+        broken,
+        fuzzed,
+        large,
+        database,
+        models,
+        power,
+        closest,
+        merged,
+        coerced,
+        lookup,
+        long_texts,
+        long_models,
+    ]
 
 
 # --------------------------------------------------- model chain and the EOS call sites
@@ -3582,6 +4027,23 @@ def _chain_cases() -> list[Case]:
             13.405,
             raw,
             [TEST_PLANE, {**TEST_PLANE, setting: None}],
+        )
+    # Review 2, finding 9: settings left out take the defaults of PVForecastPlaneSetting
+    # (surface_tilt 30, surface_azimuth 180, one module per string, one string), unlike
+    # settings given as None.
+    for omitted in (
+        ("surface_tilt",),
+        ("surface_azimuth",),
+        ("modules_per_string", "strings_per_inverter"),
+        ("surface_tilt", "surface_azimuth", "userhorizon", "inverter_paco", "loss"),
+    ):
+        power.call(
+            f"plane without {', '.join(omitted)}",
+            winter,
+            52.52,
+            13.405,
+            raw,
+            [{key: value for key, value in TEST_PLANE.items() if key not in omitted}],
         )
     power.call(
         "mounting place", winter, 52.52, 13.405, raw, [{**TEST_PLANE, "mountingplace": "Roof"}]

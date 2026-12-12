@@ -177,6 +177,74 @@
     "dni_extra": {"$shared": "s8"},
     "airmass_relative": {"$shared": "s9"}
    }
+  },
+  {
+   "label": "review 2: the first time that fits, ns",
+   "args": {
+    "nanoseconds": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "ARQXxmgAAIA="}},
+    "unit": "ns",
+    "resolution_minutes": 15,
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "4066800000000000", "repr": "180.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "result": {
+    "solar_position": {
+     "apparent_zenith": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "EPlA6mYCFEA="}},
+     "zenith": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "kLO2r+IDFEA="}},
+     "apparent_elevation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "b/Bbkdk/VUA="}},
+     "elevation": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "x5QE1cE/VUA="}},
+     "azimuth": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZNAi/GRNcUA="}},
+     "equation_of_time": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAA9Z02gHEA="}}
+    },
+    "dni_extra": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "KDMkTTUslUA="}},
+    "airmass_relative": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "x8BBCF0O8D8="}}
+   }
+  },
+  {
+   "label": "review 2: a difference that is NaT, ns",
+   "args": {
+    "nanoseconds": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "ABQXxmgAAIA="}},
+    "unit": "ns",
+    "resolution_minutes": 15,
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "4066800000000000", "repr": "180.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "review 2: one ns beyond NaT, ns",
+   "args": {
+    "nanoseconds": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "/xMXxmgAAIA="}},
+    "unit": "ns",
+    "resolution_minutes": 15,
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "4066800000000000", "repr": "180.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
+  },
+  {
+   "label": "review 2: the smallest time, ns",
+   "args": {
+    "nanoseconds": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAIA="}},
+    "unit": "ns",
+    "resolution_minutes": 15,
+    "latitude": {"$f64": "0000000000000000", "repr": "0.0"},
+    "longitude": {"$f64": "4066800000000000", "repr": "180.0"},
+    "altitude": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "Overflow in int64 addition"
+   }
   }
  ]
 }

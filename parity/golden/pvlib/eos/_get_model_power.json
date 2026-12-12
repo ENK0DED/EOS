@@ -236,6 +236,66 @@
    "result": {"$f64": "4077580000000000", "repr": "373.5"}
   },
   {
+   "label": "module with bool times float",
+   "args": {
+    "params": {
+     "I_mp_ref": true,
+     "V_mp_ref": {"$f64": "4044c00000000000", "repr": "41.5"}
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "4044c00000000000", "repr": "41.5"}
+  },
+  {
+   "label": "module with float times bool",
+   "args": {
+    "params": {
+     "I_mp_ref": {"$f64": "4044c00000000000", "repr": "41.5"},
+     "V_mp_ref": true
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "4044c00000000000", "repr": "41.5"}
+  },
+  {
+   "label": "module with False times float",
+   "args": {
+    "params": {
+     "I_mp_ref": false,
+     "V_mp_ref": {"$f64": "4044c00000000000", "repr": "41.5"}
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "0000000000000000", "repr": "0.0"}
+  },
+  {
+   "label": "module with float times False",
+   "args": {
+    "params": {
+     "I_mp_ref": {"$f64": "c004000000000000", "repr": "-2.5"},
+     "V_mp_ref": false
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "8000000000000000", "repr": "-0.0"}
+  },
+  {
+   "label": "module with bool times NaN",
+   "args": {
+    "params": {
+     "I_mp_ref": true,
+     "V_mp_ref": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "device_type": "module",
+    "dtype": "object"
+   },
+   "result": {"$f64": "7ff8000000000000", "repr": "nan"}
+  },
+  {
    "label": "int64 module",
    "args": {
     "params": {

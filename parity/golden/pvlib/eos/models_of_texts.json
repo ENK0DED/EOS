@@ -1,0 +1,158 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/eos/models_of_texts",
+ "function": "parity.targets.pvlibmodel:models_of_texts",
+ "description": "The power ratings (PVForecastPVLib._get_model_power) of the products of a database merged from SAM library texts as _update_cec_database merges them (see _merged of the target), their dtypes, and the name _find_closest_model finds for a target. A product whose parameters pandas reads as a bool and a float, and the two files of the second review in both orders: a Python int rating (object dtype, a big int and text) and a numpy float rating (float64), compared with an int target as numpy compares them (the int rounded to a float).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "bool times float",
+   "args": {
+    "target_power": 1,
+    "texts": ["Name,I_mp_ref,V_mp_ref\nU,,\nV,,\nx,True,41.5\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object"],
+    "powers": [
+     {"$f64": "4044c00000000000", "repr": "41.5"}
+    ],
+    "closest": "x"
+   }
+  },
+  {
+   "label": "False times float",
+   "args": {
+    "target_power": 1,
+    "texts": ["Name,I_mp_ref,V_mp_ref\nU,,\nV,,\nx,False,41.5\ny,True,2.5\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object", "object"],
+    "powers": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "4004000000000000", "repr": "2.5"}
+    ],
+    "closest": "x"
+   }
+  },
+  {
+   "label": "float times bool",
+   "args": {
+    "target_power": 1,
+    "texts": ["Name,I_mp_ref,V_mp_ref\nU,,\nV,,\nx,1.5,True\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object"],
+    "powers": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ],
+    "closest": "x"
+   }
+  },
+  {
+   "label": "float times bools",
+   "args": {
+    "target_power": 1,
+    "texts": ["Name,I_mp_ref,V_mp_ref\nU,,\nV,,\nx,1.5,True\ny,2.5,False\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object", "object"],
+    "powers": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"},
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "closest": "x"
+   }
+  },
+  {
+   "label": "a Python int, then a numpy float",
+   "args": {
+    "target_power": 0,
+    "texts": ["Name,STC,X\nU,,\nV,,\nA,9007199254740993,text\n", "Name,STC,X\nU,,\nV,,\nB,9007199254740992.0,1.0\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object", "float64"],
+    "powers": [
+     9007199254740993,
+     {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+    ],
+    "closest": "A"
+   }
+  },
+  {
+   "label": "a numpy float, then a Python int",
+   "args": {
+    "target_power": 0,
+    "texts": ["Name,STC,X\nU,,\nV,,\nB,9007199254740992.0,1.0\n", "Name,STC,X\nU,,\nV,,\nA,9007199254740993,text\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["float64", "object"],
+    "powers": [
+     {"$f64": "4340000000000000", "repr": "9007199254740992.0"},
+     9007199254740993
+    ],
+    "closest": "B"
+   }
+  },
+  {
+   "label": "a numpy float, then a Python int, float target",
+   "args": {
+    "target_power": {"$f64": "0000000000000000", "repr": "0.0"},
+    "texts": ["Name,STC,X\nU,,\nV,,\nB,9007199254740992.0,1.0\n", "Name,STC,X\nU,,\nV,,\nA,9007199254740993,text\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["float64", "object"],
+    "powers": [
+     {"$f64": "4340000000000000", "repr": "9007199254740992.0"},
+     9007199254740993
+    ],
+    "closest": "B"
+   }
+  },
+  {
+   "label": "a Python int, then a numpy float, big target",
+   "args": {
+    "target_power": 9007199254740993,
+    "texts": ["Name,STC,X\nU,,\nV,,\nA,9007199254740993,text\n", "Name,STC,X\nU,,\nV,,\nB,9007199254740992.0,1.0\n"],
+    "device_type": "module"
+   },
+   "result": {
+    "dtypes": ["object", "float64"],
+    "powers": [
+     9007199254740993,
+     {"$f64": "4340000000000000", "repr": "9007199254740992.0"}
+    ],
+    "closest": "A"
+   }
+  }
+ ]
+}

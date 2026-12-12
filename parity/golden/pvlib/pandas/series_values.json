@@ -1,0 +1,305 @@
+{
+ "format": "eos-golden/1",
+ "case": "pvlib/pandas/series_values",
+ "function": "parity.targets.pvlibmodel:series_values",
+ "description": "The values of pd.Series(values, dtype=dtype): how pandas stores Python values in a series of the dtypes of a SAM database, the conversions and the errors (ValueError, OverflowError) that SamDatabase::from_models follows.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "float64 [9]",
+   "args": {
+    "values": [9],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "4022000000000000", "repr": "9.0"}
+   ]
+  },
+  {
+   "label": "float64 [True]",
+   "args": {
+    "values": [true],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"}
+   ]
+  },
+  {
+   "label": "float64 [False, 2]",
+   "args": {
+    "values": [false, 2],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "4000000000000000", "repr": "2.0"}
+   ]
+  },
+  {
+   "label": "float64 [1.5]",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "3ff8000000000000", "repr": "1.5"}
+   ]
+  },
+  {
+   "label": "float64 ['1.5']",
+   "args": {
+    "values": ["1.5"],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "3ff8000000000000", "repr": "1.5"}
+   ]
+  },
+  {
+   "label": "float64 ['x']",
+   "args": {
+    "values": ["x"],
+    "dtype": "float64"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not convert string to float: 'x'"
+   }
+  },
+  {
+   "label": "float64 [None]",
+   "args": {
+    "values": [null],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "7ff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "float64 [9223372036854775807]",
+   "args": {
+    "values": [9223372036854775807],
+    "dtype": "float64"
+   },
+   "result": [
+    {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+   ]
+  },
+  {
+   "label": "int64 [9.0]",
+   "args": {
+    "values": [
+     {"$f64": "4022000000000000", "repr": "9.0"}
+    ],
+    "dtype": "int64"
+   },
+   "result": [9]
+  },
+  {
+   "label": "int64 [True]",
+   "args": {
+    "values": [true],
+    "dtype": "int64"
+   },
+   "result": [1]
+  },
+  {
+   "label": "int64 [9.5]",
+   "args": {
+    "values": [
+     {"$f64": "4023000000000000", "repr": "9.5"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Trying to coerce float values to integers"
+   }
+  },
+  {
+   "label": "int64 [nan]",
+   "args": {
+    "values": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "int64 [9.223372036854776e+18]",
+   "args": {
+    "values": [
+     {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"}
+    ],
+    "dtype": "int64"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "The elements provided in the data cannot all be casted to the dtype int64"
+   }
+  },
+  {
+   "label": "int64 [-9223372036854775808]",
+   "args": {
+    "values": [-9223372036854775808],
+    "dtype": "int64"
+   },
+   "result": [-9223372036854775808]
+  },
+  {
+   "label": "int64 ['7']",
+   "args": {
+    "values": ["7"],
+    "dtype": "int64"
+   },
+   "result": [7]
+  },
+  {
+   "label": "bool [9]",
+   "args": {
+    "values": [9],
+    "dtype": "bool"
+   },
+   "result": [true]
+  },
+  {
+   "label": "bool [nan]",
+   "args": {
+    "values": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "dtype": "bool"
+   },
+   "result": [true]
+  },
+  {
+   "label": "bool [0.0]",
+   "args": {
+    "values": [
+     {"$f64": "0000000000000000", "repr": "0.0"}
+    ],
+    "dtype": "bool"
+   },
+   "result": [false]
+  },
+  {
+   "label": "bool [0]",
+   "args": {
+    "values": [0],
+    "dtype": "bool"
+   },
+   "result": [false]
+  },
+  {
+   "label": "bool ['x']",
+   "args": {
+    "values": ["x"],
+    "dtype": "bool"
+   },
+   "result": [true]
+  },
+  {
+   "label": "bool ['']",
+   "args": {
+    "values": [""],
+    "dtype": "bool"
+   },
+   "result": [false]
+  },
+  {
+   "label": "bool [None]",
+   "args": {
+    "values": [null],
+    "dtype": "bool"
+   },
+   "result": [false]
+  },
+  {
+   "label": "str [9]",
+   "args": {
+    "values": [9],
+    "dtype": "str"
+   },
+   "result": ["9"]
+  },
+  {
+   "label": "str [nan]",
+   "args": {
+    "values": [
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "dtype": "str"
+   },
+   "result": [
+    {"$f64": "7ff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "str [1.5]",
+   "args": {
+    "values": [
+     {"$f64": "3ff8000000000000", "repr": "1.5"}
+    ],
+    "dtype": "str"
+   },
+   "result": ["1.5"]
+  },
+  {
+   "label": "str [True]",
+   "args": {
+    "values": [true],
+    "dtype": "str"
+   },
+   "result": ["True"]
+  },
+  {
+   "label": "str [None]",
+   "args": {
+    "values": [null],
+    "dtype": "str"
+   },
+   "result": [
+    {"$f64": "7ff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "str ['x']",
+   "args": {
+    "values": ["x"],
+    "dtype": "str"
+   },
+   "result": ["x"]
+  }
+ ]
+}
