@@ -71,6 +71,9 @@ UUID_KINDS = {
     "akkudoktoreos.thermal.thermalabsences": "absence",
 }
 
+# The pins work below ``akkudoktoreos.utils.datetimeutil``: they replace the clocks it
+# reads (``pendulum.DateTime.now``), before any of the package is imported. So this module
+# uses the standard library's ``datetime`` directly (the boundary exception of AGENTS.md).
 EPOCH = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
 
 
