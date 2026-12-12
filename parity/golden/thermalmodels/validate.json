@@ -6290,6 +6290,214 @@
    }
   },
   {
+   "label": "ThermalObservation UTC python first instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "0001-01-01T00:00:00+01:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation Berlin python first instant",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "0001-01-01T00:00:00+01:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation UTC strict first instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "0001-01-01T00:00:00+01:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalObservation",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "0001-01-01T00:00:00+01:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for ThermalObservation\nobserved_at\n  Input should be a valid datetime [type=datetime_type, input_value='0001-01-01T00:00:00+01:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"0001-01-01T00:00:00+01:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalObservation UTC json first instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": "{\"observed_at\": \"0001-01-01T00:00:00+01:00\", \"electric_power_w\": -0.0}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation UTC json_strict first instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": "{\"observed_at\": \"0001-01-01T00:00:00+01:00\", \"electric_power_w\": -0.0}",
+    "kind": "json_strict"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation UTC python last instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "9999-12-31T23:59:59-05:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation Berlin python last instant",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "9999-12-31T23:59:59-05:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation UTC strict last instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": {
+     "observed_at": "9999-12-31T23:59:59-05:00",
+     "electric_power_w": {"$f64": "8000000000000000", "repr": "-0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "ThermalObservation",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "datetime_type",
+       "loc": ["tuple", "observed_at"],
+       "msg": "Input should be a valid datetime",
+       "input": "9999-12-31T23:59:59-05:00",
+       "url": "https://errors.pydantic.dev/2.14/v/datetime_type"
+      }
+     ],
+     "str": "1 validation error for ThermalObservation\nobserved_at\n  Input should be a valid datetime [type=datetime_type, input_value='9999-12-31T23:59:59-05:00', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/datetime_type",
+     "json": "[{\"type\":\"datetime_type\",\"loc\":[\"observed_at\"],\"msg\":\"Input should be a valid datetime\",\"input\":\"9999-12-31T23:59:59-05:00\",\"url\":\"https://errors.pydantic.dev/2.14/v/datetime_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "ThermalObservation UTC json last instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": "{\"observed_at\": \"9999-12-31T23:59:59-05:00\", \"electric_power_w\": -0.0}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
+   "label": "ThermalObservation UTC json_strict last instant",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalObservation",
+    "data": "{\"observed_at\": \"9999-12-31T23:59:59-05:00\", \"electric_power_w\": -0.0}",
+    "kind": "json_strict"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "date value out of range"
+   }
+  },
+  {
    "label": "ThermalObservation UTC python not a dict",
    "args": {
     "ctx": {

@@ -79,6 +79,7 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "AssertionError" => "AssertionError",
         "OSError" => "OSError",
         "NotImplementedError" => "NotImplementedError",
+        "OverflowError" => "OverflowError",
         _ => "Exception",
     };
     Raised {

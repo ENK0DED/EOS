@@ -447,6 +447,9 @@ def _observation() -> list[tuple[str, Any]]:
         ("room", {"observed_at": _AT, "room_temperature_c": 20.5}),
         ("none", {"observed_at": _AT}),
         ("negative power", {"observed_at": _AT, "electric_power_w": -0.0}),
+        # The clock limits: the UTC conversion leaves the date range (OverflowError).
+        ("first instant", {"observed_at": "0001-01-01T00:00:00+01:00", "electric_power_w": -0.0}),
+        ("last instant", {"observed_at": "9999-12-31T23:59:59-05:00", "electric_power_w": -0.0}),
     ]
 
 
