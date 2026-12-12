@@ -10,6 +10,7 @@
 //! - [`hint`][]: the type hints the mixin walks, as Python holds them.
 //! - [`pyjson`][]: Python's `json.dumps` and `json.loads`, which the base model's JSON uses.
 //! - [`pyhash`][]: Python's `hash(str)`, which the base model's hash is.
+//! - [`pysort`][]: Python's `list.sort`, with which `json.dumps(sort_keys=True)` orders keys.
 //! - [`types`][]: `core/types.py`.
 //! - [`decorators`][]: `core/decorators.py`.
 //! - [`stringutil`][]: `utils/stringutil.py`.
@@ -22,6 +23,7 @@ pub mod hint;
 pub mod pydantic;
 pub mod pyhash;
 pub mod pyjson;
+pub mod pysort;
 pub mod stringutil;
 pub mod types;
 pub mod utils;

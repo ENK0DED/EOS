@@ -5,6 +5,7 @@ mod common;
 
 use common::{decode, encode};
 use eos_coremodel::pyjson;
+use eos_coremodel::pysort;
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::value::{Dict, Value};
 
@@ -72,6 +73,38 @@ fn json_dumps_of_nested_values() -> Result<(), Error> {
                 _ => {}
             }
         }
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn list_sort_makes_the_comparisons_of_python() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/json/list_sort_trace")?.calls {
+        let values: Vec<i64> = call
+            .arg("values")?
+            .as_list()?
+            .iter()
+            .map(Golden::as_i64)
+            .collect::<Result<_, _>>()?;
+        let count = values.len() as i64;
+        let mut items: Vec<(i64, i64)> = values.iter().copied().zip(0..).collect();
+        let mut log = Vec::new();
+        let sorted = pysort::sort(&mut items, |a, b| {
+            log.push(Golden::from(a.1 * count + b.1));
+            Ok(a.0 < b.0)
+        });
+        let result = sorted.map(|()| {
+            Golden::map([
+                ("comparisons", Golden::list(log)),
+                (
+                    "order",
+                    Golden::list(items.iter().map(|item| Golden::from(item.1))),
+                ),
+            ])
+        });
+        report.add(call.compare_outcome(result));
     }
     report.finish();
     Ok(())
