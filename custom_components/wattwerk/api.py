@@ -478,9 +478,12 @@ def _config_path(path: str) -> str:
         The path ready for the URL.
 
     Raises:
-        ValueError: The path is empty.
+        ValueError: The path is empty or has a ``.`` or ``..`` segment, which the URL
+            would resolve to another endpoint (``a/../file`` is ``file``).
     """
-    parts = [quote(part, safe="") for part in path.strip().strip("/").split("/") if part]
-    if not parts:
+    raw = [part for part in path.strip().strip("/").split("/") if part]
+    if not raw:
         raise ValueError("Empty configuration path")
-    return "/".join(parts)
+    if any(part in (".", "..") for part in raw):
+        raise ValueError(f"Dot segment in configuration path {path!r}")
+    return "/".join(quote(part, safe="") for part in raw)

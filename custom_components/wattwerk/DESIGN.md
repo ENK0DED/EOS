@@ -288,12 +288,18 @@ return data (`SupportsResponse.OPTIONAL` or `ONLY`).
 | `update_forecasts` (force) | – | `POST /v1/prediction/update` |
 | `set_measurement` (key, value, time) | key, value, time | `GET /v1/measurement/keys`, `PUT /v1/measurement/dataframe` |
 | `get_config_value` (path) | value | `GET /v1/config/{path}` |
-| `set_config_value` (path, value) | value | `PUT /v1/config/{path}` |
+| `set_config_value` (path of an existing setting, value) | value | `PUT /v1/config/{path}` |
 | `save_config`, `reset_config` | – | `PUT /v1/config/file`, `POST /v1/config/reset` |
 | `list_config_backups` | backups | `GET /v1/config/backup` |
 | `revert_config` (backup id, newest by default) | restored backup id | `GET /v1/config/backup`, `PUT /v1/config/revert` |
 | `report_absence` (start, end, label, zones) | absence | `POST /v1/thermal/absences` |
 | `end_absence` | ended absences | `POST /v1/thermal/absences/back` |
+
+`set_config_value` writes only paths that exist in the configuration it has
+read. The endpoints `file`, `reset`, `revert` and `backup` under `/v1/config/`
+and paths with `.` or `..` segments (which the URL would resolve to another
+endpoint) are refused before any request: saving, discarding and restoring
+have their own actions.
 
 ## 7. Parts of the interface left unused, and why
 

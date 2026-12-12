@@ -381,6 +381,9 @@
     "empty_path": {
       "message": "Gib den Pfad einer Einstellung an."
     },
+    "invalid_path": {
+      "message": "{path} ist keine Einstellung des Servers. Gib den Pfad einer vorhandenen Einstellung an, zum Beispiel devices/batteries/battery1/min_soc_percentage. Zum Speichern, Verwerfen oder Wiederherstellen gibt es eigene Aktionen."
+    },
     "invalid_soc_factor": {
       "message": "{value} ist kein Ladestand für {key}. Sende einen Faktor von 0 bis 1, zum Beispiel 0,55 für 55 %."
     },

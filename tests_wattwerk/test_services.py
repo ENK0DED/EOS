@@ -501,3 +501,39 @@ async def test_set_config_value_refuses_non_finite(
         )
     assert error.value.translation_key == "not_finite"
     assert requests(aioclient_mock, "put", "/v1/config/devices/grid_connection") == []
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "file",
+        "reset",
+        "revert",
+        "backup",
+        "/file/",
+        "devices/../file",
+        "devices/./batteries",
+        "devices/batteries/battery1/no_such_setting",
+        "nope",
+    ],
+)
+async def test_set_config_value_refuses_other_paths(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker, path: str
+) -> None:
+    """Only existing settings can be written; endpoints and dot segments are refused."""
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(ServiceValidationError) as error:
+        await _action(hass, "set_config_value", loaded, path=path, value=False)
+    assert error.value.translation_key == "invalid_path"
+    assert len(aioclient_mock.mock_calls) == before
+
+
+async def test_get_config_value_refuses_dot_segments(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A dot segment would reach another endpoint, so it is not sent."""
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(ServiceValidationError) as error:
+        await _action(hass, "get_config_value", loaded, path="devices/../backup")
+    assert error.value.translation_key == "invalid_path"
+    assert len(aioclient_mock.mock_calls) == before

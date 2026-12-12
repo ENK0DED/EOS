@@ -401,3 +401,33 @@ def config_value(config: Mapping[str, Any] | None, path: str) -> Any:
         else:
             return None
     return node
+
+
+#: First parts of ``/v1/config/...`` that are endpoints of their own, not settings.
+RESERVED_CONFIG_PATHS = frozenset({"file", "reset", "revert", "backup"})
+
+
+def is_settings_path(config: Mapping[str, Any] | None, path: str) -> bool:
+    """Return whether a path names an existing setting of a configuration.
+
+    Reserved endpoints (``file``, ``reset``, ``revert``, ``backup``), empty, ``.`` and
+    ``..`` segments are no settings.
+
+    Args:
+        config: Configuration document as read from the server.
+        path: ``/``-separated path.
+    """
+    parts = path.strip().strip("/").split("/")
+    if not config or any(part in ("", ".", "..") for part in parts):
+        return False
+    if parts[0] in RESERVED_CONFIG_PATHS:
+        return False
+    node: Any = config
+    for part in parts:
+        if isinstance(node, Mapping) and part in node:
+            node = node[part]
+        elif isinstance(node, list) and part.isdigit() and int(part) < len(node):
+            node = node[int(part)]
+        else:
+            return False
+    return True

@@ -381,6 +381,9 @@
     "empty_path": {
       "message": "Enter the path of a setting."
     },
+    "invalid_path": {
+      "message": "{path} is not a setting of the server. Use the path of an existing setting, for example devices/batteries/battery1/min_soc_percentage. To save, discard or restore settings use their own actions."
+    },
     "invalid_soc_factor": {
       "message": "{value} is no state of charge for {key}. Send a factor from 0 to 1, for example 0.55 for 55 %."
     },

@@ -27,7 +27,7 @@ from homeassistant.util import dt as dt_util
 from .api import Plan, WattwerkError
 from .const import DOMAIN, FORECAST_KEYS
 from .coordinator import server_error
-from .models import device_schedules, plan_totals
+from .models import device_schedules, is_settings_path, plan_totals
 
 if TYPE_CHECKING:
     from .coordinator import WattwerkConfigEntry
@@ -377,8 +377,14 @@ async def _get_config_value(hass: HomeAssistant, call: ServiceCall) -> ServiceRe
     try:
         value = await entry.runtime_data.client.get_config_value(path)
     except ValueError as err:
+        if not path.strip("/ "):
+            raise ServiceValidationError(
+                translation_domain=DOMAIN, translation_key="empty_path"
+            ) from err
         raise ServiceValidationError(
-            translation_domain=DOMAIN, translation_key="empty_path"
+            translation_domain=DOMAIN,
+            translation_key="invalid_path",
+            translation_placeholders={"path": path},
         ) from err
     except WattwerkError as err:
         raise server_error(err) from err
@@ -390,6 +396,13 @@ async def _set_config_value(hass: HomeAssistant, call: ServiceCall) -> ServiceRe
     path: str = call.data["path"]
     if not path.strip("/ "):
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="empty_path")
+    config = entry.runtime_data.config.data
+    if not is_settings_path(config.config if config else None, path):
+        raise ServiceValidationError(
+            translation_domain=DOMAIN,
+            translation_key="invalid_path",
+            translation_placeholders={"path": path},
+        )
     if not _json_finite(call.data["value"]):
         raise ServiceValidationError(translation_domain=DOMAIN, translation_key="not_finite")
     await entry.runtime_data.config.async_set_value(path, call.data["value"])
