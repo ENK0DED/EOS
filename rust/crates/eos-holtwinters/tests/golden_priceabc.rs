@@ -35,7 +35,7 @@ fn predict_ets() -> Result<(), Error> {
         if let (Err(error), Some(raised)) = (&outcome, call.raised()) {
             assert_eq!(error.to_string(), raised.message, "{}", call.place());
         }
-        report.add(call.compare_outcome(outcome.map_err(|_| "ValueError")));
+        report.add(call.compare_outcome(outcome.map_err(|error| error.name())));
     }
     report.finish();
     Ok(())

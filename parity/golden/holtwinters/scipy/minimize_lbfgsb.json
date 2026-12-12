@@ -88,7 +88,26 @@
   "s57": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgA=="}},
   "s58": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "mpmZmZmZyT+amZmZmZnJP3E9CtejcA1AcT0K16NwDUA9CtejcD0CQD0K16NwPQJAXI/C9ShcC0Bcj8L1KFwLQA=="}},
   "s59": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACA"}},
-  "s60": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "cT0K16NwAUBxPQrXo3ABQHE9CtejcAFAcT0K16NwAUCamZmZmZkLQJqZmZmZmQtAmpmZmZmZC0CamZmZmZkLQOxRuB6F6/k/7FG4HoXr+T/sUbgehev5P+xRuB6F6/k/"}}
+  "s60": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "cT0K16NwAUBxPQrXo3ABQHE9CtejcAFAcT0K16NwAUCamZmZmZkLQJqZmZmZmQtAmpmZmZmZC0CamZmZmZkLQOxRuB6F6/k/7FG4HoXr+T/sUbgehev5P+xRuB6F6/k/"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Wo6dapL6EMCOqZ5adI4YwNCn3QO5IPC/SBFxcZKEF0A="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VUs7LzkLBUBdBfxP5QPpPxhJy+rQwAJAtnHDrcz+AEA="}},
+  "s63": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "4yiOWH0Q1L+pjPJHV7gDwHIt4I+AGvi/LXBvaPnV/j8="}},
+  "s64": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8P8AAAAAAAD4fwAAAAAAAPD/AAAAAAAA8P8="}},
+  "s65": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8H8AAAAAAADw/wAAAAAAAPB/AAAAAAAA8H8="}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s67": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8P8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8P8="}},
+  "s68": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8H8AAAAAAADgPwAAAAAAAPB/AAAAAAAA8D8="}},
+  "s69": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "JNKXbmfY2L8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+  "s70": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "lGwoAKPhsb6sBcENUN4KQAAsO3HSFB1AndUvM2sbDcA="}},
+  "s71": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xdLY8yjtP0CAsWJrAO0kQA=="}},
+  "s72": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Wo6dapL6EMAAAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+  "s73": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s74": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6YEQlWbY2L8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+  "s75": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAACsiZglUN4KQAAsO3HSFB1AndUvM2sbDcA="}},
+  "s76": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "xdLY8yjtP0CAsWJrAO0kQDSxYmsA7SRA"}},
+  "s77": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+P/wbhn+qvMKQAAAAAAAAPj/AAAAAAAA+P8="}},
+  "s78": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "tBw71ST1CcAAAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+  "s79": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "MUBsJkcOLsCiwEgqS0wGQACoY1nSFB1AndUvM2sbDcA="}}
  },
  "calls": [
   {
@@ -102,7 +121,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7lqe9cNz7r8="}},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ax5X/8Nz7r8="}},
@@ -111,6 +131,7 @@
     "nit": 2,
     "nfev": 6,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7SsyV+8PBUC16tS75xPEPA=="}}
    }
@@ -126,7 +147,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7lqe9cNz7r8="}},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "cKce+cxyvr8="}},
@@ -135,6 +157,7 @@
     "nit": 1,
     "nfev": 4,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "BZAmQ6na8j8="}}
    }
@@ -150,7 +173,8 @@
     "centers": {"$shared": "s4"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Y11LYFCm/b8/Wm/u+PTovw=="}},
@@ -159,6 +183,7 @@
     "nit": 5,
     "nfev": 30,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "Ek5e7cEzoUC+qR6zDk8JQJuFU2S2iQNAz+sp7mRzWz4R01rUp3IQPQ=="}}
    }
@@ -174,7 +199,8 @@
     "centers": {"$shared": "s4"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZkWDwKJ85r9Qt5sNSfjovw=="}},
@@ -183,6 +209,7 @@
     "nit": 6,
     "nfev": 33,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "HIu/0pMqoUB9t/Rccp3ePwDYJ9kzotc//g9bG9kowT+7MbUZVCfBPwkRqxlUJ8E/"}}
    }
@@ -198,7 +225,8 @@
     "centers": {"$shared": "s4"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "KZfrsPn/7z+WX/m28//vPw=="}},
@@ -207,6 +235,7 @@
     "nit": 24,
     "nfev": 90,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "gLv5Kph0J0BGdsVm8YgRQJOl41bpePA/e+F0uPPM6T82Y+LovDHmP8SpUkjNA+I/om5etti92D857PEZehTWP3E20VrQhtQ/YMtg/PXBzT+AoSNoE8nDP29SygkQbr8/luhqkV0RtD8Nvyua+5ilPyY7XUsdIpg/BCX9q5ATkD9CsEi0VCB6Pw+VmqF1uWU/8usnUqRYQD+AUWgUw2EKP2vtYIJIGsY+X8+Igp99VT6OLBAmfP78PVFKihUabqk9"}}
    }
@@ -222,7 +251,8 @@
     "centers": {"$shared": "s4"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D/Eipb2///PPw=="}},
@@ -231,6 +261,7 @@
     "nit": 16,
     "nfev": 75,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "iSBMsoSwBUDvMxrG9uMDQJAFIZ/BwwNAJOCdGZlPA0C/Ci4EiSn4Pwyjsnum9Pc/lJ2etjem9T8YqTZGKp/wPzVafqj0buk/bLA5+uWp5j/pcSs3JhzkPw3znl/YvN4/eiCEuKtx1j8P9M1MOKHTP55UfBYON9A/IwAAAAAA0D8="}}
    }
@@ -246,7 +277,8 @@
     "centers": {"$shared": "s9"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "XNmuA6cUjMG+889D3u5zQWSV6XxTLA/B"}},
@@ -255,6 +287,7 @@
     "nit": 43,
     "nfev": 832,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [43], "b64": "+KfXBetoJUD6tOkDx4oVQJt147zThQxAzBg/mxsU3z/pMbhwoSHEv3l4X2JnRsS/0udfd6l8xL9aBr4Fx/vEv+SWqkAFasa/4IMEpUqyyr9pL/fvhxDWv6CuML98T1/Clx8+86knqcICjw/f+HGpwmupxWWxEKrCg9JURiHnqsLD+J1Nh4+swpwYoovxkKzCrpEJUcTMrMIbqbVgZuSswmmtNG+EV63C39xBuzphrcK3d3AsnWatwv6fnDthF67C2ke5mHqOrsL4KaMmqtWuwq0EUvjsKK/CiIi2hwqpr8L9CP86Y96vwkdZfzg76K/ChhaUq//or8I5kFuv/+ivwiT83W2p66/CQu1ghUPtr8IQ8J+aJvCvwr+Pg6Ol8a/CsgU6HLGGscL9PKD9MhKzwjiehcBPFLPCwAbYODfhs8K277D/5T22wumSEnOMXsLCwTHpU9xjwsI="}}
    }
@@ -270,7 +303,8 @@
     "centers": {"$shared": "s9"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "uqk0PG0mIsBoGyafAYfTP0MNqh1YSdY/"}},
@@ -279,6 +313,7 @@
     "nit": 12,
     "nfev": 68,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "XGQ1kp2iwT+yWSvqyOvRv1+b1penMdO/j+/Zqwms1b8kt68tf6bav0hBaRYfvt2/PsRGzgDe3b+LuTeEeYbnv0JkKbR3p+e/FbJxy3qn57/DT0nReqfnv4HLTtF6p+e/"}}
    }
@@ -294,7 +329,8 @@
     "centers": {"$shared": "s9"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "M5afCfz/7z8AjAsY+P/vP1845Djw/+8/"}},
@@ -303,6 +339,7 @@
     "nit": 28,
     "nfev": 140,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [28], "b64": "LTsIn4E3X0BSRTcl3S1OQNxXU0UwxipAXqlHzQQfB0B97k9YCVP2P2+RniDfmPU/KWLlHM/R9D94pT33QHfnP3zBSYodeuU/pYG+Ir8v5D/5sqA+m1nhP7pVlRavKNs/ZqTELSaO0j++sRTrsmjNP7i4dyYFa8A/pvJ02r4stj8OwOQqt6KmP+RP4jxLTaE/C/sBL89blj+y4KNWvB2LP/QaZh1rVnk/dAUGVkGcbD9wCd1Nqn4zP+ug5V70OhI/MNFxeklo/z7CzRlACxOyPjrpy/GiLxk+QiCzrQaXsz0="}}
    }
@@ -318,7 +355,8 @@
     "centers": {"$shared": "s9"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA4D9Ty+S2qXnQP07Wcdvw9rA/"}},
@@ -327,6 +365,7 @@
     "nit": 9,
     "nfev": 44,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "zczMzMyMQEDUuxFKynoxQH7atLVlbRNAt7QM10td6j9Q+hds6OrpP2IixiBh0uk/2UNNVWDS6T98CyZRYNLpPx/lG1Fg0uk/"}}
    }
@@ -342,7 +381,8 @@
     "centers": {"$shared": "s14"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "hpbzG3AN2b8xjcVzUKX5PxJyOaZWlbi/Fu5nIp+28D+EesHwqY/uPw=="}},
@@ -351,6 +391,7 @@
     "nit": 18,
     "nfev": 126,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [18], "b64": "2jDTfk4woEBxbx/MNwBQQHn9ziTbckhAA3pML2FYNkAbVsVRDBMxQD+KAY9rduk/Csvt/2bL1j/LhRxkWozUPxnOOdlgE9I/jLgaOcc8zD/+pRImY2y5P6Qgrz1usXE/js4yKbhKcT99lSxzkZ1UP1/SebRpa+g+8GAn62CSpT4O+NAFjUHsPdgbEqwUeMs9"}}
    }
@@ -366,7 +407,8 @@
     "centers": {"$shared": "s14"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AtgR1R4K2b8HGjkcm5r5P0BKIsCnoK6/xAHn6Ia18D/lZ1Ejqo/uPw=="}},
@@ -375,6 +417,7 @@
     "nit": 24,
     "nfev": 162,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "B9r1T6EroECCGJnkd+dOQGY4R8T9gUdATl79B44bNUA2ScYolwgwQNody5qHoNU/kApd2Ycadz8cPszB0OFwPxwnyySysW0/3MTIEYxZaD+la96R8pJkP9hYhy6bzmI/vK2U2AXxYT/j6/YYlVhfPx6muqPaYFg/jn/UBEQJWD9LDcFIZjVHPwntJh8dWzc/AgS0nEtEMD/IhSuTIzowP7PHHReECTA/1te867rmLz/yuxNtceYvP1dHKGFx5i8/"}}
    }
@@ -390,7 +433,8 @@
     "centers": {"$shared": "s14"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "InzY1f7/7z/9yb24/f/vPxZqWJH7/+8/i1ks9Pb/7z8brffv7f/vPw=="}},
@@ -399,6 +443,7 @@
     "nit": 52,
     "nfev": 354,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [52], "b64": "E2mJoa8wYkAFlBLG40tUQHmJ6si+SVJAPN9u0VEqSkD/Ald7DNxEQAwyp7+UvDxAiIzhalNYMkDulLvhSHshQIAqSwSf5htAQXiw6Ed/FUBfZj9zuB4SQGakCa117hFAjiVjPv7nEUDsjifKqsIRQAj2ZvO0kxFAmpAR9RhXEUCt+tfeQ7sQQEI27ZJecA9AyC/FGz61DkAALmuuKpUMQK0kgflUcQtALkcQWmWHCUBiQerUFrIHQAJ/ICRR7gRAFTfDWLOKAkAUEkx/8A4CQD2Secw0lfs/Fh08M2Od+D92MvjkUYP1P1JA3Jp2ue8/VoIlcyt87D+eD5dQzSrnPyiFbMW4c+Q/2bRz/YCN3j9z833ipeXXP47xOGr8LtI/1Kb8QzmKyj/wNmqg3ovCP/RXdhQTmL0/V7zCIifgsz87iweqRuSsP0o+FbdsT6M/AOv5Rd4Jkz/bjcTCXsp+P0iUOvi4NWw/aLtarMVmSD/kZ31jjlMhP/xsEUVqgfQ+Lz83fI8fsT5mwVLjsp9NPvSneJR96N89vk+BPGtOvD0="}}
    }
@@ -414,7 +459,8 @@
     "centers": {"$shared": "s14"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA4D/m4wMlndXQPzqMBo5qeLQ/nK5WXPuekD8PudzhJzoxPw=="}},
@@ -423,6 +469,7 @@
     "nit": 22,
     "nfev": 156,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [22], "b64": "tB2u8OL1LkBie3p7oUEeQOgKdAlVQxJAOo5HC2ykEUCmoG4h4JARQNBlP1JcaxFAbcggUhdIEUB2bhSTFfYQQGoI6moZghBAfHzghVdDD0CYf4Qaq58NQGllaMqTBw1AXMZ34QxxC0CcOz5WxVQKQAOVLYQ6jghAuJ9JdSPoB0A+w0VwMZcFQGiXfnqRPQVA5rUUaoYqBUCsLJYcUyoFQEWetOBSKgVAmqd+4FIqBUA="}}
    }
@@ -438,7 +485,8 @@
     "centers": {"$shared": "s19"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "nNlHi5RS518XEZMF14u739Uq5N7K8Ydfr+pNg3xJyV/2Oa0aBxS+35br0Q8DNlHfibq+vQJGAOCk3QlKRo0CYA=="}},
@@ -447,6 +495,7 @@
     "nit": 76,
     "nfev": 3429,
     "status": 2,
+    "success": false,
     "message": "ABNORMAL: ",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [76], "b64": "oK6P8dQzlkBNytktq2JwQGI+3g0sfmlAd19ucYjLL0CPRAJIM80jQJEWeZFY9iJAq6Tv6AvaIkBRsuPP1ZwiQFwlp59eDiJAMgTSvW3AIEBlgzSaia8cQMIIhhQEpBZAtPG1nVQ8EUCqOAnVV6AMQCm44IQYBgtARcY49LPiCECcHJPtNy8GQLOhuLfsQQNA0FwAJT5bAUAWKmd+/sj/PxhXLlJJdfU/F2RuNsOY4j9J421XSSvEPxCcYxhq5r+/xw62MbbIz79E8d46scbRvxG2FYqHsNK/tAE/ZhMk1b+upmZzkXLkvwUHB/L5hvK/KGHGmc59AMCmnBPHHJEJwCzNEEnyXw/Ap62pmNtbEMBjTSzmOPkQwA5bStcMMhLAOMAterxZFcD8yVev9JYnwJJbqZNy2F3CSKPBl4itd8Kmayc2QYWAwpKpEQkDWIrC+5WRAaplmcLBPj+ZuAOhwjSfPmVooKPCHhjzELFYpMIRYhxAO+ykwtj7VzonkqjCDPWpGRvgr8JOnuM5zLG0wnCTgjRVyL3CEa+weJ5IxcJbIYS5uLfMwlCSHV7rYdDCRLBPyU3Z0MLuZitUc5PRwlSZvURxrdHC4g57lKr50cIg5aZZEVPSwn54ikQV2NPCB3W0Jm+u1cKyXSUGoRHxwnPvZi6ddGPDcGmA3AMsnsf7XsurDYpLzOVdCfuM2vjQffxVJxVuptX5HXZJHz5U2kAChmvERALffahwybF8sONz+otVMsJd6EmdV2VH2wrtC0cEmM88uPFFdUirud9l9m3NEbClvRP7YJvzPtLQwf8="}}
    }
@@ -462,7 +511,8 @@
     "centers": {"$shared": "s19"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "/vGrURrJ3b+Ipw4PBOrmP7TcArThpYG/u9l/KSNXw78sOI448lfVP+pDIbJi+Ns/GHWRxUiZ8j/OLbD6TQopwA=="}},
@@ -471,6 +521,7 @@
     "nit": 36,
     "nfev": 378,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [36], "b64": "yvsG/M3veUCuRV15QWNzQFz6Uv/PkltAr7QcHaLIM0B6AdfKdUYiQNeN5tUnJSFARFG0k/+jGEDltwNPR/cWQNMXxNODShZA8aiIGKrhFEDkON7FhBEUQHY2iKDQQxNA7FOjQOYeE0BD148pFhATQJ+E4FnNBxNAxJjn70fEEkCjLasITDgSQHAgr2rFKxFAZX7DoEY/CUCyZ2lbAB0CQJ0D+ldP0AFAu3SDN2GyAUAzn7RFSqcBQHXbeQ6ipAFA0o7qxheeAUALjV/0zo4BQCAqL3xhhwFAxJ6WO/uFAUDmmyfT54UBQJRbulLnhQFA1xnvreWFAUDMoH105IUBQDHvTkPkhQFAtRLJPuSFAUDWsOY25IUBQG3zXjbkhQFA"}}
    }
@@ -486,7 +537,8 @@
     "centers": {"$shared": "s19"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "g1odmv//7z9tlRHY///vP5UwmlX//+8/aNvOvv7/7z8sBIVL/f/vPwEakwv7/+8/uxWhGfb/7z+oJIci7P/vPw=="}},
@@ -495,6 +547,7 @@
     "nit": 53,
     "nfev": 540,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [53], "b64": "D7krU8FHWEB7EMAJToFNQJoun4cs7DhAbqXyKHj1IEByR0eO0eIbQB1bpVOaWBhAYGfAXgTcF0ANwIONuY8XQEruA/ojVRdAMGCtDnzPFkDSR+DAj0AWQH0B0jFrvBRAMrqtQBPlEUA2n/sEfyARQGMmLciH4Q9AI2zfl4VqDkCl7hae/C8LQFQivZX1BApAfwMDBfepCUCP2r3eM8wGQKkB2+KwUgVAh2fYrEPvA0C4dYMBevz/PwrHwdDhAfs/ykY953YC9j+KO6I7Z+PzPzVVZaVhp/M/QAbG7OF07z+cPBrlMwDpPzN/HoiEueY/U8kGpoq/4z9wByR1SO/fP0iNdUW8B9g/33pGRFuozD8g8fl61E3JPxDdhGfhjME/q1h2sHKSuz+/cP5/deSzP1snvGkcgqY/GeBa33denT9mz4xA3guRP6rgOZHCXIE/P/cTu6/dcj8KGT0vyUBfP7aNFzzt7lI/Kg4NsWv1Gz8YlJGmwyX5PjhnkpxuQbI+TidTX8e6mT4zPiO1DDRXPqwGiIP6ojw+Cq05KkWByj0qHUxKt2PKPQ=="}}
    }
@@ -510,7 +563,8 @@
     "centers": {"$shared": "s19"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA4D+1czHeEdbQP9egipnrfLQ/Q68YzOz4kD+dVILrqkKFP2Ky0cDS54Q/a3NDDyR9hD81FbjCTG0aPw=="}},
@@ -519,6 +573,7 @@
     "nit": 20,
     "nfev": 198,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "TD+FSAUgSUCRKE48gYgrQH204bZmkSBAgIQ3regeHUBnsHuUnrscQEjLSRhOrRxAFYVoolRzHEB4QuHwyzkcQD/MqDB/8htAyHeNIchdG0AEYHKgMOAZQJqUEMWjQBlAZDSIil1jGED0sxi99L4XQELvWJ5XshZAjmwr8Ph6FkDLOOKSCncWQFmaT9LIdRZAyPk9mMd1FkCQjRuYx3UWQA=="}}
    }
@@ -534,7 +589,8 @@
     "centers": {"$shared": "s24"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "8KQforncol9XoiXOutnJXx0CwA3QDMDf9XqJgMqEa0GkiefLZ+pT384QDNzuB4dBxLOtaejak9+0n6F2RXaTX8j+ebFFj/DeqLl6F4N8ON+8FhmgsFrv3naneAdOgmTfD2xGXoG/kN8="}},
@@ -543,6 +599,7 @@
     "nit": 198,
     "nfev": 9716,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [198], "b64": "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"}}
    }
@@ -558,7 +615,8 @@
     "centers": {"$shared": "s24"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "TbXrbu1KWEGEFQfadz+/P+Yd48QuEXTBJsLbmfv4VkEACxj+A5ugv65cZwc19fK/MMMsHxf33L9glpAhMA3fv3FiNu9ksdo/d+714esS90Ck2E+bVjPTv7WtF+RsdPC/gOpspQCxpr8="}},
@@ -567,6 +625,7 @@
     "nit": 25,
     "nfev": 714,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "uFYy7xDMZEDtKP4Lo2c2QBfoyvpv/DFAeTjLPLcmLkCc4ejH+RQtQOSUe4METShAFdX9TBNAJkCIb16VzqklQMIlpyS4iCVAOMWqf3U1JUD6GLJ0jS0lQDdSARRWLCVA7OPNotUrJUCYE3JwhSklQMUcJw+LJCVATQpamc8WJUB6Wx11lfUkQHByWkBhqCRAdRqfLaQLJEBKZOfuJQMhQBCoRu8UldW/EywgdMa8fMCSxMkfJzycwO7zWIsMiIPC7vNYiwyIg8I="}}
    }
@@ -582,7 +641,8 @@
     "centers": {"$shared": "s24"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "5CLmDgAA8D/NgMrU///vP7tapqz//+8/E+SnGAAA8D+cP2LT///vP9T8Ksb//+8/OLaftf//7z/+TxV////vP31pUvz+/+8/9AX59/3/7z8ICp7l+//vP9RQyhn4/+8/V+6O3O//7z8="}},
@@ -591,6 +651,7 @@
     "nit": 83,
     "nfev": 1358,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [83], "b64": "TTmnAa5JkUC/eQ7Js9x7QNEG0e6iBWVAK1Rth6/kUUABTBW3O+k5QByy8OkXnCpAzKiRZQ/mKEBTzhGk0qEoQGK25Fp/hihAjTWWG8R+KEDDT0cSMmkoQOz1Mci0SChApJTBbJ4WKECYOcyPRbMnQMqy9VyWIydAdSrOM7t+JkCNKsVy6PUlQPPOqG8/LiVAsyo7oCS0JEBLXRz2JVMkQHYqCZQJZiNAWpqbz4HEIkDGs6TiPMAhQBVzS8ydNSFAI2a11wyAIEBi03w27fYfQGlg996X4h9Ajkaw2mpzHkDImukxhqQdQDe3lH7D1xxAStDj/DKqG0BonQblCeoaQEJPDUvpvBpArU378rN2GUBWwqwNlDIYQHyXNNzbihdABlLUnLbHFkBr/+aUNhUVQPev1Wpl6xNAbsO6dsZYE0CeojV+A+QSQFdj7RZ2xhFAvPORQ7qwEEBSlf/L1EMQQLA+AVC1NQ9AS2VoKvBSC0BVkEPF6gUKQNq8/bl4YAhAIY3EASc4BkApUqyT5kIEQEw5UGGr7QJAzjbVFS22AEDM0UYED0r+P3TZxC28FPs/YFg+x8vA+D/vLGtFbuXzPxFSZzjQC/A/rg1Wc9vu7D/ASYF6agXoPziqc0yXEuU/6XuLPd7a4j/eRXpkb+DXP6xy2ONJ4dI/gSYhzYNs0D9qU4jEChTMPxmaox6NFr4/9MPwAceRuT/OUc8tSMCwP5SkMaojQ6M/o5wyAeXelj/eLOgrmFKPP6HhdJ5vDmo/y0frzw5TXz8SxExRYQNHP5zk9GZy1So/nraZmoCcCz9MQjolxF/lPlaKnnolXLo+zzhvXHyflT7LHj+Tt2hWPs4ualHoYUA+HgpDiCd17z0859MWo6/MPQ=="}}
    }
@@ -606,7 +667,8 @@
     "centers": {"$shared": "s24"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAAAA4D80Kj5+EtbQPz4aK9/rfLQ/w258tr34kD/Sq65NUkKFP0/KsmzV6YQ/ofLqwQ3ohD+cEnehAeiEP1D2heMk6IQ/6FF31vLnhD+Sm1xn/+WEP9wEMFgcfYQ/LG/G9HVNGj8="}},
@@ -615,6 +677,7 @@
     "nit": 25,
     "nfev": 406,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "zszMzMzwhkA3W9thtPpzQDzhU0A9AWNAGmjcR2n1VUB+rpxjLgRLQPtoTKNST0JANUm8DnQXN0B+u8tbHTEvQOIW43SnkCtA+4zdbZy1KEB2oZRA570nQKv+yt//bidA37yy9ClXJ0CcLC9R8TUnQFZlrb1b/SZAWWv0xv/HJkBxKckT6momQJF/5YHReSVAN9tzpawlJUC1R4a0TyElQF56PaYOISVAUvmRWAkhJUBA3GiqBiElQMwPAp0GISVAiWmynAYhJUA="}}
    }
@@ -630,7 +693,8 @@
     "centers": {"$shared": "s29"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "R5d0DsEik8Dc5Oq+MXLVQDNfb4WC1wLBdJZS48dXxEBDv11BXA2mwAQXijhfcAtBdxW4Ao1+DcEQeyA5NT6mQMA0H/O6kiDBSa+IDXAGJkHYZ3KvhDEYQZiUxhm5UgvBvQLKhf551cAOxSHBsqctwZ06vOlisQtBBqHU7TmwDMFRSdzQuY0nQVn59C5ruTHBNdcHXHEtIUHQgg8YoOy/wKWGHX43jxLB3YsguFgF+cAxi8byidS1QJkdRyAD6QLBYCYyuCG7/sA="}},
@@ -639,6 +703,7 @@
     "nit": 42,
     "nfev": 1898,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [42], "b64": "NrirWSmVoECc6oIqso9qQEv04y4S4WhAXoisYaUUYUBYIJ56JFNYQCcyMyfqL1RALmXh5ri+S0Cuz4NnjUBDQCkPjAhYTzRA8nHbrmnPMEB1RBtxhSkwQNefSNvXWC5ArccmtVqzKkCOSOafLIApQMN3TBIpdCVAPzY20TaXIkCMfxEu+z0hQCZkeJ5BKR9Azy+SBP5cGUDEDCM6gw0WQODEb2hfxBBAJs2CQ0WECUDpSxOvBP8HQMDpbfskLgNAb5UWVo/r/j/kM8H0RTXuP5qYmG1twdU/nG91NJu93b9gRzQz9KDmv2zff0+ZlfS/CUdK3+9+C8B/eIN9HwIPwOb2rnPvQhbAhUxmwddeG8Alcs7dDqAfwNz+DCtbOCPAurrCnUPuK8ALMox6n3s4wIrkNBK/bkTAV5U9iRf6VcB8tJ2STyXDwZa4nZJPJcPB"}}
    }
@@ -654,7 +719,8 @@
     "centers": {"$shared": "s29"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "NMfH+Zu59b87uX0Clmah37meo8GFAdM/pk4SDUo76b/2f6Rl/rnrP1SeOUcQ+rLfTignJUHh8L/NOoNld2L3vxlwY5wlQtnf+66c4neOyF/3UTyku+7zv5B7CN3Ag7lfdudDCApo8j/Q+ygDsDjfv+BaHuWvfry/voqlePritV8UJOtvpaDH332WUcRzddFfM8n/mkGuwd/eM2aTaA71vwAAAAAAAAAAY5VBKx/2xV868cUDsT3mv4C78Jcxuuo/XFyhZxPL278="}},
@@ -663,6 +729,7 @@
     "nit": 73,
     "nfev": 9646,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [73], "b64": "j7Km7/dxqUDZl5NJN8NfQLvr5lUjbVhAoB1+rAvYVkBAKXBbdxpNQHgdyTBznDhAJvXldTkxI0CBIVhZJQIRQKEYy1Q5YBBAWXHbbEIXD0AMg9fno9UMQJI36U9rUAhAIf6bO3+eA0DvwrXT6zoAQKLOAx2Trv0/CoAwPVnr/D8CFMl95//7P6EtJ+4w1Pk/8CWDlk119j92ILkGNkj0PyoyDXZnK/M/vnUJc9Er8j+G8mwaUlzxP1nDgaK9y+4/Xs/HsVgq6j9eGXX7QovnP8EZe2FrF+I/ho//3TmX1T+6H3ico9rRP7TywwlsTLg/cLwWz0d/xb8ReKB5Xr/Vv1/KuwfLYdy/rLDDeEEY4L8uC1MxZdnkv9w1svXhUOi/wH+d8vtH8r86GJZD5kf9v9kVNtAtNgnAYEZFOeS5McCajIhATrY0wONdBK44Fz7AM132fkuUS8D3T25/8JJVwKreDzoG213ABCMbi+ZibcCxpEHHBeaowNV6JukujtXAx7qLXyIbccFWsYdZjZSTwY2Idf4z8sTFP+XoX0R+1cWsWmDUxJISxgUeORSSZAnK1KiI93VWAc7bY3zsLKL30SSvOsNXEPDVa4x65f++5dnEWsIxbj/d3RuCyV8MeNPhtTbkEXV/yeV7WPqodT/A6dCMHD35u7PtD4UX/BuYIO4kJcV/UBET8tDDhc52g4DyxsTthS+vcfZ/jEDvir3S9uFojUivMMP6oDIpXZBeIvu7PIgxZEcS/50LsgFPuHD/nQuyAU+4cP8="}}
    }
@@ -678,7 +745,8 @@
     "centers": {"$shared": "s29"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "kwKqcwAA8D8ME96GAADwPxZXlKoAAPA/F3RaRwAA8D/9ssprAADwP2I0UVEAAPA/8g+6QwAA8D/vAsTSAADwPzaWm9AAAPA/DbtW3AAA8D8FO1NkAADwPxK0KhoAAPA/Uf7OwP7/7z89xryO/v/vP8jhj6z+/+8/9oyROf7/7z9IIW8d///vP2hs/L3+/+8/jYdVlv7/7z/AJSd+/f/vP8yCbwT9/+8/sdVTcfn/7z9aNDp59P/vPyBDPBLp/+8/TEI2ctL/7z8="}},
@@ -687,6 +755,7 @@
     "nit": 124,
     "nfev": 3822,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [124], "b64": "UESJzeqijUCBpbMR//V4QCh4mLD+G2ZAdoRDAAPyVEBcsaREMhRNQADWT092v0FABjtdJFHOO0C7SthBjig1QCJpk1DIWDRA9Ya3EA3KM0DVIlA9dsMzQBW+y8TUuzNAqyJo6g6hM0CIARtQOYIzQPS9jeD7VTNAmn3oDCoKM0BxpaSyIqMyQE6rXsm2dTJAX5tHkJ4UMkCV3nhBrdYxQDDeYYgymzFA0hmaXC5VMUDqeKA4aiIxQBJFdOs/xDBA3YMO6zycMEDb0OgXznUwQHpKkOmLSTBASc+NnlIEMEBt38UKF8IvQDIW/54LQC9AXE/74LBoLkDo/ho1HtgtQL2QM8tuay1Aga1h8i0OLUAJFutRJ5osQBMXfWmAFyxADk6ebF3TK0ByOhA8lksrQKpJBFNgxipAGhhQLxBQKkD3uGlihMwpQE1P0y0/TylAuPUKzR+mKEDQeg/W1lIoQBqIX8DqAShAwQ3i4tWdJ0De0NUkGxUnQE44gTE5miZA5+3gYDgoJkBqqdDj4MglQOi9kCWySCVA3fQCg7ieJEB2tegmoyAkQO/f/Kyk4iNAFX12rgpII0DpYr36WLwiQGVzXvjvTiJAlYAFXmjjIUAIqIiV44shQMVE10c/9yBAX20CNih5IEAVSoegUUkgQCzCa645bx9AgynjO2G4HkDEvHQ3uukdQA3ygXXmEx1A0FfeYyJBHECi/AHxcmAbQLovtx7gnhpAxiQl47wJGkC2l8lQ3OgYQKK9h3U67RdAucDwn5+lF0BOSnee39QWQEcpaCDhoRVADl3cJQXOFEAGeaL/zPYTQHV+YBzkEhNAJ8vGqUmeEkDSXEGpnIYRQCobyl1xfxBAwHQhiCKVD0A88qbrJO4NQErxwM3DmQxA2M8HsdIYCkAylg9qp28IQKZmHV29lwdApSULWgRLBkCSo4YAC9EEQJ0Xu/GtuAJABnkoSTQ4AUCvBWBbop3+Pwi2us4EFfw/Zo2yD6M6+z9SdgkSbYf2P4w/qOiaKvQ/heR5lwjM8T/m3L+d0IHvP2J5ZQUimeo/xy654Ien5T/64uboYDLgP4Covc5MwdQ/QHCCL2fxzz9f6+8/joPHP+Qp4BDT8MA/mqjF3vOauD+2+7VEQkevP+1WOYNMpaY/YClo2NkunT98g8/EwN+RP8iugcXiqYE/AZVRE85UcD9H61uvLNBdP6apvRHsrj8/pkkwURJUIj84rmxYhuUQP51Rfm8jEfE+YW0smriC3z6S1eEdT+2xPmafRm8JO5E+TdxbYT9AdT5zpKqXJ8VUPty7/gN1Ziw+hDYJhRdSFD4="}}
    }
@@ -702,7 +771,8 @@
     "centers": {"$shared": "s29"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAAAA4D+J4vbnEtbQPy1zYJrtfLQ/LXlTktL4kD+XXGeAckKFPxaG2BYD6oQ/YiD7yC3ohD+vCd4+MeiEP0+gRFUb6IQ/0QEivB/ohD+UGyifKuiEPxk5gogu6IQ/SrLKUB7ohD+AvEn/IeiEP+m9f3sq6IQ/p5H/yjDohD+R8dprKeiEP/8b4Kgn6IQ/kcXPVy/ohD9zoNN0JOiEPzIAEXQr6IQ/Fax9pBLohD+c0Vf55OWEPyBWUqb1fIQ//ei6OSc5Gj8="}},
@@ -711,6 +781,7 @@
     "nit": 21,
     "nfev": 624,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "me1ki+ddekA50CTx/ABiQLrY2RcXv1RATD6bR14CSkCi6jg+gGxAQBobaoanFTtA7tLV0k4AOEDC+BTrero3QDacprLVsDdAlDfEiCmoN0Bhkoz1WJQ3QBaZ+kHzeDdASaV//wBCN0BDuEP7s7c2QHozP4iwejZAIc9BmGB0NkCwnhMig3E2QC3hvAF6cTZAmGaN5nlxNkCzioHieXE2QNXEcOJ5cTZA"}}
    }
@@ -726,7 +797,8 @@
     "centers": {"$shared": "s34"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "oCWxBJludEHuZ5XlfQw+wZ1ZSCWE13vBCNQyEuuFbk/ItgfwJ8V6QbH9J11WK1rPtXFfIXWjaEH2dDIfEqh1Qd5VOwDcMHRBw7Izy0bBc08O1QC8hOpfQWwf7aAbb5hBp10A7l/nXM8B1WuQYpaFwcnuJefT2llBctJXalsMXMHMujfQT4uCz3W3r2f37nlPrXv8peO7YM/pl54eTBlzz54dYPOAuHDB2A8qR08NnE9mfCcERWePz1bjU7tdWZ1P/ieVFR4VXc/R/bac5xVZQROSxUYry2DPirdb2AMobM+g3f6cbE03wUff6V6Kc39PeduHuPEgnMHlnezMeA+Fz2C4tpPrfZhBHPYTNJ2kg0HYsNz41ml1T0qN7vUsFzdBR79PFN2bXUHDNRrv3ox1QRQNKskYviBPfsj3uMPuaUE="}},
@@ -735,6 +807,7 @@
     "nit": 153,
     "nfev": 15580,
     "status": 1,
+    "success": false,
     "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [153], "b64": "PubKcLpqv0DlM0WOiJeRQFAS7hcL9opAmMl37qEXgUAmwy/enud0QMrNXsz2bW1AKGVMPcZdVUBhtkP63RVSQDDq9peE+09A1OhC830jSkB/unpIbeNEQAWgKOisCUJAUPlzhepdQEAOOm6N8ZE+QB6ssXNJmjlAEAHLjPbXNEBMk4GCSUwwQAhbITtrUi1AzuUMfBfXKkAGKCCoAlcnQPk/VxIHdiBAuPGWN4k4G0Be70qVIdARQJ0ZUWCMEwxAvbUuoQZhCUBLqojwsq8EQC96hzna6+8/5MX1Wqhc5L9N7jxO6Y8EwNgtGZC6KA/AYKBDLOQnEsB5I0+eXUoWwJem59fljRrADx7u2MgZG8BBke1Se7MdwODGp9a+Kx7Aivm7YWJGH8CuHUeA6wQgwF4wlwZrcCDApD80LNnTIMC/VyhlumAhwBmgvPgFJCPAQ/R+7XI+JcAw2rIfNLUnwEJAEYRKiSnA+sUG+I+KKsCOp2ZrlXkrwDPam+UOFC3Ai8h/ZGo4LsBlNqBRNu4vwB+P+LRgNTDAbtnfdSlhMMB5WyHT7bswwHrB0UwfYjHADMsLA/kOMsA5mHxLWrIywMk2VmkdCTTAGqenAd0LNsBLadNKH5w4wKjp0T1VizzAtTT27YZKP8CYz2cJGKRAwG2ngQxwzEHAAUUmh+d1Q8BvTJeR5CRFwGEULlHVG0fAhumtj3w/SMD5xjM7Ox1LwIjd0VlOkVDAmDrJBZ+fWMCTbidHOA5mwFFv7rxDOnvAKxpkBVT89cFTwR4V27E4ws1PNMVW1EnCDETrv+prWsJOQwMW/7tcwol45/0QMGDC55IwM9RnYcIBJxus3F5jwtJ8wcGMTWbCV9DHIAJoasKWk8wAimxtwmptZGd/1W/CXDiJmRxZccJHz9V3Xj1zwmVKOcp9RnbCsQWiAIVwd8KSssgIyah5wgQsZYDia3rCYPM3lja/esJMt2uR40F7wrbsfL5U1XzCiGtHeIqWfsIs1f57+1mAwiH7odM2HYHCAS6n0nPegcI5JIgrxY6CwpZ2L400joPCYBMVkzIlhMLli2RxCs+EwsU0HYdqqYXCO7hyiXWhhsIS+BZeG8eHwgx3MViyQIjC+zHafmwcicKMedsRnf+KwsBzERrSQo7CerqLRMTukMK+Pe3MGoeSwtisrUZJfJPC4Xjv+FYzlMLpKiu6qKKUwnUTOUW4p5XC06YELymTlsJIkSSx/eSXwuqrzh13EprCbU3Cx5RKm8IjMazomHGdwvB9H4s3SqDCh4udu+TIoMJxKiFUv3Wjwn78+KhU96XCMwAmhtciqsIlcuEmlpiwwtQCvcjROsHCVErEyXDoy8Lo+M5tVNuFw7ujAdrPvZnDp/dV7EGNmsOAWHiGGIScw1LjfrP0PKHDuEztN98sosMbkFmpNUejwyVDZUSZnKPD/PPbTTJfpcN5jVC2nuy7wxmRSg8i/8PDhyCiF0kIxMPXQQum1CXFw/nKnEeSJ8XDzqFZqDUoxcPjp+NXFwPKw8V+4J7rXs3DyvJWeGkQ1cOBIKe3wO7mwztDFkq2KhXEmLj8yiArlMhpybPKFGAEzVrIXUnaOHTRcGF3tgoO5NUVao/icONT2qno/UgqucPe"}}
    }
@@ -750,7 +823,8 @@
     "centers": {"$shared": "s34"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "0A3cFP5Qz10Nw7wnVfT0v4h34nSi+sldbGalemCBvz8foU33h/+g3Vi7ZUtoN/Y/gL+gf24lrt0AY64G+ySSv2eLIkQLjtY/HH8msMZsJd7kHIwqPzy+3QLelsCWDuM/U51FQRSTBN7eNKoX+lnvP/CgiKKlTOy/GMGgGHZT8T/BP+BwqO083si9zvb5L0peHHpkgEAN5r+wPtRCbfewv1B0tvRjh+JdEwJsfqJq1z+U2Gmfqlok3hwPTOGru/Q/jitLific5r9QRhcYroOrXRDfLDtpm/A/xrGG6hbA/t3QdhjFYiD0PwVBMmKHzd4/mvMKJdL/979ten6zAnbTP/dl7LRZvK/dnp4S9Yz67r9iR9X8BOSuXSoy6WDhErhdOW0vph2H7j+R9UKsPoyR3fqU2Cc4yCZexx1y2mnBtd0="}},
@@ -759,6 +833,7 @@
     "nit": 118,
     "nfev": 15785,
     "status": 1,
+    "success": false,
     "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [118], "zlib": "eNoV0n9Q03Ucx3FMTH4cC0ZhsMkNSoU8GpQ3xnnkexvye+CAASlomCtBwYJKk5+BLgQ3fI8lusbGTDeiyRYS1WmOLxm2XYFSGj8kDwGNEY419ES46NNfj/9e977nvZUFNp/EQQtolrPS5la+gKfD4SfdWrRQ1vC4CzpVEHGPLmdUtoD3UFvrAL8ZmpbY5f82KWBo6sLp+gAF/OgbUPvqWgVk7JNFcxcQ+NmtOz1GEaIV7aa2HgSa/oCOY0awUquiQgwIVw6+2a/RIWybO39DexbhxlfTK6MKBKErT79bjnCuwO3jyEaET2XeNokUoUqervaoQYA/ltq4RxDOGjINU2UI4S+n4r73ELq7/Z6NPIRg/sye/EMxwokgcXhoEYI2lFF7TYIwz65O0+1FyMj+sj5oD4KFDqqmPARnaOEpz50ItyJ2zBTmIiyJ9AFR2QgvzuiPiMUIHW+7DsmyENzPV473ZJK9Xe6cQKJp/KYmNwNhkKkUnhAh/GRM10p3IFCVIe5MYkT61nxbGsJN7unrXUKETbL+6M3E699UVDalIoR0WJU9KQgH61Of2JIR8DWd9nISwv6qqg05RM7sxC/mRAT1743+3v/7wkdQnUDuu2fK2kTMjbbyF+IRRgaPfj9OPDNe1GAlmu+8lHSVyA5z/XaROGcaTbxAjIvZHKsiqioSIhuJScEVLe8SHTnGv1hEifNb/sJ2BHnxOZ+fiY865eoaYqtEcCWJWH7Jt9+fWDjY8PBxHOm15Q3/MaJoaIqiiIFM6/utxF0q4TSPuN718PJzxKs+E/kPBAiCxfjbu4kRai5vLbHPTyFr5pMOzjC6iYcwcHJjNYv49E/J2FtA/ofJbgzchuAn1n1+dyuCj5ZV2xJNOv0dNF8XhZBvuk/rCkMotkvduEEIz/DM6qNUExzIG7hvKfsEGldnlNSFvdPrpG8wpgs0vZo7tpm4yeHe2j0jeset8d48o5eXs5BFfS10ieiO7VT3Sklnbngx1c45XlPwYTPFzayKZeZYqFNR6+yLHtOUWU0v/zXHq8+XJfXvNbD7jPb6YzN14r52+cWNy+LSfktHRXxXidJmeF4zKejpGZhVvkJ9t2VkiCaLiWmeX7o9t9haqnAEj41KO14/zODd9VwTvN40vXcyYV2Z/IPhYw8OX7NPCB/pZ0un9qfTY60Oz39Wc86YZl3qFIYuK4X2hMZak1YkjVxeFWC8xEgWLf8H1BTBqA=="}}
    }
@@ -774,7 +849,8 @@
     "centers": {"$shared": "s34"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNrbsy0n9P//9/b/g2U9QPSqOFkHEO1d/DEARK9Z9jIdRM+2T3MG0V5c/zpAtAhHyUcQHfL0lQ8Dwwd7BpmsHSD6p4HUPRBtUJX5AUTLuEzbC6LjNjd3gGjbmbfB6tcxW1uBaIH1h/hA9J/dqfwg+iu3lTCIPurAJwSifVeVaoFo6T0H9EF09IRyDxDdmmGhAqIPJXRrgOiFKr//gdzD/FosD0S/XT1xLojmsb2RAKK5CmKTQHSpy9VLIPrR4W9dIHrXmlBdEP2ucN6ff0Da2Dil8S+Q/vjjxbHfQHrnHMPsHyD55cZbPgDp+cq87I+AdMLs/yJHgDQA2t+oyQ=="}},
@@ -783,6 +859,7 @@
     "nit": 220,
     "nfev": 10578,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [220], "zlib": "eNoNxXkg1IkCB3DlmpIrM8iR27hvwzDm950ZYVVCNoUsK+RYR42jqUeOkJWI6FqblHFVbIQlRZvKTSmyWDmz8p6oeBve+/zz6Y1nbOlVrIXI9tzNFZcrUBCWWvbtToa7ekbYu6hIaLTu9T/8yA8Z0xKyb6I9ITo1cbIg0wOkCAppTs0dcp4FbYXVzkgsC7kquLkH2zxWH9/abw+r8NHKkHQOfv5htinsKAevBwuUur7nIDeVP6ztzMH11enKFQ4HciUTbx9acnB+SCKXrcHBih+leG6FjXGG1uS+UTb09wmxuXw2ci+rl8zns4EhhSXdRDYM7IVVz7izcaLON6ycwsbx9pl5wTUWvPsKpQbesrA0WR9Y9ICF7khr8bYcFuLuWkhrx7GgPf1K086Thaf3Clac6CxURLfFB6uw8OfZsbXsCaDDMno1sxmIcdtVXZUPHNb/RBFLACKbrTau+gDdF9pvvzEHBLfam19VBth7Ty0lLhBg/vpEb0sFAZr0Cbug0wTGGkfqxH0I1GnUNpH1CLyoF/jIamOi05T+3vcXJmK3OX4W4DJRcjMwotCMiXbqkE/wkh167+UU35qwwyIvrfyPYjt48HUfyvx/2Z+mxBSc7eArMBWcpG0HdnFQzfgGA0onO3f2PmTArmFI4V0CA/udhEr6oxhA+ikxY1MGDGI54xeHbXHl88FBTq0tjqdJPX94xhbv7hYGjRjZYsK/2evQRxt45f8SGthtg3ax1MGWNBtIegXPTPrawDDity/qqjYI8blHNVumQ7QrO4LaTMfW2PJFlUA6slZm1VRodIR7LTybm7eGT/yLSP/b1khPJZF14qxh79tv5GZtDc2C50PBwtYgUaNpy6NWeEnX6Zkvs4K+cHeRGc8KXW65xyutrDAdPpbiukqDWYr21vvPaah6I/FqgE9DU2NLuvcZGi74yO0uVKLhweX5HsVNS4hvefnG77UlLEUaxy+nW6Lalhuw4mwJcs2+x6dlLZHJvmniuGgBbtOruZ9bLaCSW+RUesoC2UK5WR/0LSDEa6C6rJjjfc9SZtyYOYTgISxcbA7977ozhN3N4a60R6yMYg7Hi04GlxbMwJeYr6obMEN+3MkZ6ztmaFGKXZfwMINBOXM/W8QM8jXBMrw5U1RJaZJ6ukyhKO5pGOtvijonqR9vsUxh5CUq8+cOU5Q5K2sEzJigJySV7lVvAt57m6rlbBPcqu1Lkd5vAr2ggNKKrSZYz9g1SH5kDGHLOe2sbGMoFvWel6EYo5rLd2XHG4Fz6ETyMUMjWHfIXqteN4T8SyPxuTxDzIWSNinbDVFcmifCvmyAnKfv33IpBpB18VTLW9DHEmvkLM9BH/Ze/FSnZT2UMhoH7rTp4RIRPkw5qodO7tnWxR5dCPIEts8G6sK+61xSp4Eu1s6vJaZN6uCnf8gP1B10EM/j7Dq+SsW2x1KSDxuoqAzXUjO1puK65KMD4ve18az13NljXtr4W/b+6aRuLWRlRkyoRmlhfWYb20VeCwLC0d/8yzXR+lHnU5GKJlIcDjp2D2lA2OBchWOJBr7M+hm7eWsgKllrkpytDqMrB99RGerYcNEYf72ohoLVxtADGWpQTNOtdP2vKhij3PjVZFX8O8tmqYaqih9DXvHKb6tAEIOR6eW70aBs+qGuWhlZFS2V2V+V4LpHZjYsWgmVqyNTcsMKMKzZZPrzFPC7aHjkXPMuBB3K96jiyyN0/Vtfq4I8XPUTroWEycErdL+24oosmp8duSPzlYIrHS1dR76nYGEfvSvzDBmGuQU6pWJkaKrd+Ge0bScKYrhHYmR24rNI/83D5dI48PjOSP15KTCSSTHBbpII/Bf1u9OeEhB8nedHNO5ANCyMBge348aD2LVvqSRo+l88qmMhCt6YbH/vXhHop1Gj+5OE8LLTKvuLkCB8j62rZ3YIwHmdPNHnuUl0zBRayTSsExt0Fp+htEbwv1797PvXZ+I35wBanvIyEXHjWNmXuCUi4+oXz5q9H4n7TO09n+7OEvZhYpmLpVMEaZoWEBM3TpiO88+V7xgi7iW+KAzzGCBG6mLCxTa6Ce+6nKNkvWeE+8UnIgnc3wmXMuPBzvm7hEMQfUK1+haRMMy9qSh1nehriKotuJZDODylrfp7JxBKgfuetHhGEQ2KTJMoRQ9i90HJI7uTCWIxoD0/5A9dwko6RWOtSYBYd9uwKXT7D1Og1m7pUtg4U1+yqODF3XpmeIm3pUBSNfOp3Q8cMieFqSQkmCFZGM1sbn0SafiXLZMUKRXYfEGLWfShv661VoL5P6/e9l4="}}
    }
@@ -798,7 +875,8 @@
     "centers": {"$shared": "s34"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBB/YVfBLlQtcu2O/sy93ysWaL/ay9Xyyu/Zhgnyp3e2utU6v9eal+Jo5XLfb/U7S3679osf8yL+SiKpBOmVgTpAykF+4z9NYC0ux61uaaQHrNpHQmHSB9gG+GlRKQTg16yawOpJ8J1p1XBNJ3uSL9tYG0QWbdPZD+lnjNbyog/Te5ykH681NPhYLMW//rADfInDuRu3aA1D0uqqgH6fdRl1RQA9LnCuzbQebvVM7QBem7F7D2BIgvrrE7D+S+zo+pThpAukzAXhSk/qqU2DFdIK3e23wM7P6g3FyQuUZsklNB/PpdO5JlgbR3XP5nEP82w31GMSBt8oWl69NToDuvMpSy1bbY80jPnvTATsoeAEi0j3k="}},
@@ -807,6 +885,7 @@
     "nit": 24,
     "nfev": 1107,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "//////+Aq0ABi9Xh1aaQQNVzfmqLKHdA+YuE8VtIakACKH12ruxdQKhSqBImQlFAZ2qSBzS8RUDEBxsmz4BDQLHqgkkcXUNAFpCtsJNRQ0B7QimYb0hDQKl0ny8DQENAL2r8ZpM3Q0C3Q5X0sCpDQCaCvYn4GkNAYAAtjxX5QkCYmRvkhNRCQA02yQ4LpkJA/HsadHylQkA/DPdsWqVCQDfNP2hXpUJAlfvwElelQkBrStANV6VCQKRLxw1XpUJA"}}
    }
@@ -822,7 +901,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "V2MCy0ME4z9r040iBSLbP0hFyB4tKQDA/IXATXVT6z9crUiBB1qsv9hCUM82DNG//E0nr+dB5r9bB7gjUsL4v5l+yxhYUuw/NX8BsV7u07/eHzaN8lzhP1IZjIZf+r2/"}},
@@ -831,6 +911,7 @@
     "nit": 16,
     "nfev": 234,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "EqwDmdl1TUCHDmVBnjYGQJS6wQRxB+k/XQKYHDrgyj/4nenByCarPzNy0soMpXs/0k7Z5jmVQD9f/0X9tN8sPz+sJNEskvM+Dpg85aE90j7/x3Fch4GXPhLsKAlEZo8+ZzzQoMjQQj57uxcy+XEpPsBkD7kHzvk9L0q/WB7Qoj0="}}
    }
@@ -846,7 +927,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 100,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s42"},
@@ -855,6 +937,7 @@
     "nit": 7,
     "nfev": 117,
     "status": 1,
+    "success": false,
     "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
     "iteration_objectives": {"$shared": "s44"}
    }
@@ -870,7 +953,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 7
+    "maxiter": 7,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s42"},
@@ -879,6 +963,7 @@
     "nit": 7,
     "nfev": 117,
     "status": 1,
+    "success": false,
     "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
     "iteration_objectives": {"$shared": "s44"}
    }
@@ -894,7 +979,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 1
+    "maxiter": 1,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "OYEuKtj/7z+nRGO/6OrzPpgXjlGUROu/09sPSBQsA0ASkMUy0QICwIHBgwy/OwxAv7Tt5mCPBsBKVvKgcFQFwPxJU/HKUwvAuv/+wnIt3D/fhAEO/dy8Pw65UCkAhCBA"}},
@@ -903,6 +989,7 @@
     "nit": 1,
     "nfev": 26,
     "status": 1,
+    "success": false,
     "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "HoGx+Tij8UA="}}
    }
@@ -918,7 +1005,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s39"},
@@ -927,6 +1015,7 @@
     "nit": 0,
     "nfev": 13,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
@@ -942,7 +1031,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAA8D8AAAAAAAAAABXAPlFY/eq/XZ4RGT+iBEDCJ8F7UHECwKj3b1StvBBAdIVhIzrUCcDLhWiJNx8IwAQHkkE9Qg/AICRdHqiQ2D+78uEG8xu7P7MvXSIalCBA"}},
@@ -951,6 +1041,7 @@
     "nit": 0,
     "nfev": 273,
     "status": 2,
+    "success": false,
     "message": "ABNORMAL: ",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
@@ -966,7 +1057,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "//3JkEME4z/4vHgUCCLbP5IhtUgtKQDATL8M7XdT6z+7KSuu8lmsv7eIjgs2DNG/Xg7EiOpB5r8uyin9UML4v1eFAMxXUuw/USLhrF7u07/V71h38VzhP39oGmtZ+r2/"}},
@@ -975,6 +1067,7 @@
     "nit": 0,
     "nfev": 13,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
@@ -990,7 +1083,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6m5vyhP54z/aa+v0CbQSwPefXb++y+u/MMJbPdU+BEAOD/P9sOQAwAfCNHsl6A9A4hLP25NHCcDwi1K3MHQGwLfhKb2y9wzA9N0EcfLY1T9yEJy4c+azP8FWYqU4FR9A"}},
@@ -999,6 +1093,7 @@
     "nit": 2,
     "nfev": 78,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "zU3y9WWRbkDNTfL1ZZFuQA=="}}
    }
@@ -1014,7 +1109,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s47"},
@@ -1023,6 +1119,7 @@
     "nit": 14,
     "nfev": 208,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$shared": "s49"}
    }
@@ -1038,7 +1135,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s50"},
@@ -1047,6 +1145,7 @@
     "nit": 1,
     "nfev": 39,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "5a1iG/P4cUA="}}
    }
@@ -1062,7 +1161,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s45"},
@@ -1071,6 +1171,7 @@
     "nit": 0,
     "nfev": 273,
     "status": 2,
+    "success": false,
     "message": "ABNORMAL: ",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
@@ -1086,7 +1187,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s47"},
@@ -1095,6 +1197,7 @@
     "nit": 14,
     "nfev": 208,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$shared": "s49"}
    }
@@ -1110,7 +1213,8 @@
     "centers": {"$shared": "s46"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s50"},
@@ -1119,6 +1223,7 @@
     "nit": 0,
     "nfev": 273,
     "status": 2,
+    "success": false,
     "message": "ABNORMAL: ",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
@@ -1134,7 +1239,8 @@
     "centers": {"$shared": "s53"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s54"},
@@ -1143,6 +1249,7 @@
     "nit": 4,
     "nfev": 78,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$shared": "s56"}
    }
@@ -1158,7 +1265,8 @@
     "centers": {"$shared": "s53"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$shared": "s54"},
@@ -1167,6 +1275,7 @@
     "nit": 4,
     "nfev": 78,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$shared": "s56"}
    }
@@ -1182,7 +1291,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACMAAAAAAAAAIwAAAAAAAAAjAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhA"}},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
@@ -1191,6 +1301,7 @@
     "nit": 1,
     "nfev": 14,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAQkA="}}
    }
@@ -1206,7 +1317,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAACMAAAAAAAAAIwAAAAAAAAAjAAAAAAAAACMAAAAAAAAAIQAAAAAAAAAhAAAAAAAAACEAAAAAAAAAIQAAAAAAAAAhA"}},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
@@ -1215,6 +1327,7 @@
     "nit": 1,
     "nfev": 20,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZWZmZmZmTUA="}}
    }
@@ -1230,7 +1343,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "rkfhehSuE0CuR+F6FK4TQK5H4XoUrhNArkfhehSuE0ApXI/C9SjMPylcj8L1KMw/KVyPwvUozD8pXI/C9SjMPwAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRACtejcD0KA8AK16NwPQoDwArXo3A9CgPACtejcD0KA8A="}},
     "coupling": {"$f64": "bfeeb851eb851eb8", "repr": "-0.96"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "raises": {
     "type": "ValueError",
@@ -1248,7 +1362,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "9ihcj8L1AMD2KFyPwvUAwJqZmZmZmcm/mpmZmZmZyb+4HoXrUbgMQLgehetRuAxAAAAAAAAA8D8AAAAAAADwPw=="}},
     "coupling": {"$f64": "bfe0a3d70a3d70a4", "repr": "-0.52"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "pHA9Ctej4D+kcD0K16PgP5UP5OBkZ0U/AAAAAAAAAABI4XoUrkfhP0jhehSuR+E/l7LLB3iJ6D/4InSEwW7vPw=="}},
@@ -1257,6 +1372,7 @@
     "nit": 7,
     "nfev": 99,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AB1VNdqdQkCdm2mu245CQC9Y8aJ6dUJAxue+EddyQkCAq0MNRnBCQLWBoIxDcEJApEW29kJwQkA="}}
    }
@@ -1272,7 +1388,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "9ihcj8L1AED2KFyPwvUAQJqZmZmZmck/mpmZmZmZyT+4HoXrUbgMwLgehetRuAzAAAAAAAAA8L8AAAAAAADwvw=="}},
     "coupling": {"$f64": "bfe0a3d70a3d70a4", "repr": "-0.52"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "pHA9Ctej4L+kcD0K16PgvyyIFUSXZ0W/AAAAAAAAAABI4XoUrkfhv0jhehSuR+G/gQb4iXeJ6L9d91u2wW7vvw=="}},
@@ -1281,6 +1398,7 @@
     "nit": 7,
     "nfev": 99,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AB1VNdqdQkDpv6qt245CQM/lZaN6dUJArvn+ENdyQkBXElgNRnBCQDeGpYxDcEJAz0W29kJwQkA="}}
    }
@@ -1296,7 +1414,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "CtejcD0KD8AK16NwPQoPwArXo3A9Cg/ACtejcD0KD8AUrkfhehTyPxSuR+F6FPI/FK5H4XoU8j8UrkfhehTyP1yPwvUoXOc/XI/C9Shc5z9cj8L1KFznP1yPwvUoXOc/"}},
     "coupling": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIDRsicfFhzjP10QiuI/QPM/jgNmIUzr8T8+cxeuLhryP+GzKnOoWOc/6E1HOzNd5z/p7vP951vnP+PeRoM6XOc/"}},
@@ -1305,6 +1424,7 @@
     "nit": 10,
     "nfev": 169,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "6KtOK6zSZUC3JRuTA4tlQHcm8rgximVAC+XidxiKZUCI1SPEE4plQHpTaEgTimVAeoNGIxOKZUB03mQfE4plQAUaWhwTimVAwW5UHBOKZUA="}}
    }
@@ -1320,7 +1440,8 @@
     "centers": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "CtejcD0KD0AK16NwPQoPQArXo3A9Cg9ACtejcD0KD0AUrkfhehTyvxSuR+F6FPK/FK5H4XoU8r8UrkfhehTyv1yPwvUoXOe/XI/C9Shc579cj8L1KFznv1yPwvUoXOe/"}},
     "coupling": {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABsf0ihFxzjvzPgYn0/QPO/lSJP80vr8b8H/e4rLhryvxmx/3qpWOe/KeNS0DJd57+Yq9nV51vnv7L+u5M6XOe/"}},
@@ -1329,6 +1450,7 @@
     "nit": 10,
     "nfev": 169,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "6KtOK6zSZUDjZSmTA4tlQJYn4LgximVA/NHwdxiKZUC4Ih7EE4plQH4qaUgTimVAlNxDIxOKZUA2MmMfE4plQBI2WhwTimVA9XRUHBOKZUA="}}
    }
@@ -1344,7 +1466,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "raises": {
     "type": "ValueError",
@@ -1362,7 +1485,8 @@
     "centers": {"$shared": "s39"},
     "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
     "maxfun": 15000,
-    "maxiter": 15000
+    "maxiter": 15000,
+    "options": null
    },
    "result": {
     "x": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "ifx+GQAA8D83ngI+AADwPzfWrg0AAPA/C7ztDgAA8D8moaTI///vP841Anb//+8/ojV4P///7z8eFH8g///vPyL2d1n+/+8/4M/IWv3/7z+S3aEz+v/vP1FHpyb0/+8/"}},
@@ -1371,8 +1495,955 @@
     "nit": 36,
     "nfev": 507,
     "status": 0,
+    "success": true,
     "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
     "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [36], "b64": "AAAAAAA7sUBwmToufThvQPIKwnBcVlhAkRYcROwNT0AV1cuWIlNEQKgTnBFu/zdAkBIO+/y8J0AgI4WA8toSQIGmXUSa7fg/ZGe04LXR1z961Nk6RQy4Pwwgn3YHvbM/iIvrq+qlsj9fotHhW2GyP9hxOS72SrI/SK/5kq5Esj/TTOBiqjuyPzWA+J43/7E/gPvC8m+ksT/IrrL6pH+wP9wht3/h+Kw/V8FEmDUypz9e74Q9DrGjP102iKGCk5M/WGSqQHnAdD/eZB2b8OxhP2B2QKL2NUA/6uBVUv/2Hj+KunV7DQD9PtAfzAfby90+Xa72RXswxj60Jd+m+HyiPiAiyk50W5o+cT1rMPUtNT6gUfcKPvT/PfQcJd4J0tA9"}}
+   }
+  },
+  {
+   "label": "stops at exactly maxfun evaluations",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 6,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "wCskAAAAAEA="}},
+    "fun": {"$f64": "3c347155e8400000", "repr": "1.1082019140377291e-18"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAA4Ab/ST4="}},
+    "nit": 2,
+    "nfev": 6,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAEDoVXE0PA=="}}
+   }
+  },
+  {
+   "label": "constant, start -0.0, bounds 0 and 1",
+   "args": {
+    "function": "constant",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "fun": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "nit": 0,
+    "nfev": 2,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "constant, start -0.0, bounds -1 and 1",
+   "args": {
+    "function": "constant",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "fun": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "nit": 0,
+    "nfev": 2,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "constant, start 0.0, bounds -1 and -0.0",
+   "args": {
+    "function": "constant",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "fun": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "nit": 0,
+    "nfev": 2,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "x * x, NaN lower bound",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "fun": {"$f64": "0000000000000000", "repr": "0.0"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Ooww4o55RT4="}},
+    "nit": 0,
+    "nfev": 2,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "NaN bounds",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAADgvwAAAAAAAPh/AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAOA/AAAAAAAA8D8="}},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "VY77iWbY2L8AAAAAAADgv5ZcybvVz/i/AAAAAAAA8D8="}},
+    "fun": {"$f64": "40134d82134f03e8", "repr": "4.825691510865887"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAC6v2siIWMIQEJVbgKE13c+mjkNQpqWD8A="}},
+    "nit": 4,
+    "nfev": 25,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "En5AKf3QOkAy+ItJmk0TQE/fmlmCTRNA6ANPE4JNE0A="}}
+   }
+  },
+  {
+   "label": "lower bound inf and upper NaN",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8H8AAAAAAADw/wAAAAAAAPD/AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAADwfwAAAAAAAPB/AAAAAAAA8H8="}},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "(np.float64(inf), np.float64(inf))"
+   }
+  },
+  {
+   "label": "lower NaN and upper bound -inf",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s64"},
+    "upper": {"$shared": "s65"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "(np.float64(-inf), np.float64(-inf))"
+   }
+  },
+  {
+   "label": "lower NaN and upper bound -inf, maxls 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s64"},
+    "upper": {"$shared": "s65"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxls": 0
+    }
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "(np.float64(-inf), np.float64(-inf))"
+   }
+  },
+  {
+   "label": "lower bound above upper, maxls 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAEAAAAAAAADw/wAAAAAAAPD/AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwfwAAAAAAAPB/AAAAAAAA8H8="}},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxls": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "An upper bound is less than the corresponding lower bound."
+   }
+  },
+  {
+   "label": "one pair of bounds for 4 variables",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8L8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "6E0bdvmg178AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8="}},
+    "fun": {"$f64": "40109b8f42fa8544", "repr": "4.1519136872678395"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "GuY1AITXh75zqGEzhgsDQE6E+D022wNA933fzgS1DsA="}},
+    "nit": 1,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "RIX6Qo+bEEA="}}
+   }
+  },
+  {
+   "label": "one pair of bounds with NaN for 4 variables",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "WY7LpU0N1L9i2H3uz8IDwCdQrOWWd/e/AAAAAAAA8D8="}},
+    "fun": {"$f64": "3ffd2a4cbc3f79e9", "repr": "1.8228270867763234"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "9corQBtfoz7qH7yCdNKKvkJVbgKE11c+B6hvgy10D8A="}},
+    "nit": 7,
+    "nfev": 40,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "HMHFz+CUQ0CbWKXizdj+P574KtAde/0/fuRxwL8s/T95Dos+1ir9P5asbLxMKv0/6Xk/vEwq/T8="}}
+   }
+  },
+  {
+   "label": "two pairs of bounds for 4 variables",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAAAA=="}},
+    "upper": {"$shared": "s66"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The number of bounds is not compatible with the length of `x0`."
+   }
+  },
+  {
+   "label": "two pairs of bounds for 4 variables, lower above upper",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAIQA=="}},
+    "upper": {"$shared": "s66"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "An upper bound is less than the corresponding lower bound."
+   }
+  },
+  {
+   "label": "no variables",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "weights": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "coupling": {"$f64": "0000000000000000", "repr": "0.0"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "fun": {"$f64": "0000000000000000", "repr": "0.0"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "nit": 0,
+    "nfev": 1,
+    "status": 2,
+    "success": false,
+    "message": "ERROR: N <= 0",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "option maxls 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxls": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maxls must be positive."
+   }
+  },
+  {
+   "label": "option maxls -1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxls": -1
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "maxls must be positive."
+   }
+  },
+  {
+   "label": "option maxls 1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxls": 1
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option maxcor 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxcor": 0
+    }
+   },
+   "result": {
+    "x": {"$shared": "s72"},
+    "fun": {"$f64": "0000000000000000", "repr": "0.0"},
+    "jac": {"$shared": "s73"},
+    "nit": 0,
+    "nfev": 5,
+    "status": 2,
+    "success": false,
+    "message": "ERROR: M <= 0",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "option maxcor 1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxcor": 1
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option maxcor 3",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "maxcor": 3
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option ftol -1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "ftol": {"$f64": "bff0000000000000", "repr": "-1.0"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s72"},
+    "fun": {"$f64": "0000000000000000", "repr": "0.0"},
+    "jac": {"$shared": "s73"},
+    "nit": 0,
+    "nfev": 5,
+    "status": 2,
+    "success": false,
+    "message": "ERROR: FACTR < 0",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "option ftol 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "ftol": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option ftol NaN",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "ftol": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option ftol 1e-3",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "ftol": {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option gtol -1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "gtol": {"$f64": "bff0000000000000", "repr": "-1.0"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s74"},
+    "fun": {"$f64": "4024ed006b62b134", "repr": "10.46289382533778"},
+    "jac": {"$shared": "s75"},
+    "nit": 3,
+    "nfev": 20,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "iteration_objectives": {"$shared": "s76"}
+   }
+  },
+  {
+   "label": "option gtol NaN",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "gtol": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s74"},
+    "fun": {"$f64": "4024ed006b62b134", "repr": "10.46289382533778"},
+    "jac": {"$shared": "s75"},
+    "nit": 3,
+    "nfev": 20,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "iteration_objectives": {"$shared": "s76"}
+   }
+  },
+  {
+   "label": "option gtol 0.1",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "gtol": {"$f64": "3fb999999999999a", "repr": "0.1"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$shared": "s71"}
+   }
+  },
+  {
+   "label": "option eps 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "eps": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "FGjvb2bY2L8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+    "fun": {"$f64": "4024ed006b62b134", "repr": "10.46289382533778"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAIAAAAAQUN4KQAAAAHDSFB1AAAAAQGsbDcA="}},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xdLY8yjtP0A0sWJrAO0kQA=="}}
+   }
+  },
+  {
+   "label": "option eps -1e-8",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "eps": {"$f64": "be45798ee2308c3a", "repr": "-1e-08"}
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "jBrbk2LY2L8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+    "fun": {"$f64": "4024ed006b62b634", "repr": "10.462893825340053"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "9corQBtf0z6sDXA9UN4KQAAsO3HSFB1AndUvM2sbDcA="}},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xdLY8yjtP0A0tmJrAO0kQA=="}}
+   }
+  },
+  {
+   "label": "option eps 1e-3",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "eps": {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+    }
+   },
+   "result": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wH50oZfg2L8AAAAAAADgvwAAAAAAAAAAAAAAAAAA8D8="}},
+    "fun": {"$f64": "4024ed0081739afb", "repr": "10.462894482957827"},
+    "jac": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "+f////9Xq735SFd9td8KQNDlwfI4Fx1AmZ33BMUfDcA="}},
+    "nit": 2,
+    "nfev": 15,
+    "status": 0,
+    "success": true,
+    "message": "CONVERGENCE: NORM OF PROJECTED GRADIENT <= PGTOL",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "xdLY8yjtP0D7mnOBAO0kQA=="}}
+   }
+  },
+  {
+   "label": "option eps NaN",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "eps": {"$f64": "7ff8000000000000", "repr": "nan"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s72"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "jac": {"$shared": "s77"},
+    "nit": 0,
+    "nfev": 105,
+    "status": 2,
+    "success": false,
+    "message": "ABNORMAL: ",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "option eps inf",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 15000,
+    "options": {
+     "eps": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "result": {
+    "x": {"$shared": "s72"},
+    "fun": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "jac": {"$shared": "s77"},
+    "nit": 0,
+    "nfev": 105,
+    "status": 2,
+    "success": false,
+    "message": "ABNORMAL: ",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "maxfun 0, maxiter 15000",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 0,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$shared": "s78"},
+    "fun": {"$f64": "403fed28f3d8d2c5", "repr": "31.926406135974293"},
+    "jac": {"$shared": "s79"},
+    "nit": 1,
+    "nfev": 10,
+    "status": 1,
+    "success": false,
+    "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xdLY8yjtP0A="}}
+   }
+  },
+  {
+   "label": "maxfun 1, maxiter 15000",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 1,
+    "maxiter": 15000,
+    "options": null
+   },
+   "result": {
+    "x": {"$shared": "s78"},
+    "fun": {"$f64": "403fed28f3d8d2c5", "repr": "31.926406135974293"},
+    "jac": {"$shared": "s79"},
+    "nit": 1,
+    "nfev": 10,
+    "status": 1,
+    "success": false,
+    "message": "STOP: TOTAL NO. OF F,G EVALUATIONS EXCEEDS LIMIT",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xdLY8yjtP0A="}}
+   }
+  },
+  {
+   "label": "maxfun 15000, maxiter 0",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 0,
+    "options": null
+   },
+   "result": {
+    "x": {"$shared": "s78"},
+    "fun": {"$f64": "403fed28f3d8d2c5", "repr": "31.926406135974293"},
+    "jac": {"$shared": "s79"},
+    "nit": 1,
+    "nfev": 10,
+    "status": 1,
+    "success": false,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "iteration_objectives": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "xdLY8yjtP0A="}}
+   }
+  },
+  {
+   "label": "maxfun 15000, maxiter 2",
+   "args": {
+    "function": "quadratic",
+    "x0": {"$shared": "s61"},
+    "lower": {"$shared": "s67"},
+    "upper": {"$shared": "s68"},
+    "weights": {"$shared": "s62"},
+    "centers": {"$shared": "s63"},
+    "coupling": {"$f64": "3fc999999999999a", "repr": "0.2"},
+    "maxfun": 15000,
+    "maxiter": 2,
+    "options": null
+   },
+   "result": {
+    "x": {"$shared": "s69"},
+    "fun": {"$f64": "4024ed006b62b180", "repr": "10.462893825337915"},
+    "jac": {"$shared": "s70"},
+    "nit": 2,
+    "nfev": 15,
+    "status": 1,
+    "success": false,
+    "message": "STOP: TOTAL NO. OF ITERATIONS REACHED LIMIT",
+    "iteration_objectives": {"$shared": "s71"}
    }
   }
  ]

@@ -70,6 +70,68 @@ fn numpy_dot() -> Result<(), Error> {
 }
 
 #[test]
+fn dscal() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/dscal")?.calls {
+        let factors = call.arg("a")?.to_f64s()?;
+        let x = call.arg("x")?.to_f64s()?;
+        let mut scaled = Vec::new();
+        for (&factor, piece) in factors.iter().zip(segments(&x, call)?) {
+            let mut piece = piece.to_vec();
+            openblas::dscal(factor, &mut piece);
+            scaled.extend(piece);
+        }
+        report.add(call.compare_result(scaled));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The same `y + alpha * A^T x` whatever the stride of `y` the reference was given: the
+/// port has no strides, the case shows that OpenBLAS computes the same with one.
+#[test]
+fn dgemv() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("holtwinters/openblas/dgemv")?.calls {
+        let a = call.arg("a")?.to_f64s()?;
+        let x = call.arg("x")?.to_f64s()?;
+        let y = call.arg("y")?.to_f64s()?;
+        let shapes = call.arg("shapes")?.to_i64s()?;
+        let alphas = call.arg("alphas")?.to_f64s()?;
+        let (mut a_end, mut x_end, mut y_end) = (0, 0, 0);
+        let mut products = Vec::new();
+        for (shape, &alpha) in shapes.as_chunks::<2>().0.iter().zip(&alphas) {
+            let rows = usize::try_from(shape[0]).expect("rows");
+            let columns = usize::try_from(shape[1]).expect("columns");
+            #[allow(clippy::float_cmp)]
+            let sign = if alpha == 1.0 {
+                openblas::Sign::Plus
+            } else {
+                assert!(alpha == -1.0, "{}: alpha {alpha} is no sign", call.place());
+                openblas::Sign::Minus
+            };
+            let mut product = y[y_end..y_end + columns].to_vec();
+            openblas::dgemv_transposed(
+                rows,
+                columns,
+                sign,
+                &a[a_end..a_end + rows * columns],
+                rows,
+                &x[x_end..x_end + rows],
+                &mut product,
+            );
+            products.extend(product);
+            a_end += rows * columns;
+            x_end += rows;
+            y_end += columns;
+        }
+        report.add(call.compare_result(products));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
 fn daxpy() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("holtwinters/openblas/daxpy")?.calls {

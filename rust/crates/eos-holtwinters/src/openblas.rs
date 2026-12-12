@@ -14,11 +14,28 @@
 //!
 //! Matrices are in column-major order like in LAPACK: element `(row, column)` of a matrix
 //! with leading dimension `lda` is `a[row + lda * column]`.
+//!
+//! What the routines take is what is checked against OpenBLAS, and each says where it
+//! stops:
+//!
+//! - **Strides.** Vectors are slices, that is stride 1. OpenBLAS sums vectors with other
+//!   strides in another order in `ddot` and `daxpy`; `dscal` and `dnrm2` compute the same
+//!   for any stride, and `dgemv` the same for any stride of `y` (checked).
+//! - **Threads.** One thread (`OPENBLAS_NUM_THREADS=1`). With more threads OpenBLAS splits
+//!   `ddot` above 10000 elements, and the result depends on the number of threads; see
+//!   [`ddot`].
+//! - **Sizes.** The routines that OpenBLAS works in blocks for larger sizes panic above
+//!   the sizes checked ([`MAX_ROWS_ONE_SIDE`], [`MAX_ROWS_MANY_SIDES`], [`MAX_ROWS_FACTOR`]).
+//! - **Factors.** [`dgemv_transposed`] takes a [`Sign`], not a factor: other factors take
+//!   paths of OpenBLAS that are not ported.
+//! - **Values.** NaN and infinities are handled as OpenBLAS handles them (golden cases with
+//!   both for every routine).
 
 use crate::x87::{Extended, ZERO};
 
 /// The largest triangular system [`dtrtrs_upper`] solves for one right hand side: up to
-/// here OpenBLAS runs one block of its level 2 code (golden cases up to 40 rows).
+/// here OpenBLAS runs one block of its level 2 code (`DTB_ENTRIES`, 64 for Haswell; golden
+/// cases up to 40 rows).
 pub const MAX_ROWS_ONE_SIDE: usize = 40;
 
 /// The largest triangular system [`dtrtrs_upper_transposed`] solves for several right hand
@@ -27,8 +44,29 @@ pub const MAX_ROWS_ONE_SIDE: usize = 40;
 pub const MAX_ROWS_MANY_SIDES: usize = 10;
 
 /// The largest matrix [`dpotrf_upper`] factors and the most rows [`dgemv_transposed`]
-/// multiplies: the sizes checked against OpenBLAS.
+/// multiplies: the sizes checked against OpenBLAS (golden cases up to 12 and 20 rows; the
+/// unblocked code runs up to 32 rows, `dgemv` up to 2047 in one block).
 pub const MAX_ROWS_FACTOR: usize = 20;
+
+/// The factor of [`dgemv_transposed`]: 1 or -1, the only ones its port is proven for.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Sign {
+    /// The factor 1.
+    Plus,
+    /// The factor -1.
+    Minus,
+}
+
+impl Sign {
+    /// Returns the factor.
+    #[must_use]
+    pub fn factor(self) -> f64 {
+        match self {
+            Self::Plus => 1.0,
+            Self::Minus => -1.0,
+        }
+    }
+}
 
 /// Returns `a * b + c` rounded once, as the FMA instructions of the kernels compute it.
 #[allow(clippy::disallowed_methods)] // the one place that must fuse, like the kernels
@@ -43,8 +81,14 @@ fn fma(a: f64, b: f64, c: f64) -> f64 {
 /// vectors of four running sums each with fused multiply-adds, the rest is added one by one
 /// without fusing.
 ///
-/// In several threads OpenBLAS splits vectors of more than 10000 elements, which gives
-/// other bits; this is the result of one thread (`OPENBLAS_NUM_THREADS=1`).
+/// This is the result of one thread (`OPENBLAS_NUM_THREADS=1`), for any length. With more
+/// threads, OpenBLAS splits vectors of more than 10000 elements into one piece per thread
+/// and adds the partial sums, so the result depends on the number of cores: 10001 ones
+/// with the first two replaced by `1e16` and `-1e16`, dotted with ones, give 8749 here and
+/// 9945 with the 22 threads of the machine of the golden cases.
+///
+/// Slices have stride 1; for other strides OpenBLAS sums in pairs into two running sums
+/// without fusing, which this function does not do.
 ///
 /// # Panics
 ///
@@ -101,7 +145,10 @@ fn axpy_kernel(alpha: f64, x: &[f64], y: &mut [f64]) {
 /// Adds `alpha * x` to `y`: `daxpy`.
 ///
 /// `interface/axpy.c` returns at once for a factor of 0, so `y` keeps a negative zero and
-/// stays finite where `x` is not.
+/// stays finite where `x` is not. Any factor, NaN included.
+///
+/// Slices have stride 1; for other strides the kernel of OpenBLAS fuses none of the
+/// elements, which this function does not do.
 ///
 /// # Panics
 ///
@@ -119,10 +166,11 @@ pub fn daxpy(alpha: f64, x: &[f64], y: &mut [f64]) {
     axpy_kernel(alpha, x, y);
 }
 
-/// Multiplies `x` by `alpha`: `dscal`.
+/// Multiplies `x` by `alpha`: `dscal`, the public routine.
 ///
 /// `interface/scal.c` returns at once for a factor of 1; a factor of 0 multiplies like
-/// any other (`kernel/x86_64/dscal.c` with `dummy2 == 1`).
+/// any other (`kernel/x86_64/dscal.c` with `dummy2 == 1`), so an infinity or a NaN in `x`
+/// becomes NaN. Any factor and any stride give the same as here.
 pub fn dscal(alpha: f64, x: &mut [f64]) {
     #[allow(clippy::float_cmp)]
     if alpha == 1.0 {
@@ -133,9 +181,23 @@ pub fn dscal(alpha: f64, x: &mut [f64]) {
     }
 }
 
+/// Multiplies `x` by `alpha` like the kernel of `dscal` when OpenBLAS calls it from inside
+/// (`dummy2 == 0`, as `lapack/potf2/potf2_U.c` does): a factor of 0 writes zeros, also over
+/// an infinity or a NaN.
+fn scal_kernel_inside(alpha: f64, x: &mut [f64]) {
+    if alpha == 0.0 {
+        x.fill(0.0);
+    } else {
+        for value in x {
+            *value *= alpha;
+        }
+    }
+}
+
 /// Returns the Euclidean norm of `x`: `dnrm2`.
 ///
-/// `kernel/x86_64/nrm2.S` is x87 code: four running sums of squares with 64 bit mantissas
+/// `kernel/x86_64/nrm2.S` is x87 code, the same loop for every stride: four running sums
+/// of squares with 64 bit mantissas
 /// (elements `8k`, `8k + 4` in the first, the next ones in the second, third and fourth,
 /// the last `n % 8` elements in the first), added as `fourth + ((third + first) + second)`;
 /// the root is taken at 64 bits and then rounded to a double. So it does not overflow for
@@ -172,6 +234,16 @@ pub fn dnrm2(x: &[f64]) -> f64 {
 /// numpy's `matrix @ vector` of a C ordered matrix is this routine on the transposed
 /// matrix: `rows` is then the number of numpy columns.
 ///
+/// Only the factors 1 and -1 are ported, as a [`Sign`]: for them the factor changes no
+/// bit of a product. With another factor OpenBLAS gives other bits: the compiler fused
+/// `y += sum * alpha` after the blocked rows into one rounding (rows `[1.1, 0, 0, 0]`,
+/// x ones, y `-1.21` and the factor 1.1 give `2.3092638912203257e-16`, not the
+/// `2.220446049250313e-16` of a separate product). And `interface/gemv.c` returns before
+/// the kernel for a factor of 0, after scaling `y` by beta (zeros for a beta of 0): an
+/// infinity in the matrix then does not reach `y`. `y` here is added to (beta 1); numpy's
+/// `@` passes beta 0 on a `y` of zeros, which is the same. The stride of `y` does not
+/// change the bits (golden cases with stride 1 and 3).
+///
 /// # Panics
 ///
 /// If `rows` is above [`MAX_ROWS_FACTOR`] (larger sizes are not checked against OpenBLAS,
@@ -179,7 +251,7 @@ pub fn dnrm2(x: &[f64]) -> f64 {
 pub fn dgemv_transposed(
     rows: usize,
     columns: usize,
-    alpha: f64,
+    sign: Sign,
     a: &[f64],
     lda: usize,
     x: &[f64],
@@ -189,6 +261,7 @@ pub fn dgemv_transposed(
         rows <= MAX_ROWS_FACTOR,
         "dgemv with {rows} rows is not ported"
     );
+    let alpha = sign.factor();
     let column = |index: usize| &a[lda * index..lda * index + rows];
     let rest = rows & 3;
     let blocked = rows - rest;
@@ -261,7 +334,9 @@ pub fn dgemv_transposed(
 /// `lapack/potf2/potf2_U.c`, the code OpenBLAS runs up to 32 rows: per column the diagonal
 /// element minus [`ddot`] of the column above it, its root, then the rest of the row by
 /// [`dgemv_transposed`] times the reciprocal of the root. A NaN on the diagonal is not a
-/// failure: the factor is NaN from there on and `info` is 0.
+/// failure: the factor is NaN from there on and `info` is 0. An infinite diagonal element
+/// has the reciprocal 0, and the kernel of `dscal` that `potf2_U.c` calls writes zeros for
+/// a factor of 0: the rest of the row becomes 0, even where it is infinite or NaN.
 ///
 /// # Panics
 ///
@@ -281,11 +356,19 @@ pub fn dpotrf_upper(n: usize, a: &mut [f64], lda: usize) -> usize {
         if later > 0 {
             let mut row: Vec<f64> = (0..later).map(|k| a[j + lda * (j + 1 + k)]).collect();
             if j > 0 {
-                dgemv_transposed(j, later, -1.0, &a[lda * (j + 1)..], lda, &above, &mut row);
+                dgemv_transposed(
+                    j,
+                    later,
+                    Sign::Minus,
+                    &a[lda * (j + 1)..],
+                    lda,
+                    &above,
+                    &mut row,
+                );
             }
-            let reciprocal = 1.0 / diagonal;
+            scal_kernel_inside(1.0 / diagonal, &mut row);
             for (k, value) in row.iter().enumerate() {
-                a[j + lda * (j + 1 + k)] = value * reciprocal;
+                a[j + lda * (j + 1 + k)] = *value;
             }
         }
     }

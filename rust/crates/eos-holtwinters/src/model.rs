@@ -9,7 +9,7 @@
 
 use eos_numeric::{np, py};
 
-use crate::error::ValueError;
+use crate::error::{Error, KeyError, MemoryError, ValueError};
 use crate::initialization::{Initial, initialization_heuristic, initialization_simple};
 use crate::minimize::{OptimizeResult, Options, minimize_lbfgsb};
 use crate::smoothers::{
@@ -98,7 +98,7 @@ impl ExponentialSmoothing {
             Ok(m) if m > 1 => m,
             _ => return Err(ValueError::SeasonalPeriods),
         };
-        let initial = if endog.len() < 10 + 2 * (m / 2) {
+        let initial = if endog.len() < (m / 2 * 2).saturating_add(10) {
             initialization_simple(endog, m)?
         } else {
             initialization_heuristic(endog, m)?
@@ -134,7 +134,7 @@ impl ExponentialSmoothing {
     pub fn objective(&self, x: &[f64]) -> f64 {
         assert!(x.len() == 3 + self.m, "x needs 3 + {} entries", self.m);
         let mut p = vec![f64::NAN; 6 + self.m];
-        p[5] = 0.99;
+        p[5] = 1.0;
         let mut hw_args =
             HoltWintersArgs::new(self.selection(), p, SMOOTHING_BOUNDS, &self.y, self.m, true);
         sum_of_squared_errors(x, &mut hw_args)
@@ -154,20 +154,22 @@ impl ExponentialSmoothing {
     /// # Panics
     ///
     /// If the series is empty.
-    pub fn fit(&self) -> Result<HoltWintersResults, ValueError> {
+    pub fn fit(&self) -> Result<HoltWintersResults, Error> {
         let m = self.m;
         let mut params = vec![0.0; 6 + m];
         #[allow(clippy::cast_precision_loss)]
         let init_alpha = 0.5 / m.max(1) as f64;
         let init_gamma = 0.05 * (1.0 - init_alpha);
-        // beta and the initial trend are None, which numpy stores as NaN; phi is 0.99.
+        // beta and the initial trend are None, which numpy stores as NaN; phi is 1.0 for a
+        // model without damping (`fit` sets it, `_optimize_parameters` keeps it). The
+        // smoother without trend does not read it.
         params[..6].copy_from_slice(&[
             init_alpha,
             f64::NAN,
             init_gamma,
             self.initial.level,
             f64::NAN,
-            0.99,
+            1.0,
         ]);
         params[6..].copy_from_slice(&self.initial.seasonal);
         let sel = self.selection();
@@ -268,20 +270,42 @@ impl HoltWintersResults {
     /// The smoother runs over the series with the fitted parameters; step `k` of the
     /// forecast is the last level plus the last seasonal value of its position in the cycle.
     ///
+    /// The horizon is a Python int: every `i64` gives what the reference gives, without
+    /// overflow. statsmodels resolves the last step, `nobs + steps - 1`, as a location of
+    /// the data (`get_index_loc`), counted from the end where it is negative; numpy then
+    /// allocates arrays of `nobs + steps + 1` values for the levels and of
+    /// `nobs + steps + m + 1` for the seasonal values, in that order.
+    ///
     /// # Errors
     ///
-    /// [`ValueError::PredictionEnd`] for `steps < 1`.
-    pub fn forecast(&self, steps: i64) -> Result<Vec<f64>, ValueError> {
-        let h = match usize::try_from(steps) {
-            Ok(h) if h > 0 => h,
-            _ => return Err(ValueError::PredictionEnd),
-        };
+    /// - [`KeyError::PredictionEnd`] for `steps <= -2 * nobs`, where the last step lies
+    ///   before the data,
+    /// - [`ValueError::PredictionEnd`] for other `steps < 1`,
+    /// - [`ValueError::MaximumDimension`] where an array would have more than `2**63 - 1`
+    ///   values, [`ValueError::ArrayTooBig`] where it would have more than `2**63 - 1`
+    ///   bytes,
+    /// - [`MemoryError`] where the memory for an array cannot be allocated. Where that
+    ///   happens depends on the machine; the reference also allocates a third array of the
+    ///   length of the levels and keeps more copies than the port, so it can run out of
+    ///   memory for horizons the port computes.
+    pub fn forecast(&self, steps: i64) -> Result<Vec<f64>, Error> {
         let (y, m, nobs) = (&self.y, self.m, self.y.len());
+        let observations = i128::try_from(nobs).expect("a length fits 128 bits");
+        let end = observations + i128::from(steps) - 1;
+        if end < -observations {
+            return Err(KeyError::PredictionEnd.into());
+        }
+        if end < observations {
+            return Err(ValueError::PredictionEnd.into());
+        }
+        let h = usize::try_from(steps).expect("a positive horizon");
+        let mut lvls = zeros(observations + i128::from(steps) + 1)?;
+        let seasonal_length =
+            observations + i128::from(steps) + i128::try_from(m).expect("a period") + 1;
+        let mut s = zeros(seasonal_length)?;
         let (alpha, gamma) = (self.smoothing_level, self.smoothing_seasonal);
         let alphac = 1.0 - alpha;
         let gammac = 1.0 - gamma;
-        let mut lvls = vec![0.0; nobs + 1];
-        let mut s = vec![0.0; nobs + h + m + 1];
         lvls[0] = self.initial_level;
         s[..m].copy_from_slice(&self.initial_seasons);
         for i in 1..=nobs {
@@ -291,8 +315,28 @@ impl HoltWintersResults {
             s[i + m - 1] = y_gamma - (gamma * lvls[i - 1]) + (gammac * s[i - 1]);
         }
         // The seasonal values repeat from the last cycle of the series.
-        let last_cycle: Vec<f64> = (0..h + 2).map(|j| s[(nobs - 1) + j % m]).collect();
-        s[nobs + m - 1..].copy_from_slice(&last_cycle);
+        for j in 0..h + 2 {
+            s[nobs + m - 1 + j] = s[(nobs - 1) + j % m];
+        }
         Ok((0..h).map(|k| lvls[nobs] + s[nobs + k]).collect())
     }
+}
+
+/// Returns `np.zeros((length,))`, or the error numpy raises for that length.
+fn zeros(length: i128) -> Result<Vec<f64>, Error> {
+    let largest = i128::from(i64::MAX);
+    if length > largest {
+        return Err(ValueError::MaximumDimension.into());
+    }
+    if length * 8 > largest {
+        return Err(ValueError::ArrayTooBig.into());
+    }
+    let length = u64::try_from(length).expect("a length that is not negative");
+    let count = usize::try_from(length).expect("a length below 2**60");
+    let mut values = Vec::new();
+    values
+        .try_reserve_exact(count)
+        .map_err(|_| MemoryError { length })?;
+    values.resize(count, 0.0);
+    Ok(values)
 }

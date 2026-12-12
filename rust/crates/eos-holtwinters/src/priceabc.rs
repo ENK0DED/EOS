@@ -8,7 +8,7 @@
 
 use eos_numeric::np;
 
-use crate::error::ValueError;
+use crate::error::{Error, ValueError};
 use crate::model::{ExponentialSmoothing, HoltWintersResults};
 
 /// Returns `data.std()` of numpy: the root of the mean squared distance to the mean, both
@@ -42,13 +42,15 @@ pub fn cap_outliers(data: &[f64], sigma: i32) -> Vec<f64> {
 /// # Errors
 ///
 /// See [`predict_ets`].
-pub fn fit_ets(history: &[f64], seasonal_periods: i64) -> Result<HoltWintersResults, ValueError> {
-    let enough = i64::try_from(history.len()).is_ok_and(|count| count >= 2 * seasonal_periods);
-    if !enough {
+pub fn fit_ets(history: &[f64], seasonal_periods: i64) -> Result<HoltWintersResults, Error> {
+    // Python's ints do not overflow: `2 * seasonal_periods` of any i64 fits 128 bits.
+    let required_observations = 2 * i128::from(seasonal_periods);
+    if i128::try_from(history.len()).is_ok_and(|count| count < required_observations) {
         return Err(ValueError::NotEnoughHistory {
             seasonal_periods,
             observations: history.len(),
-        });
+        }
+        .into());
     }
     let clean_history = cap_outliers(history, 2);
     ExponentialSmoothing::new(&clean_history, seasonal_periods)?.fit()
@@ -61,16 +63,16 @@ pub fn fit_ets(history: &[f64], seasonal_periods: i64) -> Result<HoltWintersResu
 /// A history with a NaN or an infinite value gives NaN for a short history (simple initial
 /// values) and an error for a longer one, as in the reference.
 ///
+/// The arguments are Python ints: every `i64` gives what the reference gives, without
+/// overflow.
+///
 /// # Errors
 ///
 /// [`ValueError::NotEnoughHistory`] for fewer values than two seasonal cycles,
 /// [`ValueError::SeasonalPeriods`] for a period below 2, [`ValueError::TrendNotAligned`] for
-/// values that are not finite, and [`ValueError::PredictionEnd`] for `hours < 1` (raised
-/// after the fit, like in the reference).
-pub fn predict_ets(
-    history: &[f64],
-    seasonal_periods: i64,
-    hours: i64,
-) -> Result<Vec<f64>, ValueError> {
+/// values that are not finite, and the errors of [`HoltWintersResults::forecast`] for the
+/// horizon (raised after the fit, like in the reference): a `KeyError` or `ValueError` for
+/// `hours < 1`, a `ValueError` or `MemoryError` for horizons numpy cannot allocate.
+pub fn predict_ets(history: &[f64], seasonal_periods: i64, hours: i64) -> Result<Vec<f64>, Error> {
     fit_ets(history, seasonal_periods)?.forecast(hours)
 }

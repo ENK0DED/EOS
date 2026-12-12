@@ -25,13 +25,14 @@ they are called on ``_Provider``, a plain class that borrows them.
 import json
 import math
 from pathlib import Path
-from typing import Any, Callable, cast
+from typing import Any, Callable, Optional, cast
 
 import numpy as np
 import pandas as pd
 import scipy.optimize
 import statsmodels
 from scipy.linalg import blas, lapack
+from scipy.optimize import _lbfgsb
 from scipy.optimize._numdiff import approx_derivative
 from statsmodels.tsa.exponential_smoothing import initialization as sm_initialization
 from statsmodels.tsa.holtwinters import _exponential_smoothers as sm_smoothers
@@ -100,6 +101,40 @@ def dnrm2_scipy(x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
     return np.array([blas.dnrm2(piece) for piece in _segments(x, lengths)])
 
 
+def dscal_scipy(a: np.ndarray, x: np.ndarray, lengths: np.ndarray) -> np.ndarray:
+    """Return ``a * x`` by ``scipy.linalg.blas.dscal`` for each piece of ``x``."""
+    pairs = zip(a, _segments(x, lengths), strict=True)
+    return np.concatenate([blas.dscal(float(factor), piece) for factor, piece in pairs])
+
+
+def dgemv_scipy(
+    a: np.ndarray, x: np.ndarray, y: np.ndarray, shapes: np.ndarray, alphas: np.ndarray, incy: int
+) -> np.ndarray:
+    """Return ``y + alpha * A^T x`` by ``scipy.linalg.blas.dgemv`` (``trans=1``, ``beta=1``).
+
+    Matrix ``k`` has the shape ``shapes[k]`` (rows, columns) and its values are the next piece
+    of ``a`` in column-major order; ``x`` and ``y`` hold the next ``rows`` and ``columns``
+    values. With ``incy > 1``, ``y`` is handed over with that stride.
+    """
+    results = []
+    a_end = x_end = y_end = 0
+    for (rows, columns), alpha in zip(shapes.tolist(), alphas.tolist(), strict=True):
+        matrix = np.asfortranarray(a[a_end : a_end + rows * columns].reshape(columns, rows).T)
+        vector = x[x_end : x_end + rows]
+        start = y[y_end : y_end + columns]
+        a_end += rows * columns
+        x_end += rows
+        y_end += columns
+        if incy == 1:
+            results.append(blas.dgemv(alpha, matrix, vector, beta=1.0, y=start.copy(), trans=1))
+        else:
+            spread = np.zeros(incy * columns)
+            spread[::incy] = start
+            product = blas.dgemv(alpha, matrix, vector, beta=1.0, y=spread, incy=incy, trans=1)
+            results.append(product[::incy])
+    return np.concatenate(results)
+
+
 def dpotrf_upper(a: np.ndarray) -> list[Any]:
     """Return the matrix after ``dpotrf("U")`` (the lower triangle stays) and ``info``."""
     factor, info = lapack.dpotrf(a, lower=0, clean=0)
@@ -162,6 +197,7 @@ def _test_function(
     - ``nan``: ``quadratic`` plus NaN.
     - ``inf wall`` and ``nan wall``: ``quadratic`` plus infinity or NaN where ``x[0] > 1``,
       else plus 0.
+    - ``constant``: 1.0 everywhere.
     """
     w = weights.tolist()
     c = centers.tolist()
@@ -194,9 +230,13 @@ def _test_function(
     def nan_wall(x: np.ndarray) -> float:
         return quadratic(x) + (math.nan if x.tolist()[0] > 1.0 else 0.0)
 
+    def constant(x: np.ndarray) -> float:
+        return 1.0
+
     return {
         "quadratic": quadratic,
         "rosenbrock": rosenbrock,
+        "constant": constant,
         "nan": not_a_number,
         "inf wall": infinite_wall,
         "nan wall": nan_wall,
@@ -229,15 +269,19 @@ def minimize_lbfgsb(
     coupling: float,
     maxfun: int,
     maxiter: int,
+    options: Optional[dict[str, Any]] = None,
 ) -> dict[str, Any]:
     """Minimize a test function like statsmodels does: L-BFGS-B, bounds, no gradient.
 
-    An infinite bound is passed as ``None``. Returns the result and the objective after
-    each iteration.
+    The bounds are the pairs ``(lower[i], upper[i])``; a lower bound of -inf and an upper
+    bound of inf are passed as ``None``, every other value (NaN, the other infinity) as it
+    is. Empty bounds are ``bounds=None``. ``options`` holds further options of the method
+    besides ``maxfun`` and ``maxiter``. Returns the result and the objective after each
+    iteration.
     """
     fun = _test_function(function, weights, centers, coupling)
     bounds = [
-        (None if math.isinf(low) else low, None if math.isinf(high) else high)
+        (None if low == -math.inf else low, None if high == math.inf else high)
         for low, high in zip(lower.tolist(), upper.tolist(), strict=True)
     ]
     objectives: list[float] = []
@@ -249,9 +293,10 @@ def minimize_lbfgsb(
         fun,
         x0,
         method="L-BFGS-B",
-        bounds=bounds,
+        bounds=bounds or None,
         callback=callback,
-        options={"maxfun": maxfun, "maxiter": maxiter},
+        # The stubs type the options as a TypedDict; these are the same keys.
+        options=cast(Any, {"maxfun": maxfun, "maxiter": maxiter, **(options or {})}),
     )
     return {
         "x": result.x,
@@ -260,8 +305,116 @@ def minimize_lbfgsb(
         "nit": int(result.nit),
         "nfev": int(result.nfev),
         "status": int(result.status),
+        "success": bool(result.success),
         "message": str(result.message),
         "iteration_objectives": np.array(objectives),
+    }
+
+
+def setulb_script(
+    x0: np.ndarray,
+    lower: np.ndarray,
+    upper: np.ndarray,
+    maxcor: int,
+    factr: float,
+    pgtol: float,
+    maxls: int,
+    weights: np.ndarray,
+    centers: np.ndarray,
+    overrides: np.ndarray,
+    evaluations: int,
+) -> dict[str, Any]:
+    """Drive scipy's L-BFGS-B code (``_lbfgsb.setulb``) like its driver, with chosen answers.
+
+    A request for the function and its gradient at ``x`` is answered with
+    ``sum(w[i] * d[i] * d[i])`` and ``2 * w[i] * d[i]``, ``d = x - centers``, except where a
+    row ``(evaluation, component, value)`` of ``overrides`` replaces component ``component``
+    of the gradient (or the function value for -1) of that evaluation (counted from 0). So
+    the C code meets values that no smooth function gives. The run ends after
+    ``evaluations`` answers (a request after the last one is recorded, not answered) or
+    when the C code asks for neither an evaluation nor a new iteration. An infinite bound
+    is no bound.
+
+    Returns the task and message codes and the point after each call, the answers in
+    order, and the point at the end.
+    """
+    n = len(x0)
+    m = maxcor
+    nbd = np.zeros(n, np.int32)
+    low_bnd = np.zeros(n)
+    upper_bnd = np.zeros(n)
+    for i in range(n):
+        has_lower = not math.isinf(lower[i])
+        has_upper = not math.isinf(upper[i])
+        if has_lower:
+            low_bnd[i] = lower[i]
+        if has_upper:
+            upper_bnd[i] = upper[i]
+        nbd[i] = {(False, False): 0, (True, False): 1, (True, True): 2, (False, True): 3}[
+            (has_lower, has_upper)
+        ]
+    w = weights.tolist()
+    c = centers.tolist()
+    replaced = {(int(row[0]), int(row[1])): float(row[2]) for row in overrides}
+    x = np.array(x0, dtype=np.float64)
+    f = 0.0
+    g = np.zeros(n)
+    wa = np.zeros(2 * m * n + 5 * n + 11 * m * m + 8 * m)
+    iwa = np.zeros(3 * n, dtype=np.int32)
+    task = np.zeros(2, dtype=np.int32)
+    ln_task = np.zeros(2, dtype=np.int32)
+    lsave = np.zeros(4, dtype=np.int32)
+    isave = np.zeros(44, dtype=np.int32)
+    dsave = np.zeros(29)
+    tasks: list[list[int]] = []
+    points: list[np.ndarray] = []
+    values: list[float] = []
+    gradients: list[list[float]] = []
+    while True:
+        # scipy-stubs types f and g as int arrays; scipy's driver passes floats.
+        setulb: Any = _lbfgsb.setulb
+        setulb(
+            m,
+            x,
+            low_bnd,
+            upper_bnd,
+            nbd,
+            f,
+            g,
+            factr,
+            pgtol,
+            wa,
+            iwa,
+            task,
+            lsave,
+            isave,
+            dsave,
+            maxls,
+            ln_task,
+        )
+        tasks.append([int(task[0]), int(task[1])])
+        points.append(x.copy())
+        if task[0] == 3 and len(values) < evaluations:
+            k = len(values)
+            point = x.tolist()
+            f = 0.0
+            gradient = []
+            for i in range(n):
+                d = point[i] - c[i]
+                f += w[i] * d * d
+                gradient.append(replaced.get((k, i), 2.0 * w[i] * d))
+            f = replaced.get((k, -1), f)
+            values.append(f)
+            gradients.append(gradient)
+            g = np.array(gradient)
+        elif task[0] != 1:
+            break
+    return {
+        "tasks": np.array(tasks, dtype=np.int64),
+        "points": np.array(points),
+        "values": np.array(values),
+        "gradients": np.array(gradients).reshape(len(values), n),
+        "x": x,
     }
 
 
@@ -394,6 +547,12 @@ def _blas_cases() -> list[Case]:
     )
     ddot.call("rough vectors", x, y, lengths)
     ddot.call("a vector with itself", x, x, lengths)
+    # Above 10000 values OpenBLAS splits the sum over its threads; the recorder pins one.
+    # Cancelling values first: the sum in one thread is 8749, in several threads another.
+    cancelling = np.ones(20001)
+    cancelling[[0, 1, 10001, 10002]] = [1e16, -1e16, 1e16, -1e16]
+    long_lengths = np.array([10001, 10000])
+    ddot.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
 
     dot = Case(
         "holtwinters/openblas/numpy_dot",
@@ -404,6 +563,7 @@ def _blas_cases() -> list[Case]:
     dot.call("rough vectors", x, y, lengths)
     dot.call("a vector with itself", x, x, lengths)
     dot.call("empty vectors", x[:5], y[:5], np.array([0, 5, 0]))
+    dot.call("10001 and 10000 values, cancelling", cancelling, np.ones(20001), long_lengths)
 
     short = np.array(_SHORT_LENGTHS)
     short_total = int(short.sum())
@@ -459,7 +619,57 @@ def _blas_cases() -> list[Case]:
             _rough(np.random.default_rng(seed), count),
             np.array([count]),
         )
-    return [ddot, dot, daxpy, dnrm2]
+    # Found by the review: the last addend is exactly 64 binary digits below the sum.
+    dnrm2.call(
+        "an addend 64 binary digits below the sum",
+        np.array([1.075719633198623, 1.09535535422596, 3.898888139558604e-10]),
+        np.array([3]),
+    )
+
+    dscal = Case(
+        "holtwinters/openblas/dscal",
+        dscal_scipy,
+        "dscal of scipy's OpenBLAS for the lengths of the daxpy case, rough factors and the "
+        "factors 0, 1, -1, NaN and infinity, also on vectors with NaN and infinity (the "
+        "public dscal multiplies by 0: an infinity becomes NaN).",
+    )
+    dscal.call("rough factors", _rough(rng, len(short)), x[:short_total], short)
+    special = np.array([0.0, 1.0, -1.0, -0.0, math.nan, math.inf] * len(short))[: len(short)]
+    dscal.call("factors 0, 1, -1, NaN and infinity", special, x[:short_total], short)
+    not_finite = np.array([math.inf, -math.inf, math.nan, 1.0, -0.0])
+    dscal.call(
+        "vectors with NaN and infinity",
+        np.array([0.0, -0.0, 1.0, -1.0, 2.5, math.nan]),
+        np.tile(not_finite, 6),
+        np.full(6, 5),
+    )
+
+    shapes = np.array(
+        [(rows, columns) for rows in range(1, 21) for columns in (*range(1, 10), 12, 13)]
+    )
+    count = len(shapes)
+    alphas = np.where(np.arange(count) % 2 == 0, 1.0, -1.0)
+    a_values = _rough(rng, int((shapes[:, 0] * shapes[:, 1]).sum()))
+    x_values = _rough(rng, int(shapes[:, 0].sum()))
+    y_values = _rough(rng, int(shapes[:, 1].sum()))
+    dgemv = Case(
+        "holtwinters/openblas/dgemv",
+        dgemv_scipy,
+        "dgemv of scipy's OpenBLAS, transposed, with the factors 1 and -1 and beta 1 (the "
+        "only ones the port takes): 1 to 20 rows and 1 to 13 columns, rough values, y "
+        "contiguous and with a stride (the stride of dpotrf).",
+    )
+    for incy in (1, 3):
+        dgemv.call(
+            f"1 to 20 rows, y with stride {incy}",
+            a_values,
+            x_values,
+            y_values,
+            shapes,
+            alphas if incy == 1 else -alphas,
+            incy,
+        )
+    return [ddot, dot, daxpy, dnrm2, dscal, dgemv]
 
 
 def _lapack_cases() -> list[Case]:
@@ -484,12 +694,24 @@ def _lapack_cases() -> list[Case]:
     dpotrf.call("3 rows of ones", singular)
     dpotrf.call("1 row, zero", np.zeros((1, 1)))
     dpotrf.call("2 rows with NaN", np.array([[1.0, 0.5], [0.5, math.nan]]))
+    # An infinite diagonal: the row is scaled by 1 / inf = 0, and potf2_U.c scales with
+    # the flag that writes zeros for a zero factor (inf * 0 would be NaN).
+    dpotrf.call("2 rows, infinite diagonal", np.array([[math.inf, 1.0], [1.0, 2.0]]))
+    dpotrf.call("2 rows, infinite diagonal and row", np.array([[math.inf, math.inf], [0.0, 0.0]]))
+    dpotrf.call(
+        "3 rows, infinite diagonal, row with NaN",
+        np.array([[math.inf, math.nan, -math.inf], [0.0, 4.0, 1.0], [0.0, 0.0, 9.0]]),
+    )
+    dpotrf.call(
+        "3 rows, infinite second diagonal",
+        np.array([[4.0, 2.0, 1.0], [2.0, math.inf, 3.0], [1.0, 3.0, 5.0]]),
+    )
 
     dtrtrs = Case(
         "holtwinters/openblas/dtrtrs",
         dtrtrs_upper,
-        "Solutions with upper triangular matrices: one right hand side (1 to 24 rows, "
-        "level 2 code) and several (1 to 10 rows and 2 to 11 right hand sides, level 3 "
+        "Solutions with upper triangular matrices: one right hand side (1 to 40 rows, "
+        "level 2 code, both systems up to 24 rows, then one per size) and several (1 to 10 rows and 2 to 11 right hand sides, level 3 "
         "code), plain and transposed, and matrices with a zero or a NaN on the diagonal.",
     )
     for size in range(1, 25):
@@ -553,6 +775,18 @@ def _lapack_cases() -> list[Case]:
             matrix,
             _rough(rng, 15).reshape(5, 3),
             1,
+        )
+
+    # Up to the largest size the port solves in one block (MAX_ROWS_ONE_SIDE).
+    for size in range(25, 41):
+        trans = size % 2
+        matrix = np.triu(rng.standard_normal((size, size))) + 2.0 * np.eye(size)
+        matrix *= 10.0 ** rng.integers(-2, 3)
+        dtrtrs.call(
+            f"{size} rows, one right hand side, trans {trans}",
+            matrix,
+            _rough(rng, size),
+            trans,
         )
 
     pinv = Case(
@@ -1065,7 +1299,365 @@ def _scipy_cases() -> list[Case]:
         15000,
         15000,
     )
-    return [grad, minimize]
+    _driver_calls(minimize, rng)
+
+    script = Case(
+        "holtwinters/scipy/setulb_script",
+        setulb_script,
+        "scipy's L-BFGS-B code driven with given function values and gradients instead of a "
+        "function: inputs that no smooth function produces reach branches the minimizer "
+        "cases do not (see _setulb_scripts).",
+    )
+    for label, arguments in _setulb_scripts().items():
+        script.call(label, **arguments)
+    return [grad, minimize, script]
+
+
+def _driver_calls(minimize: Case, rng: np.random.Generator) -> None:
+    """Record the rules of scipy's driver around the C code: bounds, options, counts."""
+    inf = math.inf
+    nan = math.nan
+    one = np.ones(1)
+    free = (np.full(1, -inf), np.full(1, inf))
+    minimize.call(
+        "stops at exactly maxfun evaluations",
+        "quadratic",
+        np.zeros(1),
+        *free,
+        one,
+        np.full(1, 2.0),
+        0.0,
+        6,
+        15000,
+    )
+    # np.clip with arrays of bounds: a -0.0 at a lower bound +0.0 becomes +0.0, a +0.0 at
+    # an upper bound -0.0 becomes -0.0; inside the bounds the sign stays.
+    for label, start, low, high in (
+        ("constant, start -0.0, bounds 0 and 1", -0.0, 0.0, 1.0),
+        ("constant, start -0.0, bounds -1 and 1", -0.0, -1.0, 1.0),
+        ("constant, start 0.0, bounds -1 and -0.0", 0.0, -1.0, -0.0),
+    ):
+        minimize.call(
+            label,
+            "constant",
+            np.array([start]),
+            np.array([low]),
+            np.array([high]),
+            one,
+            np.zeros(1),
+            0.0,
+            15000,
+            15000,
+        )
+    # NaN bounds are no bounds (new_bounds_to_old turns them into None).
+    minimize.call(
+        "x * x, NaN lower bound",
+        "quadratic",
+        np.zeros(1),
+        np.array([nan]),
+        one,
+        one,
+        np.zeros(1),
+        0.0,
+        15000,
+        15000,
+    )
+    size = 4
+    weights = rng.uniform(0.5, 3.0, size)
+    centers = rng.standard_normal(size) * 2.0
+    start_vector = rng.standard_normal(size) * 3.0
+    minimize.call(
+        "NaN bounds",
+        "quadratic",
+        start_vector,
+        np.array([nan, -0.5, nan, -inf]),
+        np.array([nan, nan, 0.5, 1.0]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    # A NaN next to an infinity on the wrong side: scipy's table of bound kinds has no
+    # entry for it (KeyError), after the first evaluation.
+    minimize.call(
+        "lower bound inf and upper NaN",
+        "quadratic",
+        start_vector,
+        np.array([inf, -inf, -inf, -inf]),
+        np.array([nan, inf, inf, inf]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    minimize.call(
+        "lower NaN and upper bound -inf",
+        "quadratic",
+        start_vector,
+        np.array([-inf, nan, -inf, -inf]),
+        np.array([inf, -inf, inf, inf]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    minimize.call(
+        "lower NaN and upper bound -inf, maxls 0",
+        "quadratic",
+        start_vector,
+        np.array([-inf, nan, -inf, -inf]),
+        np.array([inf, -inf, inf, inf]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+        {"maxls": 0},
+    )
+    minimize.call(
+        "lower bound above upper, maxls 0",
+        "quadratic",
+        start_vector,
+        np.array([2.0, -inf, -inf, -inf]),
+        np.array([1.0, inf, inf, inf]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+        {"maxls": 0},
+    )
+    # The number of bounds: one pair is broadcast, another number is refused.
+    minimize.call(
+        "one pair of bounds for 4 variables",
+        "quadratic",
+        start_vector,
+        np.array([-1.0]),
+        np.array([1.0]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    minimize.call(
+        "one pair of bounds with NaN for 4 variables",
+        "quadratic",
+        start_vector,
+        np.array([nan]),
+        np.array([1.0]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    minimize.call(
+        "two pairs of bounds for 4 variables",
+        "quadratic",
+        start_vector,
+        np.array([-1.0, 0.0]),
+        np.array([1.0, 2.0]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    minimize.call(
+        "two pairs of bounds for 4 variables, lower above upper",
+        "quadratic",
+        start_vector,
+        np.array([-1.0, 3.0]),
+        np.array([1.0, 2.0]),
+        weights,
+        centers,
+        0.2,
+        15000,
+        15000,
+    )
+    empty = np.zeros(0)
+    minimize.call("no variables", "quadratic", empty, empty, empty, empty, empty, 0.0, 15000, 15000)
+    # Options: the C code refuses some (an error result), the driver one (maxls).
+    lower = np.array([-inf, -0.5, 0.0, -inf])
+    upper = np.array([inf, 0.5, inf, 1.0])
+    for name, options in (
+        ("maxls 0", {"maxls": 0}),
+        ("maxls -1", {"maxls": -1}),
+        ("maxls 1", {"maxls": 1}),
+        ("maxcor 0", {"maxcor": 0}),
+        ("maxcor 1", {"maxcor": 1}),
+        ("maxcor 3", {"maxcor": 3}),
+        ("ftol -1", {"ftol": -1.0}),
+        ("ftol 0", {"ftol": 0.0}),
+        ("ftol NaN", {"ftol": nan}),
+        ("ftol 1e-3", {"ftol": 1e-3}),
+        ("gtol -1", {"gtol": -1.0}),
+        ("gtol NaN", {"gtol": nan}),
+        ("gtol 0.1", {"gtol": 0.1}),
+        ("eps 0", {"eps": 0.0}),
+        ("eps -1e-8", {"eps": -1e-8}),
+        ("eps 1e-3", {"eps": 1e-3}),
+        ("eps NaN", {"eps": nan}),
+        ("eps inf", {"eps": inf}),
+    ):
+        minimize.call(
+            f"option {name}",
+            "quadratic",
+            start_vector,
+            lower,
+            upper,
+            weights,
+            centers,
+            0.2,
+            15000,
+            15000,
+            options,
+        )
+    for maxfun, maxiter in ((0, 15000), (1, 15000), (15000, 0), (15000, 2)):
+        minimize.call(
+            f"maxfun {maxfun}, maxiter {maxiter}",
+            "quadratic",
+            start_vector,
+            lower,
+            upper,
+            weights,
+            centers,
+            0.2,
+            maxfun,
+            maxiter,
+        )
+
+
+def _script(
+    x0: list[float],
+    lower: list[float],
+    upper: list[float],
+    weights: list[float],
+    centers: list[float],
+    overrides: list[tuple[int, int, float]],
+    maxcor: int = 10,
+    evaluations: int = 200,
+) -> dict[str, Any]:
+    """Return the arguments of setulb_script with scipy's default tolerances."""
+    return {
+        "x0": np.array(x0),
+        "lower": np.array(lower),
+        "upper": np.array(upper),
+        "maxcor": maxcor,
+        "factr": 2.2204460492503131e-09 / np.finfo(float).eps,
+        "pgtol": 1e-5,
+        "maxls": 20,
+        "weights": np.array(weights),
+        "centers": np.array(centers),
+        "overrides": np.array(overrides, dtype=float).reshape(len(overrides), 3),
+        "evaluations": evaluations,
+    }
+
+
+def _float_of_bits(bits: int) -> float:
+    """Return the double with the given bit pattern, signalling NaNs included."""
+    return float(np.array([bits], dtype=np.uint64).view(np.float64)[0])
+
+
+def _setulb_scripts() -> dict[str, dict[str, Any]]:
+    """Return the scripted runs of the L-BFGS-B code: label and arguments of setulb_script.
+
+    Besides a plain run, each script reaches one path of the C code that no fit and no call
+    of ``minimize`` reaches (found by a search over random scripts against changed copies
+    of the Rust port): a quiet NaN as the second argument of ``fmin``, a signalling NaN in
+    ``fmax`` and ``fmin``, tied breakpoints in the heap of ``cauchy`` (insertion and
+    rebuild), the clip of the subspace step to an upper bound in ``subsm``, and a line
+    search that starts with wrong input (here: a signalling NaN bound), after which
+    ``dcsrch`` keeps the state of the line search before.
+    """
+    inf = math.inf
+    quiet_nan = math.nan
+    signalling_nan = _float_of_bits(0x7FF4000000000001)
+    return {
+        "quadratic, true gradients": _script(
+            [0.3, -2.0, 4.0],
+            [-inf, -1.0, 0.0],
+            [inf, 1.0, 3.0],
+            [1.5, 0.7, 2.2],
+            [0.1, 0.4, 3.5],
+            [],
+        ),
+        "NaN gradient at an upper bound": _script(
+            [-0.5], [-inf], [-0.5], [1.25], [-0.5], [(0, 0, quiet_nan), (1, -1, 5.0)], maxcor=3
+        ),
+        "signalling NaN lower bound": _script(
+            [0.5], [signalling_nan], [inf], [1.75], [2.5], [], maxcor=3
+        ),
+        "tied breakpoints, insertion": _script(
+            [-0.625, 3.5, 1.875, 0.0],
+            [-inf, 1.25, 1.75, -inf],
+            [0.5, inf, 2.0, 2.0],
+            [2.75, 2.75, 0.75, 2.75],
+            [-3.0, -1.0, -3.5, 4.0],
+            [(3, 3, 0.0), (5, 1, 4.0)],
+            maxcor=2,
+        ),
+        "tied breakpoints, rebuild": _script(
+            [2.75, -0.75, -1.75, 5.25, 0.0, 0.5625, 1.0],
+            [2.0, -inf, -inf, -inf, -1.0, 0.25, 1.0],
+            [3.0, -0.75, 2.0, inf, inf, 1.5, 1.5],
+            [0.25, 2.25, 3.0, 0.5, 2.25, 2.5, 3.0],
+            [-1.0, -3.0, 2.0, -3.0, -3.5, -3.0, 1.5],
+            [],
+        ),
+        "tied breakpoints, rebuild moving down": _script(
+            [0.875, 0.75, -0.5, 1.0, -1.125, 2.25],
+            [-0.5, 0.75, -inf, -1.5, -inf, 1.75],
+            [inf, 1.0, -0.5, inf, 1.5, 2.25],
+            [2.25, 2.75, 1.5, 2.75, 1.5, 1.25],
+            [-2.5, 1.0, -4.0, -1.5, -1.5, -4.0],
+            [(2, 4, 5.0)],
+        ),
+        "subspace step beyond an upper bound": _script(
+            [1.5, -0.125], [1.5, -0.5], [inf, 1.0], [2.25, 0.5], [2.0, 3.5], [], maxcor=2
+        ),
+        "line search with wrong input": _script(
+            [
+                0.9457620761600205,
+                0.6301244211331182,
+                4.104676089345325,
+                -2.020719217195833,
+                1.6871111338203781,
+                4.505861507356654,
+            ],
+            [-inf, -0.07030486891867627, 1.2743787863980844, -inf, -inf, signalling_nan],
+            [
+                inf,
+                0.8323540599273249,
+                inf,
+                2.057655919903193,
+                2.9256234204035554,
+                4.505861507356654,
+            ],
+            [
+                0.8608193955819053,
+                0.5068647443034546,
+                2.2014962324435334,
+                0.24027057138233712,
+                2.4807544721094517,
+                3.079084238902146,
+            ],
+            [
+                -0.33551566696748214,
+                0.06224817116825232,
+                -1.1669102859179947,
+                0.9190127905482495,
+                2.5748448433007356,
+                -2.8510899029731087,
+            ],
+            [],
+            maxcor=3,
+        ),
+    }
 
 
 # --- cases: the reference ------------------------------------------------------------
@@ -1174,6 +1766,15 @@ def _histories() -> list[tuple[str, np.ndarray, int, int]]:
                 hours,
             )
         )
+    # Found by the review: the fit stops at the default maxfun of 15000 (16224 evaluations).
+    runs.append(
+        (
+            "weekly quarter hours, 1500 rough values",
+            np.random.default_rng(1).standard_normal(1500),
+            672,
+            1,
+        )
+    )
     return runs
 
 
@@ -1241,6 +1842,38 @@ def _priceabc_cases() -> list[Case]:
     broken[77] = -math.inf
     predict.call("an infinity", broken, 24, 5)
     predict.call("a NaN with the simple initialization", np.array([1.0, math.nan, 3.0, 4.0]), 2, 3)
+    # Horizons that are not positive: statsmodels resolves `end = nobs + hours - 1` as a
+    # location of the data; from -nobs on it is one (`end` before `start`, ValueError),
+    # below it is none (KeyError).
+    for count in (48, 49, 100):
+        for hours in (-2 * count + 1, -2 * count):
+            predict.call(f"{count} values, {hours} steps", history[:count], 24, hours)
+    predict.call("48 values, the smallest int64 of steps", history[:48], 24, -(2**63))
+    # Horizons numpy cannot allocate: the first array has 48 + hours + 1 values.
+    largest = 2**63 - 1
+    for label, hours in (
+        ("the largest int64 of steps", largest),
+        ("one value more than the largest dimension", largest - 48),
+        ("the largest dimension", largest - 49),
+        ("the smallest array that is too big", 2**60 - 49),
+        ("an array of 8 EiB", 2**60 - 50),
+        ("an array of 512 PiB", 2**56),
+    ):
+        predict.call(f"48 values, {label}", history[:48], 24, hours)
+    # Python's unbounded ints in the checks and the messages.
+    for periods in (2**62, 2**63 - 1, -(2**62) - 1, -(2**63)):
+        predict.call(f"48 values, period {periods}", history[:48], periods, 5)
+    # Found by the review: no limit on the horizon, and the history is checked first.
+    predict.call("48 zeros, 673 steps", np.zeros(48), 24, 673)
+    predict.call("47 zeros, 0 steps", np.zeros(47), 24, 0)
+    # More than 10000 values: OpenBLAS sums the objective in threads unless it has one
+    # (the recorder pins one, the port is the result of one thread).
+    predict.call(
+        "10001 values, period 168",
+        np.random.default_rng(42).standard_normal(10001) * 0.0001,
+        168,
+        3,
+    )
     return [cap, trace, predict]
 
 

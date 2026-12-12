@@ -1,0 +1,216 @@
+{
+ "format": "eos-golden/1",
+ "case": "holtwinters/scipy/setulb_script",
+ "function": "parity.targets.holtwinters:setulb_script",
+ "description": "scipy's L-BFGS-B code driven with given function values and gradients instead of a function: inputs that no smooth function produces reach branches the minimizer cases do not (see _setulb_scripts).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "quadratic, true gradients",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "MzMzMzMz0z8AAAAAAAAAwAAAAAAAABBA"}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8P8AAAAAAADwvwAAAAAAAAAA"}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAADwPwAAAAAAAAhA"}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+D9mZmZmZmbmP5qZmZmZmQFA"}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZuT+amZmZmZnZPwAAAAAAAAxA"}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [12, 2], "b64": "AwAAAAAAAAAtAQAAAAAAAAMAAAAAAAAALgEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAuAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAC4BAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAMAAAAAAAAALgEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAuAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAJEBAAAAAAAA"}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [12, 3], "zlib": "eNozNgaBy/YMYPBhP4TmcGBIDN24+Hqt/YG4wLlfc5YRFP95/OSq89Fn7Ms+txr+3nzPnpC4QeSh0hm3t9n//Vp6sdn4FkFxhjd7meNm7LS3+JpTd33WTYLiJ1Qfmc2YudP+jF73/hkzyRcHADhKadk="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "gsDKoUW2/z+TMMJiqmzmP4ST7Wmcc+I/V2Q+GYSb4T+aMgucmZnhP/qamZmZmeE/"}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [6, 3], "b64": "MzMzMzMz4z9bj8L1KFz/v5qZmZmZmQHAqDLjhhfN0b9pPXyc2uHjv5qZmZmZmQHAwnj7TIRW1z8295EfvJO8P5qZmZmZmQHAfIIL1wZ0oL+GxClgY++KP5qZmZmZmQHAAHBGmAyWDb8AoGp+0tAbP5qZmZmZmQHAAADYbZmgkL6ZmTkldhSTvpqZmZmZmQHA"}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "yCXiNpiZuT/MLou/mJnZPwAAAAAAAAhA"}}
+   }
+  },
+  {
+   "label": "NaN gradient at an upper bound",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4L8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4L8="}},
+    "maxcor": 3,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA9D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4L8="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPh/AAAAAAAA8D8AAAAAAADwvwAAAAAAABRA"}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [5, 2], "b64": "AwAAAAAAAAAtAQAAAAAAAAMAAAAAAAAALgEAAAAAAAADAAAAAAAAAC4BAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAkQEAAAAAAAA="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [5, 1], "b64": "AAAAAAAA4L8AAAAAAAD4/wAAAAAAAOC/AAAAAAAA4L8AAAAAAADgvw=="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAUQAAAAAAAAAAA"}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA+H8AAAAAAAD4/wAAAAAAAAAA"}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4L8="}}
+   }
+  },
+  {
+   "label": "signalling NaN lower bound",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AQAAAAAA9H8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+    "maxcor": 3,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA/D8="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAABEA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [22, 2], "zlib": "eNpjZoAAXUYIzQzl643yyeJzMKACAPU5BCI="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [22, 1], "b64": "AAAAAAAA4D8BAAAAAAD8fwEAAAAAAPx/AAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAAHkAAAAAAAAAeQAAAAAAAAB5AAAAAAAAA4D8="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [21], "b64": "AAAAAAAAHEABAAAAAAD8fwEAAAAAAPx/AAAAAADgRUAAAAAAAOBFQAAAAAAA4EVAAAAAAADgRUAAAAAAAOBFQAAAAAAA4EVAAAAAAADgRUAAAAAAAOBFQAAAAAAA4EVAAAAAAADgRUAAAAAAAOBFQAAAAAAA4EVAAAAAAADgRUAAAAAAAOBFQAAAAAAA4EVAAAAAAADgRUAAAAAAAOBFQAAAAAAA4EVA"}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [21, 1], "b64": "AAAAAAAAHMABAAAAAAD8fwEAAAAAAPx/AAAAAACAMUAAAAAAAIAxQAAAAAAAgDFAAAAAAACAMUAAAAAAAIAxQAAAAAAAgDFAAAAAAACAMUAAAAAAAIAxQAAAAAAAgDFAAAAAAACAMUAAAAAAAIAxQAAAAAAAgDFAAAAAAACAMUAAAAAAAIAxQAAAAAAAgDFAAAAAAACAMUAAAAAAAIAxQAAAAAAAgDFA"}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
+   }
+  },
+  {
+   "label": "tied breakpoints, insertion",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA5L8AAAAAAAAMQAAAAAAAAP4/AAAAAAAAAAA="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8P8AAAAAAAD0PwAAAAAAAPw/AAAAAAAA8P8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA4D8AAAAAAADwfwAAAAAAAABAAAAAAAAAAEA="}},
+    "maxcor": 2,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAABkAAAAAAAAAGQAAAAAAAAOg/AAAAAAAABkA="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAACMAAAAAAAADwvwAAAAAAAAzAAAAAAAAAEEA="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAACEAAAAAAAAAIQAAAAAAAAAAAAAAAAAAAFEAAAAAAAADwPwAAAAAAABBA"}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [8, 2], "b64": "AwAAAAAAAAAtAQAAAAAAAAMAAAAAAAAALgEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAuAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAC4BAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAkQEAAAAAAAA="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [8, 4], "zlib": "eNpjYACBJ/vBFAOPA4T+Z88ABSXN4ruNp//c31JWMc1pBZfDXM36pnM3/9r3GmYf2Cdx2J6Q/Ourf7q8GTkOQEz7AjX3D8x8B0LyG1V9JBkYaCcPADylPzQ="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAMAbYUAuH8BpJNhdQOWTOQkAzEZADgAAAADMRkA="}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAgKkAAAAAAAMA4QAAAAAAAICBAAAAAAAAANsBAq7/eGNAeQHvRcset0zdAzdd3uNYYIEDfZLvN7y01wAAyYrrxfWy/AAAAAADAKEAAAAAAAIAfQAAAAAAAACbAAACw6Vlksb4AAAAAAMAoQAAAAAAAgB9AAAAAAAAAAAA="}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "sSVMGQAACMAAAAAAAAD0PwAAAAAAAPw/AAAAAAAAAEA="}}
+   }
+  },
+  {
+   "label": "tied breakpoints, rebuild",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAABkAAAAAAAADovwAAAAAAAPy/AAAAAAAAFUAAAAAAAAAAAAAAAAAAAOI/AAAAAAAA8D8="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAEAAAAAAAADw/wAAAAAAAPD/AAAAAAAA8P8AAAAAAADwvwAAAAAAANA/AAAAAAAA8D8="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAACEAAAAAAAADovwAAAAAAAABAAAAAAAAA8H8AAAAAAADwfwAAAAAAAPg/AAAAAAAA+D8="}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA0D8AAAAAAAACQAAAAAAAAAhAAAAAAAAA4D8AAAAAAAACQAAAAAAAAARAAAAAAAAACEA="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8L8AAAAAAAAIwAAAAAAAAABAAAAAAAAACMAAAAAAAAAMwAAAAAAAAAjAAAAAAAAA+D8="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [16, 2], "zlib": "eNpjZoAAXUYIzQzl60H5UAoOhro8C5SeCJUAAPNvAi0="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [16, 7], "zlib": "eNpjYAABNgcwxfBiP4T+A6VFoeIw8MgeQn+wD2sRmtnVz+rwkIvnduKd7/sTtHf+ypz9ff+d6089q6YKObx3s79kvW/Tfuv2kysnujy0N/818d7HqeTre1f99mqGGYPDy7OT1jQGcx2AOsih4lzP63jBhzB3Qd19Acr/QbY+mDp+nmxlt9PccH2nShpucYi/3k8rffZnlvY3u7DA9b2P+Jf4zQ7mburrS2J7u+k1Hwdc36eKmWGfJTlopk9hXdIabQaEvn03piREM9JOX5pf6c7//9nh+v4XJ+1jYBg8+gAFOes+"}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAFDlYkCJDZTFdIxgQH2LKsx+mEhApG3uL5DFRkAw6ExZu59FQBbRQIsGXEVAHOb4AQBcRUDlAAAAAFxFQA=="}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [8, 7], "zlib": "eNpjYACBf/ZgykHFAUw3mB2A0ApQvj6EvmAIoRk4DoS1CM3s6v9rf7h40ktBDWkHlwLWfe63TA7cuf7Us2qqnEPTsdlP/a/rOSjWth/atsnQIVrQK0XLju3Au+q3VzPMftgb2moK9r//sp8BCuYZP/4V7sIDtU8NQjsYODCggB/2LtsS5+8WYjwAEzn3KP6krRUjQX1PXkz9uf40A1y84vgn/s3fL+4npM9Bb7mX5skFcHcyfKqYGfa5k6A+oMLG7xMsEPoedPtybnMlQl/AZ8brh+0QYg/q/c5s34dLHwBT82Ty"}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAEBmTnW5//8HwAAAAAAAAABA/3NivgAACMAAAAAAAADwvwAAAAAAANA/AAAAAAAA+D8="}}
+   }
+  },
+  {
+   "label": "tied breakpoints, rebuild moving down",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA7D8AAAAAAADoPwAAAAAAAOC/AAAAAAAA8D8AAAAAAADyvwAAAAAAAAJA"}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA4L8AAAAAAADoPwAAAAAAAPD/AAAAAAAA+L8AAAAAAADw/wAAAAAAAPw/"}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8H8AAAAAAADwPwAAAAAAAOC/AAAAAAAA8H8AAAAAAAD4PwAAAAAAAAJA"}},
+    "maxcor": 10,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAkAAAAAAAAAGQAAAAAAAAPg/AAAAAAAABkAAAAAAAAD4PwAAAAAAAPQ/"}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAABMAAAAAAAADwPwAAAAAAABDAAAAAAAAA+L8AAAAAAAD4vwAAAAAAABDA"}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAAAEAAAAAAAAAQQAAAAAAAABRA"}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [25, 2], "zlib": "eNpjZoAAXUYIzQzl60H5UAoOSJUnxKfUfFLtp7V9pMqzQOmJUAkAeGcDXA=="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [25, 6], "zlib": "eNpjYACBN/ZgiuEFlH6wH0J/gPI/QflMDoXi67bP/v3c/krEg6+/dr2wz/BM154W9n3/tnabVKNNL+zvHrdYuWXJ5/3TLvO3Ni1iJFk9uv3rDhRoC2/jPQDh/9jPNL34UmHTd6j8H3tK1e9xPDRHWlkQrj706Fydi7+YD+BSzygT/6/sLx9c/c6pV4s2yf3Baf6M1gOqTzUQ6t9+l9VKUPhJNfXtl3RWLGfjh6t/9P7Fzo3y1FPPt813ghSDAFz9a5NVazX4qKd+4xznpVZMCPWPph7efuLvD5zqbc2lf+7iQqjfJ6n5wGMP9dQnHqnR9WFDqP9Uqv1VmJd66pPMFkz9gBQ+my6rz5n3/zvV1CcWX9jHgqT+v5DcsYdUVJ+28tDX//8R6ednV/SDf3RUDwBEdn5n"}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [14], "b64": "AAAAAMCZW0BHYRx3iwBYQBtD2VPlOUlAUV1k5ov4SUAWTb46yjlJQDLe130cNUlAFaznEsstSUDgqoDT1SpJQHqmYuy8KklAFrkGQm0qSUA08i9cAipJQEv0tAoAKklAcLsDAAAqSUD0AAAAACpJQA=="}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [14, 6], "zlib": "eNpjYACCBD0HBjD4th9Cq0L4DdpQ8U/2YMpB32HGtxWnD9vpOuzkvn777N/P+z91FMXz18s5LD93Jsjxr4bDpYDVHEeUX9nbPdGcPJFVH6pfCUozMNz4vu2bZPlrewYUIAKRP6CDoX6BptmmaV6v98P4//1vthZ/YD+AS/2LeFH1GzY34OaHNTFu1NvxYj8u9Q/2/LRyEn0GV29hd/4TM+dpnOojnM9YeyRch6s3qL2Wu/LHKZzqGRq6PKzeGMPdz/Hti/uF4JO41ftEaO/fXwVXb8AbZnXx1HGc6htuX1pRKrEArv5C5i3mq8sO4jZf2bes48kkuHqG1wYH389txq3eQJKVvS8NoX6BX8cOJyN7nOoZ3LY8quBBqD9woDBztRge9QznmHf02SG4K35kfT9lB1MPALz9i4c="}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA4L8AAAAAAADwP2apwvX//w/AAAAAAAAA+L/5ilvg/v/3vwAAAAAAAPw/"}}
+   }
+  },
+  {
+   "label": "subspace step beyond an upper bound",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+D8AAAAAAADAvw=="}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+D8AAAAAAADgvw=="}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwPw=="}},
+    "maxcor": 2,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAkAAAAAAAADgPw=="}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAMQA=="}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [10, 2], "b64": "AwAAAAAAAAAtAQAAAAAAAAMAAAAAAAAALgEAAAAAAAABAAAAAAAAAAAAAAAAAAAAAwAAAAAAAAAuAQAAAAAAAAEAAAAAAAAAAAAAAAAAAAADAAAAAAAAAC4BAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAMAAAAAAAAALgEAAAAAAAABAAAAAAAAAAAAAAAAAAAABAAAAAAAAACRAQAAAAAAAA=="}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [10, 2], "b64": "AAAAAAAA+D8AAAAAAADAv3b7b3HJJwNA2e2/xSWf1D92+29xyScDQNntv8Uln9Q/05fWOfAPAkAAAAAAAADwP9OX1jnwDwJAAAAAAAAA8D9m+6LXDQMAQAAAAAAAAPA/Zvui1w0DAEAAAAAAAADwPwAAAAAAAABAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAEAAAAAAAADwPw=="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAACIHEDRIi5ryJgVQEXxX7M1MgpA9saRnwIACUAAAAAAAAAJQA=="}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [5, 2], "b64": "AAAAAAAAAsAAAAAAAAANwCbX7/wUZvw/RQJIRxtsCcBrVosIco/yPwAAAAAAAATAAJbWupR8ez8AAAAAAAAEwAAAAAAAAAAAAAAAAAAABMA="}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAADwPw=="}}
+   }
+  },
+  {
+   "label": "line search with wrong input",
+   "args": {
+    "x0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "bvBc1K5D7j+Br6Ww+inkPzilcTUwaxBA4QlC1m4qAMC2nYc+aP76P76bGY8ABhJA"}},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8P8gWsH4f/+xvy68pALbY/Q/AAAAAAAA8P8AAAAAAADw/wEAAAAAAPR/"}},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8H/4lEL7pKLqPwAAAAAAAPB/dj2TThR2AEAEXHhArWcHQL6bGY8ABhJA"}},
+    "maxcor": 3,
+    "factr": {"$f64": "416312d000000000", "repr": "10000000.0"},
+    "pgtol": {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+    "maxls": 20,
+    "weights": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "OS35HdWL6z9w64hpPDjgP8TlhA6qnAFAraEjoy/Bzj897fjMldgDQMy13er2oQhA"}},
+    "centers": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "EPE6tBZ51b+Akc4G/t6vPwgkth6qq/K/cFUAg41o7T/aAdJASJkEQHLNGTkIzwbA"}},
+    "overrides": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "evaluations": 200
+   },
+   "result": {
+    "tasks": {"$nd": {"dtype": "<i8", "shape": [132, 2], "zlib": "eNpjZoAAXUYIzQzl6w0QH0rBwUC7Z5Q/Gp+j4T/KH42/Uf4on4GBAy09AgCACxja"}},
+    "points": {"$nd": {"dtype": "<f8", "shape": [132, 6], "zlib": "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"}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [127], "zlib": "eNrLurrJTUEv1+Hfx6Soie9yHK7vdM3+zZrj0BP5V107MdOBjcfT26p+o8PEDQHT/mlkOixc+PSQc3S6Q5qeEs/NR2lwmpEBBP78H6x0k5OtcF3KRgeVG1ttjI6kOeRXPOjh2JfmcCpqy2qtXWkOR1faSWZtTXOwW1Zu5ATkb7uX8V9zG0J8sPtv8VzhJ2fTNzp8z/rvtnleGpwe7O7uCU9YJAOMl++L5M8dmZDmIN7++fnv5WkOGQqvZ0/uS3NYdu2f+t/+NAerOpfuU30IerD7S5mLKSgpfqODz5LPr1S60xzeaKpz/+9Nc1ig+c9rPtD94S02aQeB9A2Z63NOgPge95RA/vKosiwF0SvY57aB6ENvPbpA9IkEfrC/3d0twTSfghOYtv3nDKZNkiHh0loBoVlrIfQPKK0DDTdzKA0ApsROQg=="}},
+    "gradients": {"$nd": {"dtype": "<f8", "shape": [127, 6], "zlib": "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"}},
+    "x": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "90FrirrO178SxQ5dBqexP9KUFGzQF/U/QA/Ahm4aab+FT3+Aoj0EQL6bGY8ABhJA"}}
+   }
+  }
+ ]
+}

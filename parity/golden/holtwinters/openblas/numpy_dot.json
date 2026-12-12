@@ -58,6 +58,15 @@
     "lengths": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAFAAAAAAAAAAAAAAAAAAAA"}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAB+6QJ/7l0BQQAAAAAAAAAA"}}
+  },
+  {
+   "label": "10001 and 10000 values, cancelling",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [20001], "zlib": "eNrt0DERwCAQAMF3RckwqKLD2xt5CZGQCUHGXrP9xa62csz4zTg9nSRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiRJkiTJ4662csxr+kKSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmSJEmS/HwBQ0KIFA=="}},
+    "y": {"$nd": {"dtype": "<f8", "shape": [20001], "zlib": "eNrtxUERAAAIA6A1s38bI+xsYAD4kJyd2LZt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt27Zt2/bzAqA7fnQ="}},
+    "lengths": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "EScAAAAAAAAQJwAAAAAAAA=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAIAWwUAAAAAAABbBQA=="}}
   }
  ]
 }

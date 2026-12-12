@@ -6,18 +6,19 @@
 //! are cached for the last point. Golden cases: `holtwinters/scipy/minimize_lbfgsb`.
 //!
 //! Not ported: variables fixed by equal bounds (scipy takes them out of the problem
-//! before it starts), a gradient of the caller, and the options `disp` and `iprint`.
+//! before it starts), a gradient of the caller, the options `disp` and `iprint`, and
+//! options of other types than here (`eps` as an array; scipy refuses a `maxls` beyond
+//! 32 bits and a negative `maxcor` with errors of its C interface).
 
-use eos_numeric::np;
-
-use crate::error::ValueError;
+use crate::error::{Error, KeyError, ValueError};
 use crate::lbfgsb::{Lbfgsb, Message, Task};
 use crate::numdiff::approx_derivative;
 
 /// The options of `_minimize_lbfgsb`, with scipy's defaults.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Options {
-    /// Number of corrections kept for the limited memory matrix.
+    /// Number of corrections kept for the limited memory matrix. 0 is an error of the C
+    /// code (`ERROR: M <= 0`), above 10 is not ported.
     pub maxcor: usize,
     /// Stop when `(f_k - f_{k+1}) / max(|f_k|, |f_{k+1}|, 1) <= ftol`.
     pub ftol: f64,
@@ -25,11 +26,12 @@ pub struct Options {
     pub gtol: f64,
     /// Absolute step of the finite-difference gradient.
     pub eps: f64,
-    /// Stop after an iteration that brought the function evaluations above this.
+    /// Stop after an iteration that brought the function evaluations above this. A
+    /// negative value of scipy acts like 0.
     pub maxfun: usize,
-    /// Most iterations.
+    /// Most iterations; the first one always runs. A negative value of scipy acts like 0.
     pub maxiter: usize,
-    /// Most steps of a line search.
+    /// Most steps of a line search; scipy refuses values below 1.
     pub maxls: i32,
 }
 
@@ -67,6 +69,19 @@ pub struct OptimizeResult {
     pub message: String,
     /// Whether `status` is 0.
     pub success: bool,
+}
+
+/// Returns `np.clip(x, low, high)` for one element of arrays of bounds: the loop of numpy
+/// for bounds that are not the same for every element (`_NPY_CLIP` in `clip.cpp`). Unlike
+/// the loop for scalar bounds ([`eos_numeric::np::clip`]) it returns the bound for a value
+/// equal to it, so a zero takes the sign of a bound that is a zero.
+fn clip_to_array_bounds(x: f64, low: f64, high: f64) -> f64 {
+    let raised = if x.is_nan() || x > low { x } else { low };
+    if raised.is_nan() || raised < high {
+        raised
+    } else {
+        high
+    }
 }
 
 /// `ScalarFunction` with a finite-difference gradient: evaluates on demand, remembers the
@@ -153,18 +168,37 @@ impl<'a, F: FnMut(&[f64]) -> f64> ScalarFunction<'a, F> {
 /// Minimizes `fun` from `x0` within bounds like
 /// `scipy.optimize.minimize(fun, x0, method="L-BFGS-B", bounds=..., callback=..., options=...)`.
 ///
-/// An infinite bound is no bound. `callback` is called after each iteration with the
-/// iterate and its function value.
+/// The bounds are the pairs `(lower[i], upper[i])` of scipy's `bounds`, with the rules of
+/// `minimize` and `_minimize_lbfgsb`:
+///
+/// - Empty slices are `bounds=None`; one pair holds for every variable.
+/// - A lower bound of -inf and an upper bound of inf are no bound (scipy's `None`), and so
+///   is NaN on either side. A lower bound of inf or an upper bound of -inf is a value: with
+///   the other bound equal, the variable is fixed (not ported); with a NaN on the other
+///   side, scipy has no kind of bounds for it and raises a [`KeyError`].
+/// - `x0` is clipped into the bounds like numpy clips an array with arrays of bounds.
+///
+/// `callback` is called after each iteration with the iterate and its function value.
 ///
 /// # Errors
 ///
-/// [`ValueError::UpperBelowLower`] for a lower bound above its upper bound, and
-/// [`ValueError::BoundsViolated`] if the solver leaves the bounds (it should not).
+/// In the order scipy checks:
+///
+/// 1. [`ValueError::UpperBelowLower`] for a lower bound above its upper bound,
+/// 2. [`ValueError::BoundsCount`] for neither one pair nor one per variable,
+/// 3. [`ValueError::BoundsViolated`] from the first gradient (it does not occur after the
+///    clip), after the first evaluations of `fun`,
+/// 4. [`KeyError::BoundKind`] for a lower bound of inf or an upper bound of -inf left by
+///    a NaN on the other side,
+/// 5. [`ValueError::MaxlsNotPositive`] for `options.maxls < 1`,
+///
+/// and [`ValueError::BoundsViolated`] if the solver leaves the bounds during the run.
 ///
 /// # Panics
 ///
-/// If the slices differ in length, if a lower bound equals its upper bound, or if
-/// `options.maxcor` is above 10 (both not ported).
+/// If `lower` and `upper` differ in length (scipy's pairs cannot), if a lower bound equals
+/// its upper bound or there are bounds but no variables (scipy then takes fixed variables
+/// out of the problem, which is not ported), or if `options.maxcor` is above 10.
 pub fn minimize_lbfgsb<F, C>(
     fun: F,
     x0: &[f64],
@@ -172,31 +206,88 @@ pub fn minimize_lbfgsb<F, C>(
     upper: &[f64],
     options: &Options,
     mut callback: C,
-) -> Result<OptimizeResult, ValueError>
+) -> Result<OptimizeResult, Error>
 where
     F: FnMut(&[f64]) -> f64,
     C: FnMut(&[f64], f64),
 {
     let n = x0.len();
     assert!(
-        lower.len() == n && upper.len() == n,
-        "bounds need {n} elements"
+        lower.len() == upper.len(),
+        "{} lower and {} upper bounds are no pairs",
+        lower.len(),
+        upper.len()
     );
-    if (0..n).any(|i| lower[i] > upper[i]) {
-        return Err(ValueError::UpperBelowLower);
+    // `minimize`: `_validate_bounds` compares the bounds as they are (NaN never fails),
+    // then broadcasts them to the shape of `x0`.
+    if lower.iter().zip(upper).any(|(low, high)| high < low) {
+        return Err(ValueError::UpperBelowLower.into());
     }
+    let bounded = !lower.is_empty();
+    let pairs = lower.len();
+    let (lower, upper): (Vec<f64>, Vec<f64>) = if !bounded {
+        (vec![f64::NEG_INFINITY; n], vec![f64::INFINITY; n])
+    } else if pairs == n {
+        (lower.to_vec(), upper.to_vec())
+    } else if pairs == 1 {
+        (vec![lower[0]; n], vec![upper[0]; n])
+    } else {
+        return Err(ValueError::BoundsCount.into());
+    };
     #[allow(clippy::float_cmp)]
-    let fixed = (0..n).any(|i| lower[i] == upper[i]);
-    assert!(!fixed, "variables fixed by equal bounds are not ported");
+    let fixed = lower.iter().zip(&upper).any(|(low, high)| low == high);
+    assert!(
+        !bounded || (n > 0 && !fixed),
+        "variables fixed by equal bounds are not ported"
+    );
+    // `new_bounds_to_old` keeps a lower bound above -inf and an upper bound below inf, the
+    // others (NaN among them) become None, which `old_bound_to_new` makes infinite again.
+    // `_minimize_lbfgsb` would refuse a lower bound above its upper bound now, which the
+    // check above already excludes.
+    let lower: Vec<f64> = lower
+        .iter()
+        .map(|&low| {
+            if low > f64::NEG_INFINITY {
+                low
+            } else {
+                f64::NEG_INFINITY
+            }
+        })
+        .collect();
+    let upper: Vec<f64> = upper
+        .iter()
+        .map(|&high| {
+            if high < f64::INFINITY {
+                high
+            } else {
+                f64::INFINITY
+            }
+        })
+        .collect();
+    let mut x: Vec<f64> = if bounded {
+        (0..n)
+            .map(|i| clip_to_array_bounds(x0[i], lower[i], upper[i]))
+            .collect()
+    } else {
+        x0.to_vec()
+    };
+    let mut function = ScalarFunction::new(fun, &x, &lower, &upper, options.eps)?;
+    // `bounds_map` knows no pair with a lower bound of inf or an upper bound of -inf.
+    if let Some(i) = (0..n).find(|&i| lower[i] == f64::INFINITY || upper[i] == f64::NEG_INFINITY) {
+        return Err(KeyError::BoundKind {
+            lower: lower[i],
+            upper: upper[i],
+        }
+        .into());
+    }
+    if options.maxls <= 0 {
+        return Err(ValueError::MaxlsNotPositive.into());
+    }
 
     let factr = options.ftol / f64::EPSILON;
-    let mut x: Vec<f64> = (0..n)
-        .map(|i| np::clip(x0[i], lower[i], upper[i]))
-        .collect();
-    let mut function = ScalarFunction::new(fun, &x, lower, upper, options.eps)?;
     let mut solver = Lbfgsb::new(
-        lower,
-        upper,
+        &lower,
+        &upper,
         options.maxcor,
         factr,
         options.gtol,

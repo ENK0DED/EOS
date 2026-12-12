@@ -8,7 +8,7 @@
 use eos_numeric::np;
 
 use crate::error::ValueError;
-use crate::openblas::dgemv_transposed;
+use crate::openblas::{Sign, dgemv_transposed};
 use crate::rolling::rolling_mean;
 
 /// `np.linalg.pinv(np.c_[np.ones(10), np.arange(10) + 1])`: the two rows that map ten
@@ -57,7 +57,7 @@ pub fn initialization_simple(
     seasonal_periods: usize,
 ) -> Result<Initial, ValueError> {
     let m = seasonal_periods;
-    if endog.len() < 2 * m {
+    if m.checked_mul(2).is_none_or(|cycles| endog.len() < cycles) {
         return Err(ValueError::TwoSeasonalCycles);
     }
     let level = np::mean(&endog[..m]);
@@ -94,7 +94,7 @@ pub fn initialization_heuristic(
     if nobs < 10 {
         return Err(ValueError::TenObservations);
     }
-    if nobs < 2 * m {
+    if m.checked_mul(2).is_none_or(|cycles| nobs < cycles) {
         return Err(ValueError::TwoSeasonalCycles);
     }
     // 10 values are needed for the level, and m // 2 are lost at each end.
@@ -156,7 +156,15 @@ pub fn initialization_heuristic(
         });
     }
     let mut beta = [0.0; 2];
-    dgemv_transposed(10, 2, 1.0, &TREND_DESIGN_PINV, 10, &smoothed, &mut beta);
+    dgemv_transposed(
+        10,
+        2,
+        Sign::Plus,
+        &TREND_DESIGN_PINV,
+        10,
+        &smoothed,
+        &mut beta,
+    );
     Ok(Initial {
         level: beta[0],
         seasonal,

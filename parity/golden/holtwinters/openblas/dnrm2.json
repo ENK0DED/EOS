@@ -59,6 +59,14 @@
     "lengths": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "IQAAAAAAAAA="}}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "c7nfLqS5l0A="}}
+  },
+  {
+   "label": "an addend 64 binary digits below the sum",
+   "args": {
+    "x": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "HQ1EyiU28T9HYv5Vk4bxP0PvAx7/yvo9"}},
+    "lengths": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AwAAAAAAAAA="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "WI33rFyQ+D8="}}
   }
  ]
 }

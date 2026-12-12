@@ -7,18 +7,25 @@
 //!
 //! The solver works by reverse communication like the C code: [`Lbfgsb::setulb`] returns
 //! with a [`Task`], and the caller evaluates the function or stops. The driver is
-//! [`crate::minimize`]. Golden cases: `holtwinters/scipy/minimize_lbfgsb`.
+//! [`crate::minimize`]. Golden cases: `holtwinters/scipy/minimize_lbfgsb`, and
+//! `holtwinters/scipy/setulb_script`, which drives the solver call by call with chosen answers.
 //!
 //! What the compiled C code does and the source does not say:
 //!
 //! - `pow(x, 2.0)` is compiled to `x * x`.
-//! - `fmax` and `fmin` are those of glibc: a NaN loses against a number, and of two equal
-//!   values (zeros of either sign) the second one is returned. The compiler was free to
-//!   swap the two arguments and did so in `lnsrlb` (`fmin(u, x)`) and `subsm`
-//!   (`fmax(x + d, l)`, `fmin(x, u)`), read from the machine code of the wheel
-//!   (`_lbfgsb.cpython-313-x86_64-linux-gnu.so`). The calls here have the order of the
-//!   machine code. It decides the sign of a zero at a bound that is a zero of the other
-//!   sign.
+//! - `fmax` and `fmin` are those of glibc 2.43 on x86-64: a quiet NaN loses against a
+//!   number, a signalling NaN on either side gives the quiet NaN of `x + y`, and of two
+//!   equal values (zeros of either sign) the second one is returned. The compiler was free
+//!   to swap the two arguments. The calls here have the order of the machine code of the
+//!   wheel (`_lbfgsb.cpython-313-x86_64-linux-gnu.so`), which differs from 17 of the 26
+//!   calls of the source:
+//!   `mainlb` (`fmax(fmax(|f|, |fold|), 1)`), `lnsrlb` (`fmin(u, x)`), `projgr`
+//!   (`fmax(|g|, sbgnrm)`), all four calls of `subsm`, `dcsrch` (`fmin(sty, stx)`,
+//!   `fmax(sty, stx)`) and `dcstep` (`fmax(fmax(|dx|, |dp|), |theta|)` and its form with
+//!   `dy`, `fmax(radicand, 0)`, `fmin(closer, stp + 0.66 * (sty - stp))` and its `fmax`,
+//!   `fmin(farther, stpmax)`). The order decides the sign of a zero at a bound that is a
+//!   zero of the other sign; for the arguments that are absolute values no input tells the
+//!   orders apart.
 //! - Nothing is fused: the extension module holds no FMA instruction.
 
 // The loops of the C code run over indices that address several arrays.
@@ -70,6 +77,22 @@ impl Task {
             Self::Abnormal => "ABNORMAL",
         }
     }
+
+    /// Returns the value of `enum Status` of the C code, `task[0]` of scipy's `setulb`.
+    #[must_use]
+    pub fn code(self) -> i32 {
+        match self {
+            Self::Start => 0,
+            Self::NewX => 1,
+            Self::Restart => 2,
+            Self::Fg => 3,
+            Self::Convergence => 4,
+            Self::Stop => 5,
+            Self::Warning => 6,
+            Self::Error => 7,
+            Self::Abnormal => 8,
+        }
+    }
 }
 
 /// The detail of a [`Task`], `enum StatusMsg` of the C code (the line search details are
@@ -119,6 +142,25 @@ impl Message {
             Self::ErrorN => "N <= 0",
         }
     }
+
+    /// Returns the value of `enum StatusMsg` of the C code, `task[1]` of scipy's `setulb`.
+    #[must_use]
+    pub fn code(self) -> i32 {
+        match self {
+            Self::None => 0,
+            Self::FgStart => 301,
+            Self::FgLnsrch => 302,
+            Self::ConvGrad => 401,
+            Self::ConvF => 402,
+            Self::StopCpu => 501,
+            Self::StopIter => 502,
+            Self::StopIterC => 504,
+            Self::ErrorNoFeas => 701,
+            Self::ErrorFactr => 702,
+            Self::ErrorM => 711,
+            Self::ErrorN => 712,
+        }
+    }
 }
 
 /// The kind of bounds of a variable, `nbd` of the C code.
@@ -146,9 +188,27 @@ impl BoundKind {
     }
 }
 
-/// Returns `fmax(x, y)` of glibc on x86-64: the other value for a NaN, `y` for equal values.
+/// Returns whether `x` is a signalling NaN: a NaN with the quiet bit (51) clear.
+fn is_signalling(x: f64) -> bool {
+    x.is_nan() && x.to_bits() & QUIET_BIT == 0
+}
+
+/// The quiet bit of a NaN of x86-64.
+const QUIET_BIT: u64 = 1 << 51;
+
+/// Returns the NaN that SSE computes for `x + y` when one of them is a NaN: the first
+/// NaN operand with its quiet bit set. Written out because Rust does not promise NaN bits.
+fn quiet_sum(x: f64, y: f64) -> f64 {
+    let nan = if x.is_nan() { x } else { y };
+    f64::from_bits(nan.to_bits() | QUIET_BIT)
+}
+
+/// Returns `fmax(x, y)` of glibc on x86-64: `x + y` for a signalling NaN, the other value
+/// for a quiet NaN, `y` for equal values.
 fn fmax(x: f64, y: f64) -> f64 {
-    if x.is_nan() {
+    if is_signalling(x) || is_signalling(y) {
+        quiet_sum(x, y)
+    } else if x.is_nan() {
         y
     } else if y.is_nan() || x > y {
         x
@@ -157,9 +217,12 @@ fn fmax(x: f64, y: f64) -> f64 {
     }
 }
 
-/// Returns `fmin(x, y)` of glibc on x86-64: the other value for a NaN, `y` for equal values.
+/// Returns `fmin(x, y)` of glibc on x86-64: `x + y` for a signalling NaN, the other value
+/// for a quiet NaN, `y` for equal values.
 fn fmin(x: f64, y: f64) -> f64 {
-    if x.is_nan() {
+    if is_signalling(x) || is_signalling(y) {
+        quiet_sum(x, y)
+    } else if x.is_nan() {
         y
     } else if y.is_nan() || x < y {
         x
@@ -627,7 +690,7 @@ impl Lbfgsb {
                         self.task_msg = Message::ConvGrad;
                         return;
                     }
-                    let ddum = fmax(fmax(self.fold.abs(), f.abs()), 1.0);
+                    let ddum = fmax(fmax(f.abs(), self.fold.abs()), 1.0);
                     if (self.fold - f) <= self.tol * ddum {
                         self.task = Task::Convergence;
                         self.task_msg = Message::ConvF;
@@ -1347,7 +1410,7 @@ impl Lbfgsb {
                     gi = fmin(x[i] - self.l[i], gi);
                 }
             }
-            sbgnrm = fmax(sbgnrm, gi.abs());
+            sbgnrm = fmax(gi.abs(), sbgnrm);
         }
         sbgnrm
     }
@@ -1732,8 +1795,8 @@ fn dcsrch(
     }
     // The minimum and maximum steps allowed for stp.
     if state.brackt {
-        state.stmin = fmin(state.stx, state.sty);
-        state.stmax = fmax(state.stx, state.sty);
+        state.stmin = fmin(state.sty, state.stx);
+        state.stmax = fmax(state.sty, state.stx);
     } else {
         state.stmin = *stp + XTRAPL * (*stp - state.stx);
         state.stmax = *stp + XTRAPU * (*stp - state.stx);
@@ -1772,7 +1835,7 @@ fn dcstep(
     if fp > *fx {
         // Case 1: a higher function value. The minimum is bracketed.
         let theta = 3.0 * (*fx - fp) / (*stp - *stx) + *dx + dp;
-        let s = fmax(theta.abs(), fmax(dx.abs(), dp.abs()));
+        let s = fmax(fmax(dx.abs(), dp.abs()), theta.abs());
         let mut gamma = s * ((theta / s) * (theta / s) - (*dx / s) * (dp / s)).sqrt();
         if *stp < *stx {
             gamma = -gamma;
@@ -1791,7 +1854,7 @@ fn dcstep(
     } else if sgnd < 0.0 {
         // Case 2: a lower function value and derivatives of opposite sign.
         let theta = 3.0 * (*fx - fp) / (*stp - *stx) + *dx + dp;
-        let s = fmax(theta.abs(), fmax(dx.abs(), dp.abs()));
+        let s = fmax(fmax(dx.abs(), dp.abs()), theta.abs());
         let mut gamma = s * ((theta / s) * (theta / s) - (*dx / s) * (dp / s)).sqrt();
         if *stp > *stx {
             gamma = -gamma;
@@ -1811,8 +1874,8 @@ fn dcstep(
         // Case 3: a lower function value, derivatives of the same sign, and the magnitude
         // of the derivative decreases.
         let theta = 3.0 * (*fx - fp) / (*stp - *stx) + *dx + dp;
-        let s = fmax(theta.abs(), fmax(dx.abs(), dp.abs()));
-        let mut gamma = s * fmax(0.0, (theta / s) * (theta / s) - (*dx / s) * (dp / s)).sqrt();
+        let s = fmax(fmax(dx.abs(), dp.abs()), theta.abs());
+        let mut gamma = s * fmax((theta / s) * (theta / s) - (*dx / s) * (dp / s), 0.0).sqrt();
         if *stp > *stx {
             gamma = -gamma;
         }
@@ -1835,9 +1898,9 @@ fn dcstep(
                 stpq
             };
             stpf = if *stp > *stx {
-                fmin(*stp + 0.66 * (*sty - *stp), closer)
+                fmin(closer, *stp + 0.66 * (*sty - *stp))
             } else {
-                fmax(*stp + 0.66 * (*sty - *stp), closer)
+                fmax(closer, *stp + 0.66 * (*sty - *stp))
             };
         } else {
             let farther = if (stpc - *stp).abs() > (stpq - *stp).abs() {
@@ -1845,13 +1908,13 @@ fn dcstep(
             } else {
                 stpq
             };
-            stpf = fmax(stpmin, fmin(stpmax, farther));
+            stpf = fmax(stpmin, fmin(farther, stpmax));
         }
     } else if *brackt {
         // Case 4: a lower function value, derivatives of the same sign, and the magnitude
         // of the derivative does not decrease.
         let theta = 3.0 * (fp - *fy) / (*sty - *stp) + *dy + dp;
-        let s = fmax(theta.abs(), fmax(dy.abs(), dp.abs()));
+        let s = fmax(fmax(dy.abs(), dp.abs()), theta.abs());
         let mut gamma = s * ((theta / s) * (theta / s) - (*dy / s) * (dp / s)).sqrt();
         if *stp > *sty {
             gamma = -gamma;

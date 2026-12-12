@@ -473,6 +473,46 @@
     {"$shared": "s3"},
     0
    ]
+  },
+  {
+   "label": "2 rows, infinite diagonal",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8H8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEA="}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAPA/zTt/Zp6g9j8="}},
+    0
+   ]
+  },
+  {
+   "label": "2 rows, infinite diagonal and row",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAAAAAAAAAAAAAAA="}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    2
+   ]
+  },
+  {
+   "label": "3 rows, infinite diagonal, row with NaN",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAA8H8AAAAAAAD4fwAAAAAAAPD/AAAAAAAAAAAAAAAAAAAQQAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAACJA"}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAOA/AAAAAAAAAAAAAAAAAAAAAC3Ck9EQqgdA"}},
+    0
+   ]
+  },
+  {
+   "label": "3 rows, infinite second diagonal",
+   "args": {
+    "a": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAAEEAAAAAAAAAAQAAAAAAAAPA/AAAAAAAAAEAAAAAAAADwfwAAAAAAAAhAAAAAAAAA8D8AAAAAAAAIQAAAAAAAABRA"}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "AAAAAAAAAEAAAAAAAADwPwAAAAAAAOA/AAAAAAAAAEAAAAAAAADwfwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAIQPlNZDSDbwFA"}},
+    0
+   ]
   }
  ]
 }

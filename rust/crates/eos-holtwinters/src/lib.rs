@@ -16,7 +16,15 @@
 //! - [`lbfgsb`]: scipy's L-BFGS-B
 //! - [`openblas`]: the BLAS and LAPACK routines with the bits of the Haswell kernels
 //!
-//! Every function is replayed against golden cases of the reference in `tests/`.
+//! The public functions are replayed against golden cases of the reference in `tests/`;
+//! the OpenBLAS routines and the L-BFGS-B solver also directly, beyond what the fit passes
+//! them.
+//!
+//! The contract is OpenBLAS with one thread (`OPENBLAS_NUM_THREADS=1`). With more threads
+//! OpenBLAS splits a dot product of more than 10000 values, and the Python result depends on
+//! the number of cores: a history of 10001 values
+//! (`default_rng(42).standard_normal(10001) * 0.0001`, period 168, 3 hours) gives the first
+//! forecast `3ec2f866b85b4915` with one thread and here, `3ec2f866b9610896` with 22.
 
 pub mod error;
 pub mod initialization;
@@ -30,4 +38,4 @@ pub mod rolling;
 pub mod smoothers;
 mod x87;
 
-pub use error::ValueError;
+pub use error::{Error, KeyError, MemoryError, ValueError};
