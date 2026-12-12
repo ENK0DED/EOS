@@ -132,6 +132,11 @@ together like this:
     back as a measurement.
 - **Runtime data**: `entry.runtime_data` is a typed dataclass holding the client,
   both coordinators and the measurement pusher.
+- **Diagnostics** are built from an allowlist: status and version of the
+  server, times and counts of plan, solution and forecasts, device counts per
+  kind, a few settings that identify nobody (modes, horizon, providers) and
+  counts of mapped and sent measurements. Device ids and names, addresses, file
+  paths, free-form settings, entity mappings and measured values are left out.
 
 ## 4. Data flow
 
