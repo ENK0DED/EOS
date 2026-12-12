@@ -37,6 +37,7 @@ from akkudoktoreos.devices.profile import batteryprofile, profilestore
 from akkudoktoreos.devices.profile.batteryprofile import BatteryProfileSettings
 from akkudoktoreos.devices.profile.inverterprofile import InverterProfile, InverterProfileSettings
 from akkudoktoreos.devices.profile.profilestore import (
+    PROFILE_RECHECK_INTERVAL_S,
     ProfileBaseModel,
     ProfileDocument,
     ProfileStore,
@@ -389,10 +390,41 @@ def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
             directory; ``"relative"`` for that folder and the data folder given relative
             to the working directory as ``<relative root>/./data//`` (written ``$REL``
             in results); ``"nul"`` for that folder and a data folder ``da<NUL>ta``.
-        steps: Each a list: the name of the step and its arguments, see ``_step``.
+        steps: Each a list: the name of the step and its arguments, see ``_step``. A
+            first step ``["recent_ttl", seconds]`` gives the recent checks another time
+            to live than ``PROFILE_RECHECK_INTERVAL_S``.
 
     Returns:
         Per step ``{"ok": result}`` or ``{"raises": {"type": ..., "message": ...}}``.
+
+    The recent checks age by real time, the port by the waits of the steps: the scenario
+    runs again on a fresh directory when the load of the machine made them disagree
+    (``_with_attempts``).
+    """
+    if any(step[0] == "recent_ttl" for step in steps[1:]):
+        raise ValueError("recent_ttl is a first step only")
+    ttl = steps[0][1] if steps and steps[0][0] == "recent_ttl" else PROFILE_RECHECK_INTERVAL_S
+    virtual: list[float] = []
+    elapsed = 0.0
+    for step in steps:
+        if step[0] == "wait":
+            elapsed += step[1]
+        else:
+            virtual.append(elapsed)
+    _check_waits(virtual, ttl)
+    return _with_attempts(
+        f"scenario on {layout!r} of {len(steps)} steps",
+        lambda: (*_scenario_once(layout, steps, ttl), ttl),
+    )
+
+
+def _scenario_once(
+    layout: str, steps: list[list[Any]], ttl: float
+) -> tuple[list[dict[str, Any]], list[tuple[float, float, float]]]:
+    """Run ``scenario`` once: the outcomes and the timeline of the steps.
+
+    The timeline has per step that is no wait its time by the waits, and the monotonic
+    time at its start and its end (see ``_check_timeline``).
     """
     root = Path(tempfile.mkdtemp(prefix="eos-profile-"))
     relative_root = os.path.relpath(root)
@@ -404,6 +436,8 @@ def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
         "nul": root / "da\0ta",
     }.get(layout, root / "data")
     store = _new_store(data_folder, package_root)
+    # The store of the reference reads PROFILE_RECHECK_INTERVAL_S when it is made.
+    store._recent = cachebox.TTLCache(profilestore.PROFILE_RECENT_MAXSIZE, ttl)
     messages: list[str] = []
     handler = logger.add(
         lambda message: messages.append(message.record["message"]),
@@ -421,9 +455,20 @@ def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
         value = value.replace(str(PACKAGE_ROOT), "$PACKAGE")
         return _TEMPORARY.sub(r"\1XXXXXXXX\2", value)
 
+    timeline: list[tuple[float, float, float]] = []
+    elapsed = 0.0
     try:
         for step in steps:
+            if step[0] == "recent_ttl":  # applied above
+                outcomes.append({"ok": None})
+                continue
+            if step[0] == "wait":
+                time.sleep(step[1])
+                elapsed += step[1]
+                outcomes.append({"ok": None})
+                continue
             messages.clear()
+            start = time.monotonic()
             try:
                 result = _step(store, root, step, compiled, text)
             except Exception as error:  # every exception of the store is an outcome
@@ -431,6 +476,8 @@ def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
                     {"raises": {"type": type(error).__name__, "message": text(str(error))}}
                 )
                 continue
+            finally:
+                timeline.append((elapsed, start, time.monotonic()))
             if messages:
                 result = {"result": result, "log": [text(m) for m in messages]}
             outcomes.append({"ok": result})
@@ -441,7 +488,7 @@ def scenario(layout: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
             if path.is_dir() and not path.is_symlink():
                 path.chmod(0o755)
         shutil.rmtree(root)
-    return outcomes
+    return outcomes, timeline
 
 
 def _compiled_outcome(value: Any, compiled: list[Any]) -> dict[str, Any]:
@@ -481,11 +528,6 @@ def _step(
         outcome = _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
         outcome.pop("profile", None)
         return outcome
-    if name == "wait":
-        # The recent checks of get() age by the monotonic clock; the port advances its
-        # injected clock by the same time.
-        time.sleep(args[0])
-        return None
     if name == "save_failing_sync":
         # os.fsync of the save raises OSError(errno, strerror).
         kind, profile, document, errno = args
@@ -603,10 +645,14 @@ USER = "data/profile/battery"
 T0 = 1_700_000_000_123_456_789
 
 
-# Longer than PROFILE_RECHECK_INTERVAL_S (1 s): a recent check has expired after it.
-EXPIRE_S = 1.25
-# Shorter than half of it: a recent check made before is still trusted.
-SHORT_S = 0.6
+# The waits of "recent checks", for a time to live of PROFILE_RECHECK_INTERVAL_S (1 s);
+# each age a check is read at stays TTL_MARGIN_S below it or TTL_SAFETY_S above it.
+# A check this old is still trusted.
+TRUSTED_S = 0.4
+# Together with TRUSTED_S past the time to live, alone not: the age counts from the check.
+PAST_TTL_S = 0.7
+# Past the time to live on its own.
+EXPIRE_S = 1.2
 
 
 def _get_battery_id(t_step: float) -> list[Any]:
@@ -629,10 +675,10 @@ def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["write", f"{USER}/a.json", SAME_SIZE_JSON.encode()],
                 ["utime", f"{USER}/a.json", T0 + 1],
                 ["get", "battery", "a", {}],
-                ["wait", SHORT_S],
+                ["wait", TRUSTED_S],
                 ["get", "battery", "a", {}],
                 # The age counts from the check, not from the last hit.
-                ["wait", SHORT_S],
+                ["wait", PAST_TTL_S],
                 # The same size, one nanosecond later: compiled again.
                 ["get", "battery", "a", {}],
                 # The same size and time again: the cached profile, after the recent
@@ -654,6 +700,8 @@ def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
             "eviction of recent checks",
             "temporary",
             [
+                # No check expires while the cache fills, however slow the machine is.
+                ["recent_ttl", 3600.0],
                 ["save", "battery", "a", OTHER_JSON],
                 ["utime", f"{USER}/a.json", T0],
                 # 257 recent keys: the first is dropped for the last.

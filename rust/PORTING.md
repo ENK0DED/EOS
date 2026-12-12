@@ -5213,10 +5213,20 @@ registry functions and the scenarios of the store on disk). Targets:
   rest (the overlap of the review). The age is an input: `ProfileStore::with_clock`
   replaces `Instant::now`, and the scenario step `wait` sleeps in the reference and moves
   the clock here. Recorded through the store: an edit right after a read is not seen, a
-  hit after 0.6 s does not renew the check, a rewrite of the same size one nanosecond
-  later is compiled after 1.2 s, the same size and time keep the cached profile after the
-  check expired ("recent checks"); 257 keys drop the first, and its check again drops
-  the second ("eviction of recent checks"). The reference ages by the wall clock
+  hit after 0.4 s does not renew the check, a rewrite of the same size one nanosecond
+  later is compiled 1.1 s after the check, the same size and time keep the cached profile
+  after the check expired ("recent checks"); 257 keys drop the first, and its check again
+  drops the second ("eviction of recent checks", with a time to live of 3600 s:
+  `ProfileStore::with_recheck_interval`, the step `recent_ttl`, so that no check expires
+  while the cache fills).
+- The reference ages by real time, the port by the waits of a sequence, so a recording
+  must not depend on the load of the machine. The recorder refuses waits that bring an
+  age within 0.25 s below or 0.05 s above the time to live (`_check_waits`); it takes
+  `time.monotonic()` around every step, and runs a sequence again on fresh state when a
+  check the waits keep live was read 0.95 s or more after the start of the step that
+  made it (`_check_timeline`); after 5 such attempts it fails and says the machine was
+  too busy. An expired check needs no measurement: real time between two steps is never
+  shorter than the waits between them (`parity/test_ttlguard.py`). The reference ages by the wall clock
   (`SystemTime`), so a jump of the system clock expires its entries early or late; the
   port ages by a monotonic clock.
 - Windows: the retries of sharing violations (`_retry_sharing_violation`) are not ported;

@@ -483,6 +483,7 @@ impl Scenario {
                     Err(error) => Err(error),
                 }
             }
+            "recent_ttl" => none(Ok(())), // applied when the store is made
             "wait" => {
                 *self.elapsed.lock().expect("the clock") +=
                     Duration::from_secs_f64(args[0].as_f64()?);
@@ -677,10 +678,22 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
             },
         )
     };
+    let steps = call.arg("steps")?.as_list()?;
+    let mut store = ProfileStore::new(data_folder, &package)
+        .with_clock(clock)
+        .with_sync(sync);
+    // `["recent_ttl", seconds]`, a first step only: the recent checks of the reference
+    // made with another `PROFILE_RECHECK_INTERVAL_S`.
+    if let Some(first) = steps.first()
+        && first.as_list()?[0].as_str()? == "recent_ttl"
+    {
+        let ttl = Duration::from_secs_f64(first.as_list()?[1].as_f64()?);
+        store = store
+            .with_recheck_interval(ttl)
+            .expect("a time to live above zero");
+    }
     let mut scenario = Scenario {
-        store: ProfileStore::new(data_folder, &package)
-            .with_clock(clock)
-            .with_sync(sync),
+        store,
         elapsed,
         sync_errno,
         text: Text {
@@ -693,7 +706,7 @@ fn scenario(call: &Call, index: usize) -> Result<Golden, CaseError> {
         compiled: Vec::new(),
     };
     let mut outcomes = Vec::new();
-    for step in call.arg("steps")?.as_list()? {
+    for step in steps {
         let outcome = match scenario.step(step.as_list()?)? {
             Ok((result, log)) if log.is_empty() => Golden::map([("ok", result)]),
             Ok((result, log)) => Golden::map([(

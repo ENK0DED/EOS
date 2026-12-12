@@ -487,6 +487,18 @@ struct Caches {
 }
 
 impl Caches {
+    /// Empty caches whose recent checks are trusted for `recheck_interval`.
+    fn new(recheck_interval: Duration) -> Result<Self, Error> {
+        Ok(Self {
+            compiled: Vec::new(),
+            recent: TtlCache::new(PROFILE_RECENT_MAXSIZE, recheck_interval)?,
+            generation: 0,
+            write_locks: HashMap::new(),
+        })
+    }
+}
+
+impl Caches {
     /// `_invalidate`: drops the compiled profiles of a file and all recent checks.
     fn invalidate(&mut self, path: &Path) {
         self.compiled
@@ -545,6 +557,18 @@ impl ProfileStore {
     pub fn with_clock(mut self, clock: Clock) -> Self {
         self.clock = clock;
         self
+    }
+
+    /// The store with its recent checks trusted for `recheck_interval` in place of
+    /// [`PROFILE_RECHECK_INTERVAL`] (the reference built with another
+    /// `PROFILE_RECHECK_INTERVAL_S`); the caches start empty.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of `TTLCache` for a zero interval.
+    pub fn with_recheck_interval(mut self, recheck_interval: Duration) -> Result<Self, Error> {
+        self.caches = Mutex::new(Caches::new(recheck_interval)?);
+        Ok(self)
     }
 
     /// The store with `sync` in place of `os.fsync` ([`pyos::fsync`]) in

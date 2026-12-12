@@ -5755,7 +5755,7 @@
      ],
      [
       "wait",
-      {"$f64": "3fe3333333333333", "repr": "0.6"}
+      {"$f64": "3fd999999999999a", "repr": "0.4"}
      ],
      [
       "get",
@@ -5765,7 +5765,7 @@
      ],
      [
       "wait",
-      {"$f64": "3fe3333333333333", "repr": "0.6"}
+      {"$f64": "3fe6666666666666", "repr": "0.7"}
      ],
      [
       "get",
@@ -5781,7 +5781,7 @@
      ["utime", "data/profile/battery/a.json", 1700000000123456790],
      [
       "wait",
-      {"$f64": "3ff4000000000000", "repr": "1.25"}
+      {"$f64": "3ff3333333333333", "repr": "1.2"}
      ],
      [
       "get",
@@ -5813,7 +5813,7 @@
      ],
      [
       "wait",
-      {"$f64": "3ff4000000000000", "repr": "1.25"}
+      {"$f64": "3ff3333333333333", "repr": "1.2"}
      ],
      [
       "get",
@@ -6318,6 +6318,10 @@
    "args": {
     "layout": "temporary",
     "steps": [
+     [
+      "recent_ttl",
+      {"$f64": "40ac200000000000", "repr": "3600.0"}
+     ],
      ["save", "battery", "a", "{\"battery_model\": \"other one\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91], \"interpolation\": \"nearest\"}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"],
      ["utime", "data/profile/battery/a.json", 1700000000123456789],
      [
@@ -8687,6 +8691,9 @@
     ]
    },
    "result": [
+    {
+     "ok": null
+    },
     {
      "ok": {
       "result": "$ROOT/data/profile/battery/a.json",
