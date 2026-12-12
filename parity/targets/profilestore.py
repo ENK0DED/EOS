@@ -577,6 +577,14 @@ def _step(
         if method == "read_text":
             return path.read_text(encoding="utf-8")
         return getattr(path, method)()
+    if name == "write_named":
+        # A file whose name is bytes (no UTF-8 needed) in the folder args[0].
+        folder, file_name, content = args
+        (root / folder / os.fsdecode(file_name)).write_bytes(content)
+        return None
+    if name == "load_file_named":
+        kind, folder, file_name = args
+        return encode(store.load_file(KINDS[kind], root / folder / os.fsdecode(file_name)))
     if name == "symlink":
         (root / args[0]).symlink_to(root / args[1])
         return None
@@ -769,7 +777,8 @@ def _cache_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
 
 
 def _path_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
-    """The scenarios of paths as pathlib takes them."""
+    """The scenarios of paths as pathlib takes them and of names that are no UTF-8."""
+    small = SMALL_JSON.encode()
     return [
         (
             "paths as pathlib takes them",
@@ -789,6 +798,38 @@ def _path_scenarios() -> list[tuple[str, str, list[list[Any]]]]:
                 ["pathlib", "is_dir", "$ROOT/x/y/."],
                 ["pathlib", "mkdir", "$ROOT/a.json/"],
                 ["pathlib", "mkdir", "$ROOT/a.json/b/"],
+            ],
+        ),
+        (
+            "file names that are no UTF-8",
+            "temporary",
+            [
+                ["mkdir", USER],
+                ["write_named", USER, b"\xff.json", small],
+                ["write_named", USER, b"b\xff.json", small],
+                ["list", "battery"],
+                ["write", f"{USER}/a.json", small],
+                ["list", "battery"],
+                ["load_file_named", "battery", USER, b"\xff.json"],
+                # The name in the error as os.fsdecode gives it: surrogates for the bytes.
+                ["load_file_named", "battery", USER, b"\xffmissing.json"],
+                ["load_file_named", "battery", USER, b"\xc3\xa4\xff.json"],
+                ["load_file_named", "battery", USER, b"it's\xff.json"],
+                ["load_file_named", "battery", USER, b"a'b\"\xff.json"],
+                ["load_file_named", "battery", USER, b"tab\t\xfe\x80.json"],
+            ],
+        ),
+        (
+            "a name that is no UTF-8 in a folder without search permission",
+            "temporary",
+            [
+                ["mkdir", USER],
+                ["write_named", USER, b"\xff.json", small],
+                ["chmod", USER, 0o644],
+                # is_file of the match raises before its name is checked.
+                ["list", "battery"],
+                ["chmod", USER, 0o755],
+                ["list", "battery"],
             ],
         ),
     ]

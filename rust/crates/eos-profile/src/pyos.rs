@@ -65,9 +65,41 @@ mod libc_errno {
     pub const EINPROGRESS: i32 = 115;
 }
 
-/// `repr()` of a path as Python shows a file name.
+/// `repr()` of a path as Python shows a file name: `repr(os.fsdecode(path))`.
+///
+/// `os.fsdecode` decodes with `surrogateescape`: a byte that is no UTF-8 becomes the
+/// lone surrogate `U+DC80 + byte`, which `repr` writes as `\udcXX`.
 pub fn path_repr(path: &Path) -> String {
-    Value::Str(path.to_string_lossy().into_owned()).repr()
+    use std::os::unix::ffi::OsStrExt;
+    let bytes = path.as_os_str().as_bytes();
+    match std::str::from_utf8(bytes) {
+        Ok(text) => Value::Str(text.to_owned()).repr(),
+        Err(_) => surrogateescape_repr(bytes),
+    }
+}
+
+/// `repr()` of `bytes.decode("utf-8", "surrogateescape")` for bytes that are no UTF-8.
+fn surrogateescape_repr(bytes: &[u8]) -> String {
+    let chunks: Vec<std::str::Utf8Chunk<'_>> = bytes.utf8_chunks().collect();
+    let has = |quote: char| chunks.iter().any(|chunk| chunk.valid().contains(quote));
+    // `unicode_repr`: single quotes unless the text has one and no double quote.
+    let quote = if has('\'') && !has('"') { '"' } else { '\'' };
+    let mut out = String::from(quote);
+    for chunk in &chunks {
+        if !chunk.valid().is_empty() {
+            // The repr of the run with the other quote appended chooses `quote` too, so
+            // it escapes the same characters; the quotes and the appended one are cut.
+            let other = if quote == '\'' { '"' } else { '\'' };
+            let run = Value::Str(format!("{}{other}", chunk.valid())).repr();
+            let inner = run.get(1..run.len().saturating_sub(2)).unwrap_or_default();
+            out.push_str(inner);
+        }
+        for byte in chunk.invalid() {
+            out.push_str(&format!("\\udc{byte:02x}"));
+        }
+    }
+    out.push(quote);
+    out
 }
 
 /// `str(PurePosixPath(path))` (Python 3.13): drops empty and `.` parts (repeated, trailing
@@ -547,13 +579,14 @@ pub fn unlink(path: &Path) -> Result<(), Error> {
     fs::remove_file(path).map_err(|error| os_error(&error, path, None))
 }
 
-/// The entries of a directory, `None` where `os.scandir` fails.
-pub(crate) fn entry_names(directory: &Path) -> Option<Vec<String>> {
+/// The names of the entries of a directory as the system gives them (no UTF-8 needed),
+/// `None` where `os.scandir` fails.
+pub(crate) fn entry_names(directory: &Path) -> Option<Vec<std::ffi::OsString>> {
     let entries = fs::read_dir(directory).ok()?;
     Some(
         entries
             .filter_map(Result::ok)
-            .filter_map(|entry| entry.file_name().into_string().ok())
+            .map(|entry| entry.file_name())
             .collect(),
     )
 }

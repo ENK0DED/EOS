@@ -5161,6 +5161,13 @@ registry functions and the scenarios of the store on disk). Targets:
   `.`, and errors name the normalized path; `mkdir_parents` goes up through the parents
   of the normalized path, `.` for a single relative part ("paths as pathlib takes them").
   `mkstemp` and `replace` are functions of `os` and take theirs as written.
+- File names are bytes: the listing keeps an entry's name as the system gives it,
+  matches `*.json` on the bytes and checks `is_file` before the name, so a name that is
+  no UTF-8 (`\xff.json`) is skipped in a readable folder and raises the
+  `PermissionError` of `is_file` in one without search permission, as `glob` gives
+  Python the name with surrogates. Errors write a name as `repr(os.fsdecode(name))`:
+  every byte that is no UTF-8 as `\udcXX`, with Python's choice of quotes ("file names
+  that are no UTF-8", "a name that is no UTF-8 in a folder without search permission").
 - Profile names: `[A-Za-z0-9][A-Za-z0-9._-]{0,99}` with `fullmatch` (`a\n` is invalid,
   100 characters valid, 101 not), `schema` reserved, `Schema` valid ("names"). Kinds:
   `^[a-z][a-z0-9]*$` with `match`, whose `$` accepts one final `\n`, so `battery\n` is a

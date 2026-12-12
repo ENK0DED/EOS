@@ -10550,6 +10550,343 @@
      }
     }
    ]
+  },
+  {
+   "label": "file names that are no UTF-8",
+   "args": {
+    "layout": "temporary",
+    "steps": [
+     ["mkdir", "data/profile/battery"],
+     [
+      "write_named",
+      "data/profile/battery",
+      {"$bytes": "/y5qc29u"},
+      {"$shared": "s4"}
+     ],
+     [
+      "write_named",
+      "data/profile/battery",
+      {"$bytes": "Yv8uanNvbg=="},
+      {"$shared": "s4"}
+     ],
+     ["list", "battery"],
+     [
+      "write",
+      "data/profile/battery/a.json",
+      {"$shared": "s4"}
+     ],
+     ["list", "battery"],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "/y5qc29u"}
+     ],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "/21pc3NpbmcuanNvbg=="}
+     ],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "w6T/Lmpzb24="}
+     ],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "aXQnc/8uanNvbg=="}
+     ],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "YSdiIv8uanNvbg=="}
+     ],
+     [
+      "load_file_named",
+      "battery",
+      "data/profile/battery",
+      {"$bytes": "dGFiCf6ALmpzb24="}
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": []
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": [
+      [
+       "model",
+       "ProfileEntry",
+       {
+        "name": "a",
+        "source": "user",
+        "packaged": false
+       },
+       ["name", "packaged", "source"],
+       null
+      ]
+     ]
+    },
+    {
+     "ok": [
+      "model",
+      "BatteryProfileSettings",
+      {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3fee666666666666", "repr": "0.95"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ],
+         "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency"],
+        null
+       ],
+       "discharge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+          {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+         ],
+         "interpolation": "nearest",
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency", "interpolation"],
+        null
+       ],
+       "units": [
+        "model",
+        "Units",
+        {
+         "temperature": "degC",
+         "soc": "percent",
+         "limit": "C-rate"
+        },
+        ["limit"],
+        null
+       ],
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": [
+        "model",
+        "Axes",
+        {
+         "temperature_degC": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4024000000000000", "repr": "10.0"},
+          {"$f64": "4039000000000000", "repr": "25.0"}
+         ],
+         "soc_percent": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4049000000000000", "repr": "50.0"},
+          {"$f64": "4059000000000000", "repr": "100.0"}
+         ]
+        },
+        ["soc_percent", "temperature_degC"],
+        null
+       ],
+       "charge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3fb999999999999a", "repr": "0.1"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "discharge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3ff0000000000000", "repr": "1.0"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "hard_cutoffs": [
+        "model",
+        "HardCutoffs",
+        {
+         "description": null,
+         "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+         "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+         "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+         "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        },
+        ["charge_allowed_above_degC", "charge_allowed_below_degC", "discharge_allowed_above_degC", "discharge_allowed_below_degC"],
+        null
+       ]
+      },
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      null
+     ]
+    },
+    {
+     "raises": {
+      "type": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: '$ROOT/data/profile/battery/\\udcffmissing.json'"
+     }
+    },
+    {
+     "raises": {
+      "type": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: '$ROOT/data/profile/battery/\u00e4\\udcff.json'"
+     }
+    },
+    {
+     "raises": {
+      "type": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: \"$ROOT/data/profile/battery/it's\\udcff.json\""
+     }
+    },
+    {
+     "raises": {
+      "type": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: '$ROOT/data/profile/battery/a\\'b\"\\udcff.json'"
+     }
+    },
+    {
+     "raises": {
+      "type": "FileNotFoundError",
+      "message": "[Errno 2] No such file or directory: '$ROOT/data/profile/battery/tab\\t\\udcfe\\udc80.json'"
+     }
+    }
+   ]
+  },
+  {
+   "label": "a name that is no UTF-8 in a folder without search permission",
+   "args": {
+    "layout": "temporary",
+    "steps": [
+     ["mkdir", "data/profile/battery"],
+     [
+      "write_named",
+      "data/profile/battery",
+      {"$bytes": "/y5qc29u"},
+      {"$shared": "s4"}
+     ],
+     ["chmod", "data/profile/battery", 420],
+     ["list", "battery"],
+     ["chmod", "data/profile/battery", 493],
+     ["list", "battery"]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "raises": {
+      "type": "PermissionError",
+      "message": "[Errno 13] Permission denied: '$ROOT/data/profile/battery/\\udcff.json'"
+     }
+    },
+    {
+     "ok": null
+    },
+    {
+     "ok": []
+    }
+   ]
   }
  ]
 }

@@ -8,6 +8,8 @@
 //! [`ProfileStore::save`] and [`ProfileStore::delete`] instead.
 
 use std::collections::HashMap;
+use std::ffi::OsStr;
+use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
@@ -424,11 +426,16 @@ pub fn valid_profile_name(name: &str) -> bool {
         && chars.all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
 }
 
-/// `Path.stem` of a file name that ends in `.json`.
-fn json_stem(name: &str) -> Option<&str> {
-    let stem = name.strip_suffix(PROFILE_SUFFIX)?;
+/// `Path.stem` of a file name that ends in `.json`, on the bytes of the name.
+fn json_stem(name: &OsStr) -> Option<&OsStr> {
+    let bytes = name.as_bytes();
+    let stem = bytes.strip_suffix(PROFILE_SUFFIX.as_bytes())?;
     // ".json" itself has no suffix: its stem is the whole name.
-    Some(if stem.is_empty() { name } else { stem })
+    Some(if stem.is_empty() {
+        name
+    } else {
+        OsStr::from_bytes(stem)
+    })
 }
 
 /// `_profile_names(directory)`: the valid profile names of the `*.json` files.
@@ -448,7 +455,10 @@ fn profile_names(directory: &Path) -> Result<Vec<String>, Error> {
         let Some(stem) = json_stem(&name) else {
             continue;
         };
+        // A stem that is no UTF-8 holds a surrogate in Python, which the pattern of a
+        // name never matches; `is_file` comes first all the same.
         if pyos::is_file(&directory.join(&name))?
+            && let Some(stem) = stem.to_str()
             && valid_profile_name(stem)
             && !RESERVED_PROFILE_NAMES.contains(&stem)
         {

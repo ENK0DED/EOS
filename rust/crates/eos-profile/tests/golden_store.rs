@@ -3,7 +3,9 @@
 
 mod common;
 
+use std::ffi::OsStr;
 use std::fs;
+use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicI32, Ordering as AtomicOrdering};
@@ -513,6 +515,25 @@ impl Scenario {
                     "mkdir" => pyos::mkdir_parents(&path).map(|()| Golden::Null),
                     other => panic!("unknown method {other}"),
                 })
+            }
+            "write_named" => {
+                let path = self
+                    .root
+                    .join(text_arg(0)?)
+                    .join(OsStr::from_bytes(args[1].as_bytes()?));
+                let bytes = args[2].as_bytes()?.to_vec();
+                none(fs::write(&path, bytes).map_err(|e| pyos::os_error(&e, &path, None)))
+            }
+            "load_file_named" => {
+                let path = self
+                    .root
+                    .join(text_arg(1)?)
+                    .join(OsStr::from_bytes(args[2].as_bytes()?));
+                plain(
+                    self.store
+                        .load_file(kind_type(&text_arg(0)?), &path)
+                        .map(|document| encode(&document)),
+                )
             }
             "symlink" => {
                 let (link, target) = (self.root.join(text_arg(0)?), self.root.join(text_arg(1)?));
