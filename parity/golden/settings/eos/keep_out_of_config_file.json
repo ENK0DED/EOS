@@ -323,6 +323,28 @@
    "result": {}
   },
   {
+   "label": "removed since built, file below",
+   "args": {
+    "config_data": {},
+    "unsaved": {
+     "s": {
+      "x": 1
+     }
+    },
+    "built": {
+     "s": {}
+    },
+    "file": {
+     "s": {
+      "x": 2
+     }
+    },
+    "init": {},
+    "runtime": {}
+   },
+   "result": {}
+  },
+  {
    "label": "section changed",
    "args": {
     "config_data": {

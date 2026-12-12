@@ -584,6 +584,7 @@ def record() -> list[Case]:
         ("section held by init", ({"s": {"x": 1, "y": 2}}, {"s": {"x": 1}}, {"s": {"x": 1, "y": 2}}, {}, {"s": {"y": 3}}, {})),
         ("section emptied", ({"s": {"x": 1}}, {"s": {"x": 1}}, {"s": {"x": 1}}, {"s": {}}, {}, {})),
         ("removed since built", ({}, {"s": {"x": 1}}, {"s": {"x": 1}}, {"s": {"x": 2}}, {}, {})),
+        ("removed since built, file below", ({}, {"s": {"x": 1}}, {"s": {}}, {"s": {"x": 2}}, {}, {})),
         ("section changed", ({"s": {"x": 1, "y": 9}}, {"s": {"x": 1}}, {"s": {"x": 1, "y": 2}}, {}, {}, {})),
         ("section not a dict now", ({"s": 5}, {"s": {"x": 1}}, {"s": {"x": 1}}, {"s": {"x": 2}}, {}, {})),
         ("empty dict unsaved", ({"s": {}}, {"s": {}}, {"s": {}}, {}, {}, {})),
