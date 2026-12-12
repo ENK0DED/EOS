@@ -7,6 +7,7 @@ mod common;
 use common::{build, decode, encode, error_outcome, registry, str_arg, try_build};
 use eos_coremodel::error::{PyError, PyResult};
 use eos_coremodel::pydantic::{self as core, DumpArgs, FromJsonError, PrivateStore};
+use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::value::Value;
@@ -118,7 +119,7 @@ fn reset_to_defaults_of_every_kind_of_default() -> Result<(), Error> {
 }
 
 /// The keywords of a dump call, and `indent`.
-fn dump_args(call: &Call) -> Result<(DumpArgs, Option<i64>), Error> {
+fn dump_args(call: &Call) -> Result<(DumpArgs, Option<Indent>), Error> {
     let mut args = DumpArgs::default();
     let mut indent = None;
     for (key, value) in call.arg("kwargs")?.as_map()?.iter() {
@@ -133,7 +134,12 @@ fn dump_args(call: &Call) -> Result<(DumpArgs, Option<i64>), Error> {
             "exclude_computed_fields" => {
                 args.exclude_computed_fields = Some(value.as_bool()?);
             }
-            "indent" => indent = Some(value.as_i64()?),
+            "indent" => {
+                indent = Some(match value {
+                    Golden::Str(text) => Indent::Text(text.clone()),
+                    other => Indent::Width(other.as_i64()?),
+                });
+            }
             other => panic!("{}: no keyword {other}", call.place()),
         }
     }

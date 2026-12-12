@@ -4,7 +4,8 @@
 mod common;
 
 use common::{decode, encode};
-use eos_coremodel::pyjson;
+use eos_coremodel::error::PyResult;
+use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
 use eos_coremodel::pysort;
 use eos_parity::{Case, Error, Report, Value as Golden};
 use eos_pydantic::value::{Dict, Value};
@@ -16,9 +17,68 @@ fn json_dumps_with_default_str() -> Result<(), Error> {
         let data = decode(call.arg("data")?);
         let indent = match call.arg("indent")? {
             Golden::Null => None,
-            other => Some(other.as_i64()?),
+            other => Some(Indent::Width(other.as_i64()?)),
         };
-        report.add(call.compare_outcome(pyjson::dumps(&data, indent, &pyjson::default_str)));
+        let options = DumpsOptions {
+            indent,
+            default: JsonDefault::Str,
+            ..DumpsOptions::default()
+        };
+        report.add(call.compare_outcome(pyjson::dumps(&data, &options)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `identity` of the recorder: returns its argument.
+fn identity(value: &Value) -> PyResult<Value> {
+    Ok(value.clone())
+}
+
+/// `wrap` of the recorder: returns a new list holding its argument.
+fn wrap(value: &Value) -> PyResult<Value> {
+    Ok(Value::List(vec![value.clone()]))
+}
+
+#[test]
+fn json_dumps_with_options() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("coremodel/json/json_dumps_options")?.calls {
+        let data = decode(call.arg("data")?);
+        let mut options = DumpsOptions::default();
+        for (name, value) in call.arg("options")?.as_map()?.iter() {
+            match name.as_str() {
+                "skipkeys" => options.skipkeys = value.as_bool()?,
+                "ensure_ascii" => options.ensure_ascii = value.as_bool()?,
+                "check_circular" => options.check_circular = value.as_bool()?,
+                "allow_nan" => options.allow_nan = value.as_bool()?,
+                "sort_keys" => options.sort_keys = value.as_bool()?,
+                "indent" => {
+                    options.indent = Some(match value {
+                        Golden::Str(text) => Indent::Text(text.clone()),
+                        other => Indent::Width(other.as_i64()?),
+                    });
+                }
+                "separators" => {
+                    let [item, key] = value.as_list()? else {
+                        panic!("two separators");
+                    };
+                    options.separators =
+                        Some((item.as_str()?.to_owned(), key.as_str()?.to_owned()));
+                }
+                "default" => {
+                    options.default = match value.as_str()? {
+                        "none" => JsonDefault::Raise,
+                        "str" => JsonDefault::Str,
+                        "identity" => JsonDefault::Function(&identity),
+                        "wrap" => JsonDefault::Function(&wrap),
+                        other => panic!("default {other}"),
+                    };
+                }
+                other => panic!("option {other}"),
+            }
+        }
+        report.add(call.compare_outcome(pyjson::dumps(&data, &options)));
     }
     report.finish();
     Ok(())
@@ -60,7 +120,11 @@ fn json_dumps_of_nested_values() -> Result<(), Error> {
                 Value::Dict(Dict::from_str_pairs(vec![("a".to_owned(), value)]))
             };
         }
-        report.add(call.compare_outcome(pyjson::dumps(&value, None, &pyjson::default_str)));
+        let options = DumpsOptions {
+            default: JsonDefault::Str,
+            ..DumpsOptions::default()
+        };
+        report.add(call.compare_outcome(pyjson::dumps(&value, &options)));
         // Taken apart without recursion: dropping 2,000 nested values recursively is
         // close to the stack of a test thread.
         let mut stack = vec![value];

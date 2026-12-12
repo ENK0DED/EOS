@@ -6,7 +6,7 @@ mod common;
 
 use common::build;
 use eos_coremodel::pydantic::{self as core, LIST_EXTENSION_LIMIT, PrivateStore};
-use eos_coremodel::pyjson::{self, INDENT_LIMIT};
+use eos_coremodel::pyjson::{self, DumpsOptions, INDENT_LIMIT, Indent, JsonDefault};
 use eos_parity::Value as Golden;
 use eos_pydantic::value::{Int, Value};
 
@@ -14,17 +14,23 @@ use eos_pydantic::value::{Int, Value};
 fn an_indent_wider_than_the_limit_is_a_memory_error() {
     let value = Value::List(vec![Value::from(1)]);
     let too_wide = i64::try_from(INDENT_LIMIT + 1).expect("a small limit");
-    let error = pyjson::dumps(&value, Some(too_wide), &pyjson::default_str)
-        .expect_err("refused before the allocation");
+    let error = pyjson::dumps(
+        &value,
+        &options(Some(Indent::Width(too_wide)), JsonDefault::Str),
+    )
+    .expect_err("refused before the allocation");
     assert_eq!(error.class, "MemoryError");
     assert_eq!(
-        pyjson::dumps(&value, Some(i64::MAX), &pyjson::default_str)
-            .expect_err("refused")
-            .class,
+        pyjson::dumps(
+            &value,
+            &options(Some(Indent::Width(i64::MAX)), JsonDefault::Str)
+        )
+        .expect_err("refused")
+        .class,
         "MemoryError"
     );
     assert_eq!(
-        pyjson::dumps(&value, Some(2), &pyjson::default_str).as_deref(),
+        pyjson::dumps(&value, &options(Some(Indent::Width(2)), JsonDefault::Str)).as_deref(),
         Ok("[\n  1\n]")
     );
 }
@@ -71,4 +77,13 @@ fn loads_deeper_than_the_limit_is_a_recursion_error() {
     );
     assert!(pyjson::loads(&arrays(500)).is_ok());
     assert!(pyjson::loads(&objects(500)).is_ok());
+}
+
+/// The options of `json.dumps(indent=indent, default=default)`.
+fn options(indent: Option<Indent>, default: JsonDefault<'_>) -> DumpsOptions<'_> {
+    DumpsOptions {
+        indent,
+        default,
+        ..DumpsOptions::default()
+    }
 }

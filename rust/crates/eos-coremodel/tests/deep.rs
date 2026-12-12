@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 use std::sync::Arc;
 
 use eos_coremodel::pydantic::{self as core, DEPTH_LIMIT, DumpArgs, PrivateStore};
-use eos_coremodel::pyjson;
+use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
 use eos_pydantic::model;
 use eos_pydantic::schema::{Field, ModelClass, Type};
 use eos_pydantic::value::{Dict, Int, Value};
@@ -273,7 +273,7 @@ fn dumps_counts_the_open_containers_as_python_does() {
         // At the top level of a script CPython 3.13 writes 9,998 nested containers and
         // refuses the 9,999th; an empty innermost container counts.
         for deep in [lists(9_998), dicts(9_998)] {
-            let text = pyjson::dumps(&deep, None, &pyjson::default_str).expect("in bounds");
+            let text = pyjson::dumps(&deep, &options(None, JsonDefault::Str)).expect("in bounds");
             assert_eq!(
                 text.len(),
                 9_998 * if text.starts_with('[') { 2 } else { 7 } + 1
@@ -284,12 +284,16 @@ fn dumps_counts_the_open_containers_as_python_does() {
         for _ in 0..9_997 {
             empty = Value::List(vec![empty]);
         }
-        pyjson::dumps(&empty, Some(0), &pyjson::default_str).expect("in bounds");
+        pyjson::dumps(&empty, &options(Some(Indent::Width(0)), JsonDefault::Str))
+            .expect("in bounds");
         let deeper = Value::List(vec![empty]);
-        encoding_error(pyjson::dumps(&deeper, Some(0), &pyjson::default_str));
+        encoding_error(pyjson::dumps(
+            &deeper,
+            &options(Some(Indent::Width(0)), JsonDefault::Str),
+        ));
         dismantle(deeper);
         for deeper in [lists(9_999), dicts(9_999), lists(20_000)] {
-            encoding_error(pyjson::dumps(&deeper, None, &pyjson::default_str));
+            encoding_error(pyjson::dumps(&deeper, &options(None, JsonDefault::Str)));
             dismantle(deeper);
         }
 
@@ -305,11 +309,77 @@ fn dumps_counts_the_open_containers_as_python_does() {
             value
         };
         let fits = around(9_996);
-        let text = pyjson::dumps(&fits, None, &wrap).expect("in bounds");
+        let text =
+            pyjson::dumps(&fits, &options(None, JsonDefault::Function(&wrap))).expect("in bounds");
         assert!(text.contains("[[1]]"));
         dismantle(fits);
         let deeper = around(9_997);
-        recursion_error(pyjson::dumps(&deeper, None, &wrap));
+        recursion_error(pyjson::dumps(
+            &deeper,
+            &options(None, JsonDefault::Function(&wrap)),
+        ));
         dismantle(deeper);
     });
+}
+
+#[test]
+fn dumps_counts_the_calls_of_default_as_python_does() {
+    in_child("dumps_counts_the_calls_of_default_as_python_does", || {
+        let around = |depth: usize| {
+            let mut value = Value::Bytes(b"x".to_vec());
+            for _ in 0..depth {
+                value = Value::List(vec![value]);
+            }
+            value
+        };
+        // `default=str` holds one more for `str`: it runs below 9,997 lists, not 9,998.
+        let fits = around(9_997);
+        let text = pyjson::dumps(&fits, &options(None, JsonDefault::Str)).expect("in bounds");
+        assert!(text.contains("\"b'x'\""));
+        dismantle(fits);
+        let deeper = around(9_998);
+        let error = pyjson::dumps(&deeper, &options(None, JsonDefault::Str)).expect_err("deep");
+        assert_eq!(error.class, "RecursionError");
+        assert_eq!(
+            error.message,
+            "maximum recursion depth exceeded while getting the str of an object"
+        );
+        dismantle(deeper);
+
+        // Without `default`, `JSONEncoder.default` (a Python method) holds two more.
+        let fits = around(9_996);
+        let error = pyjson::dumps(&fits, &options(None, JsonDefault::Raise)).expect_err("bytes");
+        assert_eq!(
+            error.message,
+            "Object of type bytes is not JSON serializable"
+        );
+        dismantle(fits);
+        let deeper = around(9_997);
+        recursion_error(pyjson::dumps(&deeper, &options(None, JsonDefault::Raise)));
+        dismantle(deeper);
+
+        // A `default` returning its argument without `check_circular`: each value it
+        // returns holds one, so Python makes 9,997 calls and fails at the 9,998th.
+        let calls = std::cell::Cell::new(0_usize);
+        let identity = |value: &Value| {
+            calls.set(calls.get() + 1);
+            Ok(value.clone())
+        };
+        let unchecked = DumpsOptions {
+            check_circular: false,
+            default: JsonDefault::Function(&identity),
+            ..DumpsOptions::default()
+        };
+        recursion_error(pyjson::dumps(&Value::Bytes(b"x".to_vec()), &unchecked));
+        assert_eq!(calls.get(), 9_997);
+    });
+}
+
+/// The options of `json.dumps(indent=indent, default=default)`.
+fn options(indent: Option<Indent>, default: JsonDefault<'_>) -> DumpsOptions<'_> {
+    DumpsOptions {
+        indent,
+        default,
+        ..DumpsOptions::default()
+    }
 }

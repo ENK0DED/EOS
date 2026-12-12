@@ -2074,9 +2074,18 @@ pub fn model_dump(instance: &Value, args: &DumpArgs) -> PyResult<Value> {
 /// # Errors
 ///
 /// The errors of [`model_dump`] and of [`pyjson::dumps`].
-pub fn model_dump_json(instance: &Value, args: &DumpArgs, indent: Option<i64>) -> PyResult<String> {
+pub fn model_dump_json(
+    instance: &Value,
+    args: &DumpArgs,
+    indent: Option<pyjson::Indent>,
+) -> PyResult<String> {
     let data = model_dump(instance, args)?;
-    pyjson::dumps(&data, indent, &pyjson::default_str)
+    let options = pyjson::DumpsOptions {
+        indent,
+        default: pyjson::JsonDefault::Str,
+        ..pyjson::DumpsOptions::default()
+    };
+    pyjson::dumps(&data, &options)
 }
 
 /// `PydanticBaseModel.to_dict()`: `model_dump()`.

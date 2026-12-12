@@ -239,5 +239,9 @@ pub fn numpy_default(obj: &Value) -> PyResult<Value> {
 ///
 /// The errors of [`numpy_default`] and of [`pyjson::dumps`].
 pub fn dumps(data: &Value) -> PyResult<String> {
-    pyjson::dumps(data, None, &numpy_default)
+    let options = pyjson::DumpsOptions {
+        default: pyjson::JsonDefault::Function(&numpy_default),
+        ..pyjson::DumpsOptions::default()
+    };
+    pyjson::dumps(data, &options)
 }
