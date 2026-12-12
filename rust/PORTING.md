@@ -188,3 +188,55 @@ that uses it.
 2. Replay bit for bit with `eos-parity`. A tolerance needs a reason in the test.
 3. Break the port on purpose (swap operands, `mul_add`, drop a branch) and see a case
    fail. Smooth inputs like `0.95` and `5000.0` hide most rounding differences.
+
+## Gradient boosting (`eos-gbm`)
+
+scikit-learn 1.9.1's `HistGradientBoostingRegressor` as
+`prediction/elecpriceresidualloadcore.py` uses it. Each rule names the golden case that
+fails without it.
+
+- **Float32 gradients, float64 sums.** The gradient of a sample is `(raw - y) as f32`; the
+  histograms add these in float64, in the order of the samples of the node (a split keeps
+  that order in both children). Such a sum is exact while its terms span fewer than
+  `29 - log2(count)` binary orders of magnitude, which hides a wrong order in most data:
+  only `gbm/regressor/branches`, "gradient sums round: …", notices a reversed order, a
+  left-to-right sum at the root, or the wrong child taking the difference of histograms.
+- **Three kinds of sum at one node.** The root takes its gradient sum from the 256 bins of
+  the histogram of feature 0 with numpy's pairwise sum (`np::sum`); the scans of a split
+  add bin after bin from the left (and from the right, if the feature has missing
+  values); the gradient sum of the right child of a split is `node - left`, also when
+  the scan from the right found the split. The hessian sum is the number of samples
+  (constant hessian of 1).
+- **The larger child is a difference.** The histograms of the child with fewer samples
+  are built from its samples, those of the other one are `parent - sibling`; with equal
+  sizes the right child is built ("gradient sums round: children of equal size").
+- **Ties.** A gain replaces the best one only if it is greater (`>`): the first bin, the
+  scan from the left before the one from the right, and the first feature win
+  ("ties of gains …"). Nodes wait for their split in Python's `heapq` with
+  `__lt__ = gain >`; which of several nodes of equal gain is split before the limit of
+  leaves ends the tree is the order of `heapq`'s `_siftdown` and `_siftup`, ported
+  literally ("nodes of equal gain at the limit of N leaves"). A binary heap of another
+  library gives other trees.
+- **`np.percentile(method="averaged_inverted_cdf")`.** The position is `n * q - 1` with
+  `q = percentile / 100`; a whole position gives numpy's `_lerp` with weight 0.5, which is
+  `b - (b - a) * 0.5` and not `(a + b) / 2`, any other position the next value. The two
+  forms agree for neighbours of similar size, that is for nearly all sorted data
+  (`gbm/binning/find_binning_thresholds`, "510 values of 255 magnitudes: whole
+  positions", tells them apart). Midpoints of at most 255 distinct values are
+  `(a + b) / 2`.
+- **Legacy `RandomState`.** `np.random.RandomState(seed)` is MT19937 seeded by Knuth's
+  linear generator; `randint` and `choice(replace=True)` below 2^32 mask 32-bit draws and
+  reject those above the limit (`gbm/random/choice`). The regressor uses it only for
+  more than 200 000 rows, to draw 200 000 rows with replacement for the thresholds
+  (`gbm/binning/bin_mapper`, "200 001 rows: a sample"). This is not
+  `np.random.default_rng`.
+- **Signed zeros.** The values of leaves keep the sign of zero (`-0.0 / n`). The sign of
+  a threshold that is zero comes from numpy's unstable sort when a column holds `0.0` and
+  `-0.0` and is not reproduced; it compares the same, and no prediction depends on it.
+  The golden cases hold zeros of one sign per column.
+- **Threads.** The reference gives the same bits with 1, 2, 3, 4, 8 and 16 OpenMP
+  threads (checked on fits with and without monotonic constraints): features are
+  summed in parallel, each on its own histogram, and the samples of a node are split in
+  chunks that are joined in order.
+- **Only `+ - * /` and comparisons.** No function of the C library is called, so the
+  platform note above does not apply to this crate.

@@ -1,0 +1,311 @@
+//! Replays the golden cases of scikit-learn's `HistGradientBoostingRegressor` as the
+//! residual-load price forecast uses it (`parity/targets/gbm.py`).
+//!
+//! Every comparison is bit for bit: thresholds, every node of every tree and the
+//! predictions. The tolerance of 1e-9 that the plan allows for the gradient boosting is
+//! not used.
+
+use eos_gbm::binning::{self, BinMapper};
+use eos_gbm::random::{self, RandomState};
+use eos_gbm::{HistGradientBoostingRegressor, MonotonicConstraint, Params, ValueError};
+use eos_numeric::NdArray;
+use eos_parity::{Array, Call, Case, Error, Report, Value};
+
+/// Returns a one-dimensional float array as a recorded value.
+fn floats(values: &[f64]) -> Value {
+    Value::Array(Array::from_f64(&[values.len()], values))
+}
+
+/// Returns a one-dimensional int32 array of counts or positions as a recorded value.
+fn ints<T: Copy + TryInto<i32>>(values: impl IntoIterator<Item = T>) -> Value {
+    let values: Vec<i32> = values
+        .into_iter()
+        .map(|value| value.try_into().ok().expect("the value fits int32"))
+        .collect();
+    Value::Array(Array::from_i32(&[values.len()], &values))
+}
+
+/// Returns a one-dimensional bool array as a recorded value.
+fn bools(values: impl IntoIterator<Item = bool>) -> Value {
+    let values: Vec<bool> = values.into_iter().collect();
+    Value::Array(Array::from_bool(&[values.len()], &values))
+}
+
+/// Returns the thresholds of each feature as a recorded list of arrays.
+fn thresholds(bin_thresholds: &[Vec<f64>]) -> Value {
+    Value::list(bin_thresholds.iter().map(|feature| floats(feature)))
+}
+
+/// Checks that a failure has the message of the recorded exception, and returns the name
+/// of its Python class.
+fn raised(call: &Call, error: &ValueError) -> &'static str {
+    if let Some(recorded) = call.raised() {
+        assert_eq!(error.to_string(), recorded.message, "{}", call.place());
+    }
+    ValueError::NAME
+}
+
+#[test]
+fn find_binning_thresholds() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/binning/find_binning_thresholds")?.calls {
+        assert!(call.arg("sample_weight")?.is_null(), "{}", call.place());
+        let actual = binning::find_binning_thresholds(
+            &call.arg("col_data")?.to_f64s()?,
+            call.arg("max_bins")?.as_usize()?,
+        );
+        report.add(call.compare_outcome(match &actual {
+            Ok(found) => Ok(floats(found)),
+            Err(error) => Err(raised(call, error)),
+        }));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn find_binning_thresholds_each() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/binning/find_binning_thresholds_each")?.calls {
+        let max_bins = call.arg("max_bins")?.as_usize()?;
+        let mut actual = Vec::new();
+        for column in call.arg("columns")?.as_list()? {
+            let found = binning::find_binning_thresholds(&column.to_f64s()?, max_bins)
+                .expect("no column of the sweep is empty");
+            actual.push(floats(&found));
+        }
+        report.add(call.compare_result(Value::list(actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn bin_mapper() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/binning/bin_mapper")?.calls {
+        let x = call.arg("X")?.to_ndarray_f64()?;
+        let seed = u32::try_from(call.arg("random_seed")?.as_i64()?).expect("a seed of 32 bits");
+        let mapper = BinMapper::fit(&x, seed).expect("no feature is empty");
+        let columns = mapper.transform(&x);
+        // The reference returns the bins as samples by features.
+        let (samples, features) = (x.shape()[0], x.shape()[1]);
+        let mut binned = vec![0_u8; samples * features];
+        for (feature, column) in columns.iter().enumerate() {
+            for (sample, &bin) in column.iter().enumerate() {
+                binned[sample * features + feature] = bin;
+            }
+        }
+        let n_bins: Vec<i64> = mapper
+            .n_bins_non_missing
+            .iter()
+            .map(|&n| i64::from(n))
+            .collect();
+        report.add(call.compare_result(Value::map([
+            ("bin_thresholds", thresholds(&mapper.bin_thresholds)),
+            ("n_bins_non_missing", Value::from(n_bins)),
+            (
+                "binned",
+                Value::Array(Array::from_u8(&[samples, features], &binned)),
+            ),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn random_seed() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/random/random_seed")?.calls {
+        let random_state =
+            u32::try_from(call.arg("random_state")?.as_i64()?).expect("a seed of 32 bits");
+        report.add(call.compare_result(i64::from(random::random_seed(random_state))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn choice() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/random/choice")?.calls {
+        let seed = u32::try_from(call.arg("seed")?.as_i64()?).expect("a seed of 32 bits");
+        let drawn = RandomState::new(seed).choice(
+            call.arg("population")?.as_usize()?,
+            call.arg("size")?.as_usize()?,
+        );
+        let drawn: Vec<i64> = drawn
+            .into_iter()
+            .map(|row| i64::try_from(row).expect("a row index"))
+            .collect();
+        report.add(call.compare_result(drawn));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Returns the recorded parameters of a fit.
+fn params(call: &Call) -> Result<Params, Error> {
+    let constraints = call.arg("monotonic_cst");
+    let monotonic_cst = match constraints {
+        // `fit_predict_with_level` has no constraints.
+        Err(_) => None,
+        Ok(value) if value.is_null() => None,
+        Ok(value) => Some(
+            value
+                .as_list()?
+                .iter()
+                .map(|constraint| {
+                    Ok(match constraint.as_i64()? {
+                        0 => MonotonicConstraint::NoCst,
+                        1 => MonotonicConstraint::Pos,
+                        -1 => MonotonicConstraint::Neg,
+                        other => panic!("{other} is not a monotonic constraint"),
+                    })
+                })
+                .collect::<Result<Vec<_>, Error>>()?,
+        ),
+    };
+    Ok(Params {
+        max_iter: call.arg("max_iter")?.as_usize()?,
+        learning_rate: call.arg("learning_rate")?.as_f64()?,
+        max_leaf_nodes: call.arg("max_leaf_nodes")?.as_usize()?,
+        min_samples_leaf: u32::try_from(call.arg("min_samples_leaf")?.as_usize()?)
+            .expect("a count of 32 bits"),
+        l2_regularization: call.arg("l2_regularization")?.as_f64()?,
+        monotonic_cst,
+        // The reference always passes `random_state=0`.
+        random_state: 0,
+    })
+}
+
+/// Fits and predicts like `fit_predict` of the target and returns its result: the model
+/// with all nodes, the predictions for the training rows and for the rows to predict.
+fn fit_predict(
+    x: &NdArray<f64>,
+    y: &[f64],
+    x_predict: &NdArray<f64>,
+    params: &Params,
+) -> Result<Value, ValueError> {
+    let model = HistGradientBoostingRegressor::fit(x, y, params)?;
+    let nodes = || model.predictors.iter().flat_map(|tree| tree.nodes.iter());
+    let train_prediction = model.predict(x)?;
+    let prediction = model.predict(x_predict)?;
+    Ok(Value::map([
+        (
+            "baseline_prediction",
+            Value::from(model.baseline_prediction),
+        ),
+        (
+            "bin_thresholds",
+            thresholds(&model.bin_mapper.bin_thresholds),
+        ),
+        (
+            "tree_sizes",
+            ints(model.predictors.iter().map(|tree| tree.nodes.len())),
+        ),
+        (
+            "value",
+            floats(&nodes().map(|node| node.value).collect::<Vec<_>>()),
+        ),
+        ("count", ints(nodes().map(|node| node.count))),
+        ("feature_idx", ints(nodes().map(|node| node.feature_idx))),
+        (
+            "num_threshold",
+            floats(&nodes().map(|node| node.num_threshold).collect::<Vec<_>>()),
+        ),
+        (
+            "missing_go_to_left",
+            bools(nodes().map(|node| node.missing_go_to_left)),
+        ),
+        ("left", ints(nodes().map(|node| node.left))),
+        ("right", ints(nodes().map(|node| node.right))),
+        (
+            "gain",
+            floats(&nodes().map(|node| node.gain).collect::<Vec<_>>()),
+        ),
+        ("depth", ints(nodes().map(|node| node.depth))),
+        ("is_leaf", bools(nodes().map(|node| node.is_leaf))),
+        (
+            "bin_threshold",
+            Value::Array({
+                let bins: Vec<u8> = nodes().map(|node| node.bin_threshold).collect();
+                Array::from_u8(&[bins.len()], &bins)
+            }),
+        ),
+        ("train_prediction", floats(&train_prediction)),
+        ("prediction", floats(&prediction)),
+    ]))
+}
+
+/// Replays a case of `fit_predict`.
+fn replay_fit_predict(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let actual = fit_predict(
+            &call.arg("X")?.to_ndarray_f64()?,
+            &call.arg("y")?.to_f64s()?,
+            &call.arg("X_predict")?.to_ndarray_f64()?,
+            &params(call)?,
+        );
+        report.add(call.compare_outcome(match &actual {
+            Ok(result) => Ok(result.clone()),
+            Err(error) => Err(raised(call, error)),
+        }));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn regressor_branches() -> Result<(), Error> {
+    replay_fit_predict("gbm/regressor/branches")
+}
+
+#[test]
+fn regressor_sweep() -> Result<(), Error> {
+    replay_fit_predict("gbm/regressor/sweep")
+}
+
+#[test]
+fn regressor_subsample() -> Result<(), Error> {
+    replay_fit_predict("gbm/regressor/subsample")
+}
+
+#[test]
+fn regressor_curve() -> Result<(), Error> {
+    replay_fit_predict("gbm/regressor/curve")
+}
+
+/// Returns `np.column_stack([features, level])`.
+fn with_level(features: &NdArray<f64>, level: &[f64]) -> NdArray<f64> {
+    let (samples, columns) = (features.shape()[0], features.shape()[1]);
+    assert_eq!(samples, level.len(), "one level per row");
+    let mut data = Vec::with_capacity(samples * (columns + 1));
+    for (row, &level) in features.as_slice().chunks_exact(columns).zip(level) {
+        data.extend_from_slice(row);
+        data.push(level);
+    }
+    NdArray::from_vec(&[samples, columns + 1], data).expect("the data fits the shape")
+}
+
+#[test]
+fn regressor_stage_a() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("gbm/regressor/stage_a")?.calls {
+        let x = with_level(
+            &call.arg("features")?.to_ndarray_f64()?,
+            &call.arg("level")?.to_f64s()?,
+        );
+        let x_predict = with_level(
+            &call.arg("predict_features")?.to_ndarray_f64()?,
+            &call.arg("predict_level")?.to_f64s()?,
+        );
+        let actual = fit_predict(&x, &call.arg("y")?.to_f64s()?, &x_predict, &params(call)?)
+            .expect("the reference fitted the model");
+        report.add(call.compare_result(actual));
+    }
+    report.finish();
+    Ok(())
+}
