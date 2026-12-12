@@ -23,6 +23,7 @@ from homeassistant.core import (
     State,
     callback,
 )
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import (
     async_call_later,
     async_track_state_change_event,
@@ -106,6 +107,8 @@ class MeasurementPusher:
         client: WattwerkClient,
         mapping: Mapping[str, str],
         energy_meter_keys: Callable[[], set[str]],
+        *,
+        config_entry_id: str,
     ) -> None:
         """Create the pusher.
 
@@ -114,9 +117,12 @@ class MeasurementPusher:
             client: Client of the server.
             mapping: Entity ids by measurement key.
             energy_meter_keys: Returns the keys that are energy meter readings.
+            config_entry_id: Entry whose own entities are never sent.
         """
         self.hass = hass
         self.client = client
+        self.config_entry_id = config_entry_id
+        self._own_warned: set[str] = set()
         self.mapping = {key: entity for key, entity in mapping.items() if entity}
         self._energy_meter_keys = energy_meter_keys
         self._pending: set[str] = set()
@@ -183,6 +189,15 @@ class MeasurementPusher:
         keys, self._pending = self._pending, set()
         await self.async_send(keys)
 
+    def _is_own_entity(self, entity_id: str) -> bool:
+        """Return whether an entity belongs to the config entry of this pusher.
+
+        Args:
+            entity_id: Entity id.
+        """
+        registered = er.async_get(self.hass).async_get(entity_id)
+        return registered is not None and registered.config_entry_id == self.config_entry_id
+
     async def async_send(self, keys: set[str] | None = None) -> dict[str, float]:
         """Send the current values of the given keys now.
 
@@ -197,6 +212,16 @@ class MeasurementPusher:
         for key in sorted(keys if keys is not None else self.mapping):
             entity_id = self.mapping.get(key)
             if entity_id is None:
+                continue
+            if self._is_own_entity(entity_id):
+                if key not in self._own_warned:
+                    _LOGGER.warning(
+                        "%s is a planned or forecast value of this server; it is not sent "
+                        "as measurement %s",
+                        entity_id,
+                        key,
+                    )
+                    self._own_warned.add(key)
                 continue
             value = convert_state(key, self.hass.states.get(entity_id), energy_meter_keys)
             if value is not None:

@@ -185,3 +185,27 @@ async def test_push_stops_on_unload(
     await _wait(hass, frozen_time, 65)
     assert _rows(aioclient_mock) == []
     assert body("measurement_put") is None
+
+
+async def test_own_entities_are_not_sent(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A mapping to a planned value of the same server (set before the check) is skipped."""
+    planned = "sensor.house_battery_planned_state_of_charge"
+    hass.config_entries.async_update_entry(
+        entry, options={CONF_MEASUREMENTS: {"battery1-soc-factor": planned}}
+    )
+    mock_server(aioclient_mock)
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert hass.states.get(planned).state == "55.0"
+    pusher = entry.runtime_data.pusher
+    assert pusher is not None
+    assert await pusher.async_send() == {}
+    assert _rows(aioclient_mock) == []
+    assert "planned or forecast value" in caplog.text

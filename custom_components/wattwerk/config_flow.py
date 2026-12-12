@@ -12,6 +12,7 @@ from homeassistant.components import webhook
 from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
 from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
 
 from .api import WattwerkError
@@ -40,6 +41,19 @@ MEASUREMENT_DOMAINS = [
     "input_boolean",
     "device_tracker",
 ]
+
+
+def own_entity_ids(hass: HomeAssistant, entry_id: str) -> set[str]:
+    """Return the entity ids that a config entry of this integration created.
+
+    Args:
+        hass: Home Assistant.
+        entry_id: Id of the config entry.
+    """
+    return {
+        entity.entity_id
+        for entity in er.async_entries_for_config_entry(er.async_get(hass), entry_id)
+    }
 
 
 class InvalidServer(Exception):
@@ -261,6 +275,9 @@ class WattwerkOptionsFlow(OptionsFlow):
         current: dict[str, str] = dict(self.config_entry.options.get(CONF_MEASUREMENTS) or {})
         if runtime is None:
             errors["base"] = "not_loaded"
+        # Planned and forecast values of this entry must not come back as measurements;
+        # the selector refuses them on submission too.
+        own = own_entity_ids(self.hass, self.config_entry.entry_id)
         if user_input is not None and not errors:
             mapping = {key: entity for key, entity in user_input.items() if entity}
             options = dict(self.config_entry.options)
@@ -276,7 +293,9 @@ class WattwerkOptionsFlow(OptionsFlow):
                     key,
                     description={"suggested_value": current.get(key)},
                 ): selector.EntitySelector(
-                    selector.EntitySelectorConfig(domain=MEASUREMENT_DOMAINS)
+                    selector.EntitySelectorConfig(
+                        domain=MEASUREMENT_DOMAINS, exclude_entities=sorted(own)
+                    )
                 )
                 for key in keys
             }

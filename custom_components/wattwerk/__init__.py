@@ -94,7 +94,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
 
     mapping = entry.options.get(CONF_MEASUREMENTS) or {}
     if mapping:
-        pusher = MeasurementPusher(hass, client, mapping, lambda: energy_meter_keys(config))
+        pusher = MeasurementPusher(
+            hass,
+            client,
+            mapping,
+            lambda: energy_meter_keys(config),
+            config_entry_id=entry.entry_id,
+        )
         entry.runtime_data.pusher = pusher
         pusher.async_start()
         entry.async_on_unload(pusher.async_stop)

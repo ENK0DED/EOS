@@ -20,7 +20,7 @@ from custom_components.wattwerk.const import (
 from homeassistant.config_entries import SOURCE_USER
 from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant
-from homeassistant.data_entry_flow import FlowResultType
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 
 from .conftest import BASE_URL, answer, mock_server
 
@@ -215,3 +215,27 @@ async def test_options_measurements_cannot_connect(
     )
     assert result["errors"] == {"base": "cannot_connect"}
     assert [str(key) for key in result["data_schema"].schema] == ["old-key"]
+
+
+async def test_options_measurements_refuse_own_entities(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A planned value of the same server cannot become one of its measurements."""
+    mock_server(aioclient_mock)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    planned = "sensor.house_battery_planned_state_of_charge"
+
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(
+        result["flow_id"], {"next_step_id": "measurements"}
+    )
+    field = next(
+        value for key, value in result["data_schema"].schema.items() if key == "battery1-soc-factor"
+    )
+    assert planned in field.config["exclude_entities"]
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(
+            result["flow_id"], {"battery1-soc-factor": planned}
+        )
+    assert CONF_MEASUREMENTS not in entry.options
