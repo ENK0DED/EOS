@@ -1,0 +1,1610 @@
+//! The core schema that pydantic's JSON Schema generator reads.
+//!
+//! pydantic builds a core schema of each class (`_generate_schema.py`), cleans it
+//! (`clean_schema`: pydantic-core's `gather_schemas_for_cleaning` and the inlining of
+//! `finalize_schema`) and keeps it as `__pydantic_core_schema__`. The JSON Schema
+//! generator walks that tree. [`Node`] holds the parts of a core schema the generator
+//! reads; [`Session`] ports the building from the declarations of `eos-pydantic` and the
+//! cleaning, with the cleaned schema of a class reused by the classes that nest it, as
+//! pydantic reuses `__pydantic_core_schema__`.
+//!
+//! The parts that only validate (functions, strictness, error types) are left out: they do
+//! not change the JSON Schema.
+
+use std::sync::Arc;
+
+use eos_pydantic::schema::{
+    Config, Default as FieldDefault, Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn,
+    Type,
+};
+use eos_pydantic::value::{EnumClass, EnumKind, Value};
+
+use crate::encode::to_jsonable;
+use crate::error::SchemaError;
+use crate::json::{Json, Object};
+use crate::registry::{ModelEntry, Registry};
+
+/// A plain serializer function of a core schema: what `_get_ser_schema_for_default_value`
+/// applies to a default in mode `serialization`. An `Err` is the exception's message.
+pub type SerFn = Arc<dyn Fn(&Value) -> Result<Value, String> + Send + Sync>;
+
+/// `when_used` of a serialization schema.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WhenUsed {
+    /// `always` (the default).
+    Always,
+    /// `unless-none`.
+    UnlessNone,
+    /// `json`.
+    Json,
+    /// `json-unless-none`.
+    JsonUnlessNone,
+}
+
+/// A serialization schema (`serialization` of a core schema).
+#[derive(Clone)]
+pub enum Ser {
+    /// `plain_serializer_function_ser_schema`.
+    FunctionPlain {
+        /// `return_schema`: the core schema of the returned type, if known.
+        return_schema: Option<Box<Node>>,
+        /// `info_arg`.
+        info_arg: bool,
+        /// `when_used`.
+        when_used: WhenUsed,
+        /// The function, where a default is serialized with it; `None` if the port does
+        /// not have it.
+        function: Option<SerFn>,
+    },
+    /// `wrap_serializer_function_ser_schema`.
+    FunctionWrap {
+        /// `schema`.
+        schema: Option<Box<Node>>,
+        /// `return_schema`.
+        return_schema: Option<Box<Node>>,
+        /// `when_used`.
+        when_used: WhenUsed,
+    },
+    /// `to_string_ser_schema` (or `format_ser_schema`).
+    ToString,
+    /// `simple_ser_schema` (`use_enum_values`).
+    Simple,
+}
+
+impl Ser {
+    pub(crate) fn when_used(&self) -> WhenUsed {
+        match self {
+            Self::FunctionPlain { when_used, .. } | Self::FunctionWrap { when_used, .. } => {
+                *when_used
+            }
+            Self::ToString | Self::Simple => WhenUsed::Always,
+        }
+    }
+}
+
+/// A function of `pydantic_js_functions` that changes the JSON Schema of its core schema.
+///
+/// The functions pydantic adds to models (`BaseModel.__get_pydantic_json_schema__`) and to
+/// enums (`get_json_schema` of `_enum_schema`) return the schema unchanged, through the
+/// generator's own steps; the port leaves them out.
+#[derive(Debug, Clone, PartialEq)]
+pub enum JsFunction {
+    /// `lambda source, handler: {**handler(source), **keys}`: the function of `Path`
+    /// (`{'format': 'path'}`).
+    AddKeys(Object),
+}
+
+/// The `metadata` of a core schema that the JSON Schema generator reads.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Metadata {
+    /// `pydantic_js_functions`.
+    pub js_functions: Vec<JsFunction>,
+    /// `pydantic_js_updates`, already converted to JSON.
+    pub js_updates: Option<Object>,
+    /// `pydantic_js_extra` (a dict), already converted to JSON.
+    pub js_extra: Option<Object>,
+}
+
+impl Metadata {
+    /// `not metadata`: nothing is set.
+    #[must_use]
+    pub fn is_empty(&self) -> bool {
+        self.js_functions.is_empty() && self.js_updates.is_none() && self.js_extra.is_none()
+    }
+
+    /// `update_core_metadata(metadata, pydantic_js_updates=..., pydantic_js_extra=...)`.
+    pub fn update(&mut self, js_updates: Option<Object>, js_extra: Option<Object>) {
+        if let Some(updates) = js_updates.filter(|u| !u.is_empty()) {
+            match &mut self.js_updates {
+                Some(existing) => existing.update(&updates),
+                None => self.js_updates = Some(updates),
+            }
+        }
+        if let Some(extra) = js_extra {
+            match &mut self.js_extra {
+                Some(existing) => existing.update(&extra),
+                None => self.js_extra = Some(extra),
+            }
+        }
+    }
+}
+
+/// The bounds of an `int` or `float` schema, as the annotation gives them.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct NumberBounds {
+    /// `multiple_of`.
+    pub multiple_of: Option<Json>,
+    /// `le`.
+    pub le: Option<Json>,
+    /// `ge`.
+    pub ge: Option<Json>,
+    /// `lt`.
+    pub lt: Option<Json>,
+    /// `gt`.
+    pub gt: Option<Json>,
+}
+
+/// `min_length` and `max_length` of a schema.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct Lengths {
+    /// `min_length`.
+    pub min_length: Option<usize>,
+    /// `max_length`.
+    pub max_length: Option<usize>,
+}
+
+/// A model field (`core_schema.model_field`).
+#[derive(Clone)]
+pub struct FieldNode {
+    /// The field name.
+    pub name: String,
+    /// `schema`.
+    pub schema: Node,
+    /// `validation_alias`: the first name of the alias or of its choices.
+    pub validation_alias: Option<String>,
+    /// `serialization_alias`.
+    pub serialization_alias: Option<String>,
+    /// `serialization_exclude`.
+    pub serialization_exclude: bool,
+    /// `metadata`.
+    pub metadata: Metadata,
+}
+
+/// A computed field (`core_schema.computed_field`).
+#[derive(Clone)]
+pub struct ComputedNode {
+    /// `property_name`.
+    pub name: String,
+    /// `return_schema`.
+    pub return_schema: Node,
+    /// `alias`.
+    pub alias: Option<String>,
+    /// `metadata`.
+    pub metadata: Metadata,
+}
+
+/// The kind of a core schema (its `type`) with the parts the JSON Schema reads.
+#[derive(Clone)]
+#[allow(
+    missing_docs,
+    reason = "each variant is the core schema of the same name"
+)]
+pub enum Kind {
+    Any,
+    None,
+    Bool,
+    Int(NumberBounds),
+    Float(NumberBounds),
+    Str {
+        lengths: Lengths,
+        pattern: Option<String>,
+    },
+    Bytes(Lengths),
+    Date,
+    Time,
+    Datetime,
+    Timedelta,
+    Uuid,
+    /// `expected`: the literal values.
+    Literal(Vec<Value>),
+    Enum {
+        class: Arc<EnumClass>,
+        doc: Option<String>,
+    },
+    Nullable(Box<Node>),
+    Union(Vec<Node>),
+    /// `choices`: the tag of each choice in order; one choice can stand under several tags.
+    TaggedUnion {
+        discriminator: String,
+        choices: Vec<(Value, Node)>,
+    },
+    List {
+        items: Box<Node>,
+        lengths: Lengths,
+    },
+    /// `variadic_item_index`: `Some(i)` for `tuple[X, ...]`.
+    Tuple {
+        items: Vec<Node>,
+        variadic: Option<usize>,
+        lengths: Lengths,
+    },
+    Set {
+        items: Box<Node>,
+        lengths: Lengths,
+    },
+    Dict {
+        keys: Box<Node>,
+        values: Box<Node>,
+        lengths: Lengths,
+    },
+    Model {
+        class: Arc<ModelEntry>,
+        schema: Box<Node>,
+    },
+    ModelFields {
+        fields: Vec<FieldNode>,
+        computed: Vec<ComputedNode>,
+    },
+    DefinitionRef(String),
+    Definitions {
+        schema: Box<Node>,
+        definitions: Vec<Node>,
+    },
+    FunctionBefore {
+        schema: Box<Node>,
+        input: Option<Box<Node>>,
+    },
+    FunctionAfter(Box<Node>),
+    FunctionWrap {
+        schema: Box<Node>,
+        input: Option<Box<Node>>,
+    },
+    FunctionPlain {
+        input: Option<Box<Node>>,
+    },
+    Chain(Vec<Node>),
+    LaxOrStrict {
+        lax: Box<Node>,
+        strict_schema: Box<Node>,
+        strict: bool,
+    },
+    JsonOrPython {
+        json: Box<Node>,
+        python: Box<Node>,
+    },
+    /// `cls`: the repr of the class (`<class 'pathlib.Path'>`).
+    IsInstance(String),
+    /// `default`: `None` for a `default_factory`, which the JSON Schema never shows.
+    Default {
+        schema: Box<Node>,
+        default: Option<Value>,
+    },
+}
+
+impl Kind {
+    /// The `type` of the core schema.
+    #[must_use]
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::Any => "any",
+            Self::None => "none",
+            Self::Bool => "bool",
+            Self::Int(_) => "int",
+            Self::Float(_) => "float",
+            Self::Str { .. } => "str",
+            Self::Bytes(_) => "bytes",
+            Self::Date => "date",
+            Self::Time => "time",
+            Self::Datetime => "datetime",
+            Self::Timedelta => "timedelta",
+            Self::Uuid => "uuid",
+            Self::Literal(_) => "literal",
+            Self::Enum { .. } => "enum",
+            Self::Nullable(_) => "nullable",
+            Self::Union(_) => "union",
+            Self::TaggedUnion { .. } => "tagged-union",
+            Self::List { .. } => "list",
+            Self::Tuple { .. } => "tuple",
+            Self::Set { .. } => "set",
+            Self::Dict { .. } => "dict",
+            Self::Model { .. } => "model",
+            Self::ModelFields { .. } => "model-fields",
+            Self::DefinitionRef(_) => "definition-ref",
+            Self::Definitions { .. } => "definitions",
+            Self::FunctionBefore { .. } => "function-before",
+            Self::FunctionAfter(_) => "function-after",
+            Self::FunctionWrap { .. } => "function-wrap",
+            Self::FunctionPlain { .. } => "function-plain",
+            Self::Chain(_) => "chain",
+            Self::LaxOrStrict { .. } => "lax-or-strict",
+            Self::JsonOrPython { .. } => "json-or-python",
+            Self::IsInstance(_) => "is-instance",
+            Self::Default { .. } => "default",
+        }
+    }
+}
+
+/// A core schema: its kind, `ref`, `metadata` and `serialization`.
+#[derive(Clone)]
+pub struct Node {
+    /// The kind and its parts.
+    pub kind: Kind,
+    /// `ref`.
+    pub reference: Option<String>,
+    /// `metadata`.
+    pub metadata: Metadata,
+    /// `serialization`.
+    pub serialization: Option<Box<Ser>>,
+}
+
+impl Node {
+    /// A core schema of the kind, without `ref`, `metadata` and `serialization`.
+    #[must_use]
+    pub fn new(kind: Kind) -> Self {
+        Self {
+            kind,
+            reference: None,
+            metadata: Metadata::default(),
+            serialization: None,
+        }
+    }
+
+    /// The schema with a `serialization` schema.
+    #[must_use]
+    pub fn with_serialization(mut self, ser: Ser) -> Self {
+        self.serialization = Some(Box::new(ser));
+        self
+    }
+
+    /// The schema with one more function of `pydantic_js_functions`.
+    #[must_use]
+    pub fn with_js_function(mut self, function: JsFunction) -> Self {
+        self.metadata.js_functions.push(function);
+        self
+    }
+
+    /// `core_schema.str_schema()`.
+    #[must_use]
+    pub fn str() -> Self {
+        Self::new(Kind::Str {
+            lengths: Lengths::default(),
+            pattern: None,
+        })
+    }
+
+    /// `core_schema.no_info_after_validator_function(f, inner)`.
+    #[must_use]
+    pub fn after(inner: Self) -> Self {
+        Self::new(Kind::FunctionAfter(Box::new(inner)))
+    }
+
+    /// `core_schema.no_info_plain_validator_function(f, json_schema_input_schema=input)`.
+    #[must_use]
+    pub fn plain(input: Option<Self>) -> Self {
+        Self::new(Kind::FunctionPlain {
+            input: input.map(Box::new),
+        })
+    }
+
+    /// `core_schema.definition_reference_schema(ref)`.
+    fn definition_ref(reference: &str) -> Self {
+        Self::new(Kind::DefinitionRef(reference.to_owned()))
+    }
+
+    /// The function schemas that have an inner `schema` (`is_function_with_inner_schema`).
+    pub(crate) fn function_inner(&self) -> Option<&Self> {
+        match &self.kind {
+            Kind::FunctionBefore { schema, .. }
+            | Kind::FunctionWrap { schema, .. }
+            | Kind::FunctionAfter(schema) => Some(schema),
+            _ => None,
+        }
+    }
+
+    /// The core schemas below this one, as pydantic-core's gathering visits them.
+    fn children(&self) -> Vec<&Self> {
+        let mut out: Vec<&Self> = Vec::new();
+        match &self.kind {
+            Kind::Nullable(inner)
+            | Kind::FunctionAfter(inner)
+            | Kind::List { items: inner, .. }
+            | Kind::Set { items: inner, .. }
+            | Kind::Default { schema: inner, .. } => out.push(inner),
+            Kind::Union(items) | Kind::Chain(items) | Kind::Tuple { items, .. } => {
+                out.extend(items.iter());
+            }
+            Kind::TaggedUnion { choices, .. } => out.extend(choices.iter().map(|(_, c)| c)),
+            Kind::Dict { keys, values, .. } => {
+                out.push(keys);
+                out.push(values);
+            }
+            Kind::Model { schema, .. } => out.push(schema),
+            Kind::ModelFields { fields, computed } => {
+                out.extend(computed.iter().map(|c| &c.return_schema));
+                out.extend(fields.iter().map(|f| &f.schema));
+            }
+            Kind::Definitions {
+                schema,
+                definitions,
+            } => {
+                out.extend(definitions.iter());
+                out.push(schema);
+            }
+            Kind::FunctionBefore { schema, input } | Kind::FunctionWrap { schema, input } => {
+                out.push(schema);
+                if let Some(input) = input {
+                    out.push(input);
+                }
+            }
+            Kind::FunctionPlain { input } => {
+                if let Some(input) = input {
+                    out.push(input);
+                }
+            }
+            Kind::LaxOrStrict {
+                lax, strict_schema, ..
+            } => {
+                out.push(lax);
+                out.push(strict_schema);
+            }
+            Kind::JsonOrPython { json, python } => {
+                out.push(json);
+                out.push(python);
+            }
+            Kind::Any
+            | Kind::None
+            | Kind::Bool
+            | Kind::Int(_)
+            | Kind::Float(_)
+            | Kind::Str { .. }
+            | Kind::Bytes(_)
+            | Kind::Date
+            | Kind::Time
+            | Kind::Datetime
+            | Kind::Timedelta
+            | Kind::Uuid
+            | Kind::Literal(_)
+            | Kind::Enum { .. }
+            | Kind::DefinitionRef(_)
+            | Kind::IsInstance(_) => {}
+        }
+        if let Some(ser) = &self.serialization {
+            match &**ser {
+                Ser::FunctionPlain { return_schema, .. } => out.extend(return_schema.as_deref()),
+                Ser::FunctionWrap {
+                    schema,
+                    return_schema,
+                    ..
+                } => {
+                    out.extend(return_schema.as_deref());
+                    out.extend(schema.as_deref());
+                }
+                Ser::ToString | Ser::Simple => {}
+            }
+        }
+        out
+    }
+
+    /// Rebuilds the schema with each core schema below it passed through `map`.
+    fn map_children(
+        self,
+        map: &mut dyn FnMut(Self) -> Result<Self, SchemaError>,
+    ) -> Result<Self, SchemaError> {
+        let boxed = |node: Box<Self>, map: &mut dyn FnMut(Self) -> Result<Self, SchemaError>| {
+            map(*node).map(Box::new)
+        };
+        let Self {
+            kind,
+            reference,
+            metadata,
+            serialization,
+        } = self;
+        let kind = match kind {
+            Kind::Nullable(inner) => Kind::Nullable(boxed(inner, map)?),
+            Kind::FunctionAfter(inner) => Kind::FunctionAfter(boxed(inner, map)?),
+            Kind::List { items, lengths } => Kind::List {
+                items: boxed(items, map)?,
+                lengths,
+            },
+            Kind::Set { items, lengths } => Kind::Set {
+                items: boxed(items, map)?,
+                lengths,
+            },
+            Kind::Default { schema, default } => Kind::Default {
+                schema: boxed(schema, map)?,
+                default,
+            },
+            Kind::Union(items) => {
+                Kind::Union(items.into_iter().map(&mut *map).collect::<Result<_, _>>()?)
+            }
+            Kind::Chain(items) => {
+                Kind::Chain(items.into_iter().map(&mut *map).collect::<Result<_, _>>()?)
+            }
+            Kind::Tuple {
+                items,
+                variadic,
+                lengths,
+            } => Kind::Tuple {
+                items: items.into_iter().map(&mut *map).collect::<Result<_, _>>()?,
+                variadic,
+                lengths,
+            },
+            Kind::TaggedUnion {
+                discriminator,
+                choices,
+            } => Kind::TaggedUnion {
+                discriminator,
+                choices: choices
+                    .into_iter()
+                    .map(|(tag, choice)| map(choice).map(|c| (tag, c)))
+                    .collect::<Result<_, _>>()?,
+            },
+            Kind::Dict {
+                keys,
+                values,
+                lengths,
+            } => Kind::Dict {
+                keys: boxed(keys, map)?,
+                values: boxed(values, map)?,
+                lengths,
+            },
+            Kind::Model { class, schema } => Kind::Model {
+                class,
+                schema: boxed(schema, map)?,
+            },
+            Kind::ModelFields { fields, computed } => Kind::ModelFields {
+                fields: fields
+                    .into_iter()
+                    .map(|mut field| {
+                        field.schema = map(field.schema)?;
+                        Ok(field)
+                    })
+                    .collect::<Result<_, SchemaError>>()?,
+                computed: computed
+                    .into_iter()
+                    .map(|mut field| {
+                        field.return_schema = map(field.return_schema)?;
+                        Ok(field)
+                    })
+                    .collect::<Result<_, SchemaError>>()?,
+            },
+            Kind::Definitions {
+                schema,
+                definitions,
+            } => Kind::Definitions {
+                schema: boxed(schema, map)?,
+                definitions: definitions
+                    .into_iter()
+                    .map(&mut *map)
+                    .collect::<Result<_, _>>()?,
+            },
+            Kind::FunctionBefore { schema, input } => Kind::FunctionBefore {
+                schema: boxed(schema, map)?,
+                input: input.map(|i| boxed(i, map)).transpose()?,
+            },
+            Kind::FunctionWrap { schema, input } => Kind::FunctionWrap {
+                schema: boxed(schema, map)?,
+                input: input.map(|i| boxed(i, map)).transpose()?,
+            },
+            Kind::FunctionPlain { input } => Kind::FunctionPlain {
+                input: input.map(|i| boxed(i, map)).transpose()?,
+            },
+            Kind::LaxOrStrict {
+                lax,
+                strict_schema,
+                strict,
+            } => Kind::LaxOrStrict {
+                lax: boxed(lax, map)?,
+                strict_schema: boxed(strict_schema, map)?,
+                strict,
+            },
+            Kind::JsonOrPython { json, python } => Kind::JsonOrPython {
+                json: boxed(json, map)?,
+                python: boxed(python, map)?,
+            },
+            leaf @ (Kind::Any
+            | Kind::None
+            | Kind::Bool
+            | Kind::Int(_)
+            | Kind::Float(_)
+            | Kind::Str { .. }
+            | Kind::Bytes(_)
+            | Kind::Date
+            | Kind::Time
+            | Kind::Datetime
+            | Kind::Timedelta
+            | Kind::Uuid
+            | Kind::Literal(_)
+            | Kind::Enum { .. }
+            | Kind::DefinitionRef(_)
+            | Kind::IsInstance(_)) => leaf,
+        };
+        let serialization = match serialization {
+            None => None,
+            Some(ser) => Some(Box::new(match *ser {
+                Ser::FunctionPlain {
+                    return_schema,
+                    info_arg,
+                    when_used,
+                    function,
+                } => Ser::FunctionPlain {
+                    return_schema: return_schema.map(|r| boxed(r, map)).transpose()?,
+                    info_arg,
+                    when_used,
+                    function,
+                },
+                Ser::FunctionWrap {
+                    schema,
+                    return_schema,
+                    when_used,
+                } => Ser::FunctionWrap {
+                    schema: schema.map(|s| boxed(s, map)).transpose()?,
+                    return_schema: return_schema.map(|r| boxed(r, map)).transpose()?,
+                    when_used,
+                },
+                other @ (Ser::ToString | Ser::Simple) => other,
+            })),
+        };
+        Ok(Self {
+            kind,
+            reference,
+            metadata,
+            serialization,
+        })
+    }
+}
+
+/// An item of `Annotated[...]`, of `Field(...)` or a field validator, as
+/// `_apply_annotations` applies them.
+enum Annotation<'a> {
+    /// A constraint or validator of `eos-pydantic`.
+    Meta(&'a Meta),
+    /// A field validator of the class (`field_validator`).
+    Validator(&'a FieldValidatorFn),
+    /// The `FieldInfo` of `Annotated[T, ..., Field(...)]` (TypeAdapter): its discriminator
+    /// and JSON Schema updates.
+    FieldInfo(&'a Field),
+}
+
+/// `_extract_json_schema_info_from_field_info`: the JSON Schema updates of a field
+/// (`title`, `description`, `deprecated`, `examples`) and its `json_schema_extra`.
+pub(crate) fn field_json_info(
+    field: &Field,
+) -> Result<(Option<Object>, Option<Object>), SchemaError> {
+    let mut updates = Object::new();
+    if let Some(title) = &field.title {
+        updates.insert("title", Json::str(title));
+    }
+    if let Some(description) = &field.description {
+        updates.insert("description", Json::str(description));
+    }
+    if field.deprecated.is_some() {
+        updates.insert("deprecated", Json::Bool(true));
+    }
+    if let Some(examples) = &field.examples {
+        updates.insert("examples", to_jsonable(examples, true)?);
+    }
+    let extra = field
+        .json_schema_extra
+        .as_ref()
+        .map(extra_object)
+        .transpose()?;
+    Ok(((!updates.is_empty()).then_some(updates), extra))
+}
+
+/// `to_jsonable_python(json_schema_extra)` of a dict.
+pub(crate) fn extra_object(extra: &Value) -> Result<Object, SchemaError> {
+    match to_jsonable(extra, true)? {
+        Json::Object(object) => Ok(object),
+        _ => Err(SchemaError::Unsupported(format!(
+            "json_schema_extra that is not a dict: {}",
+            extra.repr()
+        ))),
+    }
+}
+
+/// A `GenerateSchema` of pydantic: the building of one class or type adapter, with its
+/// definitions (`self.defs._definitions`).
+pub(crate) struct Session<'r> {
+    registry: &'r Registry,
+    config: Config,
+    definitions: Vec<(String, Node)>,
+}
+
+impl<'r> Session<'r> {
+    /// A session with the config of a class (or the default config of a type adapter).
+    pub(crate) fn new(registry: &'r Registry, config: Config) -> Self {
+        Self {
+            registry,
+            config,
+            definitions: Vec::new(),
+        }
+    }
+
+    fn store_definition(&mut self, node: Node) -> Result<Node, SchemaError> {
+        let Some(reference) = node.reference.clone() else {
+            return Err(SchemaError::Unsupported(
+                "a definition without a ref".to_owned(),
+            ));
+        };
+        match self.definitions.iter_mut().find(|(r, _)| *r == reference) {
+            Some(entry) => entry.1 = node,
+            None => self.definitions.push((reference.clone(), node)),
+        }
+        Ok(Node::definition_ref(&reference))
+    }
+
+    /// `CallbackGetCoreSchemaHandler` in mode `to-def`: a schema with a `ref` becomes a
+    /// definition and a reference to it.
+    fn make_definition_ref(&mut self, node: Node) -> Result<Node, SchemaError> {
+        if node.reference.is_some() {
+            self.store_definition(node)
+        } else {
+            Ok(node)
+        }
+    }
+
+    /// `GenerateSchema.generate_schema` of a type (`match_type`).
+    pub(crate) fn generate_schema(&mut self, annotation: &Type) -> Result<Node, SchemaError> {
+        let leaf = |kind| Ok(Node::new(kind));
+        match annotation {
+            Type::Any => leaf(Kind::Any),
+            Type::None => leaf(Kind::None),
+            Type::Bool | Type::StrictBool => leaf(Kind::Bool),
+            Type::Int => leaf(Kind::Int(NumberBounds::default())),
+            Type::Float => leaf(Kind::Float(NumberBounds::default())),
+            Type::Str => Ok(Node::str()),
+            Type::Bytes => leaf(Kind::Bytes(Lengths::default())),
+            Type::Literal(values) => leaf(Kind::Literal(values.clone())),
+            Type::Enum(class) => self.enum_schema(class),
+            Type::Optional(inner) => Ok(Node::new(Kind::Nullable(Box::new(
+                self.generate_schema(inner)?,
+            )))),
+            Type::Union(members) => {
+                let nullable = members.iter().any(|m| matches!(m, Type::None));
+                let mut choices = Vec::new();
+                for member in members.iter().filter(|m| !matches!(m, Type::None)) {
+                    choices.push(self.generate_schema(member)?);
+                }
+                let schema = if choices.len() == 1 {
+                    choices.remove(0)
+                } else {
+                    Node::new(Kind::Union(choices))
+                };
+                Ok(if nullable {
+                    Node::new(Kind::Nullable(Box::new(schema)))
+                } else {
+                    schema
+                })
+            }
+            Type::List(item) => Ok(Node::new(Kind::List {
+                items: Box::new(self.generate_schema(item)?),
+                lengths: Lengths::default(),
+            })),
+            Type::Tuple(items) => Ok(Node::new(Kind::Tuple {
+                items: items
+                    .iter()
+                    .map(|item| self.generate_schema(item))
+                    .collect::<Result<_, _>>()?,
+                variadic: None,
+                lengths: Lengths::default(),
+            })),
+            Type::TupleOf(item) => Ok(Node::new(Kind::Tuple {
+                items: vec![self.generate_schema(item)?],
+                variadic: Some(0),
+                lengths: Lengths::default(),
+            })),
+            Type::Set(item) => Ok(Node::new(Kind::Set {
+                items: Box::new(self.generate_schema(item)?),
+                lengths: Lengths::default(),
+            })),
+            Type::Dict(key, value) => Ok(Node::new(Kind::Dict {
+                keys: Box::new(self.generate_schema(key)?),
+                values: Box::new(self.generate_schema(value)?),
+                lengths: Lengths::default(),
+            })),
+            Type::Model(class) => self.nested_model(class),
+            Type::Annotated(inner, metadata) => {
+                let annotations: Vec<Annotation<'_>> =
+                    metadata.iter().map(Annotation::Meta).collect();
+                self.apply_annotations(inner, &annotations, None)
+            }
+            Type::Ext(ext) => self.registry.ext_schema(ext.name()),
+        }
+    }
+
+    /// `_enum_schema`: the enum with its `ref`, wrapped in an after validator with a simple
+    /// serializer under `use_enum_values`.
+    fn enum_schema(&self, class: &Arc<EnumClass>) -> Result<Node, SchemaError> {
+        let (info, id) = self.registry.enum_info(class)?;
+        let mut node = Node::new(Kind::Enum {
+            class: Arc::clone(class),
+            doc: info.doc.clone(),
+        });
+        node.reference = Some(format!("{}.{}:{id}", info.module, info.qualname));
+        if !self.config.use_enum_values {
+            return Ok(node);
+        }
+        let ser = match class.kind {
+            EnumKind::IntMixin | EnumKind::StrEnum | EnumKind::StrMixin => Ser::Simple,
+            EnumKind::Plain => Ser::FunctionPlain {
+                return_schema: None,
+                info_arg: false,
+                when_used: WhenUsed::Always,
+                function: Some(Arc::new(|value: &Value| Ok(value.clone()))),
+            },
+        };
+        Ok(Node::after(node).with_serialization(ser))
+    }
+
+    /// `_model_schema` of a nested class: its cleaned schema as a definition, and a
+    /// reference to it.
+    fn nested_model(&mut self, class: &Arc<ModelClass>) -> Result<Node, SchemaError> {
+        let entry = self.registry.model_entry(class)?;
+        let reference = entry.core_ref();
+        if self.definitions.iter().any(|(r, _)| *r == reference) {
+            return Ok(Node::definition_ref(&reference));
+        }
+        let cached = self.registry.class_schema(&entry)?;
+        let schema = match cached.kind {
+            Kind::Definitions {
+                schema,
+                definitions,
+            } => {
+                for definition in definitions {
+                    self.store_definition(definition)?;
+                }
+                *schema
+            }
+            _ => cached,
+        };
+        self.store_definition(schema)
+    }
+
+    /// `_apply_annotations(source, annotations)`: the schema of the source type (with the
+    /// discriminator of the field), then each annotation around it.
+    fn apply_annotations(
+        &mut self,
+        source: &Type,
+        annotations: &[Annotation<'_>],
+        discriminator: Option<&str>,
+    ) -> Result<Node, SchemaError> {
+        let mut schema = self.generate_schema(source)?;
+        if let Some(discriminator) = discriminator {
+            schema = self.apply_discriminator(schema, discriminator)?;
+        }
+        schema = self.make_definition_ref(schema)?;
+        for annotation in annotations {
+            schema = match annotation {
+                Annotation::Meta(Meta::Before(..)) => Node::new(Kind::FunctionBefore {
+                    schema: Box::new(schema),
+                    input: None,
+                }),
+                Annotation::Meta(Meta::After(..)) => Node::after(schema),
+                Annotation::Meta(Meta::Wrap(..)) => Node::new(Kind::FunctionWrap {
+                    schema: Box::new(schema),
+                    input: None,
+                }),
+                Annotation::Meta(Meta::Plain(..)) => self.plain_validator(source, schema)?,
+                Annotation::Validator(func) => match func {
+                    FieldValidatorFn::Before(_) => Node::new(Kind::FunctionBefore {
+                        schema: Box::new(schema),
+                        input: None,
+                    }),
+                    FieldValidatorFn::After(_) => Node::after(schema),
+                    FieldValidatorFn::Wrap(_) => Node::new(Kind::FunctionWrap {
+                        schema: Box::new(schema),
+                        input: None,
+                    }),
+                    FieldValidatorFn::Plain(_) => self.plain_validator(source, schema)?,
+                },
+                Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
+                Annotation::FieldInfo(field) => {
+                    for meta in field.all_metadata() {
+                        schema = apply_single_annotation(schema, &meta)?;
+                    }
+                    if let Some(discriminator) = &field.discriminator {
+                        schema = self.apply_discriminator(schema, discriminator)?;
+                    }
+                    let (updates, extra) = field_json_info(field)?;
+                    schema.metadata.update(updates, extra);
+                    schema
+                }
+            };
+            schema = self.make_definition_ref(schema)?;
+        }
+        Ok(schema)
+    }
+
+    /// `PlainValidator.__get_pydantic_core_schema__`: a plain validator with the input
+    /// schema `Any` and, unless the inner schema has one, a wrap serializer that returns
+    /// the source type.
+    fn plain_validator(&mut self, source: &Type, inner: Node) -> Result<Node, SchemaError> {
+        let serialization = match inner.serialization {
+            Some(ser) => *ser,
+            None => {
+                let return_schema = self.generate_schema(source)?;
+                Ser::FunctionWrap {
+                    schema: Some(Box::new(inner)),
+                    return_schema: Some(Box::new(return_schema)),
+                    when_used: WhenUsed::Always,
+                }
+            }
+        };
+        Ok(Node::plain(Some(Node::new(Kind::Any))).with_serialization(serialization))
+    }
+
+    /// `_apply_discriminator_to_union`: a union of models becomes a tagged union on the
+    /// literal values of the discriminator field (`_ApplyInferredDiscriminator`).
+    fn apply_discriminator(&self, schema: Node, discriminator: &str) -> Result<Node, SchemaError> {
+        if let Kind::Nullable(inner) = schema.kind {
+            let mut tagged = self.apply_discriminator(*inner, discriminator)?;
+            tagged = Node::new(Kind::Nullable(Box::new(tagged)));
+            return Ok(tagged);
+        }
+        let Kind::Union(choices) = schema.kind else {
+            return Err(SchemaError::Unsupported(format!(
+                "a discriminator on a core schema of type {}",
+                schema.kind.type_name()
+            )));
+        };
+        let mut nullable = false;
+        let mut tagged: Vec<(Value, Node)> = Vec::new();
+        for choice in choices {
+            let (choice, is_nullable) = match choice.kind {
+                Kind::Nullable(inner) => (*inner, true),
+                _ => (choice, false),
+            };
+            nullable |= is_nullable;
+            let Kind::DefinitionRef(reference) = &choice.kind else {
+                return Err(SchemaError::Unsupported(format!(
+                    "a discriminated union choice of type {}",
+                    choice.kind.type_name()
+                )));
+            };
+            let class = self.definition_class(reference)?;
+            let Some(field) = class.class.field(discriminator) else {
+                return Err(SchemaError::Declaration(
+                    "PydanticUserError",
+                    format!(
+                        "Model '{}' needs a discriminator field for key '{discriminator}'",
+                        class.class.name
+                    ),
+                ));
+            };
+            if field.field.alias.is_some() || !field.field.validation_alias.is_empty() {
+                return Err(SchemaError::Unsupported(
+                    "a discriminator field with an alias".to_owned(),
+                ));
+            }
+            let Type::Literal(tags) = &field.annotation else {
+                return Err(SchemaError::Unsupported(format!(
+                    "the discriminator field {discriminator} of {} that is not a Literal",
+                    class.class.name
+                )));
+            };
+            for tag in tags {
+                if tagged
+                    .iter()
+                    .any(|(t, _)| eos_pydantic::value::py_eq(t, tag))
+                {
+                    return Err(SchemaError::Declaration(
+                        "TypeError",
+                        format!(
+                            "Value {} for discriminator '{discriminator}' mapped to multiple choices",
+                            tag.repr()
+                        ),
+                    ));
+                }
+                tagged.push((tag.clone(), choice.clone()));
+            }
+        }
+        let schema = Node::new(Kind::TaggedUnion {
+            discriminator: discriminator.to_owned(),
+            choices: tagged,
+        });
+        Ok(if nullable {
+            Node::new(Kind::Nullable(Box::new(schema)))
+        } else {
+            schema
+        })
+    }
+
+    fn definition_class(&self, reference: &str) -> Result<Arc<ModelEntry>, SchemaError> {
+        let found = self
+            .definitions
+            .iter()
+            .find(|(r, _)| r == reference)
+            .map(|(_, node)| node);
+        let mut node = found.ok_or_else(|| {
+            SchemaError::Unsupported(format!(
+                "a discriminated union of the unknown ref {reference}"
+            ))
+        })?;
+        loop {
+            match &node.kind {
+                Kind::Model { class, .. } => return Ok(Arc::clone(class)),
+                _ => match node.function_inner() {
+                    Some(inner) => node = inner,
+                    None => {
+                        return Err(SchemaError::Unsupported(format!(
+                            "a discriminated union choice of type {}",
+                            node.kind.type_name()
+                        )));
+                    }
+                },
+            }
+        }
+    }
+
+    /// `_common_field_schema` and `_generate_md_field_schema`: the model field.
+    fn model_field(
+        &mut self,
+        class: &ModelEntry,
+        name: &str,
+        annotation: &Type,
+        field: &Field,
+    ) -> Result<FieldNode, SchemaError> {
+        let (schema, metadata) = self.common_field_schema(class, name, annotation, field)?;
+        Ok(FieldNode {
+            name: name.to_owned(),
+            schema,
+            validation_alias: field
+                .validation_alias
+                .first()
+                .cloned()
+                .or_else(|| field.alias.clone()),
+            serialization_alias: field
+                .serialization_alias
+                .clone()
+                .or_else(|| field.alias.clone()),
+            serialization_exclude: field.exclude,
+            metadata,
+        })
+    }
+
+    fn common_field_schema(
+        &mut self,
+        class: &ModelEntry,
+        name: &str,
+        annotation: &Type,
+        field: &Field,
+    ) -> Result<(Node, Metadata), SchemaError> {
+        let metadata = field.all_metadata();
+        let mut annotations: Vec<Annotation<'_>> = metadata.iter().map(Annotation::Meta).collect();
+        for validator in &class.class.field_validators {
+            if validator.fields.iter().any(|f| f == name || f == "*") {
+                annotations.push(Annotation::Validator(&validator.func));
+            }
+        }
+        let mut schema =
+            self.apply_annotations(annotation, &annotations, field.discriminator.as_deref())?;
+        schema = wrap_default(schema, &field.default);
+        if class
+            .class
+            .field_serializers
+            .iter()
+            .any(|s| s.fields.iter().any(|f| f == name))
+        {
+            schema = self.field_serializer(class, name, schema)?;
+        }
+        let (updates, extra) = field_json_info(field)?;
+        let mut core_metadata = Metadata::default();
+        core_metadata.update(updates, extra);
+        Ok((schema, core_metadata))
+    }
+
+    /// `_apply_field_serializers` with the last plain field serializer of the field.
+    fn field_serializer(
+        &mut self,
+        class: &ModelEntry,
+        name: &str,
+        schema: Node,
+    ) -> Result<Node, SchemaError> {
+        let mut schema = match schema.kind {
+            Kind::Definitions { .. } => {
+                return Err(SchemaError::Unsupported(
+                    "a field serializer on a definitions schema".to_owned(),
+                ));
+            }
+            _ if schema.reference.is_some() => self.store_definition(schema)?,
+            _ => schema,
+        };
+        let return_schema = match class.serializer_return(name) {
+            Some(return_type) => Some(Box::new(self.generate_schema(return_type)?)),
+            None => None,
+        };
+        schema.serialization = Some(Box::new(Ser::FunctionPlain {
+            return_schema,
+            info_arg: false,
+            when_used: WhenUsed::Always,
+            function: None,
+        }));
+        Ok(schema)
+    }
+
+    /// `_model_schema` of the class itself: the model schema with its `ref`, as a
+    /// definition and a reference to it.
+    pub(crate) fn class_schema(&mut self, class: &Arc<ModelEntry>) -> Result<Node, SchemaError> {
+        let model = &class.class;
+        let (inner, metadata) = if model.root {
+            let Some(root) = model.fields.first() else {
+                return Err(SchemaError::Unsupported(
+                    "a RootModel without a root field".to_owned(),
+                ));
+            };
+            let (inner, mut metadata) =
+                self.common_field_schema(class, "root", &root.annotation, &root.field)?;
+            if let Some(doc) = &class.info.doc
+                && !doc.is_empty()
+                && metadata
+                    .js_updates
+                    .as_ref()
+                    .is_some_and(|u| u.get("description").is_some_and(|d| d.as_str() != Some("")))
+            {
+                metadata.update(
+                    Some(Object::of([(
+                        "description",
+                        Json::str(&crate::pystr::cleandoc(doc)),
+                    )])),
+                    None,
+                );
+            }
+            (
+                apply_model_validators(inner, &model.model_validators, true),
+                metadata,
+            )
+        } else {
+            let mut fields = Vec::new();
+            for field in &model.fields {
+                fields.push(self.model_field(
+                    class,
+                    &field.name,
+                    &field.annotation,
+                    &field.field,
+                )?);
+            }
+            let mut computed = Vec::new();
+            for field in &model.computed {
+                let mut return_schema = self.generate_schema(&field.return_type)?;
+                if model
+                    .field_serializers
+                    .iter()
+                    .any(|s| s.fields.contains(&field.name))
+                {
+                    return_schema = self.field_serializer(class, &field.name, return_schema)?;
+                }
+                let mut updates = Object::of([("readOnly", Json::Bool(true))]);
+                if let Some(description) = &field.description {
+                    updates.insert("description", Json::str(description));
+                }
+                let extra = field
+                    .json_schema_extra
+                    .as_ref()
+                    .map(extra_object)
+                    .transpose()?;
+                let mut metadata = Metadata::default();
+                metadata.update(Some(updates), extra);
+                computed.push(ComputedNode {
+                    name: field.name.clone(),
+                    return_schema,
+                    alias: None,
+                    metadata,
+                });
+            }
+            let fields = Node::new(Kind::ModelFields { fields, computed });
+            (
+                apply_model_validators(fields, &model.model_validators, true),
+                Metadata::default(),
+            )
+        };
+        let mut node = Node::new(Kind::Model {
+            class: Arc::clone(class),
+            schema: Box::new(inner),
+        });
+        node.reference = Some(class.core_ref());
+        node.metadata = metadata;
+        let node = apply_model_validators(node, &model.model_validators, false);
+        self.store_definition(node)
+    }
+
+    /// `TypeAdapter(Annotated[T, *metadata, Field(**attributes)])` or `TypeAdapter(T)`.
+    pub(crate) fn type_adapter(
+        &mut self,
+        annotation: &Type,
+        field: Option<&Field>,
+    ) -> Result<Node, SchemaError> {
+        match field {
+            None => self.generate_schema(annotation),
+            Some(field) => {
+                let schema =
+                    self.apply_annotations(annotation, &[Annotation::FieldInfo(field)], None)?;
+                Ok(wrap_default(schema, &field.default))
+            }
+        }
+    }
+
+    /// `clean_schema`: pydantic-core's gathering of the references and the inlining of
+    /// `_Definitions.finalize_schema`.
+    pub(crate) fn finalize(self, schema: &Node) -> Result<Node, SchemaError> {
+        let mut gathered: Vec<(String, usize, bool)> = Vec::new();
+        self.gather(schema, &mut gathered)?;
+        let inline: Vec<&str> = gathered
+            .iter()
+            .filter(|(_, count, inlinable)| *count == 1 && *inlinable)
+            .map(|(r, _, _)| r.as_str())
+            .collect();
+        let resolve_ref = |reference: &str| -> Result<Node, SchemaError> {
+            self.definitions
+                .iter()
+                .find(|(r, _)| r == reference)
+                .map(|(_, node)| node.clone())
+                .ok_or_else(|| {
+                    SchemaError::Declaration(
+                        "InvalidSchemaError",
+                        format!("Definition reference '{reference}' not found"),
+                    )
+                })
+        };
+        fn resolve(
+            node: Node,
+            inline: &[&str],
+            resolve_ref: &dyn Fn(&str) -> Result<Node, SchemaError>,
+        ) -> Result<Node, SchemaError> {
+            if let Kind::DefinitionRef(reference) = &node.kind
+                && inline.contains(&reference.as_str())
+            {
+                return resolve(resolve_ref(reference)?, inline, resolve_ref);
+            }
+            node.map_children(&mut |child| resolve(child, inline, resolve_ref))
+        }
+        let root = resolve(schema.clone(), &inline, &resolve_ref)?;
+        let mut kept = Vec::new();
+        for (reference, _, _) in gathered
+            .iter()
+            .filter(|(r, _, _)| !inline.contains(&r.as_str()))
+        {
+            kept.push(resolve(resolve_ref(reference)?, &inline, &resolve_ref)?);
+        }
+        Ok(if kept.is_empty() {
+            root
+        } else {
+            Node::new(Kind::Definitions {
+                schema: Box::new(root),
+                definitions: kept,
+            })
+        })
+    }
+
+    /// Counts the encounters of each definition reference (`collected_references`); a
+    /// definition is visited at the first reference to it. The flag tells whether the one
+    /// reference could be inlined (`_inlining_behavior`: no metadata, no serialization).
+    fn gather(
+        &self,
+        node: &Node,
+        gathered: &mut Vec<(String, usize, bool)>,
+    ) -> Result<(), SchemaError> {
+        if let Kind::DefinitionRef(reference) = &node.kind {
+            let inlinable = node.metadata.is_empty() && node.serialization.is_none();
+            if let Some(entry) = gathered.iter_mut().find(|(r, _, _)| r == reference) {
+                entry.1 += 1;
+            } else {
+                gathered.push((reference.clone(), 1, inlinable));
+                let definition = self
+                    .definitions
+                    .iter()
+                    .find(|(r, _)| r == reference)
+                    .map(|(_, d)| d)
+                    .ok_or_else(|| {
+                        SchemaError::Declaration(
+                            "InvalidSchemaError",
+                            format!("Definition reference '{reference}' not found"),
+                        )
+                    })?;
+                self.gather(definition, gathered)?;
+            }
+        }
+        for child in node.children() {
+            self.gather(child, gathered)?;
+        }
+        Ok(())
+    }
+}
+
+/// `wrap_default`: a field with a default (or a default factory).
+fn wrap_default(schema: Node, default: &FieldDefault) -> Node {
+    match default {
+        FieldDefault::Required => schema,
+        FieldDefault::Value(value) => Node::new(Kind::Default {
+            schema: Box::new(schema),
+            default: Some(value.clone()),
+        }),
+        FieldDefault::Factory(..) => Node::new(Kind::Default {
+            schema: Box::new(schema),
+            default: None,
+        }),
+    }
+}
+
+/// `apply_model_validators(schema, validators, 'inner' | 'outer')`: the before validators
+/// around the fields, the others around the model; the `ref` moves to the outermost.
+fn apply_model_validators(
+    mut schema: Node,
+    validators: &[eos_pydantic::schema::ModelValidator],
+    inner: bool,
+) -> Node {
+    let reference = schema.reference.take();
+    for validator in validators {
+        let before = matches!(validator.func, ModelValidatorFn::Before(_));
+        if inner != before {
+            continue;
+        }
+        schema = match validator.func {
+            ModelValidatorFn::Before(_) => Node::new(Kind::FunctionBefore {
+                schema: Box::new(schema),
+                input: None,
+            }),
+            ModelValidatorFn::After(_) => Node::after(schema),
+            ModelValidatorFn::Wrap(_) => Node::new(Kind::FunctionWrap {
+                schema: Box::new(schema),
+                input: None,
+            }),
+        };
+    }
+    schema.reference = reference;
+    schema
+}
+
+/// One constraint of an item of metadata, as `collect_known_metadata` lists it.
+enum Constraint {
+    Number(&'static str, Value),
+    Length(&'static str, usize),
+    Strict(bool),
+    Pattern(String),
+    StripWhitespace,
+    AllowInfNan(bool),
+}
+
+impl Constraint {
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Number(name, _) | Self::Length(name, _) => name,
+            Self::Strict(_) => "strict",
+            Self::Pattern(_) => "pattern",
+            Self::StripWhitespace => "strip_whitespace",
+            Self::AllowInfNan(_) => "allow_inf_nan",
+        }
+    }
+
+    /// Whether the core schema of the type takes the constraint itself
+    /// (`CONSTRAINTS_TO_ALLOWED_SCHEMAS`).
+    fn native(&self, schema_type: &str) -> bool {
+        let allowed: &[&str] = match self {
+            Self::Number("multiple_of", _) => &["int", "float", "timedelta"],
+            Self::Number(..) => &["int", "float", "date", "time", "datetime", "timedelta"],
+            Self::Length(..) => &["str", "bytes", "list", "tuple", "set", "dict"],
+            Self::Strict(_) => &[
+                "str",
+                "bytes",
+                "list",
+                "tuple",
+                "set",
+                "dict",
+                "float",
+                "int",
+                "date",
+                "time",
+                "datetime",
+                "timedelta",
+                "model",
+                "bool",
+                "uuid",
+                "lax-or-strict",
+                "enum",
+            ],
+            Self::Pattern(_) | Self::StripWhitespace => &["str"],
+            Self::AllowInfNan(_) => &["float"],
+        };
+        allowed.contains(&schema_type)
+    }
+}
+
+fn constraints(meta: &Meta) -> Vec<Constraint> {
+    match meta {
+        Meta::Strict(strict) => vec![Constraint::Strict(*strict)],
+        Meta::Gt(v) => vec![Constraint::Number("gt", v.clone())],
+        Meta::Ge(v) => vec![Constraint::Number("ge", v.clone())],
+        Meta::Lt(v) => vec![Constraint::Number("lt", v.clone())],
+        Meta::Le(v) => vec![Constraint::Number("le", v.clone())],
+        Meta::MultipleOf(v) => vec![Constraint::Number("multiple_of", v.clone())],
+        Meta::MinLen(n) => vec![Constraint::Length("min_length", *n)],
+        Meta::MaxLen(n) => vec![Constraint::Length("max_length", *n)],
+        Meta::General {
+            pattern,
+            strip_whitespace,
+            allow_inf_nan,
+        } => {
+            let mut out = Vec::new();
+            if let Some(pattern) = pattern {
+                out.push(Constraint::Pattern(pattern.clone()));
+            }
+            if strip_whitespace.is_some() {
+                out.push(Constraint::StripWhitespace);
+            }
+            if let Some(allow) = allow_inf_nan {
+                out.push(Constraint::AllowInfNan(*allow));
+            }
+            out
+        }
+        Meta::Before(..) | Meta::After(..) | Meta::Wrap(..) | Meta::Plain(..) => Vec::new(),
+    }
+}
+
+/// `as_jsonable_value` of a constraint.
+fn constraint_json(value: &Value) -> Result<Json, SchemaError> {
+    to_jsonable(value, true)
+}
+
+/// `_apply_single_annotation` and `apply_known_metadata` of one constraint.
+fn apply_single_annotation(schema: Node, meta: &Meta) -> Result<Node, SchemaError> {
+    if let Kind::Nullable(inner) = schema.kind {
+        let inner = apply_single_annotation(*inner, meta)?;
+        return Ok(Node {
+            kind: Kind::Nullable(Box::new(inner)),
+            ..schema
+        });
+    }
+    if schema.reference.is_some() || matches!(schema.kind, Kind::DefinitionRef(_)) {
+        return Err(SchemaError::Unsupported(format!(
+            "the constraint {} on a schema with a ref (pydantic copies it under a new ref)",
+            meta.text()
+        )));
+    }
+    apply_known_metadata(meta, schema)
+}
+
+fn apply_known_metadata(meta: &Meta, mut schema: Node) -> Result<Node, SchemaError> {
+    let schema_type = schema.kind.type_name();
+    let mut chain_steps: Vec<Node> = Vec::new();
+    for constraint in constraints(meta) {
+        if matches!(constraint, Constraint::Strict(_))
+            && matches!(
+                schema.kind,
+                Kind::FunctionBefore { .. } | Kind::FunctionAfter(_) | Kind::FunctionWrap { .. }
+            )
+        {
+            return set_function_inner(schema, |inner| apply_known_metadata(meta, inner));
+        }
+        if constraint.native(schema_type) {
+            set_native(&mut schema, &constraint)?;
+            continue;
+        }
+        match constraint {
+            Constraint::Pattern(pattern) => chain_steps.push(Node::new(Kind::FunctionWrap {
+                schema: Box::new(Node::new(Kind::Str {
+                    lengths: Lengths::default(),
+                    pattern: Some(pattern),
+                })),
+                input: None,
+            })),
+            Constraint::StripWhitespace => chain_steps.push(Node::new(Kind::FunctionWrap {
+                schema: Box::new(Node::str()),
+                input: None,
+            })),
+            Constraint::Number(name, value) => {
+                let updates = Object::of([(name, constraint_json(&value)?)]);
+                schema = Node::after(schema);
+                schema.metadata.update(Some(updates), None);
+            }
+            Constraint::Length(name, length) => {
+                let mut inner = &schema;
+                while let Some(next) = inner.function_inner() {
+                    inner = next;
+                }
+                let list = match &inner.kind {
+                    Kind::List { .. } => true,
+                    Kind::JsonOrPython { json, .. } => matches!(json.kind, Kind::List { .. }),
+                    _ => false,
+                };
+                let key = match (list, name) {
+                    (true, "min_length") => "minItems",
+                    (true, _) => "maxItems",
+                    (false, "min_length") => "minLength",
+                    (false, _) => "maxLength",
+                };
+                schema = Node::after(schema);
+                schema.metadata.update(
+                    Some(Object::of([(
+                        key,
+                        Json::int(i64::try_from(length).unwrap_or(i64::MAX)),
+                    )])),
+                    None,
+                );
+            }
+            Constraint::AllowInfNan(false) => schema = Node::after(schema),
+            other => {
+                return Err(SchemaError::Declaration(
+                    "RuntimeError",
+                    format!(
+                        "Unable to apply constraint '{}' to schema of type '{schema_type}'",
+                        other.name()
+                    ),
+                ));
+            }
+        }
+    }
+    if chain_steps.is_empty() {
+        Ok(schema)
+    } else {
+        let mut steps = vec![schema];
+        steps.extend(chain_steps);
+        Ok(Node::new(Kind::Chain(steps)))
+    }
+}
+
+fn set_function_inner(
+    schema: Node,
+    change: impl FnOnce(Node) -> Result<Node, SchemaError>,
+) -> Result<Node, SchemaError> {
+    let Node {
+        kind,
+        reference,
+        metadata,
+        serialization,
+    } = schema;
+    let kind = match kind {
+        Kind::FunctionBefore { schema, input } => Kind::FunctionBefore {
+            schema: Box::new(change(*schema)?),
+            input,
+        },
+        Kind::FunctionAfter(schema) => Kind::FunctionAfter(Box::new(change(*schema)?)),
+        Kind::FunctionWrap { schema, input } => Kind::FunctionWrap {
+            schema: Box::new(change(*schema)?),
+            input,
+        },
+        other => other,
+    };
+    Ok(Node {
+        kind,
+        reference,
+        metadata,
+        serialization,
+    })
+}
+
+/// `schema[constraint] = value` on a schema that takes the constraint.
+fn set_native(schema: &mut Node, constraint: &Constraint) -> Result<(), SchemaError> {
+    match (&mut schema.kind, constraint) {
+        (Kind::Int(bounds) | Kind::Float(bounds), Constraint::Number(name, value)) => {
+            let value = Some(to_jsonable(value, true)?);
+            match *name {
+                "gt" => bounds.gt = value,
+                "ge" => bounds.ge = value,
+                "lt" => bounds.lt = value,
+                "le" => bounds.le = value,
+                _ => bounds.multiple_of = value,
+            }
+        }
+        (
+            Kind::Str { lengths, .. }
+            | Kind::Bytes(lengths)
+            | Kind::List { lengths, .. }
+            | Kind::Tuple { lengths, .. }
+            | Kind::Set { lengths, .. }
+            | Kind::Dict { lengths, .. },
+            Constraint::Length(name, length),
+        ) => {
+            if *name == "min_length" {
+                lengths.min_length = Some(*length);
+            } else {
+                lengths.max_length = Some(*length);
+            }
+        }
+        (Kind::Str { pattern, .. }, Constraint::Pattern(text)) => *pattern = Some(text.clone()),
+        (Kind::LaxOrStrict { strict, .. }, Constraint::Strict(value)) => *strict = *value,
+        // Strictness, white space and `allow_inf_nan` only validate; the bounds of a date
+        // or time leave its JSON Schema as it is (`_common_temporal_schema`).
+        _ => {}
+    }
+    Ok(())
+}

@@ -257,6 +257,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pydantic-schema"
+version = "0.0.0"
+dependencies = [
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "regex",
+]
+
+[[package]]
 name = "eos-random"
 version = "0.0.0"
 dependencies = [

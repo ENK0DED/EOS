@@ -1,0 +1,20 @@
+[package]
+name = "eos-pydantic-schema"
+description = "pydantic's JSON Schema of the models of EOS (model_json_schema and FastAPI's definitions), ported by hand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+regex.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
