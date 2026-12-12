@@ -2519,10 +2519,10 @@ reference uses them: `Series`, `DataFrame` and `Index` of float64, int64, bool, 
 str and datetime64 (as int64 counts with a unit, no zone), with the operations of group
 (a) of the inventory below. Every result is compared bit for bit with its dtype, index
 class, labels, index name, `freq`, series name and the type of a scalar (Python `float`
-or `np.float64`): 60 golden cases in `parity/golden/pandas/` (targets `pandas_series`
-47, `pandas_frame` 7, `pandas_groupby` 6 in `parity/targets/pandas*.py`, the plain forms
-of pandas objects in `parity/pandascodec.py`). They record **3138 calls**, 75 of them
-exceptions. **3134 are compared**: the replay skips the 4 `concat` calls of
+or `np.float64`): 61 golden cases in `parity/golden/pandas/` (targets `pandas_series`
+47, `pandas_frame` 8, `pandas_groupby` 6 in `parity/targets/pandas*.py`, the plain forms
+of pandas objects in `parity/pandascodec.py`). They record **3704 calls**, 139 of them
+exceptions. **3700 are compared**: the replay skips the 4 `concat` calls of
 `DatetimeIndex` that differ, after asserting that the port refuses them
 (`Error::NotPorted`, see "Not ported"). No case uses a tolerance. The rules fixed after
 the two reviews were each changed back and their case failed, as did eight rules of
@@ -2819,8 +2819,49 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   returns before `q` is checked. `rolling_quantile` ("ties and zeros of both signs",
   "infinities").
 
+### Refusals that need dates
+
+These stay refused in `eos-pandas` and go to the package that joins it with
+`eos-pandas-time` (zones, `Timestamp`, `Timedelta`, offsets). The EOS call sites are
+the ones the second review found (paths under `src/akkudoktoreos`, `prediction/` left
+out):
+
+- **`DatetimeIndex` set operations and alignment** (`setops::union`,
+  `setops::intersection`, `setops::combined_index` for `concat(axis=1)` and the join of
+  two Series): unions at `priceabc.py:234` (an irregular price grid with 15-minute
+  slots), `pvforecastakkudoktorlocal.py:787` (hourly snow and forecast ticks, also with
+  repeated raw times) and `:1498`; intersections at `elecpriceresidualloadcore.py:385`
+  and the inner concat at `:559`; the division by calibrated baselines at
+  `pvakkuadapt.py:785-792,808-820` (the Series join at `:820`). `Index.difference` at
+  `pvforecastakkudoktorlocal.py:1500` and `Index.sort_values` of a `DatetimeIndex` at
+  `priceabc.py:216`, `pvforecastakkudoktorlocal.py:1484,1498,1500` are not ported.
+- **Date reductions**: the row `max` of datetime columns (`DataFrame::reduce_rows`) at
+  `pvakkuadapt.py:580-582,593-595,813-815` (the last with `skipna=False`); `diff` of a
+  datetime Series to `Timedelta` (`Series::diff`) at `priceabc.py:58,226`,
+  `elecpriceenergycharts.py:124`, `feedintariffenergycharts.py:84`; `max` of a UTC
+  Series (`nanops`) at `pvakkuadapttrend.py:110-112`.
+- **Date scalars** (`Index::label`, `Series::iloc`, `Series::to_dict` of `datetime64`
+  labels or values give `Timestamp`s): `core/dataabc.py:1359,1392`,
+  `core/pydantic.py:1098,1242`, `priceabc.py:232,253-254`,
+  `elecpriceenergycharts.py:121`, `feedintariffenergycharts.py:81`,
+  `elecpriceresidualloadcore.py:570`, `pvakkuadapttrend.py:64,89`,
+  `pvforecastakkudoktorlocal.py:1346,1487-1489`; the dict of a price Series keyed by
+  times at `elecpriceresidualloadengine.py:176`.
+- **Date comparisons** with a `Timestamp` cutoff (the comparisons of the port are of
+  numbers): `pvakkuadaptmodel.py:56-62,186-190,244-249`, `pvakkuadaptresponse.py:66-67`,
+  `pvakkuadapttrend.py:48-53,241`.
+- **Grouping, reindexing and resampling by dates and zones**: int32 hours and local
+  dates at `elecpricerevision.py:89-102,125`, `elecpriceresidualloadcore.py:843-844,
+  920-929`; zoned grouping at `elecpricetibber.py:330`, `pvakkuadaptmodel.py:71-97`,
+  `pvakkuadaptresponse.py:91-97`, `pvforecastakkudoktorlocal.py:1454,1615`; `resample`
+  at `core/dataabc.py:1436,1442,1449-1450,1469`, `elecpriceresidualload.py:165`,
+  `pvforecastakkudoktorlocal.py:1377,1395`; `searchsorted` of times at
+  `core/dataabc.py:1377`, `elecpriceresidualloadcore.py:583`,
+  `pvforecastakkudoktorlocal.py:1891,1892,1949`.
+
 ### Not ported
 
+- The refusals that need dates: see the heading above.
 - **concat of DatetimeIndex that differ**: their union sorts and keeps or infers the
   `freq`, which needs the offsets of part 2 (`NotPorted`; the replay skips those calls by
   that condition).
