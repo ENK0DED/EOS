@@ -84,6 +84,20 @@ fn arrays_of_more_memory_than_the_bound_are_undefined() -> Result<(), eos_parity
         core::run_batch(&[], &inputs, &plans, &mut totals),
         "(1099511627776, 9, 1)",
     );
+    // No slot and 2^58 storages: the results of one plan, (2^58, 9, 0), are an empty array
+    // for numba, which multiplies the dimensions in their order (numpy refuses that shape:
+    // its other dimensions take more bytes than 63 bits count). The states of charge of
+    // one plan, 2^58 floats, are the allocation that fails (measured: MemoryError).
+    let fields = NdArray::filled(&[1 << 58, 0], 0.0);
+    let inputs = core::KernelInputs {
+        s_fields: &fields,
+        pv: &[],
+        ..inputs
+    };
+    memory(
+        core::run_batch(&[], &inputs, &plans, &mut totals),
+        "(288230376151711744,)",
+    );
     Ok(())
 }
 
