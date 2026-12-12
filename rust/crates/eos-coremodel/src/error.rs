@@ -2,6 +2,7 @@
 //! chain of `__cause__`.
 
 use std::fmt;
+use std::sync::Mutex;
 
 use eos_pydantic::model::Error as ModelError;
 use eos_pydantic::serialize::SerializationError;
@@ -22,9 +23,8 @@ pub struct PyError {
 /// The result of a function of the reference that can raise.
 pub type PyResult<T> = Result<T, PyError>;
 
-/// The classes an exception can have here, so that a class read from another crate keeps a
-/// `&'static str`. Any other class becomes `Exception`.
-const CLASSES: [&str; 19] = [
+/// The classes the port raises itself, so that their names need no allocation.
+const CLASSES: [&str; 20] = [
     "ValueError",
     "TypeError",
     "KeyError",
@@ -41,19 +41,33 @@ const CLASSES: [&str; 19] = [
     "ValidationError",
     "PydanticSerializationError",
     "UnicodeEncodeError",
+    "UnicodeDecodeError",
     "LoneSurrogate",
     "Unported",
     "Exception",
 ];
 
-/// Returns the static name of an exception class (`Exception` for an unknown one).
+/// The names of other classes met so far (a validator of a caller may raise any class).
+static OTHER_CLASSES: Mutex<Vec<&'static str>> = Mutex::new(Vec::new());
+
+/// Returns the name of an exception class as a `&'static str`.
+///
+/// Any name passes through: one of [`CLASSES`], or another name, which is kept once for
+/// the life of the process (a program names few exception classes).
 #[must_use]
 pub fn class_name(name: &str) -> &'static str {
-    CLASSES
-        .iter()
-        .find(|class| **class == name)
-        .copied()
-        .unwrap_or("Exception")
+    if let Some(class) = CLASSES.iter().find(|class| **class == name) {
+        return class;
+    }
+    let mut others = OTHER_CLASSES
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some(class) = others.iter().find(|class| **class == name) {
+        return class;
+    }
+    let class: &'static str = Box::leak(name.to_owned().into_boxed_str());
+    others.push(class);
+    class
 }
 
 impl PyError {
