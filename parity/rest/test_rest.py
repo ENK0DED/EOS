@@ -8,7 +8,7 @@ import shutil
 import subprocess  # noqa: S404 - runs the recorder with fixed arguments
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, Optional
 
 import pytest
 
@@ -358,3 +358,56 @@ class TestReplay:
         assert "backups: body differs at /20260916082030/version" in text
         assert "save: file EOS.config.json: changed, the recording did not change it" in text
         assert len(problems) == 4, text
+
+
+def _exchange(name: str, label: str) -> dict[str, Any]:
+    document = fmt.load(name)
+    return copy.deepcopy(next(e for e in document["exchanges"] if e["label"] == label))
+
+
+def _answer(exchange: dict[str, Any], data: bytes) -> list[tuple[str, str]]:
+    """The recorded headers of an exchange, with the content-length of ``data``."""
+    return [
+        (name, str(len(data)) if name.lower() == "content-length" else value)
+        for name, value in exchange["response"]["headers"]
+    ]
+
+
+class TestExclusions:
+    """An excluded part of an answer is still checked for its form and its sameness."""
+
+    ROOT = "/srv/eos-root"
+
+    def _compare(
+        self, exchange: dict[str, Any], data: bytes, values: Optional[dict[str, str]] = None
+    ) -> list[str]:
+        status = exchange["response"]["status"]
+        return replay._compare_response(
+            exchange, status, _answer(exchange, data), data, self.ROOT, values
+        )
+
+    def test_a_process_id_must_be_a_positive_json_integer(self) -> None:
+        exchange = _exchange("a/health", "health")
+        body = fmt.decode_bytes(exchange["response"]["body"], self.ROOT)
+        assert b'"pid":4242,' in body
+        assert self._compare(exchange, body.replace(b'"pid":4242', b'"pid":31337')) == []
+        for wrong in (b'"pid":0001', b'"pid":0', b'"pid":12x'):
+            assert self._compare(exchange, body.replace(b'"pid":4242', wrong)) != [], wrong
+
+    def test_every_answer_of_a_case_gives_the_same_process_id(self) -> None:
+        exchange = _exchange("a/health", "health")
+        body = fmt.decode_bytes(exchange["response"]["body"], self.ROOT)
+        values: dict[str, str] = {}
+        assert self._compare(exchange, body.replace(b"4242", b"500", 1), values) == []
+        assert self._compare(exchange, body.replace(b"4242", b"500", 1), values) == []
+        problems = self._compare(exchange, body.replace(b"4242", b"501", 1), values)
+        assert any("earlier answer gave '500'" in problem for problem in problems)
+
+    def test_the_bundled_profile_folder_must_be_an_absolute_path(self) -> None:
+        exchange = _exchange("b/presence_profile", "unknown profile")
+        body = fmt.decode_bytes(exchange["response"]["body"], self.ROOT)
+        folder = fmt.PACKAGE_TOKEN.encode() + b"/data/profile/battery"
+        assert folder + b"." in body
+        assert self._compare(exchange, body.replace(folder, b"/opt/eos/profiles")) == []
+        for wrong in (b"", b"relative/dir", b"/opt/eos/"):
+            assert self._compare(exchange, body.replace(folder, wrong)) != [], wrong

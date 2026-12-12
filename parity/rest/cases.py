@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from parity.rest.harness import Fixture
-from parity.rest.scenario import BUNDLED_PROFILES, PID, Scenario, Step
+from parity.rest.scenario import BUNDLED_PROFILES, NEW_PID, PID, Scenario, Step
 
 # Times of the default instant (``scenario.NOW``: 2026-09-16 10:20:30.123456 in Berlin).
 TODAY = "2026-09-16"
@@ -134,7 +134,11 @@ def _group_a() -> list[Scenario]:
             "process is not started in the recording.",
             (
                 Step(
-                    "restart", "POST", "/v1/admin/server/restart", exclude=(PID,), ends_server=True
+                    "restart",
+                    "POST",
+                    "/v1/admin/server/restart",
+                    exclude=(NEW_PID,),
+                    ends_server=True,
                 ),
             ),
         ),

@@ -37,6 +37,7 @@ import concurrent.futures
 import http.client
 import json
 import os
+import re
 import shlex
 import signal
 import socket
@@ -189,10 +190,36 @@ def _is_json(data: bytes) -> bool:
     return True
 
 
-def _compare_response(
-    exchange: dict[str, Any], status: int, headers: list[tuple[str, str]], body: bytes, root: str
+def _excluded_values(
+    text: str, exclusions: list[dict[str, str]], values: dict[str, str]
 ) -> list[str]:
-    """The differences of one answer from the recorded one."""
+    """Differences of the excluded values in one answer from those of earlier answers.
+
+    ``values`` holds, per rule, the value the first answer of the case gave; it is updated.
+    """
+    problems = []
+    for rule in exclusions:
+        key = rule["pattern"] + "\0" + rule["replace"]
+        for found in re.finditer(rule["pattern"], text):
+            value = found.group("value")
+            first = values.setdefault(key, value)
+            if value != first:
+                problems.append(f"excluded value {value!r}, an earlier answer gave {first!r}")
+    return problems
+
+
+def _compare_response(
+    exchange: dict[str, Any],
+    status: int,
+    headers: list[tuple[str, str]],
+    body: bytes,
+    root: str,
+    values: Optional[dict[str, str]] = None,
+) -> list[str]:
+    """The differences of one answer from the recorded one.
+
+    ``values`` collects the excluded values of the answers of one case (``_excluded_values``).
+    """
     problems = []
     recorded = exchange["response"]
     if status != recorded["status"]:
@@ -202,7 +229,11 @@ def _compare_response(
     # in a JSON string. An answer recorded as JSON must still be JSON, so a root spelled
     # wrongly in it shows.
     expected_body = _apply(fmt.decode_bytes(recorded["body"], fmt.ROOT_TOKEN), exclusions)
-    actual_body = _apply(fmt.placeholders(body, root), exclusions)
+    answered_body = fmt.placeholders(body, root)
+    actual_body = _apply(answered_body, exclusions)
+    problems += _excluded_values(
+        answered_body.decode("latin-1"), exclusions, {} if values is None else values
+    )
     if _is_json(expected_body) and not _is_json(body):
         problems.append("body is not JSON, the recorded body is")
     head = exchange["request"]["method"] == "HEAD"
@@ -264,6 +295,7 @@ def replay_case(
         for item in _files_difference(document["startup"]["files"], {}, files, shown_root)
     ]
     ended = False
+    values: dict[str, str] = {}
     for exchange in document["exchanges"]:
         label = exchange["label"]
         scenario_module.pin_backup_times(root, setup["now"])
@@ -275,7 +307,7 @@ def replay_case(
         after = scenario_module.snapshot(root, watch)
         problems += [
             f"{label}: {item}"
-            for item in _compare_response(exchange, status, headers, body, shown_root)
+            for item in _compare_response(exchange, status, headers, body, shown_root, values)
         ]
         problems += [
             f"{label}: {item}"

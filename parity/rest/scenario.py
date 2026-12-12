@@ -39,6 +39,9 @@ class Exclusion:
         pattern: Regular expression on the body text.
         replace: What the pattern is replaced with, in the recorded and the replayed body.
         reason: Why the part cannot be compared.
+
+    The pattern names the excluded part with the group ``value``: every answer of one case
+    must give the same value for one rule.
     """
 
     pattern: str
@@ -49,16 +52,26 @@ class Exclusion:
         return {"pattern": self.pattern, "replace": self.replace, "reason": self.reason}
 
 
+# Each pattern names the excluded part ``value``. It admits only a value of the right form,
+# so a malformed one is not hidden; every answer of a case must give the same value.
 BUNDLED_PROFILES = Exclusion(
-    r"(Available profiles are the \.json files in [^\"]* and )[^\"]*(\.\")",
-    r"\1<bundled profiles>\2",
-    "the folder of the profiles bundled with the server, a path of its installation",
+    r"(Available profiles are the \.json files in [^\"]* and )"
+    r"(?P<value>(?:/|@EOS_PARITY_PACKAGE@)[^\"\s]*[^\"\s/])(\.\")",
+    r"\1<bundled profiles>\3",
+    "the folder of the profiles bundled with the server, a path of its installation: "
+    "an absolute path, not empty",
 )
 
 PID = Exclusion(
-    r'"pid":[0-9]+',
+    r'"pid":(?P<value>[1-9][0-9]*)(?=[,}])',
     f'"pid":{harness.PINNED_PID}',
-    "the process id of the server, different in every process",
+    "the process id of the server, different in every process: a positive JSON integer",
+)
+
+NEW_PID = Exclusion(
+    r'"pid":(?P<value>[1-9][0-9]*)(?=[,}])',
+    f'"pid":{harness.PINNED_PID + 1}',
+    "the process id of the server that a restart starts: a positive JSON integer",
 )
 
 

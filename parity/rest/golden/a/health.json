@@ -84,9 +84,9 @@
    "outgoing": [],
    "exclude": [
     {
-     "pattern": "\"pid\":[0-9]+",
+     "pattern": "\"pid\":(?P<value>[1-9][0-9]*)(?=[,}])",
      "replace": "\"pid\":4242",
-     "reason": "the process id of the server, different in every process"
+     "reason": "the process id of the server, different in every process: a positive JSON integer"
     }
    ],
    "ends_server": false

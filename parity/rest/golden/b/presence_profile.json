@@ -796,9 +796,9 @@
    "outgoing": [],
    "exclude": [
     {
-     "pattern": "(Available profiles are the \\.json files in [^\\\"]* and )[^\\\"]*(\\.\\\")",
-     "replace": "\\1<bundled profiles>\\2",
-     "reason": "the folder of the profiles bundled with the server, a path of its installation"
+     "pattern": "(Available profiles are the \\.json files in [^\\\"]* and )(?P<value>(?:/|@EOS_PARITY_PACKAGE@)[^\\\"\\s]*[^\\\"\\s/])(\\.\\\")",
+     "replace": "\\1<bundled profiles>\\3",
+     "reason": "the folder of the profiles bundled with the server, a path of its installation: an absolute path, not empty"
     }
    ],
    "ends_server": false

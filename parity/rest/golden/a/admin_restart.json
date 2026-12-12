@@ -85,9 +85,9 @@
    "outgoing": [],
    "exclude": [
     {
-     "pattern": "\"pid\":[0-9]+",
-     "replace": "\"pid\":4242",
-     "reason": "the process id of the server, different in every process"
+     "pattern": "\"pid\":(?P<value>[1-9][0-9]*)(?=[,}])",
+     "replace": "\"pid\":4243",
+     "reason": "the process id of the server that a restart starts: a positive JSON integer"
     }
    ],
    "ends_server": true
