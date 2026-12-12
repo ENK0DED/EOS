@@ -535,6 +535,11 @@ def record() -> list[Case]:
         "{other.x}",
         "{x:{y}}",
         "{other}bad{",
+        "{9223372036854775807}",
+        "{9223372036854775808}",
+        "{99999999999999999999999x}",
+        "{922337203685477580x}",
+        "{12x}",
     ):
         schemas.call(f"Hidden ref_template {template}", "Hidden", "validation", template)
 

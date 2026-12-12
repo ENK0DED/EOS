@@ -6536,7 +6536,11 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
 - **Ref templates**: `ref_template.format(model=...)` as CPython's `str.format` parses
   it, field by field from the left: literal text, `{{` and `}}`, and a plain `{model}`.
   A field on another key raises the `KeyError` of its `repr` (`{other}`, `{it's}`), a
-  positional field the `IndexError` of its index (`{}`, `{3}`), a malformed template the
+  positional field the `IndexError` of its index (`{}`, `{3}`, `{9223372036854775807}`),
+  an index whose leading digits exceed `PY_SSIZE_T_MAX` the `ValueError` "Too many
+  decimal digits in format string", also before a character that is not a digit
+  (`{9223372036854775808}`, `{99999999999999999999999x}`; `{922337203685477580x}` is a
+  key), a malformed template the
   `ValueError` of CPython (`Single '{' encountered in format string`, `expected '}' before
   end of string`, `unexpected '{' in field name`, `unmatched '{' in format spec`, `end of
   string while looking for conversion specifier`, `expected ':' after conversion
@@ -6608,7 +6612,8 @@ version of this section claimed both changed no output.)
     alone, which pydantic-core refuses with `SchemaError` "One or more union choices
     required" (`a_discriminator_on_none_alone_is_not_ported`).
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
-    spec, an index or an attribute, or has a field index of digits that are not ASCII;
+    spec, an index or an attribute, or has a field name with a digit that is not ASCII
+    among its leading digits;
     a set default of more than one item with a NaN anywhere in it.
   - `depth.rs`: a declaration nested more than 150 units deep (see "Depth of a
     declaration").

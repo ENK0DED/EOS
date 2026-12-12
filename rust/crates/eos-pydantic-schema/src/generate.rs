@@ -205,17 +205,29 @@ fn replacement(
     if first.is_empty() {
         return Err(positional("0"));
     }
-    if first.chars().all(|c| c.is_ascii_digit()) {
-        // `get_integer` refuses an index above `PY_SSIZE_T_MAX`.
-        return match first.parse::<i64>() {
-            Ok(position) => Err(positional(&position.to_string())),
-            Err(_) => Err(value_error("Too many decimal digits in format string")),
-        };
+    // `get_integer` reads the digits from the left and raises `ValueError` as soon as the
+    // number would exceed `PY_SSIZE_T_MAX`, also where a character that is not a digit
+    // follows; at that character the name is a keyword.
+    let mut position: i64 = 0;
+    let mut is_index = true;
+    for c in first.chars() {
+        if let Some(digit) = c.to_digit(10) {
+            let digit = i64::from(digit);
+            if position > (i64::MAX - digit) / 10 {
+                return Err(value_error("Too many decimal digits in format string"));
+            }
+            position = position * 10 + digit;
+        } else if c.is_numeric() {
+            return Err(SchemaError::Unsupported(format!(
+                "the ref template {template:?}: a field name with a digit that is not ASCII"
+            )));
+        } else {
+            is_index = false;
+            break;
+        }
     }
-    if first.chars().all(char::is_numeric) {
-        return Err(SchemaError::Unsupported(format!(
-            "the ref template {template:?}: a field index of digits that are not ASCII"
-        )));
+    if is_index {
+        return Err(positional(&position.to_string()));
     }
     if first != "model" {
         return Err(key_error(first));

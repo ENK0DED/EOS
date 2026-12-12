@@ -864,6 +864,71 @@
     "message": "'other'",
     "warnings": []
    }
+  },
+  {
+   "label": "Hidden ref_template {9223372036854775807}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{9223372036854775807}"
+   },
+   "result": {
+    "error": "IndexError",
+    "message": "Replacement index 9223372036854775807 out of range for positional args tuple",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {9223372036854775808}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{9223372036854775808}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "Too many decimal digits in format string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {99999999999999999999999x}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{99999999999999999999999x}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "Too many decimal digits in format string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {922337203685477580x}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{922337203685477580x}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'922337203685477580x'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {12x}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{12x}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'12x'",
+    "warnings": []
+   }
   }
  ]
 }
