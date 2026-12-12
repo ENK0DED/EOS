@@ -19,7 +19,7 @@ from custom_components.wattwerk.models import PlanData
 from custom_components.wattwerk.sensor import _forecast_attributes
 from homeassistant.const import ATTR_ENTITY_ID, STATE_OFF, STATE_ON, STATE_UNKNOWN
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
@@ -701,3 +701,22 @@ async def test_amounts_are_euros(
         assert hass.states.get(f"sensor.{SYSTEM}_{key}").attributes["unit_of_measurement"] == (
             "EUR/kWh"
         )
+
+
+@pytest.mark.parametrize(
+    ("entity_id", "minimum"),
+    [("number.house_battery_capacity", 100), ("number.dishwasher_energy_per_run", 10)],
+)
+async def test_positive_numbers_refuse_zero(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    entity_id: str,
+    minimum: int,
+) -> None:
+    """Capacity and energy per run must be above 0, as the server requires."""
+    assert hass.states.get(entity_id).attributes["min"] == minimum
+    before = len(aioclient_mock.mock_calls)
+    with pytest.raises(ServiceValidationError):
+        await _call(hass, "number", "set_value", entity_id, value=0)
+    assert len(aioclient_mock.mock_calls) == before

@@ -112,7 +112,8 @@ NUMBERS: dict[str, tuple[WattwerkNumberDescription, ...]] = {
             setting="profile_adjustment/nominal_capacity_wh",
             device_class=NumberDeviceClass.ENERGY_STORAGE,
             native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
-            native_min_value=0,
+            # The server needs a capacity above 0; the smallest step is the minimum.
+            native_min_value=100,
             native_max_value=500000,
             native_step=100,
             mode=NumberMode.BOX,
@@ -136,7 +137,8 @@ NUMBERS: dict[str, tuple[WattwerkNumberDescription, ...]] = {
             setting="consumption_wh",
             device_class=NumberDeviceClass.ENERGY,
             native_unit_of_measurement=UnitOfEnergy.WATT_HOUR,
-            native_min_value=0,
+            # The server needs an energy above 0; the smallest step is the minimum.
+            native_min_value=10,
             native_max_value=100000,
             native_step=10,
             mode=NumberMode.BOX,
