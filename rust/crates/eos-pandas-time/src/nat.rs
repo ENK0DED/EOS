@@ -4,9 +4,12 @@
 //! (`Option<Timestamp>`), so the methods of [`crate::Timestamp`] and
 //! [`crate::Timedelta`] never see it. `NaTType` answers each of their names in one of
 //! five ways, which [`attribute`] gives by name: `NaT` itself (the "nat functions", which
-//! take and ignore any arguments), `nan`, a constant, `ValueError("NaTType does not
-//! support <name>")`, or `AttributeError` for a name `NaTType` lacks (`normalize`,
-//! `components`, `to_pytimedelta`, `unit`).
+//! take and ignore any arguments), `nan`, a constant (also `min` and `max`, the
+//! `datetime` constants `NaTType` inherits), `ValueError("NaTType does not support
+//! <name>")`, or `AttributeError` for a name `NaTType` lacks (`normalize`, `components`,
+//! `to_pytimedelta`, `unit`).
+
+use eos_time::datetime::Naive;
 
 use crate::error::{PdError, PdResult};
 use crate::unit::NAT;
@@ -26,6 +29,9 @@ pub enum NatValue {
     Bool(bool),
     /// `None`: `tz` and `tzinfo`.
     None,
+    /// A naive `datetime.datetime`: `min` and `max`, which `NaTType` inherits from
+    /// `datetime` (`datetime.min`, `datetime.max`).
+    DateTime(Naive),
 }
 
 /// The methods that return `NaT` whatever their arguments (`_make_nat_func` and the
@@ -139,6 +145,10 @@ pub fn attribute(name: &str) -> PdResult<NatValue> {
         "value" => Ok(NatValue::Int(NAT)),
         "fold" => Ok(NatValue::Int(0)),
         "tz" | "tzinfo" => Ok(NatValue::None),
+        "min" => Ok(NatValue::DateTime(Naive::new(1, 1, 1, 0, 0, 0, 0)?)),
+        "max" => Ok(NatValue::DateTime(Naive::new(
+            9999, 12, 31, 23, 59, 59, 999_999,
+        )?)),
         "asm8" | "to_numpy" | "to_datetime64" | "resolution" => Err(PdError::not_implemented(
             format!("NaT.{name} is a numpy or datetime object, which is not ported"),
         )),

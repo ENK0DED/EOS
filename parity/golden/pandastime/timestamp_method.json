@@ -1081,6 +1081,83 @@
    }
   },
   {
+   "label": "0 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "0 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "0 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30.123456789"
+  },
+  {
+   "label": "0 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "0 to_pydatetime []",
    "args": {
     "ctx": {
@@ -4276,6 +4353,83 @@
    }
   },
   {
+   "label": "1 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "1 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "1 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30.123456"
+  },
+  {
+   "label": "1 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "1 to_pydatetime []",
    "args": {
     "ctx": {
@@ -7448,6 +7602,83 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "2 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "2 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "2 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30"
+  },
+  {
+   "label": "2 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -10662,6 +10893,87 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "3 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "3 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "3 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30"
+  },
+  {
+   "label": "3 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -13946,6 +14258,87 @@
    }
   },
   {
+   "label": "4 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "4 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "4 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30.500000"
+  },
+  {
+   "label": "4 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.5",
+     "kwargs": {},
+     "as_unit": "ms"
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "4 to_pydatetime []",
    "args": {
     "ctx": {
@@ -17225,6 +17618,91 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "5 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "5 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "5 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30.123456789+02:00"
+  },
+  {
+   "label": "5 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -21222,6 +21700,91 @@
    }
   },
   {
+   "label": "6 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "6 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "6 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-10-27\u000002:30:00+02:00"
+  },
+  {
+   "label": "6 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "6 to_pydatetime []",
    "args": {
     "ctx": {
@@ -24475,6 +25038,91 @@
    }
   },
   {
+   "label": "7 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "7 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "7 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-10-27\u000002:30:00+01:00"
+  },
+  {
+   "label": "7 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T01:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "7 to_pydatetime []",
    "args": {
     "ctx": {
@@ -27725,6 +28373,91 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "8 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "8 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "8 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-03-31\u000001:30:00+01:00"
+  },
+  {
+   "label": "8 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -31608,6 +32341,91 @@
    }
   },
   {
+   "label": "9 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "9 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "9 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-04-07\u000001:45:00+11:00"
+  },
+  {
+   "label": "9 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-04-07T01:45:00+11:00",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "9 to_pydatetime []",
    "args": {
     "ctx": {
@@ -34877,6 +35695,91 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "10 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "10 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "10 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-10-06\u000002:45:00+11:00"
+  },
+  {
+   "label": "10 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-06T02:15:00+10:30",
+     "kwargs": {
+      "tz": "Australia/Lord_Howe"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -38713,6 +39616,83 @@
    }
   },
   {
+   "label": "11 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "11 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "11 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30+01:00"
+  },
+  {
+   "label": "11 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30+01:00",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "11 to_pydatetime []",
    "args": {
     "ctx": {
@@ -42546,6 +43526,83 @@
    }
   },
   {
+   "label": "12 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "12 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "12 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30+00:00"
+  },
+  {
+   "label": "12 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30Z",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "12 to_pydatetime []",
    "args": {
     "ctx": {
@@ -46209,6 +47266,83 @@
    }
   },
   {
+   "label": "13 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "13 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "13 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "1677-09-21\u000000:12:43.145224193"
+  },
+  {
+   "label": "13 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "13 to_pydatetime []",
    "args": {
     "ctx": {
@@ -49206,6 +50340,83 @@
    }
   },
   {
+   "label": "14 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "14 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "14 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2262-04-11\u000023:47:16.854775807"
+  },
+  {
+   "label": "14 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "14 to_pydatetime []",
    "args": {
     "ctx": {
@@ -51978,6 +53189,86 @@
    }
   },
   {
+   "label": "15 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
    "label": "15 to_pydatetime []",
    "args": {
     "ctx": {
@@ -54483,6 +55774,102 @@
     },
     "method": "isoformat",
     "args": ["T", "bad"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
    },
    "raises": {
     "type": "DateParseError",
@@ -57382,6 +58769,83 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "17 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "17 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "17 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "0001-01-01\u000000:00:00"
+  },
+  {
+   "label": "17 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -60544,6 +62008,83 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "18 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "18 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "18 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "9999-12-31\u000023:59:59.999999"
+  },
+  {
+   "label": "18 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "9999-12-31T23:59:59.999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -63725,6 +65266,83 @@
    }
   },
   {
+   "label": "19 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "19 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "19 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "1970-01-01\u000000:00:00"
+  },
+  {
+   "label": "19 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1970-01-01",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "19 to_pydatetime []",
    "args": {
     "ctx": {
@@ -66887,6 +68505,83 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "20 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "20 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "20 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "1969-12-31\u000023:59:59.999999999"
+  },
+  {
+   "label": "20 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1969-12-31T23:59:59.999999999",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -70141,6 +71836,91 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "21 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "21 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "21 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-02-29\u000012:00:00-05:00"
+  },
+  {
+   "label": "21 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-02-29T12:00:00",
+     "kwargs": {
+      "tz": "America/New_York"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -73959,6 +75739,102 @@
    }
   },
   {
+   "label": "22 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
+   "label": "22 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
+   "label": "22 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
+   "label": "22 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "10000-06-15T10:20:30",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "year 10000 is out of range: 10000-06-15T10:20:30",
+    "cause": {
+     "type": "ValueError",
+     "message": "year 10000 is out of range"
+    }
+   }
+  },
+  {
    "label": "22 to_pydatetime []",
    "args": {
     "ctx": {
@@ -76897,6 +78773,91 @@
    "raises": {
     "type": "ValueError",
     "message": "Unknown timespec value"
+   }
+  },
+  {
+   "label": "23 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "23 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "23 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "0100-06-15\u000010:20:30+00:00"
+  },
+  {
+   "label": "23 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0100-06-15T10:20:30",
+     "kwargs": {
+      "tz": "UTC"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
    }
   },
   {
@@ -80956,6 +82917,91 @@
    }
   },
   {
+   "label": "24 isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "24 isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null character"
+   }
+  },
+  {
+   "label": "24 isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "2024-06-15\u000010:20:30+05:30"
+  },
+  {
+   "label": "24 isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {
+      "tz": "Asia/Kolkata"
+     }
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
    "label": "24 to_pydatetime []",
    "args": {
     "ctx": {
@@ -84480,6 +86526,66 @@
     },
     "method": "isoformat",
     "args": ["T", "bad"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "seconds\u0000"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['T', '\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["T", "\u0000"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["\u0000"]
+   },
+   "result": "NaT"
+  },
+  {
+   "label": "NaT isoformat ['..', 'seconds\\x00']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "NaT"
+    },
+    "method": "isoformat",
+    "args": ["..", "seconds\u0000"]
    },
    "result": "NaT"
   },

@@ -1265,8 +1265,9 @@ impl Timestamp {
     ///
     /// # Errors
     ///
-    /// `TypeError` for a separator that is not one character, then `ValueError("Unknown
-    /// timespec value")`, and the errors of [`utcoffset`](Self::utcoffset).
+    /// `TypeError` for a separator that is not one character, then `ValueError("embedded
+    /// null character")` for a NUL in `timespec`, `ValueError("Unknown timespec value")`,
+    /// and the errors of [`utcoffset`](Self::utcoffset).
     pub fn isoformat(&self, sep: &str, timespec: &str) -> PdResult<String> {
         let mut chars = sep.chars();
         let (Some(sep), None) = (chars.next(), chars.next()) else {
@@ -1274,6 +1275,10 @@ impl Timestamp {
                 "isoformat() argument 1 must be a unicode character, not str",
             ));
         };
+        // Argument Clinic converts `timespec` with "s" after `sep`.
+        if timespec.contains('\0') {
+            return Err(PdError::value("embedded null character"));
+        }
         self.isoformat_with(sep, Timespec::parse(timespec)?)
     }
 

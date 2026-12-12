@@ -933,6 +933,12 @@ def _method_case() -> Case:
         ("isoformat", ["T", "minutes"]),
         ("isoformat", ["T", "microseconds"]),
         ("isoformat", ["T", "bad"]),
+        # `datetime.isoformat` converts `timespec` with "s", which refuses a NUL, after
+        # it took `sep`; a NUL is a valid separator.
+        ("isoformat", ["T", "seconds\x00"]),
+        ("isoformat", ["T", "\x00"]),
+        ("isoformat", ["\x00"]),
+        ("isoformat", ["..", "seconds\x00"]),
         ("to_pydatetime", []),
         ("date", []),
         ("timestamp", []),
