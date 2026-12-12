@@ -817,6 +817,1486 @@
    }
   },
   {
+   "label": "AnyField pairs {'include': {'x': {-1}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", -1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {-1}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", -1]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {-2: True}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [-2, true]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {-2: True}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [-2, true]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {5}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", 5]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {5}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", 5]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': {'n'}, 0: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': {'n'}, 0: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': True, 0: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       ["__all__", true],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': True, 0: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       ["__all__", true],
+       [
+        0,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': {'m': True}, 0: {'n': True}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "m": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": true
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__': {'m': True}, 0: {'n': True}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "m": true
+        }
+       ],
+       [
+        0,
+        {
+         "n": true
+        }
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {-1}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["set", -1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {-1}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["set", -1]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {'__all__': {'n'}, 1: {'m'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        1,
+        ["set", "m"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {}
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {'__all__': {'n'}, 1: {'m'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        ["set", "n"]
+       ],
+       [
+        1,
+        ["set", "m"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {}
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {-1: {'m'}, 0: {'n'}}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        -1,
+        ["set", "m"]
+       ],
+       [
+        0,
+        ["set", "n"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {-1: {'m'}, 0: {'n'}}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        -1,
+        ["set", "m"]
+       ],
+       [
+        0,
+        ["set", "n"]
+       ]
+      ]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1
+       },
+       {
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1},{\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__'}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", "__all__"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'__all__'}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", "__all__"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       },
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2},{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {'__all__'}}} {}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["set", "__all__"]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {'__all__'}}} {'mode': 'json'}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": ["set", "__all__"]
+     },
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'include': {'many': {-1: {'a'}, 0: True}}}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "many": [
+       "dict",
+       [
+        -1,
+        ["set", "a"]
+       ],
+       [0, true]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "many": [
+       "list",
+       {
+        "a": 2,
+        "b": "x"
+       },
+       {
+        "a": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"many\":[{\"a\":2,\"b\":\"x\"},{\"a\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "Outer {'exclude': {'many': {'__all__': {'b'}, -3: {'a'}}}}",
+   "args": {
+    "model": "Outer",
+    "data": {
+     "inner": {
+      "a": 1
+     },
+     "many": [
+      "list",
+      {
+       "a": 2,
+       "b": "x"
+      },
+      {
+       "a": 3,
+       "b": "y"
+      },
+      {
+       "a": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "many": [
+       "dict",
+       [
+        "__all__",
+        ["set", "b"]
+       ],
+       [
+        -3,
+        ["set", "a"]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "inner": {
+       "a": 1,
+       "b": "b"
+      },
+      "many": [
+       "list",
+       {},
+       {
+        "a": 3
+       },
+       {
+        "a": 4
+       }
+      ],
+      "maybe": null
+     }
+    },
+    "json": {
+     "ok": "{\"inner\":{\"a\":1,\"b\":\"b\"},\"many\":[{},{\"a\":3},{\"a\":4}],\"maybe\":null}"
+    }
+   }
+  },
+  {
+   "label": "Dumped {'include': {'numbers': {0}}}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "numbers": ["set", 1, 2, 3]
+    },
+    "options": {
+     "include": {
+      "numbers": ["set", 0]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "numbers": ["set", 1, 2, 3]
+     }
+    },
+    "json": {
+     "ok": "{\"numbers\":[1,2,3]}"
+    }
+   }
+  },
+  {
+   "label": "Dumped {'exclude': {'numbers': {0}}}",
+   "args": {
+    "model": "Dumped",
+    "data": {
+     "numbers": ["set", 1, 2, 3]
+    },
+    "options": {
+     "exclude": {
+      "numbers": ["set", 0]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "number": {"$f64": "3fe0000000000000", "repr": "0.5"},
+      "count": null,
+      "text": "t",
+      "raw": {"$bytes": "AGFi"},
+      "color": ["enum", "Color", "GREEN"],
+      "pair": ["tuple", 1, 2],
+      "numbers": ["set", 1, 2, 3],
+      "path": ["path", "PosixPath", "/var/x"],
+      "inner": null,
+      "mapping": {}
+     }
+    },
+    "json": {
+     "ok": "{\"number\":0.5,\"count\":null,\"text\":\"t\",\"raw\":\"\\u0000ab\",\"color\":\"green\",\"pair\":[1,2],\"numbers\":[1,2,3],\"path\":\"/var/x\",\"inner\":null,\"mapping\":{}}"
+    }
+   }
+  },
+  {
+   "label": "AnyField tuples {'include': {'x': {0: {0}}}}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        0,
+        ["set", 0]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "set",
+       ["tuple", 1, 2],
+       ["tuple", 3, 4]
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[[1,2],[3,4]]}"
+    }
+   }
+  },
+  {
+   "label": "TupleSet {'include': {'x': {0: {0}}}}",
+   "args": {
+    "model": "TupleSet",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        0,
+        ["set", 0]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "set",
+       ["tuple", 1],
+       ["tuple", 3]
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[[1],[3]]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField tuples {'exclude': {'x': {0: {0}}}}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        0,
+        ["set", 0]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "set",
+       ["tuple", 1, 2],
+       ["tuple", 3, 4]
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[[1,2],[3,4]]}"
+    }
+   }
+  },
+  {
+   "label": "TupleSet {'exclude': {'x': {0: {0}}}}",
+   "args": {
+    "model": "TupleSet",
+    "data": {
+     "x": [
+      "set",
+      ["tuple", 1, 2],
+      ["tuple", 3, 4]
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        0,
+        ["set", 0]
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "set",
+       ["tuple", 1, 2],
+       ["tuple", 3, 4]
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[[1,2],[3,4]]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField nested {'include': {'x': {'__all__': {'m': {'q'}}, 0: {'m': {'r'}}}}}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": {
+        "q": 1,
+        "r": 2,
+        "s": 3
+       }
+      },
+      {
+       "m": {
+        "q": 4,
+        "r": 5,
+        "s": 6
+       }
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "m": ["set", "q"]
+        }
+       ],
+       [
+        0,
+        {
+         "m": ["set", "r"]
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": {
+         "q": 1,
+         "r": 2
+        }
+       },
+       {
+        "m": {
+         "q": 4
+        }
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":{\"q\":1,\"r\":2}},{\"m\":{\"q\":4}}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField nested {'exclude': {'x': {'__all__': {'m': {'q'}}, 1: {'m': {'r'}}}}}",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": {
+        "q": 1,
+        "r": 2,
+        "s": 3
+       }
+      },
+      {
+       "m": {
+        "q": 4,
+        "r": 5,
+        "s": 6
+       }
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        "__all__",
+        {
+         "m": ["set", "q"]
+        }
+       ],
+       [
+        1,
+        {
+         "m": ["set", "r"]
+        }
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": {
+         "r": 2,
+         "s": 3
+        }
+       },
+       {
+        "m": {
+         "s": 6
+        }
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":{\"r\":2,\"s\":3}},{\"m\":{\"s\":6}}]}"
+    }
+   }
+  },
+  {
    "label": "ExcludedIfLate {'raw': b'\\xff', 'ratio': 0} {}",
    "args": {
     "model": "ExcludedIfLate",

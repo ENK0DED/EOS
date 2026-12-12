@@ -551,6 +551,12 @@ class NeedsField(BaseModel):
         return self.required * 2
 
 
+class TupleSet(BaseModel):
+    """A typed set of tuples: the set passes ``include`` and ``exclude`` on to its items."""
+
+    x: set[tuple[int, int]] = Field(default_factory=set)
+
+
 class Assigned(BaseModel):
     """``validate_assignment=True`` with a model validator that runs again."""
 
@@ -891,7 +897,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReturnsOther, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
@@ -1729,6 +1735,61 @@ def record() -> list[Case]:
     excluded_inputs: list[Any] = [{}, {"threshold": None, "missing": {}}, {"threshold": 1.5, "missing": {"a": [1]}},
                                   {"ratio": 0}, {"ratio": -1}, {"raw": b"\xff", "ratio": 0},
                                   {"ratio": 0, "raw": b"\xff"}]  # fmt: skip
+    pairs = {"x": [{"m": 1, "n": 2}, {"m": 3, "n": 4}]}
+    sequence_rules: list[dict[str, Any]] = [
+        {"include": {"x": {-1}}}, {"include": {"x": {-2: True}}}, {"include": {"x": {5}}},
+        {"include": {"x": {"__all__": {"n"}, 0: {"m"}}}}, {"include": {"x": {"__all__": True, 0: {"m"}}}},
+        {"include": {"x": {"__all__": {"m": True}, 0: {"n": True}}}}, {"exclude": {"x": {-1}}},
+        {"exclude": {"x": {"__all__": {"n"}, 1: {"m"}}}}, {"exclude": {"x": {-1: {"m"}, 0: {"n"}}}},
+        {"include": {"x": {"__all__"}}}, {"exclude": {"x": {"__all__"}}},
+    ]  # fmt: skip
+    for rule in sequence_rules:
+        for dump_mode in ({}, {"mode": "json"}):
+            option = {key: encode(value) for key, value in rule.items()} | dump_mode
+            dumps.call(f"AnyField pairs {rule!r} {dump_mode!r}", "AnyField", encode(pairs), option)
+    many = {"inner": {"a": 1}, "many": [{"a": 2, "b": "x"}, {"a": 3, "b": "y"}, {"a": 4}]}
+    for rule in (
+        {"include": {"many": {-1: {"a"}, 0: True}}},
+        {"exclude": {"many": {"__all__": {"b"}, -3: {"a"}}}},
+    ):
+        dumps.call(
+            f"Outer {rule!r}",
+            "Outer",
+            encode(many),
+            {key: encode(value) for key, value in rule.items()},
+        )
+    for rule in ({"include": {"numbers": {0}}}, {"exclude": {"numbers": {0}}}):
+        dumps.call(
+            f"Dumped {rule!r}",
+            "Dumped",
+            encode({"numbers": {1, 2, 3}}),
+            {k: encode(v) for k, v in rule.items()},
+        )
+    tuples = {"x": {(1, 2), (3, 4)}}
+    for rule in ({"include": {"x": {0: {0}}}}, {"exclude": {"x": {0: {0}}}}):
+        dumps.call(
+            f"AnyField tuples {rule!r}",
+            "AnyField",
+            encode(tuples),
+            {k: encode(v) for k, v in rule.items()},
+        )
+        dumps.call(
+            f"TupleSet {rule!r}",
+            "TupleSet",
+            encode(tuples),
+            {k: encode(v) for k, v in rule.items()},
+        )
+    nested_pairs: dict[str, Any] = {
+        "x": [{"m": {"q": 1, "r": 2, "s": 3}}, {"m": {"q": 4, "r": 5, "s": 6}}]
+    }
+    for rule in ({"include": {"x": {"__all__": {"m": {"q"}}, 0: {"m": {"r"}}}}},
+                 {"exclude": {"x": {"__all__": {"m": {"q"}}, 1: {"m": {"r"}}}}}):  # fmt: skip
+        dumps.call(
+            f"AnyField nested {rule!r}",
+            "AnyField",
+            encode(nested_pairs),
+            {k: encode(v) for k, v in rule.items()},
+        )
     for late_input in ({"raw": b"\xff", "ratio": 0}, {"raw": b"ok", "ratio": 0}):
         for option in ({}, {"mode": "json"}):
             dumps.call(

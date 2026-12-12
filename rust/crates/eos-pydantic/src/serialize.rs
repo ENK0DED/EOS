@@ -15,6 +15,8 @@
 
 use std::sync::{Arc, Mutex, PoisonError};
 
+use num_bigint::BigInt;
+
 use crate::json::{JsonOut, NanMode, write_json};
 use crate::schema::{Default, Extra, ModelClass, Type};
 use crate::value::{Dict, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set};
@@ -418,6 +420,98 @@ fn is_all(value: &Value) -> bool {
     matches!(value, Value::Bool(true))
 }
 
+/// `merge_all_value`: the rule of `key` and of `"__all__"`, merged where both are nested
+/// rules (`merge_dicts`); a key or `__all__` rule of `True` keeps the key's rule.
+fn merge_all_value(dict: &Dict, key: &Value) -> Option<Value> {
+    match (dict.get(key), dict.get_str("__all__")) {
+        (Some(item), Some(all)) if is_all(item) || is_all(all) => Some(item.clone()),
+        (Some(item), Some(all)) => Some(match as_dict(item) {
+            Some(item) => Value::Dict(merge_dicts(item, all)),
+            // pydantic-core raises TypeError for a rule that is neither a set nor a dict.
+            None => item.clone(),
+        }),
+        (Some(item), None) => Some(item.clone()),
+        (None, all) => all.cloned(),
+    }
+}
+
+/// `as_dict`: a dict rule as it is, a set rule as a dict of `True` (`...`).
+fn as_dict(rule: &Value) -> Option<Dict> {
+    match rule {
+        Value::Dict(dict) => Some(dict.clone()),
+        Value::Set(items) | Value::FrozenSet(items) => {
+            let mut dict = Dict::new();
+            for item in items {
+                dict.insert(item.clone(), Value::Bool(true));
+            }
+            Some(dict)
+        }
+        _ => None,
+    }
+}
+
+/// `merge_dicts`: the `__all__` rule added to the rules of one key.
+fn merge_dicts(mut item: Dict, all: &Value) -> Dict {
+    match all {
+        Value::Dict(all) => {
+            for (all_key, all_value) in all.iter() {
+                match item.get(all_key) {
+                    Some(item_value) if is_all(item_value) => {}
+                    Some(item_value) => {
+                        if !is_all(all_value)
+                            && let Some(item_value) = as_dict(item_value)
+                        {
+                            let merged = merge_dicts(item_value, all_value);
+                            item.insert(all_key.clone(), Value::Dict(merged));
+                        }
+                    }
+                    None => item.insert(all_key.clone(), all_value.clone()),
+                }
+            }
+        }
+        Value::Set(items) | Value::FrozenSet(items) => {
+            for all_key in items {
+                if item.get(all_key).is_none() {
+                    item.insert(all_key.clone(), Value::Bool(true));
+                }
+            }
+        }
+        // pydantic-core raises TypeError for an `__all__` rule of another type.
+        _ => {}
+    }
+    item
+}
+
+/// `map_negative_indices` for a sequence of `len` items: each int key of a rule becomes
+/// `key % len` (Python's modulo: -1 is the last item, `len + 1` the second); other keys
+/// stay, as an int key does where `len` is 0 (`__mod__` raises and the key is kept).
+fn resolve_indices(rule: Option<&Value>, len: usize) -> Option<Value> {
+    let index = |key: &Value| -> Value {
+        let int = match key {
+            Value::Int(int) => int.to_big(),
+            Value::Bool(b) => BigInt::from(u8::from(*b)),
+            _ => return key.clone(),
+        };
+        if len == 0 {
+            return key.clone();
+        }
+        let len = BigInt::from(len);
+        Value::Int(Int::from_big(((int % &len) + &len) % &len))
+    };
+    rule.map(|rule| match rule {
+        Value::Dict(dict) => {
+            let mut resolved = Dict::new();
+            for (key, value) in dict.iter() {
+                resolved.insert(index(key), value.clone());
+            }
+            Value::Dict(resolved)
+        }
+        Value::Set(items) => Value::Set(py_set(items.iter().map(index).collect())),
+        Value::FrozenSet(items) => Value::FrozenSet(py_set(items.iter().map(index).collect())),
+        other => other.clone(),
+    })
+}
+
 fn filter_contains(filter: &Value, key: &Value) -> Option<bool> {
     match filter {
         Value::Set(items) | Value::FrozenSet(items) => Some(
@@ -441,11 +535,11 @@ fn key_filter(
         match exclude {
             Value::None => {}
             Value::Dict(dict) => {
-                if let Some(value) = dict.get(key).or_else(|| dict.get_str("__all__")) {
-                    if is_all(value) {
+                if let Some(value) = merge_all_value(dict, key) {
+                    if is_all(&value) {
                         return None;
                     }
-                    next_exclude = Some(value.clone());
+                    next_exclude = Some(value);
                 }
             }
             other => {
@@ -459,9 +553,9 @@ fn key_filter(
         match include {
             Value::None => {}
             Value::Dict(dict) => {
-                return match dict.get(key).or_else(|| dict.get_str("__all__")) {
-                    Some(value) if is_all(value) => Some((None, next_exclude)),
-                    Some(value) => Some((Some(value.clone()), next_exclude)),
+                return match merge_all_value(dict, key) {
+                    Some(value) if is_all(&value) => Some((None, next_exclude)),
+                    Some(value) => Some((Some(value), next_exclude)),
                     None => None,
                 };
             }
@@ -812,11 +906,29 @@ fn to_python(
         Err(Exceeded::Shared) => return Err(depth_error(None)),
     };
     let annotation = take.annotation();
-    let items = |items: &[Value]| -> Result<Vec<Value>, SerializationError> {
+    // `SequenceFilter`: a list or tuple filters its items by index, the rules' negative
+    // indices resolved against its length; a set filters none, and passes its rules on to
+    // its items where it is typed (`SetSerializer`) and none where inferred (`serialize_seq`).
+    let items = |items: &[Value], indexed: bool| -> Result<Vec<Value>, SerializationError> {
+        let (include, exclude) = if indexed {
+            (
+                resolve_indices(include, items.len()),
+                resolve_indices(exclude, items.len()),
+            )
+        } else if annotation.is_some() {
+            (include.cloned(), exclude.cloned())
+        } else {
+            (None, None)
+        };
         let mut output = Vec::with_capacity(items.len());
         for (index, item) in items.iter().enumerate() {
             let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
-            if let Some((next_include, next_exclude)) = key_filter(&key, include, exclude) {
+            let filters = if indexed {
+                key_filter(&key, include.as_ref(), exclude.as_ref())
+            } else {
+                Some((include.clone(), exclude.clone()))
+            };
+            if let Some((next_include, next_exclude)) = filters {
                 output.push(to_python(
                     item,
                     next_include.as_ref(),
@@ -863,10 +975,10 @@ fn to_python(
             }
             Value::Dict(dict)
         }
-        Value::List(list) => Value::List(items(list)?),
-        Value::Tuple(tuple) => Value::Tuple(items(tuple)?),
-        Value::Set(set) => Value::Set(py_set(items(set)?)),
-        Value::FrozenSet(set) => Value::FrozenSet(py_set(items(set)?)),
+        Value::List(list) => Value::List(items(list, true)?),
+        Value::Tuple(tuple) => Value::Tuple(items(tuple, true)?),
+        Value::Set(set) => Value::Set(py_set(items(set, false)?)),
+        Value::FrozenSet(set) => Value::FrozenSet(py_set(items(set, false)?)),
         Value::Dict(dict) => {
             let mut output = Dict::new();
             for (key, item) in dict.iter() {
@@ -994,11 +1106,29 @@ fn to_json(
         Err(_) => return Err(depth_error(Some(mode))),
     };
     let annotation = take.annotation();
-    let items = |items: &[Value]| -> Result<JsonOut, SerializationError> {
+    // `SequenceFilter`: a list or tuple filters its items by index, the rules' negative
+    // indices resolved against its length; a set filters none, and passes its rules on to
+    // its items where it is typed (`SetSerializer`) and none where inferred (`serialize_seq`).
+    let items = |items: &[Value], indexed: bool| -> Result<JsonOut, SerializationError> {
+        let (include, exclude) = if indexed {
+            (
+                resolve_indices(include, items.len()),
+                resolve_indices(exclude, items.len()),
+            )
+        } else if annotation.is_some() {
+            (include.cloned(), exclude.cloned())
+        } else {
+            (None, None)
+        };
         let mut output = Vec::with_capacity(items.len());
         for (index, item) in items.iter().enumerate() {
             let key = Value::Int(Int::Small(i64::try_from(index).unwrap_or(i64::MAX)));
-            if let Some((next_include, next_exclude)) = key_filter(&key, include, exclude) {
+            let filters = if indexed {
+                key_filter(&key, include.as_ref(), exclude.as_ref())
+            } else {
+                Some((include.clone(), exclude.clone()))
+            };
+            if let Some((next_include, next_exclude)) = filters {
                 output.push(to_json(
                     item,
                     next_include.as_ref(),
@@ -1029,9 +1159,8 @@ fn to_json(
         Value::Float(float) => JsonOut::Float(*float),
         Value::Str(text) => JsonOut::Str(text.clone()),
         Value::Bytes(bytes) => JsonOut::Str(bytes_json(bytes, mode)?),
-        Value::List(list) | Value::Tuple(list) | Value::Set(list) | Value::FrozenSet(list) => {
-            items(list)?
-        }
+        Value::List(list) | Value::Tuple(list) => items(list, true)?,
+        Value::Set(set) | Value::FrozenSet(set) => items(set, false)?,
         Value::Dict(dict) => {
             let mut output: Vec<(String, JsonOut)> = Vec::new();
             for (key, item) in dict.iter() {

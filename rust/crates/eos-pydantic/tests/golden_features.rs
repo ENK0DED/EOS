@@ -642,6 +642,13 @@ fn registry() -> &'static Registry {
                 }
             })
             .build();
+        let tuple_set = ModelBuilder::new("TupleSet")
+            .field(
+                "x",
+                Type::set(Type::Tuple(vec![Type::Int, Type::Int])),
+                Field::factory("set", || Value::Set(Vec::new())),
+            )
+            .build();
         let frozen = ModelBuilder::new("Frozen")
             .config(Config {
                 frozen: true,
@@ -1158,6 +1165,7 @@ fn registry() -> &'static Registry {
             &excluded_if_late,
             &raising,
             &needs_field,
+            &tuple_set,
             &frozen,
             &assigned,
             &grow_after,
