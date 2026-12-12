@@ -222,8 +222,11 @@ impl DefaultSettingsSource {
             for model_field in &class.fields {
                 let info = FieldInfo::of(model_field);
                 let discriminator = info.field.discriminator.clone();
+                // `get_alias_names` gives at least one name: the field name or an alias.
                 let aliases = get_alias_names(&model_field.name, &info, true, false, true);
-                let preferred = aliases[0].clone();
+                let Some(preferred) = aliases.first().cloned() else {
+                    continue;
+                };
                 if let FieldDefault::Value(default @ Value::Model(_)) = &info.field.default {
                     defaults.insert(
                         Value::Str(preferred.clone()),

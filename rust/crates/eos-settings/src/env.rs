@@ -303,9 +303,9 @@ impl EnvSettingsSource {
     ) -> (Option<Value>, String, bool) {
         let (value, key, complex) = self.get_field_value(field, field_name);
         if !(complex || (validate_by_name_enabled(&self.class.config) && key == field_name)) {
+            // `extract_field_info` gives at least the field name.
             let infos = self.extract_field_info(field, field_name, &self.class.config);
-            let (preferred, _, preferred_complex) = &infos[0];
-            if !preferred_complex {
+            if let Some((preferred, _, false)) = infos.first() {
                 return (value, preferred.clone(), complex);
             }
         }
