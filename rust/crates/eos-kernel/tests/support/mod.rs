@@ -2,7 +2,7 @@
 //! crate.
 //!
 //! The kernel cases name their problem (`"many"`, `"rough"`, ...) and do not repeat it:
-//! the problems are the results of the case `kernel/problem/scenarios`, recorded from
+//! the problems are the results of the case `kernel/problem/scenario`, recorded from
 //! `parity/targets/kernelscenarios.py`. [`Scenarios`] builds them from there.
 
 #![allow(
@@ -33,6 +33,7 @@ pub fn replay(
     let case = Case::load(name)?;
     assert!(!case.calls.is_empty(), "{name} has no calls");
     for call in &case.calls {
+        common::owned_values(call);
         compare(call, &mut report)?;
     }
     report.finish();
@@ -143,10 +144,11 @@ pub struct Scenarios {
 }
 
 impl Scenarios {
-    /// Loads the case `kernel/problem/scenarios`.
+    /// Loads the case `kernel/problem/scenario`.
     pub fn load() -> Result<Self, Error> {
         let mut recorded = BTreeMap::new();
-        for call in &Case::load("kernel/problem/scenarios")?.calls {
+        // Inspected, not loaded: `scenarios_are_built_like_recorded` replays the case.
+        for call in &Case::inspect("kernel/problem/scenario")?.calls {
             let result = call.result().expect("a scenario is built").clone();
             recorded.insert(call.arg("name")?.as_str()?.to_owned(), result);
         }

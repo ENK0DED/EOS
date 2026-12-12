@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "kernel/simulate/shared_thermal_load",
  "function": "parity.targets.kernelsimulate:shared_thermal_load",
  "description": "The load of a batch: without thermal devices, without plans, plans with the same heat (also 0.0 and -0.0), with other heat (None), with heat of another shape (None), with a NaN (equals nothing: None), a heat outside of the table.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "9oQGdONndUCXgX0qVLGIQMwT7Xlk+4ZAzSBsPjrJhUBvoKvxXfSBQJQIj7VTsnBAIKxL0C5+eUCbmlDkNX1sQInJnD63iIFAEZjrWwCxgUAiobtO1DiBQLzt1oRrMYVA96HLNOZbikBcgv687nt8QJl1AWx/mY1AvM4T/T2dgEBa4jfCulB2QKEpmzQVS29Ajnm7EOiVdkBs4CVmyjdyQBNKnSAitYBAzzs9IYFrcUA3THIkk2NrQBrsWkr/OXxAkD6bKDW7d0AlRtxv4hV5QDZ7Kv+SZHJAfDz0d3RHhUAly55n6k9yQPjllpsrCWxAdZ2yj/fmc0B2400vFFGAQHdEje887XJAt1BmtDnbgED1pEFu4Qd1QHXiBUhz4YNA15VlsYj8h0BZomFHkG2IQAKCxewXm4FAGs1PUtd/h0BTH0rDUdeAQGSw+gh3Z3BA4TJKoPfwe0ACh5wJPDiBQIuhvw9FQWhACRSonyWUdkCnOf0yPex7QJXkk63HzYFA"}},

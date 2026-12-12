@@ -29,7 +29,9 @@ from parity import reference
 
 MAGIC = b"EOSLOADT"
 
-PATH = reference.ROOT / "rust" / "crates" / "eos-kernel" / "data" / "load_table.bin"
+ROOT = Path(__file__).resolve().parent.parent
+
+PATH = ROOT / "rust" / "crates" / "eos-kernel" / "data" / "load_table.bin"
 
 
 def content() -> bytes:

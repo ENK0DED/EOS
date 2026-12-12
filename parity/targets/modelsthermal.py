@@ -636,7 +636,7 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
                 table, 10.0 * table, counts, 1, value,
             )  # fmt: skip
     one = np.ones((1, 1))
-    base.call("count -2**63, one row", one, one, np.array([lowest], dtype=np.int64), 0, 1.0)
+    base.call("count -2**63, one row", one, one.copy(), np.array([lowest], dtype=np.int64), 0, 1.0)
 
     base_each = Case(
         "models/thermal/base_electric_w_each",
@@ -779,7 +779,7 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
     )
     one = np.ones((1, 1))
     ones = np.ones(1, dtype=np.int64)
-    big.call("tables of two dimensions", one, one, ones, 63, 0.0)
+    big.call("tables of two dimensions", one, one.copy(), ones, 63, 0.0)
     big.call("an operating heat of three dimensions", cube, one, ones, 63, 0.0)
     big.call("an operating electricity as a vector", one, vector, ones, 63, 0.0)
     return [base, base_each, share, share_each, energy, energy_each, within, within_each, big]

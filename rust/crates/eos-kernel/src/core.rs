@@ -46,7 +46,7 @@ use eos_models::appliance::appliance_load_of_row_wh;
 use eos_models::error::{compiled_ints, truth_element};
 use eos_models::{inverter as inv, storage as sto};
 use eos_numeric::unchecked::{Leading, LeadingMut, Position, Unchecked, UncheckedMut};
-use eos_numeric::{NdArray, View2, py};
+use eos_numeric::{NdArray, View2, njit, py};
 
 use crate::selfconsumption::expected_direct_power_w;
 
@@ -483,7 +483,7 @@ pub fn discharge_to_ac(
             scale,
         )?
     };
-    let dc_request = py::true_div(requested_ac_wh, efficiency)?;
+    let dc_request = njit::true_div(requested_ac_wh, efficiency)?;
     let (delivered_dc, discharge_losses) = sto::discharge(
         s_fields,
         s_tables,
@@ -916,8 +916,8 @@ fn run_plan_into(
         let mut direct_pv = 0.0;
         if generation > 0.0 && demand > 0.0 {
             let expected_w = expected_direct_power_w(
-                py::true_div(demand, slot_hours)?,
-                py::true_div(generation, slot_hours)?,
+                njit::true_div(demand, slot_hours)?,
+                njit::true_div(generation, slot_hours)?,
                 load_axis,
                 load_levels,
                 load_values,
@@ -1219,7 +1219,7 @@ fn run_plan_into(
                             - read("charged_raw", &charged_raw, battery)?;
                     }
                     if level_wh * factor > dc_headroom {
-                        factor = py::true_div(dc_headroom, level_wh)?;
+                        factor = njit::true_div(dc_headroom, level_wh)?;
                     }
                     if factor <= 0.0 {
                         continue;
@@ -1272,7 +1272,7 @@ fn run_plan_into(
                         i_fields_at.get([inverter, inv::F_MAX_POWER_W])? * slot_h * scale,
                     )?
                 } else {
-                    py::true_div(
+                    njit::true_div(
                         dc_energy,
                         i_fields_at.get([inverter, inv::F_AC_TO_DC_EFFICIENCY])?,
                     )?

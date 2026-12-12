@@ -726,13 +726,12 @@ def _plain() -> PlanningProblem:
 
 
 def _nothing() -> PlanningProblem:
-    empty = np.zeros(0)
     return PlanningProblem(
         slot_duration_h=1.0,
-        pv_wh=empty,
-        load_wh=empty,
-        import_price_per_wh=empty,
-        feed_in_tariff_per_wh=empty,
+        pv_wh=np.zeros(0),
+        load_wh=np.zeros(0),
+        import_price_per_wh=np.zeros(0),
+        feed_in_tariff_per_wh=np.zeros(0),
         batteries=(StorageParams(capacity_wh=8000.0, initial_soc_pct=60.0),),
         inverters=(InverterParams(max_power_w=5000.0, battery_index=0),),
         appliances=(ApplianceParams(run_energy_wh=(400.0,)),),
@@ -803,13 +802,12 @@ def _nanrange() -> PlanningProblem:
 
 def _bare() -> PlanningProblem:
     """Return a problem of one slot without PV, load and prices: an inverter without battery."""
-    zero = np.zeros(1)
     return PlanningProblem(
         slot_duration_h=1.0,
-        pv_wh=zero,
-        load_wh=zero,
-        import_price_per_wh=zero,
-        feed_in_tariff_per_wh=zero,
+        pv_wh=np.zeros(1),
+        load_wh=np.zeros(1),
+        import_price_per_wh=np.zeros(1),
+        feed_in_tariff_per_wh=np.zeros(1),
         inverters=(InverterParams(max_power_w=1.0, battery_index=None),),
     )
 

@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "models/thermal/thermal_params",
  "function": "parity.targets.modelsthermal:thermal_params",
  "description": "The constructor: devices that are valid (their fields after the validation), and every message of the validation, alone and where two apply (the first wins). One valid device has no slot and operating tables of 2**60 - 1 columns, the widest numpy has.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "plZPDHPhNED8Hcf0MCozQA=="}},
@@ -214,6 +226,123 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -278,6 +407,137 @@
     "defrost_electric_w": {"$shared": "s32"},
     "defrost_flags": ["defrost_frost_physics_expected_count_not_event_prediction"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_rate_per_hour"],
+       ["result", "defrost_rate_per_hour"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_electric_w"],
+       ["result", "defrost_electric_w"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -342,6 +602,137 @@
     "defrost_electric_w": {"$shared": "s51"},
     "defrost_flags": ["made_by_hand"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_rate_per_hour"],
+       ["result", "defrost_rate_per_hour"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_electric_w"],
+       ["result", "defrost_electric_w"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -406,6 +797,137 @@
     "defrost_electric_w": {"$shared": "s70"},
     "defrost_flags": ["made_by_hand"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_rate_per_hour"],
+       ["result", "defrost_rate_per_hour"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_electric_w"],
+       ["result", "defrost_electric_w"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -470,6 +992,137 @@
     "defrost_electric_w": {"$shared": "s88"},
     "defrost_flags": ["made_by_hand"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_rate_per_hour"],
+       ["result", "defrost_rate_per_hour"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_electric_w"],
+       ["result", "defrost_electric_w"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -520,6 +1173,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -581,6 +1330,123 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -645,6 +1511,137 @@
     "defrost_electric_w": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
     "defrost_flags": ["made_by_hand"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_rate_per_hour"],
+       ["result", "defrost_rate_per_hour"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "defrost_electric_w"],
+       ["result", "defrost_electric_w"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -707,6 +1704,123 @@
     "defrost_electric_w": null,
     "defrost_flags": ["made_by_hand"],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "protection_min_c"],
+       ["result", "protection_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "fixed_power_w"],
+       ["result", "fixed_power_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "under_weight"],
+       ["result", "under_weight"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1435,6 +2549,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1533,6 +2743,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1634,6 +2940,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1685,6 +3087,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1783,6 +3281,102 @@
     "defrost_electric_w": null,
     "defrost_flags": [],
     "_arrays": null
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "initial_temperature_c"],
+       ["result", "initial_temperature_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_a"],
+       ["result", "dynamics_a"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_b"],
+       ["result", "dynamics_b"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "dynamics_e"],
+       ["result", "dynamics_e"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "outdoor_c"],
+       ["result", "outdoor_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "slot_hours"],
+       ["result", "slot_hours"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_min_c"],
+       ["result", "comfort_min_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "comfort_max_c"],
+       ["result", "comfort_max_c"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_heat_w"],
+       ["result", "operating_heat_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_electric_w"],
+       ["result", "operating_electric_w"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "operating_count"],
+       ["result", "operating_count"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "capacity_wh_per_k"],
+       ["result", "capacity_wh_per_k"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "arguments", "reference_temperature_c"],
+       ["result", "reference_temperature_c"]
+      ]
+     }
+    ]
    }
   },
   {

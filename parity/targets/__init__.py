@@ -101,5 +101,29 @@ TARGETS = {
             "parity.targets.pyfmt",
             "the text Python writes for floats and shapes (messages of the reference)",
         ),
+        Target(
+            "random",
+            "random",
+            "parity.targets.numpyrandom",
+            "numpy.random.default_rng and standard_normal as optimization/search/warmstart.py uses them",
+        ),
+        Target(
+            "linprog",
+            "linprog",
+            "parity.targets.linprog",
+            "scipy.optimize.linprog with HiGHS as the heat plan calls it",
+        ),
+        Target(
+            "holtwinters",
+            "holtwinters",
+            "parity.targets.holtwinters",
+            "Holt-Winters fallback of the price predictions (priceabc._predict_ets)",
+        ),
+        Target(
+            "pvlib",
+            "pvlib",
+            "parity.targets.pvlibmodel",
+            "the pvlib functions the reference uses and its pvlib call sites",
+        ),
     )
 }

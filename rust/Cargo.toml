@@ -14,6 +14,7 @@ repository = "https://github.com/Akkudoktor-EOS/EOS"
 publish = false
 
 [workspace.dependencies]
+eos-gbm = { path = "crates/eos-gbm" }
 eos-kernel = { path = "crates/eos-kernel" }
 eos-models = { path = "crates/eos-models" }
 eos-numeric = { path = "crates/eos-numeric" }

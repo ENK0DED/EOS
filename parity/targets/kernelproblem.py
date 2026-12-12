@@ -107,7 +107,7 @@ def validate(scenario: str, changes: dict[str, Any]) -> None:
 
 def _scenarios_case() -> Case:
     case = Case(
-        "kernel/problem/scenarios",
+        "kernel/problem/scenario",
         ks.scenario,
         "The problems of parity.targets.kernelscenarios by name: the valid ones (house, many, "
         "quarter, heated, pvonly, derated, moment, rough, small, nothing) and the ones the "

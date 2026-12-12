@@ -11,7 +11,7 @@ fn texts(strings: &[String]) -> Value {
 #[test]
 fn float_repr() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pyfmt/float_repr")?.calls {
+    for call in &Case::load("pyfmt/float_repr_each")?.calls {
         let actual: Vec<String> = call
             .arg("values")?
             .to_f64s()?
@@ -28,7 +28,7 @@ fn float_repr() -> Result<(), Error> {
 #[test]
 fn float_fixed() -> Result<(), Error> {
     let mut report = Report::new();
-    for call in &Case::load("pyfmt/float_fixed")?.calls {
+    for call in &Case::load("pyfmt/float_fixed_each")?.calls {
         let digits = call.arg("digits")?.as_usize()?;
         let actual: Vec<String> = call
             .arg("values")?

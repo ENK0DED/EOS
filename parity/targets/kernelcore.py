@@ -7,7 +7,7 @@
 - ``run_plan`` and ``run_batch``: called directly with plan and result arrays. What is given
   (the 20 arguments from ``constants`` to ``pinned``) comes from a problem by its name, as
   ``simulate._kernel_arguments`` builds it; the problems themselves are the case
-  ``kernel/problem/scenarios``. Whole simulations of many plans are in the target
+  ``kernel/problem/scenario``. Whole simulations of many plans are in the target
   ``kernel_simulate``; here are the arguments ``simulate`` does not pass (the export ceiling),
   starts from later slots, reference states per slot, and failures.
 """
@@ -385,7 +385,8 @@ def _rated_cases(rng: np.random.Generator) -> list[Case]:
         pairs = np.array(_pairs(packed["i_fields"]))
         chosen = pairs[rng.integers(0, len(pairs), SWEEP)]
         each.call(
-            name, *packed.values(), chosen[:, 0], chosen[:, 1], rng.uniform(-0.2, 1.3, SWEEP),
+            name, *packed.values(), chosen[:, 0].copy(), chosen[:, 1].copy(),
+            rng.uniform(-0.2, 1.3, SWEEP),
             ks.scenario(name).slot_duration_h, rng.uniform(0.05, 1.0, SWEEP),
         )  # fmt: skip
     return [case, each]

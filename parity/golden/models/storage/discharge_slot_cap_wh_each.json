@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "models/storage/discharge_slot_cap_wh_each",
  "function": "parity.targets.modelsstorage:discharge_slot_cap_wh_each",
  "description": "40 random inputs per call, of numpy default_rng(20261215), on 6 storages that are not real: parameters, limit tables and curves use all bits of a double.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [6, 20], "zlib": "eNqbKqP58Oj3Ow6PthzlPBz+xj7TVKpgx8v39o31jYf+bN7lUG2y/ION8SKHez+ilGW4fBy+LT/54+VcAQe+yrPbo8zDHRiuba57sb/ZnoFI4KUXF/R8brb9v6tqfu1f19rH8H5+FPzrKNS+WVD7mhxg6h+lHeLL/rnZge21mYaL6mv7uW8qnn8wfWvPujvj1aSIRQ7LlY/kPslb6cDQFXZ5w/Fghw/lQb0XPqs57Ar7rSZwM8JhWdCUs1lmW9Dc98EeF216s1hmOtsUe9Wi70dnnj1q/1KGa3NlyX6ofU1Q+zrh7pstt+qku/V1h8OH0zQE1r+1/2DJq9af/cZ+je+79i8rDjoU1Lhe2fbkgMPG0xUXbroFO3x24970NUzRoUYk7saaiAiHAzfTyx1dZhEIP4T7Ji8LvnzavNBedufH9dnLltkXlc+Y2rF2OdS+hVD7FsDd90A37O5zmbsO839YVms5vbf/9tMh/Evce3suEZ4FRnp7HRq66rf8zt/qMKV07460iw4O3UJRr1hK1R2O6vCzxjpGOKyMFz+SmdBIIPwQ4MKfthtrq7LtfQ85a6dmrbbvedzzZMOKTVD75kLtmwp336KymO38Hw46XD1pIJT55aW9I8OyaiaLV/ZLVpVufO2x2EGrJPkC/+0lDk2nV0dbtAXA9eUcZS3Ulo1wsJnww7T0zGac7kF37xv9mNxFPm323rdro+/tPWLfc8Bc5a3uYah9zVD7WuD2aGktzX0hd9RhoQor19KZb+2999j/vvH9nb3PQn8fiyebHD6clnq9Nnutg77vontG1x0cdKbz8dZLGzhMnXPs+IGyMIfbR51bsw6uIzr9pfW7/A740GT/8VNLe57OVnu5ttAmKcPdUPsmQe3rhbsPAFU2WsU="}},

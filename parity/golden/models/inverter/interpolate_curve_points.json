@@ -40,8 +40,8 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4w20uAHY3OSk="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YKQOgBj5X2n"}},
+  "s0": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4o3+6hAEA5tI5KQ=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/"}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 2], "b64": "mpmZmZmZ6T+amZmZmZn5P83MzMzMzOw/zczMzMzM/D9mZmZmZmbuP2ZmZmZmZv4/"}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZ6T+amZmZmZn5Pw=="}},
@@ -56,7 +56,7 @@
   "s13": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
   "s14": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1, 1], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
   "s15": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
-  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1], "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1], "writeable": false, "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
   "s17": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D8="}},
   "s18": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D/FV3zFV3zlP+qgDuqgDuo/DuqgDuqg7j+amZmZmZnxPw=="}},
   "s19": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA4D8kSZIkSZLkP0iSJEmSJOk/btu2bdu27T8="}},
@@ -67,8 +67,10 @@
   "s24": {"$nd": {"dtype": "<f8", "shape": [3, 1, 2], "b64": "mpmZmZmZuT9f8RVf8RXPP/iKr/iKr9g/oQ7qoA7q4D/FV3zFV3zlP+qgDuqgDuo/"}},
   "s25": {"$nd": {"dtype": "<f8", "shape": [3, 1, 2], "b64": "DuqgDuqg7j+amZmZmZnxPyy+4iu+4vM/v+IrvuIr9j9RB3VQB3X4P+MrvuIrvvo/"}},
   "s26": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOg/AAAAAAAA6D8="}},
-  "s27": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1], "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
-  "s28": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOg/AAAAAAAA6D8="}}
+  "s27": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "writeable": false, "b64": ""}},
+  "s28": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 1], "writeable": false, "b64": "AAAAAAAA0D8AAAAAAADoPw=="}},
+  "s29": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 1, 2], "b64": "AAAAAAAA0D8AAAAAAADQPwAAAAAAAOg/AAAAAAAA6D8="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "writeable": false, "b64": ""}}
  },
  "calls": [
   {
@@ -993,7 +995,25 @@
     "points": 3,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$shared": "s4"}
+   "result": {"$shared": "s4"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2) at 2.0",
@@ -1005,7 +1025,25 @@
     "points": 3,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$shared": "s5"}
+   "result": {"$shared": "s5"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 32
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2) at nan",
@@ -1017,7 +1055,25 @@
     "points": 3,
     "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
    },
-   "result": {"$shared": "s5"}
+   "result": {"$shared": "s5"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 32
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 1) at 0.25",
@@ -1053,7 +1109,25 @@
     "points": 3,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ6T8="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ6T8="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 1) at 2.0",
@@ -1065,7 +1139,25 @@
     "points": 3,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 16
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 1) at nan",
@@ -1077,7 +1169,25 @@
     "points": 3,
     "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 16
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 0) at 0.25",
@@ -1173,7 +1283,25 @@
     "points": 3,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "mpmZmZmZ6T+amZmZmZn5PzQzMzMzMwNAmpmZmZmZCUA="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "mpmZmZmZ6T+amZmZmZn5PzQzMzMzMwNAmpmZmZmZCUA="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2, 2) at 2.0",
@@ -1185,7 +1313,25 @@
     "points": 3,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$shared": "s8"}
+   "result": {"$shared": "s8"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 64
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2, 2) at nan",
@@ -1197,7 +1343,25 @@
     "points": 3,
     "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
    },
-   "result": {"$shared": "s8"}
+   "result": {"$shared": "s8"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 64
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2), no points",
@@ -1209,7 +1373,25 @@
     "points": 0,
     "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
    },
-   "result": {"$shared": "s4"}
+   "result": {"$shared": "s4"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2), one point",
@@ -1221,7 +1403,25 @@
     "points": 1,
     "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
    },
-   "result": {"$shared": "s4"}
+   "result": {"$shared": "s4"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "efficiencies of shape (1, 1, 3, 2), load fractions of two dimensions",
@@ -1287,7 +1487,25 @@
     "points": 2,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 4 dimensions at 2.0",
@@ -1299,7 +1517,25 @@
     "points": 2,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 8
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 5 dimensions at 0.5",
@@ -1323,7 +1559,25 @@
     "points": 2,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$shared": "s12"}
+   "result": {"$shared": "s12"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 5 dimensions at 2.0",
@@ -1335,7 +1589,25 @@
     "points": 2,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$shared": "s13"}
+   "result": {"$shared": "s13"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 8
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 5 and efficiencies of 5 dimensions at 0.5",
@@ -1359,7 +1631,25 @@
     "points": 2,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$shared": "s12"}
+   "result": {"$shared": "s12"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 5 and efficiencies of 5 dimensions at 2.0",
@@ -1371,7 +1661,25 @@
     "points": 2,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$shared": "s13"}
+   "result": {"$shared": "s13"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 8
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 6 dimensions at 0.5",
@@ -1395,7 +1703,25 @@
     "points": 2,
     "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAAAAA="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAAAAA="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 6 dimensions at 2.0",
@@ -1407,7 +1733,25 @@
     "points": 2,
     "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 8
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of 4 and efficiencies of 3 dimensions at 0.5",
@@ -1566,7 +1910,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZuT9f8RVf8RXPPw=="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZuT9f8RVf8RXPPw=="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2) at 0.9",
@@ -1578,7 +1940,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
    },
-   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "+Iqv+Iqv2D+hDuqgDurgPw=="}}
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "+Iqv+Iqv2D+hDuqgDurgPw=="}},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 16
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
@@ -1602,7 +1982,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
    },
-   "result": {"$shared": "s20"}
+   "result": {"$shared": "s20"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
@@ -1614,7 +2012,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
    },
-   "result": {"$shared": "s21"}
+   "result": {"$shared": "s21"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 32
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
@@ -1674,7 +2090,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
    },
-   "result": {"$shared": "s24"}
+   "result": {"$shared": "s24"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
@@ -1686,7 +2120,25 @@
     "points": 2,
     "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
    },
-   "result": {"$shared": "s25"}
+   "result": {"$shared": "s25"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 48
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 2) and efficiencies of shape (1, 1, 2, 2) at 0.6",
@@ -1871,7 +2323,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s17"},
     "inverter": 0,
     "kind": 0,
@@ -1886,7 +2338,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s17"},
     "inverter": 0,
     "kind": 0,
@@ -1901,7 +2353,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s17"},
     "inverter": 0,
     "kind": 0,
@@ -1916,7 +2368,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -1931,7 +2383,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -1946,7 +2398,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -1961,7 +2413,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -1976,7 +2428,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -1991,7 +2443,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2006,7 +2458,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2021,7 +2473,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2036,7 +2488,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0], "b64": ""}},
+    "curve_x": {"$shared": "s27"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2051,7 +2503,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2063,31 +2515,67 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
     "points": 2,
     "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
    },
-   "result": {"$shared": "s20"}
+   "result": {"$shared": "s20"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
     "points": 2,
     "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
    },
-   "result": {"$shared": "s21"}
+   "result": {"$shared": "s21"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 32
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2099,7 +2587,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2111,7 +2599,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2123,7 +2611,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2135,31 +2623,67 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
     "points": 2,
     "load_fraction": {"$f64": "3fb999999999999a", "repr": "0.1"}
    },
-   "result": {"$shared": "s24"}
+   "result": {"$shared": "s24"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 0
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s27"},
+    "curve_x": {"$shared": "s28"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
     "points": 2,
     "load_fraction": {"$f64": "3feccccccccccccd", "repr": "0.9"}
    },
-   "result": {"$shared": "s25"}
+   "result": {"$shared": "s25"},
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "overlap",
+      "members": [
+       {
+        "path": ["args", "curve_y"],
+        "offset": 0
+       },
+       {
+        "path": ["result"],
+        "offset": 48
+       }
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2174,7 +2698,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2189,7 +2713,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2204,7 +2728,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2219,7 +2743,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2234,7 +2758,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2249,7 +2773,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2264,7 +2788,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2279,7 +2803,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 1, 2) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
    "args": {
-    "curve_x": {"$shared": "s28"},
+    "curve_x": {"$shared": "s29"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2294,7 +2818,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2309,7 +2833,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2324,7 +2848,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 2, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s18"},
     "inverter": 0,
     "kind": 0,
@@ -2339,7 +2863,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2354,7 +2878,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2369,7 +2893,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 0, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 2], "b64": ""}},
     "inverter": 0,
     "kind": 0,
@@ -2384,7 +2908,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.6",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2399,7 +2923,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.1",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,
@@ -2414,7 +2938,7 @@
   {
    "label": "load fractions of shape (1, 1, 2, 0, 1) and efficiencies of shape (1, 1, 2, 3, 1, 2) at 0.9",
    "args": {
-    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 1, 2, 0, 1], "b64": ""}},
+    "curve_x": {"$shared": "s30"},
     "curve_y": {"$shared": "s22"},
     "inverter": 0,
     "kind": 0,

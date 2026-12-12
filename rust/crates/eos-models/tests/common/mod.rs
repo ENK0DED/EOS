@@ -12,7 +12,7 @@ use eos_models::inverter::InverterParams;
 use eos_models::storage::StorageParams;
 use eos_models::thermal::{ThermalArrays, ThermalParams, ThermalParamsArgs};
 use eos_numeric::NdArray;
-use eos_parity::{Array, Call, Error, Mismatch, Value};
+use eos_parity::{Array, Call, Error, Exception, Mismatch, Value};
 
 /// Returns a recorded number that Python uses as a float: a float or an int.
 pub fn number(value: &Value) -> Result<f64, Error> {
@@ -156,17 +156,91 @@ pub fn appliance_params(value: &Value) -> Result<ApplianceParams, Error> {
 ///
 /// # Panics
 ///
-/// If the message differs: the text of an exception is behavior of the reference.
+/// If the failure is no exception of Python ([`ModelError::Undefined`]).
 pub fn compare_error(call: &Call, error: &ModelError) -> Result<(), Mismatch> {
-    let kind = error
-        .python_type()
-        .unwrap_or_else(|| panic!("{}: not an exception of Python: {error}", call.place()));
-    call.compare_raised(kind)?;
-    let raised = call.raised().expect("compare_raised found an exception");
-    if kind != "TypingError" {
-        assert_eq!(raised.message, error.to_string(), "{}", call.place());
+    assert!(
+        error.python_type().is_some(),
+        "{}: not an exception of Python: {error}",
+        call.place()
+    );
+    if matches!(error, ModelError::Typing(_)) {
+        // The exemption: the class with the text of the record, which is the recorder's.
+        let recorded = call
+            .raised()
+            .map_or_else(String::new, |raised| raised.message.clone());
+        return call.compare_raised(&Exception::new("TypingError", recorded));
     }
-    Ok(())
+    call.compare_raised(error)
+}
+
+/// Reads the aliases of a call and checks that the port may leave them out.
+///
+/// The reference shares arrays where the port has values of their own: a result that is
+/// an argument or a view of one (a `ThermalParams` keeps the arrays it was given, a point
+/// of a wide efficiency curve is a view of the curve), and a device whose fields are also
+/// in its cache of arrays. The port returns owned values and takes shared references
+/// (`rust/PORTING.md`, "What the port does differently"), so it cannot replay that
+/// structure. It makes no difference to a result while no function writes to a shared
+/// array: this helper fails for a group before the call that holds an array argument the
+/// call changed (an output array that is also another argument).
+///
+/// # Panics
+///
+/// If an array the call wrote to was shared with another value before the call.
+pub fn owned_values(call: &Call) {
+    let aliases = call.aliases();
+    let written: Vec<&str> = call
+        .changed()
+        .filter(|name| matches!(call.arg(name), Ok(Value::Array(_))))
+        .collect();
+    for alias in &aliases.before {
+        for path in alias.paths() {
+            let shared = path.argument().is_some_and(|name| written.contains(&name));
+            assert!(
+                !shared,
+                "{}: {path} is written by the call and shared with another value",
+                call.place()
+            );
+        }
+    }
+}
+
+/// Returns a value of the port with the memory layout and the read-only mark that the
+/// arrays of the record have at the same places.
+///
+/// The results of the port are owned arrays in C order. Where the reference hands out a
+/// view of a larger array (the rows per device of a simulation result are views of one
+/// array of all devices), the elements at the same indices are compared, and what a
+/// caller of the reference could do with the view (write through it into the other
+/// rows' array, reduce it in memory order) has no counterpart: `rust/PORTING.md`, "What
+/// the port does differently".
+pub fn layouts_as_recorded(actual: Value, recorded: &Value) -> Value {
+    match (actual, recorded) {
+        (Value::Array(array), Value::Array(recorded)) => Value::Array(array.as_recorded(recorded)),
+        (Value::List(items), Value::List(recorded)) if items.len() == recorded.len() => {
+            Value::List(
+                items
+                    .into_iter()
+                    .zip(recorded)
+                    .map(|(item, recorded)| layouts_as_recorded(item, recorded))
+                    .collect(),
+            )
+        }
+        (Value::Map(entries), Value::Map(recorded)) => Value::map(
+            entries
+                .iter()
+                .map(|(key, value)| {
+                    let value = value.clone();
+                    let value = match recorded.get(key) {
+                        Some(recorded) => layouts_as_recorded(value, recorded),
+                        None => value,
+                    };
+                    (key.clone(), value)
+                })
+                .collect::<Vec<_>>(),
+        ),
+        (actual, _) => actual,
+    }
 }
 
 /// Compares the outcome of a function whose failures are exceptions of Python.

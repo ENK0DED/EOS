@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "models/thermal/defrost_at",
  "function": "parity.targets.modelsthermal:defrost_at",
  "description": "Expected defrosts: a device without rates, slots without points and barred slots, no heat, time sharing below the first point, interpolation above it, a negative rate that makes math.exp overflow, slots behind the horizon (an IndexError of numpy, None without rates) and a first operating point whose heat is NaN: between the points the formula of np.interp gives NaN, which numpy replaces by the value of the points only where both have the same value (rates 1 and 1 give 1, rates 2 and 1 give NaN); at and behind the last point the result is its value.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "plZPDHPhNED8Hcf0MCozQA=="}},
@@ -144,7 +156,74 @@
     "slot": 0,
     "heat_w": {"$f64": "409f400000000000", "repr": "2000.0"}
    },
-   "result": null
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): no heat",
@@ -197,7 +276,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): at the tolerance",
@@ -250,7 +396,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): half the first point",
@@ -303,7 +516,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): the first point",
@@ -356,7 +636,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): between",
@@ -409,7 +756,74 @@
     {"$f64": "3fe879c21b47eb08", "repr": "0.7648630650358834"},
     {"$f64": "40535d3f71238776", "repr": "77.45699718923228"},
     {"$f64": "3fcfe88f022cf840", "repr": "0.2492846260665278"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): the last point",
@@ -462,7 +876,74 @@
     {"$f64": "3fe7542084977e4f", "repr": "0.7290194120104817"},
     {"$f64": "404aa87b48f83f9d", "repr": "53.316262360777934"},
     {"$f64": "3fce9bc9859c2750", "repr": "0.2391292478935676"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): above the table",
@@ -515,7 +996,74 @@
     {"$f64": "3fe7542084977e4f", "repr": "0.7290194120104817"},
     {"$f64": "404aa87b48f83f9d", "repr": "53.316262360777934"},
     {"$f64": "3fce9bc9859c2750", "repr": "0.2391292478935676"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): NaN",
@@ -568,7 +1116,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 0 (runs): inf",
@@ -621,7 +1236,74 @@
     {"$f64": "3fef22fb9e04fd0d", "repr": "0.9730203710859385"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): no heat",
@@ -674,7 +1356,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): at the tolerance",
@@ -727,7 +1476,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): half the first point",
@@ -780,7 +1596,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): the first point",
@@ -833,7 +1716,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): between",
@@ -886,7 +1836,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): the last point",
@@ -939,7 +1956,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): above the table",
@@ -992,7 +2076,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): NaN",
@@ -1045,7 +2196,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "slot 6 (barred): inf",
@@ -1098,7 +2316,74 @@
     {"$f64": "3f8f32ddc20f2c00", "repr": "0.015233738407820496"},
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "negative rate: exp overflows",
@@ -1150,6 +2435,73 @@
    "raises": {
     "type": "OverflowError",
     "message": "math range error"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1202,6 +2554,73 @@
    "raises": {
     "type": "OverflowError",
     "message": "math range error"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1255,7 +2674,74 @@
     {"$f64": "c085e00000000000", "repr": "-700.0"},
     {"$f64": "4051048eb2a962ba", "repr": "68.07120958844726"},
     {"$f64": "ff0d945df4f8ec8e", "repr": "-1.0142320547350045e+304"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "negative rate: exp just overflows",
@@ -1307,6 +2793,73 @@
    "raises": {
     "type": "OverflowError",
     "message": "math range error"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1360,7 +2913,74 @@
     {"$f64": "0000000000000000", "repr": "0.0"},
     {"$f64": "40512bc1c494c9f8", "repr": "68.68370165376825"},
     {"$f64": "0000000000000000", "repr": "0.0"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "rate that is NaN",
@@ -1413,7 +3033,74 @@
     {"$f64": "7ff8000000000000", "repr": "nan"},
     {"$f64": "4046057d062d75a1", "repr": "44.042877933690086"},
     {"$f64": "fff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a slot behind the horizon",
@@ -1465,6 +3152,73 @@
    "raises": {
     "type": "IndexError",
     "message": "index 3 is out of bounds for axis 0 with size 3"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1517,6 +3271,73 @@
    "raises": {
     "type": "IndexError",
     "message": "index 7 is out of bounds for axis 0 with size 3"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1566,7 +3387,74 @@
     "slot": 12,
     "heat_w": {"$f64": "3ff0000000000000", "repr": "1.0"}
    },
-   "result": null
+   "result": null,
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_a"],
+       ["args", "unit", "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_b"],
+       ["args", "unit", "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "dynamics_e"],
+       ["args", "unit", "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "outdoor_c"],
+       ["args", "unit", "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "slot_hours"],
+       ["args", "unit", "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_heat_w"],
+       ["args", "unit", "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_count"],
+       ["args", "unit", "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "fixed_power_w"],
+       ["args", "unit", "_arrays", 8]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN: heat 0.5",
@@ -1608,7 +3496,19 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "7ff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN: heat 1.0",
@@ -1650,7 +3550,19 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "7ff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN: heat 2.0",
@@ -1692,7 +3604,19 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "7ff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "operating_electric_w"],
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN, values 2 and 1: heat 0.5",
@@ -1734,7 +3658,18 @@
     {"$f64": "7ff8000000000000", "repr": "nan"},
     {"$f64": "7ff8000000000000", "repr": "nan"},
     {"$f64": "fff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN, values 2 and 1: heat 1.0",
@@ -1776,7 +3711,18 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "7ff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   },
   {
    "label": "a first point that is NaN, values 2 and 1: heat 2.0",
@@ -1818,7 +3764,18 @@
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "3ff0000000000000", "repr": "1.0"},
     {"$f64": "7ff8000000000000", "repr": "nan"}
-   ]
+   ],
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "unit", "defrost_rate_per_hour"],
+       ["args", "unit", "defrost_electric_w"]
+      ]
+     }
+    ]
+   }
   }
  ]
 }

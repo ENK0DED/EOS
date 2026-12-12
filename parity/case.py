@@ -11,9 +11,24 @@ import inspect
 from pathlib import Path
 from typing import Any, Callable, Optional
 
+import numpy as np
+
 from numba.core.errors import TypingError
 
 from parity import codec, reference
+
+# Exceptions that show a mistake in a target when its own code raises them (a missing
+# name or import), never an answer of the reference to an input.
+TARGET_MISTAKES = (AttributeError, ImportError, NameError)
+
+# Kinds of an alias group: the paths are one Python object, or arrays that share memory.
+ALIAS_SAME = "same"
+ALIAS_OVERLAP = "overlap"
+
+# A path of a part of a call: names (of an argument, a dict key, a field) and positions (in
+# a list or tuple), starting with "args" or "result". A list, so that a dict key with a dot
+# or a bracket in it cannot look like a nested value.
+PartPath = tuple[str | int, ...]
 
 TYPING_MESSAGE = "numba cannot compile the function for the types of these arguments"
 """Recorded as the message of a ``TypingError`` of numba.
@@ -218,7 +233,12 @@ class Case:
         Arguments are recorded by parameter name, defaults included. An argument the call
         changed (an output array) is also recorded as it is afterwards. An exception of the
         call is recorded and not raised; of a ``TypingError`` of numba the class and
-        ``TYPING_MESSAGE``.
+        ``TYPING_MESSAGE``. Arguments and results that are one object or
+        arrays that share memory are recorded as ``aliases``: as the function got its
+        arguments, and as arguments and result are after the call.
+
+        Output arrays must hold defined values before the call: ``np.empty`` holds whatever
+        the memory held, which would be recorded as the argument.
 
         Args:
             label: What this call covers, unique in the case.

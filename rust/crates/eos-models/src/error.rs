@@ -4,7 +4,7 @@ use std::fmt;
 
 use eos_numeric::np::InterpError;
 use eos_numeric::py::ZeroDivisionError;
-use eos_numeric::{CreateError, unchecked};
+use eos_numeric::{CreateError, PyException, unchecked};
 
 /// A failure of a function of the reference.
 ///
@@ -14,10 +14,10 @@ use eos_numeric::{CreateError, unchecked};
 pub enum Error {
     /// `ValueError` with its message.
     Value(String),
-    /// `ZeroDivisionError("division by zero")` of compiled code.
-    ZeroDivision,
-    /// `ZeroDivisionError("float division by zero")` of a division of Python floats.
-    FloatDivisionByZero,
+    /// `ZeroDivisionError` with the message of its operation: `division by zero` of
+    /// compiled code ([`eos_numeric::njit::true_div`]), `float division by zero` of a
+    /// division of Python floats ([`eos_numeric::py::true_div`]).
+    ZeroDivision(ZeroDivisionError),
     /// `OverflowError` with its message.
     Overflow(String),
     /// `IndexError` with its message, of numpy or of a Python tuple.
@@ -58,7 +58,7 @@ impl Error {
     pub fn python_type(&self) -> Option<&'static str> {
         match self {
             Self::Value(_) => Some("ValueError"),
-            Self::ZeroDivision | Self::FloatDivisionByZero => Some(ZeroDivisionError::NAME),
+            Self::ZeroDivision(_) => Some(ZeroDivisionError::NAME),
             Self::Overflow(_) => Some("OverflowError"),
             Self::Index(_) => Some("IndexError"),
             Self::Typing(_) => Some("TypingError"),
@@ -80,17 +80,24 @@ impl fmt::Display for Error {
             | Self::Index(message)
             | Self::Typing(message)
             | Self::Undefined(message) => f.write_str(message),
-            Self::ZeroDivision => f.write_str("division by zero"),
-            Self::FloatDivisionByZero => f.write_str("float division by zero"),
+            Self::ZeroDivision(error) => error.fmt(f),
         }
     }
 }
 
 impl std::error::Error for Error {}
 
+impl PyException for Error {
+    /// Returns the class of the Python exception. An [`Error::Undefined`] is no exception
+    /// of the reference: its name here equals no recorded class.
+    fn class_name(&self) -> &'static str {
+        self.python_type().unwrap_or("Undefined")
+    }
+}
+
 impl From<ZeroDivisionError> for Error {
-    fn from(_: ZeroDivisionError) -> Self {
-        Self::ZeroDivision
+    fn from(error: ZeroDivisionError) -> Self {
+        Self::ZeroDivision(error)
     }
 }
 

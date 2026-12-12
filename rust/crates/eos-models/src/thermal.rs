@@ -776,8 +776,8 @@ impl ThermalParams {
             (rates[0], extras[0] * share)
         } else {
             (
-                np::interp(heat_w, &heat, &rates)?,
-                np::interp(heat_w, &heat, &extras)?,
+                np::try_interp(heat_w, &heat, &rates)?,
+                np::try_interp(heat_w, &heat, &extras)?,
             )
         };
         let exponent = -rate * share * self.slot_hours[slot];

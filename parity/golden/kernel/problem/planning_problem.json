@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "kernel/problem/planning_problem",
  "function": "parity.targets.kernelproblem:planning_problem",
  "description": "The validation on the problem small (6 slots, a battery, an inverter) with some arguments replaced: valid ones, every message, and pairs of faults that show the order of the checks. Rust cannot build the calls whose label starts with 'python only' (a series with two dimensions, an int in the message). A series without dimension is the series of its one value, and the int 1 is the fraction 1.0: Rust replays those with the values they become.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAwGJAAAAAAACIo0AAAAAAALCtQAAAAAAAIIxA"}},
@@ -126,6 +138,25 @@
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "pv_wh"],
+       ["result", "pv_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "load_wh"],
+       ["result", "load_wh"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -172,6 +203,39 @@
     "tail_load_wh": {"$shared": "s7"},
     "tail_import_price_per_wh": {"$shared": "s8"},
     "tail_feed_in_tariff_per_wh": {"$shared": "s9"}
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "tail_pv_wh"],
+       ["result", "tail_pv_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "tail_load_wh"],
+       ["result", "tail_load_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "tail_import_price_per_wh"],
+       ["result", "tail_import_price_per_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "tail_feed_in_tariff_per_wh"],
+       ["result", "tail_feed_in_tariff_per_wh"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -196,6 +260,39 @@
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "pv_wh"],
+       ["result", "pv_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "load_wh"],
+       ["result", "load_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "import_price_per_wh"],
+       ["result", "import_price_per_wh"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "feed_in_tariff_per_wh"],
+       ["result", "feed_in_tariff_per_wh"]
+      ]
+     }
+    ]
    }
   },
   {
@@ -700,6 +797,73 @@
     "tail_load_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_import_price_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
     "tail_feed_in_tariff_per_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_a"],
+       ["args", "changes", "thermal", 0, "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_b"],
+       ["args", "changes", "thermal", 0, "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_e"],
+       ["args", "changes", "thermal", 0, "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "outdoor_c"],
+       ["args", "changes", "thermal", 0, "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "slot_hours"],
+       ["args", "changes", "thermal", 0, "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_heat_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_electric_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_count"],
+       ["args", "changes", "thermal", 0, "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "fixed_power_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1480,6 +1644,73 @@
    "raises": {
     "type": "ValueError",
     "message": "A thermal device covers 4 slots, the problem has 6."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_a"],
+       ["args", "changes", "thermal", 0, "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_b"],
+       ["args", "changes", "thermal", 0, "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_e"],
+       ["args", "changes", "thermal", 0, "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "outdoor_c"],
+       ["args", "changes", "thermal", 0, "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "slot_hours"],
+       ["args", "changes", "thermal", 0, "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_heat_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_electric_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_count"],
+       ["args", "changes", "thermal", 0, "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "fixed_power_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1576,6 +1807,136 @@
    "raises": {
     "type": "ValueError",
     "message": "A thermal device covers 9 slots, the problem has 6."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_a"],
+       ["args", "changes", "thermal", 0, "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_b"],
+       ["args", "changes", "thermal", 0, "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_e"],
+       ["args", "changes", "thermal", 0, "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "outdoor_c"],
+       ["args", "changes", "thermal", 0, "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "slot_hours"],
+       ["args", "changes", "thermal", 0, "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_heat_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_electric_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_count"],
+       ["args", "changes", "thermal", 0, "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "fixed_power_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 8]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "dynamics_a"],
+       ["args", "changes", "thermal", 1, "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "dynamics_b"],
+       ["args", "changes", "thermal", 1, "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "dynamics_e"],
+       ["args", "changes", "thermal", 1, "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "outdoor_c"],
+       ["args", "changes", "thermal", 1, "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "slot_hours"],
+       ["args", "changes", "thermal", 1, "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "operating_heat_w"],
+       ["args", "changes", "thermal", 1, "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "operating_electric_w"],
+       ["args", "changes", "thermal", 1, "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "operating_count"],
+       ["args", "changes", "thermal", 1, "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 1, "fixed_power_w"],
+       ["args", "changes", "thermal", 1, "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {
@@ -1847,6 +2208,73 @@
    "raises": {
     "type": "ValueError",
     "message": "appliance_cycles needs one entry per appliance."
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_a"],
+       ["args", "changes", "thermal", 0, "_arrays", 0]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_b"],
+       ["args", "changes", "thermal", 0, "_arrays", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "dynamics_e"],
+       ["args", "changes", "thermal", 0, "_arrays", 2]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "outdoor_c"],
+       ["args", "changes", "thermal", 0, "_arrays", 3]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "slot_hours"],
+       ["args", "changes", "thermal", 0, "_arrays", 4]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_heat_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 5]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_electric_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 6]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "operating_count"],
+       ["args", "changes", "thermal", 0, "_arrays", 7]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "changes", "thermal", 0, "fixed_power_w"],
+       ["args", "changes", "thermal", 0, "_arrays", 8]
+      ]
+     }
+    ]
    }
   },
   {

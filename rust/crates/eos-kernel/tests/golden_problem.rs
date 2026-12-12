@@ -78,7 +78,7 @@ fn problem_value(problem: &PlanningProblem) -> Value {
 #[test]
 fn scenarios_are_built_like_recorded() -> Result<(), Error> {
     let mut scenarios = Scenarios::load()?;
-    replay("kernel/problem/scenarios", |call, report| {
+    replay("kernel/problem/scenario", |call, report| {
         let name = call.arg("name")?.as_str()?;
         let problem = scenarios.problem(name)?;
         // The devices are compared as far as they have a recorded form of their own; the
@@ -87,25 +87,25 @@ fn scenarios_are_built_like_recorded() -> Result<(), Error> {
         let recorded = call.result().expect("a scenario is built");
         let actual = problem_value(problem);
         for (field, value) in actual.as_map()? {
-            report.add(eos_parity::compare_identical(
-                &format!("{} field {field}", call.place()),
-                recorded.get(field)?,
-                value,
-            ));
+            report.add(call.compare_result_entry(field, value.clone()));
         }
         let thermal = recorded.get("thermal")?.as_list()?;
         assert_eq!(thermal.len(), problem.thermal.len(), "{}", call.place());
-        for (position, (unit, expected)) in problem.thermal.iter().zip(thermal).enumerate() {
+        let devices = problem.thermal.iter().map(|unit| {
             let mut actual = thermal_value(unit);
             // The recorded device has its cache of arrays filled.
             if let Value::Map(fields) = &mut actual {
                 fields.insert("_arrays".to_owned(), thermal_data_value(&unit.arrays()));
             }
-            report.add(eos_parity::compare_identical(
-                &format!("{} thermal device {position}", call.place()),
-                expected,
-                &actual,
-            ));
+            actual
+        });
+        report.add(call.compare_result_entry("thermal", Value::list(devices)));
+        for devices in ["batteries", "vehicles", "inverters", "appliances"] {
+            call.skip_result_entry(
+                devices,
+                "read by the readers of eos-models, whose values show in the kernel arrays \
+                 (kernel/problem/kernel_arrays); the number of devices is checked below",
+            );
         }
         assert_eq!(
             recorded.get("batteries")?.as_list()?.len(),
@@ -132,7 +132,8 @@ fn planning_problem_validates_like_post_init() -> Result<(), Error> {
     let scenarios = Scenarios::load()?;
     let mut skipped = Vec::new();
     replay("kernel/problem/planning_problem", |call, report| {
-        if let Some((label, _reason)) = PYTHON_ONLY.iter().find(|(label, _)| *label == call.label) {
+        if let Some((label, reason)) = PYTHON_ONLY.iter().find(|(label, _)| *label == call.label) {
+            call.skip(reason);
             skipped.push(*label);
             return Ok(());
         }

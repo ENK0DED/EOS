@@ -8,7 +8,7 @@ use eos_kernel::simulate::{self, SimulationResult, ThermalResult, ThermalResultA
 use eos_kernel::{Plan, PlanningProblem};
 use eos_numeric::NdArray;
 use eos_parity::{Call, Case, Error, Value};
-use support::common::{compare_outcome, number, shaped, two_to};
+use support::common::{compare_outcome, layouts_as_recorded, number, shaped, two_to};
 use support::{
     Scenarios, batch_value, change_plan, kernel_inputs_value, optional_thermal_start,
     plan_arrays_value, replay, simulation_value, thermal_result_value, thermal_start_value,
@@ -29,7 +29,9 @@ impl Plans {
     /// Loads the case and splits its arrays into plans.
     fn load() -> Result<Self, Error> {
         let mut plans = BTreeMap::new();
-        for call in &Case::load("kernel/simulate/plans")?.calls {
+        // Inspected, not replayed: the plans are random inputs of the other cases, drawn by
+        // the recorder, and the port has no function that makes them.
+        for call in &Case::inspect("kernel/simulate/plans")?.calls {
             let stacked = call.result().expect("the plans are recorded");
             let floats = |name: &str| stacked.get(name)?.to_ndarray_f64();
             let grid_charge = floats("battery_grid_charge")?;
@@ -157,10 +159,15 @@ fn simulate_whole_results() -> Result<(), Error> {
             initial_thermal.as_ref(),
             slot_soc_wh.as_ref(),
         );
-        report.add(compare_outcome(
-            call,
-            actual.map(|result| simulation_value(&result)),
-        ));
+        // The rows per device are views of one array in the reference.
+        let actual = actual.map(|result| {
+            let value = simulation_value(&result);
+            match call.result() {
+                Some(recorded) => layouts_as_recorded(value, recorded),
+                None => value,
+            }
+        });
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }

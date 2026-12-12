@@ -268,19 +268,6 @@ pub fn ac_charge_factor(
     Ok(py::max(factor, 0.0))
 }
 
-/// Returns the index of the last point of a curve with `points` points in one of the two
-/// curve arrays.
-///
-/// Python: `points - 1` as an index. For 0 points that is -1, which numpy and numba count
-/// from the end of **the array that is indexed**: its last column. The two arrays can
-/// differ in width, so the index is taken for each of them.
-fn last_point(curve: &NdArray<f64>, points: usize) -> usize {
-    match points.checked_sub(1) {
-        Some(last) => last,
-        None => curve.shape()[2] - 1,
-    }
-}
-
 /// Returns the AC energy a DC energy yields through a load dependent DC to AC conversion.
 ///
 /// The delivered AC energy `a` solves `a = dc_wh * efficiency(a / rated_wh)`; the curve is
@@ -290,7 +277,9 @@ fn last_point(curve: &NdArray<f64>, points: usize) -> usize {
 /// Port of `inverter.py:solve_ac_for_dc_energy`, compiled code.
 ///
 /// `points` is the number of points of the DC to AC curve. The last point is read at
-/// `points - 1`, so without points (0) at -1: the last place of the curve array.
+/// `points - 1`, so without points (0, an inverter without curve) at -1: the last place
+/// of the curve array that is indexed, which is (0, 0) unless a curve fills the whole
+/// width.
 ///
 /// # Errors
 ///
@@ -344,7 +333,7 @@ pub fn solve_ac_for_dc_energy(
         let e0 = curve_y_at.get([inverter, DC_TO_AC, position])?;
         let x1 = curve_x_at.get([inverter, DC_TO_AC, position + 1])?;
         let e1 = curve_y_at.get([inverter, DC_TO_AC, position + 1])?;
-        let slope = py::true_div(e1 - e0, x1 - x0)?;
+        let slope = njit::true_div(e1 - e0, x1 - x0)?;
         let denominator = 1.0 - dc_wh * slope / rated_wh;
         if denominator.abs() < 1e-12 {
             continue;
@@ -568,7 +557,9 @@ fn curve_efficiency(
 /// Port of `inverter.py:solve_ac_for_charge_dc_energy`, compiled code.
 ///
 /// `points` is the number of points of the AC to DC curve. The last point is read at
-/// `points - 1`, so without points (0) at -1: the last place of the curve array.
+/// `points - 1`, so without points (0, an inverter without curve) at -1: the last place
+/// of the curve array that is indexed. That efficiency is 0 unless a curve fills the
+/// whole width, and the division by it is the error below.
 ///
 /// # Errors
 ///
@@ -591,7 +582,7 @@ pub fn solve_ac_for_charge_dc_energy(
         return Ok(0.0);
     }
     if rated_wh <= 0.0 {
-        return Ok(py::true_div(
+        return Ok(njit::true_div(
             dc_wh,
             curve_y_at.get((inverter, AC_TO_DC, points_int - 1))?,
         )?);
@@ -632,7 +623,7 @@ pub fn solve_ac_for_charge_dc_energy(
         let e0 = curve_y_at.get([inverter, AC_TO_DC, position])?;
         let x1 = curve_x_at.get([inverter, AC_TO_DC, position + 1])?;
         let e1 = curve_y_at.get([inverter, AC_TO_DC, position + 1])?;
-        let slope = py::true_div(e1 - e0, x1 - x0)?;
+        let slope = njit::true_div(e1 - e0, x1 - x0)?;
         let c = e0 - slope * x0;
         let k = slope / rated_wh;
         if k.abs() < 1e-15 {
@@ -688,7 +679,7 @@ pub fn solve_ac_for_charge_dc_energy(
             points,
             ac_wh / rated_wh,
         )?;
-        let next_ac_wh = py::true_div(dc_wh, efficiency)?;
+        let next_ac_wh = njit::true_div(dc_wh, efficiency)?;
         if (next_ac_wh - ac_wh).abs() <= tolerance {
             break;
         }

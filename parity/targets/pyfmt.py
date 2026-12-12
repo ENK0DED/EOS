@@ -52,7 +52,7 @@ def record() -> list[Case]:
     short = np.round(rng.uniform(-1000.0, 1000.0, SWEEP // 4), 3)
 
     text = Case(
-        "pyfmt/float_repr",
+        "pyfmt/float_repr_each",
         float_repr_each,
         "repr of floats: special values, powers of ten from 1e-25 to 1e25 (the notation "
         f"changes at 1e-4 and 1e16), {SWEEP} random bit patterns, {SWEEP} random magnitudes "
@@ -76,7 +76,7 @@ def record() -> list[Case]:
     text.call("three decimals", short)
 
     fixed = Case(
-        "pyfmt/float_fixed",
+        "pyfmt/float_fixed_each",
         float_fixed_each,
         "Fixed notation with 0, 1, 2, 3 and 6 decimals: special values (halves of the exact "
         "value round to even, a negative value that rounds to zero keeps its sign, large "

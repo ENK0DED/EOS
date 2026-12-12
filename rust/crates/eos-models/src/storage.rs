@@ -20,7 +20,7 @@
 
 use eos_numeric::pyfmt::float_repr;
 use eos_numeric::unchecked::{Unchecked, UncheckedMut};
-use eos_numeric::{NdArray, np, py};
+use eos_numeric::{NdArray, njit, np, py};
 
 use crate::error::{Error, compiled_ints};
 
@@ -515,7 +515,7 @@ pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
 /// Returns `level * max_charge_power_w / step_w` of `levels_with_steps`, a division of
 /// Python floats.
 fn multiple_of(storage: &StorageParams, step_w: f64, level: f64) -> Result<f64, Error> {
-    py::true_div(level * storage.max_charge_power_w, step_w).map_err(|_| Error::FloatDivisionByZero)
+    py::true_div(level * storage.max_charge_power_w, step_w).map_err(Error::from)
 }
 
 /// Returns the exception `levels_with_steps` raises for every order of its set of charge
@@ -882,7 +882,7 @@ pub fn discharging_efficiency_at(
         return Ok(fields_at.get([storage, F_DISCHARGING_EFFICIENCY])?);
     }
     let index = py::njit_int(
-        py::true_div(slot_raw_wh, scale)? * fields_at.get([storage, F_DISCHARGE_INDEX_PER_WH])?
+        njit::true_div(slot_raw_wh, scale)? * fields_at.get([storage, F_DISCHARGE_INDEX_PER_WH])?
             + 0.5,
     );
     table_entry(tables, storage, T_DISCHARGE_EFFICIENCY, index)
@@ -1060,12 +1060,12 @@ pub fn discharge(
     if fields_at.get([storage, F_HAS_DISCHARGE_EFFICIENCY])? != 0.0 {
         // Efficiency at the slot power: what was discharged already plus this request
         // (estimated with the constant efficiency), within the possible withdrawal.
-        let mut raw_estimate_wh = py::true_div(request_dc_wh, efficiency)?;
+        let mut raw_estimate_wh = njit::true_div(request_dc_wh, efficiency)?;
         if raw_estimate_wh > raw_withdrawal_wh {
             raw_estimate_wh = raw_withdrawal_wh;
         }
         let index = py::njit_int(
-            py::true_div(already_wh + raw_estimate_wh, scale)?
+            njit::true_div(already_wh + raw_estimate_wh, scale)?
                 * fields_at.get([storage, F_DISCHARGE_INDEX_PER_WH])?
                 + 0.5,
         );
@@ -1073,7 +1073,7 @@ pub fn discharge(
     }
     let max_deliverable_wh = raw_withdrawal_wh * efficiency;
     let delivered_wh = py::min(request_dc_wh, max_deliverable_wh);
-    let raw_used_wh = py::true_div(delivered_wh, efficiency)?;
+    let raw_used_wh = njit::true_div(delivered_wh, efficiency)?;
     let new_soc = soc.get(storage)? - raw_used_wh;
     soc.set(storage, py::max(new_soc, min_soc_wh))?;
     discharged_raw.set(storage, already_wh + raw_used_wh)?;
@@ -1175,7 +1175,7 @@ pub fn charge(
             intended_wh = 0.0;
         }
         let index = py::njit_int(
-            py::true_div(already_wh + intended_wh, scale)?
+            njit::true_div(already_wh + intended_wh, scale)?
                 * fields_at.get([storage, F_CHARGE_INDEX_PER_WH])?
                 + 0.5,
         );
@@ -1184,7 +1184,7 @@ pub fn charge(
 
     let max_soc_wh = fields_at.get([storage, F_MAX_SOC_PCT])? / 100.0
         * fields_at.get([storage, F_CAPACITY_WH])?;
-    let raw_charge_wh = py::true_div(py::max(max_soc_wh - soc_wh, 0.0), efficiency)?;
+    let raw_charge_wh = njit::true_div(py::max(max_soc_wh - soc_wh, 0.0), efficiency)?;
     let mut raw_request_wh;
     if by_factor {
         raw_request_wh = max_per_slot_wh * factor;

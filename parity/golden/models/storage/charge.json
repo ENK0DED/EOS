@@ -1,31 +1,43 @@
 {
- "format": "eos-golden/1",
+ "format": "eos-golden/3",
  "case": "models/storage/charge",
  "function": "akkudoktoreos.devices.models.storage:charge",
  "description": "One charge per call on fresh slot state, with an offered energy and at a level: the storage takes all, is limited by the slot power, the slot cap, the limit by state of charge, the maximum state of charge and what was charged already; a battery falls back to a lower level or takes nothing, a vehicle charges up to full; efficiency curves with table indices up to above 100; efficiencies and scales of 0 (division by zero); NaN, negative and infinite requests.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
   "libraries": {
    "numpy": "2.4.6",
    "numba": "0.68.1",
    "llvmlite": "0.50.0",
    "scipy": "1.17.1",
-   "pydantic": "2.14.4"
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
   },
   "platform": {
    "system": "Linux",
    "machine": "x86_64",
-   "libc": "glibc 2.43"
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
   }
  },
  "pinned": {
   "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
   "PYTHONHASHSEED": "0",
   "NUMBA_NUM_THREADS": "1",
   "OMP_NUM_THREADS": "1",
   "OPENBLAS_NUM_THREADS": "1",
-  "MKL_NUM_THREADS": "1"
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [8, 20], "zlib": "eNpjYACCjsMOh79qxPQfemsv3/o6cIfcW3sGsPhmBzDtsB5CM3hCaRUI3RAG5RMPqkXWuT+sarGH0FPsZ80EAxz2MTCcPQMEMiccwPSZN1B9bzDUg8256Q/VJwKhEyIclhTYcl1fvMAe1RUf7HHRn50Z+g5NayDSfVB9Pm/h7tMEhuJXDaj7ao6ihk+DC1p4hThgdxdu4C/9YkujX7T9PKEnmo7zmlDVo9uHBGDuQnEfQRBJcvySBRz2Y7cHFt4wmsHOgVL3QeKzEx6/MBq7fVDw86lDISgZFbxFDb8Xe1DVOQQTcB96esOM9/t7ZlWEmSTZX9h1UOTnmm5Udej2IYUT1vjF8E8kkeGHO3+ghxtR4Rexmzj3NXiTGb8I98lecQSiXqLdBwCBktwk"}},

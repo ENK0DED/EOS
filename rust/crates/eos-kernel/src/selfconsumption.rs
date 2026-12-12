@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 use eos_models::Error;
 use eos_models::error::signed;
 use eos_numeric::unchecked::Unchecked;
-use eos_numeric::{NdArray, py};
+use eos_numeric::{NdArray, njit, py};
 
 /// The load table file: `EOSLOADT`, the number of mean loads and of levels as 64 bit
 /// little endian ints, then the mean load axis, the levels and the probabilities (row by
@@ -134,7 +134,7 @@ pub fn expected_direct_power_w(
     if row > count - 2 {
         row = count - 2;
     }
-    let row_distance = py::true_div(
+    let row_distance = njit::true_div(
         bounded - axis.get(row)?,
         axis.get(row + 1)? - axis.get(row)?,
     )?;

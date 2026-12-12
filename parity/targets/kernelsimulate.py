@@ -1,6 +1,6 @@
 """Golden cases of ``akkudoktoreos.optimization.kernel.simulate``.
 
-The cases name their problem (see ``kernel/problem/scenarios``) and mostly their plan too:
+The cases name their problem (see ``kernel/problem/scenario``) and mostly their plan too:
 
 - ``plans``: ten random plans per valid problem, the last two with any numbers (levels
   between and outside the allowed ones, starts outside the horizon). The other cases refer
@@ -15,7 +15,7 @@ The cases name their problem (see ``kernel/problem/scenarios``) and mostly their
 """
 
 import math
-from typing import Any, Optional, Union
+from typing import Any, Mapping, Optional, Union
 
 import numpy as np
 
@@ -75,6 +75,15 @@ def _random_plans(scenario: str) -> list[Plan]:
             hollow=scenario == "hollow",
         )
     return _plans[scenario]
+
+
+def _again(changes: Mapping[str, np.ndarray]) -> dict[str, np.ndarray]:
+    """Return the same changes of a plan with arrays of their own.
+
+    The same dict twice in a list of plans would be recorded as one object, which no
+    function of the reference needs here: it reads the plans.
+    """
+    return {name: array.copy() for name, array in changes.items()}
 
 
 def _plan(scenario: str, choice: PlanChoice) -> Plan:
@@ -570,7 +579,11 @@ def _batch_cases() -> list[Case]:
     nan = zero.copy()
     nan[0, 3] = NAN
     load.call("heated: one plan with a NaN", "heated", [{"thermal_heat_w": nan}])
-    load.call("heated: two plans with the same NaN", "heated", [{"thermal_heat_w": nan}] * 2)
+    load.call(
+        "heated: two plans with the same NaN",
+        "heated",
+        [{"thermal_heat_w": nan}, {"thermal_heat_w": nan.copy()}],
+    )
     load.call(
         "heated: heat of another shape",
         "heated",
@@ -584,21 +597,21 @@ def _batch_cases() -> list[Case]:
     outside = _random_plans("heated")[0].thermal_heat_w.copy()
     outside[0, 11] = 98765.4321
     beyond = {"thermal_heat_w": outside}
-    load.call("heated: a heat outside of the table", "heated", [beyond, beyond])
+    load.call("heated: a heat outside of the table", "heated", [beyond, _again(beyond)])
     load.call("heated: the second plan has a heat outside of the table", "heated", [0, beyond])
     load.call(
         "heated: both plans have another heat outside of the table",
         "heated",
         [beyond, {"thermal_heat_w": outside * 2.0}],
     )
-    batch.call("heated: a heat outside of the table, same heat", "heated", [beyond, beyond])
+    batch.call("heated: a heat outside of the table, same heat", "heated", [beyond, _again(beyond)])
     batch.call("heated: the second plan has a heat outside of the table", "heated", [0, 1, beyond])
     wrong = {"battery_grid_charge": np.zeros((2, 2))}
     batch.call("heated: the second plan is wrong", "heated", [0, wrong, beyond])
     batch.call("many: the last plan is wrong", "many", [0, 1, {"vehicle_charge": np.zeros(3)}])
     held = {"battery_discharge_limit": np.zeros((1, 6))}
-    batch.call("stalled: the battery does not discharge", "stalled", [held, held])
-    batch.call("stalled: the second plan divides by zero", "stalled", [held, None, held])
+    batch.call("stalled: the battery does not discharge", "stalled", [held, _again(held)])
+    batch.call("stalled: the second plan divides by zero", "stalled", [held, None, _again(held)])
     batch.call("tables: a plan", "tables", [None])
     batch.call("tables: no plan", "tables", [])
     batch.call("stepless: a plan", "stepless", [None])

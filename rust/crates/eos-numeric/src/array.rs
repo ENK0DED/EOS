@@ -71,6 +71,12 @@ impl fmt::Display for CreateError {
 
 impl std::error::Error for CreateError {}
 
+impl crate::PyException for CreateError {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 /// Who creates an array: their checks of a shape differ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Creator {

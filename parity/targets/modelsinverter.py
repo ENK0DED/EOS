@@ -261,6 +261,13 @@ def ac_charge_factor_inverter(
     return float(inv.ac_charge_factor(fields, max_charge_w, 2**power, factor))
 
 
+def _unequal_width_curves() -> tuple[np.ndarray, np.ndarray]:
+    """Return curve arrays of one inverter with three and with four columns."""
+    narrow = np.tile(np.array([0.0, 0.1, 0.2]), (1, 2, 1))
+    wide = np.tile(np.array([0.5, 0.75, 0.875, 1.0]), (1, 2, 1))
+    return narrow, wide
+
+
 def _number(value: float) -> str:
     """Return a short text of a value for a label."""
     return repr(float(value))
@@ -393,8 +400,8 @@ def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarr
             case.call(
                 f"load fractions of {x_rank} and efficiencies of {y_rank} dimensions "
                 f"at {_number(fraction)}",
-                line.reshape((1, 1, 2) + (1,) * (x_rank - 3)),
-                line.reshape((1, 1, 2) + (1,) * (y_rank - 3)),
+                line.reshape((1, 1, 2) + (1,) * (x_rank - 3)).copy(),
+                line.reshape((1, 1, 2) + (1,) * (y_rank - 3)).copy(),
                 0, inv.DC_TO_AC, 2, fraction,
             )  # fmt: skip
     # A point of the load fractions with one element, several and none, against

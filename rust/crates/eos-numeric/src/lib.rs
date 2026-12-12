@@ -31,3 +31,13 @@ mod view;
 
 pub use array::{CreateError, MAX_DIMENSIONS, MEMORY_BOUND, NdArray, ShapeError};
 pub use view::View2;
+
+/// An error that stands for an exception of the Python reference.
+///
+/// The exceptions of the reference are part of its behavior: a golden case records the
+/// class and the message, and `eos_parity` compares both. `Display` is the message
+/// (`str(exception)` in Python).
+pub trait PyException: std::fmt::Display {
+    /// Returns the name of the Python exception class, e.g. `ZeroDivisionError`.
+    fn class_name(&self) -> &'static str;
+}

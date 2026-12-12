@@ -110,6 +110,12 @@ impl std::fmt::Display for InterpError {
 
 impl std::error::Error for InterpError {}
 
+impl crate::PyException for InterpError {
+    fn class_name(&self) -> &'static str {
+        "ValueError"
+    }
+}
+
 /// Returns `np.interp(x, xp, fp)` for an array `x`: the piecewise linear function through
 /// the points `(xp, fp)` at every `x`, constant outside the points.
 ///
@@ -119,8 +125,8 @@ impl std::error::Error for InterpError {}
 /// starts at the interval of the `x` before. numpy requires increasing points without NaN
 /// and checks neither: for other points the result is defined only by that search (which
 /// values it compares in which order), and it depends on the values of `x` before. So an
-/// array must be interpolated as a whole, not value by value: use [`interp`] only where
-/// the reference passes a single number.
+/// array must be interpolated as a whole, not value by value: use [`try_interp`] only
+/// where the reference passes a single number.
 ///
 /// # Errors
 ///
@@ -192,6 +198,10 @@ pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Result<Vec<f64>, Inter
 
 /// Returns `np.interp(x, xp, fp)` for one number `x`: [`interp_array`] of that one value.
 ///
+/// [`interp`] is the form for increasing points without NaN that asserts its lengths;
+/// this one returns what numpy returns for any points and its `ValueError`s. For
+/// increasing points without NaN the two return the same.
+///
 /// For increasing points without NaN this is the piecewise linear function through the
 /// points: the value of the last point that is not right of `x` exactly at a point (of
 /// repeated points the last counts), constant outside. Do not call it in a loop over the
@@ -200,8 +210,54 @@ pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Result<Vec<f64>, Inter
 /// # Errors
 ///
 /// [`InterpError`] like [`interp_array`].
-pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> Result<f64, InterpError> {
+pub fn try_interp(x: f64, xp: &[f64], fp: &[f64]) -> Result<f64, InterpError> {
     Ok(interp_array(&[x], xp, fp)?[0])
+}
+
+/// Returns `np.interp(x, xp, fp)` for one value: the piecewise linear function through the
+/// points `(xp, fp)` at `x`, constant outside the points.
+///
+/// `xp` must be increasing and without NaN, as numpy requires (it does not check either).
+/// Where a point is repeated, the value of the last of them counts at the point itself.
+/// For points numpy does not check, for an array `x` of such points and for numpy's
+/// `ValueError`s use [`try_interp`] and [`interp_array`].
+///
+/// # Panics
+///
+/// If `xp` is empty or `fp` has another length, where numpy raises `ValueError`.
+#[must_use]
+pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> f64 {
+    assert!(!xp.is_empty(), "array of sample points is empty");
+    assert!(xp.len() == fp.len(), "fp and xp are not of the same length");
+    let last = xp.len() - 1;
+    if last == 0 {
+        // One point: its value is left of it, right of it and on it, also for a NaN.
+        return fp[0];
+    }
+    if x.is_nan() {
+        return x;
+    }
+    if x > xp[last] {
+        return fp[last];
+    }
+    if x < xp[0] {
+        return fp[0];
+    }
+    // The last point that is not right of x.
+    let j = xp.partition_point(|&point| point <= x) - 1;
+    if j == last || xp[j] == x {
+        return fp[j];
+    }
+    let slope = (fp[j + 1] - fp[j]) / (xp[j + 1] - xp[j]);
+    let mut value = slope * (x - xp[j]) + fp[j];
+    if value.is_nan() {
+        // numpy tries from the other point, e.g. for an infinite value at one end.
+        value = slope * (x - xp[j + 1]) + fp[j + 1];
+        if value.is_nan() && fp[j] == fp[j + 1] {
+            value = fp[j];
+        }
+    }
+    value
 }
 
 /// The length up to which numpy adds a block with eight running sums.

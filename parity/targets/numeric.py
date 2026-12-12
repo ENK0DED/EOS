@@ -905,7 +905,8 @@ def _int_and_round_cases(rng: np.random.Generator) -> list[Case]:
         ],
         dtype=np.int64,
     )  # fmt: skip
-    case.call("pairs up to the ends of 64 bits", pairs[:, 0], pairs[:, 1], 5)
+    # Copies: the columns of one array would be recorded as views with a step.
+    case.call("pairs up to the ends of 64 bits", pairs[:, 0].copy(), pairs[:, 1].copy(), 5)
     cases.append(case)
     case = Case(
         "numeric/numpy_zeros_rank",

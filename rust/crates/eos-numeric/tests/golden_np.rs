@@ -1,7 +1,68 @@
 //! Replays the golden cases of the numpy functions (outside compiled code).
 
-use eos_numeric::{NdArray, np};
-use eos_parity::{Case, Error, Report, Value};
+use eos_numeric::{NdArray, np, py};
+use eos_parity::{Array, Call, Case, DType, Error, Exception, Layout, Report, Value};
+
+/// Returns a float array argument of a call.
+fn floats(call: &Call, name: &str) -> Result<Vec<f64>, Error> {
+    call.arg(name)?.to_f64s()
+}
+
+/// Returns indexes as the int64 values of numpy.
+fn indexes(values: impl IntoIterator<Item = usize>) -> Vec<i64> {
+    values
+        .into_iter()
+        .map(|index| i64::try_from(index).expect("an index fits"))
+        .collect()
+}
+
+/// Returns the transpose of an array of two dimensions.
+fn transpose(values: &NdArray<f64>) -> NdArray<f64> {
+    let (rows, columns) = (values.shape()[0], values.shape()[1]);
+    let mut data = Vec::with_capacity(values.len());
+    for column in 0..columns {
+        for row in 0..rows {
+            data.push(values[[row, column]]);
+        }
+    }
+    NdArray::from_vec(&[columns, rows], data).expect("as many elements")
+}
+
+/// An array argument of two dimensions as numpy reduces it.
+///
+/// numpy walks an array in the order of its memory. An array in Fortran order reduces
+/// like its transpose in C order with the other axis, so that is what a port computes.
+struct Matrix {
+    /// The array in C order, transposed if the recorded array is in Fortran order.
+    values: NdArray<f64>,
+    /// Whether `values` is the transpose.
+    transposed: bool,
+}
+
+impl Matrix {
+    fn of(call: &Call, name: &str) -> Result<Self, Error> {
+        let array = call.arg(name)?.as_array()?;
+        match array.layout() {
+            Layout::C => Ok(Self {
+                values: array.to_ndarray_f64()?,
+                transposed: false,
+            }),
+            Layout::Fortran => Ok(Self {
+                values: transpose(&array.in_c_order().to_ndarray_f64()?),
+                transposed: true,
+            }),
+            Layout::Strided(strides) => Err(Error::Value(format!(
+                "{}: no rule for an array with the strides {strides:?}",
+                call.place()
+            ))),
+        }
+    }
+
+    /// Returns the axis of `values` that is the given axis of the recorded array.
+    fn axis(&self, axis: i64) -> i64 {
+        if self.transposed { 1 - axis } else { axis }
+    }
+}
 
 #[test]
 fn interp_is_that_of_numpy() -> Result<(), Error> {
@@ -13,10 +74,13 @@ fn interp_is_that_of_numpy() -> Result<(), Error> {
             .add(call.compare_result(np::interp_array(&x, &xp, &fp).expect("points with values")));
         // For increasing points the search does not depend on the value before.
         let single: Vec<f64> = x
-            .into_iter()
-            .map(|x| np::interp(x, &xp, &fp).expect("points with values"))
+            .iter()
+            .map(|&x| np::try_interp(x, &xp, &fp).expect("points with values"))
             .collect();
         report.add(call.compare_result(single));
+        // The form for increasing points, which the pvlib port calls.
+        let increasing: Vec<f64> = x.into_iter().map(|x| np::interp(x, &xp, &fp)).collect();
+        report.add(call.compare_result(increasing));
     }
     report.finish();
     Ok(())
@@ -45,13 +109,16 @@ fn interp_without_points_is_the_error_of_numpy() {
     let empty = np::interp_array(&[0.5], &[], &[]).unwrap_err();
     assert_eq!(empty.to_string(), "array of sample points is empty");
     for (xp, fp) in [(&[0.0][..], &[][..]), (&[0.0, 1.0][..], &[1.0][..])] {
-        let lengths = np::interp(0.5, xp, fp).unwrap_err();
+        let lengths = np::try_interp(0.5, xp, fp).unwrap_err();
         assert_eq!(lengths.to_string(), "fp and xp are not of the same length.");
     }
     assert_eq!(np::interp_array(&[], &[], &[]), Err(np::InterpError::Empty));
     // No points and one value: numpy looks at the points first (measured:
     // `np.interp(0.5, [], [1.0])` raises "array of sample points is empty").
-    assert_eq!(np::interp(0.5, &[], &[1.0]), Err(np::InterpError::Empty));
+    assert_eq!(
+        np::try_interp(0.5, &[], &[1.0]),
+        Err(np::InterpError::Empty)
+    );
     assert_eq!(
         np::interp_array(&[0.5], &[], &[1.0]),
         Err(np::InterpError::Empty)
@@ -73,9 +140,7 @@ fn an_array_has_at_most_64_dimensions() -> Result<(), Error> {
                 report.add(call.compare_result(elements));
             }
             Err(error) => {
-                report.add(call.compare_raised("ValueError"));
-                let raised = call.raised().expect("compare_raised found an exception");
-                assert_eq!(raised.message, error.to_string(), "{}", call.place());
+                report.add(call.compare_raised(&error));
             }
         }
         // The array of that shape over given elements: as numpy holds it or not at all.

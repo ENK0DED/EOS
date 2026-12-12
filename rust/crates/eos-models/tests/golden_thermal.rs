@@ -3,8 +3,8 @@
 mod common;
 
 use common::{
-    bools, compare_outcome, each, shaped, thermal_args, thermal_data, thermal_data_value,
-    thermal_params, thermal_value, two_to,
+    bools, compare_outcome, each, owned_values, shaped, thermal_args, thermal_data,
+    thermal_data_value, thermal_params, thermal_value, two_to,
 };
 use eos_models::Error as ModelError;
 use eos_models::thermal::{self, ThermalParams};
@@ -53,6 +53,7 @@ fn replay(
 ) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
+        owned_values(call);
         compare(call, &mut report)?;
     }
     report.finish();
@@ -497,6 +498,15 @@ fn clip_heat_plan() -> Result<(), Error> {
         let unit = thermal_params(call.arg("unit")?)?;
         let actual = thermal::clip_heat_plan(&unit, &floats(call, "heat_w")?);
         report.add(compare_outcome(call, actual));
+        if call.changed().any(|name| name == "unit") {
+            // The reference fills the cache of arrays of the device on its first use; the
+            // port has no cache, and the fields stay what they were.
+            let mut after = thermal_value(&unit);
+            if let Value::Map(fields) = &mut after {
+                fields.insert("_arrays".to_owned(), thermal_data_value(&unit.arrays()));
+            }
+            report.add(call.compare_after("unit", after));
+        }
         Ok(())
     })
 }
