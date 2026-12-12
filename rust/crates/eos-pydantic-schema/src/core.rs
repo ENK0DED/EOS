@@ -991,106 +991,281 @@ impl<'r> Session<'r> {
             .with_serialization(serialization))
     }
 
-    /// `_apply_discriminator_to_union`: a union of models becomes a tagged union on the
-    /// literal values of the discriminator field (`_ApplyInferredDiscriminator`).
+    /// `_apply_discriminator_to_union` with `_ApplyInferredDiscriminator.apply`: the union
+    /// (or a single choice, wrapped in a union) becomes a tagged union on the values of the
+    /// discriminator that each choice's built schema allows.
     fn apply_discriminator(&self, schema: Node, discriminator: &str) -> Result<Node, SchemaError> {
-        if let Kind::Nullable(inner) = schema.kind {
-            let mut tagged = self.apply_discriminator(*inner, discriminator)?;
-            tagged = Node::new(Kind::Nullable(Box::new(tagged)));
-            return Ok(tagged);
-        }
-        let Kind::Union(choices) = schema.kind else {
-            return Err(SchemaError::Unsupported(format!(
-                "a discriminator on a core schema of type {}",
-                schema.kind.type_name()
-            )));
+        let mut inferred = Inferred {
+            discriminator,
+            choices: Vec::new(),
+            should_be_nullable: false,
+            is_nullable: false,
+            alias: None,
         };
-        let mut nullable = false;
-        let mut tagged: Vec<(Value, Node)> = Vec::new();
-        for choice in choices {
-            let (choice, is_nullable) = match choice.kind {
-                Kind::Nullable(inner) => (*inner, true),
-                _ => (choice, false),
-            };
-            nullable |= is_nullable;
-            let Kind::DefinitionRef(reference) = &choice.kind else {
-                return Err(SchemaError::Unsupported(format!(
-                    "a discriminated union choice of type {}",
-                    choice.kind.type_name()
-                )));
-            };
-            let class = self.definition_class(reference)?;
-            let Some(field) = class.class.field(discriminator) else {
-                return Err(SchemaError::Declaration(
-                    "PydanticUserError",
-                    format!(
-                        "Model '{}' needs a discriminator field for key '{discriminator}'",
-                        class.class.name
-                    ),
-                ));
-            };
-            if field.field.alias.is_some() || !field.field.validation_alias.is_empty() {
-                return Err(SchemaError::Unsupported(
-                    "a discriminator field with an alias".to_owned(),
-                ));
-            }
-            let Type::Literal(tags) = &field.annotation else {
-                return Err(SchemaError::Unsupported(format!(
-                    "the discriminator field {discriminator} of {} that is not a Literal",
-                    class.class.name
-                )));
-            };
-            for tag in tags {
-                if tagged
-                    .iter()
-                    .any(|(t, _)| eos_pydantic::value::py_eq(t, tag))
-                {
-                    return Err(SchemaError::Declaration(
-                        "TypeError",
-                        format!(
-                            "Value {} for discriminator '{discriminator}' mapped to multiple choices",
-                            tag.repr()
-                        ),
-                    ));
-                }
-                tagged.push((tag.clone(), choice.clone()));
-            }
+        let schema = self.apply_to_root(schema, &mut inferred)?;
+        if let Some(alias) = &inferred.alias
+            && alias != discriminator
+        {
+            return Err(SchemaError::Unsupported(format!(
+                "the discriminator {discriminator} under the alias {alias}"
+            )));
         }
-        let schema = Node::new(Kind::TaggedUnion {
-            discriminator: discriminator.to_owned(),
-            choices: tagged,
-        });
-        Ok(if nullable {
+        Ok(if inferred.should_be_nullable && !inferred.is_nullable {
             Node::new(Kind::Nullable(Box::new(schema)))
         } else {
             schema
         })
     }
 
-    fn definition_class(&self, reference: &str) -> Result<Arc<ModelEntry>, SchemaError> {
-        let found = self
-            .definitions
-            .iter()
-            .find(|(r, _)| r == reference)
-            .map(|(_, node)| node);
-        let mut node = found.ok_or_else(|| {
-            SchemaError::Unsupported(format!(
-                "a discriminated union of the unknown ref {reference}"
-            ))
-        })?;
-        loop {
-            match &node.kind {
-                Kind::Model { class, .. } => return Ok(Arc::clone(class)),
-                _ => match node.function_inner() {
-                    Some(inner) => node = inner,
-                    None => {
-                        return Err(SchemaError::Unsupported(format!(
-                            "a discriminated union choice of type {}",
-                            node.kind.type_name()
-                        )));
-                    }
-                },
+    /// `_apply_to_root`: unwraps a nullable schema, then handles each choice of the union.
+    fn apply_to_root(
+        &self,
+        schema: Node,
+        inferred: &mut Inferred<'_>,
+    ) -> Result<Node, SchemaError> {
+        let Node {
+            kind,
+            reference,
+            metadata,
+            serialization,
+        } = schema;
+        let choices = match kind {
+            Kind::Nullable(inner) => {
+                inferred.is_nullable = true;
+                let wrapped = self.apply_to_root(*inner, inferred)?;
+                return Ok(Node {
+                    kind: Kind::Nullable(Box::new(wrapped)),
+                    reference,
+                    metadata,
+                    serialization,
+                });
             }
+            Kind::Union(choices) => choices,
+            Kind::Definitions { .. } => {
+                return Err(SchemaError::Unsupported(
+                    "a discriminator on a definitions schema".to_owned(),
+                ));
+            }
+            other => {
+                // `union_schema([schema])`: the schema keeps its own parts as the choice.
+                let single = Node {
+                    kind: other,
+                    reference,
+                    metadata,
+                    serialization,
+                };
+                self.handle_choice(&single, inferred)?;
+                return Ok(Node::new(Kind::TaggedUnion {
+                    discriminator: inferred.discriminator.to_owned(),
+                    choices: std::mem::take(&mut inferred.choices),
+                }));
+            }
+        };
+        for choice in &choices {
+            self.handle_choice(choice, inferred)?;
+        }
+        Ok(Node {
+            kind: Kind::TaggedUnion {
+                discriminator: inferred.discriminator.to_owned(),
+                choices: std::mem::take(&mut inferred.choices),
+            },
+            reference,
+            metadata,
+            serialization,
+        })
+    }
+
+    /// `_handle_choice`: a choice of the union, its own union's choices in their place.
+    fn handle_choice(&self, choice: &Node, inferred: &mut Inferred<'_>) -> Result<(), SchemaError> {
+        match &choice.kind {
+            Kind::None => inferred.should_be_nullable = true,
+            Kind::Definitions { schema, .. } => self.handle_choice(schema, inferred)?,
+            Kind::Nullable(inner) => {
+                inferred.should_be_nullable = true;
+                self.handle_choice(inner, inferred)?;
+            }
+            Kind::Union(choices) => {
+                for choice in choices {
+                    self.handle_choice(choice, inferred)?;
+                }
+            }
+            Kind::TaggedUnion {
+                discriminator,
+                choices,
+            } if discriminator == inferred.discriminator => {
+                for (_, choice) in choices {
+                    self.handle_choice(choice, inferred)?;
+                }
+            }
+            Kind::Model { .. }
+            | Kind::TaggedUnion { .. }
+            | Kind::LaxOrStrict { .. }
+            | Kind::DefinitionRef(_) => {
+                let values = self.infer_values(choice, None, inferred)?;
+                set_unique_choice(choice, values, inferred)?;
+            }
+            _ if choice.function_inner().is_some() => {
+                let values = self.infer_values(choice, None, inferred)?;
+                set_unique_choice(choice, values, inferred)?;
+            }
+            other => return Err(not_a_variant(other)),
+        }
+        Ok(())
+    }
+
+    /// `_infer_discriminator_values_for_choice`: the values of the discriminator that lead
+    /// to a choice, with the model it is a field of.
+    fn infer_values(
+        &self,
+        choice: &Node,
+        model: Option<&ModelEntry>,
+        inferred: &mut Inferred<'_>,
+    ) -> Result<Vec<Value>, SchemaError> {
+        if let Some(inner) = choice.function_inner() {
+            return self.infer_values(inner, model, inferred);
+        }
+        match &choice.kind {
+            Kind::Definitions { schema, .. } => self.infer_values(schema, model, inferred),
+            Kind::LaxOrStrict { .. } => Err(SchemaError::Unsupported(
+                "a lax-or-strict choice of a discriminated union".to_owned(),
+            )),
+            Kind::TaggedUnion { choices, .. } => {
+                let mut values = Vec::new();
+                for (_, choice) in choices {
+                    values.extend(self.infer_values(choice, None, inferred)?);
+                }
+                Ok(values)
+            }
+            Kind::Union(choices) => {
+                let mut values = Vec::new();
+                for choice in choices {
+                    values.extend(self.infer_values(choice, None, inferred)?);
+                }
+                Ok(values)
+            }
+            Kind::Nullable(inner) => {
+                inferred.should_be_nullable = true;
+                self.infer_values(inner, None, inferred)
+            }
+            Kind::Model { class, schema } => self.infer_values(schema, Some(class), inferred),
+            Kind::ModelFields { fields, .. } => {
+                let source = model.map_or_else(
+                    || "ModelFields".to_owned(),
+                    |m| format!("Model {}", Value::from(m.name()).repr()),
+                );
+                let discriminator = inferred.discriminator;
+                let Some(field) = fields.iter().find(|f| f.name == discriminator) else {
+                    return Err(user_error(
+                        &format!(
+                            "{source} needs a discriminator field for key {}",
+                            Value::from(discriminator).repr()
+                        ),
+                        "discriminator-no-field",
+                    ));
+                };
+                let choices = model
+                    .and_then(|m| m.class.field(discriminator))
+                    .map(|f| f.field.validation_alias.clone())
+                    .unwrap_or_default();
+                if choices.len() > 1 {
+                    let alias = choices
+                        .iter()
+                        .map(|c| format!("[{}]", Value::from(c.as_str()).repr()))
+                        .collect::<Vec<_>>()
+                        .join(", ");
+                    return Err(user_error(
+                        &format!("Alias [{alias}] is not supported in a discriminated union"),
+                        "discriminator-alias-type",
+                    ));
+                }
+                let alias = field
+                    .validation_alias
+                    .clone()
+                    .unwrap_or_else(|| discriminator.to_owned());
+                match &inferred.alias {
+                    None => inferred.alias = Some(alias),
+                    Some(previous) if *previous != alias => {
+                        return Err(user_error(
+                            &format!(
+                                "Aliases for discriminator {} must be the same (got {alias}, {previous})",
+                                Value::from(discriminator).repr()
+                            ),
+                            "discriminator-alias",
+                        ));
+                    }
+                    Some(_) => {}
+                }
+                self.infer_field_values(&field.schema, &source, inferred.discriminator)
+            }
+            Kind::DefinitionRef(reference) => {
+                let definition = self
+                    .definitions
+                    .iter()
+                    .find(|(r, _)| r == reference)
+                    .map(|(_, node)| node)
+                    .ok_or_else(|| {
+                        SchemaError::Unsupported(format!(
+                            "a discriminated union of the unknown ref {reference}"
+                        ))
+                    })?;
+                self.infer_values(definition, model, inferred)
+            }
+            other => Err(not_a_variant(other)),
+        }
+    }
+
+    /// `_infer_discriminator_values_for_inner_schema`: the values of the discriminator
+    /// field's schema.
+    #[allow(
+        clippy::self_only_used_in_recursion,
+        reason = "a method of the session, as pydantic's"
+    )]
+    fn infer_field_values(
+        &self,
+        schema: &Node,
+        source: &str,
+        discriminator: &str,
+    ) -> Result<Vec<Value>, SchemaError> {
+        match &schema.kind {
+            Kind::Literal(values) => Ok(values.clone()),
+            Kind::None => Ok(vec![Value::None]),
+            Kind::Union(choices) => {
+                let mut values = Vec::new();
+                for choice in choices {
+                    values.extend(self.infer_field_values(choice, source, discriminator)?);
+                }
+                Ok(values)
+            }
+            Kind::Default { schema: inner, .. } | Kind::FunctionAfter(inner) => {
+                self.infer_field_values(inner, source, discriminator)
+            }
+            Kind::Model {
+                class,
+                schema: inner,
+            } if class.class.root => self.infer_field_values(inner, source, discriminator),
+            Kind::FunctionBefore { .. }
+            | Kind::FunctionWrap { .. }
+            | Kind::FunctionPlain { .. } => {
+                let mode = match &schema.kind {
+                    Kind::FunctionBefore { .. } => "before",
+                    Kind::FunctionWrap { .. } => "wrap",
+                    _ => "plain",
+                };
+                Err(user_error(
+                    &format!(
+                        "Cannot use a mode='{mode}' validator in the discriminator field {} of {source}",
+                        Value::from(discriminator).repr()
+                    ),
+                    "discriminator-validator",
+                ))
+            }
+            _ => Err(user_error(
+                &format!(
+                    "{source} needs field {} to be of type `Literal`",
+                    Value::from(discriminator).repr()
+                ),
+                "discriminator-needs-literal",
+            )),
         }
     }
 
@@ -1372,6 +1547,86 @@ impl<'r> Session<'r> {
         }
         Ok(())
     }
+}
+
+/// The state of `_ApplyInferredDiscriminator`.
+struct Inferred<'d> {
+    discriminator: &'d str,
+    /// `_tagged_union_choices`, in the order the values are found.
+    choices: Vec<(Value, Node)>,
+    should_be_nullable: bool,
+    is_nullable: bool,
+    /// `_discriminator_alias`.
+    alias: Option<String>,
+}
+
+/// A `PydanticUserError` with its code: the message and the link to the documentation.
+fn user_error(message: &str, code: &str) -> SchemaError {
+    SchemaError::Declaration(
+        "PydanticUserError",
+        format!(
+            "{message}\n\nFor further information visit {}{code}",
+            crate::error::ERRORS_URL
+        ),
+    )
+}
+
+/// The `TypeError` of a choice that cannot be discriminated.
+fn not_a_variant(kind: &Kind) -> SchemaError {
+    let type_name = kind.type_name();
+    let mut message = format!(
+        "The core schema type {} is not a valid discriminated union variant.",
+        Value::from(type_name).repr()
+    );
+    if type_name == "list" {
+        message.push_str(
+            " If you are making use of a list of union types, make sure the discriminator is \
+             applied to the union type and not the list (e.g. \
+             `list[Annotated[<T> | <U>, Field(discriminator=...)]]`).",
+        );
+    }
+    SchemaError::Declaration("TypeError", message)
+}
+
+/// `_set_unique_choice_for_values`: each value leads to the choice, unless it leads to
+/// another choice already. Two choices are the same where they reference the same
+/// definition; the port compares no other choices.
+fn set_unique_choice(
+    choice: &Node,
+    values: Vec<Value>,
+    inferred: &mut Inferred<'_>,
+) -> Result<(), SchemaError> {
+    for value in values {
+        let existing = inferred
+            .choices
+            .iter()
+            .find(|(tag, _)| eos_pydantic::value::py_eq(tag, &value))
+            .map(|(_, existing)| existing);
+        match existing {
+            None => inferred.choices.push((value, choice.clone())),
+            Some(existing) => match (&existing.kind, &choice.kind) {
+                (Kind::DefinitionRef(a), Kind::DefinitionRef(b)) if a == b => {}
+                (Kind::DefinitionRef(_), Kind::DefinitionRef(_)) => {
+                    return Err(SchemaError::Declaration(
+                        "TypeError",
+                        format!(
+                            "Value {} for discriminator {} mapped to multiple choices",
+                            value.repr(),
+                            Value::from(inferred.discriminator).repr()
+                        ),
+                    ));
+                }
+                _ => {
+                    return Err(SchemaError::Unsupported(
+                        "a value of a discriminator that leads to two choices that are not \
+                         references"
+                            .to_owned(),
+                    ));
+                }
+            },
+        }
+    }
+    Ok(())
 }
 
 /// `wrap_default`: a field with a default (or a default factory).
