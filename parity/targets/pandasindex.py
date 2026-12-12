@@ -120,6 +120,11 @@ def index_binary(ctx: dict[str, Any], left: Any, op: str, right: Any) -> Any:
     return _call(ctx, lambda: _BINARY[op](decode(left), decode(right)))
 
 
+def date_range(ctx: dict[str, Any], kwargs: dict[str, Any]) -> Any:
+    """``pd.date_range(**kwargs)``."""
+    return _call(ctx, lambda: pd.date_range(**decode(kwargs)))
+
+
 _UNARY: dict[str, Callable[[Any], Any]] = {"neg": lambda a: -a, "abs": lambda a: abs(a)}
 
 
@@ -723,6 +728,414 @@ def _index_binary_sweep_case() -> Case:
     return case
 
 
+def _ts_value(text: str, unit: str = "ns", tz: str | None = None) -> int:
+    ts = pd.Timestamp(text)
+    if tz is not None:
+        ts = ts.tz_localize(tz)
+    return int(ts.as_unit(unit)._value)  # type: ignore[arg-type, attr-defined]
+
+
+def _endpoint(text: str, unit: str = "ns", tz: str | None = None) -> dict[str, Any]:
+    """A ``Timestamp`` endpoint of the wall time ``text``, localized to ``tz``."""
+    return _raw_ts(_ts_value(text, unit, tz), unit, tz)
+
+
+def _shifted(desc: dict[str, Any], seconds: float) -> dict[str, Any]:
+    per_s = _PER_SECOND[desc["unit"]]
+    return dict(desc, value=desc["value"] + int(seconds * per_s))
+
+
+_PENDULUM_BERLIN = {"type": "Timezone", "key": "Europe/Berlin"}
+
+
+def _date_range_case() -> Case:
+    case = dtu_target._case(
+        "pandasindex/date_range",
+        date_range,
+        "pd.date_range with start, end, periods, freq (the strings EOS writes, a "
+        "Timedelta, Day), inclusive, tz, unit, normalize, ambiguous and nonexistent, "
+        "across changes of the clock, and its errors.",
+    )
+    calls: list[tuple[str, dict[str, Any]]] = []
+    # The forms EOS writes (see PORTING.md).
+    for day in ["2024-03-31", "2024-10-27", "2024-06-15"]:
+        today = _endpoint(day, "us", "Europe/Berlin")
+        tomorrow = _endpoint(str(pd.Timestamp(day) + pd.Timedelta(days=1)), "us", "Europe/Berlin")
+        calls.append(
+            (
+                f"eos today {day} 15min left",
+                {"start": today, "end": tomorrow, "freq": "15min", "inclusive": "left"},
+            )
+        )
+        start_utc = _raw_ts(_ts_value(day, "s", "Europe/Berlin"), "s", "UTC")
+        end_utc = _raw_ts(
+            _ts_value(str(pd.Timestamp(day) + pd.Timedelta(days=1)), "s", "Europe/Berlin"),
+            "s",
+            "UTC",
+        )
+        calls.append(
+            (
+                f"eos market day {day} 1h left",
+                {"start": start_utc, "end": end_utc, "freq": "1h", "inclusive": "left"},
+            )
+        )
+        pendulum_start = dtu_target_dt(day, _PENDULUM_BERLIN, "pendulum")
+        pendulum_end = dtu_target_dt(
+            str(pd.Timestamp(day) + pd.Timedelta(days=2)), _PENDULUM_BERLIN, "pendulum"
+        )
+        calls.append(
+            (
+                f"eos pendulum {day} 1h left",
+                {"start": pendulum_start, "end": pendulum_end, "freq": "1h", "inclusive": "left"},
+            )
+        )
+        first = _endpoint(day + " 00:15", "ns", "Europe/Berlin")
+        last = _shifted(first, 86400 - 1800)
+        for tz in [_zone(BERLIN), "Europe/Berlin", None]:
+            calls.append(
+                (
+                    f"eos uniform {day} tz={tz}",
+                    {"start": first, "end": last, "freq": _td(minutes=15), "tz": tz},
+                )
+            )
+        calls.append((f"eos reindex {day} 1h", {"start": first, "end": last, "freq": "1h"}))
+        for seconds in [900, 3600, 60]:
+            calls.append(
+                (
+                    f"eos grid {day} {seconds}s",
+                    {"start": today, "periods": 30, "freq": f"{seconds}s"},
+                )
+            )
+        for minutes in [15, 60, 5]:
+            calls.append(
+                (
+                    f"eos window {day} {minutes}min",
+                    {"start": start_utc, "periods": 30, "freq": f"{minutes}min"},
+                )
+            )
+        floor_start = _endpoint(day + " 13:15", "ns", "UTC")
+        calls.append(
+            (
+                f"eos measurements {day} 15min left",
+                {
+                    "start": _shifted(floor_start, -2 * 86400),
+                    "end": floor_start,
+                    "freq": "15min",
+                    "inclusive": "left",
+                },
+            )
+        )
+    calls.append(("eos doc periods=3", {"start": "2024-01-01", "periods": 3}))
+    # A matrix of endpoints, frequencies and modes.
+    starts: dict[str, Any] = {
+        "naive ns": _endpoint("2024-03-30 22:00"),
+        "naive s": _endpoint("2024-03-30 22:00:00", "s"),
+        "naive ms": _endpoint("2024-03-30 22:00:00.250", "ms"),
+        "berlin us": _endpoint("2024-03-30 22:00", "us", "Europe/Berlin"),
+        "berlin fall": _endpoint("2024-10-26 22:00", "ns", "Europe/Berlin"),
+        "utc ns": _endpoint("2024-03-31 00:30", "ns", "UTC"),
+        "new york s": _endpoint("2024-11-02 22:00", "s", "America/New_York"),
+        "lord howe ns": _endpoint("2024-04-06 22:00", "ns", "Australia/Lord_Howe"),
+        "string": "2024-03-30 22:00",
+        "string zone": "2024-03-30T22:00:00+01:00",
+        "datetime berlin": dtu_target_dt("2024-03-30 22:00", BERLIN, "stdlib"),
+        "pendulum berlin": dtu_target_dt("2024-03-30 22:00", _PENDULUM_BERLIN, "pendulum"),
+    }
+    freqs: list[tuple[str, Any, float]] = [
+        ("1h", "1h", 3600),
+        ("h", "h", 3600),
+        ("15min", "15min", 900),
+        ("7min", "7min", 420),
+        ("90s", "90s", 90),
+        ("1s", "1s", 1),
+        ("D", "D", 86400),
+        ("2D", "2D", 172800),
+        ("td15min", _td(minutes=15), 900),
+        ("1ms", "1ms", 0.001),
+    ]
+    for start_name, start in starts.items():
+        for freq_name, freq, step_seconds in freqs:
+            calls.append(
+                (f"{start_name} {freq_name} periods", {"start": start, "periods": 9, "freq": freq})
+            )
+            if isinstance(start, dict) and start.get("kind") == "RawTimestamp":
+                end = _shifted(start, step_seconds * 8.5)
+                for inclusive in ["both", "left", "right", "neither"]:
+                    calls.append(
+                        (
+                            f"{start_name} {freq_name} end {inclusive}",
+                            {"start": start, "end": end, "freq": freq, "inclusive": inclusive},
+                        )
+                    )
+                aligned = _shifted(start, step_seconds * 8)
+                for inclusive in ["both", "left", "right", "neither"]:
+                    calls.append(
+                        (
+                            f"{start_name} {freq_name} aligned {inclusive}",
+                            {"start": start, "end": aligned, "freq": freq, "inclusive": inclusive},
+                        )
+                    )
+                calls.append(
+                    (
+                        f"{start_name} {freq_name} end periods",
+                        {"end": aligned, "periods": 9, "freq": freq},
+                    )
+                )
+                calls.append(
+                    (
+                        f"{start_name} {freq_name} normalize",
+                        {"start": start, "periods": 4, "freq": freq, "normalize": True},
+                    )
+                )
+                for unit in ["s", "ms", "ns"]:
+                    calls.append(
+                        (
+                            f"{start_name} {freq_name} unit {unit}",
+                            {"start": start, "periods": 4, "freq": freq, "unit": unit},
+                        )
+                    )
+        if isinstance(start, dict) and start.get("kind") == "RawTimestamp":
+            end = _shifted(start, 86400 * 1.5)
+            for periods in [0, 1, 2, 5, 7]:
+                calls.append(
+                    (
+                        f"{start_name} linspace {periods}",
+                        {"start": start, "end": end, "periods": periods, "freq": None},
+                    )
+                )
+    # Naive endpoints with tz=, across changes of the clock.
+    zones: list[Any] = [
+        "Europe/Berlin",
+        "America/New_York",
+        "Australia/Lord_Howe",
+        "UTC",
+        _zone(BERLIN),
+        _zone(KOLKATA),
+    ]
+    for zone in zones:
+        label = zone if isinstance(zone, str) else "zone " + str(zone["tz"].get("key"))
+        for start_text, freq in [
+            ("2024-03-31 01:00", "30min"),
+            ("2024-10-27 01:00", "30min"),
+            ("2024-03-10 01:00", "h"),
+            ("2024-11-03 00:00", "h"),
+            ("2024-04-07 01:00", "15min"),
+            ("2024-03-29 02:30", "D"),
+            ("2024-10-25 02:30", "D"),
+        ]:
+            calls.append(
+                (
+                    f"tz {label} {start_text} {freq} periods",
+                    {"start": start_text, "periods": 8, "freq": freq, "tz": zone},
+                )
+            )
+            calls.append(
+                (
+                    f"tz {label} {start_text} {freq} end",
+                    {
+                        "start": start_text,
+                        "end": str(pd.Timestamp(start_text) + pd.Timedelta(hours=60)),
+                        "freq": freq,
+                        "tz": zone,
+                    },
+                )
+            )
+            variants: list[dict[str, Any]] = [
+                {"nonexistent": "shift_forward"},
+                {"nonexistent": "NaT"},
+                {"ambiguous": True},
+                {"ambiguous": False},
+                {"ambiguous": "NaT"},
+                {"ambiguous": "infer"},
+                {"nonexistent": _td(1, "h")},
+                {"ambiguous": "NaT", "nonexistent": "shift_backward"},
+            ]
+            for kwargs in variants:
+                text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                calls.append(
+                    (
+                        f"tz {label} {start_text} {freq} periods {text}",
+                        {"start": start_text, "periods": 8, "freq": freq, "tz": zone, **kwargs},
+                    )
+                )
+        for start_text in ["2024-03-31 02:30", "2024-10-27 02:30"]:
+            points: list[dict[str, Any]] = [
+                {},
+                {"nonexistent": "shift_forward"},
+                {"nonexistent": "NaT"},
+                {"ambiguous": True},
+                {"ambiguous": False},
+                {"ambiguous": "infer"},
+                {"ambiguous": "NaT"},
+            ]
+            for kwargs in points:
+                text = " ".join(f"{k}={v}" for k, v in kwargs.items())
+                calls.append(
+                    (
+                        f"tz {label} point {start_text} {text}",
+                        {"start": start_text, "periods": 3, "freq": "h", "tz": zone, **kwargs},
+                    )
+                )
+    calls.append(
+        (
+            "tz sao paulo midnight D",
+            {"start": "2018-11-02", "periods": 4, "freq": "D", "tz": "America/Sao_Paulo"},
+        )
+    )
+    calls.append(
+        (
+            "tz sao paulo midnight D NaT",
+            {
+                "start": "2018-11-02",
+                "periods": 4,
+                "freq": "D",
+                "tz": "America/Sao_Paulo",
+                "nonexistent": "NaT",
+            },
+        )
+    )
+    # Errors.
+    berlin = starts["berlin us"]
+    errors: list[tuple[str, dict[str, Any]]] = [
+        ("zones differ", {"start": berlin, "end": starts["new york s"], "freq": "h"}),
+        ("tz differs", {"start": berlin, "periods": 3, "freq": "h", "tz": "America/New_York"}),
+        (
+            "tz utc differs",
+            {"start": starts["utc ns"], "periods": 3, "freq": "h", "tz": "Europe/Berlin"},
+        ),
+        ("tz utc same", {"start": starts["utc ns"], "periods": 3, "freq": "h", "tz": "UTC"}),
+        ("start NaT", {"start": NAT, "periods": 3}),
+        ("end NaT", {"end": NAT, "periods": 3}),
+        ("start NaT with unit", {"start": "NaT", "periods": 3, "unit": "s"}),
+        ("periods float", {"start": berlin, "periods": 2.5, "freq": "h"}),
+        ("periods integral float", {"start": berlin, "periods": 2.0, "freq": "h"}),
+        ("periods bool", {"start": berlin, "periods": True, "freq": "h"}),
+        ("only start", {"start": berlin}),
+        ("only periods", {"periods": 3}),
+        ("only freq", {"freq": "h"}),
+        ("nothing", {}),
+        ("all four", {"start": berlin, "end": _shifted(berlin, 3600), "periods": 2, "freq": "h"}),
+        ("end and freq", {"end": berlin, "freq": "h"}),
+        ("unit D", {"start": berlin, "periods": 3, "freq": "h", "unit": "D"}),
+        ("unit lossy", {"start": starts["naive ms"], "periods": 3, "freq": "h", "unit": "s"}),
+        ("inclusive wrong", {"start": berlin, "periods": 3, "freq": "h", "inclusive": "wrong"}),
+        ("freq 0h periods", {"start": berlin, "periods": 3, "freq": "0h"}),
+        ("freq 0h end", {"start": berlin, "end": _shifted(berlin, 3600), "freq": "0h"}),
+        ("freq -1h end", {"start": _shifted(berlin, 36000), "end": berlin, "freq": "-1h"}),
+        ("freq -1h periods", {"start": berlin, "periods": 4, "freq": "-1h"}),
+        ("freq -1h end periods", {"end": berlin, "periods": 4, "freq": "-1h"}),
+        ("freq 1ns unit s", {"start": berlin, "periods": 3, "freq": "1ns", "unit": "s"}),
+        ("freq 1500ms unit s", {"start": berlin, "periods": 3, "freq": "1500ms", "unit": "s"}),
+        ("start after end", {"start": _shifted(berlin, 7200), "end": berlin, "freq": "h"}),
+        ("start equals end", {"start": berlin, "end": berlin, "freq": "h"}),
+        (
+            "start equals end left",
+            {"start": berlin, "end": berlin, "freq": "h", "inclusive": "left"},
+        ),
+        (
+            "start equals end neither",
+            {"start": berlin, "end": berlin, "freq": "h", "inclusive": "neither"},
+        ),
+        ("periods 0", {"start": berlin, "periods": 0, "freq": "h"}),
+        ("periods -1", {"start": berlin, "periods": -1, "freq": "h"}),
+        ("periods -1 end", {"end": berlin, "periods": -1, "freq": "h"}),
+        (
+            "linspace periods -1",
+            {"start": berlin, "end": _shifted(berlin, 60), "periods": -1, "freq": None},
+        ),
+        ("overflow start", {"start": "2262-04-10", "periods": 10, "freq": "D"}),
+        ("overflow start s", {"start": _endpoint("2262-04-10", "s"), "periods": 10, "freq": "D"}),
+        ("overflow end", {"end": "1677-09-23", "periods": 10, "freq": "D"}),
+        ("overflow periods", {"start": "2024-01-01", "periods": 2**62, "freq": "h"}),
+        ("near max", {"end": _raw_ts(2**63 - 1, "ns"), "periods": 3, "freq": "1ns"}),
+        ("near max start", {"start": _raw_ts(2**63 - 3, "ns"), "periods": 3, "freq": "1ns"}),
+        ("near min", {"start": _raw_ts(-(2**63) + 1, "ns"), "periods": 3, "freq": "1ns"}),
+        ("near min end", {"end": _raw_ts(-(2**63) + 3, "ns"), "periods": 3, "freq": "1ns"}),
+        (
+            "near max end bound",
+            {"start": _raw_ts(2**63 - 10, "ns"), "end": _raw_ts(2**63 - 1, "ns"), "freq": "4ns"},
+        ),
+        ("near min end on NaT", {"end": _raw_ts(-(2**63) + 2, "ns"), "periods": 3, "freq": "1ns"}),
+        ("overflow start positive", {"start": "2200-01-01", "periods": 3 * 10**15, "freq": "h"}),
+        (
+            "overflow start positive below uint64",
+            {"start": "2200-01-01", "periods": 4 * 10**9, "freq": "h"},
+        ),
+        (
+            "linspace fraction",
+            {
+                "start": "2024-01-01",
+                "end": "2024-01-01 00:00:00.000000010",
+                "periods": 4,
+                "freq": None,
+            },
+        ),
+        (
+            "linspace fraction backwards",
+            {
+                "start": "2024-01-01 00:00:00.000000010",
+                "end": "2024-01-01",
+                "periods": 4,
+                "freq": None,
+            },
+        ),
+        *[
+            (
+                f"linspace start equals end {inclusive}",
+                {
+                    "start": "2024-01-01 10:00",
+                    "end": "2024-01-01 10:00",
+                    "periods": 5,
+                    "freq": None,
+                    "inclusive": inclusive,
+                },
+            )
+            for inclusive in ["both", "left", "right", "neither"]
+        ],
+        *[
+            (
+                f"linspace endpoints NaT {inclusive}",
+                {
+                    "start": "2024-03-31 02:30",
+                    "end": "2024-03-31 02:45",
+                    "periods": 5,
+                    "freq": None,
+                    "tz": "Europe/Berlin",
+                    "nonexistent": "NaT",
+                    "inclusive": inclusive,
+                },
+            )
+            for inclusive in ["both", "left", "right", "neither"]
+        ],
+        ("bad string", {"start": "not a date", "periods": 3}),
+        ("bad freq", {"start": berlin, "periods": 3, "freq": "1xyz"}),
+        (
+            "normalize aware",
+            {"start": berlin, "end": _shifted(berlin, 86400 * 3), "freq": "D", "normalize": True},
+        ),
+        (
+            "normalize tz",
+            {
+                "start": "2024-03-30 22:00",
+                "periods": 3,
+                "freq": "D",
+                "normalize": True,
+                "tz": "Europe/Berlin",
+            },
+        ),
+    ]
+    for label, kwargs in calls + errors:
+        case.call(label, CTX, kwargs)
+    return case
+
+
+def dtu_target_dt(text: str, tz: Any, cls: str) -> dict[str, Any]:
+    """A ``datetime`` descriptor of the wall time ``text`` in ``tz`` (class ``cls``)."""
+    ts = pd.Timestamp(text)
+    fields = [ts.year, ts.month, ts.day, ts.hour, ts.minute, ts.second, ts.microsecond]
+    return pt_target._dt(*fields, tz=tz, cls=cls)
+
+
 def record() -> list[Case]:
     """Record the cases of the pandas datetime and timedelta indexes."""
     pt_target._check_versions()
@@ -733,4 +1146,5 @@ def record() -> list[Case]:
             _index_unary_case(),
             _index_method_sweep_case(),
             _index_binary_sweep_case(),
+            _date_range_case(),
         ]

@@ -13,6 +13,7 @@ pub mod indexops;
 pub mod nat;
 pub mod offsets;
 pub mod parse;
+pub mod range;
 pub mod scalar;
 pub mod timedelta;
 pub mod timestamp;

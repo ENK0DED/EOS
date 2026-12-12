@@ -3753,6 +3753,66 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
   `round` (`"ME"`) fail in `to_offset` as for the scalars. `freq` of an index is not
   kept.
 
+### date_range
+
+`range::date_range` is `pd.date_range` (`DatetimeIndex.__new__` through
+`DatetimeArray._generate_range`, `_maybe_localize_point`, `_infer_tz_from_endpoints`,
+`generate_regular_range` and `_generate_range_overflow_safe` of `core/arrays/_ranges.py`,
+numpy's `linspace` for `freq=None`). Cases: 1,809 calls [date_range]: the forms EOS
+writes (below) on a summer day and on both days the clock changes in Berlin, a matrix of
+12 endpoints (naive, `UTC`, Berlin, New York, in `s`/`ms`/`us`/`ns`, Python, pendulum and
+`ZoneInfo` datetimes) by 10 frequencies by `start`/`end`/`periods` and `inclusive`/
+`unit`/`normalize`, naive wall times with `tz=` in six zones (Berlin, New York, Lord
+Howe, UTC, Kolkata) across their changes with every `ambiguous` and `nonexistent`, Sao Paulo's missing midnight, and 60 errors and edges.
+
+The calls in `src/akkudoktoreos` and the case that holds their form:
+
+| Call | Arguments | Case |
+|---|---|---|
+| `prediction/elecpriceresidualload.py:87` | `today`, `expected_end` (aware `Timestamp`s), `"15min"`, `inclusive="left"` | `eos today 2024-03-31 15min left` |
+| `prediction/elecpriceresidualload.py:117` | `day`, `day + pd.DateOffset(days=1)`, `"15min"`, `"left"` | `eos today …` |
+| `prediction/elecpriceresidualloadcore.py:151` | start and end of a market day in UTC, `"1h"`, `"left"` | `eos market day … 1h left` |
+| `prediction/elecpriceresidualloadcore.py:321` | `s.index.min()`, `s.index.max()`, `"1h"` | `eos reindex … 1h` |
+| `prediction/weatherbrightsky.py:256` | `ems_start_datetime` (pendulum `DateTime`), `end_datetime`, `"1h"`, `"left"` | `eos pendulum … 1h left` |
+| `prediction/weatheropenmeteo.py:363` | `hours_start`, `hours_end`, `"1h"`, `"left"` | `eos market day …`, `eos pendulum …` |
+| `prediction/pvakkuadapt.py:461` | `start`, `end`, `"15min"`, `"left"` | `eos measurements … 15min left` |
+| `prediction/priceabc.py:232` | `index[0]`, `index[-1]`, `freq=diff0` (a `Timedelta`), `tz=index.tz` | `eos uniform … tz=…` |
+| `optimization/solution.py:313` | `grid.start`, `periods=slots`, `f"{grid.interval_seconds}s"` | `eos grid … 900s` |
+| `prediction/pvforecastakkudoktorlocal.py:1381` | `window.start`, `periods=len(...)`, `f"{interval_minutes}min"` | `eos window … 15min` |
+| `core/pydantic.py:1501` (docstring) | `'2024-01-01'`, `periods=3` | `eos doc periods=3` |
+
+- Unit: `unit=` or the finer unit of the endpoints, raised to the unit of a `Tick` finer
+  than seconds (`"1ms"` gives `ms`); a frequency the unit cannot hold raises "freq=<1500 *
+  Millis> is incompatible with unit=s. Use a lower freq or a higher unit instead."
+  [`freq 1500ms unit s`].
+- Zone: the endpoints' zones must agree with each other and with `tz=`
+  ("Start and end cannot both be tz-aware with different timezones" raised from the
+  `AssertionError` of `tz_compare`; "Inferred time zone not equal to passed time zone").
+  With a `Tick` (or `freq=None`) a naive endpoint is localized first, `ambiguous="infer"`
+  becoming `False`; with `Day` the range is built on the wall times and localized with
+  `ambiguous` and `nonexistent` after, so a day across a change of the clock keeps the
+  wall time [`tz Europe/Berlin 2024-03-29 02:30 D periods`].
+- An endpoint that localizes to `NaT` (`nonexistent="NaT"`, `ambiguous="NaT"`) stays in
+  the range as pandas keeps it: its value is `NPY_NAT`, so the values start at the
+  smallest int64 and are localized again [`tz Europe/Berlin point 2024-03-31 02:30
+  nonexistent=NaT`], an `end` gives "Cannot generate range with end=-9223372033254775808
+  and periods=3", and `NaT` equals no other endpoint [`linspace endpoints NaT left`].
+- `start`/`end`/`freq`: the last value is `start + (end - start) // stride * stride`, the
+  bound `stride // 2 + 1` past it (`range` excludes its end); `periods` goes through the
+  overflow-safe helpers with their texts ("Cannot generate range with start=… and
+  periods=…", from numpy's `FloatingPointError` where `periods * stride` passes
+  `uint64`, and a sum on `NPY_NAT` counted as overflow) [`overflow …`, `near min end on
+  NaT`]. `freq=None` is `np.linspace(0, end - start, periods, dtype="int64") + start`,
+  which floors [`linspace fraction backwards`].
+- `inclusive` drops the first value if it equals `start` and the last if it equals `end`;
+  for `start == end` both go [`linspace start equals end left`].
+- Not ported: `DateOffset` and offsets of calendar length as the frequency
+  (`NotImplementedError`, `to_offset` as for the scalars); an endpoint that is `NaT`
+  without `unit=` (pandas raises `AttributeError` from `NaT.unit`); a range of more than
+  `range::MAX_RANGE_LEN` (100,000,000) values, where pandas' allocation depends on the
+  memory of the machine, refused before allocating (tests
+  `date_range_beyond_max_len_is_not_ported`); a range whose `range()` bounds pass int64.
+
 ### Zones that come back
 
 The `tz` of a result, by input [timestamp]: a zone name gives `ZoneInfo`
@@ -3763,8 +3823,9 @@ a dateutil offset from the parser stays `tzoffset`, a `datetime` keeps its own z
 
 ### Not ported
 
-- Not ported yet: `pd.to_datetime`, `pd.date_range`, unit inference of arrays, an index
-  built from objects, `freq` of an index, `argsort` of equal values (see "Arrays").
+- Not ported yet: `pd.to_datetime`, unit inference of arrays, an index built from
+  objects, `freq` of an index, `argsort` of equal values (see "Arrays"), the limits of
+  `date_range` (see "date_range").
 - Offset classes other than `Tick`, `Day` and `DateOffset(days=…)` (`MS`, `ME`, `W`,
   `B`, `QE`, `YE`, …): `NotImplementedError`. Their deprecation errors (`M`, `Y`, `Q`,
   `BM`) are ported.
@@ -3795,4 +3856,4 @@ missing: `pd.Timedelta(milliseconds=step_ms)` and `milliseconds=step_ms / 2`
 `floor(freq)` of scalars with `freq = f"{interval_minutes}min"`
 (`prediction/pvforecastakkudoktorlocal.py:169-171`) [timestamp_method `0 ceil 7min`], and
 `pd.date_range(..., freq=diff0)` with a `Timedelta` as the frequency
-(`prediction/priceabc.py:232`), which belongs to `date_range` (not ported yet).
+(`prediction/priceabc.py:232`) [date_range `eos uniform 2024-06-15 tz=Europe/Berlin`].

@@ -13,6 +13,7 @@ mod common;
 use common::*;
 use eos_pandas_time::index::{DatetimeIndex, Field, NumArray, TimedeltaIndex};
 use eos_pandas_time::indexops::{self, IndexOutcome, Operand};
+use eos_pandas_time::range::{self, DateRange, Endpoint, Freq, Periods};
 use eos_pandas_time::scalar::{BinOp, Scalar, UnaryOp};
 use eos_parity::Array;
 
@@ -335,4 +336,112 @@ fn argsort_of_equal_values_is_not_ported() {
     assert_eq!(error, Some("NotImplementedError"));
     let distinct = TimedeltaIndex::new(vec![5, NAT, NAT, 4], Reso::S);
     assert_eq!(distinct.argsort().ok(), Some(vec![3, 0, 1, 2]));
+}
+
+// ---------------------------------------------------------------- date_range
+
+fn endpoint(arg: &Arg) -> PdResult<Option<Endpoint>> {
+    Ok(match arg {
+        Arg::None => None,
+        Arg::NaT => Some(Endpoint::NaT),
+        other => Some(Endpoint::Value(ts_input(other)?)),
+    })
+}
+
+fn date_range_args(kwargs: &[(String, Arg)]) -> PdResult<DateRange> {
+    let mut args = DateRange::default();
+    let (ambiguous, nonexistent) = localize_args(kwargs)?;
+    args.ambiguous = ambiguous;
+    args.nonexistent = nonexistent;
+    for (name, value) in kwargs {
+        match name.as_str() {
+            "start" => args.start = endpoint(value)?,
+            "end" => args.end = endpoint(value)?,
+            "periods" => {
+                args.periods = match value {
+                    Arg::None => None,
+                    Arg::Int(n) => Some(Periods::Int(*n)),
+                    Arg::Float(f) => Some(Periods::Float(*f)),
+                    Arg::Bool(b) => Some(Periods::Bool(*b)),
+                    other => {
+                        return Err(PdError::not_implemented(format!("periods={other:?}")));
+                    }
+                }
+            }
+            "freq" => {
+                args.freq = match value {
+                    Arg::None => None,
+                    Arg::Str(text) => Some(Freq::Str(text.clone())),
+                    Arg::Td(td) => Some(Freq::Timedelta(td.clone())),
+                    Arg::Offset(o) => Some(Freq::Offset(o.clone())),
+                    other => return Err(PdError::not_implemented(format!("freq={other:?}"))),
+                }
+            }
+            "tz" => args.tz = tz_arg(value)?,
+            "normalize" => args.normalize = matches!(value, Arg::Bool(true)),
+            "inclusive" => args.inclusive = str_arg(std::slice::from_ref(value), 0)?,
+            "unit" => {
+                args.unit = match value {
+                    Arg::None => None,
+                    other => Some(str_arg(std::slice::from_ref(other), 0)?),
+                }
+            }
+            "ambiguous" | "nonexistent" => {}
+            other => return Err(PdError::not_implemented(format!("date_range({other}=...)"))),
+        }
+    }
+    Ok(args)
+}
+
+#[test]
+fn date_range() -> Result<(), Error> {
+    replay("pandasindex/date_range", |call| {
+        let kwargs = dict(arg!(call, "kwargs"));
+        Ok(date_range_args(&kwargs).and_then(|args| encode_dti(&range::date_range(&args)?)))
+    })
+}
+
+#[test]
+fn date_range_beyond_max_len_is_not_ported() {
+    // pandas allocates such a range (or fails for lack of memory), so the recorder has no
+    // case for it; the port refuses it typed before allocating anything.
+    let start = || {
+        Some(Endpoint::Value(eos_pandas_time::timestamp::TsInput::Str(
+            "2024-01-01".to_owned(),
+        )))
+    };
+    let too_many = i64::try_from(range::MAX_RANGE_LEN).unwrap_or(i64::MAX) + 1;
+    let by_periods = DateRange {
+        start: start(),
+        periods: Some(Periods::Int(too_many)),
+        freq: Some(Freq::Str("1s".to_owned())),
+        ..DateRange::default()
+    };
+    let by_span = DateRange {
+        start: start(),
+        end: Some(Endpoint::Value(eos_pandas_time::timestamp::TsInput::Str(
+            "2124-01-01".to_owned(),
+        ))),
+        freq: Some(Freq::Str("1s".to_owned())),
+        ..DateRange::default()
+    };
+    let by_linspace = DateRange {
+        start: start(),
+        end: Some(Endpoint::Value(eos_pandas_time::timestamp::TsInput::Str(
+            "2024-01-02".to_owned(),
+        ))),
+        periods: Some(Periods::Int(too_many)),
+        ..DateRange::default()
+    };
+    for args in [by_periods, by_span, by_linspace] {
+        let error = range::date_range(&args).err().map(|e| e.class);
+        assert_eq!(error, Some("NotImplementedError"));
+    }
+    let at_most = DateRange {
+        start: start(),
+        periods: Some(Periods::Int(3)),
+        freq: Some(Freq::Str("1s".to_owned())),
+        ..DateRange::default()
+    };
+    assert_eq!(range::date_range(&at_most).ok().map(|i| i.len()), Some(3));
 }
