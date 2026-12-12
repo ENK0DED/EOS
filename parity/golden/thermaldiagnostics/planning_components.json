@@ -1,0 +1,968 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermaldiagnostics/planning_components",
+ "function": "parity.targets.thermaldiagnostics:planning_components",
+ "description": "Weather provenance with dew points from the provider or the Magnus formula, and the defrost and COP statements of both modes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "effective_electric mode",
+   "args": {
+    "mode": "effective_electric",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "weather_temp_air": {"$f64": "4012000000000000", "repr": "4.5"},
+      "weather_relative_humidity": {"$f64": "4054800000000000", "repr": "82.0"}
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "weather_temp_air": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "weather_relative_humidity": 100,
+      "weather_dew_point": null
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"},
+      "weather_dew_point": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4059200000000000", "repr": "100.5"}
+     },
+     {
+      "weather_temp_air": null,
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "weather_temp_air": 21,
+      "weather_relative_humidity": 45
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     {
+      "weather_dew_point": "provider text"
+     },
+     {}
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "distribution": "water"
+   },
+   "result": {
+    "mode": "effective_electric",
+    "model_parameters": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "source_electric_minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "source_electric_maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "distribution": "water",
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "outdoor_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "relative_humidity_percent": {"$f64": "4054800000000000", "repr": "82.0"},
+      "dew_point_c": {"$f64": "3ffb112d9d4d7553", "repr": "1.6916938919669817"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "outdoor_temperature_c": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "relative_humidity_percent": 100,
+      "dew_point_c": {"$f64": "c0287fffffffffff", "repr": "-12.249999999999998"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "0000000000000000", "repr": "0.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4059200000000000", "repr": "100.5"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": 21,
+      "relative_humidity_percent": 45,
+      "dew_point_c": {"$f64": "402136af3371c5a9", "repr": "8.606805427206227"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": "provider text",
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     }
+    ],
+    "defrost": {
+     "separate_source_model_available": false,
+     "status": "not_separately_modelled",
+     "reason": "Effective electric-to-room gain; no separate COP or defrost multiplier",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": false,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "source_horizon mode",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "weather_temp_air": {"$f64": "4012000000000000", "repr": "4.5"},
+      "weather_relative_humidity": {"$f64": "4054800000000000", "repr": "82.0"}
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "weather_temp_air": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "weather_relative_humidity": 100,
+      "weather_dew_point": null
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"},
+      "weather_dew_point": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4059200000000000", "repr": "100.5"}
+     },
+     {
+      "weather_temp_air": null,
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "weather_temp_air": 21,
+      "weather_relative_humidity": 45
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     {
+      "weather_dew_point": "provider text"
+     },
+     {}
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "distribution": "water"
+   },
+   "result": {
+    "mode": "source_horizon",
+    "model_parameters": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "source_electric_minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "source_electric_maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "distribution": "water",
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "outdoor_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "relative_humidity_percent": {"$f64": "4054800000000000", "repr": "82.0"},
+      "dew_point_c": {"$f64": "3ffb112d9d4d7553", "repr": "1.6916938919669817"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "outdoor_temperature_c": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "relative_humidity_percent": 100,
+      "dew_point_c": {"$f64": "c0287fffffffffff", "repr": "-12.249999999999998"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "0000000000000000", "repr": "0.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4059200000000000", "repr": "100.5"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": 21,
+      "relative_humidity_percent": 45,
+      "dew_point_c": {"$f64": "402136af3371c5a9", "repr": "8.606805427206227"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": "provider text",
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     }
+    ],
+    "defrost": {
+     "separate_source_model_available": true,
+     "status": "see_source_performance",
+     "reason": "Use source_horizon performance flags for actual per-slot correction",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": null,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "empty mode",
+   "args": {
+    "mode": "",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "weather_temp_air": {"$f64": "4012000000000000", "repr": "4.5"},
+      "weather_relative_humidity": {"$f64": "4054800000000000", "repr": "82.0"}
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "weather_temp_air": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "weather_relative_humidity": 100,
+      "weather_dew_point": null
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"},
+      "weather_dew_point": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "4059200000000000", "repr": "100.5"}
+     },
+     {
+      "weather_temp_air": null,
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     {
+      "weather_temp_air": 21,
+      "weather_relative_humidity": 45
+     },
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     {
+      "weather_dew_point": "provider text"
+     },
+     {}
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "distribution": "water"
+   },
+   "result": {
+    "mode": "",
+    "model_parameters": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "source_electric_minimum_w": {"$f64": "408c200000000000", "repr": "900.0"},
+    "source_electric_maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "distribution": "water",
+    "weather": [
+     "list",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "outdoor_temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+      "relative_humidity_percent": {"$f64": "4054800000000000", "repr": "82.0"},
+      "dew_point_c": {"$f64": "3ffb112d9d4d7553", "repr": "1.6916938919669817"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": "2024-01-15T13:00:00Z",
+      "outdoor_temperature_c": {"$f64": "c028800000000000", "repr": "-12.25"},
+      "relative_humidity_percent": 100,
+      "dew_point_c": {"$f64": "c0287fffffffffff", "repr": "-12.249999999999998"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "0000000000000000", "repr": "0.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "4059200000000000", "repr": "100.5"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": {"$f64": "4049000000000000", "repr": "50.0"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": 21,
+      "relative_humidity_percent": 45,
+      "dew_point_c": {"$f64": "402136af3371c5a9", "repr": "8.606805427206227"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": {"$f64": "7ff8000000000000", "repr": "nan"},
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": "provider text",
+      "dew_point_source": "weather_provider"
+     },
+     {
+      "date_time": null,
+      "outdoor_temperature_c": null,
+      "relative_humidity_percent": null,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     }
+    ],
+    "defrost": {
+     "separate_source_model_available": true,
+     "status": "see_source_performance",
+     "reason": "Use source_horizon performance flags for actual per-slot correction",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": null,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "no weather",
+   "args": {
+    "mode": "effective_electric",
+    "model": {},
+    "weather": ["list"],
+    "maximum_w": 3000,
+    "minimum_w": null,
+    "distribution": "direct"
+   },
+   "result": {
+    "mode": "effective_electric",
+    "model_parameters": {},
+    "source_electric_minimum_w": null,
+    "source_electric_maximum_w": 3000,
+    "distribution": "direct",
+    "weather": ["list"],
+    "defrost": {
+     "separate_source_model_available": false,
+     "status": "not_separately_modelled",
+     "reason": "Effective electric-to-room gain; no separate COP or defrost multiplier",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": false,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "bool temperature",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": false,
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Temperature must be finite"
+   }
+  },
+  {
+   "label": "bool humidity",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": true
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Relative humidity must be finite"
+   }
+  },
+  {
+   "label": "false humidity",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": false
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "result": {
+    "mode": "source_horizon",
+    "model_parameters": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "source_electric_minimum_w": null,
+    "source_electric_maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "distribution": "air",
+    "weather": [
+     "list",
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "4008000000000000", "repr": "3.0"},
+      "relative_humidity_percent": false,
+      "dew_point_c": null,
+      "dew_point_source": "unavailable"
+     }
+    ],
+    "defrost": {
+     "separate_source_model_available": true,
+     "status": "see_source_performance",
+     "reason": "Use source_horizon performance flags for actual per-slot correction",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": null,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "str temperature",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": "3",
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
+  },
+  {
+   "label": "str humidity",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": "50"
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "list humidity",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "4008000000000000", "repr": "3.0"},
+      "weather_relative_humidity": ["list", 50]
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'list'"
+   }
+  },
+  {
+   "label": "inf temperature",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "7ff0000000000000", "repr": "inf"},
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Temperature must be finite"
+   }
+  },
+  {
+   "label": "cold",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "c06e63d70a3d70a4", "repr": "-243.12"},
+      "weather_relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Magnus approximation requires RH in (0,100] and temperature > -243.12"
+   }
+  },
+  {
+   "label": "hot",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": {"$f64": "412e848000000000", "repr": "1000000.0"},
+      "weather_relative_humidity": {"$f64": "4059000000000000", "repr": "100.0"}
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "result": {
+    "mode": "source_horizon",
+    "model_parameters": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "source_electric_minimum_w": null,
+    "source_electric_maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "distribution": "air",
+    "weather": [
+     "list",
+     {
+      "date_time": null,
+      "outdoor_temperature_c": {"$f64": "412e848000000000", "repr": "1000000.0"},
+      "relative_humidity_percent": {"$f64": "4059000000000000", "repr": "100.0"},
+      "dew_point_c": {"$f64": "412e847ffffff8af", "repr": "999999.999999782"},
+      "dew_point_source": "magnus_from_forecast_temperature_and_humidity"
+     }
+    ],
+    "defrost": {
+     "separate_source_model_available": true,
+     "status": "see_source_performance",
+     "reason": "Use source_horizon performance flags for actual per-slot correction",
+     "event_prediction_available": false,
+     "evaporator_temperature_measured": false
+    },
+    "cop_separately_identified": null,
+    "power_plan_is_measured": false,
+    "temperature_plan_is_measured": false
+   }
+  },
+  {
+   "label": "big int temperature",
+   "args": {
+    "mode": "source_horizon",
+    "model": {
+     "room_loss_per_hour": {"$f64": "3fb999999999999a", "repr": "0.1"},
+     "gain": [
+      "list",
+      1,
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ],
+     "note": null
+    },
+    "weather": [
+     "list",
+     {
+      "weather_temp_air": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+      "weather_relative_humidity": 50
+     }
+    ],
+    "maximum_w": {"$f64": "40b7700000000000", "repr": "6000.0"},
+    "minimum_w": null,
+    "distribution": "air"
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  }
+ ]
+}

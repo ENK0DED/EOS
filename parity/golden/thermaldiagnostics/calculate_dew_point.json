@@ -1,0 +1,202 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermaldiagnostics/calculate_dew_point",
+ "function": "parity.targets.thermaldiagnostics:calculate_dew_point",
+ "description": "The Magnus dew point of devices/heatpump.py with its finite and range checks.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "typical",
+   "args": {
+    "temperature_c": {"$f64": "4012000000000000", "repr": "4.5"},
+    "relative_humidity": {"$f64": "4054800000000000", "repr": "82.0"}
+   },
+   "result": {"$f64": "3ffb112d9d4d7553", "repr": "1.6916938919669817"}
+  },
+  {
+   "label": "saturated",
+   "args": {
+    "temperature_c": {"$f64": "c028800000000000", "repr": "-12.25"},
+    "relative_humidity": 100
+   },
+   "result": {"$f64": "c0287fffffffffff", "repr": "-12.249999999999998"}
+  },
+  {
+   "label": "dry",
+   "args": {
+    "temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+    "relative_humidity": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"}
+   },
+   "result": {"$f64": "c06da30ec74c831d", "repr": "-237.0955540174845"}
+  },
+  {
+   "label": "zero humidity",
+   "args": {
+    "temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+    "relative_humidity": {"$f64": "0000000000000000", "repr": "0.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Magnus approximation requires RH in (0,100] and temperature > -243.12"
+   }
+  },
+  {
+   "label": "above saturation",
+   "args": {
+    "temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+    "relative_humidity": {"$f64": "40590000006b5fca", "repr": "100.0000001"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Magnus approximation requires RH in (0,100] and temperature > -243.12"
+   }
+  },
+  {
+   "label": "negative humidity",
+   "args": {
+    "temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+    "relative_humidity": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Magnus approximation requires RH in (0,100] and temperature > -243.12"
+   }
+  },
+  {
+   "label": "at the pole",
+   "args": {
+    "temperature_c": {"$f64": "c06e63d70a3d70a4", "repr": "-243.12"},
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Magnus approximation requires RH in (0,100] and temperature > -243.12"
+   }
+  },
+  {
+   "label": "just above the pole",
+   "args": {
+    "temperature_c": {"$f64": "c06e63d70a3d70a3", "repr": "-243.11999999999998"},
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "result": {"$f64": "c06e63d70a3d70a3", "repr": "-243.11999999999998"}
+  },
+  {
+   "label": "hot",
+   "args": {
+    "temperature_c": {"$f64": "412e848000000000", "repr": "1000000.0"},
+    "relative_humidity": {"$f64": "4059000000000000", "repr": "100.0"}
+   },
+   "result": {"$f64": "412e847ffffff8af", "repr": "999999.999999782"}
+  },
+  {
+   "label": "nan temperature",
+   "args": {
+    "temperature_c": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Temperature must be finite"
+   }
+  },
+  {
+   "label": "inf humidity",
+   "args": {
+    "temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+    "relative_humidity": {"$f64": "7ff0000000000000", "repr": "inf"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Relative humidity must be finite"
+   }
+  },
+  {
+   "label": "bool temperature",
+   "args": {
+    "temperature_c": true,
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Temperature must be finite"
+   }
+  },
+  {
+   "label": "bool humidity",
+   "args": {
+    "temperature_c": {"$f64": "4034000000000000", "repr": "20.0"},
+    "relative_humidity": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Relative humidity must be finite"
+   }
+  },
+  {
+   "label": "int values",
+   "args": {
+    "temperature_c": 20,
+    "relative_humidity": 50
+   },
+   "result": {"$f64": "402282a63ebac9f0", "repr": "9.255174598981256"}
+  },
+  {
+   "label": "str temperature",
+   "args": {
+    "temperature_c": "20",
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "must be real number, not str"
+   }
+  },
+  {
+   "label": "big int",
+   "args": {
+    "temperature_c": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "relative_humidity": {"$f64": "4049000000000000", "repr": "50.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too large to convert to float"
+   }
+  }
+ ]
+}
