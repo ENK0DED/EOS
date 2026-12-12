@@ -1,0 +1,171 @@
+"""The file format of the REST golden cases, ``eos-rest/1``.
+
+A case is one JSON file below ``parity/rest/golden``: the set-up of a fresh server and the
+HTTP exchanges with it, in order. ``parity/README.md`` ("REST cases") describes every key.
+Bodies and files are bytes; they are written as text where they are UTF-8 and short, else
+compressed. The folder of the server (the *root*) differs between runs, so every
+occurrence of its path in a body or a file is written as ``ROOT_TOKEN``, and a reader puts
+its own root back (``decode_bytes``).
+"""
+
+from __future__ import annotations
+
+import base64
+import hashlib
+import json
+import re
+import zlib
+from pathlib import Path
+from typing import Any, Optional
+
+FORMAT = "eos-rest/1"
+GOLDEN = Path(__file__).resolve().parent / "golden"
+ROOT_TOKEN = "@EOS_PARITY_ROOT@"  # noqa: S105 - a path placeholder
+
+# Bytes up to this length that are UTF-8 are written as text.
+TEXT_LIMIT = 64 * 1024
+
+# Response headers that the HTTP server adds or that belong to one connection; they are
+# not recorded and not compared.
+TRANSPORT_HEADERS = frozenset({"date", "server", "connection", "keep-alive", "transfer-encoding"})
+
+# The groups of cases (the first part of a case name), in the order of the brief.
+GROUPS = {
+    "a": "every operation once with a valid request, the documentation, unknown paths",
+    "b": "requests that fail validation",
+    "c": "the configuration life cycle and its file on disk",
+    "d": "measurements and data endpoints",
+    "e": "an optimization run end to end",
+    "f": "the legacy endpoints",
+}
+
+_CASE_NAME = re.compile(r"^[a-f]/[a-z0-9_]+$")
+
+
+class FormatError(ValueError):
+    """A file is not a REST case as the recorder writes it."""
+
+
+def encode_bytes(data: bytes, root: str) -> dict[str, Any]:
+    """Write bytes: as text if UTF-8 and short, else compressed; the root as ``ROOT_TOKEN``."""
+    if root:
+        data = data.replace(root.encode("utf-8"), ROOT_TOKEN.encode("ascii"))
+    if len(data) <= TEXT_LIMIT:
+        try:
+            return {"text": data.decode("utf-8")}
+        except UnicodeDecodeError:
+            pass
+    return {
+        "zlib": base64.b64encode(zlib.compress(data, 9)).decode("ascii"),
+        "size": len(data),
+        "sha256": hashlib.sha256(data).hexdigest(),
+    }
+
+
+def decode_bytes(stored: dict[str, Any], root: str) -> bytes:
+    """Read bytes written by ``encode_bytes``, with ``root`` for ``ROOT_TOKEN``."""
+    if set(stored) == {"text"}:
+        data = stored["text"].encode("utf-8")
+    elif set(stored) == {"zlib", "size", "sha256"}:
+        data = zlib.decompress(base64.b64decode(stored["zlib"]))
+        if len(data) != stored["size"] or hashlib.sha256(data).hexdigest() != stored["sha256"]:
+            raise FormatError("compressed bytes do not match their size and digest")
+    else:
+        raise FormatError(f"bytes with the keys {sorted(stored)}")
+    return data.replace(ROOT_TOKEN.encode("ascii"), root.encode("utf-8"))
+
+
+def apply_exclusions(text: str, exclusions: list[dict[str, str]]) -> str:
+    """Replace the excluded parts of a body (``exclude`` of an exchange)."""
+    for rule in exclusions:
+        text = re.sub(rule["pattern"], rule["replace"], text)
+    return text
+
+
+def _dump(value: Any, depth: int) -> str:
+    if isinstance(value, dict) and value:
+        inner = " " * (depth + 1)
+        entries = [
+            f"{inner}{json.dumps(key)}: {_dump(item, depth + 1)}" for key, item in value.items()
+        ]
+        return "{\n" + ",\n".join(entries) + "\n" + " " * depth + "}"
+    if isinstance(value, list) and any(isinstance(item, (dict, list)) for item in value):
+        inner = " " * (depth + 1)
+        items = [f"{inner}{_dump(item, depth + 1)}" for item in value]
+        return "[\n" + ",\n".join(items) + "\n" + " " * depth + "]"
+    return json.dumps(value, ensure_ascii=True, allow_nan=False)
+
+
+def dumps(document: dict[str, Any]) -> str:
+    """The text of a case document.
+
+    ASCII, one space of indentation, a list of plain values on one line, a newline at
+    the end.
+    """
+    return _dump(document, 0) + "\n"
+
+
+def _no_repeated_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    keys = [key for key, _ in pairs]
+    repeated = sorted({key for key in keys if keys.count(key) > 1})
+    if repeated:
+        raise FormatError(f"repeated keys {repeated}")
+    return dict(pairs)
+
+
+def loads(text: str, name: Optional[str] = None) -> dict[str, Any]:
+    """Read a case and check its form (not its content: ``record --check`` proves that).
+
+    Args:
+        text: The text of the file.
+        name: The name of the case the file must hold (its path below the golden folder).
+
+    Raises:
+        FormatError: If the file is not a case as the recorder writes it.
+    """
+    document = json.loads(text, object_pairs_hook=_no_repeated_keys)
+    keys = [
+        "format",
+        "case",
+        "description",
+        "reference",
+        "pinned",
+        "setup",
+        "startup",
+        "exchanges",
+        "shutdown",
+    ]
+    if list(document) != keys:
+        raise FormatError(f"a case has the keys {keys}, this one {list(document)}")
+    if document["format"] != FORMAT:
+        raise FormatError(f"format {document['format']!r}, expected {FORMAT!r}")
+    if not _CASE_NAME.match(document["case"]):
+        raise FormatError(f"case name {document['case']!r}")
+    if name is not None and document["case"] != name:
+        raise FormatError(f"the file of case {name} holds case {document['case']}")
+    for index, exchange in enumerate(document["exchanges"]):
+        expected = ["label", "request", "response", "files", "outgoing", "exclude", "ends_server"]
+        if list(exchange) != expected:
+            raise FormatError(f"exchange {index} has the keys {list(exchange)}")
+        for part in ("request", "response"):
+            decode_bytes(exchange[part]["body"], "")
+    if not document["exchanges"]:
+        raise FormatError("a case without exchanges")
+    return document
+
+
+def case_path(name: str, folder: Path = GOLDEN) -> Path:
+    """The file of a case."""
+    return folder / f"{name}.json"
+
+
+def load(name: str, folder: Path = GOLDEN) -> dict[str, Any]:
+    """Load a case by name."""
+    return loads(case_path(name, folder).read_text(encoding="ascii"), name)
+
+
+def case_names(folder: Path = GOLDEN) -> list[str]:
+    """Names of the case files in a folder, sorted."""
+    return sorted(
+        path.relative_to(folder).with_suffix("").as_posix() for path in folder.rglob("*.json")
+    )

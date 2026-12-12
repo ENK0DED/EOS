@@ -1,0 +1,199 @@
+{
+ "format": "eos-rest/1",
+ "case": "a/legacy",
+ "description": "The legacy prediction endpoints on the default configuration without a network (the provider requests fail as without a connection).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [
+   {
+    "method": "GET",
+    "url": "https://api.akkudoktor.net/prices",
+    "error": "connection"
+   },
+   {
+    "method": "GET",
+    "url": "https://api.akkudoktor.net/forecast",
+    "error": "connection"
+   }
+  ],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "strompreis",
+   "request": {
+    "method": "GET",
+    "target": "/strompreis",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 500,
+    "headers": [
+     ["content-length", "153"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/internal-server-error\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"An unexpected error occurred.\",\"instance\":\"/strompreis\"}"
+    }
+   },
+   "files": {},
+   "outgoing": ["GET https://api.akkudoktor.net/prices?start=2026-08-12&end=2026-09-18&tz=Europe/Berlin"],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "gesamtlast",
+   "request": {
+    "method": "POST",
+    "target": "/gesamtlast",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "52"]
+    ],
+    "body": {
+     "text": "{\"year_energy\":4000.0,\"measured_data\":[],\"hours\":48}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "871"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[235.22104616979732,279.973758274561,364.8648931984002,376.94951146610674,424.5161994993648,477.4361216604347,494.31769927169984,526.0861187569544,545.1435737153424,568.7193984463983,524.787959269908,493.7682864273155,496.8205706472335,541.7720131805081,614.4532023370617,664.0631302525128,638.874077577446,536.091999863558,441.2664860387746,350.031770548042,286.2133275245683,257.7397789982665,244.64933292564962,238.5632012622558,235.47956107642622,279.9757056423405,364.2160747328665,376.66979771395887,424.09974956147767,477.9902939929189,495.5675561735791,527.4293504815194,546.5505446088691,568.949169082842,525.3423452352616,494.20657326159386,498.43420580335004,542.2389634139507,617.3531033618867,667.3358628378612,639.7220624298498,537.1708845340936,442.65401655938854,350.9842074757395,287.03306661412904,258.0069621087634,244.89641515747476,238.8736920884676]"
+    }
+   },
+   "files": {},
+   "outgoing": ["GET https://api.akkudoktor.net/prices?start=2026-08-12&end=2026-09-18&tz=Europe/Berlin"],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "gesamtlast simple",
+   "request": {
+    "method": "GET",
+    "target": "/gesamtlast_simple?year_energy=4000000",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "871"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[235.22104616979732,279.973758274561,364.8648931984002,376.94951146610674,424.5161994993648,477.4361216604347,494.31769927169984,526.0861187569544,545.1435737153424,568.7193984463983,524.787959269908,493.7682864273155,496.8205706472335,541.7720131805081,614.4532023370617,664.0631302525128,638.874077577446,536.091999863558,441.2664860387746,350.031770548042,286.2133275245683,257.7397789982665,244.64933292564962,238.5632012622558,235.47956107642622,279.9757056423405,364.2160747328665,376.66979771395887,424.09974956147767,477.9902939929189,495.5675561735791,527.4293504815194,546.5505446088691,568.949169082842,525.3423452352616,494.20657326159386,498.43420580335004,542.2389634139507,617.3531033618867,667.3358628378612,639.7220624298498,537.1708845340936,442.65401655938854,350.9842074757395,287.03306661412904,258.0069621087634,244.89641515747476,238.8736920884676]"
+    }
+   },
+   "files": {},
+   "outgoing": ["GET https://api.akkudoktor.net/prices?start=2026-08-12&end=2026-09-18&tz=Europe/Berlin"],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pvforecast",
+   "request": {
+    "method": "GET",
+    "target": "/pvforecast",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 500,
+    "headers": [
+     ["content-length", "153"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/internal-server-error\",\"title\":\"Internal Server Error\",\"status\":500,\"detail\":\"An unexpected error occurred.\",\"instance\":\"/pvforecast\"}"
+    }
+   },
+   "files": {},
+   "outgoing": ["GET https://api.akkudoktor.net/prices?start=2026-08-12&end=2026-09-18&tz=Europe/Berlin"],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}

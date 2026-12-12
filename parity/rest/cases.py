@@ -1,0 +1,1446 @@
+"""The scenarios of the REST golden cases, by group (``parity.rest.format.GROUPS``).
+
+Inputs that come from the project's test data (``tests/testdata``) are read from the
+checkout of the reference (``parity.reference.source_checkout``), so they are those of the
+reference commit.
+"""
+
+from __future__ import annotations
+
+import functools
+import json
+from pathlib import Path
+from typing import Any
+
+from parity.rest.harness import Fixture
+from parity.rest.scenario import PID, Scenario, Step
+
+# Times of the default instant (``scenario.NOW``: 2026-09-16 10:20:30.123456 in Berlin).
+TODAY = "2026-09-16"
+START = "2026-09-16T00:00:00+02:00"
+END = "2026-09-17T00:00:00+02:00"
+
+# The provider URLs of the legacy endpoints (``elecpriceakkudoktor``, ``pvforecastakkudoktor``).
+AKKUDOKTOR_PRICES = "https://api.akkudoktor.net/prices"
+AKKUDOKTOR_FORECAST = "https://api.akkudoktor.net/forecast"
+NO_AKKUDOKTOR = (
+    Fixture("GET", AKKUDOKTOR_PRICES, error="connection"),
+    Fixture("GET", AKKUDOKTOR_FORECAST, error="connection"),
+)
+
+
+@functools.cache
+def testdata(name: str) -> Any:
+    """A JSON file of ``tests/testdata`` of the reference checkout."""
+    from parity import reference
+
+    path = reference.source_checkout() / "tests" / "testdata" / name
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@functools.cache
+def packaged(relative: str) -> Any:
+    """A JSON data file of the package ``akkudoktoreos`` (``src/akkudoktoreos/data``)."""
+    import akkudoktoreos
+
+    return json.loads((Path(akkudoktoreos.__file__).parent / "data" / relative).read_text("utf-8"))
+
+
+def _get(label: str, target: str, **kwargs: Any) -> Step:
+    return Step(label, "GET", target, **kwargs)
+
+
+def _docs() -> Scenario:
+    return Scenario(
+        "a/docs",
+        "The OpenAPI document byte for byte, the documentation pages, the redirects of the "
+        "root and of EOSdash paths, an unknown path (also from an untrusted host), a "
+        "trailing slash, wrong methods (caught by the catch-all routes or answered 405) and "
+        "an unknown optimization algorithm.",
+        (
+            _get("openapi", "/openapi.json"),
+            _get("docs", "/docs"),
+            _get("redoc", "/redoc"),
+            _get("oauth2 redirect", "/docs/oauth2-redirect"),
+            _get("site map", "/site-map"),
+            _get("root", "/"),
+            _get("eosdash", "/eosdash"),
+            _get("eosdash page", "/eosdash/configuration?tab=general"),
+            _get("eosdash encoded traversal", "/eosdash/%2E%2E/%2E%2E/secret"),
+            _get("eosdash scheme", "/eosdash//evil.example/x"),
+            _get("unknown path", "/nope"),
+            _get("unknown path from untrusted host", "/nope", headers=(("host", "evil.example"),)),
+            _get("unknown v1 path", "/v1/nope"),
+            _get("trailing slash", "/v1/health/"),
+            Step("post on a get route", "POST", "/v1/health"),
+            Step("put on a get route", "PUT", "/v1/health"),
+            Step("delete on a get route", "DELETE", "/v1/config"),
+            Step("patch", "PATCH", "/v1/health"),
+            Step("head", "HEAD", "/v1/health"),
+            Step("options", "OPTIONS", "/v1/health"),
+            Step("head of the catch-all", "HEAD", "/nope"),
+            _get("unknown algorithm", "/v1/energy-management/optimization/solution/genetic"),
+            _get("unknown algorithm with slash", "/v1/energy-management/optimization/solution/X/"),
+        ),
+        watch=(),
+    )
+
+
+def _group_a() -> list[Scenario]:
+    absence = {"start": "2026-09-16T12:00:00+02:00", "end": "2026-09-16T18:00:00+02:00"}
+    lfp = packaged("profile/battery/generic-lfp.json")
+    hourly = testdata("genetic0/optimize_input_1.json")
+    status = {
+        "type": "PowerMeasurement",
+        "measurement_timestamp": "2026-09-16T10:00:00+02:00",
+        "values": [{"commodity_quantity": "ELECTRIC.POWER.L1", "value": 1200.0}],
+    }
+    series = {"data": {"2026-09-16T08:00:00+00:00": 1.0}, "dtype": "float64", "tz": "UTC"}
+    frame = {"data": {"2026-09-16T08:00:00+00:00": {"x": 1.0}}, "dtypes": {}, "tz": "UTC"}
+    window = f"start={START}&end={END}".replace("+", "%2B")
+    return [
+        _docs(),
+        Scenario(
+            "a/health",
+            "GET /v1/health on a fresh server with the default configuration.",
+            (_get("health", "/v1/health", exclude=(PID,)),),
+        ),
+        Scenario(
+            "a/admin",
+            "The cache and database operations of the admin API on a fresh server.",
+            (
+                _get("cache", "/v1/admin/cache"),
+                Step("cache clear", "POST", "/v1/admin/cache/clear"),
+                Step("cache clear expired", "POST", "/v1/admin/cache/clear-expired"),
+                Step("cache save", "POST", "/v1/admin/cache/save"),
+                Step("cache load", "POST", "/v1/admin/cache/load"),
+                _get("database stats", "/v1/admin/database/stats"),
+                Step("database save", "POST", "/v1/admin/database/save"),
+                Step("database vacuum", "POST", "/v1/admin/database/vacuum"),
+            ),
+        ),
+        Scenario(
+            "a/admin_restart",
+            "POST /v1/admin/server/restart: the answer; the server ends afterwards. The new "
+            "process is not started in the recording.",
+            (
+                Step(
+                    "restart", "POST", "/v1/admin/server/restart", exclude=(PID,), ends_server=True
+                ),
+            ),
+        ),
+        Scenario(
+            "a/admin_shutdown",
+            "POST /v1/admin/server/shutdown: the answer; the server ends afterwards.",
+            (
+                Step(
+                    "shutdown",
+                    "POST",
+                    "/v1/admin/server/shutdown",
+                    exclude=(PID,),
+                    ends_server=True,
+                ),
+            ),
+        ),
+        Scenario(
+            "a/config",
+            "Every configuration operation once: read, read a value, write a value, write "
+            "settings, save the file, list backups, reset, revert to the saved backup.",
+            (
+                _get("config", "/v1/config"),
+                _get("backups", "/v1/config/backup"),
+                _get("value", "/v1/config/general/latitude"),
+                Step("put value", "PUT", "/v1/config/general/latitude", json=48.1),
+                Step("put settings", "PUT", "/v1/config", json={"general": {"longitude": 11.6}}),
+                Step("save file", "PUT", "/v1/config/file"),
+                _get("backups after save", "/v1/config/backup"),
+                Step("reset", "POST", "/v1/config/reset"),
+                Step("revert", "PUT", "/v1/config/revert?backup_id=20260916082030"),
+            ),
+        ),
+        Scenario(
+            "a/logging",
+            "GET /v1/logging/log without a log file (file logging is off by default).",
+            (_get("log", "/v1/logging/log"),),
+        ),
+        Scenario(
+            "a/logging_file",
+            "GET /v1/logging/log on a log file of the case (file logging stays off, so the "
+            "server does not write to it): every filter once, a bad time.",
+            (
+                _get("log", "/v1/logging/log"),
+                _get("limit", "/v1/logging/log?limit=2"),
+                _get("level", "/v1/logging/log?level=warning"),
+                _get("contains", "/v1/logging/log?contains=BATTERY"),
+                _get("regex", "/v1/logging/log?regex=%5Eplan%20%5Cd"),
+                _get(
+                    "time window",
+                    "/v1/logging/log?from_time=2026-09-16T08:00:30Z&to_time=2026-09-16T08:10:00Z",
+                ),
+                _get("tail", "/v1/logging/log?tail=true&limit=2"),
+                _get("bad time", "/v1/logging/log?from_time=yesterday"),
+            ),
+            files=(("output/eos.log", LOG_FILE),),
+        ),
+        Scenario(
+            "a/resource",
+            "The status of a resource: unknown, written, read back.",
+            (
+                _get("unknown", "/v1/resource/status?resource_id=bat1"),
+                Step("put", "PUT", "/v1/resource/status?resource_id=bat1", json=status),
+                _get("get", "/v1/resource/status?resource_id=bat1"),
+            ),
+        ),
+        Scenario(
+            "a/measurement",
+            "Every measurement operation once on the default configuration, whose only "
+            "measurement key is the date-time field.",
+            (
+                _get("keys", "/v1/measurement/keys"),
+                _get("series of the only key", "/v1/measurement/series?key=date_time"),
+                _get("series of an unknown key", "/v1/measurement/series?key=load0_mr"),
+                Step(
+                    "value of an unknown key",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-16T08:00:00Z&key=load0_mr&value=1.5",
+                ),
+                Step("series", "PUT", "/v1/measurement/series?key=load0_mr", json=series),
+                Step("dataframe", "PUT", "/v1/measurement/dataframe", json=frame),
+                Step(
+                    "data",
+                    "PUT",
+                    "/v1/measurement/data",
+                    json={"start_datetime": "2026-09-16T08:00:00+00:00", "interval": "1 hour"},
+                ),
+                Step("range", "DELETE", "/v1/measurement/range?key=load0_mr"),
+                Step("samples", "PUT", "/v1/measurement/samples", json=[]),
+                _get("samples back", f"/v1/measurement/samples?key=load0_mr&{window}"),
+                _get("energy", f"/v1/measurement/energy?key=load0_mr&{window}"),
+                _get("household", f"/v1/measurement/household?{window}"),
+                Step(
+                    "battery capacity",
+                    "POST",
+                    "/v1/measurement/battery-capacity/bat1",
+                    json={
+                        "start": "2026-09-15T00:00:00+02:00",
+                        "end": "2026-09-16T00:00:00+02:00",
+                        "start_soc_percentage": 20.0,
+                        "end_soc_percentage": 80.0,
+                        "soc_reference": "bat1_soc",
+                    },
+                ),
+            ),
+        ),
+        Scenario(
+            "a/prediction",
+            "Every prediction operation once on the default configuration (no provider is "
+            "enabled).",
+            (
+                _get("providers", "/v1/prediction/providers"),
+                _get("enabled providers", "/v1/prediction/providers?enabled=true"),
+                _get("keys", "/v1/prediction/keys"),
+                _get("series", "/v1/prediction/series?key=pvforecast_ac_power"),
+                _get("dataframe", "/v1/prediction/dataframe?keys=pvforecast_ac_power"),
+                _get("list", "/v1/prediction/list?key=pvforecast_ac_power"),
+                Step(
+                    "import",
+                    "PUT",
+                    "/v1/prediction/import/PVForecastImport",
+                    json={"pvforecast_ac_power": [0.0, 100.0]},
+                ),
+                Step("update", "POST", "/v1/prediction/update"),
+                Step("update provider", "POST", "/v1/prediction/update/PVForecastAkkudoktor"),
+                Step("range", "DELETE", "/v1/prediction/range?key=pvforecast_ac_power"),
+                _get("pvlib modules", "/v1/prediction/pvforecast/pvlib/modules"),
+                _get("pvlib inverters", "/v1/prediction/pvforecast/pvlib/inverters"),
+            ),
+        ),
+        Scenario(
+            "a/pvadaptive",
+            "The adaptive PV forecast operations on the default configuration.",
+            (
+                _get("status", "/v1/prediction/pv-adaptive/status"),
+                Step("samples", "PUT", "/v1/prediction/pv-adaptive/samples", json=[]),
+                _get("comparisons", "/v1/prediction/pv-adaptive/comparisons"),
+                _get("latest", "/v1/prediction/pv-adaptive/latest"),
+            ),
+        ),
+        Scenario(
+            "a/energy_management",
+            "The energy management operations before any run, and a run on the default "
+            "configuration (no forecasts).",
+            (
+                _get("solution", "/v1/energy-management/optimization/solution"),
+                _get("ohmrakel42", "/v1/energy-management/optimization/solution/OHMRAKEL42"),
+                _get("genetic", "/v1/energy-management/optimization/solution/GENETIC"),
+                _get("genetic0", "/v1/energy-management/optimization/solution/GENETIC0"),
+                _get("genetic pdf", "/v1/energy-management/optimization/solution/GENETIC/pdf"),
+                _get("plan", "/v1/energy-management/plan"),
+                _get("thermal plan", "/v1/energy-management/thermal-plan"),
+                Step("run", "POST", "/v1/energy-management/run", json={}),
+                Step("run without body", "POST", "/v1/energy-management/run"),
+            ),
+        ),
+        Scenario(
+            "a/presence",
+            "Reported absences: list, report one, create one by id, back home, revoke.",
+            (
+                _get("list", "/v1/thermal/absences"),
+                Step("report", "POST", "/v1/thermal/absences", json=absence),
+                Step("put", "PUT", "/v1/thermal/absences/trip1", json={**absence, "label": "trip"}),
+                _get("list again", "/v1/thermal/absences"),
+                Step("back", "POST", "/v1/thermal/absences/back"),
+                Step("delete", "DELETE", "/v1/thermal/absences/trip1"),
+            ),
+        ),
+        Scenario(
+            "a/profile",
+            "The device profile store: kinds, profiles of a kind, schema, a packaged profile, "
+            "a user profile saved and deleted.",
+            (
+                _get("kinds", "/v1/profile"),
+                _get("battery profiles", "/v1/profile/battery"),
+                _get("inverter profiles", "/v1/profile/inverter"),
+                _get("battery schema", "/v1/profile/battery/schema"),
+                _get("packaged", "/v1/profile/battery/generic-lfp"),
+                Step("put", "PUT", "/v1/profile/battery/parity-test", json=lfp),
+                _get("user profile", "/v1/profile/battery/parity-test"),
+                _get("battery profiles after put", "/v1/profile/battery"),
+                Step("delete", "DELETE", "/v1/profile/battery/parity-test"),
+            ),
+            watch=("profile/*",),
+        ),
+        Scenario(
+            "a/optimize",
+            "The optimization compatibility operations on the default configuration: the "
+            "configured run, the hourly run with the request of tests/testdata/genetic0, and "
+            "its report.",
+            (
+                _get("report before", "/visualization_results.pdf"),
+                Step("configured", "POST", "/v1/optimize", json={}),
+                Step("hourly", "POST", "/optimize", json=hourly),
+                _get("report", "/visualization_results.pdf"),
+            ),
+        ),
+        Scenario(
+            "a/legacy",
+            "The legacy prediction endpoints on the default configuration without a network "
+            "(the provider requests fail as without a connection).",
+            (
+                _get("strompreis", "/strompreis"),
+                Step(
+                    "gesamtlast",
+                    "POST",
+                    "/gesamtlast",
+                    json={"year_energy": 4000.0, "measured_data": [], "hours": 48},
+                ),
+                _get("gesamtlast simple", "/gesamtlast_simple?year_energy=4000000"),
+                _get("pvforecast", "/pvforecast"),
+            ),
+            fixtures=NO_AKKUDOKTOR,
+        ),
+    ]
+
+
+def _without(body: dict[str, Any], field: str) -> dict[str, Any]:
+    return {key: value for key, value in body.items() if key != field}
+
+
+def _body_checks(
+    name: str,
+    method: str,
+    target: str,
+    valid: Any,
+    *,
+    missing: str | None = None,
+    wrong: tuple[str, Any] | None = None,
+    required: bool = True,
+) -> list[Step]:
+    """The failing variants of a request with a JSON body.
+
+    Malformed JSON, a valid body under a wrong content type and without one, an extra
+    field, a missing field, a field of a wrong type and no body. For a list body the
+    changes apply to its first item.
+    """
+    encoded = json.dumps(valid, separators=(",", ":")).encode("utf-8")
+    item = valid[0] if isinstance(valid, list) else valid
+    wrap = (lambda changed: [changed]) if isinstance(valid, list) else (lambda changed: changed)
+    steps = [
+        Step(
+            f"{name}: malformed json",
+            method,
+            target,
+            content=b'{"parity": ',
+            content_type="application/json",
+        ),
+        Step(
+            f"{name}: json of another type",
+            method,
+            target,
+            content=b'"text"',
+            content_type="application/json",
+        ),
+        Step(
+            f"{name}: wrong content type",
+            method,
+            target,
+            content=encoded,
+            content_type="text/plain",
+        ),
+        Step(
+            f"{name}: form content type",
+            method,
+            target,
+            content=b"a=1",
+            content_type="application/x-www-form-urlencoded",
+        ),
+        Step(f"{name}: no content type", method, target, content=encoded),
+        Step(f"{name}: extra field", method, target, json=wrap({**item, "parity_extra": 1})),
+    ]
+    if missing is not None:
+        steps.append(
+            Step(f"{name}: missing field", method, target, json=wrap(_without(item, missing)))
+        )
+    if wrong is not None:
+        steps.append(
+            Step(f"{name}: wrong type", method, target, json=wrap({**item, wrong[0]: wrong[1]}))
+        )
+    if required:
+        steps.append(Step(f"{name}: no body", method, target))
+        steps.append(
+            Step(
+                f"{name}: empty json body",
+                method,
+                target,
+                content=b"",
+                content_type="application/json",
+            )
+        )
+    return steps
+
+
+def _group_b() -> list[Scenario]:
+    window = f"start={START}&end={END}".replace("+", "%2B")
+    sample = {"date_time": "2026-09-16T08:00:00+00:00", "key": "load0_mr", "value": 1.0}
+    absence = {"start": "2026-09-16T12:00:00+02:00", "end": "2026-09-16T18:00:00+02:00"}
+    capacity = {
+        "start": "2026-09-15T00:00:00+02:00",
+        "end": "2026-09-16T00:00:00+02:00",
+        "start_soc_percentage": 20.0,
+        "end_soc_percentage": 80.0,
+        "soc_reference": "bat1_soc",
+    }
+    status = {
+        "type": "PowerMeasurement",
+        "measurement_timestamp": "2026-09-16T10:00:00+02:00",
+        "values": [{"commodity_quantity": "ELECTRIC.POWER.L1", "value": 1200.0}],
+    }
+    series = {"data": {"2026-09-16T08:00:00+00:00": 1.0}, "dtype": "float64", "tz": "UTC"}
+    frame = {"data": {"2026-09-16T08:00:00+00:00": {"x": 1.0}}, "dtypes": {}, "tz": "UTC"}
+    hourly = testdata("genetic0/optimize_input_1.json")
+    return [
+        Scenario(
+            "b/measurement",
+            "Measurement requests that fail validation: missing and wrong query parameters, "
+            "and every body variant of the body operations.",
+            (
+                _get("series without key", "/v1/measurement/series"),
+                _get(
+                    "series with a wrong fill method",
+                    "/v1/measurement/series?key=date_time&fill_method=cubic",
+                ),
+                _get(
+                    "series with a wrong resample method",
+                    "/v1/measurement/series?key=date_time&resample_method=max",
+                ),
+                _get(
+                    "series with a wrong boolean",
+                    "/v1/measurement/series?key=date_time&dropna=maybe",
+                ),
+                _get(
+                    "series with a wrong boundary",
+                    "/v1/measurement/series?key=date_time&boundary=loose",
+                ),
+                _get(
+                    "series with a wrong processing",
+                    "/v1/measurement/series?key=date_time&processing=cooked",
+                ),
+                _get("series with a key twice", "/v1/measurement/series?key=date_time&key=x"),
+                Step("value without parameters", "PUT", "/v1/measurement/value"),
+                Step(
+                    "value without a value",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-16T08:00:00Z&key=date_time",
+                ),
+                Step(
+                    "value not a number",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-16T08:00:00Z&key=date_time&value=abc",
+                ),
+                Step(
+                    "value with a wrong datetime",
+                    "PUT",
+                    "/v1/measurement/value?datetime=yesterday-ish&key=date_time&value=1",
+                ),
+                Step("range without key", "DELETE", "/v1/measurement/range"),
+                _get("samples without parameters", "/v1/measurement/samples"),
+                _get(
+                    "samples with a naive datetime",
+                    "/v1/measurement/samples?key=x&start=2026-09-16T00:00:00&end=2026-09-17T00:00:00",
+                ),
+                _get(
+                    "samples with a wrong datetime",
+                    "/v1/measurement/samples?key=x&start=tomorrow&end=2026-09-17T00:00:00Z",
+                ),
+                _get(
+                    "energy with interval zero",
+                    f"/v1/measurement/energy?key=x&{window}&interval_seconds=0",
+                ),
+                _get(
+                    "energy with a fractional interval",
+                    f"/v1/measurement/energy?key=x&{window}&interval_seconds=1.5",
+                ),
+                _get(
+                    "household without end", "/v1/measurement/household?start=2026-09-16T00:00:00Z"
+                ),
+                *_body_checks(
+                    "samples",
+                    "PUT",
+                    "/v1/measurement/samples",
+                    [sample],
+                    missing="value",
+                    wrong=("value", "1.0"),
+                ),
+                *_body_checks(
+                    "series",
+                    "PUT",
+                    "/v1/measurement/series?key=date_time",
+                    series,
+                    missing="data",
+                    wrong=("data", [1.0]),
+                ),
+                *_body_checks(
+                    "dataframe",
+                    "PUT",
+                    "/v1/measurement/dataframe",
+                    frame,
+                    missing="data",
+                    wrong=("dtypes", "float"),
+                ),
+                *_body_checks(
+                    "data",
+                    "PUT",
+                    "/v1/measurement/data",
+                    {"start_datetime": "2026-09-16T08:00:00+00:00"},
+                    wrong=("start_datetime", 5),
+                ),
+                *_body_checks(
+                    "battery capacity",
+                    "POST",
+                    "/v1/measurement/battery-capacity/bat1",
+                    capacity,
+                    missing="start",
+                    wrong=("start_soc_percentage", "twenty"),
+                ),
+            ),
+        ),
+        Scenario(
+            "b/prediction",
+            "Prediction requests that fail validation.",
+            (
+                _get(
+                    "providers with a wrong boolean", "/v1/prediction/providers?enabled=sometimes"
+                ),
+                _get("series without key", "/v1/prediction/series"),
+                _get(
+                    "series with a wrong datetime",
+                    "/v1/prediction/series?key=x&start_datetime=soon",
+                ),
+                _get("dataframe without keys", "/v1/prediction/dataframe"),
+                _get("list without key", "/v1/prediction/list"),
+                _get("list with a wrong interval", "/v1/prediction/list?key=x&interval=fortnight"),
+                Step(
+                    "import with a wrong boolean",
+                    "PUT",
+                    "/v1/prediction/import/PVForecastImport?force_enable=perhaps",
+                ),
+                *_body_checks(
+                    "import",
+                    "PUT",
+                    "/v1/prediction/import/PVForecastImport?force_enable=true",
+                    {"pvforecast_ac_power": [0.0, 1.0]},
+                    required=False,
+                ),
+                Step(
+                    "update with a wrong boolean",
+                    "POST",
+                    "/v1/prediction/update?force_update=yes-ish",
+                ),
+                Step(
+                    "update of an unknown provider", "POST", "/v1/prediction/update/NoSuchProvider"
+                ),
+                Step("range without key", "DELETE", "/v1/prediction/range"),
+                _get("comparisons with days zero", "/v1/prediction/pv-adaptive/comparisons?days=0"),
+                _get(
+                    "comparisons with too many days",
+                    "/v1/prediction/pv-adaptive/comparisons?days=31",
+                ),
+                _get(
+                    "comparisons with a negative since",
+                    "/v1/prediction/pv-adaptive/comparisons?since_ms=-1",
+                ),
+                *_body_checks(
+                    "pv-adaptive samples",
+                    "PUT",
+                    "/v1/prediction/pv-adaptive/samples",
+                    [sample],
+                    missing="key",
+                    wrong=("value", [1]),
+                ),
+            ),
+        ),
+        Scenario(
+            "b/config",
+            "Configuration requests that fail validation or the update of the configuration.",
+            (
+                Step("revert without backup id", "PUT", "/v1/config/revert"),
+                *_body_checks(
+                    "settings",
+                    "PUT",
+                    "/v1/config",
+                    {"general": {"latitude": 50.0}},
+                    wrong=("general", {"latitude": "north"}),
+                ),
+                Step(
+                    "settings with an unknown section",
+                    "PUT",
+                    "/v1/config",
+                    json={"parity": {"x": 1}},
+                ),
+                Step(
+                    "settings out of range",
+                    "PUT",
+                    "/v1/config",
+                    json={"general": {"latitude": 123.0}},
+                ),
+                Step("value of a wrong type", "PUT", "/v1/config/general/latitude", json="north"),
+                Step("value out of range", "PUT", "/v1/config/general/latitude", json=-91.0),
+                Step("value of an unknown key", "PUT", "/v1/config/general/parity", json=1),
+                Step(
+                    "value malformed",
+                    "PUT",
+                    "/v1/config/general/latitude",
+                    content=b"5x",
+                    content_type="application/json",
+                ),
+                Step("value without body", "PUT", "/v1/config/general/latitude"),
+                _get("unknown key", "/v1/config/general/parity"),
+                _get("unknown section", "/v1/config/parity"),
+                _get("index into a value", "/v1/config/general/latitude/0"),
+                _get("logging with a wrong limit", "/v1/logging/log?limit=many"),
+                _get("logging with a wrong tail", "/v1/logging/log?tail=often"),
+            ),
+        ),
+        Scenario(
+            "b/resource",
+            "Resource status requests that fail validation.",
+            (
+                _get("status without resource", "/v1/resource/status"),
+                Step("put without resource", "PUT", "/v1/resource/status", json=status),
+                *_body_checks(
+                    "status",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1",
+                    status,
+                    missing="values",
+                    wrong=("values", "1200"),
+                ),
+                Step(
+                    "status of an unknown type",
+                    "PUT",
+                    "/v1/resource/status?resource_id=bat1",
+                    json={**status, "type": "Parity"},
+                ),
+            ),
+        ),
+        Scenario(
+            "b/presence_profile",
+            "Absence and profile requests that fail validation.",
+            (
+                *_body_checks(
+                    "absence", "POST", "/v1/thermal/absences", absence, wrong=("start", "noon")
+                ),
+                Step(
+                    "absence ending before it starts",
+                    "POST",
+                    "/v1/thermal/absences",
+                    json={"start": absence["end"], "end": absence["start"]},
+                ),
+                Step(
+                    "put absence with extra field",
+                    "PUT",
+                    "/v1/thermal/absences/trip1",
+                    json={**absence, "parity": 1},
+                ),
+                Step("delete of an unknown absence", "DELETE", "/v1/thermal/absences/nothing"),
+                _get("profiles of an unknown kind", "/v1/profile/heatpump"),
+                _get("schema of an unknown kind", "/v1/profile/heatpump/schema"),
+                _get("unknown profile", "/v1/profile/battery/none"),
+                _get("profile with an invalid name", "/v1/profile/battery/.hidden"),
+                *_body_checks(
+                    "profile",
+                    "PUT",
+                    "/v1/profile/battery/parity-b",
+                    packaged("profile/battery/generic-lfp.json"),
+                    wrong=("chemistry", 5),
+                ),
+                Step(
+                    "profile named schema",
+                    "PUT",
+                    "/v1/profile/battery/schema",
+                    json=packaged("profile/battery/generic-lfp.json"),
+                ),
+                Step("delete of a packaged profile", "DELETE", "/v1/profile/battery/generic-lfp"),
+                Step("delete of an unknown profile", "DELETE", "/v1/profile/battery/none"),
+            ),
+            watch=("profile/*",),
+        ),
+        Scenario(
+            "b/energy_management",
+            "Energy management and optimization requests that fail validation.",
+            (
+                Step("run with a query", "POST", "/v1/energy-management/run?soc=50", json={}),
+                *_body_checks(
+                    "run",
+                    "POST",
+                    "/v1/energy-management/run",
+                    {"soc": {"bat1": 50.0}},
+                    wrong=("soc", [50]),
+                    required=False,
+                ),
+                Step(
+                    "run with a wrong forecast",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"forecasts": {"pv_forecast_wh": ["sun"]}},
+                ),
+                Step("configured run with a query", "POST", "/v1/optimize?ngen=1", json={}),
+                *_body_checks(
+                    "configured run",
+                    "POST",
+                    "/v1/optimize",
+                    {"soc": {"bat1": 50.0}},
+                    wrong=("start_solution", "x"),
+                    required=False,
+                ),
+                Step("hourly with start hour 24", "POST", "/optimize?start_hour=24", json=hourly),
+                Step(
+                    "hourly with a negative start hour",
+                    "POST",
+                    "/optimize?start_hour=-1",
+                    json=hourly,
+                ),
+                Step("hourly with a wrong ngen", "POST", "/optimize?ngen=many", json=hourly),
+                *_body_checks(
+                    "hourly",
+                    "POST",
+                    "/optimize",
+                    hourly,
+                    missing="ems",
+                    wrong=("temperature_forecast", "warm"),
+                ),
+            ),
+        ),
+        Scenario(
+            "b/legacy",
+            "Legacy requests that fail validation.",
+            (
+                _get("gesamtlast simple without year energy", "/gesamtlast_simple"),
+                _get(
+                    "gesamtlast simple with a wrong year energy",
+                    "/gesamtlast_simple?year_energy=lots",
+                ),
+                *_body_checks(
+                    "gesamtlast",
+                    "POST",
+                    "/gesamtlast",
+                    {"year_energy": 4000.0, "measured_data": [], "hours": 48},
+                    missing="hours",
+                    wrong=("hours", "48h"),
+                ),
+            ),
+            fixtures=NO_AKKUDOKTOR,
+        ),
+    ]
+
+
+def _config_file(name: str) -> bytes:
+    """A configuration file of ``tests/testdata`` as the bytes of ``EOS.config.json``."""
+    from parity import reference
+
+    return (reference.source_checkout() / "tests" / "testdata" / name).read_bytes()
+
+
+def _group_c() -> list[Scenario]:
+    return [
+        Scenario(
+            "c/lifecycle",
+            "The configuration life cycle from a fresh server: read; change single values "
+            "through PUT /v1/config/{path} (a value, null, a list, a list item, a section, an "
+            "invalid value) and through PUT /v1/config; save the file; change again; reset to "
+            "the file; save again. The file and its backups after every step.",
+            (
+                _get("config", "/v1/config"),
+                _get("section", "/v1/config/general"),
+                _get("value", "/v1/config/prediction/hours"),
+                Step("put value", "PUT", "/v1/config/prediction/hours", json=24),
+                Step("value as text", "PUT", "/v1/config/prediction/historic_hours", json="72"),
+                Step("null", "PUT", "/v1/config/general/timezone_override", json=None),
+                Step(
+                    "timezone", "PUT", "/v1/config/general/timezone_override", json="Europe/Lisbon"
+                ),
+                Step(
+                    "list",
+                    "PUT",
+                    "/v1/config/measurement/load_emr_keys",
+                    json=["load0_emr", "load1_emr"],
+                ),
+                Step(
+                    "put list item",
+                    "PUT",
+                    "/v1/config/measurement/load_emr_keys/1",
+                    json="load2_emr",
+                ),
+                _get("list item", "/v1/config/measurement/load_emr_keys/0"),
+                Step(
+                    "list item out of range",
+                    "PUT",
+                    "/v1/config/measurement/load_emr_keys/5",
+                    json="x",
+                ),
+                Step(
+                    "put section",
+                    "PUT",
+                    "/v1/config/elecprice",
+                    json={"charges_kwh": 0.21, "vat_rate": 1.19},
+                ),
+                Step("invalid value", "PUT", "/v1/config/elecprice/vat_rate", json=-1),
+                Step(
+                    "settings",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "general": {"latitude": 47.0, "longitude": 8.5},
+                        "ems": {"interval": 900.0},
+                    },
+                ),
+                _get("after settings", "/v1/config"),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("change after save", "PUT", "/v1/config/prediction/hours", json=36),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("value after reset", "/v1/config/prediction/hours"),
+                Step("settings again", "PUT", "/v1/config", json={"prediction": {"hours": 72}}),
+                Step("save again", "PUT", "/v1/config/file"),
+                _get("backups", "/v1/config/backup"),
+            ),
+        ),
+        Scenario(
+            "c/migration",
+            "A server started with the configuration file of version 0.1.0 of "
+            "tests/testdata/eos_config_minimal_0_1_0.json: the migrated file and its backup, "
+            "the backups listed, a revert to the backup, the file saved, reset.",
+            (
+                _get("config", "/v1/config"),
+                _get("backups", "/v1/config/backup"),
+                Step("change", "PUT", "/v1/config/general/latitude", json=10.0),
+                Step("revert", "PUT", "/v1/config/revert?backup_id=20260916082030"),
+                Step(
+                    "revert to an unknown backup",
+                    "PUT",
+                    "/v1/config/revert?backup_id=19990101000000",
+                ),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("backups at the end", "/v1/config/backup"),
+            ),
+            files=(("EOS.config.json", _config_file("eos_config_minimal_0_1_0.json")),),
+        ),
+        Scenario(
+            "c/unreadable",
+            "A server started with a configuration file that is no JSON: the default "
+            "configuration, the file kept; saving keeps a copy of the unreadable file.",
+            (
+                _get("config", "/v1/config"),
+                Step("change", "PUT", "/v1/config/general/latitude", json=51.0),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("latitude", "/v1/config/general/latitude"),
+            ),
+            files=(("EOS.config.json", b'{"general": {"latitude": 50.0,'),),
+        ),
+        Scenario(
+            "c/secrets",
+            "Credentials: one from the environment, one written through the API; masked in "
+            "every answer, kept when the mask is written back, and in the saved file.",
+            (
+                _get("config", "/v1/config/elecprice/tibber"),
+                Step(
+                    "token",
+                    "PUT",
+                    "/v1/config/pvforecast/homeassistant/token",
+                    json="example-credential",
+                ),
+                _get("token back", "/v1/config/pvforecast/homeassistant/token"),
+                Step("mask back", "PUT", "/v1/config/pvforecast/homeassistant/token", json="***"),
+                Step(
+                    "section with the mask",
+                    "PUT",
+                    "/v1/config/elecprice/tibber",
+                    json={"access_token": "***"},
+                ),
+                _get("section", "/v1/config/pvforecast/homeassistant"),
+                Step(
+                    "dsn",
+                    "PUT",
+                    "/v1/config/database/dsn",
+                    json="postgresql://user:pw@localhost/eos",
+                ),
+                _get("dsn back", "/v1/config/database/dsn"),
+                Step("save", "PUT", "/v1/config/file"),
+            ),
+            environment=(
+                ("EOS_ELECPRICE__TIBBER__ACCESS_TOKEN", "example-environment-credential"),
+            ),
+        ),
+        Scenario(
+            "c/environment",
+            "Settings from the environment: shown in the configuration, a PUT overrides them "
+            "until a reset, and the saved file.",
+            (
+                _get("config", "/v1/config/general"),
+                Step("override", "PUT", "/v1/config/general/latitude", json=40.0),
+                Step("save", "PUT", "/v1/config/file"),
+                Step("reset", "POST", "/v1/config/reset"),
+                _get("after reset", "/v1/config/general"),
+            ),
+            environment=(("EOS_GENERAL__LATITUDE", "45.5"), ("EOS_PREDICTION__HOURS", "24")),
+        ),
+    ]
+
+
+LOG_FILE = (
+    b'{"time": "2026-09-16T08:00:00.000000+00:00", "level": {"name": "INFO"}, '
+    b'"message": "plan 1 ready"}\n'
+    b'{"time": "2026-09-16T08:05:00.000000+00:00", "level": {"name": "WARNING"}, '
+    b'"message": "battery bat1 slow"}\n'
+    b"not a JSON line\n"
+    b"\n"
+    b'{"time": "2026-09-16T08:15:00.000000+00:00", "level": {"name": "INFO"}, '
+    b'"message": "plan 2 ready"}\n'
+)
+
+MEASUREMENT_SETTINGS = {
+    "load_emr_keys": ["load0_emr"],
+    "grid_import_emr_keys": ["grid_import_emr"],
+    "channels": {
+        "grid_power_w": {
+            "quantity": "power",
+            "unit": "W",
+            "integration_method": "hold",
+            "max_gap_seconds": 3600,
+        },
+        "room_temp": {"quantity": "temperature", "unit": "degC"},
+    },
+}
+
+
+def _group_d() -> list[Scenario]:
+    q = "%2B"
+    readings = {f"2026-09-16T0{hour}:00:00+00:00": 1000.0 + 0.4 * hour for hour in range(8)}
+    samples = [
+        {
+            "date_time": f"2026-09-16T0{hour}:00:00+00:00",
+            "key": "grid_power_w",
+            "value": 500.0 + 25.0 * hour,
+        }
+        for hour in range(8)
+    ]
+    battery_samples = [
+        {
+            "date_time": f"2026-09-16T0{hour}:00:00+00:00",
+            "key": "bat_dc_power_w",
+            "value": 900.0 + 50.0 * hour,
+        }
+        for hour in range(9)
+    ]
+    anchors = {
+        "start": "2026-09-16T00:00:00+00:00",
+        "end": "2026-09-16T08:00:00+00:00",
+        "start_soc_percentage": 20.0,
+        "soc_reference": "bms",
+    }
+    samples[3]["quality"] = {"status": "estimated"}
+    samples[5]["value"] = None
+    samples[5]["quality"] = {"status": "unavailable"}
+    window = f"start=2026-09-16T00:00:00{q}00:00&end=2026-09-16T08:00:00{q}00:00"
+    series = "/v1/measurement/series?key=load0_emr"
+    prediction = {
+        "pvforecast_ac_power": [float(10 * hour) for hour in range(48)],
+        "pvforecast_dc_power": [float(11 * hour) for hour in range(48)],
+    }
+    return [
+        Scenario(
+            "d/measurement",
+            "Measurements: configure keys and channels, put values singly, as series, as "
+            "data frame, as data and as samples with quality, read them back raw and "
+            "resampled in every offered form, as samples and energy, delete a range.",
+            (
+                Step("configure", "PUT", "/v1/config/measurement", json=MEASUREMENT_SETTINGS),
+                _get("keys", "/v1/measurement/keys"),
+                Step(
+                    "value",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-15T22:00:00%2B00:00&key=load0_emr&value=999.5",
+                ),
+                Step(
+                    "value as text",
+                    "PUT",
+                    "/v1/measurement/value?datetime=2026-09-15T23:30:00Z&key=load0_emr&value=999.75",
+                ),
+                Step(
+                    "series",
+                    "PUT",
+                    "/v1/measurement/series?key=load0_emr",
+                    json={"data": readings, "dtype": "float64", "tz": "UTC"},
+                ),
+                _get("raw", series),
+                _get(
+                    "raw in a range",
+                    f"{series}&start_datetime=2026-09-16T02:00:00Z&end_datetime=2026-09-16T05:00:00Z",
+                ),
+                _get("resampled", f"{series}&processing=resampled"),
+                _get(
+                    "resampled 30 minutes",
+                    f"{series}&processing=resampled&interval=30%20minutes&start_datetime=2026-09-16T00:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+                ),
+                _get(
+                    "resampled first ffill",
+                    f"{series}&processing=resampled&interval=2%20hours&resample_method=first&fill_method=ffill",
+                ),
+                _get(
+                    "resampled interval mean strict",
+                    f"{series}&processing=resampled&interval=1%20hour&resample_method=interval_mean&boundary=strict&start_datetime=2026-09-16T01:00:00Z&end_datetime=2026-09-16T06:00:00Z",
+                ),
+                _get(
+                    "resampled aligned",
+                    f"{series}&processing=resampled&interval=15%20minutes&align_to_interval=true&start_datetime=2026-09-16T01:07:00Z&end_datetime=2026-09-16T02:07:00Z",
+                ),
+                _get(
+                    "resampled bfill without dropna",
+                    f"{series}&processing=resampled&interval=45%20minutes&fill_method=bfill&dropna=false&start_datetime=2026-09-16T00:00:00Z&end_datetime=2026-09-16T03:00:00Z",
+                ),
+                Step(
+                    "dataframe",
+                    "PUT",
+                    "/v1/measurement/dataframe",
+                    json={
+                        "data": {
+                            "2026-09-16T08:00:00+00:00": {
+                                "load0_emr": 1003.5,
+                                "grid_import_emr": 50.0,
+                            },
+                            "2026-09-16T09:00:00+00:00": {
+                                "load0_emr": 1004.0,
+                                "grid_import_emr": 50.25,
+                            },
+                        },
+                        "dtypes": {"load0_emr": "float64", "grid_import_emr": "float64"},
+                        "tz": "UTC",
+                        "datetime_columns": [],
+                    },
+                ),
+                Step(
+                    "data",
+                    "PUT",
+                    "/v1/measurement/data",
+                    json={
+                        "start_datetime": "2026-09-16T10:00:00+00:00",
+                        "interval": "1 hour",
+                        "grid_import_emr": [50.5, 51.0, None],
+                    },
+                ),
+                _get("grid import", "/v1/measurement/series?key=grid_import_emr"),
+                Step("samples", "PUT", "/v1/measurement/samples", json=samples),
+                _get("samples back", f"/v1/measurement/samples?key=grid_power_w&{window}"),
+                _get(
+                    "energy",
+                    f"/v1/measurement/energy?key=grid_power_w&{window}&interval_seconds=3600",
+                ),
+                _get(
+                    "energy of a meter",
+                    f"/v1/measurement/energy?key=load0_emr&{window}&interval_seconds=7200",
+                ),
+                _get("samples series", "/v1/measurement/series?key=grid_power_w"),
+                Step(
+                    "delete a range",
+                    "DELETE",
+                    "/v1/measurement/range?key=load0_emr&start_datetime=2026-09-16T02:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+                ),
+                _get("after delete", series),
+                Step("delete everything", "DELETE", "/v1/measurement/range?key=grid_import_emr"),
+                Step("database save", "POST", "/v1/admin/database/save"),
+                _get("database stats", "/v1/admin/database/stats"),
+            ),
+        ),
+        Scenario(
+            "d/battery_capacity",
+            "Battery capacity from two SoC anchors and a DC power channel: estimate, store, "
+            "read the stored estimate, a too small SoC change.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config",
+                    json={
+                        "measurement": {
+                            "channels": {
+                                "bat_dc_power_w": {
+                                    "quantity": "power",
+                                    "unit": "W",
+                                    "integration_method": "hold",
+                                    "max_gap_seconds": 3600,
+                                }
+                            }
+                        },
+                        "devices": {
+                            "batteries": {
+                                "bat1": {
+                                    **BATTERY,
+                                    "capacity_estimation": {
+                                        "power_key": "bat_dc_power_w",
+                                        "positive_power": "charging",
+                                    },
+                                }
+                            }
+                        },
+                    },
+                ),
+                Step("samples", "PUT", "/v1/measurement/samples", json=battery_samples),
+                Step("estimate", "POST", "/v1/measurement/battery-capacity/bat1", json=anchors),
+                Step(
+                    "estimate and store",
+                    "POST",
+                    "/v1/measurement/battery-capacity/bat1",
+                    json={**anchors, "store_estimate": True},
+                ),
+                _get("stored", "/v1/config/devices/batteries/bat1/capacity_estimate"),
+                Step(
+                    "too small a change",
+                    "POST",
+                    "/v1/measurement/battery-capacity/bat1",
+                    json={**anchors, "start_soc_percentage": 90.0},
+                ),
+            ),
+        ),
+        Scenario(
+            "d/household",
+            "The household energy balance from typed power channels.",
+            (
+                Step(
+                    "configure without topology",
+                    "PUT",
+                    "/v1/config/measurement",
+                    json={
+                        **MEASUREMENT_SETTINGS,
+                        "household": {"inputs": [{"key": "grid_power_w", "role": "grid"}]},
+                    },
+                ),
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config/measurement",
+                    json={
+                        **MEASUREMENT_SETTINGS,
+                        "household": {
+                            "topology": "separate_ac",
+                            "inputs": [{"key": "grid_power_w", "branch": "mains", "role": "grid"}],
+                        },
+                    },
+                ),
+                Step("samples", "PUT", "/v1/measurement/samples", json=samples),
+                _get("household", f"/v1/measurement/household?{window}&interval_seconds=7200"),
+            ),
+        ),
+        Scenario(
+            "d/prediction",
+            "Prediction data: enable the import provider, import 48 hourly values from local "
+            "midnight, read them back as keys, series (raw and resampled), list and data "
+            "frame, delete a range.",
+            (
+                Step(
+                    "configure",
+                    "PUT",
+                    "/v1/config/pvforecast",
+                    json={"provider": "PVForecastImport"},
+                ),
+                _get("enabled providers", "/v1/prediction/providers?enabled=true"),
+                Step("import", "PUT", "/v1/prediction/import/PVForecastImport", json=prediction),
+                _get("keys", "/v1/prediction/keys"),
+                _get("series", "/v1/prediction/series?key=pvforecast_ac_power"),
+                _get(
+                    "series resampled",
+                    "/v1/prediction/series?key=pvforecast_ac_power&processing=resampled&interval=2%20hours",
+                ),
+                _get("list", "/v1/prediction/list?key=pvforecast_ac_power"),
+                _get(
+                    "list 15 minutes",
+                    "/v1/prediction/list?key=pvforecast_ac_power&interval=15%20minutes&start_datetime=2026-09-16T10:00:00%2B02:00&end_datetime=2026-09-16T12:00:00%2B02:00",
+                ),
+                _get(
+                    "dataframe",
+                    "/v1/prediction/dataframe?keys=pvforecast_ac_power&keys=pvforecast_dc_power&end_datetime=2026-09-16T16:00:00%2B02:00",
+                ),
+                Step(
+                    "delete a range",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power&start_datetime=2026-09-16T12:00:00%2B02:00&end_datetime=2026-09-16T14:00:00%2B02:00",
+                ),
+                _get(
+                    "list after delete",
+                    "/v1/prediction/list?key=pvforecast_ac_power&end_datetime=2026-09-16T16:00:00%2B02:00",
+                ),
+                Step(
+                    "import as data frame",
+                    "PUT",
+                    "/v1/prediction/import/PVForecastImport",
+                    json={
+                        "data": {"2026-09-16T12:00:00+02:00": {"pvforecast_ac_power": 5.5}},
+                        "dtypes": {"pvforecast_ac_power": "float64"},
+                        "tz": "Europe/Berlin",
+                    },
+                ),
+                _get(
+                    "list after the data frame",
+                    "/v1/prediction/list?key=pvforecast_ac_power&end_datetime=2026-09-16T16:00:00%2B02:00",
+                ),
+                Step("database save", "POST", "/v1/admin/database/save"),
+            ),
+        ),
+    ]
+
+
+BATTERY = {
+    "profile_adjustment": {"nominal_capacity_wh": 8000, "max_charge_power_w": 5000},
+    "charge_rates": [0.0, 0.25, 0.5, 0.75, 1.0],
+    "min_soc_percentage": 10,
+}
+INVERTER = {"battery_id": "bat1", "profile_adjustment": {"nominal_power_w": 8000}}
+
+
+def _forecasts() -> dict[str, list[float]]:
+    """The four hourly forecast series of tests/testdata/genetic/optimize_input_1.json."""
+    ems = testdata("genetic/optimize_input_1.json")["ems"]
+    tariff = ems["einspeiseverguetung_euro_pro_wh"]
+    pv = list(ems["pv_prognose_wh"])
+    return {
+        "pv_forecast_wh": pv,
+        "total_load": list(ems["gesamtlast"]),
+        "electricity_price_per_wh": list(ems["strompreis_euro_pro_wh"]),
+        "feed_in_tariff_per_wh": list(tariff)
+        if isinstance(tariff, list)
+        else [float(tariff)] * len(pv),
+    }
+
+
+def _group_e() -> list[Scenario]:
+    settings = {
+        "prediction": {"hours": 48},
+        "optimization": {
+            "horizon_hours": 24,
+            "tail_horizon_hours": 0,
+            "terminal_value_mode": "FIXED",
+            "interval_sec": 3600,
+        },
+        "devices": {"batteries": {"bat1": BATTERY}, "inverters": {"inv1": INVERTER}},
+    }
+    forecasts = _forecasts()
+    compat = {
+        "soc": {"bat1": 55.0},
+        "forecasts": {
+            "pv_prognose_wh": forecasts["pv_forecast_wh"],
+            "gesamtlast": forecasts["total_load"],
+            "strompreis_euro_pro_wh": forecasts["electricity_price_per_wh"],
+            "einspeiseverguetung_euro_pro_wh": forecasts["feed_in_tariff_per_wh"],
+        },
+    }
+    results = (
+        _get("plan", "/v1/energy-management/plan"),
+        _get("solution", "/v1/energy-management/optimization/solution"),
+        _get("ohmrakel42", "/v1/energy-management/optimization/solution/OHMRAKEL42"),
+        _get("genetic", "/v1/energy-management/optimization/solution/GENETIC"),
+        _get("genetic0", "/v1/energy-management/optimization/solution/GENETIC0"),
+        _get("genetic pdf", "/v1/energy-management/optimization/solution/GENETIC/pdf"),
+        _get("thermal plan", "/v1/energy-management/thermal-plan"),
+        _get("health", "/v1/health", exclude=(PID,)),
+    )
+    return [
+        Scenario(
+            "e/run",
+            "An optimization run end to end on one battery with one inverter, hourly over 24 "
+            "hours, with the forecasts of tests/testdata/genetic/optimize_input_1.json in the "
+            "run request: the plan, the solution in every format, the report, the status of "
+            "the resources, a second run starting from the first plan.",
+            (
+                Step("configure", "PUT", "/v1/config", json=settings),
+                Step(
+                    "run",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={"soc": {"bat1": 55.0}, "forecasts": forecasts},
+                ),
+                *(step for step in results),
+                _get("battery status", "/v1/resource/status?resource_id=bat1"),
+                Step(
+                    "run with a changed device",
+                    "POST",
+                    "/v1/energy-management/run",
+                    json={
+                        "soc": {"bat1": 30.0},
+                        "forecasts": forecasts,
+                        "changed_devices": ["bat1"],
+                    },
+                ),
+                Step("plan after the second run", "GET", "/v1/energy-management/plan"),
+            ),
+        ),
+        Scenario(
+            "e/compatibility",
+            "The configured compatibility run (POST /v1/optimize) on the same configuration "
+            "with the German forecast names, then the solutions it publishes.",
+            (
+                Step("configure", "PUT", "/v1/config", json=settings),
+                Step("optimize", "POST", "/v1/optimize", json=compat),
+                *(
+                    Step(
+                        f"after optimize: {step.label}",
+                        step.method,
+                        step.target,
+                        exclude=step.exclude,
+                    )
+                    for step in results
+                ),
+                Step(
+                    "optimize with too short forecasts",
+                    "POST",
+                    "/v1/optimize",
+                    json={"soc": {"bat1": 55.0}, "forecasts": {"pv_prognose_wh": [0.0]}},
+                ),
+            ),
+        ),
+    ]
+
+
+def _group_f() -> list[Scenario]:
+    prices = json.dumps(testdata("elecpriceforecast_akkudoktor_1.json")).encode("utf-8")
+    pv = json.dumps(testdata("pv_forecast_input_1.json")).encode("utf-8")
+    measured = [
+        {"time": f"2024-12-09T{hour:02d}:00:00+01:00", "Last": 0.25 + 0.125 * (hour % 5)}
+        for hour in range(24)
+    ]
+    hourly = testdata("genetic0/optimize_input_1.json")
+    hourly2 = testdata("genetic0/optimize_input_2.json")
+    plane = {
+        "peakpower": 5.0,
+        "surface_azimuth": 180.0,
+        "surface_tilt": 30.0,
+        "inverter_paco": 5000,
+    }
+    return [
+        Scenario(
+            "f/strompreis",
+            "GET /strompreis with the Akkudoktor price answer of "
+            "tests/testdata/elecpriceforecast_akkudoktor_1.json, at its date.",
+            (
+                _get("strompreis", "/strompreis"),
+                _get("config after", "/v1/config/elecprice"),
+                _get("strompreis again", "/strompreis"),
+            ),
+            now="2024-12-10T08:20:30.123456+00:00",
+            fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),
+        ),
+        Scenario(
+            "f/pvforecast",
+            "GET /pvforecast with one configured plane and the Akkudoktor forecast answer of "
+            "tests/testdata/pv_forecast_input_1.json, at its date.",
+            (
+                Step("configure", "PUT", "/v1/config/pvforecast", json={"planes": [plane]}),
+                _get("pvforecast", "/pvforecast"),
+            ),
+            now="2024-10-08T08:20:30.123456+00:00",
+            fixtures=(Fixture("GET", AKKUDOKTOR_FORECAST, body=pv),),
+        ),
+        Scenario(
+            "f/load",
+            "The legacy load predictions: POST /gesamtlast with a day of measured hourly "
+            "energy and GET /gesamtlast_simple.",
+            (
+                Step(
+                    "gesamtlast",
+                    "POST",
+                    "/gesamtlast",
+                    json={"year_energy": 4000.0, "measured_data": measured, "hours": 48},
+                ),
+                _get("measurement after", "/v1/measurement/series?key=gesamtlast_emr"),
+                _get("gesamtlast simple", "/gesamtlast_simple?year_energy=3500000"),
+                Step(
+                    "gesamtlast with a bad time",
+                    "POST",
+                    "/gesamtlast",
+                    json={
+                        "year_energy": 4000.0,
+                        "measured_data": [{"time": "later", "Last": 1.0}],
+                        "hours": 48,
+                    },
+                ),
+                Step(
+                    "gesamtlast without Last",
+                    "POST",
+                    "/gesamtlast",
+                    json={
+                        "year_energy": 4000.0,
+                        "measured_data": [{"time": "2024-12-09T00:00:00+01:00"}],
+                        "hours": 48,
+                    },
+                ),
+            ),
+            now="2024-12-10T08:20:30.123456+00:00",
+            fixtures=(Fixture("GET", AKKUDOKTOR_PRICES, body=prices),),
+        ),
+        Scenario(
+            "f/optimize",
+            "The hourly legacy optimization POST /optimize with the requests of "
+            "tests/testdata/genetic0, with and without start hour, its report "
+            "/visualization_results.pdf and the GENETIC0 solution.",
+            (
+                Step("optimize", "POST", "/optimize?start_hour=10&ngen=10", json=hourly),
+                _get("report", "/visualization_results.pdf"),
+                _get("genetic0", "/v1/energy-management/optimization/solution/GENETIC0"),
+                Step("optimize second input", "POST", "/optimize", json=hourly2),
+                _get("report of the second", "/visualization_results.pdf"),
+                _get(
+                    "genetic0 of the second", "/v1/energy-management/optimization/solution/GENETIC0"
+                ),
+                Step("optimize at hour 0", "POST", "/optimize?start_hour=0", json=hourly),
+            ),
+        ),
+    ]
+
+
+@functools.cache
+def scenarios() -> tuple[Scenario, ...]:
+    """All scenarios, in the order of their groups."""
+    found = [*_group_a(), *_group_b(), *_group_c(), *_group_d(), *_group_e(), *_group_f()]
+    names = [scenario.name for scenario in found]
+    if len(set(names)) != len(names):
+        raise ValueError("a case name is used twice")
+    return tuple(found)

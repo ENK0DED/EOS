@@ -1,0 +1,2231 @@
+{
+ "format": "eos-rest/1",
+ "case": "b/measurement",
+ "description": "Measurement requests that fail validation: missing and wrong query parameters, and every body variant of the body operations.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "series without key",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong fill method",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&fill_method=cubic",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong resample method",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&resample_method=max",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong boolean",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&dropna=maybe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong boundary",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&boundary=loose",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong processing",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&processing=cooked",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a key twice",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=date_time&key=x",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement series retrieval failed\",\"status\":404,\"detail\":\"Key 'x' not found in measurementss\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value without parameters",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value without a value",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?datetime=2026-09-16T08:00:00Z&key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value not a number",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?datetime=2026-09-16T08:00:00Z&key=date_time&value=abc",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value merge failed\",\"status\":400,\"detail\":\"Value 'abc' cannot be converted to float\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value with a wrong datetime",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?datetime=yesterday-ish&key=date_time&value=1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "155"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement value merge failed\",\"status\":400,\"detail\":\"Invalid datetime 'yesterday-ish'\",\"instance\":\"/v1/measurement/value\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "range without key",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/measurement/range",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/range\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples without parameters",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples with a naive datetime",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/samples?key=x&start=2026-09-16T00:00:00&end=2026-09-17T00:00:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples with a wrong datetime",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/samples?key=x&start=tomorrow&end=2026-09-17T00:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "energy with interval zero",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/energy?key=x&start=2026-09-16T00:00:00%2B02:00&end=2026-09-17T00:00:00%2B02:00&interval_seconds=0",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/energy\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "energy with a fractional interval",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/energy?key=x&start=2026-09-16T00:00:00%2B02:00&end=2026-09-17T00:00:00%2B02:00&interval_seconds=1.5",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/energy\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "household without end",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/household?start=2026-09-16T00:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/household\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "89"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0,\"parity_extra\":1}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: missing field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "60"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\"}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "74"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":\"1.0\"}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "146"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":1.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":1.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "88"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":1.0},\"dtype\":\"float64\",\"tz\":\"UTC\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "97"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"1970-01-01T00:00:01Z\":\"1970-01-01T00:00:01Z\"},\"dtype\":\"datetime64[us, UTC]\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: missing field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "30"]
+    ],
+    "body": {
+     "text": "{\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "43"]
+    ],
+    "body": {
+     "text": "{\"data\":[1.0],\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=date_time",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "145"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":{\"x\":1.0}},\"dtypes\":{},\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":{\"x\":1.0}},\"dtypes\":{},\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "88"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":{\"x\":1.0}},\"dtypes\":{},\"tz\":\"UTC\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "282"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Measurement dataframe merge failed\",\"status\":400,\"detail\":\"Error processing column 'date_time': akkudoktoreos.measurement.measurement.MeasurementDataRecord() got multiple values for keyword argument 'date_time'\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: missing field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "24"]
+    ],
+    "body": {
+     "text": "{\"dtypes\":{},\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "76"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":{\"x\":1.0}},\"dtypes\":\"float\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "148"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "46"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-09-16T08:00:00+00:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "46"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-09-16T08:00:00+00:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "63"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-09-16T08:00:00+00:00\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "20"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":5}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/data\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: malformed json",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: json of another type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: wrong content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "152"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-15T00:00:00+02:00\",\"end\":\"2026-09-16T00:00:00+02:00\",\"start_soc_percentage\":20.0,\"end_soc_percentage\":80.0,\"soc_reference\":\"bat1_soc\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: form content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: no content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "152"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-15T00:00:00+02:00\",\"end\":\"2026-09-16T00:00:00+02:00\",\"start_soc_percentage\":20.0,\"end_soc_percentage\":80.0,\"soc_reference\":\"bat1_soc\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: extra field",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "169"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-15T00:00:00+02:00\",\"end\":\"2026-09-16T00:00:00+02:00\",\"start_soc_percentage\":20.0,\"end_soc_percentage\":80.0,\"soc_reference\":\"bat1_soc\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: missing field",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "116"]
+    ],
+    "body": {
+     "text": "{\"end\":\"2026-09-16T00:00:00+02:00\",\"start_soc_percentage\":20.0,\"end_soc_percentage\":80.0,\"soc_reference\":\"bat1_soc\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: wrong type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "156"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-15T00:00:00+02:00\",\"end\":\"2026-09-16T00:00:00+02:00\",\"start_soc_percentage\":\"twenty\",\"end_soc_percentage\":80.0,\"soc_reference\":\"bat1_soc\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: no body",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "battery capacity: empty json body",
+   "request": {
+    "method": "POST",
+    "target": "/v1/measurement/battery-capacity/bat1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "160"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/measurement/battery-capacity/bat1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}

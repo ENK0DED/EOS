@@ -1,0 +1,314 @@
+{
+ "format": "eos-rest/1",
+ "case": "a/logging_file",
+ "description": "GET /v1/logging/log on a log file of the case (file logging stays off, so the server does not write to it): every filter once, a bad time.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {
+   "output/eos.log": {
+    "text": "{\"time\": \"2026-09-16T08:00:00.000000+00:00\", \"level\": {\"name\": \"INFO\"}, \"message\": \"plan 1 ready\"}\n{\"time\": \"2026-09-16T08:05:00.000000+00:00\", \"level\": {\"name\": \"WARNING\"}, \"message\": \"battery bat1 slow\"}\nnot a JSON line\n\n{\"time\": \"2026-09-16T08:15:00.000000+00:00\", \"level\": {\"name\": \"INFO\"}, \"message\": \"plan 2 ready\"}\n"
+   }
+  },
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "log",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "288"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "limit",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?limit=2",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "195"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "level",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?level=warning",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "102"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "contains",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?contains=BATTERY",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "102"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "regex",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?regex=%5Eplan%20%5Cd",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "187"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:15:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 2 ready\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "time window",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?from_time=2026-09-16T08:00:30Z&to_time=2026-09-16T08:10:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "102"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "tail",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?tail=true&limit=2",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "195"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"time\":\"2026-09-16T08:00:00.000000+00:00\",\"level\":{\"name\":\"INFO\"},\"message\":\"plan 1 ready\"},{\"time\":\"2026-09-16T08:05:00.000000+00:00\",\"level\":{\"name\":\"WARNING\"},\"message\":\"battery bat1 slow\"}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "bad time",
+   "request": {
+    "method": "GET",
+    "target": "/v1/logging/log?from_time=yesterday",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 400,
+    "headers": [
+     ["content-length", "169"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Error on log retrieval\",\"status\":400,\"detail\":\"Invalid date/time format: Unable to parse string [yesterday]\",\"instance\":\"/v1/logging/log\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}

@@ -1,0 +1,992 @@
+{
+ "format": "eos-rest/1",
+ "case": "b/prediction",
+ "description": "Prediction requests that fail validation.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "providers with a wrong boolean",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/providers?enabled=sometimes",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "147"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/providers\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series without key",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/series",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series with a wrong datetime",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/series?key=x&start_datetime=soon",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "174"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction datetime range series retrieval failed\",\"status\":404,\"detail\":\"Key 'x' not found in predictions\",\"instance\":\"/v1/prediction/series\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe without keys",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "147"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/dataframe\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "list without key",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/list",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "142"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/list\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "list with a wrong interval",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/list?key=x&interval=fortnight",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "155"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction list retrieval failed\",\"status\":404,\"detail\":\"Key 'x' not found in predictions\",\"instance\":\"/v1/prediction/list\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import with a wrong boolean",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=perhaps",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "33"]
+    ],
+    "body": {
+     "text": "{\"pvforecast_ac_power\":[0.0,1.0]}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "33"]
+    ],
+    "body": {
+     "text": "{\"pvforecast_ac_power\":[0.0,1.0]}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/import/PVForecastImport\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "import: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/import/PVForecastImport?force_enable=true",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "50"]
+    ],
+    "body": {
+     "text": "{\"pvforecast_ac_power\":[0.0,1.0],\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "0"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "update with a wrong boolean",
+   "request": {
+    "method": "POST",
+    "target": "/v1/prediction/update?force_update=yes-ish",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/update\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "update of an unknown provider",
+   "request": {
+    "method": "POST",
+    "target": "/v1/prediction/update/NoSuchProvider",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "168"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Prediction update failed\",\"status\":404,\"detail\":\"Provider 'NoSuchProvider' not found.\",\"instance\":\"/v1/prediction/update/NoSuchProvider\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "range without key",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/prediction/range",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/range\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "comparisons with days zero",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/pv-adaptive/comparisons?days=0",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "comparisons with too many days",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/pv-adaptive/comparisons?days=31",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "comparisons with a negative since",
+   "request": {
+    "method": "GET",
+    "target": "/v1/prediction/pv-adaptive/comparisons?since_ms=-1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "161"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/comparisons\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "89"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":1.0,\"parity_extra\":1}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: missing field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "55"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"value\":1.0}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "72"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T08:00:00+00:00\",\"key\":\"load0_mr\",\"value\":[1]}]"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "pv-adaptive samples: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/prediction/pv-adaptive/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "157"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/prediction/pv-adaptive/samples\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}

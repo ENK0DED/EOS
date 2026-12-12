@@ -1,0 +1,881 @@
+{
+ "format": "eos-rest/1",
+ "case": "d/measurement",
+ "description": "Measurements: configure keys and channels, put values singly, as series, as data frame, as data and as samples with quality, read them back raw and resampled in every offered form, as samples and energy, delete a range.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [],
+  "watch": ["EOS.config.json", "EOS.config.*"]
+ },
+ "startup": {
+  "files": {
+   "EOS.config.json": {
+    "text": "{ \"general\": { \"version\": \"0.4.0rc7.dev2612111285354784\" } }"
+   }
+  },
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "configure",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/config/measurement",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "238"]
+    ],
+    "body": {
+     "text": "{\"load_emr_keys\":[\"load0_emr\"],\"grid_import_emr_keys\":[\"grid_import_emr\"],\"channels\":{\"grid_power_w\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":3600},\"room_temp\":{\"quantity\":\"temperature\",\"unit\":\"degC\"}}}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "9424"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"general\":{\"config_save_mode\":\"AUTOMATIC\",\"config_save_interval_sec\":60,\"version\":\"0.4.0rc7.dev2612111285354784\",\"data_folder_path\":\"@EOS_PARITY_ROOT@\",\"data_output_subpath\":\"output\",\"latitude\":52.52,\"longitude\":13.405,\"timezone_override\":null,\"timezone\":\"Europe/Berlin\",\"data_output_path\":\"@EOS_PARITY_ROOT@/output\",\"config_folder_path\":\"@EOS_PARITY_ROOT@\",\"config_file_path\":\"@EOS_PARITY_ROOT@/EOS.config.json\"},\"cache\":{\"subpath\":\"cache\",\"cleanup_interval\":300.0},\"database\":{\"provider\":null,\"compression_level\":9,\"initial_load_window_h\":null,\"keep_duration_h\":null,\"autosave_interval_sec\":10,\"compaction_interval_sec\":3600,\"batch_size\":100,\"providers\":[\"LMDB\",\"SQLite\",\"NoDB\"]},\"ems\":{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]},\"logging\":{\"api_level\":null,\"console_level\":\"INFO\",\"file_level\":null,\"file_path\":\"@EOS_PARITY_ROOT@/output/eos.log\"},\"devices\":{\"batteries\":null,\"max_batteries\":null,\"electric_vehicles\":null,\"max_electric_vehicles\":null,\"inverters\":null,\"max_inverters\":null,\"home_appliances\":{},\"max_home_appliances\":null,\"heat_sources\":{},\"grid_connection\":{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0},\"measurement_keys\":[]},\"thermal\":{\"mode\":\"off\",\"zones\":{},\"tracking\":{\"enabled\":false,\"operation\":\"pilot\",\"zone_id\":null,\"minimum_temperature_c\":18.0,\"occupied_tolerance_c\":0.3,\"max_increase_c\":0.5,\"maximum_preheat_temperature_c\":30.0,\"max_decrease_c\":0.5,\"cold_guard_below_manual_c\":0.25,\"measured_room_ceiling_above_manual_c\":0.5,\"lease_seconds\":150,\"operator_max_age_seconds\":90,\"room_max_age_seconds\":180,\"presence_max_age_seconds\":90,\"source_max_age_seconds\":1800,\"absence_delay_seconds\":1800},\"planning_time_limit_seconds\":60.0,\"electric_power_block_seconds\":1800,\"solver_process_memory_limit_mb\":1024,\"solver_process_grace_seconds\":5.0,\"pattern_polish_seconds\":0.0,\"plan_ttl_seconds\":1800,\"absence_delay_seconds\":1800,\"measurement_max_age_seconds\":180,\"presence_max_age_seconds\":90},\"measurement\":{\"historic_hours\":17520,\"channels\":{\"grid_power_w\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":3600,\"interval_seconds\":null,\"timestamp_reference\":null},\"room_temp\":{\"quantity\":\"temperature\",\"unit\":\"degC\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"load0_emr\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":[\"grid_import_emr\"],\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"grid_import_emr\",\"grid_power_w\",\"load0_emr\",\"room_temp\"]},\"optimization\":{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]},\"prediction\":{\"hours\":48,\"historic_hours\":48},\"presence\":{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120},\"elecfee\":{\"provider\":null,\"elecfeefixed\":{\"consumption_amt_kwh\":{\"windows\":[]},\"consumption_percent_amt\":{\"windows\":[]},\"feedin_amt_kwh\":{\"windows\":[]},\"feedin_percent_amt\":{\"windows\":[]}},\"elecfeeimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"ElecFeeFixed\",\"ElecFeeImport\"]},\"elecprice\":{\"provider\":null,\"akkudoktor\":{},\"elecpricefixed\":{\"elecprice_marketprice_amt_kwh\":{\"windows\":[]}},\"elecpriceimport\":{\"import_file_path\":null,\"import_json\":null},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{\"filter_id\":4169,\"region\":\"DE\"},\"tibber\":{\"access_token\":null,\"home_id\":null},\"providers\":[\"ElecPriceAkkudoktor\",\"ElecPriceEnergyCharts\",\"ElecPriceFixed\",\"ElecPriceImport\",\"ElecPriceResidualLoad\",\"ElecPriceSMARD\",\"ElecPriceTibber\"]},\"feedintariff\":{\"direct_marketing_enabled\":false,\"provider\":null,\"feedintarifffixed\":{\"feed_in_tariff_amt_kwh\":{\"windows\":[]}},\"feedintariffimport\":{\"import_file_path\":null,\"import_json\":null},\"dvhubonline\":{\"base_url\":\"https://dvhub.online\",\"zone\":\"DE-LU\"},\"energycharts\":{\"bidding_zone\":\"DE-LU\"},\"smard\":{},\"providers\":[\"FeedInTariffAkkudoktor\",\"FeedInTariffDvhubOnline\",\"FeedInTariffEnergyCharts\",\"FeedInTariffFixed\",\"FeedInTariffImport\",\"FeedInTariffSMARD\",\"FeedInTariffTibber\"]},\"load\":{\"provider\":null,\"loadakkudoktor\":{\"loadakkudoktor_year_energy_kwh\":null},\"loadimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"providers\":[\"LoadAkkudoktor\",\"LoadAkkudoktorAdjusted\",\"LoadImport\",\"LoadVrm\"]},\"pvforecast\":{\"provider\":null,\"akkudoktor\":{\"backend\":\"remote\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5},\"adaptive\":{\"backend\":\"local\",\"resolution_minutes\":15,\"forecast_days\":null,\"past_days\":null,\"weather_models\":[\"best_match\",\"icon_d2\"],\"transposition_model\":\"perez\",\"albedo\":0.25,\"inverter_efficiency\":0.96,\"temperature_coefficient\":-0.36,\"apply_iam\":true,\"shift_to_interval_start\":true,\"calibration_enabled\":false,\"calibration_days\":30,\"calibration_reference_days\":30,\"calibration_outage_filter_enabled\":true,\"calibration_outage_threshold\":0.55,\"calibration_min_healthy_days\":3,\"calibration_azimuth_bin_degrees\":45,\"calibration_prior_kwh\":5.0,\"calibration_min_factor\":0.5,\"calibration_max_factor\":1.5,\"snow_enabled\":false,\"snow_lookback_days\":7,\"snow_threshold_snowfall_cm_per_hour\":0.5,\"snow_threshold_depth_cm\":1.0,\"snow_feedback_enabled\":true,\"snow_feedback_gain\":0.8,\"snow_feedback_min_fraction\":0.05,\"snow_feedback_memory_hours\":12.0,\"snow_detection_ratio\":0.5,\"regional_weather_model\":\"icon_d2\",\"regional_horizon_hours\":6.0,\"learning_days\":21,\"min_training_days\":5,\"max_ac_power_w\":0.0,\"nominal_total_peakpower_kw\":null,\"diagnostics_days\":7,\"archive_retention_days\":60,\"nowcast_enabled\":true,\"trend_enabled\":true,\"solar_response_enabled\":true,\"weather_response_enabled\":true,\"correction_mode\":\"auto\",\"validation_days\":7,\"min_validation_days\":3,\"min_validation_samples\":32,\"min_validation_improvement\":0.02,\"training_delay_minutes\":15,\"total_measurement_key\":null,\"total_curtailment_sensitive\":false,\"total_curtailment_key\":null,\"total_learning_guard_key\":null,\"total_learning_guard_max\":null,\"total_learning_guard_max_gap_seconds\":600},\"pvforecastimport\":{\"import_file_path\":null,\"import_json\":null},\"vrm\":{\"token\":\"***\",\"site_id\":12345},\"homeassistant\":{\"entity_id\":\"sensor.pv_forecast\",\"attribute\":\"forecast\",\"datetime_key\":\"datetime\",\"value_key\":\"watts\",\"value_unit\":\"W\",\"base_url\":null,\"token\":null},\"pvlib\":{},\"pvnode\":{\"api_key\":\"\",\"site_id\":null,\"forecast_days\":2},\"forecastsolar\":{\"api_key\":null},\"solcast\":{\"api_key\":\"\",\"site_id\":\"\"},\"planes\":null,\"max_planes\":0,\"providers\":[\"PVForecastAkkudoktor\",\"PVForecastAdaptiveAkkudoktor\",\"PVForecastForecastSolar\",\"PVForecastHomeAssistant\",\"PVForecastImport\",\"PVForecastPVLib\",\"PVForecastPVNode\",\"PVForecastSolcast\",\"PVForecastVrm\"],\"planes_peakpower\":[],\"planes_azimuth\":[],\"planes_tilt\":[],\"planes_userhorizon\":[],\"planes_inverter_paco\":[]},\"weather\":{\"provider\":null,\"weatherimport\":{\"import_file_path\":null,\"import_json\":null},\"providers\":[\"BrightSky\",\"ClearOutside\",\"WeatherImport\",\"OpenMeteo\"]},\"server\":{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false},\"utils\":{},\"adapter\":{\"provider\":null,\"homeassistant\":{\"config_entity_ids\":null,\"load_emr_entity_ids\":null,\"grid_export_emr_entity_ids\":null,\"grid_import_emr_entity_ids\":null,\"pv_production_emr_entity_ids\":null,\"device_measurement_entity_ids\":null,\"device_instruction_entity_ids\":null,\"solution_entity_ids\":null,\"homeassistant_entity_ids\":[],\"eos_solution_entity_ids\":[],\"eos_device_instruction_entity_ids\":[]},\"nodered\":{\"host\":\"127.0.0.1\",\"port\":1880},\"providers\":[\"HomeAssistant\",\"NodeRED\"]},\"eosdash\":{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "keys",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/keys",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "70"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[\"date_time\",\"grid_import_emr\",\"grid_power_w\",\"load0_emr\",\"room_temp\"]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?datetime=2026-09-15T22:00:00%2B00:00&key=load0_emr&value=999.5",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "68"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "value as text",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/value?datetime=2026-09-15T23:30:00Z&key=load0_emr&value=999.75",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "98"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:30:00Z\":999.75},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "series",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "319"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T00:00:00+00:00\":1000.0,\"2026-09-16T01:00:00+00:00\":1000.4,\"2026-09-16T02:00:00+00:00\":1000.8,\"2026-09-16T03:00:00+00:00\":1001.2,\"2026-09-16T04:00:00+00:00\":1001.6,\"2026-09-16T05:00:00+00:00\":1002.0,\"2026-09-16T06:00:00+00:00\":1002.4,\"2026-09-16T07:00:00+00:00\":1002.8},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "338"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:30:00Z\":999.75,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T03:00:00Z\":1001.2,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T05:00:00Z\":1002.0,\"2026-09-16T06:00:00Z\":1002.4,\"2026-09-16T07:00:00Z\":1002.8},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "338"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:30:00Z\":999.75,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T03:00:00Z\":1001.2,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T05:00:00Z\":1002.0,\"2026-09-16T06:00:00Z\":1002.4,\"2026-09-16T07:00:00Z\":1002.8},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "raw in a range",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&start_datetime=2026-09-16T02:00:00Z&end_datetime=2026-09-16T05:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "129"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T03:00:00Z\":1001.2,\"2026-09-16T04:00:00Z\":1001.6},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "338"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:00:00Z\":999.75,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T03:00:00Z\":1001.2,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T05:00:00Z\":1002.0,\"2026-09-16T06:00:00Z\":1002.4,\"2026-09-16T07:00:00Z\":1002.8},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled 30 minutes",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=30%20minutes&start_datetime=2026-09-16T00:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "303"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T00:30:00Z\":1000.2,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T01:30:00Z\":1000.5999999999999,\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T02:30:00Z\":1001.0,\"2026-09-16T03:00:00Z\":1001.2,\"2026-09-16T03:30:00Z\":1001.4000000000001},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled first ffill",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=2%20hours&resample_method=first&fill_method=ffill",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "188"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T02:00:00Z\":1000.8,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T06:00:00Z\":1002.4},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled interval mean strict",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=1%20hour&resample_method=interval_mean&boundary=strict&start_datetime=2026-09-16T01:00:00Z&end_datetime=2026-09-16T06:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "237"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T01:00:00Z\":1000.3999999999996,\"2026-09-16T02:00:00Z\":1000.7999999999997,\"2026-09-16T03:00:00Z\":1001.2000000000003,\"2026-09-16T04:00:00Z\":1001.6000000000004,\"2026-09-16T05:00:00Z\":1002.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled aligned",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=15%20minutes&align_to_interval=true&start_datetime=2026-09-16T01:07:00Z&end_datetime=2026-09-16T02:07:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "183"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T01:15:00Z\":1000.5,\"2026-09-16T01:30:00Z\":1000.5999999999999,\"2026-09-16T01:45:00Z\":1000.6999999999999,\"2026-09-16T02:00:00Z\":1000.8},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "resampled bfill without dropna",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr&processing=resampled&interval=45%20minutes&fill_method=bfill&dropna=false&start_datetime=2026-09-16T00:00:00Z&end_datetime=2026-09-16T03:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "159"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T00:45:00Z\":1000.4,\"2026-09-16T01:30:00Z\":1000.8,\"2026-09-16T02:15:00Z\":1001.2},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "dataframe",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/dataframe",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "249"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00+00:00\":{\"load0_emr\":1003.5,\"grid_import_emr\":50.0},\"2026-09-16T09:00:00+00:00\":{\"load0_emr\":1004.0,\"grid_import_emr\":50.25}},\"dtypes\":{\"load0_emr\":\"float64\",\"grid_import_emr\":\"float64\"},\"tz\":\"UTC\",\"datetime_columns\":[]}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "data",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/data",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "101"]
+    ],
+    "body": {
+     "text": "{\"start_datetime\":\"2026-09-16T10:00:00+00:00\",\"interval\":\"1 hour\",\"grid_import_emr\":[50.5,51.0,null]}"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "4"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "null"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "grid import",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=grid_import_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "152"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T08:00:00Z\":50.0,\"2026-09-16T09:00:00Z\":50.25,\"2026-09-16T10:00:00Z\":50.5,\"2026-09-16T11:00:00Z\":51.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/measurement/samples",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "684"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T00:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":500.0},{\"date_time\":\"2026-09-16T01:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":525.0},{\"date_time\":\"2026-09-16T02:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":550.0},{\"date_time\":\"2026-09-16T03:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":575.0,\"quality\":{\"status\":\"estimated\"}},{\"date_time\":\"2026-09-16T04:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":600.0},{\"date_time\":\"2026-09-16T05:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":null,\"quality\":{\"status\":\"unavailable\"}},{\"date_time\":\"2026-09-16T06:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":650.0},{\"date_time\":\"2026-09-16T07:00:00+00:00\",\"key\":\"grid_power_w\",\"value\":675.0}]"
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "13"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"updated\":8}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples back",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/samples?key=grid_power_w&start=2026-09-16T00:00:00%2B00:00&end=2026-09-16T08:00:00%2B00:00",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "1092"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"date_time\":\"2026-09-16T00:00:00Z\",\"key\":\"grid_power_w\",\"value\":500.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T01:00:00Z\",\"key\":\"grid_power_w\",\"value\":525.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T02:00:00Z\",\"key\":\"grid_power_w\",\"value\":550.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T03:00:00Z\",\"key\":\"grid_power_w\",\"value\":575.0,\"quality\":{\"status\":\"estimated\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T04:00:00Z\",\"key\":\"grid_power_w\",\"value\":600.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T05:00:00Z\",\"key\":\"grid_power_w\",\"value\":null,\"quality\":{\"status\":\"unavailable\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T06:00:00Z\",\"key\":\"grid_power_w\",\"value\":650.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}},{\"date_time\":\"2026-09-16T07:00:00Z\",\"key\":\"grid_power_w\",\"value\":675.0,\"quality\":{\"status\":\"measured\",\"reset\":false,\"generation\":null}}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "energy",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/energy?key=grid_power_w&start=2026-09-16T00:00:00%2B00:00&end=2026-09-16T08:00:00%2B00:00&interval_seconds=3600",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "2076"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"start\":\"2026-09-16T00:00:00Z\",\"end\":\"2026-09-16T01:00:00Z\",\"energy_wh\":500.0,\"observed_energy_wh\":500.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T00:00:00Z\",\"2026-09-16T01:00:00Z\"]]},{\"start\":\"2026-09-16T01:00:00Z\",\"end\":\"2026-09-16T02:00:00Z\",\"energy_wh\":525.0,\"observed_energy_wh\":525.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T01:00:00Z\",\"2026-09-16T02:00:00Z\"]]},{\"start\":\"2026-09-16T02:00:00Z\",\"end\":\"2026-09-16T03:00:00Z\",\"energy_wh\":550.0,\"observed_energy_wh\":550.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T02:00:00Z\",\"2026-09-16T03:00:00Z\"]]},{\"start\":\"2026-09-16T03:00:00Z\",\"end\":\"2026-09-16T04:00:00Z\",\"energy_wh\":575.0,\"observed_energy_wh\":575.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[\"estimated\"],\"coverage_ranges\":[[\"2026-09-16T03:00:00Z\",\"2026-09-16T04:00:00Z\"]]},{\"start\":\"2026-09-16T04:00:00Z\",\"end\":\"2026-09-16T05:00:00Z\",\"energy_wh\":600.0,\"observed_energy_wh\":600.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T04:00:00Z\",\"2026-09-16T05:00:00Z\"]]},{\"start\":\"2026-09-16T05:00:00Z\",\"end\":\"2026-09-16T06:00:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"invalid\",\"methods\":[],\"flags\":[\"invalid_sample\",\"unavailable\"],\"coverage_ranges\":[]},{\"start\":\"2026-09-16T06:00:00Z\",\"end\":\"2026-09-16T07:00:00Z\",\"energy_wh\":650.0,\"observed_energy_wh\":650.0,\"coverage_seconds\":3600.0,\"coverage_status\":\"complete\",\"methods\":[\"integrated_power\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T06:00:00Z\",\"2026-09-16T07:00:00Z\"]]},{\"start\":\"2026-09-16T07:00:00Z\",\"end\":\"2026-09-16T08:00:00Z\",\"energy_wh\":null,\"observed_energy_wh\":null,\"coverage_seconds\":0.0,\"coverage_status\":\"missing\",\"methods\":[],\"flags\":[],\"coverage_ranges\":[]}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "energy of a meter",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/energy?key=load0_emr&start=2026-09-16T00:00:00%2B00:00&end=2026-09-16T08:00:00%2B00:00&interval_seconds=7200",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "1091"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "[{\"start\":\"2026-09-16T00:00:00Z\",\"end\":\"2026-09-16T02:00:00Z\",\"energy_wh\":800.0,\"observed_energy_wh\":800.0,\"coverage_seconds\":7200.0,\"coverage_status\":\"complete\",\"methods\":[\"meter_difference\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T00:00:00Z\",\"2026-09-16T02:00:00Z\"]]},{\"start\":\"2026-09-16T02:00:00Z\",\"end\":\"2026-09-16T04:00:00Z\",\"energy_wh\":800.0,\"observed_energy_wh\":800.0,\"coverage_seconds\":7200.0,\"coverage_status\":\"complete\",\"methods\":[\"meter_difference\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T02:00:00Z\",\"2026-09-16T04:00:00Z\"]]},{\"start\":\"2026-09-16T04:00:00Z\",\"end\":\"2026-09-16T06:00:00Z\",\"energy_wh\":800.0,\"observed_energy_wh\":800.0,\"coverage_seconds\":7200.0,\"coverage_status\":\"complete\",\"methods\":[\"meter_difference\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T04:00:00Z\",\"2026-09-16T06:00:00Z\"]]},{\"start\":\"2026-09-16T06:00:00Z\",\"end\":\"2026-09-16T08:00:00Z\",\"energy_wh\":1100.0,\"observed_energy_wh\":1100.0,\"coverage_seconds\":7200.0,\"coverage_status\":\"complete\",\"methods\":[\"meter_difference\"],\"flags\":[],\"coverage_ranges\":[[\"2026-09-16T06:00:00Z\",\"2026-09-16T08:00:00Z\"]]}]"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "samples series",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=grid_power_w",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "242"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-16T00:00:00Z\":500.0,\"2026-09-16T01:00:00Z\":525.0,\"2026-09-16T02:00:00Z\":550.0,\"2026-09-16T03:00:00Z\":575.0,\"2026-09-16T04:00:00Z\":600.0,\"2026-09-16T06:00:00Z\":650.0,\"2026-09-16T07:00:00Z\":675.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete a range",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/measurement/range?key=load0_emr&start_datetime=2026-09-16T02:00:00Z&end_datetime=2026-09-16T04:00:00Z",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "338"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:30:00Z\":999.75,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T05:00:00Z\":1002.0,\"2026-09-16T06:00:00Z\":1002.4,\"2026-09-16T07:00:00Z\":1002.8,\"2026-09-16T08:00:00Z\":1003.5,\"2026-09-16T09:00:00Z\":1004.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "after delete",
+   "request": {
+    "method": "GET",
+    "target": "/v1/measurement/series?key=load0_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "338"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{\"2026-09-15T22:00:00Z\":999.5,\"2026-09-15T23:30:00Z\":999.75,\"2026-09-16T00:00:00Z\":1000.0,\"2026-09-16T01:00:00Z\":1000.4,\"2026-09-16T04:00:00Z\":1001.6,\"2026-09-16T05:00:00Z\":1002.0,\"2026-09-16T06:00:00Z\":1002.4,\"2026-09-16T07:00:00Z\":1002.8,\"2026-09-16T08:00:00Z\":1003.5,\"2026-09-16T09:00:00Z\":1004.0},\"dtype\":\"float64\",\"tz\":\"UTC\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete everything",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/measurement/range?key=grid_import_emr",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "38"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"data\":{},\"dtype\":\"object\",\"tz\":null}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "database save",
+   "request": {
+    "method": "POST",
+    "target": "/v1/admin/database/save",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "1327"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"Measurement\":{\"enabled\":false},\"Prediction\":{\"BrightSky\":{\"enabled\":false},\"ClearOutside\":{\"enabled\":false},\"WeatherImport\":{\"enabled\":false},\"OpenMeteo\":{\"enabled\":false},\"ElecFeeFixed\":{\"enabled\":false},\"ElecFeeImport\":{\"enabled\":false},\"ElecPriceAkkudoktor\":{\"enabled\":false},\"ElecPriceEnergyCharts\":{\"enabled\":false},\"ElecPriceFixed\":{\"enabled\":false},\"ElecPriceImport\":{\"enabled\":false},\"ElecPriceResidualLoad\":{\"enabled\":false},\"ElecPriceSMARD\":{\"enabled\":false},\"ElecPriceTibber\":{\"enabled\":false},\"FeedInTariffAkkudoktor\":{\"enabled\":false},\"FeedInTariffDvhubOnline\":{\"enabled\":false},\"FeedInTariffEnergyCharts\":{\"enabled\":false},\"FeedInTariffFixed\":{\"enabled\":false},\"FeedInTariffImport\":{\"enabled\":false},\"FeedInTariffSMARD\":{\"enabled\":false},\"FeedInTariffTibber\":{\"enabled\":false},\"LoadAkkudoktor\":{\"enabled\":false},\"LoadAkkudoktorAdjusted\":{\"enabled\":false},\"LoadImport\":{\"enabled\":false},\"LoadVrm\":{\"enabled\":false},\"PVForecastAkkudoktor\":{\"enabled\":false},\"PVForecastAdaptiveAkkudoktor\":{\"enabled\":false},\"PVForecastForecastSolar\":{\"enabled\":false},\"PVForecastHomeAssistant\":{\"enabled\":false},\"PVForecastImport\":{\"enabled\":false},\"PVForecastPVLib\":{\"enabled\":false},\"PVForecastPVNode\":{\"enabled\":false},\"PVForecastSolcast\":{\"enabled\":false},\"PVForecastVrm\":{\"enabled\":false},\"PresenceHistory\":{\"enabled\":false}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "database stats",
+   "request": {
+    "method": "GET",
+    "target": "/v1/admin/database/stats",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 200,
+    "headers": [
+     ["content-length", "1327"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": "{\"Measurement\":{\"enabled\":false},\"Prediction\":{\"BrightSky\":{\"enabled\":false},\"ClearOutside\":{\"enabled\":false},\"WeatherImport\":{\"enabled\":false},\"OpenMeteo\":{\"enabled\":false},\"ElecFeeFixed\":{\"enabled\":false},\"ElecFeeImport\":{\"enabled\":false},\"ElecPriceAkkudoktor\":{\"enabled\":false},\"ElecPriceEnergyCharts\":{\"enabled\":false},\"ElecPriceFixed\":{\"enabled\":false},\"ElecPriceImport\":{\"enabled\":false},\"ElecPriceResidualLoad\":{\"enabled\":false},\"ElecPriceSMARD\":{\"enabled\":false},\"ElecPriceTibber\":{\"enabled\":false},\"FeedInTariffAkkudoktor\":{\"enabled\":false},\"FeedInTariffDvhubOnline\":{\"enabled\":false},\"FeedInTariffEnergyCharts\":{\"enabled\":false},\"FeedInTariffFixed\":{\"enabled\":false},\"FeedInTariffImport\":{\"enabled\":false},\"FeedInTariffSMARD\":{\"enabled\":false},\"FeedInTariffTibber\":{\"enabled\":false},\"LoadAkkudoktor\":{\"enabled\":false},\"LoadAkkudoktorAdjusted\":{\"enabled\":false},\"LoadImport\":{\"enabled\":false},\"LoadVrm\":{\"enabled\":false},\"PVForecastAkkudoktor\":{\"enabled\":false},\"PVForecastAdaptiveAkkudoktor\":{\"enabled\":false},\"PVForecastForecastSolar\":{\"enabled\":false},\"PVForecastHomeAssistant\":{\"enabled\":false},\"PVForecastImport\":{\"enabled\":false},\"PVForecastPVLib\":{\"enabled\":false},\"PVForecastPVNode\":{\"enabled\":false},\"PVForecastSolcast\":{\"enabled\":false},\"PVForecastVrm\":{\"enabled\":false},\"PresenceHistory\":{\"enabled\":false}}}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}

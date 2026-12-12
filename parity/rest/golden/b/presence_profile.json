@@ -1,0 +1,964 @@
+{
+ "format": "eos-rest/1",
+ "case": "b/presence_profile",
+ "description": "Absence and profile requests that fail validation.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "setup": {
+  "now": "2026-09-16T08:20:30.123456+00:00",
+  "environment": {},
+  "files": {},
+  "fixtures": [],
+  "watch": ["profile/*"]
+ },
+ "startup": {
+  "files": {},
+  "outgoing": []
+ },
+ "exchanges": [
+  {
+   "label": "absence: malformed json",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: json of another type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: wrong content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: form content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: no content type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: extra field",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "88"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\",\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: wrong type",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "50"]
+    ],
+    "body": {
+     "text": "{\"start\":\"noon\",\"end\":\"2026-09-16T18:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: no body",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence: empty json body",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "143"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "absence ending before it starts",
+   "request": {
+    "method": "POST",
+    "target": "/v1/thermal/absences",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "71"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T18:00:00+02:00\",\"end\":\"2026-09-16T12:00:00+02:00\"}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "379"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Invalid absence\",\"status\":422,\"detail\":\"1 validation error for AbsenceRecord\\n  Value error, Absence end must be after its start [type=value_error, input_value={'id': '8915dcd5efb9', 's...ids': [], 'label': None}, input_type=dict]\\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error\",\"instance\":\"/v1/thermal/absences\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "put absence with extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/thermal/absences/trip1",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "82"]
+    ],
+    "body": {
+     "text": "{\"start\":\"2026-09-16T12:00:00+02:00\",\"end\":\"2026-09-16T18:00:00+02:00\",\"parity\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "149"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/thermal/absences/trip1\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete of an unknown absence",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/thermal/absences/nothing",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "132"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Absence not found\",\"status\":404,\"detail\":\"Unknown absence\",\"instance\":\"/v1/thermal/absences/nothing\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profiles of an unknown kind",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/heatpump",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "144"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Unknown profile kind\",\"status\":404,\"detail\":\"Unknown profile kind 'heatpump'.\",\"instance\":\"/v1/profile/heatpump\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "schema of an unknown kind",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/heatpump/schema",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Unknown profile kind\",\"status\":404,\"detail\":\"Unknown profile kind 'heatpump'.\",\"instance\":\"/v1/profile/heatpump/schema\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "unknown profile",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/battery/none",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "398"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile not found\",\"status\":404,\"detail\":\"No battery profile for 'none': expected @EOS_PARITY_ROOT@/profile/battery/none.json. Available profiles are the .json files in @EOS_PARITY_ROOT@/profile/battery and /srv/dev/projects/ha/EOS/src/akkudoktoreos/data/profile/battery.\",\"instance\":\"/v1/profile/battery/none\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile with an invalid name",
+   "request": {
+    "method": "GET",
+    "target": "/v1/profile/battery/.hidden",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "259"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile retrieval failed\",\"status\":422,\"detail\":\"Invalid battery profile name '.hidden': use letters, digits, '.', '_' and '-', starting with a letter or digit (at most 100 characters).\",\"instance\":\"/v1/profile/battery/.hidden\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: malformed json",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "11"]
+    ],
+    "body": {
+     "text": "{\"parity\": "
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: json of another type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "6"]
+    ],
+    "body": {
+     "text": "\"text\""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: wrong content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "3266"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: form content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/x-www-form-urlencoded"],
+     ["Content-Length", "3"]
+    ],
+    "body": {
+     "text": "a=1"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: no content type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["Content-Length", "3266"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: extra field",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "3283"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"},\"parity_extra\":1}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "352"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile save failed\",\"status\":422,\"detail\":\"1 validation error for BatteryProfileSettings\\nparity_extra\\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: wrong type",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "3262"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":5,\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "341"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile save failed\",\"status\":422,\"detail\":\"1 validation error for BatteryProfileSettings\\nchemistry\\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: no body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile: empty json body",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/parity-b",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Content-Length", "0"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "151"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"/problems/validation\",\"title\":\"Validation Error\",\"status\":422,\"detail\":\"Request validation failed.\",\"instance\":\"/v1/profile/battery/parity-b\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "profile named schema",
+   "request": {
+    "method": "PUT",
+    "target": "/v1/profile/battery/schema",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"],
+     ["content-type", "application/json"],
+     ["Content-Length", "3266"]
+    ],
+    "body": {
+     "text": "{\"schema_version\":\"1.0\",\"battery_model\":\"Generic LFP home battery\",\"chemistry\":\"LFP\",\"nominal_voltage_v\":null,\"technical_min_soc_percent\":0.0,\"technical_max_soc_percent\":100.0,\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[-10.0,-7.5,-5.0,-2.5,0.0,2.5,5.0,7.5,10.0,12.5,15.0,20.0,25.0,35.0,48.0,55.0,60.0],\"soc_percent\":[0,40,80,100]},\"charge_limit_crate\":{\"description\":\"Max charge C-rate; rows = temperature, cols = SOC. Rows below 0 degC are zero because the datasheet curve ends at 0 degC with C-rate 0 and the charge hard cutoff is at 0 degC. Above 80 % SOC the limit tapers linearly to the value of the 100 % SOC column.\",\"values\":[[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.1,0.1,0.1,0.1],[0.38,0.38,0.38,0.38],[0.38,0.38,0.38,0.38],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[1.0,1.0,1.0,0.75],[1.0,1.0,1.0,0.8],[1.0,1.0,1.0,0.8],[0.8,0.8,0.8,0.8],[0.27,0.27,0.27,0.27],[0.0,0.0,0.0,0.0]]},\"discharge_limit_crate\":{\"description\":\"Generic continuous discharge C-rate for an LFP home battery. 0.5C in the normal range, derated near the low and high temperature ends. Peak discharge (typically around 1C) is deliberately not represented; only the continuous rating is stored, which is the safe value for controller-side power limiting.\",\"values\":[[0.0,0.0,0.0,0.0],[0.1,0.1,0.1,0.1],[0.2,0.2,0.2,0.2],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.3,0.3,0.3,0.3],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.5,0.5,0.5,0.5],[0.3,0.3,0.3,0.3],[0.2,0.2,0.2,0.2],[0.0,0.0,0.0,0.0]]},\"charge_efficiency\":{\"description\":\"Generic one-way DC charge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. Losses grow with current (I^2 R), so efficiency falls slowly with C-rate. AC/DC conversion losses are not included; they belong to the inverter profile (AC to DC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5,0.75,1.0],\"efficiency\":[0.975,0.975,0.97,0.96,0.95,0.94],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":\"Generic one-way DC discharge efficiency of an LFP battery pack (cells and BMS) versus absolute C-rate. The curve ends at the 0.5C continuous discharge rating of this profile; higher C-rates are clamped to the last point. DC/AC conversion losses are not included; they belong to the inverter profile (DC to AC efficiency curve).\",\"c_rate\":[0.05,0.1,0.25,0.5],\"efficiency\":[0.975,0.975,0.97,0.96],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"hard_cutoffs\":{\"charge_allowed_below_degC\":0.0,\"charge_allowed_above_degC\":60.0,\"discharge_allowed_below_degC\":-10.0,\"discharge_allowed_above_degC\":60.0,\"description\":\"Charge is inhibited strictly below 0 degC and strictly above 60 degC. At exactly 0 degC and exactly 60 degC the charge map returns 0.0, so charging is effectively disabled there too. Discharge is inhibited strictly below -10 degC and strictly above 60 degC; the discharge map already reaches 0.0 at both ends, so the hard cutoff only governs whether the accessor returns None or 0.0.\"}}"
+    }
+   },
+   "response": {
+    "status": 422,
+    "headers": [
+     ["content-length", "163"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile save failed\",\"status\":422,\"detail\":\"The battery profile name 'schema' is reserved.\",\"instance\":\"/v1/profile/battery/schema\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete of a packaged profile",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/profile/battery/generic-lfp",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 409,
+    "headers": [
+     ["content-length", "202"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile delete refused\",\"status\":409,\"detail\":\"The battery profile 'generic-lfp' is packaged with EOS and cannot be deleted.\",\"instance\":\"/v1/profile/battery/generic-lfp\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  },
+  {
+   "label": "delete of an unknown profile",
+   "request": {
+    "method": "DELETE",
+    "target": "/v1/profile/battery/none",
+    "headers": [
+     ["Host", "localhost:8503"],
+     ["Accept", "*/*"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Connection", "keep-alive"],
+     ["user-agent", "testclient"]
+    ],
+    "body": {
+     "text": ""
+    }
+   },
+   "response": {
+    "status": 404,
+    "headers": [
+     ["content-length", "208"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {
+     "text": "{\"type\":\"about:blank\",\"title\":\"Profile not found\",\"status\":404,\"detail\":\"No battery profile for 'none' in @EOS_PARITY_ROOT@/profile/battery.\",\"instance\":\"/v1/profile/battery/none\"}"
+    }
+   },
+   "files": {},
+   "outgoing": [],
+   "exclude": [],
+   "ends_server": false
+  }
+ ],
+ "shutdown": {
+  "files": {},
+  "outgoing": []
+ }
+}
