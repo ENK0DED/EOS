@@ -62,6 +62,11 @@ def numpy_text(dtype: str, value: Any) -> list[str]:
     return [str(scalar), repr(scalar)]
 
 
+def numpy_text_each(values: np.ndarray) -> list[list[str]]:
+    """Return ``[str(scalar), repr(scalar)]`` of each scalar of the array ``values``."""
+    return [[str(scalar), repr(scalar)] for scalar in values]
+
+
 def numpy_json(place: str, dtype: str, value: Any, encoder: str) -> str:
     """Return the JSON text of a numpy scalar as a value, a dict key or the whole data.
 
@@ -249,6 +254,22 @@ def _numpy_text_cases() -> list[Case]:
     for dtype, value in values:
         text.call(f"{dtype} {value!r}", dtype, value)
 
+    each = Case(
+        "coremodel/leaf/numpy_text_each",
+        numpy_text_each,
+        "str and repr of float32 scalars of random bit patterns (NaN, infinities, "
+        "subnormals) and of random magnitudes around the switch between positional and "
+        "scientific notation, and of float64 scalars of random bit patterns.",
+    )
+    rng = np.random.default_rng(20261212)
+    bits = rng.integers(0, 2**32, 1500, dtype=np.uint64).astype(np.uint32)
+    magnitudes = (10.0 ** rng.uniform(-7.0, 9.0, 1500)).astype(np.float32)
+    signs = np.where(rng.random(1500) < 0.5, -1, 1).astype(np.float32)
+    float32 = np.concatenate([bits.view(np.float32), magnitudes * signs])
+    each.sweep("float32", ("values",), float32)
+    wide = rng.integers(0, 2**64, 1000, dtype=np.uint64)
+    each.sweep("float64", ("values",), wide.view(np.float64))
+
     encoded = Case(
         "coremodel/leaf/numpy_json",
         numpy_json,
@@ -266,7 +287,7 @@ def _numpy_text_cases() -> list[Case]:
         ):
             for encoder in ("numpy", "str"):
                 encoded.call(f"{place} {dtype} {value!r} {encoder}", place, dtype, value, encoder)
-    return [text, encoded]
+    return [text, each, encoded]
 
 
 def record() -> list[Case]:
