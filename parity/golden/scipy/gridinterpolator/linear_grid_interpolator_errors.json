@@ -1,0 +1,333 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/gridinterpolator/linear_grid_interpolator_errors",
+ "function": "parity.targets.scipypieces:linear_grid_interpolator",
+ "description": "The exceptions of the constructor of LinearGridInterpolator, in the order it checks: a grid without two axes, an axis that is not one-dimensional or has fewer than two points, an axis that is not strictly ascending (descending, equal points, NaN), values of another shape than the grid.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "dL3QHR2n0b/4C8+NY8zxP1a6j/+my80/bWtU3zsMAUB0Rh1zpGUEQKby1D9tH+m/VoJ26C/a8L8eYf+MqnrLP15bW8PMgf0/VaiYxsx6079Q0rQnEgrlv5bBpEIIBO2/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRAAAAAAAAAGEA="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAACEAAAAAAAADwPwAAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "one axis",
+   "args": {
+    "grid": [
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected a 2-D grid, got 1 dimensions."
+   }
+  },
+  {
+   "label": "three axes",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected a 2-D grid, got 3 dimensions."
+   }
+  },
+  {
+   "label": "no axis",
+   "args": {
+    "grid": [],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Expected a 2-D grid, got 0 dimensions."
+   }
+  },
+  {
+   "label": "an axis of one point",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [1, 4], "b64": "dL3QHR2n0b/4C8+NY8zxP1a6j/+my80/bWtU3zsMAUA="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "an axis without points",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "an axis of two dimensions",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "an axis without dimension",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Every grid axis needs at least two points."
+   }
+  },
+  {
+   "label": "descending",
+   "args": {
+    "grid": [
+     {"$shared": "s4"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid axes must be strictly ascending."
+   }
+  },
+  {
+   "label": "equal points",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAABAAAAAAAAAGEA="}}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid axes must be strictly ascending."
+   }
+  },
+  {
+   "label": "NaN in an axis",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAAhA"}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid axes must be strictly ascending."
+   }
+  },
+  {
+   "label": "infinite steps",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8P8AAAAAAAAAAAAAAAAAAPB/"}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "lRNQRpI77D8="}}
+  },
+  {
+   "label": "two infinite points",
+   "args": {
+    "grid": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwfwAAAAAAAPB/"}},
+     {"$shared": "s3"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid axes must be strictly ascending."
+   }
+  },
+  {
+   "label": "second axis short, first descending",
+   "args": {
+    "grid": [
+     {"$shared": "s4"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Grid axes must be strictly ascending."
+   }
+  },
+  {
+   "label": "fewer rows",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [2, 4], "b64": "dL3QHR2n0b/4C8+NY8zxP1a6j/+my80/bWtU3zsMAUB0Rh1zpGUEQKby1D9tH+m/VoJ26C/a8L8eYf+MqnrLPw=="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Values shape (2, 4) does not match the grid (3, 4)."
+   }
+  },
+  {
+   "label": "transposed",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "dL3QHR2n0b90Rh1zpGUEQF5bW8PMgf0/+AvPjWPM8T+m8tQ/bR/pv1WomMbMetO/VrqP/6bLzT9WgnboL9rwv1DStCcSCuW/bWtU3zsMAUAeYf+MqnrLP5bBpEIIBO2/"}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Values shape (4, 3) does not match the grid (3, 4)."
+   }
+  },
+  {
+   "label": "values of one dimension",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "dL3QHR2n0b/4C8+NY8zxP1a6j/+my80/bWtU3zsMAUA="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Values shape (4,) does not match the grid (3, 4)."
+   }
+  },
+  {
+   "label": "values without dimension",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Values shape () does not match the grid (3, 4)."
+   }
+  },
+  {
+   "label": "values of three dimensions",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s3"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 4, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Values shape (3, 4, 2) does not match the grid (3, 4)."
+   }
+  }
+ ]
+}

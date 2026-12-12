@@ -1,0 +1,281 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/interpolate/regular_grid_interpolator_shapes",
+ "function": "parity.targets.scipypieces:regular_grid_interpolator",
+ "description": "scipy's RegularGridInterpolator for points of every shape: without dimension (IndexError), of one dimension (read as pairs, ValueError for an odd number), without elements, of several dimensions, and with a last dimension other than 2 (ValueError). Uniform random numbers of default_rng([20261218, 7]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRAAAAAAAAAGEA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "Hfb+tar85r+Ak3cRTZjZP9LuDVQ5eNW/T5T1DHz5AECUB8Z5SxjiP/X1nj4gIes/IDS8iDEn2L8F8DZU6YLRPyCUa/m59tq/oiDBccfD3j89Ayi0W577PxNB9rZ+Xe+/"}}
+ },
+ "calls": [
+  {
+   "label": "no dimension",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "(2,)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "RXYWnR/x5j9NIPGWYBz4Pw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7boXfHn64j8="}}
+  },
+  {
+   "label": "(3,)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "5klHUoGnBEBSEKqGvpICQMIiyZm9Xe4/"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot reshape array of size 3 into shape (2)"
+   }
+  },
+  {
+   "label": "(4,)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "7n/K0lLRAUCVQ3AkJqr/P3r3SptvXvA/I7Sul7sF+D8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "hyeKkv2y4z/BakXdR6/oPw=="}}
+  },
+  {
+   "label": "(0,)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "(1,)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot reshape array of size 1 into shape (2)"
+   }
+  },
+  {
+   "label": "(1, 2)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "RXYWnR/x5j9NIPGWYBz4Pw=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "7boXfHn64j8="}}
+  },
+  {
+   "label": "(0, 2)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "(0, 3)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The requested sample points xi have dimension 3 but this RegularGridInterpolator has dimension 2"
+   }
+  },
+  {
+   "label": "(2, 0)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The requested sample points xi have dimension 0 but this RegularGridInterpolator has dimension 2"
+   }
+  },
+  {
+   "label": "(2, 3)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "vFFz3DLQ/j98JaGdxyAHQLxCOqEr4gZAIMU2hJNZoj9AUpyonxf/P1AHsUPt3gNA"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The requested sample points xi have dimension 3 but this RegularGridInterpolator has dimension 2"
+   }
+  },
+  {
+   "label": "(5, 1)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [5, 1], "b64": "/r2LQLYv8j8ggN/inFf/P+bMMd6jOuk/E5zfLEQY6z8S8GvD0vj3Pw=="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The requested sample points xi have dimension 1 but this RegularGridInterpolator has dimension 2"
+   }
+  },
+  {
+   "label": "(2, 3, 2)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 3, 2], "b64": "cAYWHM7o/T/Q2dbZUwPVPxzz/skTN9o/3CNQCc5XDkD00q7voJz3PxD1tN7hJvg/VmwJDbY6DEBgoKIohTnDPyQUSiEXBwRADMUVupfaBkA4wbOIa638Py4R0M8GneY/"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "SBDXXgQSzT88KKwlDZGYP8ynojhq9uQ/AAAAAAAAHUDtniTANRPoP+f1i8UxG9c/"}}
+  },
+  {
+   "label": "(3, 0, 2)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [3, 0, 2], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}}
+  },
+  {
+   "label": "(2, 1, 2, 2)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 1, 2, 2], "b64": "UAIzio2hyb83UsYBwc8BQKLBesXgnAhAnGbBU3Id6j+TVW8s06UCQMhlebNtV+m/ehjdVKQN8z8eT/q+MLEPQA=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 1, 2], "b64": "AAAAAAAAHUAAAAAAAAAdQAAAAAAAAB1AerUoNNA5xT8="}}
+  },
+  {
+   "label": "(2, 2, 3)",
+   "args": {
+    "points": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 2, 3], "b64": "IqsQnFCLB0Am4fm7cm/VP72F3Z989gBA+pRf49SI1T8omRSrNmMEQMzsxmTOkcI/hFxaEN1hBUBfGm7rS4nlP3Qkpikxsfg/3A2+4ybS7T/mbtza8GDxP7wqigxxF/g/"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The requested sample points xi have dimension 3 but this RegularGridInterpolator has dimension 2"
+   }
+  }
+ ]
+}

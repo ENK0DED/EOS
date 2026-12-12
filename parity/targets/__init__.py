@@ -125,5 +125,11 @@ TARGETS = {
             "parity.targets.pvlibmodel",
             "the pvlib functions the reference uses and its pvlib call sites",
         ),
+        Target(
+            "scipy",
+            "scipy",
+            "parity.targets.scipypieces",
+            "scipy's expm, least_squares and RegularGridInterpolator as the reference uses them",
+        ),
     )
 }

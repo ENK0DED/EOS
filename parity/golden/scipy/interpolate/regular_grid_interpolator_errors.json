@@ -1,0 +1,211 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/interpolate/regular_grid_interpolator_errors",
+ "function": "parity.targets.scipypieces:regular_grid_interpolator",
+ "description": "The exceptions of the constructor of scipy's RegularGridInterpolator for two axes: an axis that is neither ascending nor descending (equal points, a turn, NaN), values of one dimension, and axes of another length than the values.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRAAAAAAAAAGEA="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "Hfb+tar85r+Ak3cRTZjZP9LuDVQ5eNW/T5T1DHz5AECUB8Z5SxjiP/X1nj4gIes/IDS8iDEn2L8F8DZU6YLRPyCUa/m59tq/oiDBccfD3j89Ayi0W577PxNB9rZ+Xe+/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Hfb+tar85r+Ak3cRTZjZP9LuDVQ5eNW/T5T1DHz5AEA="}}
+ },
+ "calls": [
+  {
+   "label": "equal points",
+   "args": {
+    "points": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/"}},
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The points in dimension 0 must be strictly ascending or descending"
+   }
+  },
+  {
+   "label": "a turn",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAPA/AAAAAAAAGEA="}}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The points in dimension 1 must be strictly ascending or descending"
+   }
+  },
+  {
+   "label": "NaN in an axis",
+   "args": {
+    "points": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAAhA"}},
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The points in dimension 0 must be strictly ascending or descending"
+   }
+  },
+  {
+   "label": "both axes wrong",
+   "args": {
+    "points": [
+     {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAhA"}},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+    ],
+    "values": {"$shared": "s1"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The points in dimension 0 must be strictly ascending or descending"
+   }
+  },
+  {
+   "label": "values of one dimension",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s4"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "There are 2 point arrays, but values has 1 dimensions"
+   }
+  },
+  {
+   "label": "values without dimension",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "There are 2 point arrays, but values has 0 dimensions"
+   }
+  },
+  {
+   "label": "fewer rows",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [2, 4], "b64": "Hfb+tar85r+Ak3cRTZjZP9LuDVQ5eNW/T5T1DHz5AECUB8Z5SxjiP/X1nj4gIes/IDS8iDEn2L8F8DZU6YLRPw=="}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "There are 3 points and 2 values in dimension 0"
+   }
+  },
+  {
+   "label": "fewer columns",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "Hfb+tar85r+Ak3cRTZjZP9LuDVQ5eNW/lAfGeUsY4j/19Z4+ICHrPyA0vIgxJ9i/IJRr+bn22r+iIMFxx8PePz0DKLRbnvs/"}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "There are 4 points and 3 values in dimension 1"
+   }
+  },
+  {
+   "label": "transposed",
+   "args": {
+    "points": [
+     {"$shared": "s3"},
+     {"$shared": "s0"}
+    ],
+    "values": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "Hfb+tar85r+UB8Z5SxjiPyCUa/m59tq/gJN3EU2Y2T/19Z4+ICHrP6IgwXHHw94/0u4NVDl41b8gNLyIMSfYvz0DKLRbnvs/T5T1DHz5AEAF8DZU6YLRPxNB9rZ+Xe+/"}},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "There are 3 points and 4 values in dimension 0"
+   }
+  },
+  {
+   "label": "a wrong axis and wrong values",
+   "args": {
+    "points": [
+     {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+     {"$shared": "s0"}
+    ],
+    "values": {"$shared": "s4"},
+    "fill_value": {"$f64": "0000000000000000", "repr": "0.0"},
+    "xi": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The points in dimension 0 must be strictly ascending or descending"
+   }
+  }
+ ]
+}

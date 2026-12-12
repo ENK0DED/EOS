@@ -1,0 +1,3390 @@
+"""Golden cases of the scipy functions the reference calls.
+
+``rust/crates/eos-scipy`` ports three functions of scipy 1.17.1, as the reference uses them:
+
+- ``scipy.linalg.expm`` (``thermal/thermallearning.py:rc2_transition``,
+  ``thermal/thermaldistribution.py:build_distribution_dynamics`` and ``step_distribution``),
+  with the BLAS and LAPACK routines of OpenBLAS it calls (``scipy/openblas``),
+- ``scipy.optimize.least_squares`` (``thermal/thermallearning.py:fit_room_model``),
+- ``scipy.interpolate.RegularGridInterpolator`` and the module
+  ``akkudoktoreos.utils.gridinterpolator`` built on it.
+
+Each group first records what the reference itself passes to scipy (captured while its own
+functions run), then direct calls for every branch, then random sweeps. Random numbers come
+from ``np.random.default_rng([SEED, stream])`` and use all bits of a double.
+
+OpenBLAS runs in one thread (the recorder pins ``OPENBLAS_NUM_THREADS=1``). With several
+threads ``expm`` of scipy itself gives other last bits from 12 x 12 on.
+"""
+
+import io
+import math
+import os
+import pickle  # noqa: S403 - pickles of the reference's own table and of objects made here
+import pickletools
+import warnings
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager, suppress
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Literal, Optional, cast
+from unittest.mock import patch
+
+import numpy as np
+import scipy
+import scipy.linalg
+import scipy.optimize
+from scipy.interpolate import NearestNDInterpolator, RegularGridInterpolator
+from scipy.linalg import blas, lapack
+from scipy.linalg._matfuncs_expm import pick_pade_structure as _pick_pade_structure
+
+from akkudoktoreos.prediction import interpolator as selfconsumption
+from akkudoktoreos.thermal import thermaldistribution, thermallearning
+from akkudoktoreos.utils import gridinterpolator
+from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
+from akkudoktoreos.thermal.thermalmodels import (
+    ThermalBuildingRC2Parameters,
+    ThermalRC2Parameters,
+)
+from parity.case import Case
+
+SEED = 20261218
+SCIPY_VERSION = "1.17.1"
+
+# The largest matrix the port of the OpenBLAS routines takes (``openblas::MAX_ORDER``).
+MAX_ORDER = 32
+
+
+def _rng(stream: int) -> np.random.Generator:
+    """Return the generator of one group of cases."""
+    return np.random.default_rng([SEED, stream])
+
+
+# --------------------------------------------------------------------------------------
+# OpenBLAS: the recorded functions
+# --------------------------------------------------------------------------------------
+def dgemm(
+    alpha: list[float],
+    a: list[np.ndarray],
+    b: list[np.ndarray],
+    beta: list[float],
+    c: list[np.ndarray],
+) -> list[np.ndarray]:
+    """Return ``alpha * a @ b + beta * c`` of ``dgemm`` of scipy's OpenBLAS for each element.
+
+    The matrices are passed to Fortran in column-major order, as LAPACK code does.
+    """
+    return [
+        np.ascontiguousarray(
+            blas.dgemm(
+                one_alpha,
+                np.asfortranarray(one_a),
+                np.asfortranarray(one_b),
+                beta=one_beta,
+                c=np.asfortranarray(one_c),
+            )
+        )
+        for one_alpha, one_a, one_b, one_beta, one_c in zip(alpha, a, b, beta, c, strict=True)
+    ]
+
+
+def matmul(x: list[np.ndarray], y: list[np.ndarray]) -> list[np.ndarray]:
+    """Return ``x @ y`` of numpy for each pair of C ordered matrices (numpy's OpenBLAS)."""
+    return [np.matmul(one_x, one_y) for one_x, one_y in zip(x, y, strict=True)]
+
+
+def dgemv(
+    alpha: list[float], a: list[np.ndarray], x: list[np.ndarray], y: list[np.ndarray]
+) -> list[np.ndarray]:
+    """Return ``alpha * a @ x + y`` of ``dgemv`` of scipy's OpenBLAS for each element."""
+    return [
+        blas.dgemv(one_alpha, np.asfortranarray(one_a), one_x, beta=1.0, y=one_y)
+        for one_alpha, one_a, one_x, one_y in zip(alpha, a, x, y, strict=True)
+    ]
+
+
+def dgemv_strided(
+    alpha: list[float], a: list[np.ndarray], x: list[np.ndarray], y: list[np.ndarray]
+) -> list[np.ndarray]:
+    """Return ``dgemv`` like :func:`dgemv`, with ``x`` passed with an increment of two."""
+    results = []
+    for one_alpha, one_a, one_x, one_y in zip(alpha, a, x, y, strict=True):
+        spread = np.zeros(2 * one_x.size)
+        spread[::2] = one_x
+        results.append(
+            blas.dgemv(one_alpha, np.asfortranarray(one_a), spread, beta=1.0, y=one_y, incx=2)
+        )
+    return results
+
+
+def dgetrf(a: list[np.ndarray]) -> dict[str, list[Any]]:
+    """Return the LU factorization of ``dgetrf`` of scipy's OpenBLAS for each matrix.
+
+    Returns:
+        ``lu``: the factors in one matrix; ``piv``: the row each row was exchanged with
+        (from 0, as scipy returns it); ``info``: 0 or the number of the first column with a
+        zero pivot.
+    """
+    lu, piv, info = [], [], []
+    for matrix in a:
+        one_lu, one_piv, one_info = lapack.dgetrf(np.asfortranarray(matrix))
+        lu.append(np.ascontiguousarray(one_lu))
+        piv.append(one_piv.astype(np.int64))
+        info.append(int(one_info))
+    return {"lu": lu, "piv": piv, "info": info}
+
+
+def dgetrs(lu: list[np.ndarray], piv: list[np.ndarray], b: list[np.ndarray]) -> list[np.ndarray]:
+    """Return the solution of ``A^T X = B`` of ``dgetrs('T')`` for each element.
+
+    Args:
+        lu: The factors of ``dgetrf``.
+        piv: The row exchanges of ``dgetrf``, from 0.
+        b: The right hand sides, as columns.
+    """
+    solutions = []
+    for one_lu, one_piv, one_b in zip(lu, piv, b, strict=True):
+        solution, info = lapack.dgetrs(
+            np.asfortranarray(one_lu), one_piv.astype(np.int32), np.asfortranarray(one_b), trans=1
+        )
+        if info != 0:
+            raise ValueError(f"dgetrs returned info {info}")
+        solutions.append(np.ascontiguousarray(solution))
+    return solutions
+
+
+def ddot(x: list[np.ndarray], y: list[np.ndarray]) -> list[float]:
+    """Return ``np.dot(x, y)`` of each pair of vectors (``ddot`` of numpy's OpenBLAS)."""
+    return [float(np.dot(one_x, one_y)) for one_x, one_y in zip(x, y, strict=True)]
+
+
+def dnrm2(x: list[np.ndarray]) -> list[float]:
+    """Return ``dnrm2`` of scipy's OpenBLAS for each vector."""
+    return [float(blas.dnrm2(one)) for one in x]
+
+
+def dgemv_t(
+    alpha: list[float], a: list[np.ndarray], x: list[np.ndarray], y: list[np.ndarray]
+) -> list[np.ndarray]:
+    """Return ``alpha * a.T @ x + y`` of ``dgemv('T')`` of scipy's OpenBLAS for each element."""
+    return [
+        blas.dgemv(one_alpha, np.asfortranarray(one_a), one_x, beta=1.0, y=one_y, trans=1)
+        for one_alpha, one_a, one_x, one_y in zip(alpha, a, x, y, strict=True)
+    ]
+
+
+def dger(
+    alpha: list[float], x: list[np.ndarray], y: list[np.ndarray], a: list[np.ndarray]
+) -> list[np.ndarray]:
+    """Return ``a + alpha * outer(x, y)`` of ``dger`` of scipy's OpenBLAS for each element."""
+    return [
+        blas.dger(one_alpha, one_x, one_y, a=np.asfortranarray(one_a))
+        for one_alpha, one_x, one_y, one_a in zip(alpha, x, y, a, strict=True)
+    ]
+
+
+def drot(
+    x: list[np.ndarray], y: list[np.ndarray], c: list[float], s: list[float]
+) -> dict[str, list[np.ndarray]]:
+    """Return the two rotated vectors of ``drot`` of scipy's OpenBLAS for each element."""
+    rotated = [
+        blas.drot(one_x, one_y, one_c, one_s)
+        for one_x, one_y, one_c, one_s in zip(x, y, c, s, strict=True)
+    ]
+    return {"x": [pair[0] for pair in rotated], "y": [pair[1] for pair in rotated]}
+
+
+def dot_matrix_vector(a: list[np.ndarray], x: list[np.ndarray]) -> dict[str, list[np.ndarray]]:
+    """Return ``a.dot(x)`` and ``a.T.dot(y)`` of numpy for each C ordered matrix.
+
+    ``x`` holds one vector of the columns' length followed by one of the rows' length.
+    """
+    columns = [one_a.shape[1] for one_a in a]
+    return {
+        "a.dot(x)": [
+            one_a.dot(one_x[:count]) for one_a, one_x, count in zip(a, x, columns, strict=True)
+        ],
+        "a.T.dot(y)": [
+            one_a.T.dot(one_x[count:]) for one_a, one_x, count in zip(a, x, columns, strict=True)
+        ],
+    }
+
+
+def svd(a: np.ndarray) -> dict[str, np.ndarray]:
+    """Return ``scipy.linalg.svd(a, full_matrices=False)``."""
+    u, s, vh = scipy.linalg.svd(a, full_matrices=False)
+    return {"u": np.ascontiguousarray(u), "s": s, "vh": np.ascontiguousarray(vh)}
+
+
+def svd_each(a: list[np.ndarray]) -> dict[str, list[np.ndarray]]:
+    """Return ``scipy.linalg.svd(a, full_matrices=False)`` of each matrix."""
+    results = [svd(one) for one in a]
+    return {key: [result[key] for result in results] for key in ("u", "s", "vh")}
+
+
+# --------------------------------------------------------------------------------------
+# OpenBLAS: the cases
+# --------------------------------------------------------------------------------------
+def _matrix(rng: np.random.Generator, rows: int, columns: int) -> np.ndarray:
+    """Return a matrix of standard normal numbers."""
+    return rng.standard_normal((rows, columns))
+
+
+def _openblas_cases() -> list[Case]:
+    """Return the cases of the BLAS and LAPACK routines."""
+    rng = _rng(1)
+    sizes = range(1, MAX_ORDER + 1)
+
+    gemm = Case(
+        "scipy/openblas/dgemm",
+        dgemm,
+        "dgemm of scipy's OpenBLAS 0.3.30 (Haswell kernel), one product per element. Square "
+        f"matrices of 1 to 17, 20, 24, 25, 31 and {MAX_ORDER} rows with beta 0 (over a C of "
+        "NaN), 1 and 60, as expm calls it, then other alpha and beta, then rectangular "
+        "shapes, then tall ones of up to 1030 rows, as dgesdd calls it. Standard normal "
+        f"numbers of default_rng([{SEED}, 1]).",
+    )
+    alpha, a, b, beta, c = [], [], [], [], []
+    for n in (*range(1, 18), 20, 24, 25, 31, 32):
+        for one_beta in (0.0, 1.0, 60.0):
+            alpha.append(1.0)
+            a.append(_matrix(rng, n, n))
+            b.append(_matrix(rng, n, n))
+            beta.append(one_beta)
+            c.append(np.full((n, n), np.nan) if one_beta == 0.0 else _matrix(rng, n, n))
+    gemm.sweep("square", ("alpha", "a", "b", "beta", "c"), alpha, a, b, beta, c)
+    alpha, a, b, beta, c = [], [], [], [], []
+    for n in (1, 2, 3, 4, 5, 7, 8, 9, 13, 16):
+        for one_alpha, one_beta in ((-1.0, 1.0), (0.7, -0.3), (0.0, 0.5), (2.5, 0.0)):
+            alpha.append(one_alpha)
+            a.append(_matrix(rng, n, n))
+            b.append(_matrix(rng, n, n))
+            beta.append(one_beta)
+            c.append(_matrix(rng, n, n))
+    gemm.sweep("other alpha and beta", ("alpha", "a", "b", "beta", "c"), alpha, a, b, beta, c)
+    alpha, a, b, beta, c = [], [], [], [], []
+    for _ in range(40):
+        m, n, k = (int(value) for value in rng.integers(1, MAX_ORDER + 1, size=3))
+        alpha.append(1.0)
+        a.append(_matrix(rng, m, k))
+        b.append(_matrix(rng, k, n))
+        beta.append(1.0)
+        c.append(_matrix(rng, m, n))
+    gemm.sweep("rectangular", ("alpha", "a", "b", "beta", "c"), alpha, a, b, beta, c)
+    alpha, a, b, beta, c = [], [], [], [], []
+    for m, n in (
+        (33, 1),
+        (40, 2),
+        (67, 4),
+        (101, 3),
+        (130, 4),
+        (255, 5),
+        (300, 3),
+        (513, 4),
+        (600, 2),
+        (1030, 4),
+    ):
+        alpha.append(1.0)
+        a.append(_matrix(rng, m, n))
+        b.append(_matrix(rng, n, n))
+        beta.append(0.0)
+        c.append(np.full((m, n), np.nan))
+    gemm.sweep("tall", ("alpha", "a", "b", "beta", "c"), alpha, a, b, beta, c)
+
+    numpy_matmul = Case(
+        "scipy/openblas/matmul",
+        matmul,
+        "x @ y of numpy for C ordered matrices (cblas_dgemm of numpy's OpenBLAS 0.3.31): the "
+        f"squarings of expm (x @ x, 2 to 17, 20, 24, 25, 31 and {MAX_ORDER} rows) and other "
+        "products. Standard "
+        f"normal numbers of default_rng([{SEED}, 1]).",
+    )
+    squares = [_matrix(rng, n, n) for n in (*range(2, 18), 20, 24, 25, 31, 32)]
+    numpy_matmul.sweep("x @ x", ("x", "y"), squares, squares)
+    x, y = [], []
+    for _ in range(25):
+        m, n, k = (int(value) for value in rng.integers(2, MAX_ORDER + 1, size=3))
+        x.append(_matrix(rng, m, k))
+        y.append(_matrix(rng, k, n))
+    numpy_matmul.sweep("x @ y", ("x", "y"), x, y)
+
+    gemv = Case(
+        "scipy/openblas/dgemv",
+        dgemv,
+        "dgemv('N') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one "
+        f"product per element: 4 to {MAX_ORDER} rows with 1 to 12 columns, 1 to 3 rows with 1 "
+        "to 3 columns, and square matrices up to 32, with alpha 1 (expm) and, up to 12 rows and "
+        "for the square ones, -1 (dgetrf) and 0.7. "
+        "Standard normal "
+        f"numbers of default_rng([{SEED}, 1]).",
+    )
+    alpha, a, x, y = [], [], [], []
+    # With 1 to 3 rows and 4 columns or more the kernel runs a loop nothing here reaches.
+    shapes = [(m, n) for m in sizes for n in range(1, 13) if m >= 4 or n <= 3]
+    shapes += [(n, n) for n in range(13, 33)]
+    for m, n in shapes:
+        for one_alpha in (1.0, -1.0, 0.7) if m <= 12 or m == n else (1.0,):
+            alpha.append(one_alpha)
+            a.append(_matrix(rng, m, n))
+            x.append(rng.standard_normal(n))
+            y.append(rng.standard_normal(m))
+    gemv.sweep("all shapes", ("alpha", "a", "x", "y"), alpha, a, x, y)
+    alpha, a, x, y = [], [], [], []
+    shapes = [(m, n) for m in (1, 2, 3) for n in range(4, 14)]
+    shapes += [(int(m), int(n)) for m, n in zip(rng.integers(33, 80, 20), rng.integers(1, 26, 20))]
+    for m, n in shapes:
+        alpha.append(1.0)
+        a.append(_matrix(rng, m, n))
+        x.append(rng.standard_normal(n))
+        y.append(rng.standard_normal(m))
+    gemv.sweep("narrow and tall", ("alpha", "a", "x", "y"), alpha, a, x, y)
+    alpha, a, x, y = [], [], [], []
+    for m, n in [(m, n) for m in range(1, 14) for n in range(1, 10)]:
+        alpha.append(1.0)
+        a.append(_matrix(rng, m, n))
+        x.append(rng.standard_normal(n))
+        y.append(rng.standard_normal(m))
+    gemv_strided = Case(
+        "scipy/openblas/dgemv_strided",
+        dgemv_strided,
+        "dgemv('N') of scipy's OpenBLAS 0.3.30 with x passed with an increment of two, as "
+        "dlarf applies a reflector from the right: the kernel then takes the last one to "
+        "three columns one by one. 1 to 13 rows with 1 to 9 columns. Standard normal numbers "
+        f"of default_rng([{SEED}, 1]).",
+    )
+    gemv_strided.sweep("all shapes", ("alpha", "a", "x", "y"), alpha, a, x, y)
+
+    getrf = Case(
+        "scipy/openblas/dgetrf",
+        dgetrf,
+        "dgetrf of scipy's OpenBLAS 0.3.30 (its own getf2, up to 33 columns), one "
+        f"factorization per element: random matrices of 1 to {MAX_ORDER} rows, then matrices "
+        "with a zero pivot, a zero column, equal rows, pivots of equal size, a pivot below "
+        "the smallest normal number, and an infinite pivot. Standard normal "
+        f"numbers of default_rng([{SEED}, 1]).",
+    )
+    matrices = [_matrix(rng, n, n) for n in sizes for _ in range(3)]
+    factors = getrf.sweep("random", ("a",), matrices)
+    getrf.sweep("special", ("a",), _special_lu_matrices(rng))
+
+    getrs = Case(
+        "scipy/openblas/dgetrs",
+        dgetrs,
+        "dgetrs('T') of scipy's OpenBLAS 0.3.30 in one thread on factors of the dgetrf "
+        f"case (one of each size): as many right hand sides as rows (2 to {MAX_ORDER}, as expm "
+        "calls it), then "
+        "other numbers of right hand sides from 2 on. Standard normal numbers of "
+        f"default_rng([{SEED}, 1]).",
+    )
+    lu, piv, rhs = [], [], []
+    for one_lu, one_piv in zip(factors["lu"][1::3], factors["piv"][1::3], strict=True):
+        n = one_lu.shape[0]
+        if n >= 2:
+            lu.append(one_lu)
+            piv.append(one_piv)
+            rhs.append(_matrix(rng, n, n))
+    getrs.sweep("square", ("lu", "piv", "b"), lu, piv, rhs)
+    lu, piv, rhs = [], [], []
+    for one_lu, one_piv in zip(factors["lu"][::3], factors["piv"][::3], strict=True):
+        n = one_lu.shape[0]
+        if n >= 2:
+            lu.append(one_lu)
+            piv.append(one_piv)
+            rhs.append(_matrix(rng, n, int(rng.integers(2, 41))))
+    getrs.sweep("other numbers of right hand sides", ("lu", "piv", "b"), lu, piv, rhs)
+
+    dot = Case(
+        "scipy/openblas/ddot",
+        ddot,
+        "np.dot of two vectors (ddot of numpy's OpenBLAS 0.3.31), one product per element: "
+        f"0 to 70 elements. Standard normal numbers of default_rng([{SEED}, 1]).",
+    )
+    lengths = [n for n in range(71) for _ in range(2)]
+    dot.sweep(
+        "all lengths",
+        ("x", "y"),
+        [rng.standard_normal(n) for n in lengths],
+        [rng.standard_normal(n) for n in lengths],
+    )
+    return [gemm, numpy_matmul, gemv, gemv_strided, getrf, getrs, dot]
+
+
+def _in_sums(*sums: list[float]) -> np.ndarray:
+    """Return a vector of 16 values that the kernel of ``dnrm2`` adds to its four sums."""
+    x = np.zeros(16)
+    for lane, values in enumerate(sums):
+        x[lane : lane + 4 * len(values) : 4] = values
+    return x
+
+
+def _x87_rounding_vectors() -> list[np.ndarray]:
+    """Return vectors whose sums of squares round in the rare ways of the x87 unit.
+
+    The squares of the integers add up to a chosen integer without rounding. A sum of
+    ``2**64 - 1`` plus more than one half carries into the next power of two. A sum of
+    ``2**63 + 1`` that is added to one of ``2**64`` times its size lies above the middle
+    of two numbers of 64 bits only by its last bit: the vectors of the third sum were
+    searched among 200 000 random ones, where rounding that tie to even gives another
+    double. ``2**64 - 2`` and ``2**64 + 4`` are one less than a square after the shift of
+    the root, ``2**64 - 1`` and ``2**64 + 2`` the product of two neighbours.
+    """
+    ones = [4294967295.0, 92681.0, 370.0, 173.0]  # squares add up to 2**64 - 1
+    below = [4294967295.0, 92680.0, 530.0, 267.0]  # squares add up to 2**64 - 2
+    half = [3037000499.0, 76996.0, 374.0, 54.0]  # squares add up to 2**63 + 1
+    for values, total in ((ones, 2**64 - 1), (below, 2**64 - 2), (half, 2**63 + 1)):
+        if sum(int(value) ** 2 for value in values) != total:
+            raise RuntimeError(f"the squares of {values} do not add up to {total}")
+    vectors = [
+        _in_sums(ones, [0.75]),
+        _in_sums(ones, [0.5, 0.5]),
+        _in_sums(ones, [0.5]),
+        _in_sums(ones),
+        _in_sums(below),
+        _in_sums([4294967296.0, 2.0]),
+        _in_sums(half, [], half),
+        np.array([1e308, 1e308]),
+        np.full(9, 5.5e307),
+    ]
+    for third in (
+        ("0x1.445428fd0a276p+63", "0x1.1269df5d3f7f4p+63"),
+        ("0x1.26998ba146fcep+63", "0x1.f517863b994a6p+62", "0x1.db52dcbfd1dc4p+62"),
+        ("0x1.e528be67c6952p+62", "0x1.a647e074f2576p+62", "0x1.0372dbd648d8fp+63"),
+        ("0x1.4c2dc1a2153a2p+63", "0x1.0ef3933233b8ep+63"),
+        ("0x1.e8426a3696d0ep+62", "0x1.1cb449b43fb8cp+63", "0x1.a9b49355ae808p+62"),
+        ("0x1.0cd3dbec928e8p+63", "0x1.230c057bcc7a6p+63", "0x1.a8a0f69831b0fp+62"),
+    ):
+        vectors.append(_in_sums(half, [], [float.fromhex(value) for value in third]))
+    return vectors
+
+
+def _svd_kernel_cases() -> list[Case]:
+    """Return the cases of the BLAS routines that only the singular values reach."""
+    rng = _rng(10)
+
+    nrm2 = Case(
+        "scipy/openblas/dnrm2",
+        dnrm2,
+        "dnrm2 of scipy's OpenBLAS 0.3.30 (the x87 kernel: 64 bits of mantissa, rounded "
+        "twice), one norm per element: 1 to 40 standard normal numbers, then vectors whose "
+        "squares would overflow or underflow a double, subnormal numbers, zeros, numbers "
+        "of very different size, and vectors of 16 values whose sums of 64 bits carry or lie "
+        f"next to the middle of two numbers. default_rng([{SEED}, 10]).",
+    )
+    lengths = [n for n in range(1, 41) for _ in range(4)]
+    nrm2.sweep("all lengths", ("x",), [rng.standard_normal(n) for n in lengths])
+    special = []
+    for n in (2, 3, 7, 8, 9, 17):
+        special += [
+            rng.standard_normal(n) * 1e200,
+            rng.standard_normal(n) * 1e-200,
+            rng.standard_normal(n) * 5e-324 * 1e6,
+            rng.standard_normal(n) * 1e-162,
+            np.full(n, 1.7976931348623157e308),
+            np.zeros(n),
+            np.exp(rng.uniform(-300.0, 300.0, n)),
+            np.where(np.arange(n) == n // 2, rng.standard_normal(n), 0.0),
+            rng.standard_normal(n) * np.exp2(rng.integers(-40, 40, n).astype(float)),
+        ]
+    nrm2.sweep("extreme sizes", ("x",), special)
+    nrm2.sweep("the rounding of the sums of 64 bits", ("x",), _x87_rounding_vectors())
+
+    gemv_t = Case(
+        "scipy/openblas/dgemv_t",
+        dgemv_t,
+        "dgemv('T') of scipy's OpenBLAS 0.3.30 with beta 1 (the kernel adds to y), one "
+        "product per element: 1 to 21 rows with 1 to 9 columns, taller matrices up to 70 "
+        "rows, and two of more than 2048 rows (two blocks of the kernel), with alpha 1, as "
+        f"dlarf calls it, and 0.7. Standard normal numbers of default_rng([{SEED}, 10]).",
+    )
+    alpha, a, x, y = [], [], [], []
+    shapes = [(m, n) for m in range(1, 22) for n in range(1, 10)]
+    shapes += [(int(m), int(n)) for m, n in zip(rng.integers(22, 71, 40), rng.integers(1, 10, 40))]
+    shapes += [(2049, 3), (2055, 7)]
+    for index, (m, n) in enumerate(shapes):
+        alpha.append(0.7 if index % 3 == 2 else 1.0)
+        a.append(_matrix(rng, m, n))
+        x.append(rng.standard_normal(m))
+        y.append(rng.standard_normal(n))
+    gemv_t.sweep("all shapes", ("alpha", "a", "x", "y"), alpha, a, x, y)
+
+    ger = Case(
+        "scipy/openblas/dger",
+        dger,
+        "dger of scipy's OpenBLAS 0.3.30 (its daxpy kernel fuses the first rows up to a "
+        "multiple of 16), one update per element: 1 to 40 rows with 1 to 5 columns. Standard "
+        f"normal numbers of default_rng([{SEED}, 10]).",
+    )
+    alpha, x, y, a = [], [], [], []
+    for m in range(1, 41):
+        for n in (1, 2, 5):
+            alpha.append(float(rng.standard_normal()))
+            x.append(rng.standard_normal(m))
+            y.append(rng.standard_normal(n))
+            a.append(_matrix(rng, m, n))
+    ger.sweep("all shapes", ("alpha", "x", "y", "a"), alpha, x, y, a)
+
+    rot = Case(
+        "scipy/openblas/drot",
+        drot,
+        "drot of scipy's OpenBLAS 0.3.30 (fused in its vector code and in its loops), one "
+        "rotation per element: 1 to 40 values, with a rotation of unit length and with any "
+        f"c and s. Standard normal numbers of default_rng([{SEED}, 10]).",
+    )
+    x, y, c, s = [], [], [], []
+    for n in range(1, 41):
+        for unit in (True, False):
+            angle = float(rng.uniform(0.0, 2.0 * np.pi))
+            x.append(rng.standard_normal(n))
+            y.append(rng.standard_normal(n))
+            c.append(float(np.cos(angle)) if unit else float(rng.standard_normal()))
+            s.append(float(np.sin(angle)) if unit else float(rng.standard_normal()))
+    rot.sweep("all lengths", ("x", "y", "c", "s"), x, y, c, s)
+
+    matrix_vector = Case(
+        "scipy/openblas/dot_matrix_vector",
+        dot_matrix_vector,
+        "a.dot(x) and a.T.dot(y) of numpy for a C ordered matrix (cblas_dgemv of numpy's "
+        "OpenBLAS 0.3.31: dgemv('T') and dgemv('N') on the transposed memory), as "
+        "least_squares multiplies with the Jacobian and the singular vectors: 1 to 30 rows "
+        "with 1 to 9 columns, and taller matrices. x holds the vector for a.dot followed by "
+        f"the one for a.T.dot. Standard normal numbers of default_rng([{SEED}, 10]).",
+    )
+    shapes = [(m, n) for m in range(1, 31) for n in range(1, 10)]
+    shapes += [(int(m), int(n)) for m, n in zip(rng.integers(31, 400, 12), rng.integers(1, 10, 12))]
+    matrix_vector.sweep(
+        "all shapes",
+        ("a", "x"),
+        [_matrix(rng, m, n) for m, n in shapes],
+        [rng.standard_normal(m + n) for m, n in shapes],
+    )
+    return [nrm2, gemv_t, ger, rot, matrix_vector]
+
+
+def _svd_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices for the branches of ``dgesdd`` and of the QR iteration of ``dbdsqr``."""
+    matrices = []
+    for rows, columns in ((2, 2), (3, 3), (5, 4), (6, 6), (9, 4), (12, 7), (30, 5), (40, 25)):
+        base = _matrix(rng, rows, columns)
+        graded = base * np.exp(-3.0 * np.arange(columns))
+        steep = base * np.exp(-12.0 * np.arange(columns))
+        reverse = base * np.exp(-9.0 * np.arange(columns)[::-1])
+        zero_column = base.copy()
+        zero_column[:, columns // 2] = 0.0
+        equal_columns = base.copy()
+        equal_columns[:, columns - 1] = equal_columns[:, 0]
+        low_rank = np.outer(rng.standard_normal(rows), rng.standard_normal(columns))
+        diagonal = np.zeros((rows, columns))
+        diagonal[np.arange(columns), np.arange(columns)] = rng.standard_normal(columns)
+        bidiagonal = np.triu(np.tril(base, 1))
+        orthogonal = np.linalg.qr(_matrix(rng, rows, columns))[0]
+        matrices += [
+            graded,
+            steep,
+            reverse,
+            zero_column,
+            equal_columns,
+            low_rank,
+            diagonal,
+            bidiagonal,
+            orthogonal,
+            np.zeros((rows, columns)),
+            np.eye(rows, columns),
+            np.ones((rows, columns)),
+            base * 1e-150,
+            base * 1e150,
+            base * 1e-300,
+            base * 1e300,
+            graded * 1e-290,
+        ]
+    return matrices
+
+
+def _bidiagonal(d: np.ndarray, e: np.ndarray) -> np.ndarray:
+    """Return the upper bidiagonal matrix of a diagonal and the one above it.
+
+    ``dgesdd`` reduces such a matrix with reflectors that are the identity, so the QR
+    iteration starts from these very numbers.
+    """
+    n = len(d)
+    a = np.zeros((n, n))
+    a[np.arange(n), np.arange(n)] = d
+    a[np.arange(n - 1), np.arange(1, n)] = e
+    return a
+
+
+def _svd_tie_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return bidiagonal matrices of a few small numbers and with zeros on the diagonal.
+
+    Equal magnitudes are the ties of the comparisons of ``dbdsqr``, ``dlas2`` and
+    ``dlasv2``; a zero on the diagonal is a rotation of ``dlartg`` with ``f = 0``.
+    """
+    numbers = np.array([1.0, -1.0, 2.0, -2.0, 0.5, 3.0, 0.0, 4.0])
+    matrices = []
+    for n in (2, 3, 4, 5, 6, 8):
+        for _ in range(20):
+            matrices.append(_bidiagonal(rng.choice(numbers, n), rng.choice(numbers, n - 1)))
+    for n in (2, 3, 4, 5, 7):
+        for where in range(n):
+            d = rng.standard_normal(n)
+            d[where] = 0.0
+            matrices.append(_bidiagonal(d, rng.standard_normal(n - 1)))
+        matrices.append(_bidiagonal(np.zeros(n), rng.standard_normal(n - 1)))
+    return matrices
+
+
+def _svd_graded_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices whose numbers differ by hundreds of orders of magnitude.
+
+    A column or a row near the smallest double (the scaled branch of ``dlarfg``: the
+    matrix as a whole is not small, so ``dgesdd`` does not scale it), bidiagonal matrices
+    graded in both directions with small and large numbers above the diagonal (the scaled
+    branch of ``dlartg``), full matrices with graded rows and columns, and bidiagonal
+    matrices with nearly equal numbers or one tiny number.
+    """
+    matrices = []
+    for rows, columns in ((2, 2), (3, 3), (5, 4), (7, 7), (12, 5), (30, 6)):
+        for scale in (1e-300, 3e-316):
+            for where in (0, columns // 2, columns - 1):
+                a = _matrix(rng, rows, columns)
+                a[:, where] *= scale
+                matrices.append(a)
+            a = _matrix(rng, rows, columns)
+            a[rows // 2, :] *= scale
+            matrices.append(a)
+            a = _matrix(rng, rows, columns)
+            a[:, columns // 2 :] *= scale
+            matrices.append(a)
+            a = _matrix(rng, rows, columns)
+            a[rows // 2 :, :] *= scale
+            matrices.append(a)
+    for n in (2, 3, 4, 5, 6):
+        for step in (1e-10, 1e-30, 1e-60, 1e-100, 1e10, 1e30, 1e60):
+            for above in (1.0, 1e-8, 1e8, 1e-60, 1e60):
+                with np.errstate(over="ignore", under="ignore"):
+                    powers = np.power(step, np.arange(n))
+                    d = rng.standard_normal(n) * powers
+                    e = rng.standard_normal(n - 1) * powers[: n - 1] * above
+                if np.all(np.isfinite(d)) and np.all(np.isfinite(e)):
+                    matrices.append(_bidiagonal(d, e))
+    for rows, columns in ((3, 3), (5, 4), (6, 6), (12, 7)):
+        for step in (1e-20, 1e-40, 1e20, 1e40):
+            a = _matrix(rng, rows, columns)
+            by_column = np.power(step, np.arange(columns))
+            by_row = np.power(step, np.arange(rows) / 2.0)[:, None]
+            with np.errstate(over="ignore", under="ignore"):
+                graded = [a * by_column, a * by_row, a * by_column * by_row]
+            matrices += [matrix for matrix in graded if np.all(np.isfinite(matrix))]
+    for n in (2, 3, 4, 6):
+        for epsilon in (1e-5, 1e-8, 1e-12, 1e-15):
+            ones = np.ones(n)
+            last = ones.copy()
+            last[-1] = epsilon
+            first = ones.copy()
+            first[0] = epsilon
+            matrices += [
+                _bidiagonal(ones, np.full(n - 1, epsilon)),
+                _bidiagonal(ones + epsilon * rng.standard_normal(n), np.ones(n - 1)),
+                _bidiagonal(np.full(n, epsilon), np.ones(n - 1)),
+                _bidiagonal(last, np.ones(n - 1)),
+                _bidiagonal(first, np.ones(n - 1)),
+                _bidiagonal(first, rng.standard_normal(n - 1) * epsilon),
+            ]
+    return matrices
+
+
+def _trust_region_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices like the one ``least_squares`` decomposes: a Jacobian over a diagonal."""
+    matrices = []
+    for rows, columns in (
+        (1, 1),
+        (1, 2),
+        (2, 2),
+        (3, 2),
+        (2, 4),
+        (20, 4),
+        (63, 4),
+        (130, 4),
+        (300, 3),
+    ):
+        scale = np.exp(rng.uniform(-6.0, 2.0, columns))
+        for diagonal in (np.zeros(columns), np.exp(rng.uniform(-8.0, 1.0, columns))):
+            matrices.append(np.vstack([_matrix(rng, rows, columns) * scale, np.diag(diagonal)]))
+    return matrices
+
+
+def _svd_cases() -> list[Case]:
+    """Return the cases of the singular value decomposition."""
+    rng = _rng(11)
+
+    shapes = Case(
+        "scipy/linalg/svd_each_random",
+        svd_each,
+        "scipy.linalg.svd(a, full_matrices=False) (dgesdd of OpenBLAS 0.3.30), one "
+        "decomposition per element: every shape of 1 to 9 columns and up to 12 rows more "
+        "than columns (both paths of dgesdd: a QR factorization first from int(11 n / 6) "
+        "rows on), and wider and taller ones up to 25 columns and 600 rows. Standard normal "
+        f"numbers of default_rng([{SEED}, 11]).",
+    )
+    sizes = [(columns + extra, columns) for columns in range(1, 10) for extra in range(13)]
+    sizes += [
+        (int(n + extra), int(n))
+        for n, extra in zip(rng.integers(10, 26, 24), rng.integers(0, 30, 24))
+    ]
+    sizes += [(67, 4), (131, 4), (258, 4), (513, 4), (600, 3), (90, 16)]
+    shapes.sweep("all shapes", ("a",), [_matrix(rng, rows, columns) for rows, columns in sizes])
+
+    special = Case(
+        "scipy/linalg/svd_each_special",
+        svd_each,
+        "scipy.linalg.svd(a, full_matrices=False), one decomposition per element, of "
+        "matrices that reach the branches of the QR iteration: graded columns (zero shift, "
+        "both directions of the chase), a zero column, equal columns, rank one, diagonal, "
+        "bidiagonal, orthonormal columns, zeros, ones, the identity, matrices so small "
+        "or large that dgesdd scales them, bidiagonal matrices of a few equal numbers and "
+        "with zeros on the diagonal, and matrices whose rows, columns or diagonals differ "
+        f"by hundreds of orders of magnitude. default_rng([{SEED}, 11]), [{SEED}, 20] and "
+        f"[{SEED}, 21].",
+    )
+    special.sweep("branches", ("a",), _svd_matrices(rng))
+    special.sweep("ties and zeros of a bidiagonal matrix", ("a",), _svd_tie_matrices(_rng(20)))
+    special.sweep("numbers of very different size", ("a",), _svd_graded_matrices(_rng(21)))
+
+    augmented = Case(
+        "scipy/linalg/svd_each_trust_region",
+        svd_each,
+        "scipy.linalg.svd(a, full_matrices=False), one decomposition per element, of "
+        "matrices built like the one least_squares decomposes in each iteration: a scaled "
+        "Jacobian of m x n over a diagonal of n x n (also a zero diagonal), from one "
+        f"residual on. default_rng([{SEED}, 11]).",
+    )
+    augmented.sweep("jacobian over diagonal", ("a",), _trust_region_matrices(rng))
+
+    errors = Case(
+        "scipy/linalg/svd_errors",
+        svd,
+        "scipy.linalg.svd(a, full_matrices=False) of arrays it rejects and of empty ones.",
+    )
+    errors.call("empty rows", np.zeros((0, 3)))
+    errors.call("empty columns", np.zeros((4, 0)))
+    for label, array in (
+        ("NaN", np.array([[1.0, np.nan], [0.5, 2.0]])),
+        ("infinity", np.array([[1.0, 3.0], [-np.inf, 2.0]])),
+        ("one dimension", np.array([1.0, 2.0, 3.0])),
+        ("one dimension with NaN", np.array([1.0, np.nan])),
+        ("no dimension", np.array(2.5)),
+    ):
+        errors.call(label, array)
+    return [shapes, special, augmented, errors]
+
+
+# --------------------------------------------------------------------------------------
+# least_squares: the recorded functions
+# --------------------------------------------------------------------------------------
+RESIDUAL_FAILURE = "the residual function failed"
+
+Residuals = Callable[[np.ndarray], np.ndarray]
+
+_scipy_least_squares = scipy.optimize.least_squares
+
+
+class _Trace:
+    """A residual function that keeps the points it is asked for and what it returned."""
+
+    def __init__(self, fun: Residuals) -> None:
+        """Wrap the residual function ``fun``."""
+        self.fun = fun
+        self.points: list[np.ndarray] = []
+        self.residuals: list[np.ndarray] = []
+
+    def __call__(self, x: np.ndarray) -> np.ndarray:
+        """Return ``fun(x)``; a call that raises leaves a point without residuals."""
+        self.points.append(np.array(x, dtype=np.float64))
+        value = self.fun(x)
+        self.residuals.append(np.array(value, dtype=np.float64).reshape(-1))
+        return value
+
+    def arrays(self, parameters: int) -> tuple[np.ndarray, np.ndarray]:
+        """Return the points and the residuals, one row per call."""
+        points = np.array(self.points, dtype=np.float64).reshape(len(self.points), parameters)
+        count = self.residuals[0].size if self.residuals else 0
+        residuals = np.array(self.residuals, dtype=np.float64).reshape(len(self.residuals), count)
+        return points, residuals
+
+
+class _Replay:
+    """The residual function of recorded evaluations, which must come in the recorded order."""
+
+    def __init__(self, points: np.ndarray, residuals: np.ndarray) -> None:
+        """Take the points and the residuals of ``_Trace.arrays``."""
+        self.points = points
+        self.residuals = residuals
+        self.calls = 0
+
+    def __call__(self, x: np.ndarray) -> np.ndarray:
+        """Return the residuals recorded for this call.
+
+        Raises:
+            RuntimeError: If ``x`` is not, bit for bit, the point recorded for this call.
+            ValueError: If the recorded call raised (a point without residuals).
+        """
+        index = self.calls
+        self.calls += 1
+        asked = np.asarray(x, dtype=np.float64)
+        if index >= len(self.points) or asked.tobytes() != self.points[index].tobytes():
+            raise RuntimeError(f"evaluation {index} is not the recorded one")
+        if index >= len(self.residuals):
+            raise ValueError(RESIDUAL_FAILURE)
+        return np.array(self.residuals[index], dtype=np.float64)
+
+
+def least_squares(
+    points: np.ndarray,
+    residuals: np.ndarray,
+    x0: np.ndarray,
+    lower: Any,
+    upper: Any,
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    """Return ``scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options)``.
+
+    The residual function is given by its evaluations: scipy must ask for ``points[k]`` in
+    its ``k``-th call, bit for bit, and gets ``residuals[k]``. A last point without
+    residuals stands for a call in which the function raises ``ValueError``. So a replay
+    proves every point scipy evaluates, in order, with the calls for the finite-difference
+    Jacobian, without the residual function itself.
+
+    The result has the fields of the ``OptimizeResult`` and ``evaluations``, the number of
+    calls of the residual function.
+    """
+    replay = _Replay(points, residuals)
+    with warnings.catch_warnings(), np.errstate(all="ignore"):
+        warnings.simplefilter("ignore")
+        fit = _scipy_least_squares(replay, x0, bounds=(lower, upper), **options)
+    return {
+        "x": np.array(fit.x),
+        "cost": float(fit.cost),
+        "fun": np.array(fit.fun),
+        "jac": np.ascontiguousarray(fit.jac),
+        "grad": np.array(fit.grad),
+        "optimality": float(fit.optimality),
+        "active_mask": [int(value) for value in fit.active_mask],
+        "nfev": int(fit.nfev),
+        "njev": None if fit.njev is None else int(fit.njev),
+        "status": int(fit.status),
+        "message": str(fit.message),
+        "success": bool(fit.success),
+        "evaluations": replay.calls,
+    }
+
+
+def least_squares_each(
+    points: list[np.ndarray],
+    residuals: list[np.ndarray],
+    x0: list[np.ndarray],
+    lower: list[Any],
+    upper: list[Any],
+    options: list[dict[str, Any]],
+) -> dict[str, list[Any]]:
+    """Return the fields of :func:`least_squares` for each problem, one list per field."""
+    fits = [
+        least_squares(*problem)
+        for problem in zip(points, residuals, x0, lower, upper, options, strict=True)
+    ]
+    return {key: [fit[key] for fit in fits] for key in fits[0]}
+
+
+# --------------------------------------------------------------------------------------
+# least_squares: the cases
+# --------------------------------------------------------------------------------------
+@dataclass
+class _Problem:
+    """One call of ``least_squares`` with a residual function of Python."""
+
+    label: str
+    fun: Residuals
+    x0: Any
+    lower: Any
+    upper: Any
+    options: dict[str, Any] = field(default_factory=dict)
+    # The termination status the call is recorded for; None for any, -1 for an exception.
+    status: Optional[int] = None
+
+    def traced(self) -> tuple[np.ndarray, np.ndarray]:
+        """Run scipy on the function and return its evaluations."""
+        trace = _Trace(self.fun)
+        with warnings.catch_warnings(), np.errstate(all="ignore"), suppress(Exception):
+            warnings.simplefilter("ignore")
+            _scipy_least_squares(
+                trace, self.x0, bounds=(_copied(self.lower), _copied(self.upper)), **self.options
+            )
+        return trace.arrays(np.atleast_1d(self.x0).size)
+
+
+def _copied(value: Any) -> Any:
+    """Return an array as a copy of its own, so that no two arguments share memory."""
+    return np.array(value, dtype=np.float64) if isinstance(value, np.ndarray) else value
+
+
+def _call(case: Case, problem: _Problem) -> None:
+    """Record one call of a case, and check that it ends as the case says.
+
+    Raises:
+        RuntimeError: If the call ends with another status than the one it is recorded for.
+    """
+    points, residuals = problem.traced()
+    arguments = (
+        points,
+        residuals,
+        _copied(problem.x0),
+        _copied(problem.lower),
+        _copied(problem.upper),
+        dict(problem.options),
+    )
+    try:
+        status = case.call(problem.label, *arguments)["status"]
+    except Exception:  # noqa: BLE001 - the case has recorded the exception as the outcome
+        status = -1
+    if problem.status is not None and status != problem.status:
+        raise RuntimeError(
+            f"case {case.name}, {problem.label!r}: status {status}, recorded for {problem.status}"
+        )
+
+
+def _sweep(case: Case, label: str, problems: list[_Problem]) -> dict[str, list[Any]]:
+    """Record the problems as one sweep of ``least_squares_each`` and return the results."""
+    traces = [problem.traced() for problem in problems]
+    result: dict[str, list[Any]] = case.sweep(
+        label,
+        ("points", "residuals", "x0", "lower", "upper", "options"),
+        [points for points, _ in traces],
+        [residuals for _, residuals in traces],
+        [_copied(problem.x0) for problem in problems],
+        [_copied(problem.lower) for problem in problems],
+        [_copied(problem.upper) for problem in problems],
+        [dict(problem.options) for problem in problems],
+    )
+    return result
+
+
+def _counts(values: list[Any]) -> str:
+    """Return how often each value occurs, e.g. ``2 (31), 3 (4)``."""
+    return ", ".join(f"{value} ({values.count(value)})" for value in sorted(set(values)))
+
+
+def _rosenbrock(x: np.ndarray) -> np.ndarray:
+    """Return the residuals of the Rosenbrock function."""
+    return np.array([10.0 * (x[1] - x[0] ** 2), 1.0 - x[0]])
+
+
+def _powell(x: np.ndarray) -> np.ndarray:
+    """Return the residuals of Powell's singular function: no full rank at the solution."""
+    return np.array(
+        [
+            x[0] + 10.0 * x[1],
+            5.0**0.5 * (x[2] - x[3]),
+            (x[1] - 2.0 * x[2]) ** 2,
+            10.0**0.5 * (x[0] - x[3]) ** 2,
+        ]
+    )
+
+
+def _decay(rng: np.random.Generator, count: int, truth: tuple[float, float, float]) -> Residuals:
+    """Return the residuals of ``x0 * exp(-x1 * t) + x2`` on noisy samples with outliers."""
+    t = np.linspace(0.0, 6.0, count)
+    y = truth[0] * np.exp(-truth[1] * t) + truth[2] + rng.normal(0.0, 0.05, count)
+    y[rng.integers(0, count, max(1, count // 10))] += rng.uniform(1.0, 3.0)
+
+    def fun(x: np.ndarray) -> np.ndarray:
+        return x[0] * np.exp(-x[1] * t) + x[2] - y
+
+    return fun
+
+
+def _network(
+    rng: np.random.Generator, parameters: int, count: int, truth: np.ndarray, noise: float = 0.01
+) -> Residuals:
+    """Return the residuals of ``a @ tanh(b @ x + c)`` against noisy values of ``truth``."""
+    hidden = max(1, int(rng.integers(parameters // 2 + 1, parameters + 3)))
+    a = rng.standard_normal((count, hidden))
+    b = rng.standard_normal((hidden, parameters)) * 0.7
+    c = rng.standard_normal(hidden) * 0.3
+    y = a @ np.tanh(b @ truth + c) + noise * rng.standard_normal(count)
+
+    def fun(x: np.ndarray) -> np.ndarray:
+        return a @ np.tanh(b @ x + c) - y
+
+    return fun
+
+
+def _linear(rng: np.random.Generator, parameters: int, count: int) -> Residuals:
+    """Return the residuals ``a @ x - y`` of a linear problem."""
+    a = rng.standard_normal((count, parameters))
+    y = rng.standard_normal(count)
+
+    def fun(x: np.ndarray) -> np.ndarray:
+        return a @ x - y
+
+    return fun
+
+
+def _faulty(
+    fun: Residuals, faults: dict[int, Optional[float]], after: Optional[int] = None
+) -> Residuals:
+    """Return ``fun`` with faults in chosen calls, counted from 0.
+
+    In call ``k`` of ``faults`` the function raises ``ValueError`` (for None) or returns the
+    value (NaN, an infinity) in one of its residuals. From call ``after`` on every call
+    returns a NaN.
+    """
+    calls = 0
+
+    def faulty(x: np.ndarray) -> np.ndarray:
+        nonlocal calls
+        index = calls
+        calls += 1
+        value = np.array(fun(x), dtype=np.float64)
+        if index in faults:
+            fault = faults[index]
+            if fault is None:
+                raise ValueError(RESIDUAL_FAILURE)
+            value[index % value.size] = fault
+        elif after is not None and index >= after:
+            value[index % value.size] = np.nan
+        return value
+
+    return faulty
+
+
+@contextmanager
+def _captured_least_squares() -> Iterator[list[_Problem]]:
+    """Collect the calls of ``scipy.optimize.least_squares`` by the reference.
+
+    The reference imports ``least_squares`` inside ``fit_room_model``, so a patch of the
+    attribute of ``scipy.optimize`` reaches it. Each call is kept as a problem whose
+    residual function is the closure of the reference.
+    """
+    captured: list[_Problem] = []
+
+    def recording(fun: Residuals, x0: np.ndarray, **options: Any) -> Any:
+        lower, upper = options.pop("bounds")
+        captured.append(
+            _Problem(
+                f"call {len(captured)}",
+                fun,
+                np.array(x0, dtype=np.float64),
+                np.array(lower, dtype=np.float64),
+                np.array(upper, dtype=np.float64),
+                dict(options),
+            )
+        )
+        return _scipy_least_squares(fun, x0, bounds=(lower, upper), **options)
+
+    with patch.object(scipy.optimize, "least_squares", recording):
+        yield captured
+
+
+RoomHistory = tuple[list[Any], list[Optional[float]], list[Optional[float]], list[Optional[float]]]
+
+
+def _room_times(samples: int) -> list[Any]:
+    """Return the times of a preserved five-minute grid."""
+    start = to_datetime("2026-01-05T00:00:00+01:00")
+    return [start + to_duration(f"{5 * index} minutes") for index in range(samples)]
+
+
+def _synthetic_room() -> RoomHistory:
+    """Return the history of the fixture ``synthetic_room`` of ``tests/test_thermallearning.py``."""
+    samples = 576
+    outside = [5.0 + 3 * math.sin(k * 2 * math.pi / 288) for k in range(samples)]
+    power = [900.0 + 700 * ((k // 12) % 2) + 400 * (k % 21 < 7) for k in range(samples)]
+    a = np.array([[-0.42, 0.3], [0.075, -0.075]])
+    values, vectors = np.linalg.eig(a)
+    transition = vectors @ np.diag(np.exp(values / 12)) @ np.linalg.inv(vectors)
+    state = np.array([20.0, 20.0])
+    room: list[Optional[float]] = []
+    for k in range(samples):
+        room.append(float(state[0]))
+        forcing = np.array([0.12 * outside[k] + 1.2 * power[k] / 1000, 0.0])
+        equilibrium = np.linalg.solve(a, -forcing)
+        state = equilibrium + transition @ (state - equilibrium)
+    return _room_times(samples), room, list(outside), list(power)
+
+
+def _thermostat_room(
+    rng: np.random.Generator,
+    samples: int,
+    truth: tuple[float, float, float, float],
+    resolution: Optional[float],
+    gaps: int,
+) -> RoomHistory:
+    """Return a history of a room with a heater on a thermostat.
+
+    The room follows the model of the reference with the rates ``truth`` (loss, exchange,
+    capacity ratio, gain), the outdoor temperature a day's wave with a random walk. The
+    measured room temperature has noise, is rounded to ``resolution`` like a sensor
+    reports it, and misses ``gaps`` blocks of rows.
+    """
+    loss, exchange, ratio, gain = truth
+    model = ThermalRC2Parameters(
+        room_loss_per_hour=loss,
+        room_mass_exchange_per_hour=exchange,
+        mass_capacity_ratio=ratio,
+        electric_gain_kelvin_per_kwh=gain,
+    )
+    transition = thermallearning.rc2_transition(model, 300)
+    phase = rng.uniform(0.0, 6.0)
+    outside = 3.0 + 6.0 * np.sin(np.arange(samples) * 2 * np.pi / 288 + phase)
+    outside += rng.normal(0.0, 0.2, samples).cumsum() * 0.05
+    state = np.array([20.0, 20.0])
+    room = np.empty(samples)
+    power = np.empty(samples)
+    heating = False
+    for index in range(samples):
+        room[index] = state[0]
+        if state[0] < 20.0:
+            heating = True
+        elif state[0] > 21.0:
+            heating = False
+        if rng.random() < 0.02:
+            heating = not heating
+        power[index] = 1500.0 + rng.uniform(-300.0, 300.0) if heating else 0.0
+        state = (
+            transition[:2, :2] @ state
+            + transition[:2, 2] * power[index]
+            + transition[:2, 3] * outside[index]
+        )
+    measured = room + rng.normal(0.0, 0.03, samples)
+    if resolution is not None:
+        measured = np.round(measured / resolution) * resolution
+    room_c: list[Optional[float]] = [float(value) for value in measured]
+    for _ in range(gaps):
+        first = int(rng.integers(6, samples - 12))
+        length = int(rng.integers(1, 7))
+        room_c[first : first + length] = [None] * length
+    return (
+        _room_times(samples),
+        room_c,
+        [float(value) for value in outside],
+        [float(value) for value in power],
+    )
+
+
+def _room_model_fits() -> list[_Problem]:
+    """Return the calls of ``least_squares`` by ``fit_room_model`` on a set of histories."""
+    rng = _rng(12)
+    histories: list[tuple[RoomHistory, Literal["electric", "thermal"]]] = [
+        (_synthetic_room(), "electric"),
+        (_synthetic_room(), "thermal"),
+    ]
+    times, room, outside, power = _synthetic_room()
+    room[60:66] = [None] * 6
+    histories.append(((times, room, outside, power), "electric"))
+    for samples in (288, 432, 576, 576, 864, 1152):
+        for resolution in (None, 0.1):
+            truth = (
+                math.exp(rng.uniform(math.log(0.02), math.log(0.3))),
+                math.exp(rng.uniform(math.log(0.05), math.log(1.5))),
+                math.exp(rng.uniform(math.log(1.0), math.log(15.0))),
+                math.exp(rng.uniform(math.log(0.2), math.log(5.0))),
+            )
+            gaps = int(rng.integers(0, 3))
+            histories.append((_thermostat_room(rng, samples, truth, resolution, gaps), "electric"))
+    # Rates outside of the bounds of the fit: the solution lies on a bound.
+    for truth in ((0.05, 0.004, 3.0, 2.0), (0.1, 0.5, 0.15, 1.0), (0.2, 0.8, 45.0, 3.0)):
+        histories.append((_thermostat_room(rng, 576, truth, None, 0), "electric"))
+
+    with _captured_least_squares() as captured, warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        for (times, room, outside, power), basis in histories:
+            # A fit that the reference rejects afterwards has still called least_squares.
+            with suppress(ValueError):
+                thermallearning.fit_room_model(times, room, outside, power, input_basis=basis)
+    return captured
+
+
+def _fit_room_model_case() -> Case:
+    """Return the case of the calls of ``least_squares`` by ``fit_room_model``."""
+    problems = _room_model_fits()
+    case = Case(
+        "scipy/optimize/least_squares_each_fit_room_model",
+        least_squares_each,
+        "placeholder",
+    )
+    results = _sweep(case, "captured", problems)
+    residuals = sorted({fun.size for fun in results["fun"]})
+    on_bound = sum(any(mask) for mask in results["active_mask"])
+    case.description = (
+        f"scipy.optimize.least_squares as thermallearning.fit_room_model called it "
+        f"{len(problems)} times (method trf, bounds, loss soft_l1, f_scale 0.2, max_nfev 120, "
+        "a 2-point Jacobian), captured while it ran, one fit per element: the history of "
+        "the fixture synthetic_room of tests/test_thermallearning.py with both input bases "
+        "and with missing rows, histories of 1 to 4 days of a room with a heater on a "
+        "thermostat, with noise, with a sensor resolution of 0.1 K and with gaps, and three "
+        "rooms whose rates lie outside of the bounds of the fit. The residual function is "
+        "the recorded sequence of its evaluations. Termination status (fits): "
+        f"{_counts(results['status'])}; nfev {min(results['nfev'])} to {max(results['nfev'])}; "
+        f"{residuals[0]} to {residuals[-1]} residuals; {on_bound} solutions on a bound. "
+        f"default_rng([{SEED}, 12])."
+    )
+    return case
+
+
+def _termination_case(rng: np.random.Generator) -> Case:
+    """Return the case with each reason for which the iteration ends."""
+    case = Case(
+        "scipy/optimize/least_squares_termination",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) for each "
+        "termination status: 0 (max_nfev, also max_nfev=1, which evaluates nothing but the "
+        "start and its Jacobian), 1 (gtol, also at the start, and after a step that "
+        "satisfied ftol or xtol, whose status gtol replaces), 2 (ftol), 3 (xtol), 4 (both), "
+        "with tolerances switched off by None and one below the machine epsilon, and a step "
+        "of exactly zero (a ratio of reductions of 1). The residual function is the recorded "
+        f"sequence of its evaluations (see the recorder). default_rng([{SEED}, 13]).",
+    )
+    decay = _decay(rng, 40, (2.5, 1.3, 0.5))
+    start = np.array([1.0, 1.0, 0.0])
+    low, high = np.array([0.0, 0.0, -5.0]), np.array([10.0, 10.0, 5.0])
+    exact = _linear(rng, 3, 3)
+    for problem in (
+        _Problem("ftol", decay, start, low, high, {}, 2),
+        _Problem("ftol with soft_l1", decay, start, low, high, {"loss": "soft_l1"}, 2),
+        _Problem("xtol", decay, start, low, high, {"ftol": None, "gtol": None}, 3),
+        _Problem(
+            "xtol with soft_l1",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": None, "gtol": None, "loss": "soft_l1", "f_scale": 0.5},
+            3,
+        ),
+        _Problem(
+            "ftol and xtol",
+            decay,
+            np.array([2.4, 1.25, 0.5]),
+            low,
+            high,
+            {"ftol": 0.1, "xtol": 0.1},
+            4,
+        ),
+        _Problem("gtol", _rosenbrock, np.array([-1.2, 1.0]), -3.0, 3.0, {}, 1),
+        _Problem(
+            "gtol only", decay, start, low, high, {"ftol": None, "xtol": None, "gtol": 1e-6}, 1
+        ),
+        _Problem(
+            "gtol of a linear problem", exact, np.array([0.5, -0.5, 0.25]), -50.0, 50.0, {}, 1
+        ),
+        _Problem("gtol at the start", lambda x: x * 0.0, np.array([0.5, 2.0]), 0.0, 3.0, {}, 1),
+        _Problem("a large gtol", decay, start, low, high, {"gtol": 1e3}, 1),
+        _Problem("max_nfev", decay, start, low, high, {"max_nfev": 4}, 0),
+        _Problem("max_nfev of 1", decay, start, low, high, {"max_nfev": 1}, 0),
+        _Problem("max_nfev of 2", decay, start, low, high, {"max_nfev": 2}, 0),
+        _Problem(
+            "xtol just above epsilon",
+            _network(rng, 1, 6, np.array([0.3])),
+            np.array([2.9]),
+            -3.0,
+            3.0,
+            {"ftol": None, "xtol": 2.3e-16, "gtol": None},
+            3,
+        ),
+        _Problem("ftol below epsilon", decay, start, low, high, {"ftol": 1e-20}, None),
+        _Problem(
+            "only xtol above epsilon",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": 1e-17, "gtol": 0.0, "xtol": 1e-10},
+            3,
+        ),
+        _Problem("xtol None", decay, start, low, high, {"xtol": None}, 2),
+        _Problem(
+            "loose tolerances",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": 1e-3, "xtol": 1e-3, "gtol": 1e-3},
+            None,
+        ),
+        _Problem(
+            "tight tolerances",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": 1e-14, "xtol": 1e-14, "gtol": 1e-14},
+            None,
+        ),
+        # A gradient of exactly zero: the step is zero, and so are both reductions.
+        _Problem(
+            "a step of zero",
+            lambda x: np.array([x[0] - 1.0, 2.0]),
+            np.array([1.0]),
+            0.0,
+            3.0,
+            {"gtol": None},
+            4,
+        ),
+        _Problem(
+            "a step of zero without xtol",
+            lambda x: np.array([x[0] - 1.0, 2.0]),
+            np.array([1.0]),
+            0.0,
+            3.0,
+            {"gtol": None, "xtol": None},
+            2,
+        ),
+        # The same at a cost of zero: `0 < ftol * 0` does not hold, so only xtol ends it.
+        _Problem(
+            "a step of zero at a cost of zero",
+            lambda x: np.array([x[0] - 1.0]),
+            np.array([1.0]),
+            0.0,
+            3.0,
+            {"gtol": None},
+            3,
+        ),
+        _Problem(
+            "a step of zero at a cost of zero without xtol",
+            lambda x: np.array([x[0] - 1.0]),
+            np.array([1.0]),
+            0.0,
+            3.0,
+            {"gtol": None, "xtol": None},
+            0,
+        ),
+        _Problem(
+            "ftol of exactly epsilon",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": float(np.finfo(float).eps), "xtol": None, "gtol": None, "max_nfev": 30},
+        ),
+        _Problem(
+            "xtol of exactly epsilon",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": None, "xtol": float(np.finfo(float).eps), "gtol": None, "max_nfev": 30},
+        ),
+        _Problem(
+            "gtol of exactly epsilon",
+            decay,
+            start,
+            low,
+            high,
+            {"ftol": None, "xtol": None, "gtol": float(np.finfo(float).eps), "max_nfev": 30},
+        ),
+    ):
+        _call(case, problem)
+    return case
+
+
+def _bounds_case(rng: np.random.Generator) -> Case:
+    """Return the case of the bounds: where the start and the solution lie."""
+    case = Case(
+        "scipy/optimize/least_squares_bounds",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with the "
+        "solution on lower bounds, on upper bounds and on both, the start on a bound, next "
+        "to a bound and in a corner, bounds on one side only, scalar bounds, bounds a few "
+        "floats apart, negative parameters and steps that are reflected at a bound. The "
+        "residual function is the recorded sequence of its evaluations. "
+        f"default_rng([{SEED}, 14]).",
+    )
+    decay = _decay(rng, 30, (2.5, 1.3, 0.5))
+    truth = np.array([0.8, -0.6, 0.3, 1.1, -0.2])
+    network = _network(rng, 5, 24, truth)
+    inf = np.inf
+    start = np.array([1.0, 1.0, 0.0])
+    for problem in (
+        _Problem(
+            "solution on lower bounds",
+            decay,
+            np.array([4.0, 2.0, 1.5]),
+            np.array([3.0, 1.5, 1.0]),
+            np.array([10.0, 10.0, 5.0]),
+        ),
+        _Problem(
+            "solution on upper bounds",
+            decay,
+            np.array([1.0, 0.5, 0.1]),
+            np.array([0.0, 0.0, -5.0]),
+            np.array([2.0, 1.0, 0.25]),
+        ),
+        _Problem(
+            "solution on both",
+            decay,
+            np.array([2.9, 0.5, 0.1]),
+            np.array([2.8, 0.0, -5.0]),
+            np.array([10.0, 1.0, 5.0]),
+        ),
+        _Problem(
+            "start on the lower bounds",
+            decay,
+            np.array([0.0, 0.0, -5.0]),
+            np.array([0.0, 0.0, -5.0]),
+            np.array([10.0, 10.0, 5.0]),
+        ),
+        _Problem(
+            "start on the upper bounds",
+            decay,
+            np.array([10.0, 10.0, 5.0]),
+            np.array([0.0, 0.0, -5.0]),
+            np.array([10.0, 10.0, 5.0]),
+        ),
+        _Problem(
+            "start next to bounds",
+            decay,
+            np.array([1e-11, 10.0 - 1e-12, 0.0]),
+            np.array([0.0, 0.0, -5.0]),
+            np.array([10.0, 10.0, 5.0]),
+        ),
+        _Problem("lower bounds only", decay, start, np.array([0.0, 0.0, -5.0]), inf),
+        _Problem("upper bounds only", decay, start, -inf, np.array([10.0, 1.0, 0.25])),
+        _Problem(
+            "one bound of six", decay, np.array([1.0, 2.0, 0.0]), np.array([-inf, 1.6, -inf]), inf
+        ),
+        _Problem("one upper bound", decay, start, -inf, np.array([inf, inf, 0.2])),
+        _Problem("scalar bounds", decay, start, -1.0, 1.25),
+        _Problem(
+            "bounds a few floats apart",
+            decay,
+            np.array([1.0, 1.0, -5.0]),
+            np.array([1.0, 0.0, -5.0]),
+            np.array([np.nextafter(1.0, 2.0), 10.0, np.nextafter(np.nextafter(-5.0, 0.0), 0.0)]),
+        ),
+        _Problem(
+            "narrow bounds",
+            decay,
+            np.array([1.0, 1.0, 0.0]),
+            np.array([1.0 - 1e-9, 1.0 - 4e-9, -1e-9]),
+            np.array([1.0 + 3e-9, 1.0 + 1e-9, 2e-9]),
+        ),
+        _Problem(
+            "negative parameters",
+            network,
+            -np.abs(truth) - 0.5,
+            -4.0,
+            np.array([-0.1, -0.2, -0.05, -0.3, -0.01]),
+        ),
+        _Problem("start in a corner", network, np.array([-2.0, 2.0, -2.0, 2.0, -2.0]), -2.0, 2.0),
+        _Problem("a box around the start", network, truth + 0.4, truth + 0.3, truth + 0.5),
+        _Problem(
+            "a box next to the solution",
+            network,
+            truth + 0.011,
+            truth + 0.01,
+            truth + 0.02,
+            {"loss": "soft_l1"},
+        ),
+        _Problem(
+            "rosenbrock behind a bound",
+            _rosenbrock,
+            np.array([-1.2, 1.0]),
+            np.array([-2.0, -1.0]),
+            np.array([0.5, 2.0]),
+        ),
+        _Problem(
+            "rosenbrock in a corner",
+            _rosenbrock,
+            np.array([2.0, 2.0]),
+            np.array([1.5, -3.0]),
+            np.array([3.0, 2.0]),
+        ),
+        _Problem(
+            "rosenbrock with zero bounds",
+            _rosenbrock,
+            np.array([-0.5, 0.0]),
+            np.array([-1.0, 0.0]),
+            np.array([0.0, 4.0]),
+        ),
+        # The step of the Jacobian is 2^-26 here: it ends exactly on a bound.
+        _Problem(
+            "bounds one step of the Jacobian away",
+            _rosenbrock,
+            np.array([-1.0, 1.0]),
+            np.array([-1.0 - 2.0**-26, 1.0 - 2.0**-26]),
+            np.array([-1.0 + 2.0**-26, 1.0 + 2.0**-26]),
+        ),
+        _Problem(
+            "upper bounds one step of the Jacobian away",
+            _rosenbrock,
+            np.array([-1.0, 1.0]),
+            np.array([-3.0, -3.0]),
+            np.array([-1.0 + 2.0**-26, 1.0 + 2.0**-26]),
+        ),
+        _Problem(
+            "lower bounds one step of the Jacobian away",
+            _rosenbrock,
+            np.array([-1.0, 1.0]),
+            np.array([-1.0 - 2.0**-26, 1.0 - 2.0**-26]),
+            np.array([3.0, 3.0]),
+        ),
+        _Problem(
+            "bounds less than a step of the Jacobian away",
+            _rosenbrock,
+            np.array([-1.0, 1.0]),
+            np.array([-1.0 - 2.0**-27, 1.0 - 2.0**-28]),
+            np.array([-1.0 + 2.0**-28, 1.0 + 2.0**-27]),
+        ),
+    ):
+        _call(case, problem)
+    return case
+
+
+def _loss_and_scale_case(rng: np.random.Generator) -> Case:
+    """Return the case of the losses and of ``x_scale``."""
+    case = Case(
+        "scipy/optimize/least_squares_loss_and_scale",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with the "
+        "losses linear and soft_l1 over values of f_scale, on data with outliers, and with "
+        "x_scale as a scalar, as an array and as 'jac' (also with a parameter no residual "
+        "depends on, whose scale is 1). The residual function is the recorded sequence of "
+        f"its evaluations. default_rng([{SEED}, 15]).",
+    )
+    decay = _decay(rng, 50, (2.5, 1.3, 0.5))
+    start = np.array([1.0, 1.0, 0.0])
+    low, high = np.array([0.0, 0.0, -5.0]), np.array([10.0, 10.0, 5.0])
+    truth = np.array([0.8, -0.6, 0.3, 1.1, -0.2, 0.5])
+    network = _network(rng, 6, 37, truth, noise=0.2)
+
+    def unused(x: np.ndarray) -> np.ndarray:
+        return decay(x[:3])
+
+    problems = [
+        _Problem(
+            f"soft_l1 with f_scale {f_scale}",
+            decay,
+            start,
+            low,
+            high,
+            {"loss": "soft_l1", "f_scale": f_scale, "max_nfev": 40},
+        )
+        for f_scale in (0.2, 1.0, 0.01, 3.7, 1e-6, 1e6)
+    ]
+    problems += [
+        _Problem(
+            "linear with f_scale", decay, start, low, high, {"loss": "linear", "f_scale": 0.2}
+        ),
+        _Problem("x_scale of 0.1", decay, start, low, high, {"x_scale": 0.1}),
+        _Problem("x_scale of 25", decay, start, low, high, {"x_scale": 25.0}),
+        _Problem("x_scale array", decay, start, low, high, {"x_scale": np.array([10.0, 0.1, 3.0])}),
+        _Problem(
+            "x_scale array and soft_l1",
+            decay,
+            start,
+            low,
+            high,
+            {"x_scale": np.array([0.01, 2.0, 30.0]), "loss": "soft_l1", "f_scale": 0.3},
+        ),
+        _Problem("x_scale jac", decay, start, low, high, {"x_scale": "jac"}),
+        _Problem(
+            "x_scale jac and soft_l1",
+            decay,
+            start,
+            low,
+            high,
+            {"x_scale": "jac", "loss": "soft_l1", "f_scale": 0.2},
+        ),
+        _Problem(
+            "x_scale jac of six parameters",
+            network,
+            truth * 0.0 + 0.1,
+            -3.0,
+            3.0,
+            {"x_scale": "jac"},
+        ),
+        _Problem(
+            "x_scale jac on bounds",
+            network,
+            truth * 0.0 + 0.1,
+            -0.5,
+            0.5,
+            {"x_scale": "jac", "loss": "soft_l1"},
+        ),
+        _Problem(
+            "x_scale jac with an unused parameter",
+            unused,
+            np.array([1.0, 1.0, 0.0, 0.5]),
+            np.array([0.0, 0.0, -5.0, 0.0]),
+            np.array([10.0, 10.0, 5.0, 1.0]),
+            {"x_scale": "jac"},
+        ),
+        _Problem("x_scale None", decay, start, low, high, {"x_scale": None}),
+        _Problem(
+            "soft_l1 of the network",
+            network,
+            truth * 0.0 + 0.1,
+            -3.0,
+            3.0,
+            {"loss": "soft_l1", "f_scale": 0.1},
+        ),
+    ]
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _shapes_case(rng: np.random.Generator) -> Case:
+    """Return the case of the numbers of parameters and residuals."""
+    case = Case(
+        "scipy/optimize/least_squares_shapes",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) for one "
+        "parameter, one residual, no residual, fewer residuals than parameters (never full "
+        "rank; from fewer than 5/6 of them on dgesdd takes its other path), a Jacobian that "
+        "loses its rank at the solution, 25 parameters (the limit of the port), 700 "
+        "residuals, a start of zeros (a trust region of radius 1) and a scalar start. The "
+        "residual function is the recorded sequence of its evaluations. "
+        f"default_rng([{SEED}, 16]).",
+    )
+    problems = [
+        _Problem(
+            "one parameter", _network(rng, 1, 9, np.array([0.4])), np.array([-1.0]), -2.0, 2.0
+        ),
+        _Problem(
+            "one parameter and soft_l1",
+            _network(rng, 1, 30, np.array([0.4]), 0.3),
+            np.array([1.5]),
+            -2.0,
+            2.0,
+            {"loss": "soft_l1"},
+        ),
+        _Problem(
+            "one parameter on its bound",
+            _network(rng, 1, 9, np.array([0.4])),
+            np.array([-1.0]),
+            -2.0,
+            0.1,
+        ),
+        _Problem(
+            "one parameter, one residual",
+            lambda x: np.array([x[0] * x[0] - 2.0]),
+            np.array([1.0]),
+            0.0,
+            3.0,
+        ),
+        _Problem(
+            "a scalar start", lambda x: np.array([x[0] * x[0] - 2.0, x[0] - 1.4]), 1.0, 0.0, 3.0
+        ),
+        _Problem(
+            "one residual", lambda x: np.array([x[0] * x[1] - 1.0]), np.array([0.5, 0.5]), 0.0, 3.0
+        ),
+        _Problem(
+            "one residual and soft_l1",
+            lambda x: np.array([x[0] * x[1] + x[2] - 1.0]),
+            np.array([0.5, 0.5, 2.0]),
+            0.0,
+            3.0,
+            {"loss": "soft_l1"},
+        ),
+        _Problem("no residual", lambda x: np.array([]), np.array([0.5, 0.5]), 0.0, 3.0, {}, 1),
+        _Problem(
+            "no residual and no gtol",
+            lambda x: np.array([]),
+            np.array([0.5, 0.5]),
+            0.0,
+            3.0,
+            {"gtol": None},
+        ),
+        _Problem(
+            "no residual and soft_l1",
+            lambda x: np.array([]),
+            np.array([0.5, 0.5]),
+            0.0,
+            3.0,
+            {"loss": "soft_l1"},
+            1,
+        ),
+        _Problem("powell", _powell, np.array([3.0, -1.0, 0.0, 1.0]), -4.0, 4.0),
+        _Problem(
+            "powell with tight tolerances",
+            _powell,
+            np.array([3.0, -1.0, 0.0, 1.0]),
+            -4.0,
+            4.0,
+            {"ftol": 1e-15, "xtol": 1e-15, "gtol": 1e-15, "max_nfev": 60},
+        ),
+        _Problem(
+            "powell and soft_l1",
+            _powell,
+            np.array([3.0, -1.0, 0.5, 1.0]),
+            np.array([-4.0, -4.0, 0.2, -4.0]),
+            4.0,
+            {"loss": "soft_l1"},
+        ),
+        _Problem(
+            "a start of zeros",
+            _network(rng, 4, 12, np.array([0.5, -0.5, 0.2, 0.1])),
+            np.zeros(4),
+            -1.0,
+            1.0,
+        ),
+        _Problem(
+            "a start of negative zeros",
+            _network(rng, 3, 12, np.array([0.5, -0.5, 0.2])),
+            -np.zeros(3),
+            -1.0,
+            1.0,
+        ),
+        _Problem(
+            "equal columns",
+            lambda x: np.array(
+                [x[0] + x[1] - 1.0, 2.0 * (x[0] + x[1]) - 2.5, (x[0] + x[1]) ** 2 - 1.0]
+            ),
+            np.array([0.2, 0.1]),
+            -1.0,
+            2.0,
+        ),
+    ]
+    for parameters, count in (
+        (2, 1),
+        (5, 2),
+        (6, 5),
+        (7, 6),
+        (12, 4),
+        (12, 9),
+        (12, 10),
+        (25, 8),
+        (25, 21),
+        (25, 40),
+        (3, 700),
+        (9, 9),
+        (16, 100),
+    ):
+        truth = rng.uniform(-1.0, 1.0, parameters)
+        problems.append(
+            _Problem(
+                f"{parameters} parameters, {count} residuals",
+                _network(rng, parameters, count, truth),
+                truth * 0.0 + 0.05,
+                -1.5,
+                1.5,
+                {"max_nfev": 40 if parameters < 12 else 12},
+            )
+        )
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _nonfinite_case(rng: np.random.Generator) -> Case:
+    """Return the case of residuals that are not finite and of functions that raise."""
+    case = Case(
+        "scipy/optimize/least_squares_nonfinite",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with a "
+        "residual function that returns NaN or an infinity, or raises ValueError, in a "
+        "chosen call: at the start (an exception, after the Jacobian was evaluated), in the "
+        "first Jacobian and in a later one (the exception of scipy.linalg.svd), at a tried "
+        "step (the trust region shrinks), at every tried step (until max_nfev), and in a "
+        "region of the parameters (the root of a negative number). The residual function is "
+        f"the recorded sequence of its evaluations. default_rng([{SEED}, 17]).",
+    )
+    decay = _decay(rng, 20, (2.5, 1.3, 0.5))
+    start = np.array([1.0, 1.0, 0.0])
+    low, high = np.array([0.0, 0.0, -5.0]), np.array([10.0, 10.0, 5.0])
+    nan, inf = np.nan, np.inf
+
+    def root(x: np.ndarray) -> np.ndarray:
+        return np.array([np.sqrt(x[0] - 1.0) - 0.2, x[1] - 2.0 * x[0], x[0] * x[1] - 3.0])
+
+    def pole(x: np.ndarray) -> np.ndarray:
+        return np.array([1.0 / (x[0] - 1.0) + 1.0, x[1] - x[0]])
+
+    problems = [
+        _Problem("NaN at the start", _faulty(decay, {0: nan}), start, low, high, {}, -1),
+        _Problem("infinity at the start", _faulty(decay, {0: inf}), start, low, high, {}, -1),
+        _Problem("NaN in the first Jacobian", _faulty(decay, {2: nan}), start, low, high, {}, -1),
+        _Problem(
+            "infinity in the first Jacobian", _faulty(decay, {1: -inf}), start, low, high, {}, -1
+        ),
+        _Problem(
+            "NaN in the first Jacobian, max_nfev of 1",
+            _faulty(decay, {3: nan}),
+            start,
+            low,
+            high,
+            {"max_nfev": 1},
+            0,
+        ),
+        _Problem("NaN at the first step", _faulty(decay, {4: nan}), start, low, high),
+        _Problem(
+            "infinity at the first step",
+            _faulty(decay, {4: inf}),
+            start,
+            low,
+            high,
+            {"loss": "soft_l1"},
+        ),
+        _Problem(
+            "NaN at the first steps", _faulty(decay, {4: nan, 5: -inf, 6: nan}), start, low, high
+        ),
+        _Problem(
+            "NaN at every step", _faulty(decay, {}, after=4), start, low, high, {"max_nfev": 9}, 0
+        ),
+        _Problem("NaN in the second Jacobian", _faulty(decay, {6: nan}), start, low, high, {}, -1),
+        _Problem(
+            "infinity in the second Jacobian",
+            _faulty(decay, {7: inf}),
+            start,
+            low,
+            high,
+            {"loss": "soft_l1"},
+            -1,
+        ),
+        _Problem("NaN at later steps", _faulty(decay, {8: nan, 13: nan}), start, low, high),
+        _Problem(
+            "NaN at every step until the default max_nfev",
+            _faulty(decay, {}, after=4),
+            start,
+            low,
+            high,
+            {},
+            0,
+        ),
+        _Problem("raises at the start", _faulty(decay, {0: None}), start, low, high, {}, -1),
+        _Problem(
+            "raises in the first Jacobian", _faulty(decay, {2: None}), start, low, high, {}, -1
+        ),
+        _Problem("raises at the first step", _faulty(decay, {4: None}), start, low, high, {}, -1),
+        _Problem(
+            "raises in the second Jacobian", _faulty(decay, {7: None}), start, low, high, {}, -1
+        ),
+        _Problem("raises at a later step", _faulty(decay, {13: None}), start, low, high, {}, -1),
+        _Problem("the root of a negative number", root, np.array([1.5, 3.5]), 0.0, 5.0),
+        _Problem(
+            "the root of a negative number at the start",
+            root,
+            np.array([0.5, 3.5]),
+            0.0,
+            5.0,
+            {},
+            -1,
+        ),
+        _Problem("a pole", pole, np.array([1.5, 3.5]), np.array([1.0, 0.0]), 5.0),
+        _Problem(
+            "huge residuals",
+            lambda x: np.array([1e200 * x[0], 1e200 * (x[1] - 0.5)]),
+            np.array([1.5, 3.5]),
+            0.0,
+            5.0,
+        ),
+        _Problem(
+            "residuals whose squares overflow",
+            lambda x: np.array([1e160 * x[0], x[1] - 0.5]),
+            np.array([1.5, 3.5]),
+            0.0,
+            5.0,
+            {"max_nfev": 12},
+        ),
+        # The decomposition of a matrix of zeros: steps of NaN, which the function is asked for.
+        _Problem(
+            "a Jacobian of zeros without gtol",
+            lambda x: np.array([1.0, 2.0, 0.5]),
+            np.array([1.0, 2.0]),
+            0.0,
+            3.0,
+            {"gtol": None, "max_nfev": 6},
+        ),
+        _Problem(
+            "a Jacobian of zeros",
+            lambda x: np.array([1.0, 2.0, 0.5]),
+            np.array([1.0, 2.0]),
+            0.0,
+            3.0,
+            {},
+            1,
+        ),
+    ]
+    for problem in problems:
+        _call(case, problem)
+    return case
+
+
+def _errors_case(rng: np.random.Generator) -> Case:
+    """Return the case of the arguments scipy rejects."""
+    case = Case(
+        "scipy/optimize/least_squares_errors",
+        least_squares,
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with "
+        "arguments it rejects, each with the class and the message of its exception, in the "
+        "order scipy checks them: max_nfev, the shapes and the order of the bounds, a start "
+        "outside of them, x_scale, the tolerances. None of them evaluates the residual "
+        f"function. default_rng([{SEED}, 18]).",
+    )
+    decay = _decay(rng, 12, (2.5, 1.3, 0.5))
+    start = np.array([1.0, 1.0, 0.0])
+    low, high = np.array([0.0, 0.0, -5.0]), np.array([10.0, 10.0, 5.0])
+    nan, inf = np.nan, np.inf
+    none = {"ftol": None, "xtol": None, "gtol": None}
+    for label, x0, lower, upper, options in (
+        ("max_nfev of 0", start, low, high, {"max_nfev": 0}),
+        ("negative max_nfev", start, low, high, {"max_nfev": -3}),
+        ("max_nfev of 0 before the bounds", start, high, low, {"max_nfev": 0}),
+        ("lower bounds of another length", start, np.array([0.0, 0.0]), high, {}),
+        ("upper bounds of another length", start, low, np.array([10.0, 10.0, 5.0, 1.0]), {}),
+        ("a lower bound of one element", start, np.array([0.0]), high, {}),
+        ("bounds of another length before their order", start, np.array([20.0, 0.0]), high, {}),
+        ("equal bounds", start, np.array([0.0, 1.0, -5.0]), np.array([10.0, 1.0, 5.0]), {}),
+        ("lower above upper", start, np.array([0.0, 2.0, -5.0]), np.array([10.0, 1.0, 5.0]), {}),
+        ("scalar bounds in the wrong order", start, 2.0, -2.0, {}),
+        ("infinite bounds in the wrong order", start, inf, -inf, {}),
+        ("start below a bound", np.array([1.0, -0.5, 0.0]), low, high, {}),
+        ("start above a bound", np.array([1.0, 1.0, 5.5]), low, high, {}),
+        ("NaN in the start", np.array([1.0, nan, 0.0]), low, high, {}),
+        ("order of the bounds before the start", np.array([1.0, -0.5, 0.0]), high, low, {}),
+        ("x_scale of 0", start, low, high, {"x_scale": 0.0}),
+        ("negative x_scale", start, low, high, {"x_scale": np.array([1.0, -1.0, 1.0])}),
+        ("infinite x_scale", start, low, high, {"x_scale": inf}),
+        ("NaN x_scale", start, low, high, {"x_scale": np.array([1.0, 1.0, nan])}),
+        ("x_scale of another length", start, low, high, {"x_scale": np.array([1.0, 2.0])}),
+        ("x_scale of one element", start, low, high, {"x_scale": np.array([2.0])}),
+        ("invalid x_scale of another length", start, low, high, {"x_scale": np.array([1.0, 0.0])}),
+        ("start outside before x_scale", np.array([1.0, -0.5, 0.0]), low, high, {"x_scale": 0.0}),
+        ("no tolerance", start, low, high, none),
+        ("tolerances below epsilon", start, low, high, {"ftol": 1e-17, "xtol": 0.0, "gtol": 2e-16}),
+        ("x_scale before the tolerances", start, low, high, {**none, "x_scale": -1.0}),
+    ):
+        _call(case, _Problem(label, decay, x0, lower, upper, options, -1))
+    return case
+
+
+def _random_problem(rng: np.random.Generator, index: int) -> _Problem:
+    """Return a random problem that ends without an exception."""
+    parameters = int(rng.integers(1, 9))
+    count = int(rng.integers(max(1, parameters - 3), 4 * parameters + 6))
+    truth = rng.uniform(-1.2, 1.2, parameters)
+    fun = _network(rng, parameters, count, truth, noise=float(rng.choice([0.0, 0.01, 0.3])))
+    kind = index % 4
+    if kind == 0:  # wide bounds
+        lower: Any = -3.0
+        upper: Any = 3.0
+        x0 = rng.uniform(-1.0, 1.0, parameters)
+    elif kind == 1:  # a box that cuts off part of the solution
+        lower = truth - rng.uniform(-0.3, 0.6, parameters)
+        upper = lower + rng.uniform(0.05, 1.5, parameters)
+        x0 = lower + (upper - lower) * rng.uniform(0.0, 1.0, parameters)
+    elif kind == 2:  # bounds on one side
+        lower = np.where(
+            rng.random(parameters) < 0.5, truth - rng.uniform(-0.2, 1.0, parameters), -np.inf
+        )
+        upper = np.where(np.isfinite(lower), np.inf, truth + rng.uniform(-0.2, 1.0, parameters))
+        x0 = np.where(
+            np.isfinite(lower),
+            lower + rng.uniform(0.0, 1.0, parameters),
+            upper - rng.uniform(0.0, 1.0, parameters),
+        )
+    else:  # a start on the bounds
+        lower = truth - rng.uniform(0.1, 1.0, parameters)
+        upper = truth + rng.uniform(0.1, 1.0, parameters)
+        x0 = np.where(rng.random(parameters) < 0.5, lower, upper)
+    options: dict[str, Any] = {"max_nfev": int(rng.integers(3, 60))}
+    if rng.random() < 0.5:
+        options |= {"loss": "soft_l1", "f_scale": float(rng.choice([0.05, 0.2, 1.0, 4.0]))}
+    scale = int(rng.integers(0, 4))
+    if scale == 1:
+        options["x_scale"] = "jac"
+    elif scale == 2:
+        options["x_scale"] = np.exp(rng.uniform(-3.0, 3.0, parameters))
+    if rng.random() < 0.3:
+        tolerance = float(rng.choice([1e-4, 1e-12]))
+        options |= {"ftol": tolerance, "xtol": tolerance, "gtol": tolerance}
+    return _Problem(f"problem {index}", fun, x0, lower, upper, options)
+
+
+def _random_case(rng: np.random.Generator) -> Case:
+    """Return the case of random problems."""
+    problems = [_random_problem(rng, index) for index in range(120)]
+    case = Case("scipy/optimize/least_squares_each_random", least_squares_each, "placeholder")
+    results = _sweep(case, "random problems", problems)
+    on_bound = sum(any(mask) for mask in results["active_mask"])
+    case.description = (
+        "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options), one call "
+        f"per element, on {len(problems)} random problems: residuals a @ tanh(b @ x + c) - y "
+        "of 1 to 8 parameters and up to 3 fewer or 4 times as many residuals, with wide "
+        "bounds, a box that cuts off the solution, bounds on one side and a start on the "
+        "bounds; loss linear or soft_l1, x_scale 1, 'jac' or an array, max_nfev of 3 to 59, "
+        "default, loose or tight tolerances. The residual function is the recorded sequence "
+        f"of its evaluations. Termination status (problems): {_counts(results['status'])}; "
+        f"{on_bound} solutions on a bound. default_rng([{SEED}, 19])."
+    )
+    return case
+
+
+def _least_squares_cases() -> list[Case]:
+    """Return the cases of ``scipy.optimize.least_squares``."""
+    return [
+        _fit_room_model_case(),
+        _termination_case(_rng(13)),
+        _bounds_case(_rng(14)),
+        _loss_and_scale_case(_rng(15)),
+        _shapes_case(_rng(16)),
+        _nonfinite_case(_rng(17)),
+        _errors_case(_rng(18)),
+        _random_case(_rng(19)),
+    ]
+
+
+def _special_lu_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices for the branches of the pivot search of ``dgetrf``."""
+    matrices: list[np.ndarray] = []
+    for n in (2, 3, 4, 5, 8, 9):
+        zero_column = _matrix(rng, n, n)
+        zero_column[:, n // 2] = 0.0
+        equal_rows = _matrix(rng, n, n)
+        equal_rows[n - 1] = equal_rows[0]
+        zero_pivot = _matrix(rng, n, n)
+        zero_pivot[:, 0] = 0.0
+        ties = _matrix(rng, n, n)
+        ties[:, 0] = np.where(np.arange(n) % 2 == 0, 1.5, -1.5)
+        tiny = _matrix(rng, n, n)
+        tiny[:, 0] = rng.uniform(1.0, 2.0, n) * 1e-310
+        tiny_pivot_only = _matrix(rng, n, n)
+        tiny_pivot_only[:, 0] *= 3e-308
+        matrices += [
+            zero_column,
+            equal_rows,
+            zero_pivot,
+            ties,
+            tiny,
+            tiny_pivot_only,
+            np.zeros((n, n)),
+            np.eye(n)[::-1].copy(),
+        ]
+        # An infinite pivot in the last column but one: the element below becomes zero and
+        # nothing becomes NaN. (With NaN in a column OpenBLAS chooses the pivot by the
+        # alignment of the memory, which is not ported.)
+        for value in (np.inf, -np.inf):
+            for row in (n - 2, n - 1):
+                infinite = _matrix(rng, n, n)
+                infinite[row, n - 2] = value
+                matrices.append(infinite)
+    return matrices
+
+
+# --------------------------------------------------------------------------------------
+# expm: the recorded functions
+# --------------------------------------------------------------------------------------
+def expm_each(matrices: list[np.ndarray]) -> list[np.ndarray]:
+    """Return ``scipy.linalg.expm`` of each matrix."""
+    return [scipy.linalg.expm(matrix) for matrix in matrices]
+
+
+def pick_pade_structure(matrices: list[np.ndarray]) -> dict[str, list[int]]:
+    """Return the Padé order and the number of squarings ``expm`` chooses for each matrix.
+
+    Calls ``scipy.linalg._matfuncs_expm.pick_pade_structure`` the way ``expm`` does.
+    """
+    order, squarings = [], []
+    for matrix in matrices:
+        n = matrix.shape[0]
+        am = np.zeros((5, n, n))
+        am[0] = matrix
+        one_order, one_squarings = _pick_pade_structure(am)
+        order.append(int(one_order))
+        squarings.append(int(one_squarings))
+    return {"order": order, "squarings": squarings}
+
+
+@contextmanager
+def _captured_expm() -> Iterator[list[np.ndarray]]:
+    """Collect the matrices the reference passes to ``scipy.linalg.expm``.
+
+    The reference imports ``expm`` inside its functions, so a patch of the attribute of
+    ``scipy.linalg`` reaches it.
+    """
+    captured: list[np.ndarray] = []
+    original = scipy.linalg.expm
+
+    def recording(matrix: np.ndarray) -> np.ndarray:
+        captured.append(np.array(matrix, dtype=np.float64))
+        return original(matrix)
+
+    with patch.object(scipy.linalg, "expm", recording):
+        yield captured
+
+
+# --------------------------------------------------------------------------------------
+# expm: the inputs of the reference
+# --------------------------------------------------------------------------------------
+def _building(
+    loss: float = 0.12, exchange: float = 0.6, ratio: float = 4.0, gain: float = 1.8
+) -> ThermalBuildingRC2Parameters:
+    """Return a building model, by default that of ``tests/test_thermaldistribution.py``."""
+    return ThermalBuildingRC2Parameters(
+        room_loss_per_hour=loss,
+        room_mass_exchange_per_hour=exchange,
+        mass_capacity_ratio=ratio,
+        heat_gain_kelvin_per_kwh=gain,
+    )
+
+
+def _bounds(lower: float = -20.0, upper: float = 90.0) -> dict[str, float]:
+    """Return temperature bounds of a distribution node."""
+    return {"min_temperature_c": lower, "max_temperature_c": upper}
+
+
+def _air(**updates: Any) -> thermaldistribution.AirDistributionSettings:
+    """Return the air distribution of ``tests/test_thermaldistribution.py`` with updates."""
+    values: dict[str, Any] = {
+        "air_capacity_j_per_k": 180_000.0,
+        "air_temperature_bounds": _bounds(),
+        "fan_levels": [
+            {"level_id": "low", "conductance_w_per_k": 80.0},
+            {
+                "level_id": "high",
+                "conductance_w_per_k": 320.0,
+                "electric_power_w": 45.0,
+                "electricity_included_in_cop": False,
+            },
+        ],
+        "default_fan_level_id": "low",
+    }
+    return thermaldistribution.AirDistributionSettings.model_validate({**values, **updates})
+
+
+def _water(**updates: Any) -> thermaldistribution.WaterDistributionSettings:
+    """Return the water distribution of ``tests/test_thermaldistribution.py`` with updates."""
+    values: dict[str, Any] = {
+        "emitter_type": "underfloor",
+        "water_capacity_j_per_k": 100_000.0,
+        "emitter_capacity_j_per_k": 4_000_000.0,
+        "water_to_emitter_conductance_w_per_k": 300.0,
+        "emitter_to_room_conductance_w_per_k": 120.0,
+        "water_temperature_bounds": _bounds(0.0, 70.0),
+        "emitter_temperature_bounds": _bounds(0.0, 50.0),
+        "source_mass_flow_kg_per_s": 0.1,
+        "fluid_specific_heat_j_per_kg_k": 4200.0,
+    }
+    return thermaldistribution.WaterDistributionSettings.model_validate({**values, **updates})
+
+
+def _buffer(**updates: Any) -> dict[str, Any]:
+    """Return the settings of a water buffer."""
+    values: dict[str, Any] = {
+        "capacity_j_per_k": 800_000.0,
+        "temperature_bounds": _bounds(0.0, 90.0),
+        "transfer_conductance_w_per_k": 400.0,
+    }
+    return {**values, **updates}
+
+
+def _distributions(rng: np.random.Generator) -> list[tuple[Any, Any, str | float | None]]:
+    """Return buildings, distributions and flow or fan signals: fixed ones, then random ones.
+
+    The distributions have 2 (direct), 3 (air), 4 (water) and 5 (water with buffer) nodes.
+    """
+    direct = thermaldistribution.DirectDistributionSettings()
+    setups: list[tuple[Any, Any, str | float | None]] = [
+        (_building(), direct, None),
+        (_building(), _air(), None),
+        (_building(), _air(), "high"),
+        (_building(), _water(), None),
+        (_building(), _water(), 0.2),
+        (_building(), _water(buffer=_buffer()), None),
+    ]
+    for _ in range(12):
+        building = _building(
+            loss=float(rng.uniform(0.02, 0.6)),
+            exchange=float(rng.uniform(0.05, 3.0)),
+            ratio=float(rng.uniform(0.5, 30.0)),
+            gain=float(rng.uniform(0.2, 8.0)),
+        )
+        air = _air(
+            air_capacity_j_per_k=float(rng.uniform(2e4, 5e5)),
+            fan_levels=[
+                {"level_id": "low", "conductance_w_per_k": float(rng.uniform(10.0, 150.0))},
+                {"level_id": "high", "conductance_w_per_k": float(rng.uniform(150.0, 900.0))},
+            ],
+        )
+        water = {
+            "water_capacity_j_per_k": float(rng.uniform(2e4, 4e5)),
+            "emitter_capacity_j_per_k": float(rng.uniform(1e5, 2e7)),
+            "water_to_emitter_conductance_w_per_k": float(rng.uniform(50.0, 2000.0)),
+            "emitter_to_room_conductance_w_per_k": float(rng.uniform(20.0, 600.0)),
+        }
+        buffer = _buffer(
+            capacity_j_per_k=float(rng.uniform(1e5, 4e6)),
+            transfer_conductance_w_per_k=float(rng.uniform(50.0, 3000.0)),
+        )
+        setups += [
+            (building, direct, None),
+            (building, air, "low"),
+            (building, air, "high"),
+            (building, _water(**water), None),
+            (building, _water(**water, buffer=buffer), None),
+        ]
+    return setups
+
+
+def _room_models(rng: np.random.Generator) -> list[ThermalRC2Parameters]:
+    """Return the room model of ``tests/conftest.py`` and random room models."""
+    models = [(0.12, 0.6, 4.0, 1.8)] + [
+        (
+            float(rng.uniform(0.01, 0.8)),
+            float(rng.uniform(0.02, 4.0)),
+            float(rng.uniform(0.3, 40.0)),
+            float(rng.uniform(0.1, 9.0)),
+        )
+        for _ in range(40)
+    ]
+    return [
+        ThermalRC2Parameters(
+            room_loss_per_hour=loss,
+            room_mass_exchange_per_hour=exchange,
+            mass_capacity_ratio=ratio,
+            electric_gain_kelvin_per_kwh=gain,
+        )
+        for loss, exchange, ratio, gain in models
+    ]
+
+
+def _reference_matrices() -> dict[str, list[np.ndarray]]:
+    """Return the matrices the reference passes to ``expm``, by the function that calls it."""
+    rng = _rng(2)
+    with _captured_expm() as transitions:
+        for model in _room_models(rng):
+            # 0 s gives a zero matrix, 300 s is the step of fit_room_model, at most 60 s
+            # those of estimate_thermal_state.
+            for seconds in (0.0, 0.25, 1.0, 17.5, 60.0, 300.0, 900.0, 3600.0, 86400.0):
+                thermallearning.rc2_transition(model, seconds)
+            thermallearning.rc2_transition(model, float(rng.uniform(0.0, 7200.0)))
+    durations = [0.0, 1.0, 60.0, 123.45, 300.0, 900.0, 900.125, 3600.0, 86400.0]
+    random_durations = [float(value) for value in rng.uniform(0.5, 7200.0, 4)]
+
+    with _captured_expm() as dynamics:
+        for building, distribution, flow_or_fan in _distributions(rng):
+            for seconds in (*durations, *random_durations):
+                thermaldistribution.build_distribution_dynamics(
+                    building, distribution, seconds=seconds, flow_or_fan=flow_or_fan
+                )
+    with _captured_expm() as steps:
+        for building, distribution, flow_or_fan in _distributions(rng):
+            nodes = len(thermaldistribution.distribution_state_names(distribution))
+            for seconds in (*durations, *random_durations):
+                thermaldistribution.step_distribution(
+                    building,
+                    distribution,
+                    [float(value) for value in rng.uniform(15.0, 45.0, nodes)],
+                    thermal_power_w=float(rng.uniform(0.0, 9000.0)),
+                    outdoor_temperature_c=float(rng.uniform(-15.0, 30.0)),
+                    seconds=seconds,
+                    flow_or_fan=flow_or_fan,
+                )
+    return {
+        "thermallearning.rc2_transition": transitions,
+        "thermaldistribution.build_distribution_dynamics": dynamics,
+        "thermaldistribution.step_distribution": steps,
+    }
+
+
+_REFERENCE_INPUTS = {
+    "rc2_transition": "the room model of tests/conftest.py and 40 random room models",
+    "build_distribution_dynamics": (
+        "direct, air, water and buffered water distributions with the settings of "
+        "tests/test_thermaldistribution.py and with random settings"
+    ),
+    "step_distribution": (
+        "direct, air, water and buffered water distributions with the settings of "
+        "tests/test_thermaldistribution.py and with random settings, from random states"
+    ),
+}
+
+
+def _reference_cases() -> list[Case]:
+    """Return the cases of ``expm`` on the matrices of the reference."""
+    cases = []
+    for function, matrices in _reference_matrices().items():
+        caller = function.rpartition(".")[2]
+        sizes = sorted({matrix.shape[0] for matrix in matrices})
+        case = Case(
+            f"scipy/linalg/expm_each_{caller}",
+            expm_each,
+            f"scipy.linalg.expm on the {len(matrices)} matrices {function} passed to it "
+            f"({', '.join(f'{n} x {n}' for n in sizes)}), captured while it ran: "
+            f"{_REFERENCE_INPUTS[caller]}, over durations of 0 s (a zero matrix, which gives "
+            f"the identity) to a day. Uniform random numbers of default_rng([{SEED}, 2]).",
+        )
+        case.sweep("captured", ("matrices",), matrices)
+        structure = Case(
+            f"scipy/linalg/pick_pade_structure_{caller}",
+            pick_pade_structure,
+            f"The Padé order and squarings of the matrices of scipy/linalg/expm_each_{caller} "
+            "that are not diagonal.",
+        )
+        structure.sweep("captured", ("matrices",), [m for m in matrices if not _is_diagonal(m)])
+        cases += [case, structure]
+    return cases
+
+
+def _is_diagonal(matrix: np.ndarray) -> bool:
+    """Return whether a matrix has only zeros off the diagonal."""
+    return not np.any(matrix - np.diag(np.diag(matrix)) != 0)
+
+
+# --------------------------------------------------------------------------------------
+# expm: branches and sweeps
+# --------------------------------------------------------------------------------------
+SCALES = (1e-9, 1e-4, 3e-3, 0.02, 0.07, 0.2, 0.5, 1.0, 2.0, 3.5, 6.0, 12.0, 40.0, 300.0, 1e5)
+
+
+def _require_orders(structure: dict[str, list[int]], what: str) -> None:
+    """Raise if the matrices of a case do not reach every Padé order and a squaring.
+
+    Raises:
+        ValueError: If an order or the scaling is not covered.
+    """
+    orders = set(structure["order"])
+    if orders != {3, 5, 7, 9, 13} or max(structure["squarings"]) < 3:
+        raise ValueError(
+            f"{what}: orders {sorted(orders)}, at most {max(structure['squarings'])} squarings"
+        )
+    unscaled = {
+        s for m, s in zip(structure["order"], structure["squarings"], strict=True) if m == 13
+    }
+    if 0 not in unscaled:
+        raise ValueError(f"{what}: no matrix of order 13 without scaling")
+
+
+def _dense_cases() -> list[Case]:
+    """Return the cases of dense random matrices of every order and size."""
+    rng = _rng(4)
+    matrices = []
+    for n in (2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 15, 16, 17, 23, 24, 31, 32):
+        # From 15 rows on a third of the scales, which still gives every order.
+        for scale in SCALES if n < 15 else SCALES[1::3]:
+            matrices.append(_matrix(rng, n, n) * scale / np.sqrt(n))
+    structure = Case(
+        "scipy/linalg/pick_pade_structure_dense",
+        pick_pade_structure,
+        "The Padé order (3, 5, 7, 9, 13) and the squarings expm chooses for the matrices of "
+        "scipy/linalg/expm_each_dense.",
+    )
+    _require_orders(structure.sweep("all", ("matrices",), matrices), "dense matrices")
+    dense = Case(
+        "scipy/linalg/expm_each_dense",
+        expm_each,
+        f"scipy.linalg.expm of dense matrices of 2 to {MAX_ORDER} rows: standard normal "
+        f"numbers of default_rng([{SEED}, 4]) times {len(SCALES)} scales from 1e-9 to 1e5 "
+        "(5 of them from 15 rows on) "
+        "over the square root of the size, which gives every Padé order and up to "
+        f"{max(_squarings(matrices))} squarings.",
+    )
+    dense.sweep("all", ("matrices",), matrices)
+    return [structure, dense]
+
+
+PADE_COEFFICIENTS = (
+    1.1191048088221578e-11,
+    1.1167770708198077e-6,
+    4.982612431049347e-1,
+    6.56628625e5,
+)
+
+
+def _plain_product(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Return the product of two small matrices without BLAS, the same on every machine."""
+    return np.array([[sum(a[i, :] * b[:, j]) for j in range(a.shape[1])] for i in range(len(a))])
+
+
+def _power_estimates(a: np.ndarray) -> tuple[float, float, float, float]:
+    """Return ``d6``, ``d8``, ``d10`` of ``pick_pade_structure`` and ``d10`` of ``A^10 + A^8``."""
+    a2 = _plain_product(a, a)
+    a4 = _plain_product(a2, a2)
+    a6 = _plain_product(a4, a2)
+    a8 = _plain_product(a4, a4)
+    a10 = _plain_product(a6, a4)
+
+    def norm1(matrix: np.ndarray) -> float:
+        return float(np.abs(matrix).sum(axis=0).max())
+
+    return (
+        norm1(a6) ** (1.0 / 6.0),
+        norm1(a8) ** 0.125,
+        norm1(a10) ** 0.1,
+        norm1(a10 + a8) ** 0.1,
+    )
+
+
+def _backward_error_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return matrices whose Padé order the backward error decides, not the norm.
+
+    ``c * [[1, 1], [-1, -1]]`` has a square of zero, so the estimates ``d4`` to ``d10``
+    are zero and every order passes the test of the norm; the powers of ``|A|`` then
+    reject an order from ``(2 c)**(2 m) > coeff[m]`` on. ``c`` goes over the range and
+    steps float by float over each limit, and over ``coeff + 0.5``.
+
+    The last matrices are scaled so that ``d10`` lies just below ``4.25 * 2``: one
+    squaring. They are the first of the stream with ``d6 > d10 > d8``, so ``d10`` decides,
+    and it must be the norm of ``A^10`` alone: ``pick_pade_structure`` computes ``A^10``
+    into the memory that held ``A^8``, and adding the two gives two squarings.
+    """
+    nilpotent = np.array([[1.0, 1.0], [-1.0, -1.0]])
+    factors = [float(c) for c in np.exp(np.linspace(np.log(1e-3), np.log(1e6), 40))]
+    for power, coefficient in zip((6, 10, 14, 18), PADE_COEFFICIENTS, strict=True):
+        for extra in (0.0, 0.5):
+            limit = float((coefficient + extra) ** (1.0 / power) / 2.0)
+            below = above = limit
+            factors.append(limit)
+            for _ in range(3):
+                below = float(np.nextafter(below, -np.inf))
+                above = float(np.nextafter(above, np.inf))
+                factors += [below, above]
+    matrices = [nilpotent * factor for factor in factors]
+    embedded = np.zeros((4, 4))
+    embedded[1:3, 1:3] = nilpotent
+    matrices += [embedded * factor for factor in factors[::5]]
+
+    found = 0
+    while found < 4:
+        n = int(rng.integers(2, 5))
+        a = _matrix(rng, n, n) * np.exp(rng.uniform(-3.0, 3.0, (n, n)))
+        d6, d8, d10, d10_added = _power_estimates(a)
+        if not d6 > d10 > d8:
+            continue
+        scaled = a * (8.5 / d10 * (1.0 - 0.2 * (d10_added / d10 - 1.0)))
+        d6, d8, d10, d10_added = _power_estimates(scaled)
+        # The correction by the powers of |A| must not add a squaring of its own.
+        if d6 > d10 > d8 and d10 < 8.5 < d10_added and _squarings([scaled]) == [1]:
+            matrices.append(scaled)
+            found += 1
+    return matrices
+
+
+def _backward_error_cases() -> list[Case]:
+    """Return the cases of the Padé order of matrices far from normal."""
+    matrices = _backward_error_matrices(_rng(22))
+    structure = Case(
+        "scipy/linalg/pick_pade_structure_backward_error",
+        pick_pade_structure,
+        "The Padé order and the squarings of the matrices of "
+        "scipy/linalg/expm_each_backward_error.",
+    )
+    chosen = structure.sweep("all", ("matrices",), matrices)
+    _require_orders(chosen, "matrices far from normal")
+    if chosen["squarings"][-4:] != [1, 1, 1, 1]:
+        raise ValueError(f"the matrices scaled by d10: {chosen['squarings'][-4:]} squarings")
+    case = Case(
+        "scipy/linalg/expm_each_backward_error",
+        expm_each,
+        "scipy.linalg.expm of matrices far from normal, whose Padé order the backward error "
+        "decides: c * [[1, 1], [-1, -1]] (its square is zero) for 40 factors from 1e-3 to "
+        "1e6 and float by float over the limit of each order, the same inside a 4 x 4 "
+        "matrix, and four matrices whose squarings the norm of A^10 alone decides. "
+        f"default_rng([{SEED}, 22]).",
+    )
+    case.sweep("all", ("matrices",), matrices)
+    return [structure, case]
+
+
+def _squarings(matrices: list[np.ndarray]) -> list[int]:
+    """Return the number of squarings of each matrix."""
+    return pick_pade_structure(matrices)["squarings"]
+
+
+def _triangular_matrices(rng: np.random.Generator) -> list[np.ndarray]:
+    """Return triangular matrices of every order, with and without equal diagonal elements."""
+    matrices = []
+    for n in (2, 3, 4, 5, 8, 12, 17, 32):
+        for scale in SCALES if n < 17 else SCALES[1::3]:
+            full = _matrix(rng, n, n) * scale / np.sqrt(n)
+            upper = np.triu(full)
+            lower = np.tril(full)
+            # Equal neighbours on the diagonal: the limit of the divided difference.
+            equal = np.triu(full)
+            equal[np.arange(n), np.arange(n)] = equal[0, 0]
+            # Only the first off-diagonal, and a strictly triangular (nilpotent) matrix.
+            band = np.diag(np.diag(full)) + np.diag(np.diag(full, -1), -1)
+            nilpotent = np.triu(full, 1)
+            matrices += [upper, lower, equal, band, nilpotent]
+    return matrices
+
+
+def _branch_cases() -> list[Case]:
+    """Return the cases of the branches of ``expm`` outside of the dense path."""
+    rng = _rng(5)
+    triangular_matrices = _triangular_matrices(rng)
+    triangular_structure = Case(
+        "scipy/linalg/pick_pade_structure_triangular",
+        pick_pade_structure,
+        "The Padé order and the squarings of the matrices of scipy/linalg/expm_each_triangular.",
+    )
+    _require_orders(
+        triangular_structure.sweep("all", ("matrices",), triangular_matrices),
+        "triangular matrices",
+    )
+    triangular = Case(
+        "scipy/linalg/expm_each_triangular",
+        expm_each,
+        "scipy.linalg.expm of triangular matrices of 2 to 32 rows over the scales of the "
+        "dense case (5 of them from 17 rows on): upper, lower, with one value on the whole "
+        "diagonal (equal neighbours), "
+        "with the diagonal and the first lower off-diagonal only, and strictly upper "
+        "(nilpotent). Scaled ones take the branch that recomputes the diagonal and the first "
+        f"off-diagonal after each squaring. Standard normal numbers of default_rng([{SEED}, 5]).",
+    )
+    triangular.sweep("all", ("matrices",), triangular_matrices)
+
+    diagonal = Case(
+        "scipy/linalg/expm_each_diagonal",
+        expm_each,
+        "scipy.linalg.expm of diagonal matrices (exp of the diagonal): random ones of 2 to 40 "
+        "rows, zero matrices (the identity, as for a duration of 0 s), with -0.0 off the "
+        "diagonal (still diagonal), and with large, infinite and NaN diagonal elements. "
+        f"Standard normal numbers of default_rng([{SEED}, 5]).",
+    )
+    diagonals = [np.diag(rng.standard_normal(n) * 10.0) for n in (2, 3, 4, 7, 12, 33, 40)]
+    diagonals += [np.zeros((n, n)) for n in (2, 4, 12)]
+    negative_zero = np.diag(rng.standard_normal(4))
+    negative_zero[0, 3] = -0.0
+    negative_zero[2, 1] = -0.0
+    diagonals += [
+        negative_zero,
+        np.diag([800.0, -800.0, 709.78, -745.2]),
+        np.diag([np.inf, -np.inf, np.nan, 1.0]),
+        np.diag([np.nan, 0.5]),
+    ]
+    diagonal.sweep("all", ("matrices",), diagonals)
+
+    shapes = Case(
+        "scipy/linalg/expm_shapes",
+        scipy.linalg.expm,
+        "scipy.linalg.expm of arrays that are not one matrix of two rows or more: one "
+        "element without or with one dimension, 1 x 1, stacks of matrices (dense, "
+        "triangular and diagonal slices), stacks of 1 x 1 matrices, and arrays without "
+        f"elements. Standard normal numbers of default_rng([{SEED}, 5]).",
+    )
+    stack = rng.standard_normal((2, 3, 4, 4))
+    stack[0, 1] = np.triu(stack[0, 1]) * 9.0
+    stack[1, 0] = np.diag(np.diag(stack[1, 0]))
+    stack[1, 2] = 0.0
+    shapes.call("no dimension", np.array(0.7310585786300049))
+    shapes.call("one element", np.array([-1.3862943611198906]))
+    shapes.call("1 x 1", np.array([[2.302585092994046]]))
+    shapes.call("stack of 1 x 1", rng.standard_normal((3, 2, 1, 1)))
+    shapes.call("stack of 4 x 4", stack)
+    shapes.call("stack of one", rng.standard_normal((1, 5, 5)) * 4.0)
+    shapes.call("0 x 0", np.zeros((0, 0)))
+    shapes.call("stack of 0 x 0", np.zeros((3, 0, 0)))
+    shapes.call("empty stack of 2 x 2", np.zeros((0, 2, 2)))
+
+    errors = Case(
+        "scipy/linalg/expm_errors",
+        scipy.linalg.expm,
+        "The exceptions of scipy.linalg.expm: an array of one dimension with several "
+        "elements or with none, and matrices that are not square.",
+    )
+    errors.call("vector", np.array([1.0, 2.0, 3.0]))
+    errors.call("empty vector", np.zeros(0))
+    errors.call("2 x 3", np.ones((2, 3)))
+    errors.call("stack of 3 x 2", np.ones((4, 3, 2)))
+    errors.call("0 x 2", np.zeros((0, 2)))
+
+    extreme = Case(
+        "scipy/linalg/expm_each_extreme",
+        expm_each,
+        "scipy.linalg.expm at the ends of the range of a double: tiny and huge elements "
+        "(many squarings, overflow of the powers), a singular Padé denominator, defective "
+        f"and rotation matrices. Standard normal numbers of default_rng([{SEED}, 5]).",
+    )
+    base = _matrix(rng, 4, 4)
+    extremes = [
+        base * 1e-300,
+        base * 1e-160,
+        base * 1e-20,
+        base * 1e8,
+        base * 1e30,
+        base * 1e100,
+        base * 1e200,
+        base * 1e300,
+        np.array([[0.0, 1e-320], [1e-320, 0.0]]),
+        np.array([[0.0, np.pi], [-np.pi, 0.0]]),
+        np.array([[0.0, 1000.0], [-1000.0, 0.0]]),
+        np.array([[1.0, 1.0], [0.0, 1.0]]) * 50.0,
+        np.array([[-700.0, 1.0], [1.0, -700.0]]),
+        np.array([[710.0, 1.0], [1.0, 710.0]]),
+        np.full((3, 3), 1.7976931348623157e308),
+        np.full((5, 5), 1e150),
+    ]
+    extreme.sweep("all", ("matrices",), extremes)
+
+    nonfinite = Case(
+        "scipy/linalg/expm_each_nonfinite",
+        expm_each,
+        "scipy.linalg.expm of matrices with NaN and infinite elements, for which scipy "
+        "raises nothing: one such element at each place of a dense 3 x 3 matrix, in dense "
+        "matrices of 2 to 12 rows at several scales, and in triangular matrices. Standard "
+        f"normal numbers of default_rng([{SEED}, 5]).",
+    )
+    broken = []
+    for value in (np.nan, np.inf, -np.inf):
+        for row in range(3):
+            for column in range(3):
+                matrix = _matrix(rng, 3, 3)
+                matrix[row, column] = value
+                broken.append(matrix)
+        for n in (2, 4, 5, 8, 12):
+            for scale in (1e-3, 0.3, 4.0, 50.0):
+                matrix = _matrix(rng, n, n) * scale
+                matrix[int(rng.integers(n)), int(rng.integers(n))] = value
+                broken.append(matrix)
+                upper = np.triu(_matrix(rng, n, n)) * scale
+                upper[0, n - 1] = value
+                broken.append(upper)
+                lower = np.tril(_matrix(rng, n, n)) * scale
+                lower[n - 1, n - 1] = value
+                broken.append(lower)
+    broken += [np.full((4, 4), np.nan), np.full((3, 3), np.inf), np.full((2, 2), -np.inf)]
+    nonfinite.sweep("all", ("matrices",), broken)
+    return [
+        triangular_structure,
+        triangular,
+        diagonal,
+        shapes,
+        errors,
+        extreme,
+        nonfinite,
+    ]
+
+
+# --------------------------------------------------------------------------------------
+# Grid interpolation: the recorded functions
+# --------------------------------------------------------------------------------------
+TABLE = Path(gridinterpolator.__file__).parent.parent / "data" / "regular_grid_interpolator.pkl"
+
+
+def regular_grid_interpolator(
+    points: list[np.ndarray], values: np.ndarray, fill_value: Optional[float], xi: np.ndarray
+) -> np.ndarray:
+    """Return scipy's linear interpolation of ``values`` on the grid ``points`` at ``xi``.
+
+    Builds ``RegularGridInterpolator(points, values, method="linear", bounds_error=False,
+    fill_value=fill_value)`` and calls it, as ``SwitchableGridInterpolator`` does.
+    """
+    interpolator = RegularGridInterpolator(
+        tuple(points), values, method="linear", bounds_error=False, fill_value=fill_value
+    )
+    return np.asarray(interpolator(xi))
+
+
+def linear_grid_interpolator(
+    grid: list[np.ndarray], values: np.ndarray, fill_value: Optional[float], xi: np.ndarray
+) -> np.ndarray:
+    """Return ``LinearGridInterpolator(grid, values, fill_value)(xi)`` of the reference."""
+    # Also grids the reference rejects: not always two axes.
+    axes = cast(tuple[Any, Any], tuple(grid))
+    return gridinterpolator.LinearGridInterpolator(axes, values, fill_value)(xi)
+
+
+def switchable_grid_interpolator(
+    grid: list[np.ndarray],
+    values: np.ndarray,
+    fill_value: Optional[float],
+    backend: str,
+    xi: np.ndarray,
+) -> np.ndarray:
+    """Return ``SwitchableGridInterpolator(...)(xi)`` of the reference with a backend."""
+    axes = cast(tuple[Any, Any], tuple(grid))
+    linear = gridinterpolator.LinearGridInterpolator(axes, values, fill_value)
+    return gridinterpolator.SwitchableGridInterpolator(linear, lambda: backend)(xi)
+
+
+def switchable_grid_interpolator_table(pickled: bytes, backend: str, xi: np.ndarray) -> np.ndarray:
+    """Return the values of a pickled table at ``xi`` with a backend.
+
+    The table is loaded with ``load_grid_interpolator`` and evaluated with
+    ``SwitchableGridInterpolator``, as ``prediction/interpolator.py`` does.
+    """
+    linear = gridinterpolator.load_grid_interpolator(io.BytesIO(pickled))
+    return gridinterpolator.SwitchableGridInterpolator(linear, lambda: backend)(xi)
+
+
+def load_grid_interpolator(pickled: bytes) -> dict[str, Any]:
+    """Return what ``load_grid_interpolator`` of the reference reads from a pickle.
+
+    Returns:
+        ``grid``: the two axes; ``values``: the table; ``fill_value``: None or the fill
+        value as a float (the reference keeps an int or a bool and stores it into a float
+        array on every call).
+    """
+    loaded = gridinterpolator.load_grid_interpolator(io.BytesIO(pickled))
+    fill_value = None if loaded.fill_value is None else float(loaded.fill_value)
+    return {"grid": list(loaded.grid), "values": loaded.values, "fill_value": fill_value}
+
+
+def grid_interpolator_backend(name: str) -> str:
+    """Return ``str(GridInterpolatorBackend(name))`` of the reference."""
+    return str(gridinterpolator.GridInterpolatorBackend(name))
+
+
+# --------------------------------------------------------------------------------------
+# Grid interpolation: the inputs of the reference
+# --------------------------------------------------------------------------------------
+class _RecordingInterpolator:
+    """Stands in for the interpolator of the reference and keeps the points it is asked for."""
+
+    def __init__(self, inner: Any, seen: list[np.ndarray]) -> None:
+        """Wrap an interpolator.
+
+        Args:
+            inner: The interpolator that answers.
+            seen: The list the points of every call are appended to.
+        """
+        self._inner = inner
+        self._seen = seen
+
+    def __call__(self, xi: Any) -> np.ndarray:
+        """Keep the points and return the values of the wrapped interpolator."""
+        self._seen.append(np.array(xi, dtype=np.float64))
+        return np.asarray(self._inner(xi))
+
+
+def _table_points_of_the_reference(rng: np.random.Generator) -> np.ndarray:
+    """Return the points ``prediction/interpolator.py`` asks the table for.
+
+    ``SelfConsumptionProbabilityInterpolator`` asks in two places: ``_load_distribution``
+    (one mean load with every minute-load level) and ``calculate_self_consumption`` (the
+    points of ``_generate_points``: one mean load with PV steps of 50 W).
+    """
+    seen: list[np.ndarray] = []
+    loads = [0.0, 50.0, 137.5, 1725.0, 3449.999, 3450.0, 4000.0, -20.0]
+    loads += [float(value) for value in rng.uniform(0.0, 3600.0, 14)]
+    powers = [0.0, 1.0, 49.9, 50.0, 2500.5, 4950.0, 9000.0]
+    with patch.object(
+        selfconsumption,
+        "configured_grid_interpolator_backend",
+        lambda: gridinterpolator.GridInterpolatorBackend.SCIPY,
+    ):
+        consumer: Any = selfconsumption.SelfConsumptionProbabilityInterpolator(TABLE)
+        consumer.interpolator = _RecordingInterpolator(consumer.interpolator, seen)
+        for load in loads:
+            for power in (*powers, float(rng.uniform(0.0, 6000.0))):
+                consumer._expected_direct_consumption(load, power)
+                points, _ = consumer._generate_points(load, power)
+                consumer.interpolator(points)
+    return np.vstack(seen)
+
+
+def _table_points(rng: np.random.Generator, grid: tuple[np.ndarray, ...]) -> np.ndarray:
+    """Return points on and around a table, like ``tests/test_gridinterpolator.py`` makes them."""
+    g0, g1 = grid
+    random = np.column_stack(
+        [
+            rng.uniform(g0[0] - 100.0, g0[-1] + 100.0, 3000),
+            rng.uniform(g1[0] - 100.0, g1[-1] + 100.0, 3000),
+        ]
+    )
+    nodes = np.array(np.meshgrid(g0[::3], g1[::3], indexing="ij")).reshape(2, -1).T
+    edges = np.array(
+        [[g0[0], g1[0]], [g0[-1], g1[-1]], [g0[-1], g1[0]], [np.nan, g1[0]], [g0[0], np.nan]]
+    )
+    return np.vstack([random, nodes, edges])
+
+
+def _table_cases() -> list[Case]:
+    """Return the cases of the table of the reference."""
+    rng = _rng(6)
+    pickled = TABLE.read_bytes()
+    table = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_table",
+        load_grid_interpolator,
+        "load_grid_interpolator on the self-consumption table of the reference "
+        "(akkudoktoreos/data/regular_grid_interpolator.pkl, a pickle of protocol 4): the two "
+        "axes, the 70 x 100 values and the fill value.",
+    )
+    loaded = table.call("the table of the reference", pickled)
+
+    asked = _table_points_of_the_reference(rng)
+    around = _table_points(rng, tuple(loaded["grid"]))
+    evaluated = Case(
+        "scipy/gridinterpolator/switchable_grid_interpolator_table",
+        switchable_grid_interpolator_table,
+        "The self-consumption table of the reference evaluated with both backends of "
+        f"SwitchableGridInterpolator: at the {len(asked)} points "
+        "prediction/interpolator.py asked for while _expected_direct_consumption and the "
+        "points of calculate_self_consumption ran for 22 mean loads and 8 PV powers "
+        f"(captured), and at {len(around)} points on and around the table as "
+        "tests/test_gridinterpolator.py makes them (uniform random numbers of "
+        f"default_rng([{SEED}, 6]), every third node, corners, NaN).",
+    )
+    for backend in ("scipy", "numpy"):
+        evaluated.sweep(f"{backend}: points of the reference", ("xi",), pickled, backend, asked)
+        evaluated.sweep(f"{backend}: points on and around", ("xi",), pickled, backend, around)
+    return [table, evaluated]
+
+
+# --------------------------------------------------------------------------------------
+# Grid interpolation: branches and sweeps
+# --------------------------------------------------------------------------------------
+def _axis(rng: np.random.Generator, points: int) -> np.ndarray:
+    """Return a strictly ascending axis of irregular steps around zero."""
+    return np.cumsum(rng.uniform(0.05, 3.0, points)) - rng.uniform(0.0, 4.0)
+
+
+def _points_around(rng: np.random.Generator, grid: list[np.ndarray]) -> np.ndarray:
+    """Return points for every branch of the interpolation on a grid.
+
+    Random points inside and outside, the nodes, points on grid lines, the corners, the
+    neighbours of the edges (one step of a double outside and inside), far points, and
+    NaN and infinite coordinates.
+    """
+    g0, g1 = (np.sort(axis) for axis in grid)
+    # The random coordinates lie around the finite points of an axis.
+    low0, high0 = g0[np.isfinite(g0)][[0, -1]]
+    low1, high1 = g1[np.isfinite(g1)][[0, -1]]
+    span0 = max(high0 - low0, 1.0)
+    span1 = max(high1 - low1, 1.0)
+    random = np.column_stack(
+        [
+            rng.uniform(low0 - 0.3 * span0, high0 + 0.3 * span0, 160),
+            rng.uniform(low1 - 0.3 * span1, high1 + 0.3 * span1, 160),
+        ]
+    )
+    inside = np.column_stack([rng.uniform(low0, high0, 80), rng.uniform(low1, high1, 80)])
+    nodes = np.array(np.meshgrid(g0, g1, indexing="ij")).reshape(2, -1).T
+    on_lines = np.vstack(
+        [
+            np.column_stack([rng.choice(g0, 30), rng.uniform(low1, high1, 30)]),
+            np.column_stack([rng.uniform(low0, high0, 30), rng.choice(g1, 30)]),
+        ]
+    )
+    x, y = float(rng.uniform(low0, high0)), float(rng.uniform(low1, high1))
+    special = np.array(
+        [
+            [np.nextafter(g0[0], -np.inf), y],
+            [np.nextafter(g0[0], np.inf), y],
+            [np.nextafter(g0[-1], np.inf), y],
+            [np.nextafter(g0[-1], -np.inf), y],
+            [x, np.nextafter(g1[0], -np.inf)],
+            [x, np.nextafter(g1[0], np.inf)],
+            [x, np.nextafter(g1[-1], np.inf)],
+            [x, np.nextafter(g1[-1], -np.inf)],
+            [g0[0] - 1e6, y],
+            [g0[-1] + 1e6, g1[-1] + 1e9],
+            [x, -1e300],
+            [1e300, y],
+            [np.nan, y],
+            [x, np.nan],
+            [np.nan, np.nan],
+            [np.nan, g1[-1] + 5.0],
+            [g0[0] - 5.0, np.nan],
+            [np.inf, y],
+            [-np.inf, y],
+            [x, np.inf],
+            [x, -np.inf],
+            [np.inf, np.nan],
+            [0.0, 0.0],
+            [-0.0, -0.0],
+        ]
+    )
+    return np.vstack([random, inside, nodes, on_lines, special])
+
+
+def _grids(rng: np.random.Generator) -> list[tuple[str, list[np.ndarray], np.ndarray]]:
+    """Return named grids with values, as both backends take them."""
+    grids: list[tuple[str, list[np.ndarray], np.ndarray]] = []
+    for rows, columns in ((7, 9), (2, 2), (2, 5), (6, 2), (3, 3)):
+        grid = [_axis(rng, rows), _axis(rng, columns)]
+        grids.append((f"{rows} x {columns}", grid, rng.standard_normal((rows, columns))))
+    # Values below zero and -0.0: the sum of four terms of -0.0.
+    grid = [np.array([-2.5, -1.0, 0.0, 0.75, 3.0]), np.array([-4.0, 0.0, 1.5, 2.0])]
+    negative = -np.abs(rng.standard_normal((5, 4)))
+    negative[1:4, 0:3] = -0.0
+    grids.append(("negative values and -0.0", grid, negative))
+    signs = rng.standard_normal((5, 4))
+    signs[2, 1] = -0.0
+    signs[3, 2] = 0.0
+    grids.append(("-0.0 and 0.0 between values of both signs", grid, signs))
+    # NaN and infinite values.
+    broken = rng.standard_normal((5, 4))
+    broken[0, 0] = np.nan
+    broken[2, 2] = np.inf
+    broken[4, 3] = -np.inf
+    grids.append(("NaN and infinite values", grid, broken))
+    # Axes that end in infinity are strictly ascending for both backends.
+    infinite = [np.array([-np.inf, -1.0, 0.5, np.inf]), np.array([0.0, 1.0, np.inf])]
+    grids.append(("axes that end in infinity", infinite, rng.standard_normal((4, 3))))
+    # Huge and tiny steps.
+    wide = [np.array([-1e300, -1e-300, 0.0, 5e-324, 1e300]), np.array([0.0, 1e-310, 1.0])]
+    grids.append(("huge and tiny steps", wide, rng.standard_normal((5, 3))))
+    return grids
+
+
+FILL_VALUES: tuple[Optional[float], ...] = (0.0, float("nan"), 7.25, -0.0, None)
+
+
+def _fill_label(fill_value: Optional[float]) -> str:
+    """Return the label of a fill value."""
+    return "extrapolated" if fill_value is None else f"fill value {fill_value!r}"
+
+
+def _point_shapes(rng: np.random.Generator) -> list[tuple[str, np.ndarray]]:
+    """Return points of every shape, also those a backend raises for."""
+    pair = rng.uniform(0.0, 3.0, 2)
+    return [
+        ("no dimension", np.array(1.0)),
+        ("(2,)", pair),
+        ("(3,)", rng.uniform(0.0, 3.0, 3)),
+        ("(4,)", rng.uniform(0.0, 3.0, 4)),
+        ("(0,)", np.zeros(0)),
+        ("(1,)", np.zeros(1)),
+        ("(1, 2)", pair.reshape(1, 2)),
+        ("(0, 2)", np.zeros((0, 2))),
+        ("(0, 3)", np.zeros((0, 3))),
+        ("(2, 0)", np.zeros((2, 0))),
+        ("(2, 3)", rng.uniform(0.0, 3.0, (2, 3))),
+        ("(5, 1)", rng.uniform(0.0, 3.0, (5, 1))),
+        ("(2, 3, 2)", rng.uniform(-1.0, 4.0, (2, 3, 2))),
+        ("(3, 0, 2)", np.zeros((3, 0, 2))),
+        ("(2, 1, 2, 2)", rng.uniform(-1.0, 4.0, (2, 1, 2, 2))),
+        ("(2, 2, 3)", rng.uniform(0.0, 3.0, (2, 2, 3))),
+    ]
+
+
+def _scipy_interpolator_cases() -> list[Case]:
+    """Return the cases of scipy's ``RegularGridInterpolator``."""
+    rng = _rng(7)
+    points = Case(
+        "scipy/interpolate/regular_grid_interpolator_points",
+        regular_grid_interpolator,
+        "scipy's RegularGridInterpolator (linear, bounds_error=False) on grids of irregular "
+        "steps: random points inside and outside, nodes, points on grid lines, corners, the "
+        "doubles next to the edges, far points, NaN and infinite coordinates; with fill "
+        "values (also NaN and -0.0) and extrapolated; on values with -0.0, NaN and infinity, "
+        "axes that end in infinity, axes with one point and descending axes. Random numbers "
+        f"of default_rng([{SEED}, 7]).",
+    )
+    grids = _grids(rng)
+    single = [np.array([1.5]), _axis(rng, 5)]
+    grids.append(("1 x 5", single, rng.standard_normal((1, 5))))
+    grids.append(("5 x 1", single[::-1], rng.standard_normal((5, 1))))
+    grids.append(("1 x 1", [np.array([1.5]), np.array([-2.0])], rng.standard_normal((1, 1))))
+    ascending = [_axis(rng, 6), _axis(rng, 4)]
+    values = rng.standard_normal((6, 4))
+    grids.append(("first axis descending", [ascending[0][::-1].copy(), ascending[1]], values))
+    grids.append(("second axis descending", [ascending[0], ascending[1][::-1].copy()], values))
+    grids.append(
+        ("both axes descending", [ascending[0][::-1].copy(), ascending[1][::-1].copy()], values)
+    )
+    for name, grid, values in grids:
+        xi = _points_around(rng, grid)
+        for fill_value in FILL_VALUES:
+            points.sweep(
+                f"{name}, {_fill_label(fill_value)}", ("xi",), grid, values, fill_value, xi
+            )
+
+    shapes = Case(
+        "scipy/interpolate/regular_grid_interpolator_shapes",
+        regular_grid_interpolator,
+        "scipy's RegularGridInterpolator for points of every shape: without dimension "
+        "(IndexError), of one dimension (read as pairs, ValueError for an odd number), "
+        "without elements, of several dimensions, and with a last dimension other than 2 "
+        f"(ValueError). Uniform random numbers of default_rng([{SEED}, 7]).",
+    )
+    grid = [np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0])]
+    values = rng.standard_normal((3, 4))
+    for label, xi in _point_shapes(rng):
+        shapes.call(label, grid, values, 7.25, xi)
+
+    errors = Case(
+        "scipy/interpolate/regular_grid_interpolator_errors",
+        regular_grid_interpolator,
+        "The exceptions of the constructor of scipy's RegularGridInterpolator for two "
+        "axes: an axis that is neither ascending nor descending (equal points, a turn, "
+        "NaN), values of one dimension, and axes of another length than the values.",
+    )
+    xi = np.array([[0.5, 1.0]])
+    errors.call("equal points", [np.array([0.0, 1.0, 1.0]), grid[1]], values, 0.0, xi)
+    errors.call("a turn", [grid[0], np.array([0.0, 2.0, 1.0, 6.0])], values, 0.0, xi)
+    errors.call("NaN in an axis", [np.array([0.0, np.nan, 3.0]), grid[1]], values, 0.0, xi)
+    errors.call(
+        "both axes wrong",
+        [np.array([0.0, 0.0, 3.0]), np.array([1.0, 1.0, 1.0, 1.0])],
+        values,
+        0.0,
+        xi,
+    )
+    errors.call("values of one dimension", grid, values[0], 0.0, xi)
+    errors.call("values without dimension", grid, np.array(1.0), 0.0, xi)
+    errors.call("fewer rows", grid, values[:2], 0.0, xi)
+    errors.call("fewer columns", grid, values[:, :3].copy(), 0.0, xi)
+    errors.call("transposed", grid, values.T.copy(), 0.0, xi)
+    errors.call(
+        "a wrong axis and wrong values", [np.array([1.0, 1.0]), grid[1]], values[0], 0.0, xi
+    )
+    return [points, shapes, errors]
+
+
+def _reference_interpolator_cases() -> list[Case]:
+    """Return the cases of ``LinearGridInterpolator`` and ``SwitchableGridInterpolator``."""
+    rng = _rng(8)
+    grids = _grids(rng)
+    points = Case(
+        "scipy/gridinterpolator/linear_grid_interpolator_points",
+        linear_grid_interpolator,
+        "LinearGridInterpolator of the reference (the numpy backend) on grids of irregular "
+        "steps: random points inside and outside, nodes, points on grid lines, corners, the "
+        "doubles next to the edges, far points, NaN and infinite coordinates; with fill "
+        "values (also NaN and -0.0) and extrapolated; on values with -0.0, NaN and infinity "
+        f"and on axes that end in infinity. Random numbers of default_rng([{SEED}, 8]).",
+    )
+    switchable = Case(
+        "scipy/gridinterpolator/switchable_grid_interpolator_points",
+        switchable_grid_interpolator,
+        "SwitchableGridInterpolator of the reference with the backends scipy and numpy on "
+        "the grids and points of scipy/gridinterpolator/linear_grid_interpolator_points. "
+        "The backends differ in the sign of zero where all four terms are -0.0.",
+    )
+    for name, grid, values in grids:
+        xi = _points_around(rng, grid)
+        for fill_value in FILL_VALUES:
+            label = f"{name}, {_fill_label(fill_value)}"
+            points.sweep(label, ("xi",), grid, values, fill_value, xi)
+            for backend in ("scipy", "numpy"):
+                switchable.sweep(
+                    f"{backend}: {label}", ("xi",), grid, values, fill_value, backend, xi
+                )
+
+    grid = [np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0])]
+    values = rng.standard_normal((3, 4))
+    shapes = Case(
+        "scipy/gridinterpolator/linear_grid_interpolator_shapes",
+        linear_grid_interpolator,
+        "LinearGridInterpolator for points of every shape: without dimension (IndexError), "
+        "one point of one dimension (a value without dimension), without elements, of "
+        "several dimensions, and with a last dimension other than 2 (ValueError). Uniform "
+        f"random numbers of default_rng([{SEED}, 8]).",
+    )
+    switchable_shapes = Case(
+        "scipy/gridinterpolator/switchable_grid_interpolator_shapes",
+        switchable_grid_interpolator,
+        "SwitchableGridInterpolator with both backends for points of every shape, where "
+        "the backends differ: scipy reads points of one dimension as pairs, numpy as one "
+        "point; the exceptions have other messages. Also a backend name that is neither "
+        "scipy nor numpy, which selects scipy.",
+    )
+    for label, xi in _point_shapes(rng):
+        shapes.call(label, grid, values, 7.25, xi)
+        for backend in ("scipy", "numpy"):
+            switchable_shapes.call(f"{backend}: {label}", grid, values, 7.25, backend, xi)
+
+    errors = Case(
+        "scipy/gridinterpolator/linear_grid_interpolator_errors",
+        linear_grid_interpolator,
+        "The exceptions of the constructor of LinearGridInterpolator, in the order it "
+        "checks: a grid without two axes, an axis that is not one-dimensional or has fewer "
+        "than two points, an axis that is not strictly ascending (descending, equal points, "
+        "NaN), values of another shape than the grid.",
+    )
+    xi = np.array([[0.5, 1.0]])
+    errors.call("one axis", [grid[0]], values, 0.0, xi)
+    errors.call("three axes", [grid[0], grid[1], grid[0].copy()], values, 0.0, xi)
+    errors.call("no axis", [], values, 0.0, xi)
+    errors.call("an axis of one point", [np.array([0.0]), grid[1]], values[:1], 0.0, xi)
+    errors.call("an axis without points", [grid[0], np.zeros(0)], values[:, :0], 0.0, xi)
+    errors.call("an axis of two dimensions", [grid[0].reshape(3, 1), grid[1]], values, 0.0, xi)
+    errors.call("an axis without dimension", [np.array(1.0), grid[1]], values, 0.0, xi)
+    errors.call("descending", [grid[0][::-1].copy(), grid[1]], values, 0.0, xi)
+    errors.call("equal points", [grid[0], np.array([0.0, 2.0, 2.0, 6.0])], values, 0.0, xi)
+    errors.call("NaN in an axis", [np.array([0.0, np.nan, 3.0]), grid[1]], values, 0.0, xi)
+    errors.call("infinite steps", [np.array([-np.inf, 0.0, np.inf]), grid[1]], values, 0.0, xi)
+    errors.call("two infinite points", [np.array([0.0, np.inf, np.inf]), grid[1]], values, 0.0, xi)
+    errors.call(
+        "second axis short, first descending",
+        [grid[0][::-1].copy(), np.array([1.0])],
+        values,
+        0.0,
+        xi,
+    )
+    errors.call("fewer rows", grid, values[:2], 0.0, xi)
+    errors.call("transposed", grid, values.T.copy(), 0.0, xi)
+    errors.call("values of one dimension", grid, values[0], 0.0, xi)
+    errors.call("values without dimension", grid, np.array(1.0), 0.0, xi)
+    errors.call("values of three dimensions", grid, np.zeros((3, 4, 2)), 0.0, xi)
+    switchable_shapes.call("another backend name", grid, values, 7.25, "NUMPY", xi)
+
+    backend_names = Case(
+        "scipy/gridinterpolator/grid_interpolator_backend",
+        grid_interpolator_backend,
+        "GridInterpolatorBackend of the reference: its two values and names it does not have.",
+    )
+    for name in ("scipy", "numpy", "SCIPY", "cubic", ""):
+        backend_names.call(repr(name), name)
+    return [points, switchable, shapes, switchable_shapes, errors, backend_names]
+
+
+def _pickled_interpolator(protocol: int = 4, **changes: Any) -> bytes:
+    """Return the pickle of a scipy interpolator on a small grid, with changed attributes.
+
+    Args:
+        protocol: The pickle protocol.
+        **changes: Attributes of the interpolator to set before pickling; ``...`` deletes
+            the attribute.
+    """
+    rng = _rng(9)
+    grid = (np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0]))
+    interpolator = RegularGridInterpolator(
+        grid, rng.standard_normal((3, 4)), method="linear", bounds_error=False, fill_value=7.25
+    )
+    for name, value in changes.items():
+        if value is ...:
+            delattr(interpolator, name)
+        else:
+            setattr(interpolator, name, value)
+    return pickle.dumps(interpolator, protocol=protocol)
+
+
+def _integer_booleans(pickled: bytes) -> bytes:
+    """Return a pickle of protocol 3 with its ``False`` and ``True`` as the integers 0 and 1.
+
+    Raises:
+        ValueError: If the pickle has frames, whose lengths the change would break.
+    """
+    if pickled[1] > 3:
+        raise ValueError("a pickle of protocol 4 or 5 has frames")
+    changed = bytearray()
+    copied = 0
+    for opcode, _, position in pickletools.genops(pickled):
+        if position is not None and opcode.name in ("NEWFALSE", "NEWTRUE"):
+            changed += pickled[copied:position]
+            changed += b"K\x01" if opcode.name == "NEWTRUE" else b"K\x00"
+            copied = position + 1
+    changed += pickled[copied:]
+    return bytes(changed)
+
+
+def _wide(pickled: bytes) -> bytes:
+    """Return a pickle of protocol 3 with the widest opcode for each string, bytes and memo.
+
+    pickle writes ``BINUNICODE8`` and ``BINBYTES8`` only from 4 GiB on and ``LONG_BINPUT``
+    and ``LONG_BINGET`` from 256 memoized objects on, but reads them at any size.
+
+    Raises:
+        ValueError: If the pickle has frames, whose lengths the change would break.
+    """
+    if pickled[1] > 3:
+        raise ValueError("a pickle of protocol 4 or 5 has frames")
+    # The new opcode and the bytes of the length or index as the old opcode writes it.
+    wide = {
+        "BINUNICODE": (b"\x8d", 4, 8),
+        "BINBYTES": (b"\x8e", 4, 8),
+        "SHORT_BINBYTES": (b"\x8e", 1, 8),
+        "BINPUT": (b"r", 1, 4),
+        "BINGET": (b"j", 1, 4),
+    }
+    changed = bytearray()
+    copied = 0
+    for opcode, _, position in pickletools.genops(pickled):
+        if position is None or opcode.name not in wide:
+            continue
+        code, old_size, new_size = wide[opcode.name]
+        number = pickled[position + 1 : position + 1 + old_size]
+        changed += pickled[copied:position] + code + number + bytes(new_size - old_size)
+        copied = position + 1 + old_size
+    changed += pickled[copied:]
+    return bytes(changed)
+
+
+def _loader_cases() -> list[Case]:
+    """Return the cases of ``load_grid_interpolator`` on other pickles than the table."""
+    rng = _rng(9)
+    grid = (np.array([0.0, 1.0, 3.0]), np.array([0.0, 2.0, 5.0, 6.0]))
+    values = rng.standard_normal((3, 4))
+    pickles = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_pickles",
+        load_grid_interpolator,
+        "load_grid_interpolator on pickles of scipy interpolators made here: every pickle "
+        "protocol (3 and 4 load; 0 to 2 and 5 name objects the reference rejects), fill "
+        "values of every kind (integers of one, two, four and eight bytes in the pickle), "
+        "descending axes, an axis of 300 points, and axes and values as scipy does not store "
+        "them but the reference converts (float32, integers of every size, big-endian, "
+        "column-major order, lists, a matrix as the grid, the order of an array as the "
+        f"integers 0 and 1). Standard normal numbers of default_rng([{SEED}, 9]).",
+    )
+    for protocol in range(pickle.HIGHEST_PROTOCOL + 1):
+        pickles.call(f"protocol {protocol}", _pickled_interpolator(protocol))
+    pickles.call("protocol 3, no fill value", _pickled_interpolator(3, fill_value=None))
+    for label, changes in (
+        ("fill value None", {"fill_value": None}),
+        ("fill value missing", {"fill_value": ...}),
+        ("fill value NaN", {"fill_value": float("nan")}),
+        ("fill value int", {"fill_value": 3}),
+        ("fill value True", {"fill_value": True}),
+        ("fill value -0.0", {"fill_value": -0.0}),
+        ("bounds_error missing", {"bounds_error": ...}),
+        ("bounds_error 0", {"bounds_error": 0}),
+        ("bounds_error 0.0", {"bounds_error": 0.0}),
+        ("fill value 300 (two bytes)", {"fill_value": 300}),
+        ("fill value 70000 (four bytes)", {"fill_value": 70000}),
+        ("fill value -3", {"fill_value": -3}),
+        ("fill value 2**40 (a long integer)", {"fill_value": 2**40}),
+        ("fill value -2**40 - 1 (a long integer)", {"fill_value": -(2**40) - 1}),
+        ("fill value 2**63 - 1", {"fill_value": 2**63 - 1}),
+        ("grid as a list", {"_grid": list(grid)}),
+        ("axes as a list and a tuple", {"_grid": ([0.0, 1.0, 3.0], (0, 2, 5, 6))}),
+        ("integer axes", {"_grid": (grid[0].astype(np.int32), grid[1].astype(np.uint8))}),
+        (
+            "a matrix as the grid",
+            {
+                "_grid": np.array([[0.0, 1.0, 2.0, 3.5], [2.0, 3.0, 4.0, 9.0]]),
+                "_values": rng.standard_normal((4, 4)),
+            },
+        ),
+        ("float32 values", {"_values": values.astype(np.float32)}),
+        ("int64 values", {"_values": (values * 10.0).astype(np.int64)}),
+        ("int16 values", {"_values": (values * 100.0).astype(np.int16)}),
+        ("int8 values", {"_values": (values * 50.0).astype(np.int8)}),
+        ("uint16 values", {"_values": (np.abs(values) * 20000.0).astype(np.uint16)}),
+        ("uint32 values", {"_values": (np.abs(values) * 1e9).astype(np.uint32)}),
+        ("uint64 values", {"_values": (np.abs(values) * 6e18).astype(np.uint64)}),
+        ("bool values", {"_values": values > 0.0}),
+        ("big-endian values", {"_values": values.astype(">f8")}),
+        ("column-major values", {"_values": np.asfortranarray(values)}),
+        ("reversed values (a view)", {"_values": values[::-1]}),
+    ):
+        pickles.call(label, _pickled_interpolator(**changes))
+    descending = RegularGridInterpolator(
+        (grid[0][::-1].copy(), grid[1][::-1].copy()),
+        values,
+        method="linear",
+        bounds_error=False,
+        fill_value=None,
+    )
+    pickles.call("descending axes", pickle.dumps(descending, protocol=4))
+    # An axis of 300 points: its length takes two bytes in the pickle.
+    long_axis = np.cumsum(rng.uniform(0.1, 1.0, 300))
+    pickles.call(
+        "an axis of 300 points",
+        _pickled_interpolator(_grid=(long_axis, grid[1]), _values=rng.standard_normal((300, 4))),
+    )
+    # numpy reads the order of an array state as a C int: 0 and 1 for False and True.
+    pickles.call("booleans as the integer 0", _integer_booleans(_pickled_interpolator(3)))
+    pickles.call("lengths and memo indices of full width", _wide(_pickled_interpolator(3)))
+    pickles.call(
+        "booleans as the integers 0 and 1",
+        _integer_booleans(_pickled_interpolator(3, _values=np.asfortranarray(values))),
+    )
+
+    rejected = Case(
+        "scipy/gridinterpolator/load_grid_interpolator_rejected",
+        load_grid_interpolator,
+        "The exceptions of load_grid_interpolator: pickles of other objects (as "
+        "tests/test_gridinterpolator.py tries them) and of names next to the allowed ones, "
+        "interpolators with another method or "
+        "with bounds_error, states without grid or values or with a grid or values the "
+        "constructor rejects, objects without a state or with one that is no dict, and data "
+        "that is cut off or no pickle.",
+    )
+    table = TABLE.read_bytes()
+    stand_in = b"\x80\x04\x8c\x16scipy.interpolate._rgi\x8c\x17RegularGridInterpolator\x93)\x81"
+    protocol_3 = _pickled_interpolator(3)
+    # The shape (3, 4) of the values as (3, 5): numpy rejects the buffer of 12 numbers.
+    if protocol_3.count(b"K\x03K\x04\x86") != 1:
+        raise RuntimeError("the pickle of protocol 3 holds the shape of the values otherwise")
+    wrong_size = protocol_3.replace(b"K\x03K\x04\x86", b"K\x03K\x05\x86")
+    for label, pickled in (
+        ("os.system", pickle.dumps(os.system)),
+        ("a dict", pickle.dumps({"a": 1})),
+        ("a list", pickle.dumps([1, 2.5, "x", None, True])),
+        ("None", pickle.dumps(None)),
+        ("a float", pickle.dumps(3.5)),
+        ("a numpy array", pickle.dumps(np.zeros(3), protocol=4)),
+        ("method nearest", _pickled_interpolator(method="nearest")),
+        ("method None", _pickled_interpolator(method=None)),
+        ("method missing", _pickled_interpolator(method=...)),
+        ("method 3", _pickled_interpolator(method=3)),
+        ("method True", _pickled_interpolator(method=True)),
+        ("bounds_error True", _pickled_interpolator(bounds_error=True)),
+        ("bounds_error 1", _pickled_interpolator(bounds_error=1)),
+        ("bounds_error a string", _pickled_interpolator(bounds_error="no")),
+        ("bounds_error 2.5", _pickled_interpolator(bounds_error=2.5)),
+        ("grid True", _pickled_interpolator(_grid=True)),
+        ("grid 1.5", _pickled_interpolator(_grid=1.5)),
+        ("an axis of no points", _pickled_interpolator(_grid=(np.zeros(0), grid[1]))),
+        (
+            "a matrix of one column as the grid",
+            _pickled_interpolator(_grid=np.array([[0.0], [1.0]])),
+        ),
+        ("values of no rows", _pickled_interpolator(_values=np.zeros((0, 4)))),
+        ("another class of scipy.interpolate", pickle.dumps(NearestNDInterpolator)),
+        ("a function of scipy that is not asarray", pickle.dumps(scipy.linalg.expm)),
+        (
+            "RegularGridInterpolator of another module",
+            b"\x80\x04\x8c\x02os\x8c\x17RegularGridInterpolator\x93.",
+        ),
+        ("asarray of numpy", b"\x80\x04\x8c\x05numpy\x8c\x07asarray\x93."),
+        ("an array with a buffer of another size", wrong_size),
+        ("no grid", _pickled_interpolator(_grid=...)),
+        ("no values", _pickled_interpolator(_values=...)),
+        ("one axis", _pickled_interpolator(_grid=(grid[0],))),
+        ("three axes", _pickled_interpolator(_grid=(grid[0], grid[1], grid[0]))),
+        ("grid None", _pickled_interpolator(_grid=None)),
+        ("grid 5", _pickled_interpolator(_grid=5)),
+        ("descending axis", _pickled_interpolator(_grid=(grid[0][::-1].copy(), grid[1]))),
+        ("an axis of one point", _pickled_interpolator(_grid=(np.array([1.0]), grid[1]))),
+        ("values of another shape", _pickled_interpolator(_values=values[:2])),
+        ("values of one dimension", _pickled_interpolator(_values=values[0])),
+        ("no state", stand_in + b"."),
+        ("state a tuple", stand_in + b"K\x01\x85b."),
+        ("state None", stand_in + b"Nb."),
+        ("state an empty dict", stand_in + b"}b."),
+        ("no data", b""),
+        ("only the protocol opcode", table[:1]),
+        ("only the protocol", table[:2]),
+        ("cut in the frame length", table[:5]),
+        ("cut after the frame length", table[:11]),
+        ("cut in the frame", table[:30000]),
+        ("without the last byte", table[:-1]),
+        ("protocol 3 cut in a name", protocol_3[:3]),
+        ("protocol 3 without STOP", protocol_3[:-1]),
+        ("protocol 6", b"\x80\x06."),
+        ("no opcode", b"\xff"),
+        ("a quote", b"'"),
+        ("a backslash", b"\\"),
+        ("a printable byte that is no opcode", b"z"),
+        ("STOP on an empty stack", b"."),
+        ("STOP on a mark", b"(."),
+        ("TUPLE without a mark", b"t"),
+        ("a memo that is not there", b"h\x05."),
+        # MEMOIZE takes the number of memoized objects as its index, here 2 and not 6.
+        (
+            "MEMOIZE after an index further on",
+            b"\x80\x04K\x05\x94K\x07r\x05\x00\x00\x00K\x09\x94h\x06.",
+        ),
+    ):
+        rejected.call(label, pickled)
+    return [pickles, rejected]
+
+
+def record() -> list[Case]:
+    """Record the cases of the scipy functions.
+
+    Raises:
+        RuntimeError: If another scipy than the one of the reference is installed.
+    """
+    if scipy.__version__ != SCIPY_VERSION:
+        raise RuntimeError(
+            f"scipy {scipy.__version__} is installed, the cases need {SCIPY_VERSION}"
+        )
+    return [
+        *_openblas_cases(),
+        *_svd_kernel_cases(),
+        *_svd_cases(),
+        *_least_squares_cases(),
+        *_reference_cases(),
+        *_dense_cases(),
+        *_backward_error_cases(),
+        *_branch_cases(),
+        *_table_cases(),
+        *_scipy_interpolator_cases(),
+        *_reference_interpolator_cases(),
+        *_loader_cases(),
+    ]

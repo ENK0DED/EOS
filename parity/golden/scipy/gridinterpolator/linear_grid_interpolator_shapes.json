@@ -1,0 +1,287 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/gridinterpolator/linear_grid_interpolator_shapes",
+ "function": "parity.targets.scipypieces:linear_grid_interpolator",
+ "description": "LinearGridInterpolator for points of every shape: without dimension (IndexError), one point of one dimension (a value without dimension), without elements, of several dimensions, and with a last dimension other than 2 (ValueError). Uniform random numbers of default_rng([20261218, 8]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABRAAAAAAAAAGEA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3, 4], "b64": "dL3QHR2n0b/4C8+NY8zxP1a6j/+my80/bWtU3zsMAUB0Rh1zpGUEQKby1D9tH+m/VoJ26C/a8L8eYf+MqnrLP15bW8PMgf0/VaiYxsx6079Q0rQnEgrlv5bBpEIIBO2/"}}
+ },
+ "calls": [
+  {
+   "label": "no dimension",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "(2,)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "7L9cqHIF+z+aQfLLcqIGQA=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [], "b64": "LqkH96x05r8="}}
+  },
+  {
+   "label": "(3,)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "8/KrZMhm7z/IhfPqi130PwzXFsG54gRA"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 3."
+   }
+  },
+  {
+   "label": "(4,)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "3I30UjZb/j+cvwyZ25EAQCBYTdUsfKA/UMajOdJOrj8="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 4."
+   }
+  },
+  {
+   "label": "(0,)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 0."
+   }
+  },
+  {
+   "label": "(1,)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 1."
+   }
+  },
+  {
+   "label": "(1, 2)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "7L9cqHIF+z+aQfLLcqIGQA=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "LqkH96x05r8="}}
+  },
+  {
+   "label": "(0, 2)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "(0, 3)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 3."
+   }
+  },
+  {
+   "label": "(2, 0)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 0."
+   }
+  },
+  {
+   "label": "(2, 3)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "HFTmMYMZA0D4wmAhqMX5P9KFTBOk0wRAVJghQ8Oo0j9l/8fu/qvyP9rWBBQ6kfY/"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 3."
+   }
+  },
+  {
+   "label": "(5, 1)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [5, 1], "b64": "fOpXDACVAkCol/90iMbXP9dmpXPvWfQ/POd/Wfxl6T+cCdk7FY4CQA=="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 1."
+   }
+  },
+  {
+   "label": "(2, 3, 2)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 3, 2], "b64": "d4n3oyIZB0BwdY+d9cvdPzIOrunk/QVAyt5QEuJNCkDIEMTadJ/YP/QQN2S02/I/tMoNVkYcDkD1lJMkmhoGQPSzUI82PgtAvLFlrgsZDEAUnFsbm3oBQKjT11XplA9A"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "OYo5GUbk9T8jIHRcImDgvwTuLBwt3+E/AAAAAAAAHUAAAAAAAAAdQAgl+TBYoOa/"}}
+  },
+  {
+   "label": "(3, 0, 2)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [3, 0, 2], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3, 0], "b64": ""}}
+  },
+  {
+   "label": "(2, 1, 2, 2)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 1, 2, 2], "b64": "nmH1vVLc/z/qslKm9+cIQKUkL5QXngVALLI+UJ0o4L9W03AcNTjlv32R8Hnn6gBAdEKJQg8F4b9Ta/qbFu0DQA=="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 1, 2], "b64": "+Rho58ku5b8AAAAAAAAdQAAAAAAAAB1AAAAAAAAAHUA="}}
+  },
+  {
+   "label": "(2, 2, 3)",
+   "args": {
+    "grid": [
+     {"$shared": "s0"},
+     {"$shared": "s1"}
+    ],
+    "values": {"$shared": "s2"},
+    "fill_value": {"$f64": "401d000000000000", "repr": "7.25"},
+    "xi": {"$nd": {"dtype": "<f8", "shape": [2, 2, 3], "b64": "NIDcjYWWAUAyLAbLsBUFQNApkINWrgZAf5dhACv7BUCQLg5p+J/9P4g876Vd9vQ/GK+mHrAi8z8twxCYvgv+P/rwm85DVgdA+Ns9Fdd3wT/czA6ll9oAQFeoBYhmPwRA"}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Points must have 2 coordinates, got 3."
+   }
+  }
+ ]
+}

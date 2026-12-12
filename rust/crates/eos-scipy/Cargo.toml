@@ -1,0 +1,18 @@
+[package]
+name = "eos-scipy"
+description = "The scipy functions EOS calls (expm, least_squares, RegularGridInterpolator), as scipy 1.17.1 computes them"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-numeric.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

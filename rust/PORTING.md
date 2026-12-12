@@ -1175,3 +1175,155 @@ from realistic problems.
   (`kernel/problem/scenario`), its random plans once (`kernel/simulate/plans`); every
   other case names the scenario and the position of the plan, and the Rust test builds
   both from those two cases (`rust/crates/eos-kernel/tests/support/mod.rs`).
+
+## scipy (`eos-scipy`)
+
+Three functions of scipy 1.17.1 as the reference calls them: `scipy.linalg.expm`
+(`thermal/thermallearning.py:rc2_transition`, `thermal/thermaldistribution.py`),
+`scipy.optimize.least_squares` (`thermal/thermallearning.py:fit_room_model`) and
+`scipy.interpolate.RegularGridInterpolator` with the reference's own module
+`utils/gridinterpolator.py`. All three are replayed bit for bit
+(`parity/golden/scipy`, recorded by `parity/targets/scipypieces.py`); no case uses a
+tolerance. Each rule names the golden case that fails without it.
+
+**What the bits depend on.** scipy and numpy do their linear algebra in OpenBLAS (0.3.30
+in `scipy.libs`, 0.3.31 in `numpy.libs`), which picks its kernels by the processor at run
+time and splits work over threads. The port repeats the **Haswell kernels** (AVX2 and
+FMA: every x86-64 processor with AVX2 and without AVX-512, also Zen) **in one thread**,
+as the recorder pins it (`OPENBLAS_NUM_THREADS=1`). On a processor with AVX-512 OpenBLAS
+takes other kernels and numpy other loops for `exp` and `**`; with several threads
+scipy's own `expm` gives other last bits from 12 x 12 on (`dgetrs` solves the right hand
+sides in other blocks). The reference does not pin either. So "bit for bit" means: the
+bits of the reference on the machine class and with the thread count of the recorder.
+
+### BLAS and LAPACK (`openblas`, `lapack`)
+
+- **The kernels fuse, the Fortran does not.** A multiply-add is fused (`fma`) exactly
+  where the assembly of the kernel has a `vfmadd`, and the LAPACK routines compiled from
+  Fortran (`dgetf2`'s frame, `dgebd2`, `dlarfg`, `dbdsqr`, `dlasv2`, `dlartg`) have none.
+  The functions name the kernel file. A helper `fma` is private to `openblas.rs`; the
+  workspace forbids `f64::mul_add` everywhere else.
+- **Each kernel has its own order of summation**, and often a second one for the last
+  rows or columns: `ddot` (16 elements in four fused vectors, the rest unfused),
+  `dgemv('N')` (columns in fours, then a pair, then one; rows in fours with unfused
+  tails), `dgemv('T')` (four fused lanes for four columns, two unfused ones for a pair,
+  fused tails), `dgemm` (the last column of an odd count keeps four sums),
+  `daxpy`/`dger` (fused up to a multiple of 16 rows). `scipy/openblas/*` has every shape
+  of 1 to 32 (and taller) for each.
+- **`dgemv('N')` with a strided `x` has no kernel for a pair of columns**: after the
+  groups of four each column goes alone. `dlarf` applies a reflector from the right this
+  way (the reflector is a row of the matrix), so the singular value decomposition of a
+  matrix of 7 columns or more needs it (`scipy/openblas/dgemv_strided`,
+  `scipy/linalg/svd_each_random`).
+- **`dnrm2` computes in the 80-bit registers of the x87**: the squares are added with a
+  mantissa of 64 bits in four sums, and the root is rounded to a double once. A sum of
+  squares in doubles gives other last bits. The port has a small soft float for it
+  (`Extended` in `openblas.rs`; `scipy/openblas/dnrm2`, whose sweep "the rounding of the
+  sums of 64 bits" holds the rare cases: a carry into the next power of two, and a sum
+  that lies above the middle of two numbers only by a bit that was shifted out).
+- **`dgesdd` for at most 25 columns** (`jobz='S'`, as `scipy.linalg.svd(a,
+  full_matrices=False)` calls it): with `m >= int(11 n / 6)` a QR factorization first
+  (path 3 of the Fortran), else the bidiagonalization of the matrix itself (path 5),
+  both unblocked. `dbdsdc` then calls `dlasdq`: the QR iteration `dbdsqr`, **whose
+  result `dlasdq` sorts into ascending order, and `dbdsdc` back into descending order**,
+  both with a selection sort and strict comparisons. Without the two sorts the vectors
+  of equal singular values come in another order (`scipy/linalg/svd_each_special`:
+  matrices of rank one, of ones, with orthonormal columns). Above 25 columns `dbdsdc`
+  divides and conquers, which is not ported: the port panics.
+- **numpy's `a.dot(x)` is `dgemv` on the memory of the array**: for a C ordered `a` the
+  transposed kernel, for `a.T` the plain one. A matrix of one row or one column is a
+  vector to numpy and gives `ddot` or a plain multiplication
+  (`scipy/openblas/dot_matrix_vector`). scipy's `svd` returns Fortran ordered arrays, and
+  the finite-difference Jacobian of `least_squares` is one too (the transposed view of an
+  array of differences), so `J.T.dot(f)` and `U.T.dot(f)` take the transposed kernel and
+  `np.sum(J**2, axis=0)` is numpy's pairwise sum of each column.
+- **Limits, by panic:** matrices above 32 rows in `expm`, `dgetrf` and `dgetrs` (OpenBLAS
+  blocks them), `dgemv('N')` from 2048 rows on, `dgetrs` with one right hand side, a NaN
+  in a pivot column (`idamax` then depends on the alignment of the memory), a singular
+  value decomposition of more columns than rows, of more than 25 columns or of a stack
+  of matrices. `tests/limits.rs` holds them: no golden case can, the reference returns a
+  result there.
+
+### `expm`
+
+- **Padé order 3, 5, 7, 9 or 13 with scaling and squaring** as
+  `scipy/linalg/_matfuncs_expm.c` chooses them (`pick_pade_structure`, recorded as its
+  own cases `scipy/linalg/pick_pade_structure_*`), on the transposed data: scipy copies
+  the C ordered matrix and passes it to Fortran routines.
+- **The backward error can reject an order the norm accepts.** For a matrix far from
+  normal the estimates `d4` to `d10` are small while the powers of `|A|` are not:
+  `c * [[1, 1], [-1, -1]]` (its square is zero) goes through all five orders as `c`
+  grows, and through up to 19 squarings that only the last correction adds
+  (`scipy/linalg/pick_pade_structure_backward_error`). `d10` is the norm of `A^10` alone,
+  computed into the memory that held `A^8` (the last four matrices of that case).
+- **Order 13 adds to working memory.** The last product of the numerator of order 13 in
+  `pade_UV_calc_d` is a `dgemm` with `beta = 1` on `Am[3]`, which still holds `A^6`; the
+  port passes the same `beta` (`scipy/linalg/expm_each_dense`).
+- **A singular denominator is no error.** scipy overwrites the `info` of `dgetrf` (a zero
+  pivot) with that of `dgetrs`, which is 0, and returns the infinities and NaN of the
+  division (`scipy/linalg/expm_each_extreme`). NaN and infinite input give no error
+  either (`scipy/linalg/expm_each_nonfinite`).
+- **Diagonal and triangular matrices take their own paths**: `exp` of the diagonal; exact
+  zeros in the other triangle and, if scaled, the diagonal and first off-diagonal
+  recomputed after each squaring (`scipy/linalg/expm_each_triangular`,
+  `expm_each_diagonal`).
+
+### `least_squares`
+
+- **It has to be bit for bit.** The Jacobian is a forward difference with a step of
+  `1.5e-8`, so one last bit of a parameter changes its entries by about `1e-7` of their
+  size. Measured on 24 fits of `fit_room_model`: adding one last bit to the singular
+  values of scipy's own decomposition moved `fit.x` by `5e-8` to `5.6e-4` of its size
+  (median `4e-6`) and `nfev` in 3 fits. A port that is only accurate cannot keep the
+  bound of `1e-9` of `Exempt::ThermalModelFitting`; this one needs no tolerance.
+- **The residual function is called in scipy's order**: at the start, once per column of
+  each Jacobian, once per tried step. `VectorFunction` keeps the last point and spares a
+  call for a point that is equal to it (`==` on each value, so not for NaN): after many
+  shrunken steps the tried point no longer moves and `nfev` counts calls that never
+  happen (`scipy/optimize/least_squares_nonfinite`, "NaN at every step until the default
+  max_nfev": `nfev` 300, 275 calls). The golden cases give the function as the recorded
+  sequence of its evaluations, and the replay fails on the first point that differs in a
+  bit.
+- **The start is evaluated before it is checked.** Residuals that are not finite at `x0`
+  raise only after the first Jacobian was computed. A Jacobian that is not finite raises
+  from `scipy.linalg.svd` (`ValueError: array must not contain infs or NaNs`); a tried
+  step with residuals that are not finite shrinks the trust region
+  (`least_squares_nonfinite`).
+- **Two costs of one point.** With a loss, the cost at the start is
+  `0.5 * sum(rho * f_scale**2)`, the cost of a tried step `0.5 * f_scale**2 * sum(rho)`.
+  The two differ in the last bit; the port keeps both forms
+  (`least_squares_loss_and_scale`).
+- **`**` is three functions**: `x ** 2` and `x ** 0.5` of an array are a product and a
+  root, `t ** -0.5`, `t ** -1.5` and `denom ** 3` are `pow` of the C library, and `**` of
+  a numpy or Python scalar (`Delta ** 2`, `(alpha_lower * alpha_upper) ** 0.5`,
+  `f_scale ** 2`) is `pow` for every exponent.
+- **`gtol` replaces a status.** After a step that satisfied `ftol` or `xtol`, scipy still
+  computes the Jacobian, and a small gradient then ends with status 1
+  (`least_squares_termination`).
+- **Not ported, by panic:** a problem without any bound (scipy runs `trf_no_bounds`), more
+  than 25 parameters, residuals whose number changes. Not offered at all: the methods
+  `dogbox` and `lm`, the losses other than `linear` and `soft_l1`, `jac="3-point"`,
+  `"cs"` or a callable, `tr_solver="lsmr"`.
+
+### `RegularGridInterpolator` and `utils/gridinterpolator.py`
+
+- **Both backends, each with its own bits.** The numpy backend of the reference and
+  scipy's compiled `evaluate_linear_2d` add the four corners in another order and treat
+  points on the upper edge, outside of the grid and NaN differently; neither fuses
+  (`scipy/gridinterpolator/switchable_grid_interpolator_points`).
+- **The pickle of the table is read without Python.** `load_grid_interpolator` accepts
+  what the reference's restricted unpickler accepts and rejects the rest with the same
+  exception class and message (`scipy/gridinterpolator/load_grid_interpolator_*`).
+- **The memo of a pickle is a map, and `MEMOIZE` counts.** The C unpickler gives
+  `MEMOIZE` the number of memoized objects as its index, not the index after the largest
+  one (`load_grid_interpolator_rejected`, "MEMOIZE after an index further on"). It keeps
+  the memo as a list up to the largest index and raises `MemoryError` where the memory
+  does not suffice for an index near `2**31`, which depends on the machine; the port
+  keeps a map and reads such a pickle.
+- **Not ported:** `configured_grid_interpolator_backend` (the caller passes the backend),
+  and scipy's path for values that are not writeable. The loader answers
+  `PickleError::Unsupported` ("Not ported: ...") for pickles the reference would read or
+  reject in its own way but that no scipy writes for such an interpolator: opcodes of
+  protocol 0 and 1, integers of more than 64 bits, arrays of other types than floats,
+  integers and booleans, objects of other classes inside the state. No golden case
+  reaches these answers.

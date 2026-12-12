@@ -1,0 +1,476 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/optimize/least_squares_errors",
+ "function": "parity.targets.scipypieces:least_squares",
+ "description": "scipy.optimize.least_squares(fun, x0, bounds=(lower, upper), **options) with arguments it rejects, each with the class and the message of its exception, in the order scipy checks them: max_nfev, the shapes and the order of the bounds, a start outside of them, x_scale, the tolerances. None of them evaluates the residual function. default_rng([20261218, 18]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAABTA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAJEAAAAAAAAAkQAAAAAAAABRA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAJEAAAAAAAADwPwAAAAAAABRA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADgvwAAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "max_nfev of 0",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "max_nfev": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`max_nfev` must be None or positive integer."
+   }
+  },
+  {
+   "label": "negative max_nfev",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "max_nfev": -3
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`max_nfev` must be None or positive integer."
+   }
+  },
+  {
+   "label": "max_nfev of 0 before the bounds",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s2"},
+    "upper": {"$shared": "s1"},
+    "options": {
+     "max_nfev": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`max_nfev` must be None or positive integer."
+   }
+  },
+  {
+   "label": "lower bounds of another length",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between bounds and `x0`."
+   }
+  },
+  {
+   "label": "upper bounds of another length",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAJEAAAAAAAAAkQAAAAAAAABRAAAAAAAAA8D8="}},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between bounds and `x0`."
+   }
+  },
+  {
+   "label": "a lower bound of one element",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between bounds and `x0`."
+   }
+  },
+  {
+   "label": "bounds of another length before their order",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAANEAAAAAAAAAAAA=="}},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between bounds and `x0`."
+   }
+  },
+  {
+   "label": "equal bounds",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAABTA"}},
+    "upper": {"$shared": "s3"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each lower bound must be strictly less than each upper bound."
+   }
+  },
+  {
+   "label": "lower above upper",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABTA"}},
+    "upper": {"$shared": "s3"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each lower bound must be strictly less than each upper bound."
+   }
+  },
+  {
+   "label": "scalar bounds in the wrong order",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$f64": "4000000000000000", "repr": "2.0"},
+    "upper": {"$f64": "c000000000000000", "repr": "-2.0"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each lower bound must be strictly less than each upper bound."
+   }
+  },
+  {
+   "label": "infinite bounds in the wrong order",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "upper": {"$f64": "fff0000000000000", "repr": "-inf"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each lower bound must be strictly less than each upper bound."
+   }
+  },
+  {
+   "label": "start below a bound",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s4"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Initial guess is outside of provided bounds"
+   }
+  },
+  {
+   "label": "start above a bound",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAABZA"}},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Initial guess is outside of provided bounds"
+   }
+  },
+  {
+   "label": "NaN in the start",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAAA"}},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Initial guess is outside of provided bounds"
+   }
+  },
+  {
+   "label": "order of the bounds before the start",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s4"},
+    "lower": {"$shared": "s2"},
+    "upper": {"$shared": "s1"},
+    "options": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Each lower bound must be strictly less than each upper bound."
+   }
+  },
+  {
+   "label": "x_scale of 0",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  },
+  {
+   "label": "negative x_scale",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPA/"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  },
+  {
+   "label": "infinite x_scale",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$f64": "7ff0000000000000", "repr": "inf"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  },
+  {
+   "label": "NaN x_scale",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/"}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  },
+  {
+   "label": "x_scale of another length",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between `x_scale` and `x0`."
+   }
+  },
+  {
+   "label": "x_scale of one element",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Inconsistent shapes between `x_scale` and `x0`."
+   }
+  },
+  {
+   "label": "invalid x_scale of another length",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  },
+  {
+   "label": "start outside before x_scale",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s4"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "x_scale": {"$f64": "0000000000000000", "repr": "0.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Initial guess is outside of provided bounds"
+   }
+  },
+  {
+   "label": "no tolerance",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "ftol": null,
+     "xtol": null,
+     "gtol": null
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "At least one of the tolerances must be higher than machine epsilon (2.22e-16)."
+   }
+  },
+  {
+   "label": "tolerances below epsilon",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "ftol": {"$f64": "3c670ef54646d497", "repr": "1e-17"},
+     "xtol": {"$f64": "0000000000000000", "repr": "0.0"},
+     "gtol": {"$f64": "3cacd2b297d889bc", "repr": "2e-16"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "At least one of the tolerances must be higher than machine epsilon (2.22e-16)."
+   }
+  },
+  {
+   "label": "x_scale before the tolerances",
+   "args": {
+    "points": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "residuals": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}},
+    "x0": {"$shared": "s0"},
+    "lower": {"$shared": "s1"},
+    "upper": {"$shared": "s2"},
+    "options": {
+     "ftol": null,
+     "xtol": null,
+     "gtol": null,
+     "x_scale": {"$f64": "bff0000000000000", "repr": "-1.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "`x_scale` must be 'jac' or array_like with positive numbers."
+   }
+  }
+ ]
+}

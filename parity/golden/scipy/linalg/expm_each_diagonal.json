@@ -1,0 +1,85 @@
+{
+ "format": "eos-golden/2",
+ "case": "scipy/linalg/expm_each_diagonal",
+ "function": "parity.targets.scipypieces:expm_each",
+ "description": "scipy.linalg.expm of diagonal matrices (exp of the diagonal): random ones of 2 to 40 rows, zero matrices (the identity, as for a duration of 0 s), with -0.0 off the diagonal (still diagonal), and with large, infinite and NaN diagonal elements. Standard normal numbers of default_rng([20261218, 5]).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "all",
+   "sweep": {
+    "count": 14,
+    "args": ["matrices"]
+   },
+   "args": {
+    "matrices": [
+     {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "WDYbBQBn3j8AAAAAAAAAAAAAAAAAAAAAgqKbxwatN8A="}},
+     {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "NvYMnFPgIsAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD0q+yBioMLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAARIbaEU8SRA"}},
+     {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "QD4wuP06EcAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOfS+0WpDBLAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaRRYs8z8RwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEeYYyPeiEMA="}},
+     {"$nd": {"dtype": "<f8", "shape": [7, 7], "zlib": "eNqLDLqWdcOd24GBTPA/Y1NPzx+hA+TqX7zwaaZgkDXZ+je3uFn0/DEh2/3vQrbGXfL5Zk+u/ollf1jyGz7tJ1d/zwGpDftOqjoAAP5NHUc="}},
+     {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNq7kjXn/qpYQwcGGoPS6KfFLhNNaW7Pe9anDt/5+Gluz2ZOl8JLSQIHaG2Pm+T9hMmB6+xpbQ9DZcejoJPiNA+3F7daOmSc5Wluz7/f86faHFakuT2qV38K7H4sTfN0UHHs/YrXrgo098/ThSx8MUs5aG7PVhtpMelmfgcAEXcrNA=="}},
+     {"$nd": {"dtype": "<f8", "shape": [33, 33], "zlib": "eNrjkJ7j4fDb+ADDKAAD/a5zS4SFzB1GQwICzm34fGLHJMHR8ICCdSsFj9dLao2GBxS8aaiQLJomMFp+QIFY2/Tjx+YKj6YPKGDf/37O9c6r+0dDAgIemzgZ+TT+tR8NCQj4FbhpqbaXwGh+gYLsSom/vis0RsMDCsK+iay+5sE8Gh5Q0PvEu8z2hOloeEBBncfeopOrGEbbH1DwNPf9dU5x1dH0AQWz9/t7Tmn7MFrfQsGqb0eOu1rKjOYXWP/F7t+MiZHio+EBBcuYtBMXMeiPhgcUmG/ac01NmGe0PIWCJXuD2c2/qo2GBxTE/J+Sy7NMezS/QMHJ3F9bVtqpjIYHFER90GZ5Fq81Gh5Q4BYYPuOik8Jo+QEFt47nSd2f9na0fQoFiZ1bXY74K43mFyhYuOJEYfID3dHwgAJbD5FZivaqo+EBBefv86ZzKGiMhgcU/HljP/fP7tH5ORg4+MzPalrwaPqAgRmrZ3wsezdansKAbln4ztQL2g4ALhZ96Q=="}},
+     {"$nd": {"dtype": "<f8", "shape": [40, 40], "zlib": "eNrt2t9LU3EABXAftpL5MJduyBg559T5i6mZxBK3zM1aog/lQ2kGocIaDZkwk1DQ0OitwhdLZBYEabM5RF8cbZKh447tIWgTC8NAHcGizCxh6484r+fzJxzOPd97v1x9i1lWcafIlEGQnEOxW2pRM0dQ7NbMp0tvKwNMAuN4ln36jTTxjklgkvtrq2UzJ9lH0Lp94chzL5f7CPJfMEw8ndUwR1BI/S0dDmn5XIPkdfn26ct8f0TNasyC90EpcwQNZ3Z32KM5zBF0TfR4oz4i4T6CVtzpc+GtEvYRZD0QEoL/FHMEuTxXJesvDoxMAvPo7KJoLsn7HlR/9ZlU40M1zxmQojP4Pft6LnMEGRsG+sTOFO/NQP98sicpl5z7CDIsZAxGN1XMEXT+/pRbV6ziPoI2dA2RL2m+h6OctoDlq7OQfQSNxn47bnYUsI8gmatuuaBLyj6CmueOtwemE/y+Br3+0bz3ct7APoIcortru+0nuI+gHqO2tWJHyxxBH0IefVu+kjmCioNXGuN5VdxHkC393Dvi5n9SqMVa36++riz2ESS5EfusWxJzH0G6o5ax8iE5+wiKR3tVQp6CfQT5fgrW2+81zBFUM/Sx6WLhX57XoM4/ryaV4xrTf47WlPU="}},
+     {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
+     {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "8uRMHL5y8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAPmo2XQt3tm/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAID00/7NAkfjvwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAtUe+WRx61j8="}},
+     {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAAiUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAInAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAK16NwPS6GQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAmpmZmZlJh8A="}},
+     {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPD/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4fwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+     {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D8="}}
+    ]
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "uSEf2qq6+T8AAAAAAAAAAAAAAAAAAAAAG+O0neSyzD0="}},
+    {"$nd": {"dtype": "<f8", "shape": [3, 3], "b64": "bqk8CMjfFD8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABN9PxTtSk/QAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAJqCetQROeFA"}},
+    {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "MUVcnOmTiz8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACOG8Qu+eIY/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAChg1aYznGLPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEc74y9P9jz8="}},
+    {"$nd": {"dtype": "<f8", "shape": [7, 7], "zlib": "eNpT8hGxbHexc2AgE9Tt/nXX63ijPbn67Xpf13P9L7clV/9SCfsFdcmXHcnV3zx/3cI1cgJk+//yFqmpL5SukO3/hWf9dxz0fuUAABrcGvI="}},
+    {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNqrZfeud5/d4MhAY7AlnPvk0pCHNLcn42xfzjwXDwda27MvzcF5EftEe1rbwxUr9/D+zw80tyf0zZ6Vds/LaR5us3ur5i2JXUxzexbd0ev0ltlDc3s0nX4s7NzuR/P4+Wbyzd1/0yqa+2edo5GE5zFTmtvz9Lduhcx6TwcAk7MtCQ=="}},
+    {"$nd": {"dtype": "<f8", "shape": [33, 33], "zlib": "eNqznb16QzKnkh3DKACDhKxDu1dUMTuNhgQESDTqBX+1DHEYDQkISO8p1t6cKOM4GhIQwPtvw1tvwwn2oyEBATbPb724eithNL9AQe7qkvtct5+Npg8oOD6hT+Cdp+Ro+oAC2dLnv7oifUfDAwpu21bIds7kHq1foOBxzMOwC+5qo+kDCr5cPBuTVP10NH1AQb/b6c7N9/eP1i9QcGSSi0lsz6PR/AIFKktNz/2tYBsNDyhQqDy0LsTRZzS/QIHp3qBbex+nj4YHFDQbP3+pd79jdDwICjgypExnbXMYLT+g4KdeyV3Fmd9HwwMKbl4+IB68cMNofoGClfdLn3bws46Wp1AgkB0nd6Nw/2j6gIIeBscP7J2rRssPKMiOf/1VQJtlNDygQP+hr430eunR8gMKZijd6+O/NnW0/ICC11t7/Dzafo6GBxRsmZ6138D0xmh4QMH9L6cXbq5VHh0fg7XHatK/THp8dTR9QEFYwmzlCrvR8hQGrm3ed2bmDgNHAOolfvs="}},
+    {"$nd": {"dtype": "<f8", "shape": [40, 40], "zlib": "eNrt2t8r3XEcx3GzEekc7SznnJJcsAsn5zhu7JgfcywrfDNKo8g6HRfnYKRFfmRuho79yNamr0ZhUQ4nnA4KtY3l1x0uNDRfRsuZNU6IheOPeN2+Hn/Cs9f7c86p86zOY6xf3kvxIYjsV2lpjMvOjqBpraJyKkBMZgmM4v7pYlX+5gOWwDR+uaE6c9rZETSQHrWWuFXM9xE0WtQt5YXMsSPo/0tlWMstH941yNJ6ctdSu8s9gnYWpD/vdCFGlsD8Vg8ni2Mm7hHkUItZoUc9fB9BxsweSffal3cN6jvsTBOUBbxrUMmrKIO/XMaOIE2hKa1GdLIjSO+1idXben7OgA6szvURoZYdQQ2tP+e1qll2BOW4PML7byV8H0FuR7b5zb2P7AhSznbYuhYF3jXoUq7SVO0Wco+g9q9Pcx8WBHOPoKCM6Bm3Z5x7BKUGDgcahA/cI2gu4baf2eTLPYJ27gzKxiaak1gCc7Wx9Cg4W889ghx/yyT3jMSOoHDvv0955U3sCDLHxru81nr+Twq0vPJZk/ljg997QEkWddz+ZDc7glYjyyMsWh3fR1C14lz+2O859wh6Yb2oUDyp4B7R34XHLlt//Dw7gnpvdl7YO5Z416BQk+HtUNv3lGun0JK3"}},
+    {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+    {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8="}},
+    {"$nd": {"dtype": "<f8", "shape": [12, 12], "zlib": "eNpjYACBD/YMdAGj9ozaM2rPqD0IewDb9Q41"}},
+    {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "GeyZjTJdBkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGeoDE1TXOU/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACnxmttAYXhPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA+7kiY3+79j8="}},
+    {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAC0UkxczunvfwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8H8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD4fwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAaVcUiwq/BUA="}},
+    {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAAAAnAYejilh+j8="}}
+   ]
+  }
+ ]
+}
