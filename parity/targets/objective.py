@@ -16,6 +16,7 @@ problems are ``kernel/problem/scenario`` and ``objective/objective/problem``, th
   ``value_segments``, ``heat_value_per_wh`` and the dataclasses with their defaults.
 """
 
+from dataclasses import replace
 from typing import Any, Optional
 
 import numpy as np
@@ -101,20 +102,44 @@ def objective_state(problem: str, settings: str) -> dict[str, Any]:
     }
 
 
+def _reshaped(result: Any, reshape: str) -> Any:
+    """Return a simulation result with a state of charge of another shape."""
+    vehicles = result.vehicle_soc_pct
+    changed = {
+        "soc of one value": {"soc_pct": np.zeros(1)},
+        "soc of no dimension": {"soc_pct": np.zeros(())},
+        "soc with a leading axis": {"soc_pct": result.soc_pct[None]},
+        "vehicle soc of one dimension": {
+            "vehicle_soc_pct": vehicles[0].copy()
+            if len(vehicles)
+            else np.full(vehicles.shape[1], 50.0)
+        },
+        "vehicle soc with a leading axis of 2": {"vehicle_soc_pct": np.stack([vehicles, vehicles])},
+    }[reshape]
+    return replace(result, **changed)
+
+
 def evaluate(
-    problem: str, settings: str, plan: Optional[int], start_slot: int = 0, history: bool = True
+    problem: str,
+    settings: str,
+    plan: Optional[int],
+    start_slot: int = 0,
+    history: bool = True,
+    reshape: str = "",
 ) -> ob.ObjectiveBreakdown:
     """Simulate a plan and call ``Objective.evaluate`` on the result.
 
     A later ``start_slot`` simulates from there with the state of charge (and thermal state)
     a run from slot 0 reached there; ``history`` passes that run's state of charge of the
-    slots before as ``earlier_soc_pct``.
+    slots before as ``earlier_soc_pct``. ``reshape`` (from slot 0) replaces the state of
+    charge of the result by one of another shape (see ``_reshaped``).
     """
     task = osc.problem(problem)
     objective = osc.objective(problem, settings)
     chosen = osc.plan(problem, plan)
     if start_slot == 0:
-        return objective.evaluate(chosen, simulate(task, chosen))
+        result = simulate(task, chosen)
+        return objective.evaluate(chosen, _reshaped(result, reshape) if reshape else result)
     full = simulate(task, chosen)
     soc = full.final_soc_wh if start_slot == task.slots else full.soc_wh[:, start_slot]
     thermal = None if full.thermal is None else full.thermal.state_at(start_slot)
@@ -410,6 +435,19 @@ def _evaluate_cases() -> list[Case]:
                 start,
                 False,
             )
+        if (problem_name, settings_name) in (("house", "fixed"), ("many", "targets")):
+            # numpy's assignment of the states into the stacked array: a missing axis
+            # broadcasts, leading axes of length 1 are dropped; shape[1] of fewer axes fails.
+            for reshape in (
+                "soc of one value",
+                "soc of no dimension",
+                "soc with a leading axis",
+                "vehicle soc of one dimension",
+                "vehicle soc with a leading axis of 2",
+            ):
+                single.call(
+                    f"{label}, plan 0, {reshape}", problem_name, settings_name, 0, 0, True, reshape
+                )
         batch.call(f"{label}, all plans", problem_name, settings_name, every)
         batch.call(f"{label}, shared heat", problem_name, settings_name, every, True)
         batch.call(f"{label}, no plan", problem_name, settings_name, [])

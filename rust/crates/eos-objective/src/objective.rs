@@ -1238,18 +1238,26 @@ fn compact_shape(shape: &[usize]) -> String {
     }
 }
 
-/// `stacked[rows, 0] = source` of numpy for a target part of `(rows, length)`: the source
-/// broadcasts along an axis of length 1.
+/// `stacked[rows, 0] = source` of numpy for a target part of `(rows, length)`: leading axes
+/// of length 1 of a source of more than two dimensions are dropped, a missing axis or one
+/// of length 1 broadcasts.
 fn assign_rows(
     target: &mut [f64],
     rows: usize,
     length: usize,
     source: &NdArray<f64>,
 ) -> Result<(), Error> {
-    let shape = source.shape();
+    let mut shape = source.shape();
+    while let [1, rest @ ..] = shape
+        && rest.len() >= 2
+    {
+        shape = rest;
+    }
     let fits = |given: usize, wanted: usize| given == wanted || given == 1;
-    let (source_rows, source_length) = match shape {
-        [r, c] if fits(*r, rows) && fits(*c, length) => (*r, *c),
+    let (source_rows, source_length) = match *shape {
+        [] => (1, 1),
+        [c] if fits(c, length) => (1, c),
+        [r, c] if fits(r, rows) && fits(c, length) => (r, c),
         _ => {
             return Err(Error::value(format!(
                 "could not broadcast input array from shape {} into shape {}",
@@ -2068,7 +2076,10 @@ impl<'a> Objective<'a> {
         let mut parts = [0.0; N_PARTS];
         let batteries = problem.batteries.len();
         let vehicles = problem.vehicles.len();
-        let length = result.soc_pct.shape()[1];
+        // `result.soc_pct.shape[1]`.
+        let Some(&length) = result.soc_pct.shape().get(1) else {
+            return Err(Error::index("tuple index out of range"));
+        };
         // The stacked states (storages, 1, length) that the reference views as
         // `stacked[:, 0, :]`.
         let mut stacked = NdArray::try_filled(&[batteries + vehicles, 1, length], 0.0)?;

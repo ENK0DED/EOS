@@ -47,7 +47,8 @@
     "settings": "none",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -71,7 +72,8 @@
     "settings": "none",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -95,7 +97,8 @@
     "settings": "none",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -119,7 +122,8 @@
     "settings": "none",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -143,7 +147,8 @@
     "settings": "none",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -167,7 +172,8 @@
     "settings": "none",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -191,7 +197,8 @@
     "settings": "none",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -215,7 +222,8 @@
     "settings": "none",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -239,7 +247,8 @@
     "settings": "none",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -263,7 +272,8 @@
     "settings": "none",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -287,7 +297,8 @@
     "settings": "none",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -311,7 +322,8 @@
     "settings": "fixed",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -335,7 +347,8 @@
     "settings": "fixed",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -359,7 +372,8 @@
     "settings": "fixed",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -383,7 +397,8 @@
     "settings": "fixed",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -407,7 +422,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -431,7 +447,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -455,7 +472,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -479,7 +497,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -503,7 +522,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -527,7 +547,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -551,7 +572,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -569,13 +591,99 @@
    }
   },
   {
+   "label": "house: fixed, plan 0, soc of one value",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc of one value"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: fixed, plan 0, soc of no dimension",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc of no dimension"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "house: fixed, plan 0, soc with a leading axis",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc with a leading axis"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (1,48) into shape (1,1)"
+   }
+  },
+  {
+   "label": "house: fixed, plan 0, vehicle soc of one dimension",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc of one dimension"
+   },
+   "result": {
+    "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
+    "terminal_value_eur": {"$f64": "3ff6f7828c134fac", "repr": "1.4354272338577898"},
+    "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ac_break_even_penalty_eur": {"$f64": "401380742ba04315", "repr": "4.875443154961222"},
+    "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "total_eur": {"$f64": "40146e5f996beaba", "repr": "5.107786557399487"},
+    "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+   }
+  },
+  {
+   "label": "house: fixed, plan 0, vehicle soc with a leading axis of 2",
+   "args": {
+    "problem": "house",
+    "settings": "fixed",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc with a leading axis of 2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,0,48) into shape (0,48)"
+   }
+  },
+  {
    "label": "house: auto, plan None",
    "args": {
     "problem": "house",
     "settings": "auto",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -599,7 +707,8 @@
     "settings": "auto",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -623,7 +732,8 @@
     "settings": "auto",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -647,7 +757,8 @@
     "settings": "auto",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -671,7 +782,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -695,7 +807,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -719,7 +832,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -743,7 +857,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -767,7 +882,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -791,7 +907,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -815,7 +932,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -839,7 +957,8 @@
     "settings": "mode",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -863,7 +982,8 @@
     "settings": "mode",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -887,7 +1007,8 @@
     "settings": "mode",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -911,7 +1032,8 @@
     "settings": "mode",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -935,7 +1057,8 @@
     "settings": "mode",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -959,7 +1082,8 @@
     "settings": "mode",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -983,7 +1107,8 @@
     "settings": "mode",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -1007,7 +1132,8 @@
     "settings": "mode",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -1031,7 +1157,8 @@
     "settings": "mode",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -1055,7 +1182,8 @@
     "settings": "mode",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1079,7 +1207,8 @@
     "settings": "mode",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1103,7 +1232,8 @@
     "settings": "auto",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -1127,7 +1257,8 @@
     "settings": "auto",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -1151,7 +1282,8 @@
     "settings": "auto",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -1175,7 +1307,8 @@
     "settings": "auto",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -1199,7 +1332,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -1223,7 +1357,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -1247,7 +1382,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -1271,7 +1407,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -1295,7 +1432,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -1319,7 +1457,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1343,7 +1482,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1367,7 +1507,8 @@
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -1391,7 +1532,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -1415,7 +1557,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -1439,7 +1582,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -1463,7 +1607,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -1487,7 +1632,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -1511,7 +1657,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -1535,7 +1682,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -1559,7 +1707,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -1583,7 +1732,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1607,7 +1757,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1631,7 +1782,8 @@
     "settings": "estimates",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -1655,7 +1807,8 @@
     "settings": "estimates",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -1679,7 +1832,8 @@
     "settings": "estimates",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -1703,7 +1857,8 @@
     "settings": "estimates",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -1727,7 +1882,8 @@
     "settings": "estimates",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -1751,7 +1907,8 @@
     "settings": "estimates",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -1775,7 +1932,8 @@
     "settings": "estimates",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -1799,7 +1957,8 @@
     "settings": "estimates",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -1823,7 +1982,8 @@
     "settings": "estimates",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -1847,7 +2007,8 @@
     "settings": "estimates",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1871,7 +2032,8 @@
     "settings": "estimates",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -1895,7 +2057,8 @@
     "settings": "exportzero",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "c001e74445be7646", "repr": "-2.2379231880902664"},
@@ -1919,7 +2082,8 @@
     "settings": "exportzero",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffaaf304341ee42", "repr": "1.6677706362960554"},
@@ -1943,7 +2107,8 @@
     "settings": "exportzero",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7fe5a8b66f2f0", "repr": "1.4995980687519328"},
@@ -1967,7 +2132,8 @@
     "settings": "exportzero",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffcc5e0311db690", "repr": "1.7983095091434826"},
@@ -1991,7 +2157,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000da211a20e304", "repr": "2.1065084496771096"},
@@ -2015,7 +2182,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdd38505157e6c0", "repr": "0.45656211799324"},
@@ -2039,7 +2207,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4000c66e6828683a", "repr": "2.096890271885994"},
@@ -2063,7 +2232,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe68dafa0e2d502", "repr": "0.7047956602388299"},
@@ -2087,7 +2257,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff5195f918ba080", "repr": "1.3186946568839915"},
@@ -2111,7 +2282,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2135,7 +2307,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2159,7 +2332,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fa289bddd5f2f5c", "repr": "0.036207135460783774"},
@@ -2183,7 +2357,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030e03a77034c70", "repr": "16.875892103486365"},
@@ -2207,7 +2382,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403919374051906a", "repr": "25.09849931708633"},
@@ -2231,7 +2407,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4037902760688af0", "repr": "23.563100839160086"},
@@ -2255,7 +2432,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030707928a59c63", "repr": "16.439348736221643"},
@@ -2279,7 +2457,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403112f3c3b5736a", "repr": "17.074032050895234"},
@@ -2303,7 +2482,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ed77672fc70f8", "repr": "15.420825570407473"},
@@ -2327,7 +2507,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40177c1135d2a6cd", "repr": "5.871159401876594"},
@@ -2351,7 +2532,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4019a240be9a2bc2", "repr": "6.408450105819556"},
@@ -2369,13 +2551,99 @@
    }
   },
   {
+   "label": "many: targets, plan 0, soc of one value",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc of one value"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, plan 0, soc of no dimension",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc of no dimension"
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "many: targets, plan 0, soc with a leading axis",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "soc with a leading axis"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (3,48) into shape (3,3)"
+   }
+  },
+  {
+   "label": "many: targets, plan 0, vehicle soc of one dimension",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc of one dimension"
+   },
+   "result": {
+    "balance_eur": {"$f64": "4030e03a77034c70", "repr": "16.875892103486365"},
+    "terminal_value_eur": {"$f64": "3f9813c72d09e725", "repr": "0.023512947200720852"},
+    "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "full_charge_penalty_eur": {"$f64": "4044a2007b2509d6", "repr": "41.265639679989974"},
+    "ac_break_even_penalty_eur": {"$f64": "404c0218e1798711", "repr": "56.01638430055585"},
+    "import_limit_penalty_eur": {"$f64": "404959b3c5a1d7e5", "repr": "50.700798706078594"},
+    "total_eur": {"$f64": "409c4ba8d99b6a0d", "repr": "1810.9148926051596"},
+    "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+    "vehicle_value_eur": {"$f64": "400d952c5df07a46", "repr": "3.6978385294926595"},
+    "reserve_penalty_eur": {"$f64": "4099c71c30a37edc", "repr": "1649.7775292917422"}
+   }
+  },
+  {
+   "label": "many: targets, plan 0, vehicle soc with a leading axis of 2",
+   "args": {
+    "problem": "many",
+    "settings": "targets",
+    "plan": 0,
+    "start_slot": 0,
+    "history": true,
+    "reshape": "vehicle soc with a leading axis of 2"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,2,48) into shape (2,48)"
+   }
+  },
+  {
    "label": "many+tail: lookahead, plan None",
    "args": {
     "problem": "many+tail",
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fa289bddd5f2f5c", "repr": "0.036207135460783774"},
@@ -2399,7 +2667,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030e03a77034c70", "repr": "16.875892103486365"},
@@ -2423,7 +2692,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403919374051906a", "repr": "25.09849931708633"},
@@ -2447,7 +2717,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4037902760688af0", "repr": "23.563100839160086"},
@@ -2471,7 +2742,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030707928a59c63", "repr": "16.439348736221643"},
@@ -2495,7 +2767,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403112f3c3b5736a", "repr": "17.074032050895234"},
@@ -2519,7 +2792,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ed77672fc70f8", "repr": "15.420825570407473"},
@@ -2543,7 +2817,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40177c1135d2a6cd", "repr": "5.871159401876594"},
@@ -2567,7 +2842,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4019a240be9a2bc2", "repr": "6.408450105819556"},
@@ -2591,7 +2867,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2615,7 +2892,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2639,7 +2917,8 @@
     "settings": "exportzero",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fa289bddd5f2f5c", "repr": "0.036207135460783774"},
@@ -2663,7 +2942,8 @@
     "settings": "exportzero",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030e03a77034c70", "repr": "16.875892103486365"},
@@ -2687,7 +2967,8 @@
     "settings": "exportzero",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403919374051906a", "repr": "25.09849931708633"},
@@ -2711,7 +2992,8 @@
     "settings": "exportzero",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4037902760688af0", "repr": "23.563100839160086"},
@@ -2735,7 +3017,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4030707928a59c63", "repr": "16.439348736221643"},
@@ -2759,7 +3042,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403112f3c3b5736a", "repr": "17.074032050895234"},
@@ -2783,7 +3067,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ed77672fc70f8", "repr": "15.420825570407473"},
@@ -2807,7 +3092,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40177c1135d2a6cd", "repr": "5.871159401876594"},
@@ -2831,7 +3117,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4019a240be9a2bc2", "repr": "6.408450105819556"},
@@ -2855,7 +3142,8 @@
     "settings": "exportzero",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2879,7 +3167,8 @@
     "settings": "exportzero",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -2903,7 +3192,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bffc57a97794b717", "repr": "-1.771401850808109"},
@@ -2927,7 +3217,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402801608df20428", "repr": "12.002689777176855"},
@@ -2951,7 +3242,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4025d7b708a2c66e", "repr": "10.921318311567315"},
@@ -2975,7 +3267,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4029e5152c6c8d26", "repr": "12.947427166224383"},
@@ -2999,7 +3292,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4026f3870d4e86e2", "repr": "11.475639739833642"},
@@ -3023,7 +3317,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40219cd602fda84d", "repr": "8.806320279563943"},
@@ -3047,7 +3342,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4026f272b0fcf5c6", "repr": "11.473531275633729"},
@@ -3071,7 +3367,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401b7c9ec812aa71", "repr": "6.871699453486699"},
@@ -3095,7 +3392,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4015083fd7882632", "repr": "5.2580560376023175"},
@@ -3119,7 +3417,8 @@
     "settings": "thermal",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bffc57a97794b717", "repr": "-1.771401850808109"},
@@ -3143,7 +3442,8 @@
     "settings": "thermal",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402801608df20428", "repr": "12.002689777176855"},
@@ -3167,7 +3467,8 @@
     "settings": "thermal",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4025d7b708a2c66e", "repr": "10.921318311567315"},
@@ -3191,7 +3492,8 @@
     "settings": "thermal",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4029e5152c6c8d26", "repr": "12.947427166224383"},
@@ -3215,7 +3517,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4026f3870d4e86e2", "repr": "11.475639739833642"},
@@ -3239,7 +3542,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40219cd602fda84d", "repr": "8.806320279563943"},
@@ -3263,7 +3567,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4026f272b0fcf5c6", "repr": "11.473531275633729"},
@@ -3287,7 +3592,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 48,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401b7c9ec812aa71", "repr": "6.871699453486699"},
@@ -3311,7 +3617,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 48,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4015083fd7882632", "repr": "5.2580560376023175"},
@@ -3335,7 +3642,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 96,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3359,7 +3667,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 96,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3383,7 +3692,8 @@
     "settings": "thermal",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3f5d84ffe44ab190", "repr": "0.0018017291014685612"},
@@ -3407,7 +3717,8 @@
     "settings": "thermal",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401fb659c9023f8a", "repr": "7.928076878320903"},
@@ -3431,7 +3742,8 @@
     "settings": "thermal",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402220c81cca7472", "repr": "9.064026736940125"},
@@ -3455,7 +3767,8 @@
     "settings": "thermal",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4023180b0cd74d35", "repr": "9.546959306032116"},
@@ -3479,7 +3792,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40225a4a7b9f5039", "repr": "9.176349509427483"},
@@ -3503,7 +3817,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40271411303d3c70", "repr": "11.539193637347324"},
@@ -3527,7 +3842,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4022687d07aa29c7", "repr": "9.204078902742266"},
@@ -3551,7 +3867,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4021b379f843232a", "repr": "8.85053993053005"},
@@ -3575,7 +3892,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401ecde870056f10", "repr": "7.70108199151197"},
@@ -3599,7 +3917,8 @@
     "settings": "thermal",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3623,7 +3942,8 @@
     "settings": "thermal",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3647,7 +3967,8 @@
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3f5d84ffe44ab190", "repr": "0.0018017291014685612"},
@@ -3671,7 +3992,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401fb659c9023f8a", "repr": "7.928076878320903"},
@@ -3695,7 +4017,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402220c81cca7472", "repr": "9.064026736940125"},
@@ -3719,7 +4042,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4023180b0cd74d35", "repr": "9.546959306032116"},
@@ -3743,7 +4067,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40225a4a7b9f5039", "repr": "9.176349509427483"},
@@ -3767,7 +4092,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40271411303d3c70", "repr": "11.539193637347324"},
@@ -3791,7 +4117,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4022687d07aa29c7", "repr": "9.204078902742266"},
@@ -3815,7 +4142,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4021b379f843232a", "repr": "8.85053993053005"},
@@ -3839,7 +4167,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401ecde870056f10", "repr": "7.70108199151197"},
@@ -3863,7 +4192,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3887,7 +4217,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -3911,7 +4242,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf892246f28ac800", "repr": "-0.012272409703061982"},
@@ -3935,7 +4267,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4020aa013dbba948", "repr": "8.332040719182842"},
@@ -3959,7 +4292,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40153a41e62fe90e", "repr": "5.306892010378091"},
@@ -3983,7 +4317,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4023d90295249c52", "repr": "9.923847828597136"},
@@ -4007,7 +4342,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4021d891ffac7654", "repr": "8.922988881876485"},
@@ -4031,7 +4367,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401cdfa1429df82b", "repr": "7.218388596431434"},
@@ -4055,7 +4392,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4020934bedf76a83", "repr": "8.28768867154327"},
@@ -4079,7 +4417,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4019283d1151d00e", "repr": "6.28929545461507"},
@@ -4103,7 +4442,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40134753524356fb", "repr": "4.819653783187955"},
@@ -4127,7 +4467,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdb684689ddec0d", "repr": "0.42823947394907763"},
@@ -4151,7 +4492,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ad5dfb142e8b0", "repr": "13.417722262780757"},
@@ -4175,7 +4517,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402cfe541e830223", "repr": "14.496735528461675"},
@@ -4199,7 +4542,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402c7fab85435a90", "repr": "14.249355473014731"},
@@ -4223,7 +4567,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403088419cff6f24", "repr": "16.532251179086543"},
@@ -4247,7 +4592,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ae0b5de9de127", "repr": "13.43888755490532"},
@@ -4271,7 +4617,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403063da4207d6e6", "repr": "16.390049101747444"},
@@ -4295,7 +4642,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 18,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402314fd91a65a92", "repr": "9.540997077519282"},
@@ -4319,7 +4667,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 18,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402705f4013db36b", "repr": "11.511627234250872"},
@@ -4343,7 +4692,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 36,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4367,7 +4717,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 36,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4391,7 +4742,8 @@
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fdb684689ddec0d", "repr": "0.42823947394907763"},
@@ -4415,7 +4767,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ad5dfb142e8b0", "repr": "13.417722262780757"},
@@ -4439,7 +4792,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402cfe541e830223", "repr": "14.496735528461675"},
@@ -4463,7 +4817,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402c7fab85435a90", "repr": "14.249355473014731"},
@@ -4487,7 +4842,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403088419cff6f24", "repr": "16.532251179086543"},
@@ -4511,7 +4867,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402ae0b5de9de127", "repr": "13.43888755490532"},
@@ -4535,7 +4892,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "403063da4207d6e6", "repr": "16.390049101747444"},
@@ -4559,7 +4917,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 18,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402314fd91a65a92", "repr": "9.540997077519282"},
@@ -4583,7 +4942,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 18,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402705f4013db36b", "repr": "11.511627234250872"},
@@ -4607,7 +4967,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 36,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4631,7 +4992,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 36,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4655,7 +5017,8 @@
     "settings": "auto",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfeebd3be63ff2a3", "repr": "-0.9605998513284998"},
@@ -4679,7 +5042,8 @@
     "settings": "auto",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4001fd02e522fdd8", "repr": "2.2485406781486112"},
@@ -4703,7 +5067,8 @@
     "settings": "auto",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40012f885ed1dcb7", "repr": "2.1482093246264315"},
@@ -4727,7 +5092,8 @@
     "settings": "auto",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "400a13fb585c3a44", "repr": "3.259756746592105"},
@@ -4751,7 +5117,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4004373d5efe933f", "repr": "2.5269725247802906"},
@@ -4775,7 +5142,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffeb812c801d9b4", "repr": "1.919939786222682"},
@@ -4799,7 +5167,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40038e7a3fc4cf47", "repr": "2.444569109147696"},
@@ -4823,7 +5192,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 20,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fed9be3e1541dac", "repr": "0.9252795601795945"},
@@ -4847,7 +5217,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 20,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff61ed10ffe41ad", "repr": "1.382523596261403"},
@@ -4871,7 +5242,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 40,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4895,7 +5267,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 40,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -4919,7 +5292,8 @@
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfeebd3be63ff2a3", "repr": "-0.9605998513284998"},
@@ -4943,7 +5317,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4001fd02e522fdd8", "repr": "2.2485406781486112"},
@@ -4967,7 +5342,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40012f885ed1dcb7", "repr": "2.1482093246264315"},
@@ -4991,7 +5367,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "400a13fb585c3a44", "repr": "3.259756746592105"},
@@ -5015,7 +5392,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4004373d5efe933f", "repr": "2.5269725247802906"},
@@ -5039,7 +5417,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ffeb812c801d9b4", "repr": "1.919939786222682"},
@@ -5063,7 +5442,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40038e7a3fc4cf47", "repr": "2.444569109147696"},
@@ -5087,7 +5467,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 20,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fed9be3e1541dac", "repr": "0.9252795601795945"},
@@ -5111,7 +5492,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 20,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff61ed10ffe41ad", "repr": "1.382523596261403"},
@@ -5135,7 +5517,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 40,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5159,7 +5542,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 40,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5183,7 +5567,8 @@
     "settings": "auto",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff49beeef954888", "repr": "1.2880696638790443"},
@@ -5207,7 +5592,8 @@
     "settings": "auto",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff49beeef954888", "repr": "1.2880696638790443"},
@@ -5231,7 +5617,8 @@
     "settings": "auto",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7e73f99a20a0a", "repr": "1.4939571381843302"},
@@ -5255,7 +5642,8 @@
     "settings": "auto",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff918c989323d63", "repr": "1.5685515746334537"},
@@ -5279,7 +5667,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7c5d2aaa0c6b1", "repr": "1.4857966103703968"},
@@ -5303,7 +5692,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff701f0e57d1425", "repr": "1.4379738773725503"},
@@ -5327,7 +5717,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff604c6fda0eea0", "repr": "1.3761663348549646"},
@@ -5351,7 +5742,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 6,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe6f47d8652d6fe", "repr": "0.7173450110919644"},
@@ -5375,7 +5767,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 6,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe6f47d8652d6fe", "repr": "0.7173450110919644"},
@@ -5399,7 +5792,8 @@
     "settings": "auto",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5423,7 +5817,8 @@
     "settings": "auto",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5447,7 +5842,8 @@
     "settings": "lookahead",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff49beeef954888", "repr": "1.2880696638790443"},
@@ -5471,7 +5867,8 @@
     "settings": "lookahead",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff49beeef954888", "repr": "1.2880696638790443"},
@@ -5495,7 +5892,8 @@
     "settings": "lookahead",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7e73f99a20a0a", "repr": "1.4939571381843302"},
@@ -5519,7 +5917,8 @@
     "settings": "lookahead",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff918c989323d63", "repr": "1.5685515746334537"},
@@ -5543,7 +5942,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff7c5d2aaa0c6b1", "repr": "1.4857966103703968"},
@@ -5567,7 +5967,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff701f0e57d1425", "repr": "1.4379738773725503"},
@@ -5591,7 +5992,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3ff604c6fda0eea0", "repr": "1.3761663348549646"},
@@ -5615,7 +6017,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 6,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe6f47d8652d6fe", "repr": "0.7173450110919644"},
@@ -5639,7 +6042,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 6,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fe6f47d8652d6fe", "repr": "0.7173450110919644"},
@@ -5663,7 +6067,8 @@
     "settings": "lookahead",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5687,7 +6092,8 @@
     "settings": "lookahead",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -5711,7 +6117,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5735,7 +6142,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5759,7 +6167,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5783,7 +6192,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5807,7 +6217,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5831,7 +6242,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5855,7 +6267,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5879,7 +6292,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5903,7 +6317,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "7ff8000000000000", "repr": "nan"},
@@ -5927,7 +6342,8 @@
     "settings": "fixed",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfaba7850acdc4f6", "repr": "-0.05401244885332261"},
@@ -5951,7 +6367,8 @@
     "settings": "fixed",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8fc7104d1004b8", "repr": "-0.015516402580035268"},
@@ -5975,7 +6392,8 @@
     "settings": "fixed",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fd5cecce74cc26c", "repr": "0.34074709499240075"},
@@ -5999,7 +6417,8 @@
     "settings": "fixed",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfa647230505f7d0", "repr": "-0.04351148067779287"},
@@ -6023,7 +6442,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fd49a1b3f3f8fae", "repr": "0.3219059102686924"},
@@ -6047,7 +6467,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfc5410639219ebe", "repr": "-0.16604688443771026"},
@@ -6071,7 +6492,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "3fa18346c366f720", "repr": "0.03420468459397186"},
@@ -6095,7 +6517,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 3,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfdbb056f0c03d42", "repr": "-0.4326379157145831"},
@@ -6119,7 +6542,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 3,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bfda3466bbee1720", "repr": "-0.4094483218435574"},
@@ -6143,7 +6567,8 @@
     "settings": "fixed",
     "plan": 2,
     "start_slot": 6,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6167,7 +6592,8 @@
     "settings": "fixed",
     "plan": 9,
     "start_slot": 6,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6191,7 +6617,8 @@
     "settings": "targets",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8859d7e91c02c8", "repr": "-0.011890112687525614"},
@@ -6215,7 +6642,8 @@
     "settings": "targets",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8859d7e91c02c8", "repr": "-0.011890112687525614"},
@@ -6239,7 +6667,8 @@
     "settings": "targets",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8859d7e91c02c8", "repr": "-0.011890112687525614"},
@@ -6263,7 +6692,8 @@
     "settings": "targets",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8859d7e91c02c8", "repr": "-0.011890112687525614"},
@@ -6287,7 +6717,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "bf8859d7e91c02c8", "repr": "-0.011890112687525614"},
@@ -6311,7 +6742,8 @@
     "settings": "targets",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6335,7 +6767,8 @@
     "settings": "targets",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6359,7 +6792,8 @@
     "settings": "default",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6383,7 +6817,8 @@
     "settings": "default",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4017a29e9d738580", "repr": "5.908808193374512"},
@@ -6407,7 +6842,8 @@
     "settings": "default",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401fb73a311ccd45", "repr": "7.928932921774792"},
@@ -6431,7 +6867,8 @@
     "settings": "default",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401e26e32ffc7908", "repr": "7.537976026329723"},
@@ -6455,7 +6892,8 @@
     "settings": "default",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40264277fbbd021a", "repr": "11.12982165033559"},
@@ -6479,7 +6917,8 @@
     "settings": "default",
     "plan": 2,
     "start_slot": 1,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "40215455d957e774", "repr": "8.6647174758725"},
@@ -6503,7 +6942,8 @@
     "settings": "default",
     "plan": 9,
     "start_slot": 1,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "402560d1d7d6c836", "repr": "10.689100975960269"},
@@ -6527,7 +6967,8 @@
     "settings": "default",
     "plan": 2,
     "start_slot": 12,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "4014532bdbf60153", "repr": "5.081221997156109"},
@@ -6551,7 +6992,8 @@
     "settings": "default",
     "plan": 9,
     "start_slot": 12,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "401a44f53e884a91", "repr": "6.5673417826352685"},
@@ -6575,7 +7017,8 @@
     "settings": "default",
     "plan": 2,
     "start_slot": 24,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6599,7 +7042,8 @@
     "settings": "default",
     "plan": 9,
     "start_slot": 24,
-    "history": false
+    "history": false,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6623,7 +7067,8 @@
     "settings": "default",
     "plan": null,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6647,7 +7092,8 @@
     "settings": "default",
     "plan": 0,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6671,7 +7117,8 @@
     "settings": "default",
     "plan": 3,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6695,7 +7142,8 @@
     "settings": "default",
     "plan": 8,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},
@@ -6719,7 +7167,8 @@
     "settings": "default",
     "plan": 9,
     "start_slot": 0,
-    "history": true
+    "history": true,
+    "reshape": ""
    },
    "result": {
     "balance_eur": {"$f64": "0000000000000000", "repr": "0.0"},

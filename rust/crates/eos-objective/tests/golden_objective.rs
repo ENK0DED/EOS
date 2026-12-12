@@ -9,7 +9,7 @@ use eos_kernel::core::BatchPlanArrays;
 use eos_kernel::simulate::{
     initial_state, kernel_arguments, plan_arrays, shared_thermal_load, simulate, simulate_thermal,
 };
-use eos_kernel::{Plan, PlanningProblem};
+use eos_kernel::{Plan, PlanningProblem, SimulationResult};
 use eos_numeric::{NdArray, View2};
 use eos_objective::objective::{
     FullChargeTarget, N_PARTS, Objective, ObjectiveBatch, ObjectiveBreakdown, ObjectiveSettings,
@@ -182,6 +182,44 @@ fn objective_curve_matches_python() -> Result<(), Error> {
 
 /// Simulates a plan from slot 0, or from a later slot with the state a run from slot 0
 /// reached there, and evaluates the result, as `objective.evaluate` of the target does.
+/// Returns a simulation result with a state of charge of another shape, as `_reshaped` of
+/// the target.
+fn reshaped(result: &SimulationResult, reshape: &str) -> Result<SimulationResult, Error> {
+    let mut changed = result.clone();
+    let reshape_to = |array: &NdArray<f64>, shape: &[usize]| {
+        NdArray::from_vec(shape, array.as_slice().to_vec()).expect("the same elements")
+    };
+    let vehicles = &result.vehicle_soc_pct;
+    let [count, slots] = [vehicles.shape()[0], vehicles.shape()[1]];
+    match reshape {
+        "" => {}
+        "soc of one value" => changed.soc_pct = NdArray::filled(&[1], 0.0),
+        "soc of no dimension" => changed.soc_pct = NdArray::filled(&[], 0.0),
+        "soc with a leading axis" => {
+            changed.soc_pct = reshape_to(
+                &result.soc_pct,
+                &[[1].as_slice(), result.soc_pct.shape()].concat(),
+            );
+        }
+        "vehicle soc of one dimension" => {
+            changed.vehicle_soc_pct = if count > 0 {
+                NdArray::from_vec(&[slots], vehicles.as_slice()[..slots].to_vec()).expect("one row")
+            } else {
+                NdArray::filled(&[slots], 50.0)
+            };
+        }
+        "vehicle soc with a leading axis of 2" => {
+            changed.vehicle_soc_pct = NdArray::from_vec(
+                &[2, count, slots],
+                [vehicles.as_slice(), vehicles.as_slice()].concat(),
+            )
+            .expect("two copies");
+        }
+        other => return Err(Error::Value(format!("an unknown reshape {other}"))),
+    }
+    Ok(changed)
+}
+
 fn evaluate_call(
     setups: &mut Setups,
     call: &Call,
@@ -194,7 +232,10 @@ fn evaluate_call(
     let history = optional(call, "history").map_or(Ok(true), Value::as_bool)?;
     let full = simulate(problem, &plan, 0, None, None, None).expect("a plan of a valid problem");
     if start_slot == 0 {
-        return Ok(objective.evaluate(&plan, &full, None));
+        let Some(reshape) = optional(call, "reshape").map(Value::as_str).transpose()? else {
+            return Ok(objective.evaluate(&plan, &full, None));
+        };
+        return Ok(objective.evaluate(&plan, &reshaped(&full, reshape)?, None));
     }
     let storages = full.soc_wh.shape()[0];
     let soc: Vec<f64> = if start_slot == problem.slots() {
