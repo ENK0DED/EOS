@@ -291,14 +291,24 @@ pub struct GitOutput {
     pub stderr: Vec<u8>,
 }
 
+/// Why a process did not start, at the stage `subprocess` names in its error.
+#[derive(Debug)]
+pub enum StartError {
+    /// Changing into the working folder failed. The child of `subprocess` does this
+    /// before it runs the program, and the error names the folder.
+    Cwd(io::Error),
+    /// Running the program failed; the error names the program.
+    Program(io::Error),
+}
+
 /// Runs `git` with an argument list whose first item is `"git"`.
 pub trait Git {
     /// Runs the command in the folder `cwd` with captured output.
     ///
     /// # Errors
     ///
-    /// The error of starting the process.
-    fn run(&self, args: &[OsString], cwd: &Path) -> io::Result<GitOutput>;
+    /// The error of starting the process and its stage.
+    fn run(&self, args: &[OsString], cwd: &Path) -> Result<GitOutput, StartError>;
 }
 
 /// `git` started as `subprocess.run` starts it: the program, the arguments after
@@ -318,12 +328,13 @@ impl Default for SystemGit {
 }
 
 impl Git for SystemGit {
-    fn run(&self, args: &[OsString], cwd: &Path) -> io::Result<GitOutput> {
+    fn run(&self, args: &[OsString], cwd: &Path) -> Result<GitOutput, StartError> {
         let output = Command::new(&self.program)
             .args(args.iter().skip(1))
             .current_dir(cwd)
             .stdin(Stdio::inherit())
-            .output()?;
+            .output()
+            .map_err(|e| start_stage(e, cwd))?;
         let returncode = match output.status.code() {
             Some(code) => code,
             None => -output.status.signal().unwrap_or(0),
@@ -336,20 +347,54 @@ impl Git for SystemGit {
     }
 }
 
+/// The stage of an error of [`Command::output`], which reports a failed `chdir` and a
+/// failed `exec` alike: the stage is the working folder when `<cwd>/.` cannot be
+/// looked up, as `chdir(cwd)` cannot then (it needs the same lookup, a folder and the
+/// right to search it). A folder changed between the two calls can mislead this.
+fn start_stage(error: io::Error, cwd: &Path) -> StartError {
+    if error.raw_os_error().is_none() {
+        return StartError::Program(error);
+    }
+    let mut probe = cwd.as_os_str().to_os_string();
+    probe.push("/.");
+    if std::fs::metadata(&probe).is_err() {
+        StartError::Cwd(error)
+    } else {
+        StartError::Program(error)
+    }
+}
+
 /// How a call of `subprocess.run(..., text=True, check=True)` ends for the caller.
 enum Run {
     /// The decoded standard output (universal newlines).
     Ok(String),
     /// An exception the reference catches: `CalledProcessError`, `FileNotFoundError` or
-    /// a `ValueError` (`UnicodeDecodeError` of the output).
+    /// a `ValueError` (`embedded null byte` of an argument or the folder,
+    /// `UnicodeDecodeError` of the output).
     Caught,
 }
 
-fn run_text(git: &dyn Git, args: &[OsString], cwd: &Path) -> PyResult<Run> {
+/// `subprocess.run(args, cwd=folder, ...)` with `cwd` the system path of `folder`.
+fn run_text(git: &dyn Git, args: &[OsString], folder: &PyPath, cwd: &Path) -> PyResult<Run> {
+    let has_nul = |bytes: &[u8]| bytes.contains(&0);
+    if args.iter().any(|a| has_nul(a.as_bytes())) || has_nul(cwd.as_os_str().as_bytes()) {
+        // `ValueError: embedded null byte`, raised before the process starts.
+        return Ok(Run::Caught);
+    }
     let output = match git.run(args, cwd) {
         Ok(output) => output,
-        Err(e) if e.raw_os_error() == Some(2) => return Ok(Run::Caught),
-        Err(e) => {
+        Err(StartError::Cwd(e) | StartError::Program(e)) if e.raw_os_error() == Some(2) => {
+            return Ok(Run::Caught);
+        }
+        Err(StartError::Cwd(e)) => {
+            // `cwd` is a path object: the message shows its repr.
+            let mut error = os_error(&e, b"");
+            if let Some(stem) = error.message.strip_suffix("''") {
+                error.message = format!("{stem}PosixPath({})", folder.repr());
+            }
+            return Err(error);
+        }
+        Err(StartError::Program(e)) => {
             let name = args.first().map_or(&[][..], |a| a.as_bytes());
             return Err(os_error(&e, name));
         }
@@ -437,7 +482,8 @@ fn from_timestamp(ts: &str) -> PyResult<DateTime> {
 /// # Errors
 ///
 /// `RuntimeError` when no date is found; what the reference does not catch: the
-/// `OSError` of starting git other than "not found", the `OverflowError` and `OSError`
+/// `OSError` of starting git other than "not found" (naming the package folder when
+/// changing into it fails, else `git`), the `OverflowError` and `OSError`
 /// of a timestamp out of range, the `OSError` of `exists()`, the `UnicodeDecodeError` of
 /// the version date file and the `OverflowError` of its date.
 pub fn newest_commit_or_dirty_datetime(
@@ -454,6 +500,7 @@ pub fn newest_commit_or_dirty_datetime(
         let status = run_text(
             env.git,
             &with_files(&["git", "status", "--porcelain", "--"]),
+            &env.package_root,
             &cwd,
         )?;
         if let Run::Ok(stdout) = status {
@@ -463,6 +510,7 @@ pub fn newest_commit_or_dirty_datetime(
             let log = run_text(
                 env.git,
                 &with_files(&["git", "log", "-1", "--format=%ct", "--"]),
+                &env.package_root,
                 &cwd,
             )?;
             if let Run::Ok(stdout) = log {

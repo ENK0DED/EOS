@@ -89,10 +89,12 @@ def _in_tree(tree: list[dict[str, Any]]) -> Iterator[str]:
                 if error.args and isinstance(error.args[0], str):
                     error.args = (_relative(error.args[0], root), *error.args[1:])
                 elif isinstance(error, OSError) and error.filename is not None:
+                    # A path object stays one: its repr is part of the message.
+                    filename = _relative(os.fsdecode(error.filename), root)
                     raise type(error)(
                         error.errno,
                         error.strerror,
-                        _relative(os.fsdecode(error.filename), root),
+                        Path(filename) if isinstance(error.filename, os.PathLike) else filename,
                     ) from None
                 raise
         finally:
@@ -690,7 +692,8 @@ def _git_cases() -> list[Case]:
         "newest_commit_or_dirty_datetime with a scripted git: a dirty tree (the clock), a "
         "clean one (the commit time), outputs that are not numbers, failing git, no git, a "
         "git that cannot run, invalid UTF-8, timestamps out of range, on GitHub, and the "
-        "version date file as fallback (missing, unreadable, invalid).",
+        "version date file as fallback (missing, unreadable, invalid); a package root "
+        "that is a file, not searchable or missing, and a NUL in a file name.",
     )
     tree = _package_tree()
     pkg = b"src/akkudoktoreos"
@@ -728,6 +731,20 @@ def _git_cases() -> list[Case]:
     for label, scenario_tree, git, gha in scenarios:
         newest.call(label, scenario_tree, pkg, files, git, _NOW, gha)
     newest.call("no files", tree, pkg, [], _CLEAN, _NOW, False)
+    # Starting git: the working folder fails before the program, a NUL in an
+    # argument is a ValueError the reference catches.
+    no_date = _package_tree()[:5] + _package_tree()[6:]
+    nul = [b"src/akkudoktoreos/a\x00b"]
+    starts: list[tuple[str, Any, bytes, list[bytes]]] = [
+        ("package root is a file", tree + [_file(b"pkgfile")], b"pkgfile", files),
+        ("package root not searchable", tree + [_mode(pkg, 0o600)], pkg, files),
+        ("package root missing", tree, b"missing", files),
+        ("a NUL in a file name", tree, pkg, nul),
+        ("a NUL in a file name, no date file", no_date, pkg, nul),
+        ("a NUL in a file name, package root is a file", tree + [_file(b"pkgfile")], b"pkgfile", nul),
+    ]  # fmt: skip
+    for label, scenario_tree, root, names in starts:
+        newest.call(label, scenario_tree, root, names, _CLEAN, _NOW, False)
 
     date_hash = Case(
         "core/version/version_date_hash_tree",

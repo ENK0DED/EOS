@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/version/newest_commit_or_dirty_datetime_tree",
  "function": "parity.targets.corever:newest_commit_or_dirty_datetime_tree",
- "description": "newest_commit_or_dirty_datetime with a scripted git: a dirty tree (the clock), a clean one (the commit time), outputs that are not numbers, failing git, no git, a git that cannot run, invalid UTF-8, timestamps out of range, on GitHub, and the version date file as fallback (missing, unreadable, invalid).",
+ "description": "newest_commit_or_dirty_datetime with a scripted git: a dirty tree (the clock), a clean one (the commit time), outputs that are not numbers, failing git, no git, a git that cannot run, invalid UTF-8, timestamps out of range, on GitHub, and the version date file as fallback (missing, unreadable, invalid); a package root that is a file, not searchable or missing, and a NUL in a file name.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -2136,6 +2136,439 @@
      ]
     ]
    ]
+  },
+  {
+   "label": "package root is a file",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cGtnZmlsZQ=="},
+      "data": {"$bytes": ""}
+     }
+    ],
+    "package_root": {"$bytes": "cGtnZmlsZQ=="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "NotADirectoryError",
+    "message": "[Errno 20] Not a directory: PosixPath('<tmp>/pkgfile')"
+   }
+  },
+  {
+   "label": "package root not searchable",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "mode",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+      "mode": 384
+     }
+    ],
+    "package_root": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "PermissionError",
+    "message": "[Errno 13] Permission denied: PosixPath('<tmp>/src/akkudoktoreos')"
+   }
+  },
+  {
+   "label": "package root missing",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     }
+    ],
+    "package_root": {"$bytes": "bWlzc2luZw=="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "This should not happen - No version date info available"
+   }
+  },
+  {
+   "label": "a NUL in a file name",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     }
+    ],
+    "package_root": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvYQBi"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "result": [
+    "2026-11-12T14:28:49+00:00 datetime.timezone.utc",
+    []
+   ]
+  },
+  {
+   "label": "a NUL in a file name, no date file",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     }
+    ],
+    "package_root": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvYQBi"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "This should not happen - No version date info available"
+   }
+  },
+  {
+   "label": "a NUL in a file name, package root is a file",
+   "args": {
+    "tree": [
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3Jj"}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3M="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZQ=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19pbml0X18ucHk="},
+      "data": {"$bytes": ""}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvY29yZS92ZXJzaW9uLnB5"},
+      "data": {"$bytes": "VkVSU0lPTl9CQVNFID0gJ3gnCg=="}
+     },
+     {
+      "kind": "file",
+      "path": {"$shared": "s0"},
+      "data": {"$shared": "s1"}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvZGF0YS5qc29u"},
+      "data": {"$bytes": "eyJhIjogMX0="}
+     },
+     {
+      "kind": "dir",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvX19weWNhY2hlX18veC5weQ=="},
+      "data": {"$bytes": "Y2FjaGU="}
+     },
+     {
+      "kind": "file",
+      "path": {"$bytes": "cGtnZmlsZQ=="},
+      "data": {"$bytes": ""}
+     }
+    ],
+    "package_root": {"$bytes": "cGtnZmlsZQ=="},
+    "files": [
+     {"$bytes": "c3JjL2Fra3Vkb2t0b3Jlb3MvYQBi"}
+    ],
+    "git": {
+     "status": [
+      0,
+      {"$bytes": ""},
+      {"$bytes": ""}
+     ],
+     "log": [
+      0,
+      {"$bytes": "MTc4OTAwMDAwMAo="},
+      {"$bytes": ""}
+     ]
+    },
+    "now": [2026, 12, 12, 9, 30, 15, 123456],
+    "is_github_actions": false
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "This should not happen - No version date info available"
+   }
   }
  ]
 }
