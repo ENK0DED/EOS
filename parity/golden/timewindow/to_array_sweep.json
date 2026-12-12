@@ -1,0 +1,305 @@
+{
+ "format": "eos-golden/3",
+ "case": "timewindow/to_array_sweep",
+ "function": "parity.targets.timewindow:to_array_sweep",
+ "description": "ValueTimeWindowSequence.to_array over two Berlin days at 15 minutes, the shapes of _value_windows with seeded values of full mantissas.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [32, 6], "zlib": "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"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [32, 188], "zlib": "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"}}
+ },
+ "calls": [
+  {
+   "label": "berlin/False",
+   "sweep": {
+    "count": 32,
+    "args": ["values"]
+   },
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "shapes": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6
+     }
+    ],
+    "values": {"$shared": "s0"},
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval": {
+     "kind": "duration",
+     "class": "pendulum",
+     "minutes": 15
+    },
+    "dropna": false
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "berlin/True",
+   "sweep": {
+    "count": 32,
+    "args": ["values"]
+   },
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "shapes": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      }
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6
+     }
+    ],
+    "values": {"$shared": "s0"},
+    "start": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 3, 30, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "end": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 4, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "Europe/Berlin"
+     }
+    },
+    "interval": {
+     "kind": "duration",
+     "class": "pendulum",
+     "minutes": 15
+    },
+    "dropna": true
+   },
+   "result": {"$shared": "s1"}
+  }
+ ]
+}

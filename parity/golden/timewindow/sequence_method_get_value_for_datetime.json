@@ -3988,6 +3988,1980 @@
     "type": "AttributeError",
     "message": "'datetime.datetime' object has no attribute 'subtract'"
    }
+  },
+  {
+   "label": "decimals/0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 20, 30, 123456],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "0000000000000000", "repr": "0.0"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "4000cccccccccccd", "repr": "2.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 31, 12, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "4000cccccccccccd", "repr": "2.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 10, 27, 2, 30, 0],
+      "fold": 1,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "4000cccccccccccd", "repr": "2.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 19, 7, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "UTC"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "3fb999999999999a", "repr": "0.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 16, 23, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 2, 29, 23, 59, 59, 999999],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "3fe6666666666666", "repr": "0.7"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 3, 10, 0, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "America/New_York"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "4000cccccccccccd", "repr": "2.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 4, 7, 1, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Australia/Lord_Howe"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "4000cccccccccccd", "repr": "2.1"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pendulum",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "0000000000000000", "repr": "0.0"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/11",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "pydantic",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "Timezone",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "result": {
+    "result": {"$f64": "0000000000000000", "repr": "0.0"},
+    "windows": [
+     {
+      "kind": "window",
+      "index": 0
+     },
+     {
+      "kind": "window",
+      "index": 1
+     },
+     {
+      "kind": "window",
+      "index": 2
+     },
+     {
+      "kind": "window",
+      "index": 3
+     },
+     {
+      "kind": "window",
+      "index": 4
+     },
+     {
+      "kind": "window",
+      "index": 5
+     }
+    ]
+   }
+  },
+  {
+   "label": "decimals/12",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": null
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'subtract'"
+   }
+  },
+  {
+   "label": "decimals/13",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "sequence": "ValueTimeWindowSequence",
+    "windows": [
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [0, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 6
+      },
+      "value": {"$f64": "4000cccccccccccd", "repr": "2.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [4, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 4
+      },
+      "value": {"$f64": "3fb999999999999a", "repr": "0.1"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [12, 0],
+       "tz": null
+      },
+      "end_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [13, 30],
+       "tz": null
+      },
+      "value": {"$f64": "3fd5555555555555", "repr": "0.3333333333333333"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [22, 30],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 3
+      },
+      "value": {"$f64": "3fe6666666666666", "repr": "0.7"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [2, 15],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "minutes": 50
+      },
+      "date": {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 3, 31]
+      },
+      "value": {"$f64": "3e96255b5942109c", "repr": "3.3e-07"}
+     },
+     {
+      "start_time": {
+       "kind": "time",
+       "class": "eos",
+       "fields": [18, 0],
+       "tz": null
+      },
+      "duration": {
+       "kind": "duration",
+       "class": "pendulum",
+       "hours": 1
+      },
+      "day_of_week": 6,
+      "value": {"$f64": "7e37e43c8800759c", "repr": "1e+300"}
+     }
+    ],
+    "method": "get_value_for_datetime",
+    "args": [
+     {
+      "kind": "datetime",
+      "class": "stdlib",
+      "fields": [2024, 6, 15, 10, 0, 0],
+      "fold": 0,
+      "tz": {
+       "type": "ZoneInfo",
+       "key": "Europe/Berlin"
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'datetime.datetime' object has no attribute 'subtract'"
+   }
   }
  ]
 }

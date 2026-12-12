@@ -237,6 +237,50 @@ def contains_sweep(
     return dtu_target._call(ctx, run)
 
 
+def to_array_sweep(
+    ctx: dict[str, Any],
+    shapes: list[dict[str, Any]],
+    values: np.ndarray,
+    start: Any,
+    end: Any,
+    interval: Any,
+    dropna: bool,
+) -> Any:
+    """``ValueTimeWindowSequence.to_array`` of the windows ``shapes`` with each row of values.
+
+    Args:
+        ctx: The context of the call.
+        shapes: The windows without their values (descriptors of their fields).
+        values: One row per sequence, one ``float64`` value per shape.
+        start: The ``start_datetime`` argument.
+        end: The ``end_datetime`` argument.
+        interval: The ``interval`` argument.
+        dropna: The ``dropna`` argument.
+
+    Returns:
+        ``float64`` of shape ``(len(values), steps)``, the array of each sequence.
+    """
+
+    def run() -> Any:
+        rows = []
+        for row in values.tolist():
+            windows = [
+                configabc.ValueTimeWindow(
+                    **{key: decode(field) for key, field in shape.items()}, value=v
+                )
+                for shape, v in zip(shapes, row)
+            ]
+            sequence = configabc.ValueTimeWindowSequence(windows=windows)
+            rows.append(
+                sequence.to_array(
+                    decode(start), decode(end), decode(interval), dropna, "context", True
+                )
+            )
+        return np.array(rows, dtype=np.float64)
+
+    return dtu_target._call(ctx, run)
+
+
 SEQUENCES: dict[str, Callable[..., Any]] = {
     "TimeWindowSequence": configabc.TimeWindowSequence,
     "ValueTimeWindowSequence": configabc.ValueTimeWindowSequence,
@@ -910,6 +954,8 @@ def _value_windows(values: list[Any]) -> list[dict[str, Any]]:
 VALUE_WINDOWS = {
     "values": _value_windows([1.0, 2.5, 0.0, 3.0, 4.0, 5.0]),
     "none_values": _value_windows([None, 2.0, -0.0, None, 7.0, None]),
+    # Not exact in binary: a float32 round trip or a decimal shortcut changes their bits.
+    "decimals": _value_windows([2.1, 0.1, 1 / 3, 0.7, 3.3e-7, 1e300]),
 }
 
 CYCLE_WINDOWS = {
@@ -952,6 +998,31 @@ GRIDS = [
     (_dt((1, 1, 2, 12, 0, 0), UTC), _dt((1, 1, 3, 0, 0, 0), UTC), _dur(minutes=-30)),
     (_dt((9999, 12, 31, 20, 0, 0), UTC), _dt((9999, 12, 31, 23, 59, 59), UTC), _dur(hours=1)),
 ]
+
+
+def _to_array_sweep_case() -> Case:
+    case = dtu_target._case(
+        "timewindow/to_array_sweep",
+        to_array_sweep,
+        "ValueTimeWindowSequence.to_array over two Berlin days at 15 minutes, the shapes of"
+        " _value_windows with seeded values of full mantissas.",
+    )
+    rng = np.random.default_rng(20261212)
+    shape = (32, 6)
+    values = rng.random(shape) * 10.0 ** rng.integers(-3, 4, shape)
+    shapes = [
+        {key: field for key, field in window.items() if key != "value"}
+        for window in _value_windows([0.0] * 6)
+    ]
+    # One zone descriptor each: a shared one would be an alias of the two arguments.
+    grid = (
+        _dt((2024, 3, 30, 0, 0, 0), _tz("Europe/Berlin")),
+        _dt((2024, 4, 1, 0, 0, 0), _tz("Europe/Berlin")),
+        _dur(minutes=15),
+    )
+    for dropna in (False, True):
+        case.sweep(f"berlin/{dropna}", ("values",), _ctx(), shapes, values, *grid, dropna)
+    return case
 
 
 def _sequence_cases() -> list[Case]:
@@ -1282,6 +1353,7 @@ def record() -> list[Case]:
             _day_names_case(),
             *_window_cases(),
             _contains_sweep_case(),
+            _to_array_sweep_case(),
             *_sequence_cases(),
             *_small_cases(),
         ]

@@ -9,6 +9,7 @@
 
 use std::collections::BTreeMap;
 
+use eos_numeric::NdArray;
 use eos_parity::{Array, Call, Case, Error, Map, Mismatch, Report, Value};
 use eos_time::calendar::{EPOCH_ORDINAL, ymd_to_ordinal};
 use eos_time::context::{Clock, Context, Environ, with_context};
@@ -752,6 +753,45 @@ fn contains_sweep() -> Result<(), Error> {
         }
         let shape = [rows.len() / 8, windows.len()];
         Ok(Ok(Value::Array(Array::from_i8(&shape, &out))))
+    })
+}
+
+#[test]
+fn to_array_sweep() -> Result<(), Error> {
+    replay("timewindow/to_array_sweep", |call| {
+        let shapes = call.arg("shapes")?.as_list()?;
+        let values = call.arg("values")?.to_f64s()?;
+        let count = call.sweep_count()?;
+        if values.len() != count * shapes.len() {
+            return Err(err("not one value per shape and row"));
+        }
+        let start = datetime(call.arg("start")?)?;
+        let end = datetime(call.arg("end")?)?;
+        let interval = duration(call.arg("interval")?)?;
+        let dropna = call.arg("dropna")?.as_bool()?;
+        let mut out = Vec::new();
+        let mut steps = None;
+        for row in values.chunks(shapes.len()) {
+            let mut windows = Vec::with_capacity(shapes.len());
+            for (shape, v) in shapes.iter().zip(row) {
+                let mut window = window(shape)?;
+                window.value = Some(*v);
+                windows.push(window);
+            }
+            let sequence = ValueTimeWindowSequence::new(windows);
+            match sequence.to_array(&start, &end, &interval, dropna, "context", true) {
+                Ok(array) => {
+                    if *steps.get_or_insert(array.len()) != array.len() {
+                        return Err(err("rows of different lengths"));
+                    }
+                    out.extend(array);
+                }
+                Err(e) => return Ok(Err(e)),
+            }
+        }
+        let shape = [count, steps.unwrap_or(0)];
+        let matrix = NdArray::from_vec(&shape, out).map_err(|e| err(format!("{e:?}")))?;
+        Ok(Ok(Value::from(&matrix)))
     })
 }
 

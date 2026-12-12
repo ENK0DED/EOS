@@ -1906,7 +1906,9 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   runs while `(end - current).total_seconds() > 0` with `current.add(seconds=interval_s)`
   [`sequence_method_to_array`, grid 11]. Value windows give the value of the first window
   that contains a step, 0.0 where none does, NaN for a window without a value, which
-  `dropna` leaves out [`value/none_values/*`]. A negative interval walks back until the
+  `dropna` leaves out [`value/none_values/*`]. The values are the floats of the windows,
+  bit for bit [`value/decimals/*` with 2.1, 0.1, 1/3; `to_array_sweep`, seeded values of
+  full mantissas over two Berlin days]. A negative interval walks back until the
   date-times leave year 1 ("date value out of range") [grids 12 and 13; grid 14 walks past 9999].
 - **`get_value_for_datetime`** returns `value or 0.0`: -0.0 and `None` give 0.0
   [`sequence_method_get_value_for_datetime` `none_values`].
