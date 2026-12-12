@@ -8,19 +8,28 @@ The sources that count are those Python imports, not those next to the recorder:
 checkouts (git worktrees) share one environment, in which ``akkudoktoreos`` is installed
 from one of them. So ``check`` looks up where ``akkudoktoreos`` is imported from and
 compares that checkout with the reference commit.
+
+The checks are there to catch accidents: a changed or forgotten file, another checkout or
+library version, stale bytecode, a library file that was edited in place. They do not stand
+against someone who wants to deceive them; ``parity/README.md`` lists what is not checked.
 """
 
+import base64
+import csv
+import functools
 import hashlib
 import importlib.metadata
 import importlib.util
 import os
 import platform
+import re
 import shutil
 import subprocess  # noqa: S404 - runs git with fixed arguments
 import sys
+import sysconfig
 import tomllib
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, NamedTuple, Optional
 
 # The commit whose Python sources are the reference (plan decision 2).
 COMMIT = "4b3ac88911852e6dea6b5954b720609c171d1bb5"
@@ -60,21 +69,43 @@ DESCRIBED = (
 # give other bits with other targets (the number of lanes of the vector code).
 SIMD = ("X86_V2", "X86_V3")
 
+# The platform of the reference. The results of the math library (``exp``, ``pow``, ...)
+# belong to the C library, so its version is compared like that of a Python library.
+SYSTEM = "Linux"
+MACHINE = "x86_64"
+LIBC = "glibc 2.43"
+
+# How many paths a problem names before it only counts them.
+_NAMED_PATHS = 5
+
 
 class NotTheReferenceError(RuntimeError):
     """The Python environment or the sources are not the reference."""
 
 
-def _git(folder: Path, *arguments: str) -> subprocess.CompletedProcess[str]:
-    """Run git in a folder."""
+def _git(
+    folder: Path, *arguments: str, standard_input: Optional[str] = None
+) -> subprocess.CompletedProcess[str]:
+    """Run git in a folder, with an optional text for its standard input."""
     git = shutil.which("git")
     if git is None:
         raise NotTheReferenceError(
             "git is needed to check the sources against the reference commit"
         )
     return subprocess.run(  # noqa: S603 - fixed arguments, no shell
-        [git, "-C", str(folder), *arguments], capture_output=True, text=True, check=False
+        [git, "-C", str(folder), *arguments],
+        input=standard_input,
+        capture_output=True,
+        text=True,
+        check=False,
     )
+
+
+def _named(paths: list[str]) -> str:
+    """Return the first paths of a list and how many more there are."""
+    named = ", ".join(paths[:_NAMED_PATHS])
+    more = len(paths) - _NAMED_PATHS
+    return named if more <= 0 else f"{named} and {more} more"
 
 
 def checkout_of(path: Path) -> Optional[Path]:
@@ -86,31 +117,113 @@ def checkout_of(path: Path) -> Optional[Path]:
     return Path(found.stdout.strip()).resolve()
 
 
-def checkout_problems(root: Path) -> list[str]:
-    """Return how the pinned paths of a checkout differ from the reference commit.
+def reference_tree(root: Path) -> dict[str, str]:
+    """Return the files of the pinned paths in the reference commit.
 
     Args:
         root: The root of a git checkout.
 
     Returns:
-        A line per problem: changed or staged files, untracked files, or git failing (e.g.
+        The hash of the content (git's blob name) of each file, by its path from the root
+        with ``/`` between the parts.
+
+    Raises:
+        NotTheReferenceError: If git cannot list the commit, e.g. because the checkout does
+            not hold it.
+    """
+    listed = _git(root, "ls-tree", "-r", "-z", COMMIT, "--", *PINNED_PATHS)
+    if listed.returncode != 0:
+        raise NotTheReferenceError(
+            f"git ls-tree of {root} for {COMMIT} failed: {listed.stderr.strip()}"
+        )
+    tree = {}
+    for entry in listed.stdout.split("\0"):
+        if entry:
+            described, _, path = entry.partition("\t")
+            tree[path] = described.split()[2]
+    return tree
+
+
+def _files_outside_the_tree(root: Path, tree: dict[str, str]) -> list[str]:
+    """Return the files in the pinned folders that the commit does not hold and git does not ignore."""
+    found = []
+    for pinned in PINNED_PATHS:
+        for folder, _, names in os.walk(root / pinned):
+            for name in names:
+                path = (Path(folder) / name).relative_to(root).as_posix()
+                if path not in tree:
+                    found.append(path)
+    if not found:
+        return []
+    # Without the index: with it, git calls no file ignored that was added to it.
+    ignored = _git(
+        root,
+        "check-ignore",
+        "--no-index",
+        "-z",
+        "--stdin",
+        standard_input="\0".join(found) + "\0",
+    )
+    if ignored.returncode not in (0, 1):
+        raise NotTheReferenceError(f"git check-ignore of {root} failed: {ignored.stderr.strip()}")
+    return sorted(set(found) - set(ignored.stdout.split("\0")))
+
+
+def checkout_problems(root: Path) -> list[str]:
+    """Return how the pinned paths of a checkout differ from the reference commit.
+
+    The files on disk are compared with the commit: the hash of the bytes of every file
+    of the commit, and the files that are there in addition. Git's index plays no part, so
+    a file that is marked as unchanged there (``git update-index --assume-unchanged``) is
+    read like every other, and a change that is only staged does not count: Python reads
+    the files, not the index. Whether a file is executable is not compared.
+
+    Args:
+        root: The root of a git checkout.
+
+    Returns:
+        A line per problem: changed files, missing files, files the commit does not hold
+        (those git ignores, such as bytecode folders, are left out), or git failing (e.g.
         because the checkout does not hold the reference commit). Empty if the pinned
         paths equal the reference commit.
     """
+    try:
+        tree = reference_tree(root)
+        extra = _files_outside_the_tree(root, tree)
+    except NotTheReferenceError as error:
+        return [str(error)]
+    present = [path for path in tree if (root / path).is_file()]
+    missing = sorted(set(tree) - set(present))
+    # The bytes as they are on disk: no conversion of line ends.
+    hashed = _git(
+        root,
+        "hash-object",
+        "--no-filters",
+        "--stdin-paths",
+        standard_input="".join(path + "\n" for path in present),
+    )
+    if hashed.returncode != 0:
+        return [f"git hash-object of {root} failed: {hashed.stderr.strip()}"]
+    hashes = hashed.stdout.split()
+    if len(hashes) != len(present):
+        return [f"git hash-object of {root} named {len(hashes)} of {len(present)} files"]
+    changed = [path for path, found in zip(present, hashes, strict=True) if tree[path] != found]
     problems = []
-    paths = ", ".join(PINNED_PATHS)
-    diff = _git(root, "diff", "--quiet", COMMIT, "--", *PINNED_PATHS)
-    if diff.returncode == 1:
-        problems.append(f"{paths} of {root} differ from the reference commit {COMMIT}")
-    elif diff.returncode != 0:
-        problems.append(f"git diff of {root} against {COMMIT} failed: {diff.stderr.strip()}")
-    untracked = _git(root, "status", "--porcelain", "--untracked-files=all", "--", *PINNED_PATHS)
-    if untracked.returncode != 0:
-        problems.append(f"git status of {root} failed: {untracked.stderr.strip()}")
-    else:
-        new = [line[3:] for line in untracked.stdout.splitlines() if line.startswith("??")]
-        if new:
-            problems.append(f"untracked files in the reference paths of {root}: {', '.join(new)}")
+    if changed or missing:
+        parts = []
+        if changed:
+            parts.append(f"changed: {_named(changed)}")
+        if missing:
+            parts.append(f"missing: {_named(missing)}")
+        problems.append(
+            f"{', '.join(PINNED_PATHS)} of {root} differ from the reference commit {COMMIT} "
+            f"({'; '.join(parts)})"
+        )
+    if extra:
+        problems.append(
+            f"files in the reference paths of {root} that the reference commit does not "
+            f"hold: {_named(extra)}"
+        )
     return problems
 
 
@@ -213,18 +326,39 @@ def simd() -> list[str]:
     return [name for name in names if core.__cpu_features__.get(name)]
 
 
+def libc() -> str:
+    """Return the name and version of the C library, e.g. ``glibc 2.43``."""
+    try:
+        return os.confstr("CS_GNU_LIBC_VERSION") or ""
+    except (ValueError, OSError):
+        return " ".join(platform.libc_ver())
+
+
+def platform_problems() -> list[str]:
+    """Return how the operating system, processor or C library differ from the reference."""
+    problems = []
+    found = {"system": platform.system(), "machine": platform.machine(), "C library": libc()}
+    expected = {"system": SYSTEM, "machine": MACHINE, "C library": LIBC}
+    for name, value in found.items():
+        if value != expected[name]:
+            problems.append(f"the {name} is {value!r}, the reference is {expected[name]!r}")
+    return problems
+
+
 def check() -> None:
-    """Check that the imported sources and the libraries are the reference.
+    """Check that the imported sources, the libraries and the platform are the reference.
 
     Raises:
         NotTheReferenceError: If ``akkudoktoreos`` is not imported from a checkout whose
-            pinned paths equal the reference commit (changed, staged or untracked files), if
-            a library of the lock or Python has another version, or if numpy uses other
-            instruction sets.
+            pinned paths equal the reference commit (changed, missing or added files), if
+            a library of the lock or Python has another version, if the operating system,
+            the processor or the C library are others, or if numpy uses other instruction
+            sets.
     """
     problems = []
     if not platform.python_version().startswith(PYTHON + "."):
         problems.append(f"Python is {platform.python_version()}, the reference is {PYTHON}")
+    problems += platform_problems()
     root = source_checkout()
     problems += checkout_problems(root)
     if not problems:
@@ -240,38 +374,265 @@ def check() -> None:
         raise NotTheReferenceError("This is not the Python reference: " + "; ".join(problems) + ".")
 
 
-def check_loaded() -> None:
-    """Check that the reference modules a recording used came from the reference.
+class Recorded(NamedTuple):
+    """A file of an installed library, as its ``RECORD`` describes it."""
 
-    ``check`` looks at where ``akkudoktoreos`` is found before the targets run. A target
-    could still import a part of it, or of ``tests``, from elsewhere (a changed
-    ``sys.path``, a checkout with other tests). This looks at the modules that were loaded.
+    library: str
+    version: str
+    digest: str
+
+
+def _normalized(name: str) -> str:
+    """Return the name of a library as the lock writes it."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+@functools.cache
+def recorded_files() -> dict[str, Recorded]:
+    """Return every file of the installed libraries, by its resolved path.
+
+    Read from the ``RECORD`` of each distribution, which holds a hash for every file the
+    installer wrote (not for bytecode files and for ``RECORD`` itself).
+    """
+    files = {}
+    for distribution in importlib.metadata.distributions():
+        record = distribution.read_text("RECORD")
+        if record is None:
+            continue  # the project itself, installed as a link to its sources
+        library = _normalized(distribution.metadata["Name"])
+        version = distribution.version
+        base = os.path.realpath(str(distribution.locate_file("")))
+        for row in csv.reader(record.splitlines()):
+            if row:
+                path = os.path.normpath(os.path.join(base, row[0]))
+                files[path] = Recorded(library, version, row[1] if len(row) > 1 else "")
+    return files
+
+
+def lock_versions(lock_text: str) -> dict[str, set[str]]:
+    """Return the versions of every package of ``uv.lock``, development tools included."""
+    versions: dict[str, set[str]] = {}
+    for package in tomllib.loads(lock_text)["package"]:
+        if "version" in package:
+            versions.setdefault(package["name"], set()).add(package["version"])
+    return versions
+
+
+def _digest_of(digest: "hashlib._Hash") -> str:
+    """Return a hash in the form ``RECORD`` writes it (base64 for URLs, no padding)."""
+    return base64.urlsafe_b64encode(digest.digest()).rstrip(b"=").decode("ascii")
+
+
+def _digest(path: str, algorithm: str) -> str:
+    """Return the hash of a file as ``RECORD`` writes it."""
+    digest = hashlib.new(algorithm)
+    with open(path, "rb") as file:
+        while chunk := file.read(1 << 20):
+            digest.update(chunk)
+    return _digest_of(digest)
+
+
+# Files of libraries whose bytes were compared with ``RECORD`` in this process, with the
+# size and time of change they had: a recording checks the libraries after every target.
+_COMPARED: dict[str, tuple[int, int, bool]] = {}
+
+
+def _equals_record(path: str, recorded: Recorded) -> bool:
+    """Return whether the bytes of a file of a library are those of its ``RECORD``."""
+    try:
+        status = os.stat(path)
+    except OSError:
+        return False
+    known = _COMPARED.get(path)
+    if known is not None and known[:2] == (status.st_size, status.st_mtime_ns):
+        return known[2]
+    algorithm, _, expected = recorded.digest.partition("=")
+    try:
+        equal = _digest(path, algorithm) == expected
+    except (OSError, ValueError):
+        equal = False
+    _COMPARED[path] = (status.st_size, status.st_mtime_ns, equal)
+    return equal
+
+
+def library_problems(libraries: set[str], locked: dict[str, set[str]]) -> list[str]:
+    """Return how installed libraries differ from the lock and from what was installed.
+
+    Args:
+        libraries: The names of the libraries, as the lock writes them.
+        locked: The versions of every package of the lock.
+
+    Returns:
+        A line per library that the lock does not hold in the installed version, and one
+        per library with files whose bytes are not those of its ``RECORD`` (every file
+        with a hash there, loaded or not: extension modules and the libraries they link
+        are part of it) or that are missing.
+    """
+    problems = []
+    changed: dict[str, list[str]] = {}
+    versions: dict[str, str] = {}
+    for path, recorded in recorded_files().items():
+        if recorded.library not in libraries:
+            continue
+        versions[recorded.library] = recorded.version
+        if recorded.digest and not _equals_record(path, recorded):
+            changed.setdefault(recorded.library, []).append(path)
+    for library in sorted(libraries):
+        version = versions.get(library, "not installed")
+        if version not in locked.get(library, set()):
+            expected = ", ".join(sorted(locked.get(library, set()))) or "not held"
+            problems.append(f"{library} is {version}, in the lock it is {expected}")
+        if library in changed:
+            problems.append(
+                f"files of {library} {version} are not those that were installed: "
+                f"{_named(sorted(changed[library]))}"
+            )
+    return problems
+
+
+def unchecked_bytecode(source: Path) -> Optional[Path]:
+    """Return the bytecode file Python runs for a source without looking at the source.
+
+    Python compares a bytecode file with its source by time and size, or by a hash of the
+    source (PEP 552). A file of the second kind can say that it is not to be compared: then
+    Python runs it whatever the source holds.
+
+    Args:
+        source: A Python source file.
+
+    Returns:
+        The cached bytecode file of the source if it is such a file, otherwise None.
+    """
+    try:
+        cached = Path(importlib.util.cache_from_source(str(source)))
+        with open(cached, "rb") as file:
+            header = file.read(8)
+    except (OSError, ValueError, NotImplementedError):
+        return None
+    if len(header) < 8:
+        return None
+    flags = int.from_bytes(header[4:8], "little")
+    hash_based, compared = bool(flags & 1), bool(flags & 2)
+    # Python has no public name for the setting of ``--check-hash-based-pycs``.
+    setting = importlib.import_module("_imp").check_hash_based_pycs
+    if not hash_based or setting == "always":
+        return None
+    return cached if setting == "never" or not compared else None
+
+
+def _is_standard_library(file: Path) -> bool:
+    """Return whether a file belongs to the standard library of this Python."""
+    for name in ("stdlib", "platstdlib"):
+        folder = Path(sysconfig.get_path(name)).resolve()
+        if file.is_relative_to(folder):
+            return "site-packages" not in file.relative_to(folder).parts
+    return False
+
+
+def check_loaded() -> None:
+    """Check that every module a recording loaded came from the reference.
+
+    ``check`` looks at where ``akkudoktoreos`` is found and at the versions of the
+    libraries before the targets run. A target could still import a part of the package,
+    or of ``tests``, from elsewhere (a changed ``sys.path``, a checkout with other tests),
+    and a library could hold other files than those that were installed. This looks at the
+    modules that were loaded. Each one with a file must be one of
+
+    - a file of ``akkudoktoreos`` or ``tests`` that the reference commit holds, in a
+      checkout whose pinned paths equal the commit,
+    - a file of a library that ``uv.lock`` holds in the installed version (development
+      tools included: numba imports ``coverage`` and ``colorama`` where it finds them) and
+      that the ``RECORD`` of the library lists with the hash of its bytes; all files of
+      such a library are compared with their hashes, loaded or not,
+    - a file of the standard library (its bytes are not compared: it has no ``RECORD``),
+    - a file of the recorder (``parity``).
+
+    For the first two kinds an unchecked bytecode file is refused, see
+    ``unchecked_bytecode``.
 
     Raises:
-        NotTheReferenceError: If a loaded module of ``akkudoktoreos`` or ``tests`` is not a
-            file of a checkout whose pinned paths equal the reference commit.
+        NotTheReferenceError: If a loaded module is none of these.
     """
-    checked: dict[Path, list[str]] = {}
-    problems = []
+    problems: list[str] = []
+    roots: dict[Path, Optional[Path]] = {}
+    trees: dict[Path, Optional[dict[str, str]]] = {}
+    libraries: set[str] = set()
+    recorder = Path(__file__).resolve().parent
+    recorded = recorded_files()
+
+    def reference_file(file: Path) -> bool:
+        """Return whether the reference commit holds a file or folder of a checkout.
+
+        The problems of a checkout are reported once, with the first module from it.
+        """
+        folder = file if file.is_dir() else file.parent
+        if folder not in roots:
+            roots[folder] = checkout_of(folder)
+        root = roots[folder]
+        if root is None:
+            return False
+        if root not in trees:
+            found = checkout_problems(root)
+            problems.extend(found)
+            trees[root] = None if found else reference_tree(root)
+            if found:
+                return False
+        tree = trees[root]
+        if tree is None:
+            return True
+        relative = file.relative_to(root).as_posix()
+        if file.is_dir():
+            return any(path.startswith(relative + "/") for path in tree)
+        return relative in tree
+
     for name, module in sorted(sys.modules.items()):
         top = name.partition(".")[0]
-        if top not in PINNED_MODULES:
-            continue
         origin = getattr(module, "__file__", None)
         if origin is None:
-            origins = list(getattr(module, "__path__", []))  # a namespace package
-            if not origins:
-                continue
-            origin = origins[0]
-        file = Path(origin).resolve()
-        root = checkout_of(file)
-        expected = None if root is None else (root / PINNED_MODULES[top] / top).resolve()
-        if root is None or expected is None or not file.is_relative_to(expected):
-            problems.append(f"module {name} was loaded from {file}")
+            # A namespace package of the reference has folders, no file.
+            folders = list(getattr(module, "__path__", [])) if top in PINNED_MODULES else []
+            for folder in folders:
+                path = Path(folder).resolve()
+                root = checkout_of(path)
+                expected = None if root is None else (root / PINNED_MODULES[top] / top).resolve()
+                if expected is None or not path.is_relative_to(expected):
+                    problems.append(f"module {name} was loaded from {path}")
+                elif not reference_file(path):
+                    problems.append(f"module {name} was loaded from {path}")
             continue
-        if root not in checked:
-            checked[root] = checkout_problems(root)
-            problems += checked[root]
+        file = Path(origin).resolve()
+        if top in PINNED_MODULES:
+            root = checkout_of(file)
+            expected = None if root is None else (root / PINNED_MODULES[top] / top).resolve()
+            if expected is None or not file.is_relative_to(expected) or not reference_file(file):
+                problems.append(f"module {name} was loaded from {file}")
+                continue
+        elif str(file) in recorded:
+            entry = recorded[str(file)]
+            libraries.add(entry.library)
+            if not entry.digest:
+                problems.append(
+                    f"module {name} was loaded from {file}, for which {entry.library} "
+                    "records no hash"
+                )
+        elif _is_standard_library(file) or file.is_relative_to(recorder):
+            continue
+        elif not reference_file(file):
+            problems.append(
+                f"module {name} was loaded from {file}, which belongs to no library of the "
+                "lock, to the standard library, the recorder or the reference"
+            )
+            continue
+        if file.suffix == ".py":
+            bytecode = unchecked_bytecode(file)
+            if bytecode is not None:
+                problems.append(
+                    f"module {name} runs from the bytecode file {bytecode}, which Python "
+                    f"does not compare with {file}"
+                )
+    if libraries:
+        lock = (source_checkout() / "uv.lock").read_text(encoding="utf-8")
+        problems += library_problems(libraries, lock_versions(lock))
     if problems:
         raise NotTheReferenceError("This is not the Python reference: " + "; ".join(problems) + ".")
 
@@ -283,10 +644,6 @@ def describe() -> dict[str, Any]:
     belong to the C library and processor they were computed with, and those of numpy's
     vector code to the instruction sets numpy uses (``simd``).
     """
-    try:
-        libc = os.confstr("CS_GNU_LIBC_VERSION") or ""
-    except (ValueError, OSError):
-        libc = " ".join(platform.libc_ver())
     lock = (source_checkout() / "uv.lock").read_bytes()
     return {
         "commit": COMMIT,
@@ -296,7 +653,7 @@ def describe() -> dict[str, Any]:
         "platform": {
             "system": platform.system(),
             "machine": platform.machine(),
-            "libc": libc,
+            "libc": libc(),
             "simd": simd(),
         },
     }
