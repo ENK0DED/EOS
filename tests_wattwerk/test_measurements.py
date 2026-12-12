@@ -12,7 +12,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from pytest_homeassistant_custom_component.test_util.aiohttp import AiohttpClientMocker
 
 from custom_components.wattwerk.const import CONF_MEASUREMENTS
-from custom_components.wattwerk.measurements import convert_state
+from custom_components.wattwerk.measurements import MeasurementUnits, convert_state
 from homeassistant.core import HomeAssistant, State
 
 from .conftest import BASE_URL, answer, body, config_with, mock_server, requests
@@ -54,7 +54,8 @@ def test_convert_state(
     key: str, state: str, attributes: dict[str, Any], expected: float | None
 ) -> None:
     """States are converted to the unit of the key."""
-    value = convert_state(key, State("sensor.x", state, attributes), {"grid_import"})
+    units = MeasurementUnits(energy_meter_keys=frozenset({"grid_import"}))
+    value = convert_state(key, State("sensor.x", state, attributes), units)
     if expected is None:
         assert value is None
     else:
@@ -63,7 +64,7 @@ def test_convert_state(
 
 def test_convert_missing_state() -> None:
     """A missing entity has no value."""
-    assert convert_state("x", None, set()) is None
+    assert convert_state("x", None, MeasurementUnits()) is None
 
 
 async def _setup(
@@ -217,3 +218,101 @@ async def test_own_entities_are_not_sent(
     assert await pusher.async_send() == {}
     assert _rows(aioclient_mock) == []
     assert "planned or forecast value" in caplog.text
+
+
+CHANNELS = MeasurementUnits(
+    channels={
+        "house": {"quantity": "power", "unit": "W"},
+        "heat-pump-w": {"quantity": "power", "unit": "kW"},
+        "meter": {"quantity": "cumulative_energy", "unit": "Wh"},
+        "slot": {"quantity": "interval_energy", "unit": "kWh"},
+        "room": {"quantity": "temperature", "unit": "degC"},
+        "someone": {"quantity": "presence", "unit": "1"},
+    }
+)
+
+
+@pytest.mark.parametrize(
+    ("key", "state", "unit", "expected"),
+    [
+        ("house", "2.5", "kW", 2500.0),
+        ("house", "2500", None, 2500.0),
+        ("heat-pump-w", "2500", "W", 2.5),  # the channel wins over the key suffix
+        ("meter", "1.5", "kWh", 1500.0),
+        ("slot", "500", "Wh", 0.5),
+        ("room", "77", "°F", 25.0),
+        ("someone", "home", None, 1.0),
+        ("someone", "0", None, 0.0),
+        ("someone", "3", None, None),
+        ("house", "2.5", "kWh", None),
+        ("meter", "2", "W", None),
+    ],
+)
+def test_convert_with_channels(
+    key: str, state: str, unit: str | None, expected: float | None
+) -> None:
+    """Typed channels of the server set the unit of a key."""
+    attributes = {"unit_of_measurement": unit} if unit else {}
+    value = convert_state(key, State("sensor.x", state, attributes), CHANNELS)
+    if expected is None:
+        assert value is None
+    else:
+        assert value == pytest.approx(expected)
+
+
+def test_units_from_settings() -> None:
+    """Channels and meter keys are read from the measurement settings."""
+    units = MeasurementUnits.from_settings(
+        {
+            "channels": {"slot": {"quantity": "interval_energy", "unit": "Wh"}},
+            "load_emr_keys": ["m"],
+        }
+    )
+    assert units.is_interval_energy("slot")
+    assert not units.is_interval_energy("m")
+    assert units.energy_meter_keys == {"m"}
+    assert MeasurementUnits.from_settings(None) == MeasurementUnits()
+
+
+async def test_interval_energy_is_sent_only_on_change(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    frozen_time: FrozenDateTimeFactory,
+) -> None:
+    """The energy of one interval is not sent again by the heartbeat."""
+    hass.states.async_set("sensor.house_power", "2.5", {"unit_of_measurement": "kW"})
+    hass.states.async_set("sensor.slot_energy", "0.4", {"unit_of_measurement": "kWh"})
+    hass.config_entries.async_update_entry(
+        entry,
+        options={CONF_MEASUREMENTS: {"house": "sensor.house_power", "slot": "sensor.slot_energy"}},
+    )
+    config = config_with(
+        {
+            "measurement/channels": {
+                "house": {"quantity": "power", "unit": "W"},
+                "slot": {"quantity": "interval_energy", "unit": "Wh"},
+            }
+        }
+    )
+    mock_server(aioclient_mock, bodies={"config": config})
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    await _wait(hass, frozen_time, 3)
+    assert _rows(aioclient_mock) == [{"house": 2500.0}]
+
+    aioclient_mock.clear_requests()
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    mock_server(aioclient_mock, bodies={"config": config})
+    hass.states.async_set("sensor.slot_energy", "0.6", {"unit_of_measurement": "kWh"})
+    await _wait(hass, frozen_time, 3)
+    assert _rows(aioclient_mock) == [{"slot": 600.0}]
+
+    aioclient_mock.clear_requests()
+    answer(aioclient_mock, "put", "/v1/measurement/dataframe", "measurement_put")
+    mock_server(aioclient_mock, bodies={"config": config})
+    await _wait(hass, frozen_time, 60)
+    await _wait(hass, frozen_time, 3)
+    assert _rows(aioclient_mock) == [{"house": 2500.0}]

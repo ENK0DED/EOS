@@ -32,7 +32,7 @@ from .coordinator import (
     create_client,
 )
 from .entity import device_identifier, device_info
-from .measurements import MeasurementPusher
+from .measurements import MeasurementPusher, MeasurementUnits
 from .services import async_setup_services
 
 _LOGGER = logging.getLogger(__name__)
@@ -98,7 +98,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
             hass,
             client,
             mapping,
-            lambda: energy_meter_keys(config),
+            lambda: measurement_units(config),
             config_entry_id=entry.entry_id,
         )
         entry.runtime_data.pusher = pusher
@@ -112,25 +112,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) -> 
     return True
 
 
-def energy_meter_keys(config: WattwerkConfigCoordinator) -> set[str]:
-    """Return the measurement keys that are energy meter readings [kWh].
+def measurement_units(config: WattwerkConfigCoordinator) -> MeasurementUnits:
+    """Return what the server expects for its measurement keys.
 
     Args:
         config: The configuration coordinator.
     """
-    keys: set[str] = set()
-    if config.data is None:
-        return keys
-    for name in (
-        "load_emr_keys",
-        "grid_export_emr_keys",
-        "grid_import_emr_keys",
-        "pv_production_emr_keys",
-    ):
-        value = config.data.value(f"measurement/{name}")
-        if isinstance(value, list):
-            keys.update(str(key) for key in value)
-    return keys
+    return MeasurementUnits.from_settings(config.data.value("measurement") if config.data else None)
 
 
 def webhook_url(hass: HomeAssistant, webhook_id: str) -> str:

@@ -116,7 +116,12 @@ together like this:
     setting if it still points to this Home Assistant.
   - *Measurements*: one entity selector per measurement key the server reports
     (`GET /v1/measurement/keys`). Mapped entities are pushed as measurements.
-    Units are converted by the key's suffix and the entity's unit:
+    Units are converted to the typed channel of the key first
+    (`measurement.channels`: power in W or kW, energy in Wh or kWh, temperature
+    in °C, presence 0 or 1). A channel of interval energy is sent only when it
+    changes, never by the heartbeat, so the same energy is not counted twice.
+    Keys without a channel are converted by the key's suffix and the entity's
+    unit:
     `-soc-factor` from % to a factor, `-w` from kW, energy meter keys
     (`measurement.*_emr_keys`) from Wh or MWh to kWh, `-degc` from °F.
     Unavailable and unknown states, numbers that are not finite, units that
