@@ -2,7 +2,7 @@
 
 use eos_numeric::np;
 
-use crate::npmath::{cosd, fmax, fmin};
+use crate::npmath::{Element, cosd, fmax_at, fmin_at};
 use crate::times;
 
 /// The irradiance under a clear sky, the columns of `pvlib/clearsky.py:ineichen`.
@@ -17,7 +17,9 @@ pub struct ClearSky {
 }
 
 /// Returns `pvlib/clearsky.py:ineichen` without the enhancement of Perez, for series of
-/// sun position, air mass, turbidity and extraterrestrial radiation and an altitude in m.
+/// sun position, air mass, turbidity and extraterrestrial radiation and an altitude in m:
+/// the values at `element` of the series. `np.fmax` and `np.fmin` of series depend on the
+/// position of an element (see [`Element`]).
 #[must_use]
 pub fn ineichen(
     apparent_zenith: f64,
@@ -25,6 +27,7 @@ pub fn ineichen(
     linke_turbidity: f64,
     altitude: f64,
     dni_extra: f64,
+    element: Element,
 ) -> ClearSky {
     // ghi is calculated using either the equations in [1] by setting
     // perez_enhancement=False (default behavior) or using the model
@@ -51,18 +54,18 @@ pub fn ineichen(
 
     // use fmax to map airmass nans to 0s. multiply and divide by tl to
     // reinsert tl nans
-    let ghi = cg1 * dni_extra * cos_zenith * tl / tl * fmax(ghi, 0.0);
+    let ghi = cg1 * dni_extra * cos_zenith * tl / tl * fmax_at(ghi, 0.0, element);
 
     // From [1] (Following [2] leads to 0.664 + 0.16268 / fh1)
     // See https://github.com/pvlib/pvlib-python/pull/808
     let b = 0.664 + 0.163 / fh1;
     // BncI = "normal beam clear sky radiation"
     let bnci = b * (-0.09 * airmass_absolute * (tl - 1.0)).exp();
-    let bnci = dni_extra * fmax(bnci, 0.0);
+    let bnci = dni_extra * fmax_at(bnci, 0.0, element);
 
     // "empirical correction" SE 73, 157 & SE 73, 312.
     let bnci_2 = (1.0 - (0.1 - 0.2 * (-tl).exp()) / (0.1 + 0.882 / fh1)) / cos_zenith;
-    let bnci_2 = ghi * fmin(fmax(bnci_2, 0.0), 1e20);
+    let bnci_2 = ghi * fmin_at(fmax_at(bnci_2, 0.0, element), 1e20, element);
 
     let dni = np::minimum(bnci, bnci_2);
 

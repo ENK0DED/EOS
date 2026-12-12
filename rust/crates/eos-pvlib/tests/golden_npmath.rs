@@ -5,7 +5,7 @@ mod common;
 use common::{array, floats, number};
 use eos_numeric::np;
 use eos_parity::{Case, Error, Report, Value};
-use eos_pvlib::npmath;
+use eos_pvlib::npmath::{self, Element};
 
 /// Returns the Rust form of a numpy function of one argument.
 fn unary(name: &str) -> fn(f64) -> f64 {
@@ -28,17 +28,43 @@ fn unary(name: &str) -> fn(f64) -> f64 {
     }
 }
 
-/// Returns the Rust form of a numpy function of two arguments.
-fn binary(name: &str) -> fn(f64, f64) -> f64 {
+/// Returns the Rust form of a numpy function of two arguments for an element of a new
+/// output array.
+fn binary(name: &str) -> fn(f64, f64, Element) -> f64 {
     match name {
-        "arctan2" => f64::atan2,
-        "remainder" => npmath::remainder,
-        "maximum" => np::maximum,
-        "minimum" => np::minimum,
-        "fmax" => npmath::fmax,
-        "fmin" => npmath::fmin,
+        "arctan2" => |a, b, _| f64::atan2(a, b),
+        "remainder" => |a, b, _| npmath::remainder(a, b),
+        "maximum" => |a, b, _| np::maximum(a, b),
+        "minimum" => |a, b, _| np::minimum(a, b),
+        "fmax" => npmath::fmax_at,
+        "fmin" => npmath::fmin_at,
         other => panic!("no Rust form for np.{other}"),
     }
+}
+
+/// Returns the Rust form of a numpy function of two numpy float scalars.
+fn binary_scalar(name: &str) -> fn(f64, f64) -> f64 {
+    match name {
+        "maximum" => np::maximum,
+        "minimum" => np::minimum,
+        "fmax" => npmath::fmax_scalar,
+        "fmin" => npmath::fmin_scalar,
+        other => panic!("no Rust form for np.{other}"),
+    }
+}
+
+/// Returns an argument that is an array or one float broadcast to it, at an element.
+fn broadcast(value: &Value) -> Result<Box<dyn Fn(usize) -> f64>, Error> {
+    Ok(match value {
+        Value::Array(_) => {
+            let values = value.to_f64s()?;
+            Box::new(move |position| values[position])
+        }
+        other => {
+            let value = number(other)?;
+            Box::new(move |_| value)
+        }
+    })
 }
 
 fn replay_unary(case: &str) -> Result<(), Error> {
@@ -69,8 +95,40 @@ fn binary_arrays() -> Result<(), Error> {
         let function = binary(call.arg("name")?.as_str()?);
         let a = floats(call, "a")?;
         let b = floats(call, "b")?;
-        let actual: Vec<f64> = a.iter().zip(&b).map(|(&a, &b)| function(a, b)).collect();
+        let length = a.len();
+        let actual: Vec<f64> = a
+            .iter()
+            .zip(&b)
+            .enumerate()
+            .map(|(position, (&a, &b))| function(a, b, Element { position, length }))
+            .collect();
         report.add(call.compare_result(array(&actual)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn zeros_of_different_sign() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/npmath/zero_ties")?.calls {
+        let function = binary(call.arg("name")?.as_str()?);
+        let (a, b) = (call.arg("a")?, call.arg("b")?);
+        let length = [a, b]
+            .iter()
+            .filter_map(|value| value.to_f64s().ok().map(|values| values.len()))
+            .max()
+            .expect("an array");
+        let (a, b) = (broadcast(a)?, broadcast(b)?);
+        let actual: Vec<f64> = (0..length)
+            .map(|position| function(a(position), b(position), Element { position, length }))
+            .collect();
+        report.add(call.compare_result(array(&actual)));
+    }
+    for call in &Case::load("pvlib/npmath/zero_tie_scalars")?.calls {
+        let function = binary_scalar(call.arg("name")?.as_str()?);
+        let actual = function(number(call.arg("a")?)?, number(call.arg("b")?)?);
+        report.add(call.compare_result(Value::Float(actual)));
     }
     report.finish();
     Ok(())

@@ -10,6 +10,7 @@ use eos_parity::{Case, Error, Report, Value};
 use eos_pvlib::Numeric;
 use eos_pvlib::clearsky::{self, ClearSky};
 use eos_pvlib::location::{self, Location};
+use eos_pvlib::npmath::Element;
 use eos_pvlib::tools::{self, Coordinate};
 
 /// Returns the axis of a name of pvlib.
@@ -108,7 +109,8 @@ fn ineichen() -> Result<(), Error> {
         let turbidities = floats(call, "linke_turbidity")?;
         let altitude = number(call.arg("altitude")?)?;
         let extra = floats(call, "dni_extra")?;
-        let rows: Vec<ClearSky> = (0..zenith.len())
+        let length = zenith.len();
+        let rows: Vec<ClearSky> = (0..length)
             .map(|index| {
                 clearsky::ineichen(
                     zenith[index],
@@ -116,6 +118,10 @@ fn ineichen() -> Result<(), Error> {
                     turbidities[index],
                     altitude,
                     extra[index],
+                    Element {
+                        position: index,
+                        length,
+                    },
                 )
             })
             .collect();

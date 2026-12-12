@@ -78,18 +78,62 @@ pub fn power_scalar(x: f64, y: f64) -> f64 {
     py::pow(x, y)
 }
 
-/// Returns `np.fmax(a, b)`: the greater value, and the other one if one is NaN.
-///
-/// Of two zeros of different sign the result is `b`, as for `np.maximum`.
-#[must_use]
-pub fn fmax(a: f64, b: f64) -> f64 {
-    if b.is_nan() || a > b { a } else { b }
+/// An element of a new, contiguous output array of a numpy function of two arrays (or an
+/// array and a broadcast scalar), which the AVX2 loops of numpy 2.4.6 compute in groups
+/// of four elements and a remainder: its position and the length of the array.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Element {
+    /// The position in the array, from 0.
+    pub position: usize,
+    /// The length of the array.
+    pub length: usize,
 }
 
-/// Returns `np.fmin(a, b)`: the smaller value, and the other one if one is NaN.
+impl Element {
+    /// Returns whether `np.fmax` and `np.fmin` give `b` for two zeros of different sign at
+    /// this element: in a complete group of four, and as the third element of a remainder
+    /// of three (measured: lengths 1 to 7 give `a`, `aa`, `aab`, `bbbb`, `bbbba`,
+    /// `bbbbaa`, `bbbbaab`).
+    fn tie_gives_b(self) -> bool {
+        let groups = self.length / 4 * 4;
+        self.position < groups || self.position == groups + 2
+    }
+}
+
+/// Returns `np.fmax(a, b)` of two numpy float scalars: the greater value, the other one
+/// if one is NaN, and `a` of two zeros of different sign.
 #[must_use]
-pub fn fmin(a: f64, b: f64) -> f64 {
-    if b.is_nan() || a < b { a } else { b }
+pub fn fmax_scalar(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a >= b { a } else { b }
+}
+
+/// Returns `np.fmin(a, b)` of two numpy float scalars: the smaller value, the other one
+/// if one is NaN, and `a` of two zeros of different sign.
+#[must_use]
+pub fn fmin_scalar(a: f64, b: f64) -> f64 {
+    if b.is_nan() || a <= b { a } else { b }
+}
+
+/// Returns an element of `np.fmax(a, b)` of arrays: the greater value, the other one if
+/// one is NaN; of two zeros of different sign the one [`Element`] selects.
+#[must_use]
+pub fn fmax_at(a: f64, b: f64, element: Element) -> f64 {
+    if a.is_nan() || a < b || (a == b && element.tie_gives_b()) {
+        if b.is_nan() { a } else { b }
+    } else {
+        a
+    }
+}
+
+/// Returns an element of `np.fmin(a, b)` of arrays: the smaller value, the other one if
+/// one is NaN; of two zeros of different sign the one [`Element`] selects.
+#[must_use]
+pub fn fmin_at(a: f64, b: f64, element: Element) -> f64 {
+    if a.is_nan() || a > b || (a == b && element.tie_gives_b()) {
+        if b.is_nan() { a } else { b }
+    } else {
+        a
+    }
 }
 
 /// Returns `np.sign(x)`: -1, 0 or 1, and NaN for NaN. The sign of `-0.0` is `0.0`.

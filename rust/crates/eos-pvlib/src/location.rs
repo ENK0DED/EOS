@@ -8,6 +8,7 @@ use crate::Numeric;
 use crate::atmosphere::{self, AirmassModel};
 use crate::clearsky::{self, ClearSky};
 use crate::irradiance;
+use crate::npmath::Element;
 use crate::solarposition::{self, SolarPositions};
 use crate::times::{self, DatetimeIndex};
 use crate::tools::{self, Coordinate, OutOfRange};
@@ -106,10 +107,12 @@ impl Location {
     pub fn get_clearsky(&self, time: &DatetimeIndex, linke_turbidity: &[u8; 12]) -> Vec<ClearSky> {
         let pressure = atmosphere::alt2pres(self.altitude);
         let solar_position = self.get_solarposition(time, Some(pressure), Numeric::Scalar(12.0));
+        let length = time.len();
         time.nanoseconds()
             .iter()
             .zip(&solar_position.apparent_zenith)
-            .map(|(&time, &apparent_zenith)| {
+            .enumerate()
+            .map(|(position, (&time, &apparent_zenith))| {
                 let dni_extra = irradiance::get_extra_radiation(
                     times::day_of_year(time),
                     irradiance::SOLAR_CONSTANT,
@@ -122,6 +125,7 @@ impl Location {
                     turbidity,
                     self.altitude,
                     dni_extra,
+                    Element { position, length },
                 )
             })
             .collect()
