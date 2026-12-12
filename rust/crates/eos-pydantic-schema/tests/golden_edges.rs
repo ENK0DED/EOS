@@ -377,6 +377,13 @@ fn build() -> Classes {
             Field::default(Value::None).le(3),
         )
         .build();
+    let quoted_ref = ModelBuilder::new("QuotedRef")
+        .field(
+            "x",
+            Type::Int,
+            Field::default(0).json_schema_extra(str_dict(vec![("$ref", Value::from("a'b"))])),
+        )
+        .build();
     let bad_example = ModelBuilder::new("BadExample")
         .field(
             "x",
@@ -456,6 +463,7 @@ fn build() -> Classes {
         ("Tenfold", tenfold_model),
         ("Hidden", hidden),
         ("Ordered", ordered),
+        ("QuotedRef", quoted_ref),
         ("BadExample", bad_example),
     ];
     for (key, class) in &models {

@@ -453,6 +453,32 @@
    }
   },
   {
+   "label": "QuotedRef validation",
+   "args": {
+    "model": "QuotedRef",
+    "mode": "validation",
+    "ref_template": null
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "\"a'b\"",
+    "warnings": []
+   }
+  },
+  {
+   "label": "QuotedRef serialization",
+   "args": {
+    "model": "QuotedRef",
+    "mode": "serialization",
+    "ref_template": null
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "\"a'b\"",
+    "warnings": []
+   }
+  },
+  {
    "label": "BadExample validation",
    "args": {
     "model": "BadExample",

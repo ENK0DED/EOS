@@ -261,6 +261,10 @@ class Ordered(BaseModel):
     nested: Optional[Annotated[int, WrapValidator(_wrap)]] = Field(None, le=3)
 
 
+class QuotedRef(BaseModel):
+    x: int = Field(0, json_schema_extra={"$ref": "a'b"})
+
+
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
     for cls in (
@@ -281,6 +285,7 @@ MODELS: dict[str, type[BaseModel]] = {
         Tenfold,
         Hidden,
         Ordered,
+        QuotedRef,
     )
 }
 
