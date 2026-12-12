@@ -504,7 +504,7 @@ fn battery_accessors_match_python() -> Result<(), Error> {
         let battery = call.arg("battery")?.as_usize()?;
         let actual = setups.of(call)?.full_charge_target(battery).map(|target| {
             target.map_or(Value::Null, |(pct, deadline)| {
-                Value::list([Value::from(pct), Value::from(deadline)])
+                Value::list([Value::from(pct), int_value(deadline)])
             })
         });
         report.add(compare_outcome(call, actual));
@@ -531,8 +531,67 @@ fn battery_accessors_match_python() -> Result<(), Error> {
         let battery = call.arg("battery")?.as_usize()?;
         report.add(compare_outcome(
             call,
-            setups.of(call)?.full_charge_window(battery),
+            setups.of(call)?.full_charge_window(battery).map(int_value),
         ));
+        Ok(())
+    })
+}
+
+/// Returns an int of an accessor as the codec writes it: the int of 64 bits it is in every
+/// setup.
+fn int_value(value: i128) -> Value {
+    Value::from(i64::try_from(value).expect("an int of 64 bits"))
+}
+
+#[test]
+fn accessors_read_large_deadlines_as_python() -> Result<(), Error> {
+    let mut setups = Setups::load()?;
+    replay("objective/objective/large_deadlines", |call, report| {
+        let problem = setups.problem(call.arg("problem")?.as_str()?)?;
+        let deadline = call.arg("deadline")?.as_i64()?;
+        let settings = ObjectiveSettings {
+            full_charge_targets: vec![
+                Some(FullChargeTarget {
+                    target_soc_pct: 100.0,
+                    deadline_slot: deadline,
+                    hold_slots: deadline,
+                });
+                problem.batteries.len()
+            ],
+            vehicle_targets: vec![
+                Some(VehicleTarget {
+                    deadline_slot: Some(deadline),
+                    ..VehicleTarget::new(110.0)
+                });
+                problem.vehicles.len()
+            ],
+            ..ObjectiveSettings::default()
+        };
+        let text = |value: Option<i128>| value.map_or(Value::Null, |v| Value::from(v.to_string()));
+        let actual = Objective::new(problem, Some(settings)).and_then(|objective| {
+            let pair = |found: Option<(f64, Option<i128>)>| {
+                found.map_or(Value::Null, |(pct, deadline)| {
+                    Value::list([Value::from(pct), text(deadline)])
+                })
+            };
+            Ok(Value::map([
+                (
+                    "full_charge_target",
+                    pair(
+                        objective
+                            .full_charge_target(0)?
+                            .map(|(pct, d)| (pct, Some(d))),
+                    ),
+                ),
+                (
+                    "full_charge_window",
+                    text(Some(objective.full_charge_window(0)?)),
+                ),
+                ("vehicle_target", pair(objective.vehicle_target(0)?)),
+                ("vehicle_deadline", text(objective.vehicle_deadline(0)?)),
+            ]))
+        });
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -540,7 +599,7 @@ fn battery_accessors_match_python() -> Result<(), Error> {
 #[test]
 fn vehicle_accessors_match_python() -> Result<(), Error> {
     let mut setups = Setups::load()?;
-    let deadline_value = |deadline: Option<i64>| deadline.map_or(Value::Null, Value::from);
+    let deadline_value = |deadline: Option<i128>| deadline.map_or(Value::Null, int_value);
     replay("objective/objective/vehicle_target", |call, report| {
         let vehicle = call.arg("vehicle")?.as_usize()?;
         let actual = setups.of(call)?.vehicle_target(vehicle).map(|target| {

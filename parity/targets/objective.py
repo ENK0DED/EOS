@@ -308,6 +308,37 @@ def vehicle_deadline(problem: str, settings: str, vehicle: int) -> Optional[int]
     return osc.objective(problem, settings).vehicle_deadline(vehicle)
 
 
+def large_deadlines(problem: str, deadline: int) -> dict[str, Any]:
+    """Read the int accessors of ``Objective`` for targets of one deadline on every device.
+
+    Every battery has a full charge target of 100 % with ``deadline`` as deadline and hold,
+    every vehicle a target of 110 % by ``deadline``; the accessors read them back for device
+    0 from float columns. The ints are written as their decimal text: from 2^63 on the codec
+    cannot write them.
+    """
+    task = osc.problem(problem)
+    built = ob.Objective(
+        task,
+        ob.ObjectiveSettings(
+            full_charge_targets=(ob.FullChargeTarget(100.0, deadline, deadline),)
+            * len(task.batteries),
+            vehicle_targets=(ob.VehicleTarget(110.0, deadline),) * len(task.vehicles),
+        ),
+    )
+
+    def text(value: Optional[int]) -> Optional[str]:
+        return None if value is None else str(value)
+
+    full = built.full_charge_target(0)
+    vehicle = built.vehicle_target(0)
+    return {
+        "full_charge_target": None if full is None else [full[0], text(full[1])],
+        "full_charge_window": text(built.full_charge_window(0)),
+        "vehicle_target": None if vehicle is None else [vehicle[0], text(vehicle[1])],
+        "vehicle_deadline": text(built.vehicle_deadline(0)),
+    }
+
+
 def curve(problem: str, settings: str) -> dict[str, Any]:
     """Read ``Objective.curve``."""
     return curve_fields(osc.objective(problem, settings).curve)
@@ -530,6 +561,13 @@ def _accessor_cases(rng: np.random.Generator) -> list[Case]:
     value = case(vehicle_value, "Objective.vehicle_value.")
     deadline = case(vehicle_deadline, "Objective.vehicle_deadline.")
     curves = case(curve, f"Objective.curve of the setups {_CURVES}.")
+    large = case(
+        large_deadlines,
+        "The int accessors of Objective for deadlines and holds at the ends of 64 bits and "
+        "beyond 2^53, which the float columns round (2^63 - 1 reads back as 2^63).",
+    )
+    for given in (2**63 - 1, -(2**63), 2**53 + 1, 2**62 + 2**9 + 1):
+        large.call(f"many+tail, {given}", "many+tail", given)
     for problem_name, settings_name in osc.SETUPS:
         label = f"{problem_name}: {settings_name}"
         task = osc.problem(problem_name)

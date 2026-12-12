@@ -1277,6 +1277,26 @@ fn assign_rows(
     Ok(())
 }
 
+/// Returns `int()` of a float column of the objective that holds an int of 64 bits (a
+/// deadline, a hold): the float rounds it, and from 2^63 - 1 on Python reads back 2^63,
+/// which `i128` holds. Python's errors for NaN and the infinities, which such a column does
+/// not hold.
+fn column_int(value: f64) -> Result<i128, Error> {
+    if value.is_nan() {
+        return Err(Error::value("cannot convert float NaN to integer"));
+    }
+    if value.is_infinite() {
+        return Err(Error::Model(eos_models::Error::Overflow(
+            "cannot convert float infinity to integer".to_owned(),
+        )));
+    }
+    #[allow(
+        clippy::cast_possible_truncation,
+        reason = "a float of an int of 64 bits, exact in i128"
+    )]
+    Ok(value as i128)
+}
+
 /// The objective of a planning problem, prepared once and evaluated cheaply per plan.
 ///
 /// Port of `objective.py:Objective`. The private attributes of the reference that the
@@ -1910,14 +1930,13 @@ impl<'a> Objective<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError` for a battery the problem does not have.
-    pub fn full_charge_target(&self, battery: usize) -> Result<Option<(f64, i64)>, Error> {
+    pub fn full_charge_target(&self, battery: usize) -> Result<Option<(f64, i128)>, Error> {
         let battery = numpy_index(battery, self.battery_columns.shape()[0])?;
         let target = self.battery_columns[[battery, B_FULL_TARGET]];
         if target.is_nan() {
             return Ok(None);
         }
-        let deadline =
-            py::int(self.battery_columns[[battery, B_FULL_DEADLINE]]).expect("a deadline slot");
+        let deadline = column_int(self.battery_columns[[battery, B_FULL_DEADLINE]])?;
         Ok(Some((target, deadline)))
     }
 
@@ -1978,9 +1997,9 @@ impl<'a> Objective<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError` for a battery the problem does not have.
-    pub fn full_charge_window(&self, battery: usize) -> Result<i64, Error> {
+    pub fn full_charge_window(&self, battery: usize) -> Result<i128, Error> {
         let battery = numpy_index(battery, self.battery_columns.shape()[0])?;
-        Ok(py::int(self.battery_columns[[battery, B_FULL_WINDOW]]).expect("a number of slots"))
+        column_int(self.battery_columns[[battery, B_FULL_WINDOW]])
     }
 
     /// Returns `(target_pct, deadline_slot)` of an active vehicle target; the deadline is
@@ -1991,12 +2010,12 @@ impl<'a> Objective<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError` for a vehicle the problem does not have.
-    pub fn vehicle_target(&self, vehicle: usize) -> Result<Option<(f64, Option<i64>)>, Error> {
+    pub fn vehicle_target(&self, vehicle: usize) -> Result<Option<(f64, Option<i128>)>, Error> {
         let vehicle = numpy_index(vehicle, self.vehicle_columns.shape()[0])?;
         if self.vehicle_columns[[vehicle, V_ACTIVE]] == 0.0 {
             return Ok(None);
         }
-        let deadline = py::int(self.vehicle_columns[[vehicle, V_DEADLINE]]).expect("a slot");
+        let deadline = column_int(self.vehicle_columns[[vehicle, V_DEADLINE]])?;
         Ok(Some((
             self.vehicle_columns[[vehicle, V_TARGET]],
             (deadline >= 0).then_some(deadline),
@@ -2023,9 +2042,9 @@ impl<'a> Objective<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError` for a vehicle the problem does not have.
-    pub fn vehicle_deadline(&self, vehicle: usize) -> Result<Option<i64>, Error> {
+    pub fn vehicle_deadline(&self, vehicle: usize) -> Result<Option<i128>, Error> {
         let vehicle = numpy_index(vehicle, self.vehicle_columns.shape()[0])?;
-        let deadline = py::int(self.vehicle_columns[[vehicle, V_DEADLINE]]).expect("a slot");
+        let deadline = column_int(self.vehicle_columns[[vehicle, V_DEADLINE]])?;
         Ok((deadline >= 0).then_some(deadline))
     }
 

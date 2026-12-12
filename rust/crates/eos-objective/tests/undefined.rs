@@ -79,7 +79,7 @@ fn evaluate_from_the_last_slot_reads_the_empty_run_for_an_earlier_deadline()
         .expect("a vehicle")
         .expect("a deadline");
     let slots = problem.slots();
-    assert!(deadline < i64::try_from(slots).expect("a few slots"));
+    assert!(deadline < i128::try_from(slots).expect("a few slots"));
     let plan = setups.plan("many", &Value::from(2_i64))?;
     let full = simulate(problem, &plan, 0, None, None, None).expect("a valid plan");
     let result = simulate(problem, &plan, slots, Some(&full.final_soc_wh), None, None)
