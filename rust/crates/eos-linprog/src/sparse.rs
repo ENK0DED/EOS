@@ -259,37 +259,54 @@ const PRESOLVE_FILL_PER_SUBSTITUTION: u128 = 10;
 ///
 /// The arithmetic is done in 128 bits. With `R` rows, `C` columns and `E` entries, the
 /// simplex sees at most `R` rows, `C` columns and `E' = E + 10 min(R, C)` entries (the
-/// fill of presolve, [`PRESOLVE_FILL_PER_SUBSTITUTION`]), and the basis matrix of
-/// `HFactor::setup` has at most `B = min(E', R²) + R` entries (`basis_matrix_limit_size`:
-/// the entries of the `R` longest columns plus `R`, `HFactor.cpp:248-255`). Every one of
-/// these must stay within `largest` (in `HighsInt`, signed):
+/// fill of presolve, [`PRESOLVE_FILL_PER_SUBSTITUTION`]). Two counts of the basis follow:
+///
+/// - `basis_matrix_limit_size` of `HFactor::setup` (`HFactor.cpp:248-255`), the size of
+///   the buffers of the factor, is at most `E' + R`. The loop adds the columns of one
+///   length as a whole before it tests whether it has counted `R` columns, so with
+///   columns of equal length it counts every column: a dense 2 x 1300 matrix gives 2602,
+///   not the 6 entries a basis of 2 rows can have.
+/// - The entries of a true basis, which the synthetic ticks of `HFactor::buildSimple`
+///   count, are at most `B = min(E', R²) + R`: at most `R` structural columns of at most
+///   `R` entries each, and one entry for each slack.
+///
+/// Every one of these sizes must stay within `largest` (in `HighsInt`, signed):
 ///
 /// | Expression | Where |
 /// |---|---|
 /// | `C + 1` | the column starts, `Highs.cpp:333` |
 /// | `C + R` | variables and slacks, `HSimplex.cpp:39`, `HEkk.cpp:2551` |
 /// | `R + 1001` | `HFactor.cpp:313-327` (`kUFactorExtraVectors + 1`) |
-/// | `E' + R` | the entries of `[A I]`, `ipx/model.cc:60`, `HFactor.cpp:453` |
+/// | `E' + R` | the entries of `[A I]`: IPX appends the identity in `ipm/ipx/model.cc:632-638` |
 /// | `R + 6400`, `4 R`, `C + 6400`, `4 C` | `HVectorBase::setup` (`HVectorBase.cpp:30-31`) of the vectors of `HEkkDual.cpp:418-425` |
 /// | `2 R` | `HFactor.cpp:244` |
-/// | `2 B`, `3 B`, `4 B` | the multipliers of `HFactorConst.h`, `HFactor.cpp:274-334` |
+/// | `E' + R`, `2 (E' + R)`, `3 (E' + R)`, `4 (E' + R)` | `basis_matrix_limit_size` and its multipliers of `HFactorConst.h`, `HFactor.cpp:258-335` |
 /// | `60 B + 80 R` | `HFactor.cpp:687` |
 /// | `2 B` | `mr_countX`, `HFactor.cpp:828-829` |
 /// | `40 (2 R + 2 B) + 20 (2 B)` | `HFactor.cpp:865`; `nwork <= R`, `MCcountX` and `mr_countX` at most `2 B` |
 /// | `5 R`, `80 R` | the parts of `HFactor.cpp:1444` and `1499` that do not depend on the fill |
 ///
 /// A sum of terms that are not negative fits when the whole sum fits, so the parts of each
-/// expression fit too. Most expressions follow from others for every program (`B >= R`):
-/// `C + 1`, `C + R`, `2 R`, `4 R`, `5 R`, `80 R` and `R + 1001` from `R + 6400`, `4 B` and
-/// `4 C`; `2 B`, `3 B`, `4 B` and `60 B + 80 R` from `120 B + 80 R`. The check computes the
-/// five that remain: `R + 6400`, `C + 6400`, `4 C`, `E' + R` and `120 B + 80 R`; the last
-/// decides for every program that is not almost empty.
+/// expression fit too. The check computes five expressions: `R + 6400`, `C + 6400`, `4 C`,
+/// `4 (E' + R)` and `120 B + 80 R`. The others follow from them for every program:
+///
+/// - `E' + R`, `2 (E' + R)` and `3 (E' + R)` from `4 (E' + R)`;
+/// - `2 R`, `4 R`, `5 R`, `80 R`, `2 B` and `60 B + 80 R` from `120 B + 80 R`;
+/// - `R + 1001` from `R + 6400`, `C + 1` from `C + 6400`;
+/// - `C + R` from `4 C` and `80 R` (`C + R <= largest / 4 + largest / 80`).
+///
+/// Which of the five decides depends on the shape: `4 (E' + R)` for a few dense rows (2 x
+/// 1300), `120 B + 80 R` for many rows with few entries (44 x 1 at a limit of 10000),
+/// `4 C` for many columns and no rows; `R + 6400` and `C + 6400` only for a limit below
+/// 8534, which only tests use.
 ///
 /// Not checked, because they depend on the fill of the LU factors, which is known only
 /// during the solve: `(LcountX + u_countX) * 60` (`HFactor.cpp:1499`), `u_countX + 5 R`
-/// (`1444`), `count_entry * 10` (`118`), `u_countX * 4` (`1478`, only for an update method
-/// scipy does not select). The factors of `R` rows have at most `R²` entries, so a program
-/// with at most 5981 rows cannot reach them (`60 * 5981² + 80 * 5981 < 2^31`).
+/// (`1444`), `count_entry * 10` (`118`), the entries of the inverse
+/// `l_start[R] + u_last_p[R - 1] + R` (`453`), and `R + 4 u_countX` and `R + 3 u_countX`
+/// (`1477` and `1478`, only for the update methods PF and MPF; the simplex of scipy uses
+/// FT). The factors of `R` rows have at most `R²` entries, so a program with at most 5981
+/// rows cannot reach them (`60 * 5981² + 80 * 5981 < 2^31`).
 ///
 /// `largest` is the largest size the solver holds, [`HIGHS_INT_MAX`] outside tests. It is
 /// an argument so that a test can reach the limit with a small program: at the limit of
@@ -310,13 +327,16 @@ pub(crate) fn check_sizes_within(
     // Each value is below 2^64, so no expression below comes near 2^128.
     let (r, c, e) = (rows as u128, columns as u128, entries as u128);
     let solver_entries = e + PRESOLVE_FILL_PER_SUBSTITUTION * r.min(c);
+    // The buffers of the factor: `basis_matrix_limit_size <= E' + R`, `kPFEntriesMultiplier`
+    // is 4. The entries of a true basis, for the ticks: `B = min(E', R²) + R`.
+    let factor_buffer = solver_entries + r;
     let basis = solver_entries.min(r * r) + r;
     // The expressions that the others follow from (see above).
     let sizes = [
         r + 6400,
         c + 6400,
         4 * c,
-        solver_entries + r,
+        4 * factor_buffer,
         40 * (2 * r + 2 * basis) + 20 * (2 * basis),
     ];
     if sizes.iter().any(|&size| size > largest as u128) {
@@ -424,7 +444,8 @@ mod tests {
             check_sizes_within(23_170, 23_170, 536_848_900, I32_MAX),
             Err(SparseError::TooLarge)
         );
-        // 4 * (1681 + 41) = 6888 is above 6400.
+        // The buffers of the factor: 4 * (1681 + 410 + 41) = 8528 is above 6400, as is
+        // 4 B = 4 * (1681 + 41) = 6888 for a dense basis.
         assert_eq!(
             check_sizes_within(41, 41, 1681, 6400),
             Err(SparseError::TooLarge)
@@ -468,11 +489,12 @@ mod tests {
             check_sizes_within(45, 1, 0, largest),
             Err(SparseError::TooLarge)
         );
-        // One row and one column: the basis matrix has at most 1 + 1 entries, so the
-        // entries count only in `entries + fill + rows`: 9989 + 10 + 1 = 10000.
-        assert_eq!(check_sizes_within(1, 1, 9989, largest), Ok(()));
+        // One row and one column: a basis has at most 1 + 1 entries, so the entries count
+        // only in the buffers of HFactor::setup, `4 (entries + fill + rows)`:
+        // 4 * (2489 + 10 + 1) = 10000.
+        assert_eq!(check_sizes_within(1, 1, 2489, largest), Ok(()));
         assert_eq!(
-            check_sizes_within(1, 1, 9990, largest),
+            check_sizes_within(1, 1, 2490, largest),
             Err(SparseError::TooLarge)
         );
         // `num_col + 6400` (HVectorBase::setup): 1 + 6400.
@@ -487,5 +509,25 @@ mod tests {
             Err(SparseError::TooLarge)
         );
         assert_eq!(check_sizes_within(32, 0, 0, 6432), Ok(()));
+    }
+
+    #[test]
+    fn columns_of_equal_length_count_whole_in_the_buffers_of_the_factor() {
+        // HFactor::setup adds the columns of one length as a whole before it tests whether
+        // it has counted as many as the rows (`HFactor.cpp:248-255`). For a dense 2 x 1300
+        // matrix the vendored HiGHS computed basis_matrix_limit_size = 2602 and reserved
+        // 4 * 2602 = 10408 for `pf_index` (`HFactor.cpp:334`), although a basis has at most
+        // 2 * 2 + 2 = 6 entries. With the fill of presolve: 4 * (2600 + 20 + 2) = 10488.
+        let largest = 10_000;
+        assert_eq!(
+            check_sizes_within(2, 1300, 2600, largest),
+            Err(SparseError::TooLarge)
+        );
+        // The widest dense program of 2 rows that fits: 4 * (2478 + 20 + 2) = 10000.
+        assert_eq!(check_sizes_within(2, 1239, 2478, largest), Ok(()));
+        assert_eq!(
+            check_sizes_within(2, 1240, 2480, largest),
+            Err(SparseError::TooLarge)
+        );
     }
 }
