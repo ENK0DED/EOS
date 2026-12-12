@@ -788,18 +788,46 @@ impl DateTime {
         interval(self, other, absolute)
     }
 
-    /// `self - other` for date-times: `Interval(other, self)`.
+    /// `self - other` for date-times, dispatched as Python does.
+    ///
+    /// Two `datetime.datetime` give a `timedelta`. Otherwise the pendulum operand decides
+    /// (`DateTime.__sub__` of a pendulum `self`, `other.__rsub__(self)` of a standard-library
+    /// `self`): it converts the other operand unless that is an instance of its own class
+    /// (a pydantic-extra-types value is one of pendulum's, not the reverse), and the result
+    /// is `Interval(right, left)` with the converted operand in its place. See
+    /// [`DateTime::pendulum_operand`].
     pub fn minus_datetime(&self, other: &DateTime) -> PyResult<Duration> {
-        let other = if other.class == DtClass::Stdlib {
-            if other.tz.is_none() {
-                DateTime::new(other.n, 1, None, DtClass::Pendulum)
-            } else {
-                DateTime::instance(other, None)?
+        match (self.class, other.class) {
+            (DtClass::Stdlib, DtClass::Stdlib) => Ok(Duration::timedelta(self.sub_dt(other)?)),
+            (DtClass::Stdlib, _) => {
+                let left = other.pendulum_operand(self)?;
+                interval(other, &left, false)
             }
-        } else {
-            other.clone()
-        };
-        interval(&other, self, false)
+            _ => {
+                let right = self.pendulum_operand(other)?;
+                interval(&right, self, false)
+            }
+        }
+    }
+
+    /// The conversion of `operand` in pendulum's `__sub__` and `__rsub__` of `self`: none
+    /// if `isinstance(operand, self.__class__)`; else a naive operand becomes
+    /// `pendulum.naive(...)` (class pendulum, fold 1, its fields as they are) and an aware
+    /// one `self.instance(operand)` (the class of `self`, a nonexistent time normalized as
+    /// `create` does).
+    pub fn pendulum_operand(&self, operand: &DateTime) -> PyResult<DateTime> {
+        let is_instance = operand.class == self.class
+            || (self.class == DtClass::Pendulum && operand.class == DtClass::Pydantic);
+        if is_instance {
+            return Ok(operand.clone());
+        }
+        if operand.tz.is_none() {
+            return Ok(DateTime::new(operand.n, 1, None, DtClass::Pendulum));
+        }
+        Ok(DateTime {
+            class: self.class,
+            ..DateTime::instance(operand, None)?
+        })
     }
 
     /// `self + delta` (`_add_timedelta_`).

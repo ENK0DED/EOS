@@ -2702,7 +2702,64 @@ def _datetime_method_case() -> Case:
         "plus",
         [cancelled],
     )
+    _mixed_class_calls(case)
     return case
+
+
+def _mixed_class_calls(case: Case) -> None:
+    """Subtraction, diff and comparisons of date-times of different classes.
+
+    pendulum's ``DateTime.__sub__`` and ``__rsub__`` convert an operand that is not an
+    instance of the class of the other one: a naive one with ``pendulum.naive`` (fold 1),
+    an aware one with ``instance`` of that class, which normalizes a nonexistent time. A
+    plain pendulum operand of a pydantic-extra-types left side is converted, a pydantic
+    operand of a pendulum left side is not (a subclass instance).
+    """
+    berlin = _tz("Europe/Berlin")
+    kiritimati = _tz("Pacific/Kiritimati")
+    groups: dict[str, list[tuple[tuple[int, ...], Optional[dict[str, Any]], int]]] = {
+        "Berlin": [
+            ((2024, 3, 31, 2, 45), berlin, 0),
+            ((2024, 3, 31, 2, 15), berlin, 1),
+            ((2024, 3, 31, 3, 45), berlin, 0),
+            ((2024, 10, 27, 2, 30), berlin, 0),
+            ((2024, 10, 27, 2, 30), berlin, 1),
+        ],
+        "Kiritimati": [
+            ((1994, 12, 31, 22, 59, 59), kiritimati, 1),
+            ((1994, 12, 31, 1, 0, 59, 1), kiritimati, 0),
+            ((1995, 1, 1, 0, 30), kiritimati, 0),
+        ],
+        "naive": [
+            ((2024, 3, 31, 2, 45), None, 0),
+            ((2024, 10, 27, 2, 30), None, 1),
+            ((2024, 10, 27, 2, 30), None, 0),
+        ],
+    }
+    classes = ("stdlib", "pendulum", "pydantic")
+    for group, values in groups.items():
+        for i, (fields_a, tz_a, fold_a) in enumerate(values):
+            for j, (fields_b, tz_b, fold_b) in enumerate(values):
+                if i == j:
+                    continue
+                for cls_a in classes:
+                    for cls_b in classes:
+                        a = _dt(fields_a, tz_a, cls_a, fold_a)
+                        b = _dt(fields_b, tz_b, cls_b, fold_b)
+                        label = f"mixed {group} {i} {cls_a} {j} {cls_b}"
+                        ops = (
+                            ("minus", "eq", "lt")
+                            if cls_a == "stdlib"
+                            else ("minus", "diff", "eq", "lt")
+                        )
+                        for op in ops:
+                            case.call(f"{label} {op}", _ctx(), a, op, [b])
+    for cls_a in classes:
+        for cls_b in classes:
+            a = _dt((2024, 3, 31, 2, 45), berlin, cls_a)
+            b = _dt((2024, 3, 31, 2, 45), None, cls_b)
+            case.call(f"mixed aware {cls_a} naive {cls_b} minus", _ctx(), a, "minus", [b])
+            case.call(f"mixed naive {cls_b} aware {cls_a} minus", _ctx(), b, "minus", [a])
 
 
 FROM_FORMAT_TOKENS = (

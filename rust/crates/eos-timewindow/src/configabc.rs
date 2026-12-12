@@ -273,21 +273,10 @@ fn minus(dt: &DateTime, delta: &Duration) -> Result<DateTime> {
 }
 
 /// `a - b` of two date-times: a `timedelta` for two standard-library values, else the
-/// `Interval` of pendulum (`__sub__`, or `b.__rsub__(a)` for a standard-library `a`).
+/// `Interval` of pendulum (`__sub__`, or `b.__rsub__(a)` for a standard-library `a`), see
+/// `DateTime::minus_datetime`.
 fn difference(a: &DateTime, b: &DateTime) -> Result<Duration> {
-    match (is_stdlib(a), is_stdlib(b)) {
-        (true, true) => Ok(Duration::timedelta(a.sub_dt(b)?)),
-        (true, false) => {
-            // `__rsub__`: `other` becomes a pendulum value as in `__sub__`.
-            let a = if a.tz.is_none() {
-                DateTime::new(a.n, 1, None, DtClass::Pendulum)
-            } else {
-                DateTime::instance(a, None)?
-            };
-            Ok(a.minus_datetime(b)?)
-        }
-        _ => Ok(a.minus_datetime(b)?),
-    }
+    Ok(a.minus_datetime(b)?)
 }
 
 fn units_days(days: i64) -> Units {
