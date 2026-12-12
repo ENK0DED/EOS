@@ -319,6 +319,30 @@ pub fn aggregate(series: &Series, grouper: &Grouper, how: Aggregation) -> Result
     })
 }
 
+/// Returns `frame.groupby(grouper).size()`: an int64 Series of the rows of each group,
+/// missing keys left out, indexed by the sorted keys with the name of the grouper (a
+/// column grouped by passes as [`Grouper::Series`] of that column), and unnamed: pandas
+/// names only the `size()` of a Series.
+///
+/// # Errors
+///
+/// See [`aggregate`].
+pub fn size_frame(frame: &DataFrame, grouper: &Grouper) -> Result<Series, Error> {
+    let (keys, keys_name) = resolve(grouper, frame.index())?;
+    let groups = group(&keys, keys_name)?;
+    let layout = Layout {
+        nan: false,
+        stride: 1,
+    };
+    let values = aggregate_column(&keys, &groups, Aggregation::Size, layout)?;
+    Ok(Series {
+        values,
+        index: groups.keys,
+        name: Scalar::None,
+        stride: 1,
+    })
+}
+
 /// Returns `max()` or `min()` of a column over the groups: for float64 values of sorted
 /// keys without NaN in the array `np.maximum.reduceat` (`_reduceat_aggregate`, whose
 /// loop decides the sign of a zero), else `group_max`/`group_min` (the first of equal
@@ -464,7 +488,7 @@ fn aggregate_column(
 /// `columns x groups` in Fortran order (the Cython kernels fill `groups x columns` in C
 /// order, which pandas transposes into the block), in C order where pandas takes
 /// `_reduceat_aggregate` (sorted keys, no NaN in the block). `size()` of a frame is a
-/// Series in pandas: aggregate a column instead.
+/// Series in pandas: [`size_frame`].
 ///
 /// # Errors
 ///
@@ -476,7 +500,7 @@ pub fn aggregate_frame(
 ) -> Result<DataFrame, Error> {
     if how == Aggregation::Size {
         return Err(Error::NotPorted(
-            "size() of a frame groupby (a Series): aggregate one column".to_owned(),
+            "size() of a frame groupby is a Series: call size_frame".to_owned(),
         ));
     }
     let (keys, keys_name) = resolve(grouper, frame.index())?;

@@ -5,7 +5,8 @@ mod common;
 
 use common::{frame, frame_value, is_series, of_series, replay, scalar, series};
 use eos_pandas::groupby::{
-    Aggregation, Grouper, aggregate, aggregate_frame, cumcount, named_aggregate, transform_mean,
+    Aggregation, Grouper, aggregate, aggregate_frame, cumcount, named_aggregate, size_frame,
+    transform_mean,
 };
 use eos_pandas::{Column, Scalar, rolling};
 use eos_parity::{DType, Error, Value};
@@ -59,8 +60,20 @@ fn groupby_aggregate() -> Result<(), Error> {
 fn groupby_frame() -> Result<(), Error> {
     replay("pandas/groupby/groupby_frame", |call| {
         let target = frame(call.arg("frame")?)?;
-        let grouper = keys(call.arg("keys")?)?;
+        let keys_value = call.arg("keys")?;
+        let grouper = match keys_value {
+            // A column label: pandas groups by that column.
+            Value::Str(_) => Grouper::Series(
+                target
+                    .column(&scalar(keys_value)?)
+                    .map_err(|e| Error::Value(e.to_string()))?,
+            ),
+            other => keys(other)?,
+        };
         let how = how(call.arg("how")?.as_str()?)?;
+        if how == Aggregation::Size {
+            return Ok(of_series(size_frame(&target, &grouper)));
+        }
         Ok(aggregate_frame(&target, &grouper, how).map(|f| frame_value(&f)))
     })
 }

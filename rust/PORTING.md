@@ -2774,7 +2774,8 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   (`np::add_reduceat`), so `[-0.0, -0.0]` sums to `-0.0`. Unsorted keys or a NaN value
   take the Cython kernels: Kahan sums in the order of the values, `group_sum` resets the
   compensation when it is not finite, `group_mean` when it is NaN. Keys are sorted, NaN
-  keys dropped; `size()` keeps the name of the Series. `groupby_aggregate` ("zeros of
+  keys dropped; `size()` keeps the name of the Series, the `size()` of a frame
+  (`groupby::size_frame`, also by a column label) is unnamed. `groupby_aggregate` ("zeros of
   both signs", "rough float64 by hour", "named keys, size"), `groupby_transform`.
 - **rolling quantile** keeps the window in a skip list (inserted after equal values,
   removed as the first equal one) and interpolates `vlow + (vhigh - vlow) * frac`. **`q =

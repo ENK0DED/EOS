@@ -146,13 +146,14 @@ def _record_groupby() -> list[Case]:
     case = Case(
         "pandas/groupby/groupby_frame",
         groupby_frame,
-        "DataFrame.groupby(keys or level=0).sum/mean/max/min/count(): every column "
+        "DataFrame.groupby(keys, a column label or level=0).sum/mean/max/min/count(): every column "
         "aggregated, the kernel chosen once per block (a NaN in any column of a block "
         "rules out np.add.reduceat for all of it); np.maximum.reduceat of a block whose "
         "rows are not next to each other takes numpy's strided loop. The blocks of the "
         "frame are kept, each a new array: in C order (columns x groups) from reduceat "
         "and from count, in Fortran order from the Cython kernels (they fill groups x "
-        "columns in C order).",
+        "columns in C order). size() is an unnamed int64 Series of the rows of each "
+        "group, by the keys, missing keys left out.",
     )
     nan = np.nan
     frames = [
@@ -185,6 +186,19 @@ def _record_groupby() -> list[Case]:
     view = encode(pd.DataFrame(np.array([_ZEROS, [1.0] * 9]).T, index=[1] * 9, copy=False))
     for how in ("max", "min", "sum", "count"):
         case.call(f"zeros of both signs, a block of rows with a step of 2, {how}", view, None, how)
+    days = frame(
+        {"day": ["b", "a", "b", None, "a"], "raw": [1.0, nan, 3.0, 4.0, 5.0], "n": [1, 2, 3, 4, 5]},
+        index=[10, 11, 12, 13, 14],
+    )
+    case.call("str column with a missing key, by the column, size", days, "day", "size")
+    case.call("str column, by an int column, size", days, "n", "size")
+    case.call("by a Series, size", frames[0][1], series([3, 1, 3, 1], name="hour"), "size")
+    case.call("by an array, size", frames[0][1], np.array([2, 2, 1, 1]), "size")
+    case.call("an index with a name, by level 0, size", on_dates, None, "size")
+    case.call("no columns, by level 0, size", frame({}, index=[2, 1, 2]), None, "size")
+    case.call(
+        "no rows, by a column, size", frame({"day": pd.Series([], dtype="str")}), "day", "size"
+    )
     cases.append(case)
 
     case = Case(
