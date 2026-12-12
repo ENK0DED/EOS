@@ -8458,6 +8458,549 @@
    }
   },
   {
+   "label": "TimeField UTC python object list of None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["list", null]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [None]",
+       "input": ["list", null],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [None]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [None] [type=value_error, input_value=[None], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [None]\",\"input\":[null],\"ctx\":{\"error\":\"Invalid time value: [None]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of Hour.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      ["enum", "Hour", "NOON"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [<Hour.NOON: 12>]",
+       "input": [
+        "list",
+        ["enum", "Hour", "NOON"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [<Hour.NOON: 12>]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [<Hour.NOON: 12>] [type=value_error, input_value=[<Hour.NOON: 12>], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [<Hour.NOON: 12>]\",\"input\":[12],\"ctx\":{\"error\":\"Invalid time value: [<Hour.NOON: 12>]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object dict of Hour.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {
+      "a": ["enum", "Hour", "NOON"]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {'a': <Hour.NOON: 12>}",
+       "input": {
+        "a": ["enum", "Hour", "NOON"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {'a': <Hour.NOON: 12>}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {'a': <Hour.NOON: 12>} [type=value_error, input_value={'a': <Hour.NOON: 12>}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {'a': <Hour.NOON: 12>}\",\"input\":{\"a\":12},\"ctx\":{\"error\":\"Invalid time value: {'a': <Hour.NOON: 12>}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of a tuple of Hour.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "tuple",
+       ["enum", "Hour", "NOON"]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [(<Hour.NOON: 12>,)]",
+       "input": [
+        "list",
+        [
+         "tuple",
+         ["enum", "Hour", "NOON"]
+        ]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [(<Hour.NOON: 12>,)]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [(<Hour.NOON: 12>,)] [type=value_error, input_value=[(<Hour.NOON: 12>,)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [(<Hour.NOON: 12>,)]\",\"input\":[[12]],\"ctx\":{\"error\":\"Invalid time value: [(<Hour.NOON: 12>,)]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of Label.DAY",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      ["enum", "Label", "DAY"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [<Label.DAY: '2024-01-01'>]",
+       "input": [
+        "list",
+        ["enum", "Label", "DAY"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [<Label.DAY: '2024-01-01'>]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [<Label.DAY: '2024-01-01'>] [type=value_error, input_value=[<Label.DAY: '2024-01-01'>], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [<Label.DAY: '2024-01-01'>]\",\"input\":[\"2024-01-01\"],\"ctx\":{\"error\":\"Invalid time value: [<Label.DAY: '2024-01-01'>]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object dict of Label.DAY",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {
+      "a": ["enum", "Label", "DAY"]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {'a': <Label.DAY: '2024-01-01'>}",
+       "input": {
+        "a": ["enum", "Label", "DAY"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {'a': <Label.DAY: '2024-01-01'>}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {'a': <Label.DAY: '2024-01-01'>} [type=value_error, input_value={'a': <Label.DAY: '2024-01-01'>}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {'a': <Label.DAY: '2024-01-01'>}\",\"input\":{\"a\":\"2024-01-01\"},\"ctx\":{\"error\":\"Invalid time value: {'a': <Label.DAY: '2024-01-01'>}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of a tuple of Label.DAY",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "tuple",
+       ["enum", "Label", "DAY"]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [(<Label.DAY: '2024-01-01'>,)]",
+       "input": [
+        "list",
+        [
+         "tuple",
+         ["enum", "Label", "DAY"]
+        ]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [(<Label.DAY: '2024-01-01'>,)]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [(<Label.DAY: '2024-01-01'>,)] [type=value_error, input_value=[(<Label.DAY: '2024-01-01'>,)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [(<Label.DAY: '2024-01-01'>,)]\",\"input\":[[\"2024-01-01\"]],\"ctx\":{\"error\":\"Invalid time value: [(<Label.DAY: '2024-01-01'>,)]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of Text.TIME",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      ["enum", "Text", "TIME"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [<Text.TIME: '12:34'>]",
+       "input": [
+        "list",
+        ["enum", "Text", "TIME"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [<Text.TIME: '12:34'>]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [<Text.TIME: '12:34'>] [type=value_error, input_value=[<Text.TIME: '12:34'>], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [<Text.TIME: '12:34'>]\",\"input\":[\"12:34\"],\"ctx\":{\"error\":\"Invalid time value: [<Text.TIME: '12:34'>]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object dict of Text.TIME",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {
+      "a": ["enum", "Text", "TIME"]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {'a': <Text.TIME: '12:34'>}",
+       "input": {
+        "a": ["enum", "Text", "TIME"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {'a': <Text.TIME: '12:34'>}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {'a': <Text.TIME: '12:34'>} [type=value_error, input_value={'a': <Text.TIME: '12:34'>}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {'a': <Text.TIME: '12:34'>}\",\"input\":{\"a\":\"12:34\"},\"ctx\":{\"error\":\"Invalid time value: {'a': <Text.TIME: '12:34'>}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of a tuple of Text.TIME",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "tuple",
+       ["enum", "Text", "TIME"]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [(<Text.TIME: '12:34'>,)]",
+       "input": [
+        "list",
+        [
+         "tuple",
+         ["enum", "Text", "TIME"]
+        ]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [(<Text.TIME: '12:34'>,)]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [(<Text.TIME: '12:34'>,)] [type=value_error, input_value=[(<Text.TIME: '12:34'>,)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [(<Text.TIME: '12:34'>,)]\",\"input\":[[\"12:34\"]],\"ctx\":{\"error\":\"Invalid time value: [(<Text.TIME: '12:34'>,)]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of Plain.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      ["enum", "Plain", "NOON"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [<Plain.NOON: 12>]",
+       "input": [
+        "list",
+        ["enum", "Plain", "NOON"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [<Plain.NOON: 12>]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [<Plain.NOON: 12>] [type=value_error, input_value=[<Plain.NOON: 12>], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [<Plain.NOON: 12>]\",\"input\":[12],\"ctx\":{\"error\":\"Invalid time value: [<Plain.NOON: 12>]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object dict of Plain.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": {
+      "a": ["enum", "Plain", "NOON"]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: {'a': <Plain.NOON: 12>}",
+       "input": {
+        "a": ["enum", "Plain", "NOON"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: {'a': <Plain.NOON: 12>}"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: {'a': <Plain.NOON: 12>} [type=value_error, input_value={'a': <Plain.NOON: 12>}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: {'a': <Plain.NOON: 12>}\",\"input\":{\"a\":12},\"ctx\":{\"error\":\"Invalid time value: {'a': <Plain.NOON: 12>}\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC python object list of a tuple of Plain.NOON",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "tuple",
+       ["enum", "Plain", "NOON"]
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "TimeField",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "x"],
+       "msg": "Value error, Invalid time value: [(<Plain.NOON: 12>,)]",
+       "input": [
+        "list",
+        [
+         "tuple",
+         ["enum", "Plain", "NOON"]
+        ]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid time value: [(<Plain.NOON: 12>,)]"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for TimeField\nx\n  Value error, Invalid time value: [(<Plain.NOON: 12>,)] [type=value_error, input_value=[(<Plain.NOON: 12>,)], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": "[{\"type\":\"value_error\",\"loc\":[\"x\"],\"msg\":\"Value error, Invalid time value: [(<Plain.NOON: 12>,)]\",\"input\":[[12]],\"ctx\":{\"error\":\"Invalid time value: [(<Plain.NOON: 12>,)]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+    }
+   }
+  },
+  {
    "label": "TimeField UTC strict str #0 '12:00'",
    "args": {
     "ctx": {

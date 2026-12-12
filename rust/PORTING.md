@@ -6883,7 +6883,11 @@ pendulum_dt and EOS (`src/pendulum.rs`, `src/lib.rs`, `src/zones.rs`):
   members with `int` or `str` mixed in as their value (`object int enum` is 12:00,
   `object str enum time` 12:34, both modes); its error names the whole value
   (`Invalid time value: Plain.NOON`, `object plain enum`; `Invalid time value: Label.BAD`,
-  `object str mixin bad`).
+  `object str mixin bad`), with an f-string, so a member inside a container is its `repr`
+  (`Invalid time value: [<Hour.NOON: 12>]`, `{'a': <Text.TIME: '12:34'>}`,
+  `[(<Label.DAY: '2024-01-01'>,)]`: `object list of Hour.NOON` and the other containers);
+  `None` alone has its own message (`Time value cannot be None`), `[None]` is `Invalid time
+  value: [None]`.
 - `==` with an EOS `Time` is `Time.__eq__` (Python tries the subclass first): aware times
   compare in UTC on today's date, so `12:00 Europe/Berlin` equals `10:00 UTC` in summer and
   `11:00 UTC` in winter; otherwise `datetime.time.__eq__`, which ignores the microseconds of

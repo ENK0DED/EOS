@@ -519,6 +519,19 @@ _WIDE_YEARS = 25269512429739112
 
 def _model_objects(model: str) -> list[tuple[str, Any]]:
     """Inputs of one model only, given in lax mode in the UTC process."""
+    if model == "TimeField":
+        # ``Time._validate`` writes the input with an f-string: enum members inside a
+        # container appear as their ``repr``; ``None`` alone has a message of its own.
+        members = [Hour.NOON, Label.DAY, Text.TIME, Plain.NOON]
+        out: list[tuple[str, Any]] = [("list of None", [None])]
+        for member in members:
+            name = f"{type(member).__name__}.{member.name}"
+            out += [
+                (f"list of {name}", [member]),
+                (f"dict of {name}", {"a": member}),
+                (f"list of a tuple of {name}", [(member,)]),
+            ]
+        return out
     if model in ("DatetimeField", "AnyField"):
         wide = pendulum.Duration(years=_WIDE_YEARS, days=-365 * _WIDE_YEARS)
         return [("pendulum years beyond the days", wide)]

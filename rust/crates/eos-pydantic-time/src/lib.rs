@@ -112,27 +112,46 @@ pub fn utc_datetime() -> Type {
 /// `to_time` reads only the first four items of a tuple (`padded[:4]`), so only those are
 /// converted, and an enum member with `int` or `str` mixed in as its value
 /// ([`value::to_input`]). Its error, `ValueError(f"Invalid time value: {value}")`, names
-/// the value as it came: the whole tuple, the member as `str(member)`. A value `eos-time`
-/// has no form for fails with that error.
+/// the value as it came: the whole tuple, a member as `str(member)`, a member inside a
+/// container as its `repr` (`[<Hour.NOON: 12>]`). `None` keeps its own message (`Time
+/// value cannot be None`). A value `eos-time` has no form for fails with that error.
 fn validate_time(value: &Value, _: &Info) -> Result<Value, FnError> {
+    const INVALID: &str = "Invalid time value: ";
     let input = match value {
         Value::Tuple(items) if items.len() > 4 => {
             value::to_input(&Value::Tuple(items.iter().take(4).cloned().collect()))
         }
         other => value::to_input(other),
     };
-    let message = || format!("Invalid time value: {}", value.str());
+    let message = || format!("{INVALID}{}", value.str());
+    let converted = matches!(value, Value::Tuple(_)) || holds_member(value);
     let result = match input {
-        Some(input) => time_validate(&input).map_err(|error| match value {
-            Value::Tuple(_) | Value::Enum(_) => PyError {
-                message: message(),
-                ..error
-            },
-            _ => error,
+        Some(input) => time_validate(&input).map_err(|error| {
+            if converted && error.message.starts_with(INVALID) {
+                PyError {
+                    message: message(),
+                    ..error
+                }
+            } else {
+                error
+            }
         }),
         None => Err(PyError::value(message())),
     };
     result.map(from_time).map_err(|e| value::fn_error(&e))
+}
+
+/// Whether `value` is or holds an enum member, which [`value::to_input`] converts to its
+/// value: the input of `eos-time` then spells it differently.
+fn holds_member(value: &Value) -> bool {
+    match value {
+        Value::Enum(_) => true,
+        Value::List(items) | Value::Tuple(items) => items.iter().any(holds_member),
+        Value::Dict(dict) => dict
+            .iter()
+            .any(|(key, item)| holds_member(key) || holds_member(item)),
+        _ => false,
+    }
 }
 
 /// `Time` of `utils/datetimeutil.py`:
