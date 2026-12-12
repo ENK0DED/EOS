@@ -3,11 +3,15 @@
 //! repository and passes paths relative to it; here the repository is the working folder
 //! of [`Fs`].
 
+mod common;
+
+use std::fs;
 use std::path::PathBuf;
 
+use common::build;
 use eos_core::gridinterpolator::{self as gi, ConfiguredBackend, SwitchableGridInterpolator};
 use eos_core::pathlib::{Fs, PyPath};
-use eos_parity::{Call, Case, Error, Report, Value};
+use eos_parity::{Call, Case, Error, PyException, Report, Value};
 
 fn repository() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..")
@@ -51,6 +55,60 @@ fn configured_table_values() -> Result<(), Error> {
                 .map_err(gi::LoadError::Table)
         });
         report.add(call.compare_outcome(outcome.as_ref().map(Value::from).map_err(Clone::clone)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The files of the recorder's `_tree` below a new folder: bytes, `None` for a folder,
+/// `"bundled"` for a copy of the bundled table.
+fn tree_of(files: &Value) -> Result<common::Tree, Error> {
+    let tree = build(&Value::List(Vec::new()))?;
+    let io = |e: std::io::Error| Error::Value(e.to_string());
+    for entry in files.as_list()? {
+        let entry = entry.as_list()?;
+        let path = tree.root.join(entry[0].as_str()?);
+        match &entry[1] {
+            Value::Null => fs::create_dir_all(&path).map_err(io)?,
+            data => {
+                if let Some(parent) = path.parent() {
+                    fs::create_dir_all(parent).map_err(io)?;
+                }
+                let bytes = match data {
+                    Value::Str(marker) if marker == "bundled" => fs::read(
+                        repository().join("src/akkudoktoreos/data/regular_grid_interpolator.pkl"),
+                    )
+                    .map_err(io)?,
+                    other => other.as_bytes()?.to_vec(),
+                };
+                fs::write(&path, bytes).map_err(io)?;
+            }
+        }
+    }
+    Ok(tree)
+}
+
+#[test]
+fn load_grid_interpolator_tree() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/gridinterpolator/load_grid_interpolator_tree")?.calls {
+        let tree = tree_of(call.arg("files")?)?;
+        let fs = Fs::new(&tree.root);
+        let path = PyPath::new(call.arg("source")?.as_str()?);
+        let outcome = gi::load_grid_interpolator_path(&fs, &path).map(|linear| {
+            let lengths = linear
+                .grid()
+                .map(|axis| i64::try_from(axis.len()).unwrap_or(-1));
+            Value::list(lengths.map(Value::Int))
+        });
+        if call.label.contains("depends on the buffer") {
+            // Python's outcome changes with the size of the buffer of the file.
+            let class = outcome.as_ref().err().map(PyException::class_name);
+            assert_eq!(class, Some("NotImplementedError"), "{:?}", call.label);
+            call.skip("an outcome of Python that depends on the buffer, which the port refuses");
+            continue;
+        }
+        report.add(call.compare_outcome(outcome));
     }
     report.finish();
     Ok(())

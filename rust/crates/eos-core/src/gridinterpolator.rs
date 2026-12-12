@@ -9,11 +9,13 @@
 //!
 //! The pickle reader is eos-scipy's: the opcodes of the binary protocols 1 to 5, and of
 //! the text protocol only `GLOBAL` and `PERSID` (see the module `pickle` of eos-scipy).
-//! Python reads a file opened by its path with prefetching, eos-scipy reads like Python
-//! reading `io.BytesIO`; the two differ only for a malformed pickle whose argument crosses
-//! the end of a frame. The bundled table `src/akkudoktoreos/data/regular_grid_interpolator.pkl`
-//! (protocol 4) is read the same both ways (case
-//! `core/gridinterpolator/configured_table_values`).
+//! A path is read with `load_grid_interpolator_file`, as Python reads a file opened by
+//! its path; where a malformed pickle crosses the end of a frame Python's outcome depends
+//! on the size of the buffer of the file, and the port refuses it with
+//! `NotImplementedError`. The bundled table
+//! `src/akkudoktoreos/data/regular_grid_interpolator.pkl` (protocol 4) has no such frame
+//! (cases `core/gridinterpolator/configured_table_values`,
+//! `core/gridinterpolator/load_grid_interpolator_tree` "bundled table").
 
 use std::fmt;
 
@@ -24,7 +26,7 @@ use crate::pathlib::{Fs, PyPath};
 
 pub use eos_scipy::gridinterpolator::{
     GridInterpolatorBackend, GridInterpolatorError, LinearGridInterpolator,
-    SwitchableGridInterpolator, load_grid_interpolator,
+    SwitchableGridInterpolator, load_grid_interpolator, load_grid_interpolator_file,
 };
 
 /// What `get_config().optimization.self_consumption_interpolator` gives.
@@ -83,11 +85,13 @@ impl PyException for LoadError {
 ///
 /// The `OSError` of `open(path, "rb")` and of reading (`FileNotFoundError`,
 /// `IsADirectoryError`, `PermissionError`, with the path), and the exceptions of
-/// [`load_grid_interpolator`].
+/// [`load_grid_interpolator_file`], the reader of a file (not of a `BytesIO`): a malformed
+/// pickle whose outcome in Python depends on the buffer of the file is refused with
+/// `NotImplementedError`.
 pub fn load_grid_interpolator_path(
     fs: &Fs,
     path: &PyPath,
 ) -> Result<LinearGridInterpolator, LoadError> {
     let pickled = fs.read_bytes(path).map_err(LoadError::Os)?;
-    load_grid_interpolator(&pickled).map_err(LoadError::Table)
+    load_grid_interpolator_file(&pickled).map_err(LoadError::Table)
 }

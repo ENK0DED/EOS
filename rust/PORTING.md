@@ -1487,7 +1487,9 @@ residuals; `np.dot` of two vectors did from 10001 elements on.
   argument needs more than it holds (`load_grid_interpolator_opcodes`). The recorder
   passes a `BytesIO`. The reference opens the table by its path, where Python prefetches
   through `peek`: for a pickle whose argument crosses the end of a frame (no pickler
-  writes one) the two readers of Python differ, and the port is the first.
+  writes one) the two readers of Python differ. `load_grid_interpolator` is the first;
+  `load_grid_interpolator_file` reads a file and refuses those reads (see the eos-core
+  section, "A table read from a path").
 - **The memo of a pickle is a map, and `MEMOIZE` counts.** The C unpickler gives
   `MEMOIZE` the number of memoized objects as its index, not the index after the largest
   one (`load_grid_interpolator_rejected`, "MEMOIZE after an index further on"). It keeps
@@ -2441,7 +2443,26 @@ named by their folder under `parity/golden/`; the targets are
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `configured_grid_interpolator_backend` | `gridinterpolator::configured_grid_interpolator_backend` | `GridInterpolatorBackend(value)` by value: only `scipy` and `numpy`; any other text (`NUMPY`, `numpy ` with a space), another type or a configuration that cannot be read gives `scipy`. | `core/gridinterpolator/configured_grid_interpolator_backend_of` |
-| `load_grid_interpolator(path)` | `gridinterpolator::load_grid_interpolator_path` on eos-scipy's reader | The `OSError` of `open` with the path as given. The pickle reader takes the opcodes of the binary protocols 1 to 5 and, of the text protocol, `GLOBAL` and `PERSID` (see eos-scipy's `pickle`). On the sweep of the bundled table both backends give the same bits. | `core/gridinterpolator/configured_table_values` |
+| `load_grid_interpolator(path)` | `gridinterpolator::load_grid_interpolator_path` on eos-scipy's reader of a file (`load_grid_interpolator_file`) | The `OSError` of `open` with the path as given. The pickle reader takes the opcodes of the binary protocols 1 to 5 and, of the text protocol, `GLOBAL` and `PERSID` (see eos-scipy's `pickle`). On the sweep of the bundled table both backends give the same bits. | `core/gridinterpolator/configured_table_values` |
+
+#### A table read from a path
+
+Python's unpickler reads a file opened by its path (a `BufferedReader`) otherwise than a
+`BytesIO`: it fills its buffer with `peek` where the file's buffer holds what a read
+needs, skips what it used before it reads again, and so reads on across the end of a
+frame; where `peek` gives less, it reads with `read(n)` and drops the rest of that
+buffer, as from a `BytesIO`. The size of the file's buffer is `st_blksize` (4096 here),
+so for a malformed pickle whose read crosses the end of a frame that still holds bytes
+the outcome of Python itself changes with the buffer: `80 04 95 02 00 00 00 00 00 00 00
+4a 01 00 00 00 2e` raises `UnpicklingError: File does not hold a RegularGridInterpolator.`
+with a buffer of 4096 bytes and `EOFError: Ran out of input` with one of 2 bytes or from a
+`BytesIO`; a frame of 5142 bytes changes between 4096 and 65536. The port refuses such a
+read or line with the typed `NotImplementedError`, and a read of at least `PREFETCH`
+(131072) bytes beyond the end of the file, which `BufferedReader.read` allocates in full
+first. Everywhere else the outcome is that of `BytesIO`. Case
+`core/gridinterpolator/load_grid_interpolator_tree`: the label "depends on the buffer"
+marks the outcomes that change between buffers of 2, 4096, 65536 and 1048576 bytes (the
+replay checks the refusal), the others are compared ("frame 1: 4a010000002e framed 1").
 
 ### What the port does differently
 

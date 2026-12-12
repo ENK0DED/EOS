@@ -1,0 +1,1160 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/gridinterpolator/load_grid_interpolator_tree",
+ "function": "parity.targets.coregrid:load_grid_interpolator_tree",
+ "description": "load_grid_interpolator(path) of files: a copy of the bundled table; pickles whose first frame ends before, inside or after an opcode, which Python reads from a file without the gaps of a BytesIO when its buffer holds the frame (a label 'depends on the buffer' marks an outcome that changes with the buffer size: the port refuses it); paths as str and as Path.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "bundled table",
+   "args": {
+    "files": [
+     ["table", "bundled"]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "result": [70, 100]
+  },
+  {
+   "label": "frame 0: 4a010000002e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 1: 4a010000002e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 2: 4a010000002e framed 2, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 3: 4a010000002e framed 3, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 4: 4a010000002e framed 4, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 5: 4a010000002e framed 5",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 6: 4a010000002e framed 6",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 7: 4a010000002e framed 7",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 8: 4d01002e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 9: 4d01002e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 10: 4d01002e framed 2, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 11: 4d01002e framed 3",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 12: 4d01002e framed 4",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 13: 4d01002e framed 5",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 14: 4700000000000000002e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 15: 4700000000000000002e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 16: 4700000000000000002e framed 2, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 17: 4700000000000000002e framed 3, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 18: 4700000000000000002e framed 4, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 19: 4700000000000000002e framed 5, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 20: 4700000000000000002e framed 6, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 21: 4700000000000000002e framed 7, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 22: 4700000000000000002e framed 8, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCAAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 23: 4700000000000000002e framed 9",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCQAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 24: 4700000000000000002e framed 10",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCgAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 25: 4700000000000000002e framed 11",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCwAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 26: 580200000061622e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 27: 580200000061622e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 28: 580200000061622e framed 2, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 29: 580200000061622e framed 3, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 30: 580200000061622e framed 4, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 31: 580200000061622e framed 5",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 32: 580200000061622e framed 6, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 33: 580200000061622e framed 7",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 34: 580200000061622e framed 8",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCAAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 35: 580200000061622e framed 9",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCQAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 36: 636e6f70650a666f6f0a2e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 37: 636e6f70650a666f6f0a2e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 38: 636e6f70650a666f6f0a2e framed 2, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 39: 636e6f70650a666f6f0a2e framed 3, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 40: 636e6f70650a666f6f0a2e framed 4, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 41: 636e6f70650a666f6f0a2e framed 5, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 42: 636e6f70650a666f6f0a2e framed 6",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 43: 636e6f70650a666f6f0a2e framed 7, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 44: 636e6f70650a666f6f0a2e framed 8, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 45: 636e6f70650a666f6f0a2e framed 9, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCQAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 46: 636e6f70650a666f6f0a2e framed 10",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCgAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 47: 636e6f70650a666f6f0a2e framed 11",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCwAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 48: 636e6f70650a666f6f0a2e framed 12",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVDAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 49: 43036162632e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 50: 43036162632e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 51: 43036162632e framed 2",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 52: 43036162632e framed 3",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 53: 43036162632e framed 4",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 54: 43036162632e framed 5",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 55: 43036162632e framed 6",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 56: 43036162632e framed 7",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABDA2FiYy4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 57: 8c0261622e framed 0",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 58: 8c0261622e framed 1",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 59: 8c0261622e framed 2",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 60: 8c0261622e framed 3, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 61: 8c0261622e framed 4",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 62: 8c0261622e framed 5",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 63: 8c0261622e framed 6",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "pickle data was truncated"
+   }
+  },
+  {
+   "label": "frame 64: 5146 bytes framed 5142, depends on the buffer",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVFhQAAAAAAACM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhSgEAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": true
+   },
+   "raises": {
+    "type": "EOFError",
+    "message": "Ran out of input"
+   }
+  }
+ ]
+}
