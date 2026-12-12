@@ -12,6 +12,12 @@ under a plain validator, a plain serializer that changes a default, validators i
 metadata of a FastAPI field, the constraints of an assigned ``Field(...)`` before the
 metadata of ``Annotated``, FastAPI's alias of a parameter, and ``ref_template``s that
 ``str.format`` refuses.
+
+The second review added: ``Literal`` members of two enum classes with equal values, the
+written metadata order of a type adapter, the title and ``$ref`` of an enum without
+members under field metadata (also in FastAPI's mapping), NaN and infinities in
+defaults, a warning before an error in grouped generation, an alias or a wrap validator
+on a discriminator field, and the digit overflow of a ``ref_template``.
 """
 
 import enum

@@ -6610,7 +6610,10 @@ version of this section claimed both changed no output.)
     `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
     serializer return types through two or more classes; a discriminator on `None`
     alone, which pydantic-core refuses with `SchemaError` "One or more union choices
-    required" (`a_discriminator_on_none_alone_is_not_ported`).
+    required" (`a_discriminator_on_none_alone_is_not_ported`); a definition without a
+    ref, which a malformed node reaches and so does a valid declaration: FastAPI's
+    `get_definitions` in serialization mode of a class `R` whose field serializer
+    returns `R` (Python writes a component `R` that refers to itself).
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
     spec, an index or an attribute, or has a field name with a digit that is not ASCII
     among its leading digits;
@@ -6626,8 +6629,8 @@ version of this section claimed both changed no output.)
   - `registry.rs`: an ext type without a hook (`Registry::ext`); a class not registered
     gives `MissingClassInfo`.
 - Guards against nodes that no `eos-pydantic` declaration builds, only a malformed hook
-  (`Registry::ext`) or a malformed `core::Node`: `Unsupported` for a definition without
-  a ref, a discriminator on a definitions schema, a discriminated union of an unknown
+  (`Registry::ext`) or a malformed `core::Node`: `Unsupported` for a discriminator on a
+  definitions schema, a discriminated union of an unknown
   ref, a field serializer on a definitions schema, a `RootModel` without a root field,
   a plain validator or a plain serializer of a default whose function the node does not
   carry, and an `anyOf` member that is not a dict; errors with a text of the port for a

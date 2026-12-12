@@ -935,8 +935,11 @@ fn on_small_stack(check: impl FnOnce() + Send + 'static) {
 }
 
 /// A serializer that returns its own model, by each route: the field, a list, a union, a
-/// root model and a computed field. Each ends with Python's schema or error on a small
-/// stack, in both modes, and through FastAPI.
+/// root model and a computed field, in both modes and through FastAPI. Each call ends on a
+/// small stack; the test discards the results, which the golden cases compare:
+/// `model_json_schema` gives Python's schema or error, while FastAPI's `get_definitions` in
+/// serialization mode returns `Unsupported` ("a definition without a ref") where Python
+/// writes a component that refers to itself, a refusal `PORTING.md` lists.
 #[test]
 fn a_serializer_that_returns_its_own_model_ends_on_a_small_stack() {
     on_small_stack(|| {
