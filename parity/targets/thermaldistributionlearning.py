@@ -107,8 +107,8 @@ def _case() -> Case:
         ("zero lease", {"max_age_seconds": 0}),
         ("history too short", {"minimum_history_hours": 12.5}),
         ("uncertainty too high", {"capacity_j_per_k": 2.0e8}),
-        ("uncertainty 14.7 K over a 5 K limit", {"capacity_j_per_k": 2.0e7,
-                                                 "maximum_initial_uncertainty_c": 5.0}),
+        ("14.7 K uncertainty exceeds 5 K limit", {"capacity_j_per_k": 2.0e7,
+                                                  "maximum_initial_uncertainty_c": 5.0}),
         # The remaining width is 14.705668113650518 K: a limit 5e-11 K below it passes by
         # the 1e-10 K allowance, 2e-10 K below it fails.
         ("uncertainty 5e-11 K over its limit", {

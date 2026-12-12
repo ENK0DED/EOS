@@ -1827,7 +1827,7 @@
    }
   },
   {
-   "label": "uncertainty 14.7 K over a 5 K limit",
+   "label": "14.7 K uncertainty exceeds 5 K limit",
    "args": {
     "room": {
      "key": "room",
