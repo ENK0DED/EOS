@@ -739,6 +739,12 @@ fn invalid_index(
 /// `MemoryError` Python reaches by appending until the memory is full.
 pub const LIST_EXTENSION_LIMIT: usize = 1 << 20;
 
+/// Whether `_set_nested_value` may extend a list of `len` items up to index `target`
+/// (`target >= len`): it appends `target - len + 1` items.
+fn extension_allowed(len: usize, target: usize) -> bool {
+    target - len < LIST_EXTENSION_LIMIT
+}
+
 // --------------------------------------------------------------------------------------
 // The nested-value mixin: get, validate
 // --------------------------------------------------------------------------------------
@@ -1083,11 +1089,24 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                 let position = if index.below_len(len) {
                     index.position(len)?
                 } else {
+                    // The first item is initialized before the count is checked: Python
+                    // raises its error before it appends anything.
+                    let initialize = || match initialize_value(&next_type)? {
+                        Some(next_value) => Ok(next_value),
+                        None => Err(unable(
+                            key,
+                            path,
+                            &next_type,
+                            &parent_key,
+                            &parent_key_types,
+                        )),
+                    };
+                    let mut first = Some(initialize()?);
                     let target = match index {
                         Index::Small(target) => usize::try_from(target).ok(),
                         _ => None,
                     }
-                    .filter(|target| target - len < LIST_EXTENSION_LIMIT)
+                    .filter(|target| extension_allowed(len, *target))
                     .ok_or_else(|| {
                         PyError::new(
                             "MemoryError",
@@ -1098,14 +1117,9 @@ fn set_core(root: &mut Value, path: &str, value: &Value) -> PyResult<()> {
                         )
                     })?;
                     for _ in len..=target {
-                        let Some(next_value) = initialize_value(&next_type)? else {
-                            return Err(unable(
-                                key,
-                                path,
-                                &next_type,
-                                &parent_key,
-                                &parent_key_types,
-                            ));
+                        let next_value = match first.take() {
+                            Some(next_value) => next_value,
+                            None => initialize()?,
                         };
                         with_mut(root, &steps, |list| {
                             if let Value::List(items) = list {
