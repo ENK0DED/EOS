@@ -1888,6 +1888,23 @@ def _to_duration_format_case() -> Case:
                 continue
             case.call(f"{count} {value!r} as {text!r}", _ctx(), value, text)
             count += 1
+    # A NUL as conversion is parse_field's "no conversion". A width near 2**63 raises
+    # MemoryError from the size of the result alone (a separator as well, but CPython
+    # counts its 2**61 groups first, which does not end in a test).
+    for value, text in (
+        (0, "{S!\x00}"),
+        (1, "{S!\x00:02d}"),
+        (1, "{S!\x00x}"),
+        (1, "{S!\x00!r}"),
+        (1, "{S:09223372036854775807d}"),
+        (1, "{S:9223372036854775807d}"),
+        (1, "{S:>9223372036854775807}"),
+        (1, "{S:x>4611686018427387904}"),
+        (1, "{f:09223372036854775807}"),
+        (1, "{S:09223372036854775808d}"),
+        (1, "{S:0=9223372036854775807x}"),
+    ):
+        case.call(f"{value!r} as {text!r}", _ctx(), value, text)
     return case
 
 

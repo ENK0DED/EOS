@@ -76071,6 +76071,165 @@
     "as_string": "{f[0]!a:^20.0s}s{S.real:>-0X}}}"
    },
    "result": "                    s15180}"
+  },
+  {
+   "label": "0 as '{S!\\x00}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 0,
+    "as_string": "{S!\u0000}"
+   },
+   "result": "0"
+  },
+  {
+   "label": "1 as '{S!\\x00:02d}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S!\u0000:02d}"
+   },
+   "result": "01"
+  },
+  {
+   "label": "1 as '{S!\\x00x}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S!\u0000x}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "expected ':' after conversion specifier"
+   }
+  },
+  {
+   "label": "1 as '{S!\\x00!r}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S!\u0000!r}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "expected ':' after conversion specifier"
+   }
+  },
+  {
+   "label": "1 as '{S:09223372036854775807d}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:09223372036854775807d}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1 as '{S:9223372036854775807d}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:9223372036854775807d}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1 as '{S:>9223372036854775807}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:>9223372036854775807}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1 as '{S:x>4611686018427387904}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:x>4611686018427387904}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1 as '{f:09223372036854775807}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{f:09223372036854775807}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1 as '{S:09223372036854775808d}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:09223372036854775808d}"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Too many decimal digits in format string"
+   }
+  },
+  {
+   "label": "1 as '{S:0=9223372036854775807x}'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "input_value": 1,
+    "as_string": "{S:0=9223372036854775807x}"
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
   }
  ]
 }

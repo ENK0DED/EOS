@@ -434,7 +434,8 @@ fn parse_field(s: &[char], pos: &mut usize) -> PyResult<Field> {
                     "end of string while looking for conversion specifier",
                 ));
             }
-            field.conversion = Some(s[*pos]);
+            // `conversion` starts as '\0', which render_field reads as "no conversion".
+            field.conversion = Some(s[*pos]).filter(|&c| c != '\0');
             *pos += 1;
             if *pos < s.len() {
                 let next = s[*pos];
@@ -1112,30 +1113,47 @@ fn locale(grouping: Grouping) -> (Option<i64>, &'static str) {
     }
 }
 
-/// `_PyUnicode_InsertThousandsGrouping`: `digits` grouped, padded with zeros to
-/// `min_width`.
-fn insert_grouping(digits: &[char], min_width: i64, size: Option<i64>, sep: &str) -> String {
-    let sep_len = char_count(&sep.chars().collect::<Vec<_>>());
+/// `_PyUnicode_InsertThousandsGrouping`: `digits` (ASCII) grouped, padded with zeros
+/// to `min_width`.
+///
+/// # Errors
+///
+/// `MemoryError` where the result, at least `min_width` characters, cannot be allocated:
+/// Python counts the groups, then allocates the result. (For a width near 2**63 with a
+/// separator it counts 2**61 groups first, which takes longer than anyone waits; the
+/// allocation that follows fails.)
+fn insert_grouping(
+    digits: &[char],
+    min_width: i64,
+    size: Option<i64>,
+    sep: &str,
+) -> PyResult<String> {
     let mut min_width = min_width.max(0);
+    let mut out: Vec<u8> = Vec::new();
+    out.try_reserve(usize::try_from(min_width).map_err(|_| memory_error())?)
+        .map_err(|_| memory_error())?;
+    let sep_len = char_count(&sep.chars().collect::<Vec<_>>());
     let mut remaining = char_count(digits);
     let mut end = digits.len();
-    let mut pieces: Vec<String> = Vec::new();
-    let mut piece = |len: i64, remaining: i64, end: &mut usize| {
+    // The pieces from the right, each written reversed; the whole is reversed at the end.
+    let piece = |out: &mut Vec<u8>, len: i64, remaining: i64, end: &mut usize| {
         let zeros = (len - remaining).max(0);
         let chars = remaining.min(len).max(0);
         let n = usize::try_from(chars).unwrap_or(0);
-        let mut text: String =
-            std::iter::repeat_n('0', usize::try_from(zeros).unwrap_or(0)).collect();
-        text.extend(&digits[*end - n..*end]);
+        let zeros = usize::try_from(zeros).map_err(|_| memory_error())?;
+        out.try_reserve(n.checked_add(zeros).ok_or_else(memory_error)?)
+            .map_err(|_| memory_error())?;
+        // ASCII digits: one byte each.
+        out.extend(digits[*end - n..*end].iter().rev().map(|&c| c as u8));
+        out.extend(std::iter::repeat_n(b'0', zeros));
         *end -= n;
-        pieces.push(text);
-        chars
+        Ok::<i64, PyError>(chars)
     };
     let mut broken = false;
     if let Some(size) = size {
         loop {
             let len = size.min(remaining.max(min_width).max(1));
-            let used = piece(len, remaining, &mut end);
+            let used = piece(&mut out, len, remaining, &mut end)?;
             remaining -= used;
             min_width -= len;
             if remaining <= 0 && min_width <= 0 {
@@ -1143,14 +1161,16 @@ fn insert_grouping(digits: &[char], min_width: i64, size: Option<i64>, sep: &str
                 break;
             }
             min_width -= sep_len;
+            out.try_reserve(sep.len()).map_err(|_| memory_error())?;
+            out.extend(sep.bytes().rev());
         }
     }
     if !broken {
         let len = remaining.max(min_width).max(1);
-        piece(len, remaining, &mut end);
+        piece(&mut out, len, remaining, &mut end)?;
     }
-    pieces.reverse();
-    pieces.join(sep)
+    out.reverse();
+    String::from_utf8(out).map_err(|_| memory_error())
 }
 
 /// A number laid out by `calc_number_widths` and `fill_number`: `sign_char` is `'-'`
@@ -1185,7 +1205,7 @@ fn layout(
     let mut grouped = if digits.is_empty() {
         String::new()
     } else {
-        insert_grouping(digits, min_width, size, sep)
+        insert_grouping(digits, min_width, size, sep)?
     };
     let n_grouped = char_count(&grouped.chars().collect::<Vec<_>>());
     let padding = f.width - (n_non_digit + n_grouped);
@@ -1456,6 +1476,21 @@ mod tests {
             Ok(s) => s,
             Err(e) => format!("{}: {}", e.kind.name(), e.message),
         }
+    }
+
+    #[test]
+    fn widths_beyond_memory() {
+        // CPython 3.13 raises MemoryError (no text) for these; with a separator it counts
+        // the 2**61 groups of zeros first. No test allocates by the width.
+        for fmt in [
+            "{S:09223372036854775807,d}",
+            "{S:0=9223372036854775807_x}",
+            "{S:09223372036854775807d}",
+            "{S:x>4611686018427387904}",
+        ] {
+            assert_eq!(run(fmt), "MemoryError: ", "{fmt}");
+        }
+        assert_eq!(run("{S:06,d}"), "00,300");
     }
 
     #[test]
