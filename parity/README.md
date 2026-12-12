@@ -441,8 +441,23 @@ fn ac_charge_factor() -> Result<(), Error> {
   comparison that passed ticks its part of a call off; a comparison that failed fails
   `finish` also when the test dropped its outcome (`let _ = call.compare_result(..)`);
   `finish` fails if no call was compared with its recorded values (`report.add(Ok(()))`
-  is no comparison); and dropping a report without `finish` takes nothing away, unless
-  the thread is panicking.
+  is no comparison); and dropping a report without `finish` takes nothing away, also
+  when a panic drops it (a test can catch a panic and go on). A test that ends with a
+  panic leaves what it owed with its thread. `cargo test` of the pinned toolchain runs
+  every test on a thread of its own, also with `--test-threads=1`, so no other test
+  sees it; a runner that puts several tests on one thread fails the next one for it.
+- The calls belong to the recording that was loaded, the text of the file. A test
+  replays one recording of a case: `Case::load` and `Case::load_file` refuse a file
+  with another content under the name of a case that the thread has loaded since its
+  last `finish`; the same file again shares what was compared. A call of a case that
+  was only inspected, or of a case that a `finish` has judged, ticks nothing off.
+- The thread is the one that loaded the case. A comparison on another thread counts
+  for it, and one that failed fails the `finish` of both threads. A case that one
+  thread loads and only another one finishes is not judged: load on the thread that
+  calls `finish`.
+- The message of `finish` names the number of comparisons with recorded values that
+  were made and the number of outcomes that were added to the report. They do not add
+  up: an added outcome can be one of those comparisons or not.
 - Every case file must be named, as a string literal, by a test of some crate
   (`rust/crates/eos-parity/tests/coverage.rs`).
 - The cases are read from `parity/golden` of the repository, or from `EOS_GOLDEN_DIR`.

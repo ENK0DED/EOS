@@ -297,6 +297,8 @@ pub struct Call {
     result: Option<Value>,
     raised: Option<Raised>,
     aliases: Aliases,
+    /// Where the comparisons of the call are noted.
+    replay: replay::Place,
 }
 
 /// A golden case: the calls of one function of the Python reference.
@@ -984,6 +986,7 @@ impl Reader<'_> {
             None => None,
         };
         Ok(Call {
+            replay: replay::Place::inspected(),
             case: case.to_owned(),
             index,
             label: text(entry(json, "label", &place)?, &place)?,
@@ -1113,14 +1116,19 @@ impl Case {
     /// fails unless each of them was compared or skipped ([`Call::skip`]). To look at a
     /// case without replaying it, use [`Case::inspect`].
     ///
+    /// The calls belong to the recording that was loaded, the text of the file. Loading
+    /// the same text again shares what was compared; a comparison of a call of a case
+    /// that was only inspected ticks nothing off.
+    ///
     /// # Errors
     ///
     /// If the file cannot be read, is not a golden case of the supported format, or holds
-    /// another case than its name says.
+    /// another case than its name says. Also if the thread has loaded a file of another
+    /// content under this name since its last [`crate::Report::finish`]: a test replays
+    /// one recording of a case.
     pub fn load(name: &str) -> Result<Self, Error> {
-        let case = Self::inspect(name)?;
-        case.register();
-        Ok(case)
+        let (path, case, content) = Self::read_named(name)?;
+        case.registered(&path, &content)
     }
 
     /// Loads the case with the given name like [`Case::load`], without registering its
@@ -1128,18 +1136,10 @@ impl Case {
     ///
     /// # Errors
     ///
-    /// Those of [`Case::load`].
+    /// If the file cannot be read, is not a golden case of the supported format, or holds
+    /// another case than its name says.
     pub fn inspect(name: &str) -> Result<Self, Error> {
-        let path = golden_dir().join(format!("{name}.json"));
-        let case = Self::read(&path)?;
-        if case.name == name {
-            Ok(case)
-        } else {
-            Err(Error::Format {
-                path,
-                message: format!("the file holds the case {:?}, not {name:?}", case.name),
-            })
-        }
+        Self::read_named(name).map(|(_, case, _)| case)
     }
 
     /// Loads the case of a file, to replay it. The path must end with the name of the
@@ -1148,31 +1148,60 @@ impl Case {
     /// # Errors
     ///
     /// If the file cannot be read, is not a golden case of the supported format, or holds
-    /// a case with another name than its path.
+    /// a case with another name than its path. Also if the thread has loaded a file of
+    /// another content under the name of the case since its last
+    /// [`crate::Report::finish`], see [`Case::load`].
     pub fn load_file(path: &Path) -> Result<Self, Error> {
-        let case = Self::read(path)?;
+        let (case, content) = Self::read(path)?;
         if !path.with_extension("").ends_with(&case.name) {
             return Err(Error::Format {
                 path: path.to_owned(),
                 message: format!("the file holds the case {:?}", case.name),
             });
         }
-        case.register();
-        Ok(case)
+        case.registered(path, &content)
     }
 
-    fn read(path: &Path) -> Result<Self, Error> {
+    /// Returns the path, the case and the text of the file of a case in the golden folder.
+    fn read_named(name: &str) -> Result<(PathBuf, Self, String), Error> {
+        let path = golden_dir().join(format!("{name}.json"));
+        let (case, content) = Self::read(&path)?;
+        if case.name == name {
+            Ok((path, case, content))
+        } else {
+            Err(Error::Format {
+                path,
+                message: format!("the file holds the case {:?}, not {name:?}", case.name),
+            })
+        }
+    }
+
+    /// Returns the case of a file and the text of the file.
+    fn read(path: &Path) -> Result<(Self, String), Error> {
         let content = std::fs::read_to_string(path).map_err(|source| Error::Io {
             path: path.to_owned(),
             source,
         })?;
-        Self::from_json(&content).map_err(|message| Error::Format {
-            path: path.to_owned(),
-            message,
-        })
+        match Self::from_json(&content) {
+            Ok(case) => Ok((case, content)),
+            Err(message) => Err(Error::Format {
+                path: path.to_owned(),
+                message,
+            }),
+        }
     }
 
-    fn register(&self) {
+    /// Returns the case with its calls registered for a replay.
+    fn registered(mut self, path: &Path, content: &str) -> Result<Self, Error> {
+        self.register(content).map_err(|message| Error::Format {
+            path: path.to_owned(),
+            message,
+        })?;
+        Ok(self)
+    }
+
+    /// Registers the calls for a replay, as those of the recording with the given text.
+    fn register(&mut self, content: &str) -> Result<(), String> {
         let expected = self
             .calls
             .iter()
@@ -1185,7 +1214,11 @@ impl Case {
                 changed: call.after.keys().cloned().collect(),
             })
             .collect();
-        replay::register(&self.name, expected);
+        let place = replay::register(&self.name, content, expected)?;
+        for call in &mut self.calls {
+            call.replay = place;
+        }
+        Ok(())
     }
 
     /// Returns the case of the text of a case file, or what is wrong with the text.
@@ -1283,7 +1316,7 @@ impl Call {
     /// a call fail until it has.
     #[must_use]
     pub fn aliases(&self) -> &Aliases {
-        replay::read_aliases(&self.case, self.index);
+        replay::read_aliases(self.replay, &self.case, self.index);
         &self.aliases
     }
 
@@ -1303,7 +1336,7 @@ impl Call {
             "{}: skipping a call needs a reason",
             self.place()
         );
-        replay::skipped(&self.case, self.index);
+        replay::skipped(self.replay, &self.case, self.index);
     }
 
     /// Ticks one entry of a result that is a dict off without comparing it bit for bit,
@@ -1319,12 +1352,13 @@ impl Call {
             "{}: skipping a result entry needs a reason",
             self.place()
         );
-        replay::skipped_entry(&self.case, self.index, key);
+        replay::skipped_entry(self.replay, &self.case, self.index, key);
     }
 
     /// Returns a mismatch if the call has aliases the test did not read.
     fn begin(&self, what: &str) -> Result<(), Mismatch> {
-        if self.aliases.is_empty() || replay::has_read_aliases(&self.case, self.index) {
+        if self.aliases.is_empty() || replay::has_read_aliases(self.replay, &self.case, self.index)
+        {
             return Ok(());
         }
         let describe = |groups: &[Alias]| {
@@ -1351,8 +1385,8 @@ impl Call {
     /// that [`crate::Report::finish`] fails for it even if the test dropped it.
     fn settle(&self, part: Part, outcome: Result<(), Mismatch>) -> Result<(), Mismatch> {
         match &outcome {
-            Ok(()) => replay::passed(&self.case, self.index, part),
-            Err(mismatch) => replay::failed(mismatch),
+            Ok(()) => replay::passed(self.replay, &self.case, self.index, part),
+            Err(mismatch) => replay::failed(self.replay, mismatch),
         }
         outcome
     }
@@ -1542,24 +1576,36 @@ mod tests {
         )
     }
 
-    fn named(name: &str, function: &str, rest: &str) -> Result<Case, String> {
+    /// Returns the text of a case file with the reference of the tests.
+    fn named_text(name: &str, function: &str, rest: &str) -> String {
         let reference = recorded_from(
             REFERENCE_COMMIT,
             r#"{"numpy": "2.4.6"}"#,
             r#"{"TZ": "UTC"}"#,
         );
-        Case::from_json(&document(name, function, &reference, rest))
+        document(name, function, &reference, rest)
+    }
+
+    fn named(name: &str, function: &str, rest: &str) -> Result<Case, String> {
+        Case::from_json(&named_text(name, function, rest))
     }
 
     fn case(rest: &str) -> Result<Case, String> {
         named("demo/half", "demo:half", rest)
     }
 
+    /// Returns a case that is registered for a replay like a case loaded from a file, or
+    /// why the thread cannot load it.
+    fn try_replayed(rest: &str) -> Result<Case, String> {
+        let text = named_text("demo/half", "demo:half", rest);
+        let mut loaded = Case::from_json(&text)?;
+        loaded.register(&text)?;
+        Ok(loaded)
+    }
+
     /// Returns a case that is registered for a replay, like a case loaded from a file.
     fn replayed(rest: &str) -> Case {
-        let loaded = case(rest).unwrap();
-        loaded.register();
-        loaded
+        try_replayed(rest).unwrap()
     }
 
     /// Returns the message `Report::finish` fails with.
@@ -2260,7 +2306,10 @@ mod tests {
         assert!(report.mismatches().is_empty());
         let message = failure(report);
         assert!(
-            message.contains("1 of 4 comparisons differ from the Python reference"),
+            message.contains(
+                "1 comparisons differ from the Python reference: the test made 4 comparisons \
+                 with recorded values and added 3 outcomes to the report"
+            ),
             "{message}"
         );
         assert!(
@@ -2281,7 +2330,10 @@ mod tests {
         loaded.calls[1].skip("the failure above is what this test is about");
         let message = failure(report);
         assert!(
-            message.contains("1 of 1 comparisons differ from the Python reference"),
+            message.contains(
+                "1 comparisons differ from the Python reference: the test made 1 comparisons \
+                 with recorded values and added 1 outcomes to the report"
+            ),
             "{message}"
         );
         assert!(!message.contains("not added to the report"), "{message}");
@@ -2292,7 +2344,10 @@ mod tests {
         let _ = inspected.calls[0].compare_result(7_i64);
         report.add(inspected.calls[0].compare_result(1_i64));
         let message = failure(report);
-        assert!(message.contains("1 of 2 comparisons differ"), "{message}");
+        assert!(
+            message.contains("1 comparisons differ from the Python reference: the test made 2"),
+            "{message}"
+        );
     }
 
     #[test]
@@ -2344,18 +2399,66 @@ mod tests {
     }
 
     #[test]
-    fn a_test_that_panicked_leaves_nothing_behind() {
-        // What the drop is for: this thread goes on after a test failed half way.
+    fn a_report_that_a_panic_drops_takes_nothing_away() {
+        // The reported defect: such a report forgot what the thread had loaded and
+        // compared, and a test that caught the panic passed with a failed comparison.
+        let loaded = replayed(TWO_CALLS);
+        let _ = loaded.calls[0].compare_result(7_i64);
         let panicked = std::panic::catch_unwind(|| {
-            let loaded = replayed(TWO_CALLS);
             let _report = Report::new();
-            let _ = loaded.calls[0].compare_result(7_i64);
-            panic!("the test fails half way");
+            panic!("a panic that the test catches");
         });
         assert!(panicked.is_err());
-        let other = case(TWO_CALLS).unwrap();
         let mut report = Report::new();
-        report.add(other.calls[0].compare_result(1_i64));
+        report.add(loaded.calls[0].compare_result(1_i64));
+        report.add(loaded.calls[0].compare_after("out", Value::list([2_i64])));
+        let message = failure(report);
+        assert!(message.contains("actual   int 7"), "{message}");
+        assert!(
+            message.contains("1 of 2 calls were not compared in full, the first is call 1"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn a_call_of_an_inspected_case_ticks_nothing_off() {
+        // The reported defect: the calls were found by the name of the case, so those of
+        // a case that was only inspected stood for the calls of the loaded one.
+        let _loaded = replayed(TWO_CALLS);
+        let inspected = case(TWO_CALLS).unwrap();
+        let mut report = Report::new();
+        report.add(inspected.calls[0].compare_result(1_i64));
+        report.add(inspected.calls[0].compare_after("out", Value::list([2_i64])));
+        report.add(inspected.calls[1].compare_result(Value::map([("a", 1_i64), ("b", 2)])));
+        inspected.calls[1].skip("a skip of an inspected call skips nothing");
+        let message = failure(report);
+        assert!(
+            message.contains("demo/half: 2 of 2 calls were not compared in full"),
+            "{message}"
+        );
+    }
+
+    #[test]
+    fn another_text_under_the_name_of_a_loaded_case_is_refused() {
+        let loaded = replayed(TWO_CALLS);
+        let other = r#""calls": [{"label": "first", "args": {}, "result": 1}]"#;
+        let refused = try_replayed(other).unwrap_err();
+        assert!(
+            refused.contains("another recording of the case \"demo/half\" is loaded already"),
+            "{refused}"
+        );
+        // The same text again shares what was compared.
+        let again = replayed(TWO_CALLS);
+        assert_eq!(loaded, again);
+        let mut report = Report::new();
+        report.add(loaded.calls[0].compare_result(1_i64));
+        report.add(again.calls[0].compare_after("out", Value::list([2_i64])));
+        report.add(again.calls[1].compare_result(Value::map([("a", 1_i64), ("b", 2)])));
+        report.finish();
+        // After `finish` the thread has loaded nothing, and another text is a new case.
+        let loaded = replayed(other);
+        let mut report = Report::new();
+        report.add(loaded.calls[0].compare_result(1_i64));
         report.finish();
     }
 
@@ -2462,7 +2565,7 @@ mod tests {
         assert!(call.compare_after("out", Value::list([2_i64])).is_err());
         // Both comparisons failed, and a failed comparison fails the report.
         let message = failure(Report::new());
-        assert!(message.contains("2 of 2 comparisons differ"), "{message}");
+        assert!(message.contains("2 comparisons differ"), "{message}");
 
         let loaded = replayed(ALIASED);
         let call = &loaded.calls[0];

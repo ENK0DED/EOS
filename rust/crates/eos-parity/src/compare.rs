@@ -599,7 +599,13 @@ pub fn compare_close(
 /// What a test has to prove is kept for its thread, not in the report: the calls of the
 /// cases it loaded, and every comparison with a recorded value
 /// ([`crate::Call::compare_result`] and its siblings), whether or not its outcome was
-/// added here.
+/// added here. Only [`Report::finish`] takes it away. A report that is dropped does not,
+/// also when a panic drops it: the test can catch the panic and go on.
+///
+/// The thread is the one that loaded the case. A comparison on another thread counts for
+/// it, and one that failed also fails a `finish` on the thread that made it. A case that
+/// one thread loads and that only another thread finishes is not judged: load a case on
+/// the thread that ends the test.
 #[derive(Debug, Default)]
 pub struct Report {
     compared: usize,
@@ -640,7 +646,9 @@ impl Report {
     /// - If a comparison found differences, with the first mismatches in full. That holds
     ///   for the outcomes added to the report and for every comparison of a call with its
     ///   recorded values since the last `finish` on this thread: a failed comparison
-    ///   whose outcome the test dropped fails the test as well.
+    ///   whose outcome the test dropped fails the test as well. So does one that another
+    ///   thread made of a call of a case that this thread loaded. The message names the
+    ///   number of comparisons with recorded values and the number of outcomes added.
     /// - If no call was compared with its recorded values since the last `finish` on this
     ///   thread (a test that replays no call proves nothing; an outcome that is only
     ///   added, such as `Ok(())`, is no such comparison).
@@ -650,10 +658,10 @@ impl Report {
     ///   argument the call changed. A call the port cannot replay is skipped with
     ///   [`crate::Call::skip`].
     #[track_caller]
-    pub fn finish(mut self) {
+    pub fn finish(self) {
         let replay = replay::take();
         // A failed comparison counts whether or not the test added its outcome.
-        let mut mismatches = std::mem::take(&mut self.mismatches);
+        let mut mismatches = self.mismatches;
         let mut dropped = replay.failed;
         for mismatch in &mismatches {
             if let Some(position) = dropped.iter().position(|other| other == mismatch) {
@@ -670,10 +678,14 @@ impl Report {
             );
         }
         if !mismatches.is_empty() {
+            // An outcome that was added can be one of the comparisons with recorded
+            // values or not, so the two numbers do not add up to a total.
             message += &format!(
-                "{} of {} comparisons differ from the Python reference\n",
+                "{} comparisons differ from the Python reference: the test made {} \
+                 comparisons with recorded values and added {} outcomes to the report\n",
                 mismatches.len(),
-                self.compared + not_added
+                replay.compared,
+                self.compared
             );
             if not_added > 0 {
                 message.push_str(&format!(
@@ -698,20 +710,6 @@ impl Report {
             }
         }
         assert!(message.is_empty(), "{message}");
-    }
-}
-
-impl Drop for Report {
-    /// Forgets what the test loaded and compared if the thread is panicking, so that a
-    /// test that failed half way leaves nothing behind for another test on the same
-    /// thread.
-    ///
-    /// A report that is dropped otherwise takes nothing away: what the thread has to
-    /// prove stays until a `finish` judges it.
-    fn drop(&mut self) {
-        if std::thread::panicking() {
-            drop(replay::take());
-        }
     }
 }
 
@@ -1054,7 +1052,10 @@ mod tests {
     }
 
     #[test]
-    #[should_panic(expected = "1 of 2 comparisons differ from the Python reference")]
+    #[should_panic(
+        expected = "1 comparisons differ from the Python reference: the test made 0 comparisons \
+                    with recorded values and added 2 outcomes to the report"
+    )]
     fn a_report_fails_with_a_mismatch() {
         let mut report = Report::new();
         report.add(Ok(()));
