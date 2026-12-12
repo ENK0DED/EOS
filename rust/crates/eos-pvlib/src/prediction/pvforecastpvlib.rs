@@ -657,7 +657,7 @@ pub fn run_single_config(
     let mountingplace = plane
         .mountingplace
         .as_ref()
-        .map(|place| place.to_lowercase());
+        .map(|place| pystr::lower(place));
     let temp_params = match mountingplace.as_deref() {
         Some("building") => temperature::CLOSE_MOUNT_GLASS_GLASS,
         Some("free") | None => temperature::OPEN_RACK_GLASS_GLASS,

@@ -1,4 +1,4 @@
-//! Replays `pvlib/python`: `float(str)` and `repr(str)` of Python.
+//! Replays `pvlib/python`: `float(str)`, `repr(str)` and `str.lower()` of Python.
 
 mod common;
 
@@ -134,6 +134,58 @@ fn repr_of_every_code_point() -> Result<(), Error> {
             let text: String = chunk.iter().collect();
             digest.update(pystr::repr(&text).as_bytes());
             digest.update(b"\n");
+        }
+        report.add(call.compare_result(Value::Str(format!("{:x}", digest.finalize()))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn lower() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/python/lower")?.calls {
+        let lowered: Vec<Value> = texts(call)?
+            .iter()
+            .map(|text| Value::Str(pystr::lower(text)))
+            .collect();
+        report.add(call.compare_result(Value::List(lowered)));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn lower_of_every_code_point() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/python/lower_digest")?.calls {
+        let size = call.arg("size")?.as_usize()?;
+        let mut digest = Sha256::new();
+        for chunk in code_points(call)?.chunks(size) {
+            let text: String = chunk.iter().collect();
+            digest.update(pystr::lower(&text).as_bytes());
+            digest.update(b"\n");
+        }
+        report.add(call.compare_result(Value::Str(format!("{:x}", digest.finalize()))));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn final_sigma_next_to_every_code_point() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pvlib/python/sigma_digest")?.calls {
+        let mut digest = Sha256::new();
+        for character in code_points(call)? {
+            for text in [
+                format!("A{character}\u{3a3}"),
+                format!("A\u{3a3}{character}"),
+                format!("A\u{3a3}{character}b"),
+            ] {
+                digest.update(pystr::lower(&text).as_bytes());
+                digest.update(b"\n");
+            }
         }
         report.add(call.compare_result(Value::Str(format!("{:x}", digest.finalize()))));
     }

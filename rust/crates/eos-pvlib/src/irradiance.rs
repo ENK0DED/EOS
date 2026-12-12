@@ -7,6 +7,7 @@ use eos_numeric::np;
 
 use crate::atmosphere::{self, AirmassModel};
 use crate::npmath::{cosd, degrees, digitize, power_array, radians, sind};
+use crate::pystr;
 use crate::solarposition::calculate_simple_day_angle;
 
 /// The default solar constant of `pvlib/irradiance.py:get_extra_radiation`, W/m².
@@ -291,7 +292,7 @@ impl SkyDiffuseModel {
     /// For a name that is not one of the six models. pvlib also knows `perez-driesse`,
     /// which the reference does not offer; it is not ported and rejected here.
     pub fn from_name(name: &str) -> Result<Self, InvalidModel> {
-        let lower = name.to_lowercase();
+        let lower = pystr::lower(name);
         match lower.as_str() {
             "isotropic" => Ok(Self::Isotropic),
             "klucher" => Ok(Self::Klucher),

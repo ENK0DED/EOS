@@ -1,9 +1,10 @@
 """Generate the Unicode tables of Python's ``str`` that the Rust port needs.
 
 ``float(str)`` turns Unicode decimal digits into ASCII digits and Unicode white space
-into spaces before it parses a number, and ``repr(str)`` escapes every character that
-``str.isprintable()`` refuses. The answers belong to the Unicode database of the Python
-version of the reference, not to the one of a Rust crate. This script asks the reference
+into spaces before it parses a number, ``repr(str)`` escapes every character that
+``str.isprintable()`` refuses, and ``str.lower()`` maps characters to lower case, a
+capital sigma by the characters around it. The answers belong to the Unicode database
+of the Python version of the reference, not to the one of a Rust crate. This script asks the reference
 interpreter itself and writes the answers as a Rust file:
 
     uv run --frozen --no-sync python -m parity.unicodetables          # write the file
@@ -88,6 +89,97 @@ def not_printable_runs() -> list[tuple[int, int]]:
     return runs
 
 
+_CAPITAL_SIGMA = "\u03a3"
+
+
+def lower_runs() -> list[tuple[int, int, int, int]]:
+    """Return the runs of characters that ``str.lower()`` maps to one other character.
+
+    A run is ``(first, last, step, delta)``: the code points ``first``, ``first + step``,
+    ... up to ``last`` map to themselves plus ``delta``; the code points between them do not
+    belong to the run. The capital sigma is mapped alone, as ``chr(0x3a3).lower()`` maps it.
+    Runs do not overlap.
+    """
+    runs: list[tuple[int, int, int, int]] = []
+    for code in _CODE_POINTS:
+        if _is_surrogate(code):
+            continue
+        lowered = chr(code).lower()
+        if len(lowered) != 1 or lowered == chr(code):
+            continue
+        delta = ord(lowered) - code
+        if runs:
+            first, last, step, last_delta = runs[-1]
+            if delta == last_delta and first != last and code == last + step:
+                runs[-1] = (first, code, step, delta)
+                continue
+            if delta == last_delta and first == last and code - last in (1, 2):
+                runs[-1] = (first, code, code - last, delta)
+                continue
+        runs.append((code, code, 1, delta))
+    return runs
+
+
+def lower_specials() -> list[tuple[int, str]]:
+    """Return the characters that ``str.lower()`` maps to more than one character."""
+    return [
+        (code, chr(code).lower())
+        for code in _CODE_POINTS
+        if not _is_surrogate(code) and len(chr(code).lower()) > 1
+    ]
+
+
+def _sigma_context(code: int) -> tuple[bool, bool]:
+    """Return what ``str.lower()`` makes of a capital sigma next to a character.
+
+    The rule of the final sigma: a capital sigma after a cased character, past any
+    case-ignorable ones, and not before a cased one, past any case-ignorable ones, becomes
+    the final sigma. So the sigma of ``"A" + c + "Σ"`` is final if ``c`` is case-ignorable
+    or cased, the sigma of ``"AΣ" + c`` if ``c`` is case-ignorable or not cased.
+
+    Returns:
+        Whether the character is case-ignorable, and whether it is cased; the second
+        only for characters that are not case-ignorable (False for the others), as the
+        rule never asks.
+    """
+    character = chr(code)
+    before = ("A" + character + _CAPITAL_SIGMA).lower()[-1] == "\u03c2"
+    after = ("A" + _CAPITAL_SIGMA + character).lower()[1] == "\u03c2"
+    if not before and not after:
+        raise RuntimeError(f"no final sigma around U+{code:04X}")
+    ignorable = before and after
+    return ignorable, before and not ignorable
+
+
+def _runs(codes: list[int]) -> list[tuple[int, int]]:
+    """Return the runs ``(first, last)`` of consecutive code points of a sorted list."""
+    runs: list[tuple[int, int]] = []
+    for code in codes:
+        if runs and runs[-1][1] == code - 1:
+            runs[-1] = (runs[-1][0], code)
+        else:
+            runs.append((code, code))
+    return runs
+
+
+def sigma_runs() -> tuple[list[tuple[int, int]], list[tuple[int, int]]]:
+    """Return the runs of case-ignorable characters and of cased ones that are not.
+
+    Found with ``str.lower()`` itself, see ``_sigma_context``.
+    """
+    ignorable = []
+    cased = []
+    for code in _CODE_POINTS:
+        if _is_surrogate(code):
+            continue
+        is_ignorable, is_cased = _sigma_context(code)
+        if is_ignorable:
+            ignorable.append(code)
+        if is_cased:
+            cased.append(code)
+    return _runs(ignorable), _runs(cased)
+
+
 def _lines(items: list[str], per_line: int) -> str:
     """Return items of an array literal, ``per_line`` to a line."""
     rows = [
@@ -103,6 +195,16 @@ def render() -> str:
     decimals = [f"(0x{first:x}, 0x{last:x}, {value})" for first, last, value in decimal_runs()]
     blanks = [f"0x{code:x}" for code in spaces()]
     escaped = [f"(0x{first:x}, 0x{last:x})" for first, last in not_printable_runs()]
+    lowers = [
+        f"(0x{first:x}, 0x{last:x}, {step}, {delta})" for first, last, step, delta in lower_runs()
+    ]
+    specials = [
+        "(0x{:x}, &[{}])".format(code, ", ".join(f"0x{ord(c):x}" for c in text))
+        for code, text in lower_specials()
+    ]
+    ignorable_runs, cased_runs = sigma_runs()
+    ignorable = [f"(0x{first:x}, 0x{last:x})" for first, last in ignorable_runs]
+    cased = [f"(0x{first:x}, 0x{last:x})" for first, last in cased_runs]
     return f"""\
 //! Unicode tables of Python's `str`, generated by `parity/unicodetables.py` from Python
 //! {version} (Unicode {unicodedata.unidata_version}). Do not edit: run
@@ -126,6 +228,36 @@ pub const SPACES: &[u32] = &[
 #[rustfmt::skip]
 pub const NOT_PRINTABLE: &[(u32, u32)] = &[
 {_lines(escaped, 4)}
+];
+
+/// Runs of the characters that `str.lower()` maps to one other character: first and last
+/// code point, step, and the difference of the lower case to the character. The code
+/// points `first`, `first + step`, ... up to `last` belong to the run. The capital sigma is
+/// mapped as it is alone; runs do not overlap.
+#[rustfmt::skip]
+pub const LOWER: &[(u32, u32, u32, i32)] = &[
+{_lines(lowers, 3)}
+];
+
+/// The characters that `str.lower()` maps to more than one character, and that mapping.
+#[rustfmt::skip]
+pub const LOWER_SPECIAL: &[(u32, &[u32])] = &[
+{_lines(specials, 2)}
+];
+
+/// Runs of the case-ignorable characters of the rule of the final sigma: first and last
+/// code point.
+#[rustfmt::skip]
+pub const CASE_IGNORABLE: &[(u32, u32)] = &[
+{_lines(ignorable, 4)}
+];
+
+/// Runs of the cased characters of the rule of the final sigma that are not
+/// case-ignorable, which the rule never asks whether they are cased: first and last code
+/// point.
+#[rustfmt::skip]
+pub const CASED: &[(u32, u32)] = &[
+{_lines(cased, 4)}
 ];
 """
 

@@ -1,4 +1,4 @@
-//! Python's `float(str)` and `repr(str)` of Python 3.13, which the call sites of pvlib
+//! Python's `float(str)`, `repr(str)` and `str.lower()` of Python 3.13, which the call sites of pvlib
 //! use on names and settings and which the messages of their exceptions hold.
 //!
 //! Both depend on the Unicode database of the Python version: the tables in
@@ -367,6 +367,71 @@ pub fn repr(text: &str) -> String {
     }
     repr.push(quote);
     repr
+}
+
+/// The capital sigma, which `str.lower()` maps by its neighbours.
+const CAPITAL_SIGMA: char = '\u{3a3}';
+
+/// Returns whether a code point lies in one of sorted runs `(first, last)`.
+fn in_runs(runs: &[(u32, u32)], character: char) -> bool {
+    let code = u32::from(character);
+    let run = runs.partition_point(|&(_, last)| last < code);
+    runs.get(run).is_some_and(|&(first, _)| first <= code)
+}
+
+/// Returns the lower case of a character that `str.lower()` maps to one character, or
+/// the character itself.
+fn lower_one(character: char) -> char {
+    let code = u32::from(character);
+    let run = tables::LOWER.partition_point(|&(_, last, _, _)| last < code);
+    match tables::LOWER.get(run) {
+        Some(&(first, _, step, delta)) if first <= code && (code - first) % step == 0 => code
+            .checked_add_signed(delta)
+            .and_then(char::from_u32)
+            .expect("the table maps to characters"),
+        _ => character,
+    }
+}
+
+/// Returns whether the capital sigma at `index` of `characters` becomes the final sigma,
+/// `handle_capital_sigma` of CPython: after a cased character and not before one, past
+/// case-ignorable characters on both sides.
+fn is_final_sigma(characters: &[char], index: usize) -> bool {
+    let ignorable = |character: &&char| in_runs(tables::CASE_IGNORABLE, **character);
+    let before = characters[..index].iter().rev().find(|c| !ignorable(c));
+    let after = characters[index + 1..].iter().find(|c| !ignorable(c));
+    before.is_some_and(|&c| in_runs(tables::CASED, c))
+        && !after.is_some_and(|&c| in_runs(tables::CASED, c))
+}
+
+/// Returns `text.lower()` of Python 3.13: the full lower case mapping of its Unicode
+/// database, with the rule of the final sigma. Rust's `to_lowercase` follows a newer
+/// Unicode version and differs.
+#[must_use]
+pub fn lower(text: &str) -> String {
+    let characters: Vec<char> = text.chars().collect();
+    let mut lowered = String::with_capacity(text.len());
+    for (index, &character) in characters.iter().enumerate() {
+        if character == CAPITAL_SIGMA {
+            lowered.push(if is_final_sigma(&characters, index) {
+                '\u{3c2}'
+            } else {
+                '\u{3c3}'
+            });
+        } else if let Ok(special) =
+            tables::LOWER_SPECIAL.binary_search_by_key(&u32::from(character), |&(code, _)| code)
+        {
+            lowered.extend(
+                tables::LOWER_SPECIAL[special]
+                    .1
+                    .iter()
+                    .map(|&code| char::from_u32(code).expect("the table maps to characters")),
+            );
+        } else {
+            lowered.push(lower_one(character));
+        }
+    }
+    lowered
 }
 
 #[cfg(test)]
