@@ -1,0 +1,609 @@
+{
+ "format": "eos-golden/3",
+ "case": "numeric/numpy_partition",
+ "function": "parity.targets.numeric:numpy_partition",
+ "description": "np.partition with two or more kth (as np.median and np.quantile call it) moves the values like numpy's introselect: which of two equal zeros ends at a kth follows its swaps.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIA="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8L8AAAAAAAAAQA=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAMAAAAAAAAAAQA=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAAAAAAAACxAAAAAAAAALkAAAAAAAAAwQA=="}}
+ },
+ "calls": [
+  {
+   "label": "empty",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "kth": [0, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "one value",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "kth": [0, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+  },
+  {
+   "label": "kth out of bounds",
+   "args": {
+    "values": {"$shared": "s0"},
+    "kth": [0, 2]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "kth(=2) out of bounds (2)"
+   }
+  },
+  {
+   "label": "negative kth out of bounds",
+   "args": {
+    "values": {"$shared": "s0"},
+    "kth": [0, -3]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "kth(=-1) out of bounds (2)"
+   }
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "values": {"$shared": "s1"},
+    "kth": [1, 2, -1]
+   },
+   "result": {"$shared": "s1"}
+  },
+  {
+   "label": "NaN and infinities",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPD/AAAAAAAA8H8AAAAAAAAAgA=="}},
+    "kth": [1, 2, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8P8AAAAAAAAAgAAAAAAAAPA/AAAAAAAA8H8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "length 2, median kth",
+   "args": {
+    "values": {"$shared": "s2"},
+    "kth": [0, 1, -1]
+   },
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "length 2, quantile kth",
+   "args": {
+    "values": {"$shared": "s3"},
+    "kth": [0, 1]
+   },
+   "result": {"$shared": "s3"}
+  },
+  {
+   "label": "length 2, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAIAAAAAAAAAUwA=="}},
+    "kth": [-2, -1, 1, 0]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAFMAAAAAAAAAAgA=="}}
+  },
+  {
+   "label": "length 3, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAPC/"}},
+    "kth": [1, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 3, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAIwAAAAAAAAPh/"}},
+    "kth": [0, 1, 2]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAACMAAAAAAAADwPwAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 3, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAPh/"}},
+    "kth": [2, -2, -1, -2]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8L8AAAAAAAD4fwAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 4, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8L8AAAAAAAAIQAAAAAAAAAAAAAAAAAAAAAA="}},
+    "kth": [1, 2, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAACEA="}}
+  },
+  {
+   "label": "length 4, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAMAAAAAAAAAAQAAAAAAAAACAAAAAAAAAAMA="}},
+    "kth": [0, 2, 3]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAMAAAAAAAAAAwAAAAAAAAACAAAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 4, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAwAAAAAAAAACAAAAAAAAA8L8="}},
+    "kth": [-2, -1, -3, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAMAAAAAAAADwvwAAAAAAAACAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "length 5, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAEAAAAAAAAAIQAAAAAAAAABAAAAAAAAAAEAAAAAAAADwPw=="}},
+    "kth": [2, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAIQA=="}}
+  },
+  {
+   "label": "length 5, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAIAAAAAAAAD4fwAAAAAAAPh/AAAAAAAAAAAAAAAAAAAIwA=="}},
+    "kth": [0, 3, 4]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACMAAAAAAAAAAAAAAAAAAAACAAAAAAAAA+H8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "length 5, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAAIwAAAAAAAAACAAAAAAAAA8D8AAAAAAAD4fw=="}},
+    "kth": [-3, 0, 2, -4]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAACMAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA+H8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "length 6, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAgAAAAAAAAPA/"}},
+    "kth": [2, 3, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAABA"}}
+  },
+  {
+   "label": "length 6, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAMAAAAAAAADwPwAAAAAAAACAAAAAAAAAAIAAAAAAAAAIwAAAAAAAAPC/"}},
+    "kth": [0, 1, 5]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/"}}
+  },
+  {
+   "label": "length 6, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAAAAQAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAgAAAAAAAAPC/"}},
+    "kth": [-4, -5, 1, -2]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAABA"}}
+  },
+  {
+   "label": "length 7, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8L8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8D8="}},
+    "kth": [3, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAMAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+  },
+  {
+   "label": "length 7, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPC/AAAAAAAAAMAAAAAAAADwvwAAAAAAAAjAAAAAAAAAAEA="}},
+    "kth": [0, 4, 5, 6]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 7, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAABAAAAAAAAAAAA="}},
+    "kth": [1, 1, 6, -2]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 8, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8L8AAAAAAADwPwAAAAAAAABAAAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvw=="}},
+    "kth": [3, 4, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQA=="}}
+  },
+  {
+   "label": "length 8, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAAD4fw=="}},
+    "kth": [0, 1, 7]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8D8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "length 8, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAEAAAAAAAAAIQAAAAAAAAADAAAAAAAAA8L8AAAAAAAAIQAAAAAAAAADAAAAAAAAACMAAAAAAAADwPw=="}},
+    "kth": [5, 3, 0, -5]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAADAAAAAAAAA8L8AAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAIQA=="}}
+  },
+  {
+   "label": "length 9, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+H8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAIAAAAAAAAD4fwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/"}},
+    "kth": [4, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 9, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA+H8AAAAAAADwvwAAAAAAAAjAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAIAAAAAAAAD4fwAAAAAAAABA"}},
+    "kth": [0, 7, 8]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 9, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAABBAAAAAAAAAAAAAAAAAAADwvwAAAAAAAABAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+    "kth": [-3, -7, 5, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAABBA"}}
+  },
+  {
+   "label": "length 10, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAEAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAwAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8="}},
+    "kth": [4, 5, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8L8AAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 10, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAA8L8="}},
+    "kth": [0, 1, 9]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAA8D8="}}
+  },
+  {
+   "label": "length 10, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAQAAAAAAAAPC/AAAAAAAAAIA="}},
+    "kth": [4, 2, 4, -10]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAPC/AAAAAAAAAIA="}}
+  },
+  {
+   "label": "length 15, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAjAAAAAAAAAAMAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/"}},
+    "kth": [7, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAAAMAAAAAAAAAIwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAAjAAAAAAAAAAMAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8L8AAAAAAADwPwAAAAAAAPA/"}}
+  },
+  {
+   "label": "length 15, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAACAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPh/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/"}},
+    "kth": [0, 7, 8, 14]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAAAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPh/"}}
+  },
+  {
+   "label": "length 15, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAA8D8AAAAAAAAIwAAAAAAAAAAAAAAAAAAAAIAAAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAADwvwAAAAAAAAjAAAAAAAAACMAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAMAAAAAAAADwvwAAAAAAAACA"}},
+    "kth": [2, -9, -2, 3]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [15], "b64": "AAAAAAAACMAAAAAAAAAIwAAAAAAAAAjAAAAAAAAAAMAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+  },
+  {
+   "label": "length 16, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwPwAAAAAAAAAAAAAAAAAACMAAAAAAAAAAgAAAAAAAAABAAAAAAAAAEMAAAAAAAAAAgAAAAAAAAABAAAAAAAAAAMAAAAAAAAAAQAAAAAAAAPA/AAAAAAAA8D8="}},
+    "kth": [7, 8, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAAEMAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAwAAAAAAAAACAAAAAAAAACMAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 16, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAACMAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPh/AAAAAAAA+H8AAAAAAAAAwAAAAAAAAABAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8="}},
+    "kth": [0, 1, 15]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAAAAAAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAgAAAAAAAAPh/AAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAA+H8="}}
+  },
+  {
+   "label": "length 16, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8D8AAAAAAADwPwAAAAAAAACAAAAAAAAAAEAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAMAAAAAAAADwvwAAAAAAAACAAAAAAAAA8D8AAAAAAADwvwAAAAAAAAjAAAAAAAAA8D8="}},
+    "kth": [-10, -1, -1, -12]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [16], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAACAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPC/AAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 17, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8D8AAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAAAEAAAAAAAADwPwAAAAAAAADAAAAAAAAA8L8AAAAAAADwvwAAAAAAAADAAAAAAAAA8L8AAAAAAAAAAA=="}},
+    "kth": [8, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAMAAAAAAAADwvwAAAAAAAADAAAAAAAAAAMAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPC/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQA=="}}
+  },
+  {
+   "label": "length 17, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8D8AAAAAAADwvwAAAAAAAAjAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABBAAAAAAAAA8D8AAAAAAAAIwAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAQAAAAAAAAABAAAAAAAAA8L8AAAAAAADwPwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAgA=="}},
+    "kth": [0, 10, 11, 16]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAACMAAAAAAAAAIwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAEAAAAAAAAAQQA=="}}
+  },
+  {
+   "label": "length 17, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAA8L8AAAAAAAAAQAAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAwAAAAAAAAPh/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPh/AAAAAAAACMAAAAAAAAAAQAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAAAAAAAAAAAAAQQA=="}},
+    "kth": [8, -1, 8, 16]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAAAAAAAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAAABAAAAAAAAA8D8AAAAAAAAAQAAAAAAAABBAAAAAAAAA+H8AAAAAAAD4fw=="}}
+  },
+  {
+   "label": "length 31, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAEEAAAAAAAAAIQAAAAAAAAAAAAAAAAAAAAMAAAAAAAADwPwAAAAAAAPC/AAAAAAAAAMAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAMAAAAAAAAAAgAAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAAAAAAAAAAAAAEAAAAAAAADwPwAAAAAAAACAAAAAAAAAAEAAAAAAAADwvwAAAAAAAPA/AAAAAAAAAIAAAAAAAADwPwAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAhAAAAAAAAA8D8="}},
+    "kth": [15, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAAAMAAAAAAAAAAAAAAAAAAAPC/AAAAAAAAAMAAAAAAAAAAwAAAAAAAAPC/AAAAAAAAAMAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAAAEAAAAAAAADwPwAAAAAAAAhAAAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAAAEAAAAAAAADwPwAAAAAAAAhAAAAAAAAAEEA="}}
+  },
+  {
+   "label": "length 31, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAACMAAAAAAAADwPwAAAAAAAAjAAAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAADAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAABAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAADwvwAAAAAAAACAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAhAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAPA/AAAAAAAA8L8="}},
+    "kth": [0, 23, 24, 30]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAACMAAAAAAAAAAAAAAAAAAAPC/AAAAAAAA8D8AAAAAAADwvwAAAAAAAACAAAAAAAAAAIAAAAAAAADwvwAAAAAAAADAAAAAAAAA8L8AAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAACMAAAAAAAAAAgAAAAAAAAPC/AAAAAAAA8L8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAPA/AAAAAAAACEA="}}
+  },
+  {
+   "label": "length 31, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAEAAAAAAAADwvwAAAAAAAADAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAABAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAADAAAAAAAAA8D8AAAAAAAAAwAAAAAAAAPC/AAAAAAAAAIAAAAAAAAAIwAAAAAAAAPA/AAAAAAAAAMAAAAAAAADwvwAAAAAAAPC/AAAAAAAAAMA="}},
+    "kth": [22, -22, 17, 14]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [31], "b64": "AAAAAAAACMAAAAAAAAAAwAAAAAAAAADAAAAAAAAAAMAAAAAAAAAAwAAAAAAAAADAAAAAAAAA8L8AAAAAAAAAwAAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAA8D8AAAAAAAAAQAAAAAAAAPA/AAAAAAAAAEA="}}
+  },
+  {
+   "label": "length 64, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqFkNEJACEMQ/PZrepobnaO5AgHd1jw0VJ/gpi8mkrfGb9o5bpdl28/uWrCPxv/maM8Z5h37uRGnvxxc+Pdizx62irmgVvl6bfV9O7+69iL5zxyYm9inxfaEDfz"}},
+    "kth": [31, 32, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqNTrENACAMYuxX9rR+pid5gjHRQRSVhUJTKNBRMxZGOTPvjfzJJu5Uz+YHVrAmqHzZG+fcmsbgpOO+N3/cOzE+e0mrPv5T/bf7DQcLN/M="}}
+  },
+  {
+   "label": "length 64, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqFkNEJACEMQ/PpVjrabdaO5AjHgRdobDU/oZDGV4FPsyPqWT7izJzO47zXLj2t2l8+LTo84v59dMNRmuc7Pc+Rx3NO5eKeF/epPL9z47ELv/5P1cueF0/cMZ8="}},
+    "kth": [0, 43, 44, 63]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpjYACDAwyoNBR82A9lNBDgH0AVR+dj6LMnwN+P3R1w2p6APJp+DIDmT7i7GXCIH8DhL3vs7iKXZnAgTh4XzUGAj6keAAMYMZ8="}}
+  },
+  {
+   "label": "length 64, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNp1UTESgCAMy8jIj+Rn8jP6JEdH79TGS5AsvaYlDS1woz/h2KBIfmi9NOXRtB9hOYx/ce7W11WPfhY+qGfzvc535pd5aKzm05H6kw/zyX7zXds/nzn3srhDsX9New+9k+t8+70ArH8zcQ=="}},
+    "kth": [45, 5, -16, 9]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpjYACDAxCKA0oLQGkGcukGCPVhP3YaJg8DONUxENB/ALt6dIDLXHR3ws1twO5OdH041aGJf7AnjhZwgNA/6lFpBgdUGqYeXZwDTR6dj67vgz0AmPMzcQ=="}}
+  },
+  {
+   "label": "length 129, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNqNk0EOgDAIBDl69Eftz+zP4EkePRoTbcIAKpeNCV3YZRW5alfx2HJcTHyNG7t/P7/Jo+Axyecr5oCPRf7QNzxOPd0jedg/9wV/5Rv35x4L9B8b5mrub5jTCz9bcQ/NdQafqnkj9/fpX6nXcHfkhljt/eV3uJ/946FvlX7qmWUFr+Q5+puT8r8YPi9Bt7znOebpBFI+dAA="}},
+    "kth": [64, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNq9UUEKwCAMy9HjfjR/Zn+mT/LocQxGoZldHYP1EtKWNEbgrF4xRYjlqcGUtxeh6jQs3dcS5z5z8qlcnn17fm46kW/yy+/lfpR7lLfm0tb+xc1VnDnW+n236Opjvv83IlueskWef9VHfofbhaPM596dyA/vj3IADkx0AA=="}}
+  },
+  {
+   "label": "length 129, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNqNk8ENQzEIQzly/BuF0bJZGemPUKktkeLw9MvFEiGOMcTsE/mF+7Xjyg/AqosfTsGAc9vzxee5v3voqjrhq3zxXdnnK1Ye9Kz3DfSqT3PX79Gfq2+qw8EPvecBuqPnfZoX1R99WN+/7gXO+2GuBy/4THtK/XhCH0P0zV6fhvJf4KcnzIn2afy3Z+onzQf3Wv/HfAMQemh9"}},
+    "kth": [0, 13, 14, 128]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNq1UskNgDAM85NnN8KjdTMYqSMgEIpUU9MiIB8rp52mwG5pPQDTIOIjLMs/qPPf8oZliWcTR7svEG2/q8PUOz67R0dfmc97U/Ks81ofcbb9QNTztd/xX3jyfZ3yhak+mH5T7/bs6uNYv3svvQNo/hef6UzcAKbXaH0="}}
+  },
+  {
+   "label": "length 129, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNqFUrENwCAM88jYj8hp+QxO6gmVWhopBkOWiFixjQF4y5FrnEv/+jX63QZuWO8h43fN/a/g6cTjtN+yj9C1PA9+5utrHz8vn5UP9hPzUcVIn3zw/XkvcBe5ueBjXRxy9X2OEH6mnG2fcxH4lBfWuPw39ZBrJ347vHvd30PlPv0X4VvpKB+St63fYfJJOYRO2+cIfwCvo13s"}},
+    "kth": [77, 70, 42, 17]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [129], "zlib": "eNpjYAABjgMMKDQDGl8AjY9LPa3oD/vJo2EAp3wDdvXo4ujqCdLEggYCfAYS7SXVfcTKM5DpTxzmczhAw9WeOJqQegYHVJoDjY+uDpd+Yt1DLs3gQJw7OBzIcx8u/xO2FwAhil3s"}}
+  },
+  {
+   "label": "length 300, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNqNlssNxCAMBX3kSEehNDrDJaWElXYXpDwzOFwsCBh/xiZm39HtKefwn7ivnyztOTedm+jx/b57yPd+1rv223m9NtE39vrnOsl1j66rXarvAr9B/4xnkf0hLhove2e/xovysfI8zvlTToLfHezowEnbc5flTc9j/G2fP7WL4h+4H3s/KI7Bnoxz8tOTuA4435/3FOAR7+3CaUv4IQ5aYh/Vm8O5lsz9zG/ID3BBfE1eyst6Cv6MM2+0P8uzcoT9mYbvzxfoD2m/TN6R0Gf+skIdBb7e1teAvHWI/3XmLPRBsUPrLPRj6GMGXGkdGr0X1PfbmR/lrVC9JO92sDt5R5VP7S9T1kRf9cTeJF/r/8GhTj3p052+fwCFOADA"}},
+    "kth": [149, 150, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNrFU7ENwzAM46gxH1mn+bP6pJwQtEADhDAtuku1CJZkUmQc4B0xPgnn65kxnpnrh+irOdXnepi4XFd77+LxvRjrefZBZbVvFPwuDoZ33p1TPlS47vfanXN1uzp3+f6V0enM0bGObuJUeN3rMz7rkDzd5MEmnovvzuczn430N6rn/MzzXL8jBe4mH9+7+SD2yPleUejm+NYj5/xqTzdLf1O8/zbfz8Vj/ZFCHwqfBI7ik75hjX+oecWP3/xX/4Waq3Sj8rN654WOygd1r+ofeQHFcADA"}}
+  },
+  {
+   "label": "length 300, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNqVVksWAyEIY+nSG5WjeTM5Uo/QRUf7DAQsG948nRDDR0UO08ePr3vPx7/O9fWNfv/H1jXGWbbibQM8MYIL5uLPE297i3Edzrw897OvMR0Jj4Y8EMeIbhbru/Ek5+14ac6X7Vs8mt7hODyL+W8dirxjHMwLq0uMs/cL8BqSGtUL8tLt9K6eMe/EsL7Wd9O4jzrou/NlcV8KwaF9Nu/6gvlybozzHKxu6DxBPTXW0+EKqQeN9znels8Zypf0SbOCr+Vz1NXlKOqZnYf0R1eSz5nryfq2kbw6XVk8JfgSryN/zHM3wovMYZdPLfQfeV+V9/IkvMj58d4p7y3N+5XWA+jdtHgPjHwe/vseofVh+Tyjc1/zOvrhfQDvsu9X"}},
+    "kth": [0, 258, 259, 299]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNrllDsOAyEMRCldcqPdo/lm+Eg5QhQpIK3ZtwNNmrgZAf4Otkv5SI1ykVe7Yr5H8SsOP0fSi0X/nuzjPk6Wrj+wgV2kfA7wQ3mqeh34THYWz7xMdUPeHS2Ax/aMKt9xjvuzqT5y4S/l398N4lGczD/9z+TXBe8gkq9kX+n/2tqcUX00RxX6x2KxX0Ue9I+7fZd5yfVRHZQn7R+aZ+qvaW8doAfziVj29orFM+/IhwsUvCEvtJdc+PtTLOfeu9Lf1SO7X2H9osG7Jb0C+qtnFUfla4v+Sa+eb6ed71c="}}
+  },
+  {
+   "label": "length 300, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNqNVkESAyEI4+ixP5Kn+TN5Up/QmW6XjsFs9OKssiAJQc2+I67p3a+5+e97rnMDOxt7u3sf51esdndcI+sZx9c5103En+s50x73T9f7Pg7ikPEGwY/4L3krewNcmB3Zx/WSj+C5nA94UvkzvNn/yDfiVfzFnhfEN/mKvV3hNdZ8yjl9r6McDE/YTxxI3nie4s9Jvr7Xe6kTkmfxO0i9wfeL6Pi4rgg+WV9+xmf6E/xR3QTEi2ceVJ9h/guPk/BJ8kBdMP5Zn7EQPAv9Md2w+kQ8pc676IsGOiT9oYm+VepgkH5lZ3Vc6nCc1Qvi3/y5n6r7uPS5DnoPged81qO8D33/rig8BqlHI3yIe/u2p3VBBuLJ3jP//D+zuAwd"}},
+    "kth": [225, -39, 10, 79]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNrtUTESgDAIY+zoj+rT+Jk+ySd4Dg6lpgFOF5UlBw0hUJEjplUaLEmUj+C2tGjriMf6vBj1w/qyPt6Cor76GTbv6kjPhsb0Or4SX+Ad7Yl4dj4MHfuAd2D+ovdQ517RfxDnHhXcy/quhk94tF99esgv1CFz6Twd3wXp/fgMynyds/rdWAAiXlQvO29K+uh1d6tZDB0="}}
+  },
+  {
+   "label": "length 1000, median kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNqVmD2S5TAIhAkVOpj7iJutbmaONOGGW7Uzz1UP9Kl5Tlz+kYRQ0zSY/b/85/Y90/3+udtKz/FzG57e2/v4Z1x6tjzO38c//y2w5/f6cpj/9xrx/j0/07x5H6/vV7I7v8f9J7893+FZzfPc5/796//XfrNfaN/ZL4NwMZOjyM/3/pzL/u/zuZf/Yo+jYl+c/fVcnu6AU/Q/4M8CcOD79xmfz3xpnivOdpX1HexzEWdrH+d5/wqfjx0h1hPxMaKJ/zi/J1zIOCEc5nEirvJ/ZR9zz0eKDzOPvnhJ8nTAugu++/48TMS9xDvFo53PO9sxgB/Kfu53/yCfwHoWzfxm5/gq47p4ETghPir4Ncj3kJcQj/Oz+JT8ms9nAf7mGa85n9F8xJOKPwr/zf06iqee9YEHab5yxR5PV5xxRftFHWjnfEJ5MPub8gvli6LTKJ6U3lw9fiHeQN0KfIz+sp5/czyoOLuA1zI/ok5J+70AhyW/A65e6w7hx0H5ZX2If7An76fgI4TuXef8hHxrzfnjwzj8tePvn32exjiJpk6Off1T8oKL/JvnmSIf21mPlnrCznxMeYz0tNJ1FIcm8kupy8Q6pCeKXrj362F9IPIS4lroGdSzzTyJeJ+9+WhcxlWJw24dmfk1zvGu6sfC76C3Uc8Kv5X8RH2T1dQBDvZRHIfAH9QVA85nCB2L+rVpz5f36lisb2ZPx9O5YP1F+AQexHxizXrcm32FZt+C8KPiDuspqmeFXaQ7ir6a53Mdan+gM4hfh4v4DdBHU/hX+KX7nXh2+BmPqKu9WV836xPMO97DN+FP5fn8fLnQgaSf/cO+nvX0iuwXAL5IL7X7bc3+S/aH0kfYV1s9fd3t5w4/6/rCgwb5O0QfFPoL1O/EfK50nDqHbt0K+7m6cXaL/1XcCH6m+t9EH1vqr9WMTxd9OdCfT/12n/tCpf6You6bzfwO/rqE/lC6EOuAuef7bDf2sZX+WKDXVd3gPX7APLpE3PmZn4Z/1jcgXZvtoX4pzZP5jPDU7bcXfe893Ja8YM1620S/cTb78lRPrH+o/k31"}},
+    "kth": [499, 500, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrtVztuQzEM06jRQ+4T3Sy+WX2kjBmLAk2Bp2ealBOgS94i+BPJpihaMfv57l92sDZsOp/X2T4f63nbXEf+n+M25n7Q/hzHivMIN3WMLMuHk32768j60PjgJG9t1HDezU8Vf7SviTy1UeO3D43P2X8ba39VfNh9VRyrfKrmi/GqWmdVHuzWaZV/LI+79arirsbx8dp7oNYJ0g+m86/m1QnPd/Grvicm8p7Vjb0Zlyrf1Tr52I/92P+31m3+9bQvzUML/Gz7t+IY2FMc29ynjtm86KecNxPxtOK5TMx7L8btm7yyTVz7Hn/K+e7FffZm/sTR3q9p3ubrf/ssjXOdXIn/tM/BeTzm8fI5TnFt/juP+bnRvU7x4uinxRznHKcFwd2O+1BcA/Gyv8dtjTfKK8MPxUPn89DwhPyzdb5zHHg+A/7z73/HF1IfLda8UHFFeUQ4wDoIMmbxOuEd0Q+LtR4wvqp1d8pX1HSG3gPUL8Qd6a9ax7bWO1RHznAPTb8Yj9B9My4emh/Gn3xfD/EcUVtn/MlWxQvqQ1/rEOJttS9g73S5vjrR0a7xPPtT+w6IkxiX3ruvcZL1HPQF7P1hOsLiUr03TQdf1oGu9S+ZB03VCdPeG5lPndy/F/uvYt+r9t8sH0yXaB4BHux8u/0cq0d0rxbFd8bW/TXNP9G3sr4W++/cB7TQ6ovdX30HVJ142ouo1+z/AX0X4z31puq6Ex48bt/K1031"}}
+  },
+  {
+   "label": "length 1000, quantile kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNqdmUty7CAMRTVk6EEG2Q0sjZ3BkrKEVL1+dlVLHF11MqHiNqDfvfrY7N/ffi3XeK0//bXafF/D8+FWe3/vZ72vbcPv/Xze85773Z97y9/GWd5wvp3vueXzenu9yB6PPOO8/5bT/z375lkvslfYB3ZCPbZbx1kPeZ+3v4F/Nzw3t///esH7KM96P+eCuET7zFrc2T7jwOtD+oZz9jkOgxwT5AUc4X0TcLCK/vN6Ah7aBrwCvr83nGcCby5+gnxD+EHhBfgLeRHi0d9LePF49HxC/ID8aJ/ZBXm85/weeGXm8RXikPgJ+NL7z8cb7Q+8NyGel8B1B71M2Gee5X6eE/6LdiL/UPwovFHc3s9vnm0DcOj1HGeeePKIwJmS08d3gzwX/CzyW7gX7PEF/iM+Jtzg/p7zFOHxC+wc6qAh+M1E3rOcFy/FDzPPR03EO+E68APkUxN5pJp3A69b0b8r5wOsH3de13p5m4hr5JEheI3ieIm633JcXhCnGBcrry8R3yO3J+Z/wH3bH/JKF/Vp0e7l+FH+sTOPBntskT967j/Mp5Anw3vEp+DvS+FZ1UmC50P9MWr1D/Ei9VGkX9s571G9S/ZQfSD29bPWtxOPtyH8azV+wb6un+tx4keFc8xD7n/sl1fePwYcriLORP2OeX3mfSXlabI77hf9Yoj7Yr4K/Rb0VarfoDwq5zRd1Pcrj1/0D8wRiIfx+az1jW3nfabPv2jX+Zn/2yj2ewKfqs5XeZDqFcTd/qz+9/pSP9WKc8Q28ryCcy/Cn1hxfmFiPrqL92wxz+lCvi70reK0izmvmB9X+1g11wm4G+D/nfMo6rXzeME6ZIk6s9fm43L+KPjm2rl9qH/HutPEnEd89yB+rtazyHdq7m4fxsH6mx9xPjuLuKU6HngqxKnlPN12rd4i3D7fFVT9bfl3AKxXV21uoPIezTOwD+ji/pnzPO4Xc1x/zzVq8lCevXat71W80kYRpzDPUvW4/J5D39UG8MgQeo88nwe9qd6eoi9eQu4J8+5Zq5vVXIXyUhu1+/B7jFG+/gVAhEkR"}},
+    "kth": [0, 850, 851, 999]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrtmDtywzAMRFGiVOEit2GOppsJR/IRMkkszwTU44JyJmnkBkOapPBZLECaff7e4kuYP+R9+5a2Jmk/x/dmh799f5b7+d26Nv7ucz6Oz93nO33XZFfS9zlO68juvL4bb2CHJT3BX2RvNw9jF+s7PWLs1+d+E7gIsZ6+08Z4WOKkPwL8HTW8kUQ9GuRDCJzHsV4yD0GvJQQeQ+Qzxc+EX9dxPpEe6I8V8qSN9aX9GUceRf4x2NdEngl/KvxTPiEOBf8S/3R2W1FfxRdR8wfG+aR9HrX9HY5FPpAfZ/1H/ujqTsC8gf9C8E6xvpD+yEdWxDnU/65uqT6E4mnjfMrnS55cj/Gu6va+7hbFOhrH+mHfIXhO5estBL6Ax8u8LPh6l2X/byKeNofral1FnAvepz5glvcIV4pnKO+JFx3qebVuKX0VPpV/0A6oQy7sUHmr+mPCj+prkMcVn52sG9SfK95U/T/xFOFoUXVW9WE25itVlzFvQtwnTOCxwfdM9FtFHpB8pupj8pfE7Vqzt9pPqPsa/U88Jc8XfUfmZXoHyPP0bmCij1Fxw/eFrXYP8BjjoItXK8bDxvch+d5hNb+rewPipPjOgOere0hM9sHF9xOs5+01ffG9I+bsk/cdcZ9XfZlF8XvVvpn6OagXVf7Cderdql3ykpe85CX/U9r7JWekP+SSxn7yHC+uo/8XWOd/bJ9PjrP+vxUX0vesPS7s8ZNxsxf3+S/77Ww8fToOH48MSRE="}}
+  },
+  {
+   "label": "length 1000, several kth",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNqdmTGW4zAMQ1Wq9I3Mm61uJh1pyi232MTvBdQnlEnjNx5boUQQAJnWPj7xuo7/l5/5+nt93k/P3Z/X9/N6/5L7+j5+z9rH86z/ut+XvCfX532In7433Y86vmc9+f97/2k/bb+f59wkft2HrkN5onU6xd9kfVlX431/njy0/XqED8SP4hDWT3nU6zrDaTrHBvHLvt/5/ftnfx5d4w9z7neNJ92XXglPip9OuAg4x9jHRfWIz0Hdp/xMs48B9dH2eFFc99hf6fzo+3RfuA68h3zTAJeGf9Mn9vVJuME6nQa/w6wL+tKBz1CHWh0f8Svyf4M4DG8rrjXvKd75ycfETw7nGm8Pgyt5nvCU8kW8N2re0n1fBl/EY8qXfdU4v0yeNP+I44A4w+hw1LxAfiDxivLJarVfu8/y4njS+bP0/tr7FaxP0mmtDzmXvmpeJb+ScBx7XCm+Eg7amW9DXwh1S3V6LeCXZfgM6r+vWj+S3zE6SL6R6hn994TzaIf8Mmp9pfpC3zCMf211fZJPSb6LdBrOP/neaXxKg/cB56SDrt9zvtn6WscT1M+5fa4z32h1bRi9mDW/kZ9W3U74jMO8O/+z6r4OfYbpxwhv5K8xTqgfqlfb/wzoR+J3+aN+jXQPeeeucYf8Nep+nfCOOkG6BzpD/pDmD/2Qt5zvJHxovevcp8eXOL1NnxXQj5l5Fa2X+gSjP+T7Na9XHOpCGN4ctb+i88G6jT2eML/D8Ng0c5gwdTBqHtS5jatn/f8VxqfcZ/NM4i/0cW4Ouup5IeY5jN9de1xfy/hj03+q36d4qA6xT5+1buC86N73n6gXp74GdO0K03+s2p+4+brGkfzoOOxzoN5tXz+g3ow/dHMn6mv7Onve8Yuda08zPz71cffZ3EzP85k/j+/qwuk6nQvNBxCfba/XHfrdK2rfcBn9ob706zmv8w9OD938x+ALfeG39TJr/ad1+jL93qjzRLimuU6qX5qHO96Yv+NHet/NPZKvibN5ANU1/W5Hv7s5P+PmJuRfsF9sh7pxG//h+td5iMMw/d86w2szfrrFP2ehN+o="}},
+    "kth": [-365, 305, -640, 388]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrtVjFyAzEIpKTkR/HPop9FT0qZ0jOOXZiEYxd0hcdSsyNLQuwu6CxyG/MX9I6P+ffX/3OP/lx03pK40Tz73ecf5YnyQvlE8+i8zeP80TyM1CXyN/M94xfl6dcN5BvxyPzQWfMb9VeD9Yhn5KOC/qP1sKofMj+icwrWr85jHVFfsvsV1CWrG1Yv9t1k+zbStfrOafP+bn+xdYj6KOQ7hurK9mm1jqI61mK/WVEXtO9YXa35/UL9tol9T1h+2fd348bbGPI0wn3yvD9b93HDMcD1LO4gz49iXmy+VR7dfNE4bJ6jee9qP6p6CMmrWm/dupaifoOsy1V1PJp90uUtJ/dflX9V9+47cdY91b5cda7bx6vf91U+j6Y+3fdsLPKj2zf+f8nH8f7H+saNG+sol53fK/I8W5ez4r+Ln6v10juaQ78uCf58Yvs8GrhPybwyXlke2sxHwfs0ia9JfCV9qvJj97H+VOtCSP0i3a1ZZ6wf6D7fV6xe2tTxL14BkO436g=="}}
+  },
+  {
+   "label": "ascending, length 17",
+   "args": {
+    "values": {"$shared": "s4"},
+    "kth": [7, 8, -1]
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "descending, length 17",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAMEAAAAAAAAAuQAAAAAAAACxAAAAAAAAAKkAAAAAAAAAoQAAAAAAAACZAAAAAAAAAJEAAAAAAAAAiQAAAAAAAACBAAAAAAAAAHEAAAAAAAAAYQAAAAAAAABRAAAAAAAAAEEAAAAAAAAAIQAAAAAAAAABAAAAAAAAA8D8AAAAAAAAAAA=="}},
+    "kth": [7, 8, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAFEAAAAAAAAAAQAAAAAAAAPA/AAAAAAAAAAAAAAAAAAAIQAAAAAAAABBAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAALkAAAAAAAAAiQAAAAAAAACRAAAAAAAAAJkAAAAAAAAAoQAAAAAAAACpAAAAAAAAALEAAAAAAAAAwQA=="}}
+  },
+  {
+   "label": "organ pipe, length 17",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAHEAAAAAAAAAYQAAAAAAAABRAAAAAAAAAEEAAAAAAAAAIQAAAAAAAAABAAAAAAAAA8D8AAAAAAAAAAA=="}},
+    "kth": [7, 8, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAIQAAAAAAAABBAAAAAAAAAFEAAAAAAAAAYQAAAAAAAABRAAAAAAAAAEEAAAAAAAAAYQAAAAAAAABxAAAAAAAAAHEAAAAAAAAAgQA=="}}
+  },
+  {
+   "label": "all -0.0 and 0.0 alternating, length 17",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAA=="}},
+    "kth": [7, 8, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAA=="}}
+  },
+  {
+   "label": "ascending, length 300",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpNzTuOFUYQBdAKCQkcEBA8IYQshNCAAfOf5mMbbAyP/x8aYwwYgx+zglrCLKGXMEuoJcwSegmzBIJ3Ajo5fXV1VRHfv71Nn7ZmH/fzBx7gQS54iId5hD/yKI/xODd4gif5E0/xNM/wZ57lOZ7nBV7kJV7mJtvaZFyRGVdlxjWZcV1m/CIzfpUZv8mMGzLjpsz4XWb8ITNuyYw/ZcZtmXFHZizXNiaLcVfPZDHu6Zksxn09k8V4oGeyGA/1TBbjkZ7JYjzWM1mMJ3omi/FUz2QxnumZLMZzPZPFeKFnshgv9UwW45WeyWK81jNZjL52wcbO5GBxMt7Ys7EzOVicjL/s2diZHCxOxlt7NnYmB4uT8bc9GzuTg8XJeGfPxs7kYHEy/rFnY2dysDgZ7+3Z2JkcLE7GB3s2diYHi5Px0Z6NncnB4mT8a8/GzuRgcTI+2bOxMzlYnIz/7NnYmRwsTsZnezZ2JgeLk/HFno2dycHiZPxvz8bO5GBxMlZr93PBDTYu2blicpuDOyzucnKP8dV9LrjBxiU7V0xuc3CHxV1O7jG23OeCG2xcsnPF5DYHd7baN5mHIec="}},
+    "kth": [149, 150, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpVzcmNFVYQBdBasmTBggWLL4QshBBqM5jR8MDMGPjMgxkes22mpiOoEDqEF0KHUCF0CC+EDsGy/tlQm6Orq6uK+P92LsTP11bs4m7u4V7u44L7eYC/8CAP8TCPcI2/8iiP8ThP8Dee5Cme5hme5Tn+zvO8wLYyGRdlxiWZ8YfMuCwzrsiMqzLjmsy4LjNuyIybMuOWzPhTZtyWGXdkxl2ZsVzZmCzGPT2TxbivZ7IYD/RMFuOhnsliPNIzWYzHeiaL8UTPZDGe6pksxjM9k8V4rmeyGH/pmSzGCz2TxXipZ7IYr/RMFuO1nsli9JULNnYmB4uT8caejZ3JweJkvLVnY2dysDgZ7+zZ2JkcLE7Ge3s2diYHi5PxwZ6NncnB4mR8tGdjZ3KwOBmf7NnYmRwsTsbf9mzsTA4WJ+MfezZ2JgeLk/GvPRs7k4PFyfhsz8bO5GBxMr7Ys7EzOVicjK/2bOxMDhYn45s9GzuTg8XJ+G7Pxs7kYHEy1lfu5oJrbFyyc53JTQ5usbjNyR3GD/+54Bobl+xcZ3KTg1ssbnNyh7HhPxdcY+OSnetMbnJwa6P9B6L/Iec="}}
+  },
+  {
+   "label": "descending, length 300",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNo1zUluUEcUBdA3ZOhBBgwYlBBCKELINCEhNH70EAg49D0FIaEJISYreEvwEmoJXkItwUv4S/ASAHH8J0e37r96EV+/rf/zGzG4yeIGO9eZXGXjCoM7n7+7cJuTWxzcZHGDnetMrrJxhcGdDfe5zcktDm6yuMHOdSZX2bjC2L37n3scLHYmG4PLJ3sOFjuTjcHlX3sOFjuTjcHloz0Hi53JxuDyjz0Hi53JxuDywZ6Dxc5kY3B5b8/BYmeyMbi8s+dgsTPZGFze2nOw2JlsDC5/23Ow2JlsDC5/2XOw2JlsDC5v7DlY7Ew2Bpc/7TlY7Ew2BpfX9hwsdiYbg8srew4WO5ONwaXbc7DYmWyM3d1L/zMZnC/0TAbncz2TwflMz2RwPtUzGZxP9EwG52M9k8H5SM9kcD7UMxmcD/RMBud9PZPBeU/PZHDe1TMZnHf0TAbnH3omg3Ndz2Tsvt+WWbdk1u8y66bMuiGzfpNZ12XWNZl1VWZdkVmXZdYlmXVRZl2QWedlVsq7rvEcz/IMT/NXnuIv/Jkn+RNP8DiP8ShXeYSH+SMP8SAPcD8b93Evf+AK9zC4sybHFxE2Iec="}},
+    "kth": [149, 150, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNo11E2OlUUUBuAzZNgDBgwc3BhiiDHkKigKSheo/ApeFVGRn+JfVODSKzhL6CXUEnoJZwm9hFpCLwHNfW5NnrzfmzffpFIR/53+pP1PtJ83xtHuxpCPcYfHeYIfcMEPeZIf8RQ/5ic8zSU/5Wc8w7P8nF/wHL/kVzzPC/ya3/Aid9k2JuOSzLgsM76VGd/JjO9lxhWZcVVmXJMZ12XGDZlxU2b8IDNuyYzbMuNHmbFyD5gsxk96JouxvT9OyrX9/os9k8W4o2eyGL/qmSzGXT2TxfhNz2QxftczWYw/9EwW456eyWL8qWeyGPf1TBbjgZ7JYjzUM1mMR3omi9E3LtjYmRwsTsZjezZ2JgeLk+EdWmzfIyYHa5v37OV4as/GzuRgcTKe2bOxMzlYnIzn9mzsTA4WJ+OFPRs7k4PFyXhpz8bO5GBxMv6yZ2NncrA4Ga/s2diZHCxOxt/2bOxMDhYn4x97NnYmB4uT8a89GzuTg8XJeG3Pxs7kYHEy3tizsTM5WJyMt/Zs7EwOFidjvXGHCy7ZuGLnmsl9Dh6weMjJI8Y7/+eCSzau2Llmcp+DBywecvKI4T3Z4YJLNq7YuWZynwd77T1X2yHn"}}
+  },
+  {
+   "label": "organ pipe, length 300",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpd1klOVGEUxfEzdMjAAQMHFUMMMcQgIiIiPPoe7PvmyUruUmopdym1BJbgoP7HmMPkx82liqr33eaT/v+52+WXYc49XMD7uIgPcIIPcQkf4TI+xhV8gqv4FNfwGa7jc9zAF7iJL3ELX+E2vsYd3MVhbqH2iFH7xKgDYtQhMeqIGHVMjDohRp0So86IUefEqAti1CUx6ooYdU2MuiFGvZk7YGGj3pLHwka9I4+FjXpPHgsb9YE8FjbqI3ksbNQn8ljYqM/ksbBRX8hjYaO+ksfCRn0jj4WN+k4eCxv1gzwWNuoneSxs1C/yWNio3+SxsFHj3AkOOGLhFBtnqD+8HgccsXCKjTPULa/HAUcsnGJHXPH3Q7yf338W/38an2+Mz+/v4+83i+8/jeczxvPz8/Tz7Xj+Pg+fT8f5+Tx9vh3n73pwfXTUj+vJ9dVRf65H12dH/bqeXd8d9e9+cH909I/7yf3V0X/uR/dnR/+6n93fHf3veeD50DE/PE88Xzrmj+eR51PH/PI883zrmH+eh56PHfPT89Tz9d+8vYl5fB3z+irm+WXM+4vYB+exL85in5zGvjmJfXQc++oo9tlh7LuD2If7sS/3Yp8OsW93Yh9vx77ein2+Gft+I+4D63FfWIv7xGrcN1biPrIc95WluM9M4r6zGPehhbgv+f50t/sXlO736Q=="}},
+    "kth": [149, 150, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNrF0MtOlEEQxfFaunTBwoULQowhxhgF7zca5SICioM645VPnqQeZR6lHoVH8BEMmf8h6ROIOBu/zS+nu7+q6o44/X6vRfcpX2ksmFq/al7D67hwwfoiLllesPWbeAdv4y1ctnM3zL/9dxfXLN/DFVzF+/gAH+IjfIxP8Ck+w+f4Al9a/zZnn9UL5r5sf/Vdn5lvyJjbZMwtMuYmGXODjPmajPmKjLlu/Zv5v+bZwQ8zG6bW35IxdskYe2SMfTLGOzLGezLGAX0xsQ7On+vs3Lzz7dh8+5eb7+weNl8yV2GMmHPUZ+1rXf/lqLfMOOxtn8hmfaSO2TCwqJOqd/hv59RHc6RZmusz5zCxMMbsj+c7rz457i3Vm3B+cn7WuZz0lhlfehsmlva/so+JhfGNfUwsjO/sY2Jh/GAfEwvjJ/uYWBhH/fztqF8v+091VLesr+bQXGVz6x66V9m99Q56l7J30zvqXcveXfOn5td9hpmL2HDAxCkWnmD84n9sOGDiFMty2vlm9VT/xPpPbb7B5td9dL/y+6uu+hzzHzYcMC03O6//VU/np2Ydtz9L0Pfp"}}
+  },
+  {
+   "label": "all -0.0 and 0.0 alternating, length 300",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNrtx6EBAAAIwKCd7ulmsxUadUzu7u7u/voCoNNLAQ=="}},
+    "kth": [149, 150, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [300], "zlib": "eNpjYACDBgZUmmGUP8of5Y/yBxmfYTQ8Rvmj/FH+UOEDAPTxSwE="}}
+  },
+  {
+   "label": "ascending, length 1000",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNpN1zcMM0GZBuApKV1QuKBYIYSsE0JLNkcasslLuDuTh2zykk0esuGOY0uXU7rc0uWULrd0uaXLLV2C9D8F2zz76dOrT285Ifz7t7zDT3zBS7jiS7nmy9jw5XwFX8kN/4Ov4qvZ8jV8LV/H1/MNfCPfxC3fzP/kW/hWvo1v5zsYX5gZ3mlmeJeZ4d1mhveYGd5rZnifmeH9ZoadmeEDZoYPmhk+ZGb4sJnhI2aGj5oZPmZm6F4YmVkZPm7PzMrwCXtmVoZP2jOzMnzKnpmV4b/smVkZ/tuemZXhf+yZWRn29sysDJ+2Z2Zl+Iw9MyvDZ+2ZWRk+Z8/MyvB5e2ZWhi/YM7MyfNGemZUhvbBhZGJmYeXM8CV5RiZmFlbODF+WZ2RiZmHlzPAVeUYmZhZWzgxflWdkYmZh5czwNXlGJmYWVs4MX5dnZGJmYeXM8A15RiZmFlbODAd5RiZmFlbODN+UZ2RiZmHlzPAteUYmZhZWzgzflmdkYmZh5czwHXlGJmYWVs4M35VnZGJmYeXM8D15RiZmFlbODN+XZ2RiZmHlzNC/cMWGLSM7JvbMHFg4snLizIXhB+6zYcvIjok9MwcWjqycOHNh+KH7bNgysmNiz8yBhSMrJ85cGH7kPhu2jOyY2DNzYOHIyokzF4Yfu8+GLSM7JvbMHFg4snLizIXhJ+6zYcvIjok9MwcWjqycOHNh+Kn7bNgysmNiz8yBhSMrJ85cGH7mPhu2jOyY2DNzYOHIyokzF4aj+2zYMrJjYs/MgYUjKyfOXBh+7j4btozsmNgzc2DhyMqJMxeGX7jPhi0jOyb2zBxYOLJy4syF4Zfus2HLyI6JPTMHFo6snDhzYfiV+2zYMrJjYs/MgYUjKyfOXBh+7T4btozsmNgzc2DhyMqJMxeG37jPhi0jOyb2zBxYOLJy4syF4bfus2HLyI6JPTMHFo6snDhz4b8evi+e+1xxzYYbttwycseOeyYe2PPIzBMHnll44cgrK2+ceOfMBxc+GX6nP1dcs+GGLbeM3LHjnokH9jwy88SBZxZeOPLKyhsn3jnzwYVPht/rzxXXbLhhyy0jd+y4Z+KBPY/MPHHgmYUXjryy8saJd858cOGT4Q/6c8U1G27YcsvIHTvumXhgzyMzTxx4ZuGFI6+svHHinTMfXPhk+KP+XHHNhhu23DJyx457Jh7Y88jMEweeWXjhyCsrb5x458wHFz4Z/qQ/V1yz4YYtt4zcseOeiQf2PDLzxIFnFl448srKGyfeOfPBhU+GP+vPFddsuGHLLSN37Lhn4oE9j8w8ceCZhReOvLLyxol3znxw4ZPhL/pzxTUbbthyy8gdO+6ZeGDPIzNPHHhm4YUjr6y8ceKdMx9c+GQ46c8V12y4YcstI3fsuGfigT2PzDxx4JmFF468svLGiXfOfHDhk+Gv+nPFNRtu2HLLyB077pl4YM8jM08ceGbhhSOvrLxx4p0zH1z4ZPib/lxxzYYbttwycseOeyYe2PPIzBMHnll44cgrK2+ceOfMBxc+Gf5Xf664ZsMNW24ZuWPHPRMP7Hlk5okDzyy8cOSVlTdOvHPmgwufDP+nP1dcs+GGLbeM3LHjnokH9jwy88SBZxZeOPLKyhsn3jnzwYVPhr/rzxXXbLhhyy0jd+y4Z+KBPY/MPHHgmYUXjryy8saJd858cOGT4f/154prNtyw5ZaRO3bcM/HAnkdmnjjwzMILR15ZeePEO2c+uPDJ8A/9ueKaDTdsuf1H/CdcGYUE"}},
+    "kth": [499, 500, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNpV1zfMM0sVBuApKV1QuKBYIYQshNCSTbxDNnnJJs8lmrxkk4ds4t3S5ZYut3Q5pcstXU7pcsuvBPQ/DdM8enV09OqUE8L/3vJc+P8Xn/EirvhirvkSNnwpX8aXc8NX8JV8FVu+mq/ha/k6vp5v4Bu55Zv4Zr6Fb+Xb+HY+x/jMzPAOmeGdMsO7ZIZ3ywzvkRneKzO8T2bYyQzvlxk+IDN8UGb4kMzwYZnhIzLDR2WG7pmRmYXhY+bMLAwfN2dmYfiEOTMLwyfNmVkYPmXOzMLwaXNmFobPmDOzMOzNmVkYPmvOzMLwOXNmFobPmzOzMHzBnJmF4YvmzCwMXzJnZmH4sjkzC0N6ZsPIxMyRhZXhefuMTMwcWVgZvmKfkYmZIwsrw1ftMzIxc2RhZfiafUYmZo4srAxft8/IxMyRhZXhG/YZmZg5srAyfNM+IxMzRxZWhoN9RiZmjiysDN+yz8jEzJGFleHb9hmZmDmysDJ8xz4jEzNHFlaG79pnZGLmyMLK8D37jEzMHFlYGb5vn5GJmSMLK8MP7DMyMXNkYWXon7liw5aRHRN7Zg4cObFwZuXC8EP9bNgysmNiz8yBIycWzqxcGH6knw1bRnZM7Jk5cOTEwpmVC8OP9bNhy8iOiT0zB46cWDizcmH4iX42bBnZMbFn5sCREwtnVi4MP9XPhi0jOyb2zBw4cmLhzMqF4Wf62bBlZMfEnpkDR04snFm5MPxcPxu2jOyY2DNz4MiJhTMrF4ajfjZsGdkxsWfmwJETC2dWLgy/0M+GLSM7JvbMHDhyYuHMyoXhl/rZsGVkx8SemQNHTiycWbkw/Eo/G7aM7JjYM3PgyImFMysXhl/rZ8OWkR0Te2YOHDmxcGblwvAb/WzYMrJjYs/MgSMnFs6sXBh+q58NW0Z2TOyZOXDkxMKZlQvD7/SzYcvIjok9MweOnFg4s3Lhfz++z777XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/N79XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/MH9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/NH9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/Mn9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/Nn9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/MX9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4x/NX9XHHNhhu23DJyx457Jh7Y88jMEweeOfLCiVcW3jjzzsoHFz4xnNzPFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPD39zPFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPD393PFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPDP9zPFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPDP93PFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPDv9zPFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPDv93PFddsuGHLLSN37Lhn4oE9j8w8ceCZIy+ceGXhjTPvrHxw4RPDC+7nims23LDl9oX4H2WRhQQ="}}
+  },
+  {
+   "label": "descending, length 1000",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNo1zznMw0gZBuApU7qgSEExQghFCCHvcoVzh2WBcJs73LPsAuE2d7iHO9wuU7pM6TKly5QuU7pMmTIlIJ7fzaN3Pn969YXw32/97/Q/Qs0VI5esuGDg41//984bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMc/3c8bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMc/3M8bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMff3c8bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMff3M8bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMdf3c8bZ1458cKRZw48seeRHQ8s3LPljplbNtwwcc2aK0YuWXHBwMfB/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzF/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzZ/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzJ/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzR/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzB/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPze/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfPzO/bxx5pUTLxx55sATex7Z8cDCPVvumLllww0T16y5YuSSFRcMfBT388aZV068cOSZA0/seWTHAwv3bLlj5pYNN0xcs+aKkUtWXDA83f1b93LiyIE9Oxa2zGyYWDOyYuD9N/o5ceTAnh0LW2Y2TKwZWTHw/mv9nDhyYM+OhS0zGybWjKwYeP+Vfk4cObBnx8KWmQ0Ta0ZWDLz/Uj8njhzYs2Nhy8yGiTUjKwbef6GfE0cO7NmxsGVmw8SakRUD7z/Xz4kjB/bsWNgys2FizciKgfe9fk4cObBnx8KWmQ0Ta0ZWDLz/TD8njhzYs2Nhy8yGiTUjKwbef6qfE0cO7NmxsGVmw8SakRUD7z/Rz4kjB/bsWNgys2FizciKgfcf6+fEkQN7dixsmdkwsWZkxcD7j/Rz4siBPTsWtsxsmFgzsmLg/Yf6OXHkwJ4dC1tmNkysGVkx8P4D/Zw4cmDPjoUtMxsm1oysGHhv9XPiyIE9Oxa2zGyYWDOyYnjq/b4+9izMTIwMnL9nnz0LMxMjA+fv2mfPwszEyMD5O/bZszAzMTJw/rZ99izMTIwMnL9lnz0LMxMjA+dv2mfPwszEyMB5Z589CzMTIwPnb9hnz8LMxMjA+ev22bMwMzEycP6affYszEyMDJxfts+ehZmJkYHzS/bZszAzMTJw/qp99izMTIwMnF+0z56FmYmRgXO2z56FmYmR4WnvK/5nYuD4ZXMmBo5fMmdi4PhFcyYGjl8wZ2Lg+HlzJgaOnzNnYuC4NWdi4PhZcyYGjp8xZ2Lg+GlzJgaOnzJnYuD4SXMmBo6fMGdi4PhxcyYGjo05E8PT+8dklo/KLB+RWT4ss3xIZvmgzPIBmWUjs7xfZnmfzPJemeUFmeU9MsvzMsu7ZZYkP/kc38V38h18O9/Gt3LNt/DNfBPfyDfwWT7Dmq/n6/harvgavpqvYuQrueQrWHHBwPtzcvgP3uGFBA=="}},
+    "kth": [499, 500, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNo11zfs+1oZBuAz3tEDQwYGCyEUIYRMD/Ueeuimh34uNXTTQz/0UK/HjB4zesx4xoweM3rM6DEjiN/z9/Lo1atPn77JOiH876t+H8P/vx9yef7JID/Hii/hii9lzZfx5XwF13wlX8VXs+Fr+Fq+jq/nG/hGvokbvplv4Vv5Nr6d7+DzjE9mhnfKDO+SGd4tM7xHZnivzPA+meH9MsNWZviAzPBBmeFDMsOHZYaPyAwflRk+JjO0T0ZmFoaP65lZGD6hZ2Zh+KSemYXhU3pmFoZP65lZGD6jZ2Zh+KyemYVhp2dmYficnpmF4fN6ZhaGL+iZWRi+qGdmYfiSnpmF4ct6ZhaGr+iZWRjSkzUjEzMHFs4ML5hnZGLmwMKZ4avmGZmYObBwZviaeUYmZg4snBm+bp6RiZkDC2eGb5hnZGLmwMKZ4ZvmGZmYObBwZviWeUYmZg4snBn25hmZmDmwcGb4tnlGJmYOLJwZvmOekYmZAwtnhu+aZ2Ri5sDCmeF75hmZmDmwcGb4vnlGJmYOLJwZfmCekYmZAwtnPvtq//HIxMyBhfOz/373ZMWaDSNbJnbM7DlwZOHEmQvDj+xnzYaRLRM7ZvYcOLJw4syF4cf2s2bDyJaJHTN7DhxZOHHmwvAT+1mzYWTLxI6ZPQeOLJw4c2H4qf2s2TCyZWLHzJ4DRxZOnLkw/Mx+1mwY2TKxY2bPgSMLJ85cGH5uP2s2jGyZ2DGz58CRhRNnLgy/sJ81G0a2TOyY2XPgyMKJMxeGg/2s2TCyZWLHzJ4DRxZOnLkw/NJ+1mwY2TKxY2bPgSMLJ85cGH5lP2s2jGyZ2DGz58CRhRNnLgy/tp81G0a2TOyY2XPgyMKJMxeG39jPmg0jWyZ2zOw5cGThxJkLw2/tZ82GkS0TO2b2HDiycOLMheF39rNmw8iWiR0zew4cWThx5sLgHV6zYXyWX7RfTuyY2XPgyMKJM5dn7//85HOsuGLNNRtuGLllyx0T9+x4YOaRPU8ceObICwuvnHjjzDsXPhj+4H5WXLHmmg03jNyy5Y6Je3Y8MPPInicOPHPkhYVXTrxx5p0LHwx/dD8rrlhzzYYbRm7ZcsfEPTsemHlkzxMHnjnywsIrJ944886FD4Y/uZ8VV6y5ZsMNI7dsuWPinh0PzDyy54kDzxx5YeGVE2+ceefCB8Of3c+KK9Zcs+GGkVu23DFxz44HZh7Z88SBZ468sPDKiTfOvHPhg+Ev7mfFFWuu2XDDyC1b7pi4Z8cDM4/seeLAM0deWHjlxBtn3rnwwfBX97PiijXXbLhh5JYtd0zcs+OBmUf2PHHgmSMvLLxy4o0z71z4YPib+1lxxZprNtwwcsuWOybu2fHAzCN7njjwzJEXFl458caZdy58MBzdz4or1lyz4YaRW7bcMXHPjgdmHtnzxIFnjryw8MqJN868c+GD4e/uZ8UVa67ZcMPILVvumLhnxwMzj+x54sAzR15YeOXEG2feufDB8A/3s+KKNddsuGHkli13TNyz44GZR/Y8ceCZIy8svHLijTPvXPhg+Kf7WXHFmms23DByy5Y7Ju7Z8cDMI3ueOPDMkRcWXjnxxpl3Lnww/Mv9rLhizTUbbhi5ZcsdE/fseGDmkT1PHHjmyAsLr5x448w7Fz4Y/u1+Vlyx5poNN4zcsuWOiXt2PDDzyJ4nDjxz5IWFV068ceadCx8M/3E/K65Yc82GG0Zu2XLHxD07Hph5ZM8TB5458sLCKyfeOPPOhQ8G7+vnWHHFmmtuXoz/BbZ0hQQ="}}
+  },
+  {
+   "label": "organ pipe, length 1000",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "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"}},
+    "kth": [499, 500, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrt1EmOHUUQxvFYsnwLL1iwSCGEEEKowMyT08wzxWzmhG56wHS7aGYzOI9QR8gj1BHyCHWEOkIdAaH+R0v5iRYtJLCR/DY/RU4ROdQz+/O3XrDm5/EtkQbR2zfirXgbnjulPeDtEp+T9jvxXrwH78a7ZNwd4t/N6/CCxPfh/XgeH8AH8SF8GB/BR/ExfByfwCfxKckf/2Ge86fUfdb8nvfisflFYswvEGN+nhjzc8SYnyXG/Awx5qeJMV+U/FG8XvW8dGy91MYZ7WVitFeI0V4lRnuNGO11YrQ3iNH6YyNmrGhv0o8ZK9pb9GPGivY2/Zixor1DP2asaO/Sjxkr2nv0Y8aK9j79mLGice4R8yW5jw9urHM5uaf/+H1c7/s4uQdcvmAeFsyYMGJAw+Vz5mPBjAkjBjRcEvOxYMaEEQOaz/uM8RjRsH5KP0Y0rJ/QjxEN68f0Y0TD+hH9GNGwfkg/RjSsch9RvHk/N8b92Bb73yfe5Xxoz9vs/0vmYdppxxeMe8wXvT1tteM9Pmu+TJ3hq7+Oq7djkfYF7TLzMLJO8tj7/Vw8D/VV9lMw77Xjk7ezr4hhq13HxOrng5X2xLpxu72viovXyf4S46LHp5yL13fquWDZbg17kmdb6uXeIhrjjXjZbjXud/H+3XZ8weyxv4ed9lyrv0Nvx7jb1hN223tZGFd32vq9Dl83q/4+d9t34Pfv7V6/n9vJeey39em78jqr1Onn5PWefMdyLn6ufv/+Hvx9+Xvxc1rkXZ18F/vtufp3Eg5p/5p5tCficMC6xJE4oTE/H7TrVTFfbtcvksdwod1Yr9CesRy0dXh9kTwLcfW6aQ9XWIc4HbaxXWnnF6mrHLb7rX4+Urfv62S/Un+UeVnP86Ctz/P6+S9Sb5H9RtlvFJOYfR3R2yvawLpD294Nbf9Gxi0ybiPtkXjE/pTYx004YBaL6OOS6Ossnucb6sbq+yJePQ9xwg4jFnGU8b6+59vgLPkGyev9XtdG1vd9eD1Z1vH6Jt+f5/X5ng/tiDwYsMOI/dG/s57XmY5aB8w4YvF5Z+z3dao44yJ6+yrat63DT9SLPUbsMOAGDdcfyYszVpyw4IgZB0zYY8QOA27QcP2B/DhjxQkLjphxwIQ9Ruww4AYN1+/JjzNWnLDgiBkHTNhjxA4DbtBw/Y78OGPFCQuOmHHAhD1G7DDgBg1X3tGCM1acsOCI2d8fJuwxYocBNz6f9zdiwQkrzrj4e/X3+zPrYcAOI/aYcMCMIxacsOKMC65oV8mPATuM2GPC4aqcg7QnmRdl3SB5vY5V6pxlH5Psc5RzGOScejnHTs7Zz93vYZV7muUeJ7lnv3d/Bzf/x27+j/2f/sf8ux2x4IQVZ1z8O/Xv9hf2gQE7jNhjwgEzjlhwwoozLrii/Up+DNhhxB4TDphxxIITVpxxwRXtN/JjwA4j9phwwIwjFpwkHmX8IOv1kq+Terw+r3eV/cyy30nOY5TzGuQ8eznvTu7D78fva5X7nOW+J3kPo7yXQd5TL++tk/fo79Pf6yrveZb3Psn34N+H30vFGRc/Vz/n38mLATuM2GPCATOOWHDCKnGR8VnWS5IvSj1B6vX6V9nfLPv3OmZcfJ6vc411MUjs/avM9/V8fCfGa/EP2rogsg=="}}
+  },
+  {
+   "label": "all -0.0 and 0.0 alternating, length 1000",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrtxzEBAAAIwKBFN7q3GYSPOiZ3d3d3d3d3d3d3d3d3d/eHX23E+gE="}},
+    "kth": [499, 500, -1]
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1000], "zlib": "eNrt0LENADAMwzCdntMLdOsD6UIvAlfX3fQ2ZmZmZmZmZl5z/mBmZmZmZmb+7wM6PPoB"}}
+  }
+ ]
+}

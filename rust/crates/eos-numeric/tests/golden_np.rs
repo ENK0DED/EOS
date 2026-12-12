@@ -632,6 +632,30 @@ fn the_stable_argsort_is_that_of_numpy() -> Result<(), Error> {
     Ok(())
 }
 
+#[test]
+fn a_partition_with_several_kth_moves_the_values_like_numpy() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("numeric/numpy_partition")?.calls {
+        let mut values = floats(call, "values")?;
+        let kth: Vec<isize> = call
+            .arg("kth")?
+            .as_list()?
+            .iter()
+            .map(|k| k.as_i64().map(|k| isize::try_from(k).expect("a kth fits")))
+            .collect::<Result<_, _>>()?;
+        let outcome = match np::partition(&mut values, &kth) {
+            Ok(()) => Ok(Value::from(values.as_slice())),
+            Err(error @ np::PartitionError::OutOfBounds { .. }) => {
+                Err(Exception::new("ValueError", error.to_string()))
+            }
+            Err(np::PartitionError::OneKth) => panic!("the case has two or more kth"),
+        };
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Returns the int32 array of the given values.
 fn int32s(values: &[i32]) -> Value {
     Value::from(Array::from_i32(&[values.len()], values))

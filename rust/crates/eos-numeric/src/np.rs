@@ -1199,6 +1199,271 @@ pub fn argsort_stable(values: &[f64]) -> Vec<usize> {
     order
 }
 
+/// The size of numpy's stack of pivots between the kth of one partition
+/// (`NPY_MAX_PIVOT_STACK` of `npy_partition.h`).
+const MAX_PIVOT_STACK: usize = 50;
+
+/// Why [`partition`] cannot give numpy's order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PartitionError {
+    /// A kth outside `-len..len`: numpy raises `ValueError("kth(=k) out of bounds (len)")`
+    /// with the kth after adding `len` to a negative one.
+    OutOfBounds {
+        /// The kth as numpy names it.
+        kth: isize,
+        /// The length of the array.
+        len: usize,
+    },
+    /// One kth: numpy hands that partition to the SIMD quickselect of x86-simd-sort
+    /// (`quickselect_dispatch`), whose order of equal values is not ported.
+    OneKth,
+}
+
+impl std::fmt::Display for PartitionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::OutOfBounds { kth, len } => write!(f, "kth(={kth}) out of bounds ({len})"),
+            Self::OneKth => write!(f, "a partition with one kth is not ported"),
+        }
+    }
+}
+
+impl std::error::Error for PartitionError {}
+
+/// numpy's order of float64 for sorting: `a < b`, and every number before NaN
+/// (`DOUBLE_LT` of `npysort_common.h`).
+fn sort_less(a: f64, b: f64) -> bool {
+    a < b || (b.is_nan() && !a.is_nan())
+}
+
+/// The stack of pivots that the partitions for several kth share.
+struct Pivots {
+    stack: [isize; MAX_PIVOT_STACK],
+    len: usize,
+}
+
+impl Pivots {
+    /// `store_pivot`: keeps a pivot at or above the kth, the kth itself also on a full
+    /// stack (in place of the top).
+    fn store(&mut self, pivot: isize, kth: isize) {
+        if pivot == kth && self.len == MAX_PIVOT_STACK {
+            self.stack[self.len - 1] = pivot;
+        } else if pivot >= kth && self.len < MAX_PIVOT_STACK {
+            self.stack[self.len] = pivot;
+            self.len += 1;
+        }
+    }
+}
+
+/// Returns the element at a position that the algorithm keeps in `0..len`.
+#[allow(clippy::cast_sign_loss)]
+fn at(position: isize) -> usize {
+    position as usize
+}
+
+/// `median3_swap_`: puts the median of `low`, `mid` and `high` at `low` and the lowest
+/// of them at `low + 1`.
+fn median3_swap(v: &mut [f64], low: isize, mid: isize, high: isize) {
+    if sort_less(v[at(high)], v[at(mid)]) {
+        v.swap(at(high), at(mid));
+    }
+    if sort_less(v[at(high)], v[at(low)]) {
+        v.swap(at(high), at(low));
+    }
+    if sort_less(v[at(low)], v[at(mid)]) {
+        v.swap(at(low), at(mid));
+    }
+    v.swap(at(mid), at(low + 1));
+}
+
+/// `median5_`: the position of the median of the five values, after its swaps.
+fn median5(v: &mut [f64]) -> isize {
+    for (a, b) in [(1, 0), (4, 3), (3, 0), (4, 1), (2, 1)] {
+        if sort_less(v[a], v[b]) {
+            v.swap(a, b);
+        }
+    }
+    if sort_less(v[3], v[2]) {
+        if sort_less(v[3], v[1]) { 1 } else { 3 }
+    } else {
+        2
+    }
+}
+
+/// `unguarded_partition_`: moves the values below the pivot to the left of `ll` and
+/// those above it to the right of `hh`.
+fn unguarded_partition(v: &mut [f64], pivot: f64, ll: &mut isize, hh: &mut isize) {
+    loop {
+        loop {
+            *ll += 1;
+            if !sort_less(v[at(*ll)], pivot) {
+                break;
+            }
+        }
+        loop {
+            *hh -= 1;
+            if !sort_less(pivot, v[at(*hh)]) {
+                break;
+            }
+        }
+        if *hh < *ll {
+            break;
+        }
+        v.swap(at(*ll), at(*hh));
+    }
+}
+
+/// `median_of_median5_`: the position of the median of the medians of blocks of five.
+fn median_of_median5(v: &mut [f64]) -> isize {
+    let nmed = v.len() / 5;
+    for i in 0..nmed {
+        let subleft = 5 * i;
+        let m = median5(&mut v[subleft..subleft + 5]);
+        v.swap(subleft + at(m), i);
+    }
+    #[allow(clippy::cast_possible_wrap)]
+    let nmed = nmed as isize;
+    if nmed > 2 {
+        introselect(&mut v[..at(nmed)], nmed / 2, None);
+    }
+    nmed / 2
+}
+
+/// `dumb_select_`: a selection sort of the first `kth + 1` positions.
+fn dumb_select(v: &mut [f64], kth: usize) {
+    for i in 0..=kth {
+        let mut minidx = i;
+        let mut minval = v[i];
+        for (k, &value) in v.iter().enumerate().skip(i + 1) {
+            if sort_less(value, minval) {
+                minidx = k;
+                minval = value;
+            }
+        }
+        v.swap(i, minidx);
+    }
+}
+
+/// `introselect_` of numpy's `selection.cpp` for float64, with every comparison and
+/// swap in its order (also its check for the last position, which runs to the end of
+/// the array rather than of the part still unsorted).
+fn introselect(v: &mut [f64], kth: isize, mut pivots: Option<&mut Pivots>) {
+    #[allow(clippy::cast_possible_wrap)]
+    let num = v.len() as isize;
+    let mut low: isize = 0;
+    let mut high: isize = num - 1;
+    if let Some(stack) = pivots.as_deref_mut() {
+        while stack.len > 0 {
+            let top = stack.stack[stack.len - 1];
+            if top > kth {
+                high = top - 1;
+                break;
+            } else if top == kth {
+                return;
+            }
+            low = top + 1;
+            stack.len -= 1;
+        }
+    }
+    if kth - low < 3 {
+        dumb_select(&mut v[at(low)..at(high + 1)], at(kth - low));
+        if let Some(stack) = pivots {
+            stack.store(kth, kth);
+        }
+        return;
+    } else if kth == num - 1 {
+        let mut maxidx = low;
+        let mut maxval = v[at(low)];
+        for k in low + 1..num {
+            if !sort_less(v[at(k)], maxval) {
+                maxidx = k;
+                maxval = v[at(k)];
+            }
+        }
+        v.swap(at(kth), at(maxidx));
+        return;
+    }
+    // `npy_get_msb`: the position of the highest bit set.
+    let mut depth_limit = 2 * (isize::BITS - 1 - num.leading_zeros()).cast_signed();
+    while low + 1 < high {
+        let mut ll = low + 1;
+        let mut hh = high;
+        if depth_limit > 0 || hh - ll < 5 {
+            let mid = low + (high - low) / 2;
+            median3_swap(v, low, mid, high);
+        } else {
+            let mid = ll + median_of_median5(&mut v[at(ll)..at(hh)]);
+            v.swap(at(mid), at(low));
+            ll -= 1;
+            hh += 1;
+        }
+        depth_limit -= 1;
+        let pivot = v[at(low)];
+        unguarded_partition(v, pivot, &mut ll, &mut hh);
+        v.swap(at(low), at(hh));
+        if hh != kth
+            && let Some(stack) = pivots.as_deref_mut()
+        {
+            stack.store(hh, kth);
+        }
+        if hh >= kth {
+            high = hh - 1;
+        }
+        if hh <= kth {
+            low = ll;
+        }
+    }
+    if high == low + 1 && sort_less(v[at(high)], v[at(low)]) {
+        v.swap(at(high), at(low));
+    }
+    if let Some(stack) = pivots {
+        stack.store(kth, kth);
+    }
+}
+
+/// Partitions float64 values in place like `ndarray.partition(kth)` of numpy 2.4.6 with
+/// two or more kth: after it, the value at each kth is the one a sort puts there, the
+/// values before it are not greater, those after it not less (NaN last).
+///
+/// The order within the parts, and so which of two equal values that differ in bits
+/// (`0.0` and `-0.0`) ends at a kth, is that of numpy's introselect (`selection.cpp`):
+/// a negative kth counts from the end, the kth are sorted and partitioned one after the
+/// other with a shared stack of pivots. `np.median` and `np.quantile` partition with two
+/// or more kth (they add `-1` for the NaN check).
+///
+/// # Errors
+///
+/// [`PartitionError::OutOfBounds`] for a kth outside the array (an empty array takes
+/// any kth), [`PartitionError::OneKth`] for fewer than two kth.
+pub fn partition(values: &mut [f64], kth: &[isize]) -> Result<(), PartitionError> {
+    let len = values.len();
+    #[allow(clippy::cast_possible_wrap)]
+    let signed_len = len as isize;
+    let mut kths = Vec::with_capacity(kth.len());
+    for &k in kth {
+        let k = if k < 0 { k + signed_len } else { k };
+        if len != 0 && !(0..signed_len).contains(&k) {
+            return Err(PartitionError::OutOfBounds { kth: k, len });
+        }
+        kths.push(k);
+    }
+    if kths.len() < 2 {
+        return Err(PartitionError::OneKth);
+    }
+    if len <= 1 {
+        return Ok(());
+    }
+    kths.sort_unstable();
+    let mut pivots = Pivots {
+        stack: [0; MAX_PIVOT_STACK],
+        len: 0,
+    };
+    for k in kths {
+        introselect(values, k, Some(&mut pivots));
+    }
+    Ok(())
+}
+
 #[cfg(test)]
 mod tests {
     use super::round_digits;

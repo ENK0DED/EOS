@@ -383,6 +383,11 @@ def numpy_maximum_minimum(a: np.ndarray, b: np.ndarray) -> dict[str, np.ndarray]
         return {"maximum": np.maximum(a, b), "minimum": np.minimum(a, b)}
 
 
+def numpy_partition(values: np.ndarray, kth: list[int]) -> np.ndarray:
+    """Return ``np.partition(values, kth)``."""
+    return np.partition(values, kth)
+
+
 def numpy_argsort_stable(values: np.ndarray) -> np.ndarray:
     """Return ``np.argsort(values, kind="stable")``."""
     return np.argsort(values, kind="stable")
@@ -1529,6 +1534,44 @@ def _reduction_and_order_cases(rng: np.random.Generator) -> list[Case]:
     return cases
 
 
+def _partition_cases(rng: np.random.Generator) -> list[Case]:
+    case = Case(
+        "numeric/numpy_partition",
+        numpy_partition,
+        "np.partition with two or more kth (as np.median and np.quantile call it) moves "
+        "the values like numpy's introselect: which of two equal zeros ends at a kth "
+        "follows its swaps.",
+    )
+    case.call("empty", np.zeros(0), [0, -1])
+    case.call("one value", np.array([-0.0]), [0, -1])
+    case.call("kth out of bounds", np.array([1.0, 2.0]), [0, 2])
+    case.call("negative kth out of bounds", np.array([1.0, 2.0]), [0, -3])
+    case.call("zeros of both signs", np.array([0.0, -0.0, 0.0, -0.0]), [1, 2, -1])
+    case.call(
+        "NaN and infinities", np.array([math.nan, 1.0, -math.inf, math.inf, -0.0]), [1, 2, -1]
+    )
+    for length in (2, 3, 4, 5, 6, 7, 8, 9, 10, 15, 16, 17, 31, 64, 129, 300, 1000):
+        middle = length // 2
+        previous = int(rng.integers(0, length - 1))
+        patterns = {
+            "median": [middle - 1, middle, -1] if length % 2 == 0 else [middle, -1],
+            "quantile": sorted({0, length - 1, previous, previous + 1}),
+            "several": [int(i) for i in rng.integers(-length, length, 4)],
+        }
+        for label, kth in patterns.items():
+            case.call(f"length {length}, {label} kth", _with_ties(rng, length), kth)
+    for length in (17, 300, 1000):
+        ramp = np.arange(length, dtype=np.float64)
+        for label, values in (
+            ("ascending", ramp),
+            ("descending", ramp[::-1].copy()),
+            ("organ pipe", np.concatenate((ramp[: length // 2], ramp[length // 2 :: -1]))[:length]),
+            ("all -0.0 and 0.0 alternating", np.where(ramp % 2 == 0, 0.0, -0.0)),
+        ):
+            case.call(f"{label}, length {length}", values, [length // 2 - 1, length // 2, -1])
+    return [case]
+
+
 def _zero_division_cases() -> list[Case]:
     cases = []
     for function, text in (
@@ -2326,4 +2369,5 @@ def record() -> list[Case]:
         *_converted_sum_cases(np.random.default_rng(SEED + 5)),
         *_broadcast_loop_cases(np.random.default_rng(SEED + 6)),
         *_layout_sum_cases(np.random.default_rng(SEED + 7)),
+        *_partition_cases(np.random.default_rng(SEED + 9)),
     ]
