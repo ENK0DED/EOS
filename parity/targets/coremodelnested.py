@@ -795,7 +795,7 @@ def _set_case() -> Case:
         ),
         ("extension of any refused", "AnyItems", {}, [], "a/1048576", 0),
         ("extension of annotated refused", "AnyItems", {}, [], "b/1048576", 0),
-        ("extension of enum refused", "Settings", SETTINGS, [], "level_list/1048576", 1),
+        ("extension of enum refused", "Settings", SETTINGS, [], "level_list/1048577", 1),
         ("extension of any", "AnyItems", {}, [], "a/0", 0),
         ("callback after error", "Settings", SETTINGS, [["count", "a"]], "count", -5),
         ("callback slashes", "Settings", SETTINGS, [["/count/", "a"]], "/count/", 4),
