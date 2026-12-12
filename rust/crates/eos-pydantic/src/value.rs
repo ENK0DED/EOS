@@ -16,6 +16,8 @@ use std::cmp::Ordering;
 use std::fmt;
 use std::sync::Arc;
 
+use crate::stack::deep;
+
 use num_bigint::BigInt;
 use num_traits::{ToPrimitive, Zero};
 
@@ -357,7 +359,7 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
 pub struct ExtValue(pub Arc<dyn ExtObject>);
 
 /// A Python object as pydantic receives and returns it.
-#[derive(Debug, Clone)]
+#[derive(Debug)]
 pub enum Value {
     /// `None`.
     None,
@@ -645,17 +647,21 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
         (_, Value::Str(y)) => str_eq(a, y),
         (Value::Bytes(x), Value::Bytes(y)) => x == y,
         (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
-            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q))
+            x.len() == y.len() && deep(|| x.iter().zip(y).all(|(p, q)| py_eq(p, q)))
         }
         (Value::Dict(x), Value::Dict(y)) => {
             x.len() == y.len()
-                && x.iter()
-                    .all(|(key, value)| y.get(key).is_some_and(|other| py_eq(value, other)))
+                && deep(|| {
+                    x.iter()
+                        .all(|(key, value)| y.get(key).is_some_and(|other| py_eq(value, other)))
+                })
         }
         (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
             x.len() == y.len()
-                && x.iter()
-                    .all(|item| y.iter().any(|other| py_eq(item, other)))
+                && deep(|| {
+                    x.iter()
+                        .all(|item| y.iter().any(|other| py_eq(item, other)))
+                })
         }
         (Value::Enum(x), Value::Enum(y)) => {
             if x.is(y) {
@@ -667,7 +673,7 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
                 && matches!(y.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
                 && py_eq(x.value(), y.value())
         }
-        (Value::Model(x), Value::Model(y)) => model_eq(x, y),
+        (Value::Model(x), Value::Model(y)) => deep(|| model_eq(x, y)),
         (Value::Exception(_), Value::Exception(_)) => false,
         (Value::Ext(x), Value::Ext(y)) => x.0.equals(y.0.as_ref()),
         _ => false,
@@ -770,6 +776,11 @@ impl Value {
     ///
     /// What a computed field in the repr of a model raises.
     pub fn try_repr(&self) -> Result<String, PyErrorValue> {
+        deep(|| self.repr_here())
+    }
+
+    /// Returns `repr(value)` of Python on this stack (see [`Value::try_repr`]).
+    fn repr_here(&self) -> Result<String, PyErrorValue> {
         Ok(match self {
             Self::None => "None".to_owned(),
             Self::Bool(true) => "True".to_owned(),
@@ -1202,5 +1213,28 @@ impl SetTable {
             .flatten()
             .map(|(item, _)| item)
             .collect()
+    }
+}
+
+impl Clone for Value {
+    /// Clones the value; nested containers clone through [`deep`].
+    fn clone(&self) -> Self {
+        match self {
+            Self::None => Self::None,
+            Self::Bool(value) => Self::Bool(*value),
+            Self::Int(value) => Self::Int(value.clone()),
+            Self::Float(value) => Self::Float(*value),
+            Self::Str(value) => Self::Str(value.clone()),
+            Self::Bytes(value) => Self::Bytes(value.clone()),
+            Self::List(items) => Self::List(deep(|| items.clone())),
+            Self::Tuple(items) => Self::Tuple(deep(|| items.clone())),
+            Self::Dict(dict) => Self::Dict(deep(|| dict.clone())),
+            Self::Set(items) => Self::Set(deep(|| items.clone())),
+            Self::FrozenSet(items) => Self::FrozenSet(deep(|| items.clone())),
+            Self::Enum(member) => Self::Enum(member.clone()),
+            Self::Model(instance) => Self::Model(deep(|| instance.clone())),
+            Self::Exception(error) => Self::Exception(error.clone()),
+            Self::Ext(value) => Self::Ext(value.clone()),
+        }
     }
 }

@@ -25,6 +25,7 @@ pub mod json;
 pub mod model;
 pub mod schema;
 pub mod serialize;
+pub mod stack;
 pub mod uuid;
 pub mod validate;
 pub mod value;
