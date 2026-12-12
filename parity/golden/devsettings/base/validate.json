@@ -1,0 +1,3563 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/base/validate",
+ "function": "parity.targets.devsettingsbase:validate",
+ "description": "model_validate and model_validate_json of DevicesBaseSettings and GridConnectionSettings: defaults, a full document, each constraint broken once, lax and strict input, random full-mantissa limits.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "DevicesBaseSettings python id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": "battery1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": "battery1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"battery1\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json_strict id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"battery1\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python empty id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": ""
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": ""
+     },
+     "dump_json": "{\"device_id\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict empty id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": ""
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": ""
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": ""
+     },
+     "dump_json": "{\"device_id\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json empty id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": ""
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": ""
+     },
+     "dump_json": "{\"device_id\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json_strict empty id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": ""
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": ""
+     },
+     "dump_json": "{\"device_id\":\"\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python int id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict int id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json int id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json_strict int id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python none id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict none id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json none id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json_strict none id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python extra ignored",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": "battery1",
+     "capacity_wh": 8000
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict extra ignored",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": "battery1",
+     "capacity_wh": 8000
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json extra ignored",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"battery1\", \"capacity_wh\": 8000}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings json_strict extra ignored",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": "{\"device_id\": \"battery1\", \"capacity_wh\": 8000}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='battery1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "battery1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "battery1"
+     },
+     "dump_json": "{\"device_id\":\"battery1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python bytes id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": {"$bytes": "ZXYx"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "DevicesBaseSettings(device_id='ev1')",
+     "fields_set": ["device_id"],
+     "value": [
+      "model",
+      "DevicesBaseSettings",
+      {
+       "device_id": "ev1"
+      },
+      ["device_id"],
+      null
+     ],
+     "dump": {
+      "device_id": "ev1"
+     },
+     "dump_json": "{\"device_id\":\"ev1\"}"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict bytes id",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": {
+     "device_id": {"$bytes": "ZXYx"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "device_id"],
+       "msg": "Input should be a valid string",
+       "input": {"$bytes": "ZXYx"},
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\ndevice_id\n  Input should be a valid string [type=string_type, input_value=b'ev1', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": "[{\"type\":\"string_type\",\"loc\":[\"device_id\"],\"msg\":\"Input should be a valid string\",\"input\":\"ev1\",\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings python not a dict",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": ["list", "device_id", "x"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of DevicesBaseSettings",
+       "input": ["list", "device_id", "x"],
+       "ctx": {
+        "class_name": "DevicesBaseSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\n  Input should be a valid dictionary or instance of DevicesBaseSettings [type=model_type, input_value=['device_id', 'x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of DevicesBaseSettings\",\"input\":[\"device_id\",\"x\"],\"ctx\":{\"class_name\":\"DevicesBaseSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "DevicesBaseSettings strict not a dict",
+   "args": {
+    "model": "DevicesBaseSettings",
+    "data": ["list", "device_id", "x"],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "DevicesBaseSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of DevicesBaseSettings",
+       "input": ["list", "device_id", "x"],
+       "ctx": {
+        "class_name": "DevicesBaseSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for DevicesBaseSettings\n  Input should be a valid dictionary or instance of DevicesBaseSettings [type=model_type, input_value=['device_id', 'x'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of DevicesBaseSettings\",\"input\":[\"device_id\",\"x\"],\"ctx\":{\"class_name\":\"DevicesBaseSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python defaults",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict defaults",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {},
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json defaults",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict defaults",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python full",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 11000,
+     "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict full",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 11000,
+     "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json full",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 11000, \"export_limit_w\": 7000.5, \"import_limit_penalty_eur_per_kwh\": 12.25}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict full",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 11000, \"export_limit_w\": 7000.5, \"import_limit_penalty_eur_per_kwh\": 12.25}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json import zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict import zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "bff8000000000000", "repr": "-1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "bff8000000000000", "repr": "-1.5"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "bff8000000000000", "repr": "-1.5"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "bff8000000000000", "repr": "-1.5"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json import negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": -1.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "bff8000000000000", "repr": "-1.5"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict import negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": -1.5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "bff8000000000000", "repr": "-1.5"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1.5,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json import none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict import none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import string",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": "11000.5"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.5, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c4000000000", "repr": "11000.5"},
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c4000000000", "repr": "11000.5"},
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.5,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import string",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": "11000.5"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": "11000.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value='11000.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"11000.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json import string",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": \"11000.5\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.5, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c4000000000", "repr": "11000.5"},
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c4000000000", "repr": "11000.5"},
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.5,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict import string",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": \"11000.5\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": "11000.5",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value='11000.5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"11000.5\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import bool",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=1.0, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":1.0,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import bool",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json import bool",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=1.0, export_limit_w=None, import_limit_penalty_eur_per_kwh=10.0)",
+     "fields_set": ["import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+      },
+      ["import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4024000000000000", "repr": "10.0"}
+     },
+     "dump_json": "{\"import_limit_w\":1.0,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":10.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict import bool",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": true}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python export zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict export zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json export zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": 0.0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict export zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": 0.0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "0000000000000000", "repr": "0.0"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=0.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":0.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python export list",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":[1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict export list",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":[1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json export list",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": [1.0]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":[1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict export list",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": [1.0]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a valid number [type=float_type, input_value=[1.0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":[1.0],\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python penalty zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=0.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict penalty zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": 0
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=0.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json penalty zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=0.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict penalty zero",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 0}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=0.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python penalty negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": {"$f64": "bf847ae147ae147b", "repr": "-0.01"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bf847ae147ae147b", "repr": "-0.01"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict penalty negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": {"$f64": "bf847ae147ae147b", "repr": "-0.01"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bf847ae147ae147b", "repr": "-0.01"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json penalty negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": -0.01}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bf847ae147ae147b", "repr": "-0.01"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict penalty negative",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": -0.01}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": {"$f64": "bf847ae147ae147b", "repr": "-0.01"},
+       "ctx": {
+        "ge": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-0.01, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": "[{\"type\":\"greater_than_equal\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-0.01,\"ctx\":{\"ge\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python penalty none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict penalty none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": null
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json penalty none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict penalty none",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": null}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a valid number",
+       "input": null,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a valid number [type=float_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a valid number\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python penalty int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": 3
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=3.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict penalty int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": 3
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=3.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json penalty int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=3.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict penalty int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 3}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=3.0)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python extra ignored",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 11000,
+     "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"},
+     "max_grid_import_power_w": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict extra ignored",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": 11000,
+     "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"},
+     "max_grid_import_power_w": 5
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json extra ignored",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 11000, \"export_limit_w\": 7000.5, \"import_limit_penalty_eur_per_kwh\": 12.25, \"max_grid_import_power_w\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict extra ignored",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 11000, \"export_limit_w\": 7000.5, \"import_limit_penalty_eur_per_kwh\": 12.25, \"max_grid_import_power_w\": 5}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11000.0, export_limit_w=7000.5, import_limit_penalty_eur_per_kwh=12.25)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+       "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c57c0000000000", "repr": "11000.0"},
+      "export_limit_w": {"$f64": "40bb588000000000", "repr": "7000.5"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4028800000000000", "repr": "12.25"}
+     },
+     "dump_json": "{\"import_limit_w\":11000.0,\"export_limit_w\":7000.5,\"import_limit_penalty_eur_per_kwh\":12.25}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import nan",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import nan",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "7ff0000000000000", "repr": "inf"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python export -inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict export -inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "export_limit_w": {"$f64": "fff0000000000000", "repr": "-inf"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "fff0000000000000", "repr": "-inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a finite number [type=finite_number, input_value=-inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":-Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python penalty nan",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict penalty nan",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_penalty_eur_per_kwh": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_penalty_eur_per_kwh"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_penalty_eur_per_kwh\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_penalty_eur_per_kwh\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import string inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": "inf"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import string inf",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": "inf"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python import huge int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value=1000000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings strict import huge int",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value=1000000000000000000000000...000000000000000000000000, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json {\"import_limit_w\": NaN}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": NaN}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict {\"import_limit_w\": NaN}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": NaN}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json {\"export_limit_w\": Infinity}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": Infinity}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict {\"export_limit_w\": Infinity}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"export_limit_w\": Infinity}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "export_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nexport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"export_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json {\"import_limit_w\": 1e400}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 1e400}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict {\"import_limit_w\": 1e400}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 1e400}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff0000000000000", "repr": "inf"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value=inf, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":Infinity,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json {\"import_limit_w\": \"nan\"}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": \"nan\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a finite number",
+       "input": "nan",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a finite number [type=finite_number, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": "[{\"type\":\"finite_number\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a finite number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict {\"import_limit_w\": \"nan\"}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": \"nan\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be a valid number",
+       "input": "nan",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be a valid number [type=float_type, input_value='nan', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": "[{\"type\":\"float_type\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be a valid number\",\"input\":\"nan\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json {\"import_limit_penalty_eur_per_kwh\": 1e-320}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 1e-320}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=1e-320)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "00000000000007e8", "repr": "1e-320"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "00000000000007e8", "repr": "1e-320"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":1e-320}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json_strict {\"import_limit_penalty_eur_per_kwh\": 1e-320}",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_penalty_eur_per_kwh\": 1e-320}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=None, export_limit_w=None, import_limit_penalty_eur_per_kwh=1e-320)",
+     "fields_set": ["import_limit_penalty_eur_per_kwh"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": null,
+       "export_limit_w": null,
+       "import_limit_penalty_eur_per_kwh": {"$f64": "00000000000007e8", "repr": "1e-320"}
+      },
+      ["import_limit_penalty_eur_per_kwh"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": null,
+      "export_limit_w": null,
+      "import_limit_penalty_eur_per_kwh": {"$f64": "00000000000007e8", "repr": "1e-320"}
+     },
+     "dump_json": "{\"import_limit_w\":null,\"export_limit_w\":null,\"import_limit_penalty_eur_per_kwh\":1e-320}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #0",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "4089e45b0e53fcf8", "repr": "828.5444609223914"},
+     "export_limit_w": {"$f64": "4089e85b0e53fcf8", "repr": "829.0444609223914"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "401111baa9637776", "repr": "4.267313620277369"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=828.5444609223914, export_limit_w=829.0444609223914, import_limit_penalty_eur_per_kwh=4.267313620277369)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "4089e45b0e53fcf8", "repr": "828.5444609223914"},
+       "export_limit_w": {"$f64": "4089e85b0e53fcf8", "repr": "829.0444609223914"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "401111baa9637776", "repr": "4.267313620277369"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "4089e45b0e53fcf8", "repr": "828.5444609223914"},
+      "export_limit_w": {"$f64": "4089e85b0e53fcf8", "repr": "829.0444609223914"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "401111baa9637776", "repr": "4.267313620277369"}
+     },
+     "dump_json": "{\"import_limit_w\":828.5444609223914,\"export_limit_w\":829.0444609223914,\"import_limit_penalty_eur_per_kwh\":4.267313620277369}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #0",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 828.5444609223914, \"export_limit_w\": 829.0444609223914, \"import_limit_penalty_eur_per_kwh\": 4.267313620277369}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=828.5444609223914, export_limit_w=829.0444609223914, import_limit_penalty_eur_per_kwh=4.267313620277369)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "4089e45b0e53fcf8", "repr": "828.5444609223914"},
+       "export_limit_w": {"$f64": "4089e85b0e53fcf8", "repr": "829.0444609223914"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "401111baa9637776", "repr": "4.267313620277369"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "4089e45b0e53fcf8", "repr": "828.5444609223914"},
+      "export_limit_w": {"$f64": "4089e85b0e53fcf8", "repr": "829.0444609223914"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "401111baa9637776", "repr": "4.267313620277369"}
+     },
+     "dump_json": "{\"import_limit_w\":828.5444609223914,\"export_limit_w\":829.0444609223914,\"import_limit_penalty_eur_per_kwh\":4.267313620277369}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #1",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "40c18c0e75ebefe3", "repr": "8984.11297368253"},
+     "export_limit_w": {"$f64": "40c18c4e75ebefe3", "repr": "8984.61297368253"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4032e1be6b0a6ec5", "repr": "18.881811800047917"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=8984.11297368253, export_limit_w=8984.61297368253, import_limit_penalty_eur_per_kwh=18.881811800047917)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c18c0e75ebefe3", "repr": "8984.11297368253"},
+       "export_limit_w": {"$f64": "40c18c4e75ebefe3", "repr": "8984.61297368253"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4032e1be6b0a6ec5", "repr": "18.881811800047917"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c18c0e75ebefe3", "repr": "8984.11297368253"},
+      "export_limit_w": {"$f64": "40c18c4e75ebefe3", "repr": "8984.61297368253"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4032e1be6b0a6ec5", "repr": "18.881811800047917"}
+     },
+     "dump_json": "{\"import_limit_w\":8984.11297368253,\"export_limit_w\":8984.61297368253,\"import_limit_penalty_eur_per_kwh\":18.881811800047917}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #1",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 8984.11297368253, \"export_limit_w\": 8984.61297368253, \"import_limit_penalty_eur_per_kwh\": 18.881811800047917}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=8984.11297368253, export_limit_w=8984.61297368253, import_limit_penalty_eur_per_kwh=18.881811800047917)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c18c0e75ebefe3", "repr": "8984.11297368253"},
+       "export_limit_w": {"$f64": "40c18c4e75ebefe3", "repr": "8984.61297368253"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4032e1be6b0a6ec5", "repr": "18.881811800047917"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c18c0e75ebefe3", "repr": "8984.11297368253"},
+      "export_limit_w": {"$f64": "40c18c4e75ebefe3", "repr": "8984.61297368253"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4032e1be6b0a6ec5", "repr": "18.881811800047917"}
+     },
+     "dump_json": "{\"import_limit_w\":8984.11297368253,\"export_limit_w\":8984.61297368253,\"import_limit_penalty_eur_per_kwh\":18.881811800047917}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #2",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "40c5f07b60046a5c", "repr": "11232.963867713865"},
+     "export_limit_w": {"$f64": "40c5f0bb60046a5c", "repr": "11233.463867713865"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "4007ce4a856ad286", "repr": "2.9757280753349873"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11232.963867713865, export_limit_w=11233.463867713865, import_limit_penalty_eur_per_kwh=2.9757280753349873)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c5f07b60046a5c", "repr": "11232.963867713865"},
+       "export_limit_w": {"$f64": "40c5f0bb60046a5c", "repr": "11233.463867713865"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4007ce4a856ad286", "repr": "2.9757280753349873"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c5f07b60046a5c", "repr": "11232.963867713865"},
+      "export_limit_w": {"$f64": "40c5f0bb60046a5c", "repr": "11233.463867713865"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4007ce4a856ad286", "repr": "2.9757280753349873"}
+     },
+     "dump_json": "{\"import_limit_w\":11232.963867713865,\"export_limit_w\":11233.463867713865,\"import_limit_penalty_eur_per_kwh\":2.9757280753349873}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #2",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 11232.963867713865, \"export_limit_w\": 11233.463867713865, \"import_limit_penalty_eur_per_kwh\": 2.9757280753349873}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=11232.963867713865, export_limit_w=11233.463867713865, import_limit_penalty_eur_per_kwh=2.9757280753349873)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40c5f07b60046a5c", "repr": "11232.963867713865"},
+       "export_limit_w": {"$f64": "40c5f0bb60046a5c", "repr": "11233.463867713865"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "4007ce4a856ad286", "repr": "2.9757280753349873"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40c5f07b60046a5c", "repr": "11232.963867713865"},
+      "export_limit_w": {"$f64": "40c5f0bb60046a5c", "repr": "11233.463867713865"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "4007ce4a856ad286", "repr": "2.9757280753349873"}
+     },
+     "dump_json": "{\"import_limit_w\":11232.963867713865,\"export_limit_w\":11233.463867713865,\"import_limit_penalty_eur_per_kwh\":2.9757280753349873}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #3",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "c095635e04f730dc", "repr": "-1368.8418158172199"},
+     "export_limit_w": {"$f64": "4095655e04f730dc", "repr": "1369.3418158172199"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "40061ef708e1837c", "repr": "2.7651196187802594"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "c095635e04f730dc", "repr": "-1368.8418158172199"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1368.8418158172199, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1368.8418158172199,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #3",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": -1368.8418158172199, \"export_limit_w\": 1369.3418158172199, \"import_limit_penalty_eur_per_kwh\": 2.7651196187802594}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "c095635e04f730dc", "repr": "-1368.8418158172199"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-1368.8418158172199, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-1368.8418158172199,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #4",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "4093997ed5572448", "repr": "1254.3738607040304"},
+     "export_limit_w": {"$f64": "40939b7ed5572448", "repr": "1254.8738607040304"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "40196404aab4e175", "repr": "6.347674052515107"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=1254.3738607040304, export_limit_w=1254.8738607040304, import_limit_penalty_eur_per_kwh=6.347674052515107)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "4093997ed5572448", "repr": "1254.3738607040304"},
+       "export_limit_w": {"$f64": "40939b7ed5572448", "repr": "1254.8738607040304"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "40196404aab4e175", "repr": "6.347674052515107"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "4093997ed5572448", "repr": "1254.3738607040304"},
+      "export_limit_w": {"$f64": "40939b7ed5572448", "repr": "1254.8738607040304"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "40196404aab4e175", "repr": "6.347674052515107"}
+     },
+     "dump_json": "{\"import_limit_w\":1254.3738607040304,\"export_limit_w\":1254.8738607040304,\"import_limit_penalty_eur_per_kwh\":6.347674052515107}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #4",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 1254.3738607040304, \"export_limit_w\": 1254.8738607040304, \"import_limit_penalty_eur_per_kwh\": 6.347674052515107}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=1254.3738607040304, export_limit_w=1254.8738607040304, import_limit_penalty_eur_per_kwh=6.347674052515107)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "4093997ed5572448", "repr": "1254.3738607040304"},
+       "export_limit_w": {"$f64": "40939b7ed5572448", "repr": "1254.8738607040304"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "40196404aab4e175", "repr": "6.347674052515107"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "4093997ed5572448", "repr": "1254.3738607040304"},
+      "export_limit_w": {"$f64": "40939b7ed5572448", "repr": "1254.8738607040304"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "40196404aab4e175", "repr": "6.347674052515107"}
+     },
+     "dump_json": "{\"import_limit_w\":1254.3738607040304,\"export_limit_w\":1254.8738607040304,\"import_limit_penalty_eur_per_kwh\":6.347674052515107}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #5",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "40d1fd291ecdd435", "repr": "18420.64250512813"},
+     "export_limit_w": {"$f64": "40d1fd491ecdd435", "repr": "18421.14250512813"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "400ebb1e30e118b8", "repr": "3.841366178388025"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=18420.64250512813, export_limit_w=18421.14250512813, import_limit_penalty_eur_per_kwh=3.841366178388025)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40d1fd291ecdd435", "repr": "18420.64250512813"},
+       "export_limit_w": {"$f64": "40d1fd491ecdd435", "repr": "18421.14250512813"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "400ebb1e30e118b8", "repr": "3.841366178388025"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40d1fd291ecdd435", "repr": "18420.64250512813"},
+      "export_limit_w": {"$f64": "40d1fd491ecdd435", "repr": "18421.14250512813"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "400ebb1e30e118b8", "repr": "3.841366178388025"}
+     },
+     "dump_json": "{\"import_limit_w\":18420.64250512813,\"export_limit_w\":18421.14250512813,\"import_limit_penalty_eur_per_kwh\":3.841366178388025}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #5",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 18420.64250512813, \"export_limit_w\": 18421.14250512813, \"import_limit_penalty_eur_per_kwh\": 3.841366178388025}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=18420.64250512813, export_limit_w=18421.14250512813, import_limit_penalty_eur_per_kwh=3.841366178388025)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "40d1fd291ecdd435", "repr": "18420.64250512813"},
+       "export_limit_w": {"$f64": "40d1fd491ecdd435", "repr": "18421.14250512813"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "400ebb1e30e118b8", "repr": "3.841366178388025"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "40d1fd291ecdd435", "repr": "18420.64250512813"},
+      "export_limit_w": {"$f64": "40d1fd491ecdd435", "repr": "18421.14250512813"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "400ebb1e30e118b8", "repr": "3.841366178388025"}
+     },
+     "dump_json": "{\"import_limit_w\":18420.64250512813,\"export_limit_w\":18421.14250512813,\"import_limit_penalty_eur_per_kwh\":3.841366178388025}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #6",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "c07c2bf50aa5d700", "repr": "-450.7473246076697"},
+     "export_limit_w": {"$f64": "407c33f50aa5d700", "repr": "451.2473246076697"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "402a28a1f3cbf6f1", "repr": "13.079360598228478"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "c07c2bf50aa5d700", "repr": "-450.7473246076697"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-450.7473246076697, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-450.7473246076697,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #6",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": -450.7473246076697, \"export_limit_w\": 451.2473246076697, \"import_limit_penalty_eur_per_kwh\": 13.079360598228478}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GridConnectionSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "import_limit_w"],
+       "msg": "Input should be greater than 0",
+       "input": {"$f64": "c07c2bf50aa5d700", "repr": "-450.7473246076697"},
+       "ctx": {
+        "gt": {"$f64": "0000000000000000", "repr": "0.0"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for GridConnectionSettings\nimport_limit_w\n  Input should be greater than 0 [type=greater_than, input_value=-450.7473246076697, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": "[{\"type\":\"greater_than\",\"loc\":[\"import_limit_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-450.7473246076697,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings python random #7",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": {
+     "import_limit_w": {"$f64": "408ab837106b22e4", "repr": "855.0268867845557"},
+     "export_limit_w": {"$f64": "408abc37106b22e4", "repr": "855.5268867845557"},
+     "import_limit_penalty_eur_per_kwh": {"$f64": "3ff6aaab0abf22b4", "repr": "1.416667024592397"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=855.0268867845557, export_limit_w=855.5268867845557, import_limit_penalty_eur_per_kwh=1.416667024592397)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "408ab837106b22e4", "repr": "855.0268867845557"},
+       "export_limit_w": {"$f64": "408abc37106b22e4", "repr": "855.5268867845557"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "3ff6aaab0abf22b4", "repr": "1.416667024592397"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "408ab837106b22e4", "repr": "855.0268867845557"},
+      "export_limit_w": {"$f64": "408abc37106b22e4", "repr": "855.5268867845557"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "3ff6aaab0abf22b4", "repr": "1.416667024592397"}
+     },
+     "dump_json": "{\"import_limit_w\":855.0268867845557,\"export_limit_w\":855.5268867845557,\"import_limit_penalty_eur_per_kwh\":1.416667024592397}"
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings json random #7",
+   "args": {
+    "model": "GridConnectionSettings",
+    "data": "{\"import_limit_w\": 855.0268867845557, \"export_limit_w\": 855.5268867845557, \"import_limit_penalty_eur_per_kwh\": 1.416667024592397}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "GridConnectionSettings(import_limit_w=855.0268867845557, export_limit_w=855.5268867845557, import_limit_penalty_eur_per_kwh=1.416667024592397)",
+     "fields_set": ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+     "value": [
+      "model",
+      "GridConnectionSettings",
+      {
+       "import_limit_w": {"$f64": "408ab837106b22e4", "repr": "855.0268867845557"},
+       "export_limit_w": {"$f64": "408abc37106b22e4", "repr": "855.5268867845557"},
+       "import_limit_penalty_eur_per_kwh": {"$f64": "3ff6aaab0abf22b4", "repr": "1.416667024592397"}
+      },
+      ["export_limit_w", "import_limit_penalty_eur_per_kwh", "import_limit_w"],
+      null
+     ],
+     "dump": {
+      "import_limit_w": {"$f64": "408ab837106b22e4", "repr": "855.0268867845557"},
+      "export_limit_w": {"$f64": "408abc37106b22e4", "repr": "855.5268867845557"},
+      "import_limit_penalty_eur_per_kwh": {"$f64": "3ff6aaab0abf22b4", "repr": "1.416667024592397"}
+     },
+     "dump_json": "{\"import_limit_w\":855.0268867845557,\"export_limit_w\":855.5268867845557,\"import_limit_penalty_eur_per_kwh\":1.416667024592397}"
+    }
+   }
+  }
+ ]
+}

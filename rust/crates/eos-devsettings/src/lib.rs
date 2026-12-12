@@ -1,0 +1,20 @@
+//! The settings models of the devices of EOS (`akkudoktoreos/devices/settings`), ported by
+//! hand onto `eos-pydantic`.
+//!
+//! The models are what a user writes into the configuration file. Each is declared one call
+//! per line of its Python class (fields, defaults, constraints, `json_schema_extra`,
+//! validators, computed fields), and the functions of the package (the resolution of the
+//! settings into device parameters, measurement keys, the conversion of former settings)
+//! are ported next to them, one module per Python module.
+//!
+//! What the reference reads from outside the package is an argument here: the profile
+//! store (`devices/profile/profilestore.py:get_profile_store`, which needs the global
+//! configuration, `get_config()`) is a [`profile::BatteryProfileStore`] or
+//! [`profile::InverterProfileStore`] the caller hands to the constructor of the model class;
+//! the measurements (`core/coreabc.py:get_measurement`) are a
+//! [`devicemeasurement::MeasurementSource`]. Fields that wait for other packages of the port
+//! (dates, time windows) are listed in `rust/PORTING.md` and at each declaration.
+
+pub mod common;
+pub mod devicebasesettings;
+pub mod gridsettings;

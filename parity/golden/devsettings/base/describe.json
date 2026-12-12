@@ -1,0 +1,164 @@
+{
+ "format": "eos-golden/3",
+ "case": "devsettings/base/describe",
+ "function": "parity.targets.devsettingsbase:describe",
+ "description": "model_fields of DevicesBaseSettings and GridConnectionSettings: defaults, the factory of the device id, json_schema_extra, constraints by their effect elsewhere.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "DevicesBaseSettings",
+   "args": {
+    "model": "DevicesBaseSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "device_id",
+      "required": false,
+      "default": null,
+      "factory": "<random device id>",
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "ID of device",
+       "examples": ["list", "battery1", "ev1", "inverter1", "dishwasher"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "GridConnectionSettings",
+   "args": {
+    "model": "GridConnectionSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "import_limit_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Maximum power drawn from the grid [W], for example a fuse or a peak limit. The optimizer prices every kWh above it with 'import_limit_penalty_eur_per_kwh'. The limit is not hard: a missed vehicle target or another penalty that weighs more per kWh can outweigh this price; raise it to keep the limit. None means no limit.",
+       "examples": ["list", null, 11000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "export_limit_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Maximum power fed into the grid [W], for example a network operator limit. Surplus above it is curtailed and counts as a loss. None means no limit.",
+       "examples": ["list", null, 7000]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "import_limit_penalty_eur_per_kwh",
+      "required": false,
+      "default": {"$f64": "4024000000000000", "repr": "10.0"},
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "x-scope": ["list", "OHMRAKEL42"],
+       "description": "Price of exceeding the import limit [EUR/kWh]. The default of 10 EUR/kWh lies above the highest price of the European intraday markets (9.99 EUR/kWh), so no price difference can pay for an excess. Penalties such as a missed vehicle target can still outweigh it.",
+       "examples": [
+        "list",
+        {"$f64": "4024000000000000", "repr": "10.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "waiting": [],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  }
+ ]
+}

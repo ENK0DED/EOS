@@ -1,0 +1,22 @@
+[package]
+name = "eos-devsettings"
+description = "The settings models of the devices of EOS (devices/settings) on eos-pydantic, ported by hand"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-models.workspace = true
+eos-numeric.workspace = true
+eos-pvlib.workspace = true
+eos-pydantic.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true
+num-bigint.workspace = true

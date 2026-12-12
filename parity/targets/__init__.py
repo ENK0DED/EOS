@@ -263,5 +263,11 @@ TARGETS = {
             "parity.targets.profilestore",
             "akkudoktoreos.devices.profile.profilestore: kinds, names and the store on disk",
         ),
+        Target(
+            "devsettings_base",
+            "devsettings/base",
+            "parity.targets.devsettingsbase",
+            "akkudoktoreos.devices.settings: devicebasesettings and gridsettings",
+        ),
     )
 }
