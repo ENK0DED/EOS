@@ -6846,6 +6846,8 @@ pydantic-core (`src/core.rs`, `src/objects.rs`):
   `ExtObject::json_str` of `eos-pydantic` has no error channel, so this crate checks first:
   callers use `pt::serialize::error_json`, `model_dump_json` and `model_dump_json_mode`
   instead of the functions of `eos-pydantic` (`objects::json_failure` names the failure).
+  A failure inside a list is found too (`any_field/dumps` `object list pendulum days
+  limit`).
 - `TzInfo.fromutc(dt)` is `dt.__add__(self.utcoffset(None))`: the standard library adds to
   the fields (`datetime(2024, 2, 29, 1, 0, tzinfo=TzInfo(3600))`, fold 0), pendulum's and
   pydantic_extra_types' `DateTime` add with `add(seconds=..)` and give a naive

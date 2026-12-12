@@ -1106,6 +1106,26 @@
     },
     "json": "{\"x\":\"PT0S\"}"
    }
+  },
+  {
+   "label": "AnyField object list pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+     ]
+    }
+   },
+   "result": {
+    "python_json": ["raises", "ValueError", "duration_days_too_large"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: ValueError: duration_days_too_large"]
+   }
   }
  ]
 }

@@ -823,9 +823,12 @@ def record() -> list[Case]:
             dumps,
             "Date objects in an Any field: the inference serializer, also where it raises.",
         )
+        limit = pendulum.Duration(days=999999999, seconds=86399, microseconds=999999)
         any_objects = [
             *_objects(),
             *_model_objects("AnyField"),
+            # A failure inside a list.
+            ("list pendulum days limit", [limit]),
         ]
         for label, value in any_objects:
             any_dumps.call(f"AnyField object {label}", UTC_CTX, "AnyField", {"x": encode(value)})
