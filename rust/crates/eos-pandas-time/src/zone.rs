@@ -730,9 +730,9 @@ pub enum Nonexistent {
     ShiftForward,
     /// `"shift_backward"`.
     ShiftBackward,
-    /// A `pandas.Timedelta` (`delta_to_nanoseconds` in the resolution of the values,
-    /// done by the caller): the value and its `str()` for the error message.
-    Shift(i64, String),
+    /// A `pandas.Timedelta`: `tz_localize_to_utc` shifts by `delta_to_nanoseconds(td,
+    /// reso)` (`datetime.timedelta` is not ported).
+    Shift(crate::timedelta::Timedelta),
 }
 
 /// `_get_utc_bounds(vals, info)`: the UTC candidates of every wall time with offsets of
@@ -900,7 +900,7 @@ pub fn tz_localize_to_utc(
     let (shift_forward, shift_backward, shift_delta, fill_nonexist) = match nonexistent {
         Nonexistent::ShiftForward => (true, false, 0, false),
         Nonexistent::ShiftBackward => (false, true, 0, false),
-        Nonexistent::Shift(delta, _) => (false, false, *delta, false),
+        Nonexistent::Shift(delta) => (false, false, delta.to_reso_value(reso)?, false),
         Nonexistent::NaT => (false, false, 0, true),
         Nonexistent::Raise => (false, false, 0, false),
     };
@@ -966,7 +966,7 @@ pub fn tz_localize_to_utc(
             let new_local = if shift_delta != 0 {
                 if -remaining <= shift_delta && shift_delta < pph - remaining {
                     let text = match nonexistent {
-                        Nonexistent::Shift(_, text) => text.clone(),
+                        Nonexistent::Shift(delta) => delta.str(),
                         _ => String::new(),
                     };
                     return Err(PdError::value(format!(

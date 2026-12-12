@@ -661,11 +661,13 @@ pub enum AmbiguousArg {
     List(Vec<bool>),
 }
 
-/// `nonexistent` as a Python caller passes it (a timedelta is not ported).
+/// `nonexistent` as a Python caller passes it (a `datetime.timedelta` is not ported).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum NonexistentArg {
     /// A string: `"raise"`, `"NaT"`, `"shift_forward"` and `"shift_backward"` are valid.
     Str(String),
+    /// A `pandas.Timedelta`: a shift of the nonexistent wall times.
+    Timedelta(Timedelta),
 }
 
 impl Default for AmbiguousArg {
@@ -695,7 +697,10 @@ fn localize_args(
             ));
         }
     };
-    let NonexistentArg::Str(text) = nonexistent;
+    let text = match nonexistent {
+        NonexistentArg::Timedelta(td) => return Ok((ambiguous, Nonexistent::Shift(td.clone()))),
+        NonexistentArg::Str(text) => text,
+    };
     let nonexistent = match text.as_str() {
         "raise" => Nonexistent::Raise,
         "NaT" => Nonexistent::NaT,
@@ -1248,12 +1253,28 @@ impl Timestamp {
         eos_numeric::py::round_digits(ratio, 6)
     }
 
-    /// `isoformat(sep, timespec)`.
+    /// `isoformat(sep, timespec)` with the arguments as Python passes them.
     ///
     /// # Errors
     ///
-    /// The errors of the zone's `utcoffset`.
-    pub fn isoformat(&self, sep: char, timespec: Timespec) -> PdResult<String> {
+    /// `TypeError` for a separator that is not one character, then `ValueError("Unknown
+    /// timespec value")`, and the errors of [`utcoffset`](Self::utcoffset).
+    pub fn isoformat(&self, sep: &str, timespec: &str) -> PdResult<String> {
+        let mut chars = sep.chars();
+        let (Some(sep), None) = (chars.next(), chars.next()) else {
+            return Err(PdError::type_error(
+                "isoformat() argument 1 must be a unicode character, not str",
+            ));
+        };
+        self.isoformat_with(sep, Timespec::parse(timespec)?)
+    }
+
+    /// `isoformat(sep, timespec)` with checked arguments.
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`utcoffset`](Self::utcoffset).
+    pub fn isoformat_with(&self, sep: char, timespec: Timespec) -> PdResult<String> {
         let mut base = iso_naive(&self.dts, sep, timespec);
         if let Some(offset) = self.utcoffset()? {
             // The offset goes after the nanoseconds.
@@ -1268,7 +1289,7 @@ impl Timestamp {
     ///
     /// See [`isoformat`](Self::isoformat).
     pub fn str(&self) -> PdResult<String> {
-        self.isoformat(' ', Timespec::Auto)
+        self.isoformat_with(' ', Timespec::Auto)
     }
 
     /// `_time_repr`.
@@ -1446,18 +1467,14 @@ impl Timestamp {
     ) -> PdResult<Option<Timestamp>> {
         let (value, zone) = if self.tz.is_none() {
             let zone = maybe_get_tz(tz)?;
-            let nonexistent = match nonexistent {
-                Nonexistent::Shift(td, text) => Nonexistent::Shift(*td, text.clone()),
-                other => other.clone(),
-            };
             let value = tz_localize_to_utc_single(
                 self.value,
                 zone.as_ref(),
                 ambiguous,
-                &nonexistent,
+                nonexistent,
                 self.reso,
             )?;
-            if value == NAT && *ambiguous != Ambiguous::NaT && nonexistent != Nonexistent::NaT {
+            if value == NAT && *ambiguous != Ambiguous::NaT && *nonexistent != Nonexistent::NaT {
                 return Err(PdError::oob_datetime(format!(
                     "Out of bounds {} timestamp: {}",
                     self.reso.attrname(),

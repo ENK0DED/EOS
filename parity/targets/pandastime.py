@@ -866,6 +866,34 @@ def _method_case() -> Case:
         ]
         for method, args in raw_methods:
             case.call(f"raw {i} {method} {args}", CTX, raw, method, args)
+    # The separator goes to `datetime.isoformat`, which takes one character.
+    for args in (["", "auto"], [".."], [" at "], ["\u00e9"], ["\U0001f603"], ["..", "bad"]):
+        case.call(
+            f"isoformat sep {args}", CTX, _ts("2024-01-02T03:04:05.123456789"), "isoformat", args
+        )
+    # A Timedelta as `nonexistent` shifts the nonexistent wall times.
+    for shift in [
+        _td(hours=1),
+        _td(hours=-1),
+        _td(minutes=30),
+        _td(minutes=-30),
+        _td(hours=2),
+        _td(1, "ns"),
+        _td(days=10**14),
+        _td(0),
+    ]:
+        for naive in (_ts("2024-03-31T02:15:00"), _ts("2024-03-31T02:15:00", as_unit="s")):
+            for zone in ("Europe/Berlin", "UTC", "Australia/Lord_Howe"):
+                case.call(
+                    f"localize shift {shift} {naive} {zone}",
+                    CTX,
+                    naive,
+                    "tz_localize",
+                    [zone, {"nonexistent": shift}],
+                )
+        aware = _ts("2024-03-31T00:55:00Z", tz="Europe/Berlin")
+        for method in ("round", "ceil", "floor"):
+            case.call(f"{method} shift {shift}", CTX, aware, method, ["h", {"nonexistent": shift}])
     berlin = _ts("2024-10-27T02:30:00")
     for method in ("floor", "ceil", "round"):
         dst_options: tuple[dict[str, Any], ...] = (

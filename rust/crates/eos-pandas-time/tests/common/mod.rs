@@ -496,7 +496,7 @@ pub fn encode_ts(ts: Option<&Timestamp>) -> Value {
         ("weekday", int(ts.weekday())),
         ("repr", safe(ts.repr().map(s))),
         ("str", safe(ts.str().map(s))),
-        ("isoformat", safe(ts.isoformat('T', Timespec::Auto).map(s))),
+        ("isoformat", safe(ts.isoformat_with('T', Timespec::Auto).map(s))),
         ("timestamp", Value::Float(ts.timestamp())),
         (
             "utcoffset",
@@ -614,20 +614,34 @@ pub fn round_mode(method: &str) -> Option<RoundTo> {
     })
 }
 
-pub fn localize_args(kwargs: &[(String, Arg)]) -> (AmbiguousArg, NonexistentArg) {
+/// `ambiguous` and `nonexistent` as given; `NotImplementedError` for an argument the
+/// replay has no Rust value for (never a silent default).
+pub fn localize_args(kwargs: &[(String, Arg)]) -> PdResult<(AmbiguousArg, NonexistentArg)> {
+    let unsupported = |name: &str, arg: &Arg| {
+        PdError::not_implemented(format!("the replay passes no {arg:?} as {name}"))
+    };
     let ambiguous = match kwarg(kwargs, "ambiguous") {
+        None => AmbiguousArg::default(),
         Some(Arg::Bool(b)) => AmbiguousArg::Bool(*b),
         Some(Arg::Str(t)) => AmbiguousArg::Str(t.clone()),
-        Some(Arg::List(items)) => {
-            AmbiguousArg::List(items.iter().map(|i| matches!(i, Arg::Bool(true))).collect())
-        }
-        _ => AmbiguousArg::default(),
+        Some(Arg::List(items)) => AmbiguousArg::List(
+            items
+                .iter()
+                .map(|i| match i {
+                    Arg::Bool(b) => Ok(*b),
+                    other => Err(unsupported("an ambiguous flag", other)),
+                })
+                .collect::<PdResult<_>>()?,
+        ),
+        Some(other) => return Err(unsupported("ambiguous", other)),
     };
     let nonexistent = match kwarg(kwargs, "nonexistent") {
+        None => NonexistentArg::default(),
         Some(Arg::Str(t)) => NonexistentArg::Str(t.clone()),
-        _ => NonexistentArg::default(),
+        Some(Arg::Td(td)) => NonexistentArg::Timedelta(td.clone()),
+        Some(other) => return Err(unsupported("nonexistent", other)),
     };
-    (ambiguous, nonexistent)
+    Ok((ambiguous, nonexistent))
 }
 
 pub fn split_kwargs(args: Arg) -> (Vec<Arg>, Vec<(String, Arg)>) {

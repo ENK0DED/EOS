@@ -55,7 +55,7 @@ fn timestamp_method_call(
     };
     if let Some(mode) = round_mode(method) {
         let freq = offsets::to_offset(&str_arg(0)?)?;
-        let (ambiguous, nonexistent) = localize_args(kwargs);
+        let (ambiguous, nonexistent) = localize_args(kwargs)?;
         return ts
             .round_to(&freq, mode, &ambiguous, &nonexistent)
             .map(|r| encode_ts(r.as_ref()));
@@ -63,7 +63,7 @@ fn timestamp_method_call(
     Ok(match method {
         "tz_convert" => encode_ts(ts.tz_convert(&tz_arg(&args[0])?)?.as_ref()),
         "tz_localize" => {
-            let (ambiguous, nonexistent) = localize_args(kwargs);
+            let (ambiguous, nonexistent) = localize_args(kwargs)?;
             encode_ts(
                 ts.tz_localize(&tz_arg(&args[0])?, &ambiguous, &nonexistent)?
                     .as_ref(),
@@ -73,14 +73,17 @@ fn timestamp_method_call(
         "as_unit" => encode_ts(Some(&ts.as_unit(&str_arg(0)?, bool_arg(args, 1, true)?)?)),
         "strftime" => s(ts.strftime(&str_arg(0)?)?),
         "isoformat" => {
-            let sep = args.first().map_or(Ok('T'), |_| {
-                str_arg(0).map(|t| t.chars().next().unwrap_or('T'))
-            })?;
-            let timespec = match args.get(1) {
-                Some(Arg::Str(t)) => Timespec::parse(t)?,
-                _ => Timespec::Auto,
+            let sep = if args.is_empty() {
+                Ok("T".to_owned())
+            } else {
+                str_arg(0)
             };
-            s(ts.isoformat(sep, timespec)?)
+            let timespec = if args.len() < 2 {
+                Ok("auto".to_owned())
+            } else {
+                str_arg(1)
+            };
+            s(ts.isoformat(&sep?, &timespec?)?)
         }
         "to_pydatetime" => {
             let (n, fold, zone) = ts.to_pydatetime()?;

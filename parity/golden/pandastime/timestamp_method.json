@@ -185107,6 +185107,3425 @@
    "result": 1
   },
   {
+   "label": "isoformat sep ['', 'auto']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["", "auto"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
+   "label": "isoformat sep ['..']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [".."]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
+   "label": "isoformat sep [' at ']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": [" at "]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
+   "label": "isoformat sep ['\u00e9']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\u00e9"]
+   },
+   "result": "2024-01-02\u00e903:04:05.123456789"
+  },
+  {
+   "label": "isoformat sep ['\ud83d\ude03']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["\ud83d\ude03"]
+   },
+   "result": "2024-01-02\ud83d\ude0303:04:05.123456789"
+  },
+  {
+   "label": "isoformat sep ['..', 'bad']",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-01-02T03:04:05.123456789",
+     "kwargs": {}
+    },
+    "method": "isoformat",
+    "args": ["..", "bad"]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "isoformat() argument 1 must be a unicode character, not str"
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711847700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:15:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 03:15:00+02:00",
+    "isoformat": "2024-03-31T03:15:00+02:00",
+    "timestamp": {"$f64": "41d9822e45000000", "repr": "1711847700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711847700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:15:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 03:15:00+02:00",
+    "isoformat": "2024-03-31T03:15:00+02:00",
+    "timestamp": {"$f64": "41d9822e45000000", "repr": "1711847700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711846800000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 03:00:00+02:00",
+    "isoformat": "2024-03-31T03:00:00+02:00",
+    "timestamp": {"$f64": "41d9822d64000000", "repr": "1711846800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711846800000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 03:00:00+02:00",
+    "isoformat": "2024-03-31T03:00:00+02:00",
+    "timestamp": {"$f64": "41d9822d64000000", "repr": "1711846800.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'hours': 1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711844100000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:15:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:15:00+01:00",
+    "isoformat": "2024-03-31T01:15:00+01:00",
+    "timestamp": {"$f64": "41d9822ac1000000", "repr": "1711844100.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711844100,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:15:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:15:00+01:00",
+    "isoformat": "2024-03-31T01:15:00+01:00",
+    "timestamp": {"$f64": "41d9822ac1000000", "repr": "1711844100.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'hours': -1}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": -1
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The provided timedelta will relocalize on a nonexistent time: 0 days 00:30:00"
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The provided timedelta will relocalize on a nonexistent time: 0 days 00:30:00"
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The provided timedelta will relocalize on a nonexistent time: 0 days 00:30:00"
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The provided timedelta will relocalize on a nonexistent time: 0 days 00:30:00"
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'minutes': 30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": 30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711845900000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 45, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:45:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:45:00+01:00",
+    "isoformat": "2024-03-31T01:45:00+01:00",
+    "timestamp": {"$f64": "41d9822c83000000", "repr": "1711845900.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711845900,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 45, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:45:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:45:00+01:00",
+    "isoformat": "2024-03-31T01:45:00+01:00",
+    "timestamp": {"$f64": "41d9822c83000000", "repr": "1711845900.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711845000000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:30:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:30:00+01:00",
+    "isoformat": "2024-03-31T01:30:00+01:00",
+    "timestamp": {"$f64": "41d9822ba2000000", "repr": "1711845000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711845000000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:30:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:30:00+01:00",
+    "isoformat": "2024-03-31T01:30:00+01:00",
+    "timestamp": {"$f64": "41d9822ba2000000", "repr": "1711845000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'minutes': -30}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "minutes": -30
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 4, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 04:15:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 04:15:00+02:00",
+    "isoformat": "2024-03-31T04:15:00+02:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 4, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 04:15:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 04:15:00+02:00",
+    "isoformat": "2024-03-31T04:15:00+02:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711850400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 4, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 04:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 04:00:00+02:00",
+    "isoformat": "2024-03-31T04:00:00+02:00",
+    "timestamp": {"$f64": "41d98230e8000000", "repr": "1711850400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711850400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 4, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 04:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-03-31 04:00:00+02:00",
+    "isoformat": "2024-03-31T04:00:00+02:00",
+    "timestamp": {"$f64": "41d98230e8000000", "repr": "1711850400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'hours': 2}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "hours": 2
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 1, 'unit': 'ns'}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 1,
+       "unit": "ns"
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit=us without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit=us without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "NotImplementedError",
+    "message": "Localizing Timestamps which are outside the range of Python's standard library datetime is not supported (year -1087204221 is out of range).",
+    "cause": {
+     "type": "ValueError",
+     "message": "year -1087204221 is out of range"
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit=us without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit=us without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {'days': 100000000000000}}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {
+        "days": 100000000000000
+       }
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "OutOfBoundsTimedelta",
+    "message": "Cannot cast 100000000000000 days 00:00:00 to unit=us without overflow.",
+    "cause": {
+     "type": "OverflowError",
+     "message": "result would overflow"
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300000000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {}
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Europe/Berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Europe/Berlin",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "UTC",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711851300,
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+0000', tz='UTC')",
+    "str": "2024-03-31 02:15:00+00:00",
+    "isoformat": "2024-03-31T02:15:00+00:00",
+    "timestamp": {"$f64": "41d98231c9000000", "repr": "1711851300.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "localize shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0} {'kind': 'Timestamp', 'input': '2024-03-31T02:15:00', 'kwargs': {}, 'as_unit': 's'} Australia/Lord_Howe",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T02:15:00",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "tz_localize",
+    "args": [
+     "Australia/Lord_Howe",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711811700,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 2, 15, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 02:15:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-03-31 02:15:00+11:00",
+    "isoformat": "2024-03-31T02:15:00+11:00",
+    "timestamp": {"$f64": "41d9820b1d000000", "repr": "1711811700.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "round shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "round",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "ceil shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "ceil",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:00:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "floor shift {'kind': 'Timedelta', 'kwargs': {}, 'input': 0}",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-03-31T00:55:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "floor",
+    "args": [
+     "h",
+     {
+      "nonexistent": {
+       "kind": "Timedelta",
+       "kwargs": {},
+       "input": 0
+      }
+     }
+    ]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 01:00:00+01:00",
+    "isoformat": "2024-03-31T01:00:00+01:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
    "label": "dst floor {}",
    "args": {
     "ctx": {
