@@ -667,7 +667,10 @@ def weakened(in_process):
     eos = pin_server(in_process)
     from akkudoktoreos.core import dataabc
     from akkudoktoreos.core.coreabc import get_prediction
+    from akkudoktoreos.prediction.prediction import Prediction
+    from akkudoktoreos.utils.datetimeutil import to_duration
     original_import = dataabc.DataImportMixin.import_from_json
+    original_delete = Prediction.key_delete_by_datetime
 
     async def import_from_json(self, json_str, *args, **kwargs):
         try:
@@ -677,7 +680,15 @@ def weakened(in_process):
                 await get_prediction().key_delete_by_datetime(key="loadforecast_power_w")
             raise
 
+    async def key_delete_by_datetime(self, key, start_datetime=None, end_datetime=None):
+        if mutation == "end-inclusive" and end_datetime is not None:
+            end_datetime = end_datetime + to_duration("1 second")
+        return await original_delete(
+            self, key=key, start_datetime=start_datetime, end_datetime=end_datetime
+        )
+
     dataabc.DataImportMixin.import_from_json = import_from_json
+    Prediction.key_delete_by_datetime = key_delete_by_datetime
     return eos
 
 
@@ -699,6 +710,8 @@ class TestWeakenedServer:
             ("none", "d/update", None),
             # A failed import that drops the data of the provider.
             ("discard", "d/update", "load after the failure"),
+            # A delete of a range that removes the point at its end as well.
+            ("end-inclusive", "d/prediction_reads", "delete one hour"),
         ],
     )
     def test_the_case_shows_the_weakened_server(

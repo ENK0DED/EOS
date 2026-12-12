@@ -1794,10 +1794,12 @@ def _group_d() -> list[Scenario]:
         ),
         Scenario(
             "d/prediction_reads",
-            "Prediction reads after a valid import of hourly values with a gap and an "
-            "off-grid value: bad start, end and interval on every form, a valid and an "
-            "unknown key together, reversed bounds, every non-default processing parameter, "
-            "deletes with one, no and an invalid bound.",
+            "Prediction reads after a valid import of hourly values, a delete of one hour "
+            "(a real gap; the end of a range is exclusive) and an import of a null over a "
+            "stored point (kept) and an off-grid value: bad start, end and interval on every "
+            "form, a valid and an unknown key together, reversed bounds, every non-default "
+            "processing parameter, deletes with one (an end inside the data), no and an "
+            "invalid bound.",
             (
                 Step(
                     "configure",
@@ -1807,7 +1809,12 @@ def _group_d() -> list[Scenario]:
                 ),
                 Step("import", "PUT", "/v1/prediction/import/PVForecastImport", json=prediction),
                 Step(
-                    "import a gap and an off-grid value",
+                    "delete one hour",
+                    "DELETE",
+                    "/v1/prediction/range?key=pvforecast_ac_power&start_datetime=2026-09-16T12:00:00%2B02:00&end_datetime=2026-09-16T13:00:00%2B02:00",
+                ),
+                Step(
+                    "import a null and an off-grid value",
                     "PUT",
                     "/v1/prediction/import/PVForecastImport",
                     json={
@@ -1819,6 +1826,7 @@ def _group_d() -> list[Scenario]:
                         "tz": "Europe/Berlin",
                     },
                 ),
+                _get("series raw around the gap", f"{p_series}&{day}"),
                 _get("series with a bad start", f"{p_series}&start_datetime=soon"),
                 _get("series with a bad end", f"{p_series}&end_datetime=later"),
                 _get(
@@ -1826,8 +1834,10 @@ def _group_d() -> list[Scenario]:
                     f"{p_series}&processing=resampled&interval=fortnight",
                 ),
                 _get("dataframe with a bad start", f"{p_frame}&start_datetime=soon"),
+                _get("dataframe with a bad end", f"{p_frame}&end_datetime=later"),
                 _get("dataframe with a bad interval", f"{p_frame}&interval=fortnight"),
                 _get("list with a bad start", f"{p_listed}&start_datetime=soon"),
+                _get("list with a bad end", f"{p_listed}&end_datetime=later"),
                 _get("list with a bad interval", f"{p_listed}&interval=fortnight"),
                 _get("dataframe with an unknown key", f"{p_frame}&keys=nope"),
                 _get(
@@ -1860,7 +1870,11 @@ def _group_d() -> list[Scenario]:
                 Step(
                     "delete to an end",
                     "DELETE",
-                    "/v1/prediction/range?key=pvforecast_ac_power&end_datetime=2026-09-16T04:00:00%2B02:00",
+                    "/v1/prediction/range?key=pvforecast_ac_power&end_datetime=2026-09-16T13:00:00%2B02:00",
+                ),
+                _get(
+                    "series raw after the delete to an end",
+                    f"{p_series}&start_datetime=2026-09-16T08:00:00%2B00:00&end_datetime=2026-09-16T14:00:00%2B00:00",
                 ),
                 Step(
                     "delete with a bad bound",
