@@ -63,34 +63,169 @@ fn ref_object(json_ref: &str) -> Object {
     Object::of([("$ref", Json::str(json_ref))])
 }
 
+/// `KeyError(key)`: its text is the `repr` of the key.
 fn key_error(key: &str) -> SchemaError {
-    SchemaError::Declaration("KeyError", format!("'{key}'"))
+    SchemaError::Declaration("KeyError", Value::Str(key.to_owned()).repr())
 }
 
-/// `ref_template.format(model=defs_ref)`.
+fn value_error(message: &str) -> SchemaError {
+    SchemaError::Declaration("ValueError", message.to_owned())
+}
+
+/// A replacement field of a format string, as `parse_field` splits it.
+struct ReplacementField {
+    /// The field name: the key or index, then `.attribute` and `[index]` parts.
+    name: String,
+    /// Whether a `!conversion` or a `:format_spec` follows the name (an empty spec too).
+    converted: bool,
+}
+
+/// `ref_template.format(model=defs_ref)`, with the errors of `str.format` as
+/// `MarkupIterator_next` and `parse_field` of CPython's `Objects/stringlib/unicode_format.h`
+/// raise them, field by field from the left.
+///
+/// The port writes literal text, the escaped braces `{{` and `}}`, and a plain `{model}`
+/// field. A field on another key raises the `KeyError` of the key, a positional field the
+/// `IndexError` of its index (there are no positional arguments). `{model}` with a
+/// conversion, a format spec, an attribute or an index (`{model!s}`, `{model:>6}`,
+/// `{model[0]}`), which Python formats, is [`SchemaError::Unsupported`], as is a field name
+/// of decimal digits that are not ASCII.
 fn format_template(template: &str, model: &str) -> Result<String, SchemaError> {
+    let chars: Vec<char> = template.chars().collect();
     let mut out = String::new();
-    let mut rest = template;
-    while let Some(position) = rest.find(['{', '}']) {
-        out.push_str(&rest[..position]);
-        let tail = &rest[position..];
-        if let Some(after) = tail.strip_prefix("{{") {
-            out.push('{');
-            rest = after;
-        } else if let Some(after) = tail.strip_prefix("}}") {
-            out.push('}');
-            rest = after;
-        } else if let Some(after) = tail.strip_prefix("{model}") {
-            out.push_str(model);
-            rest = after;
+    let mut index = 0;
+    while let Some(&c) = chars.get(index) {
+        index += 1;
+        if c != '{' && c != '}' {
+            out.push(c);
+            continue;
+        }
+        let next = chars.get(index).copied();
+        if next == Some(c) {
+            out.push(c);
+            index += 1;
+        } else if c == '}' {
+            return Err(value_error("Single '}' encountered in format string"));
+        } else if next.is_none() {
+            return Err(value_error("Single '{' encountered in format string"));
         } else {
-            return Err(SchemaError::Unsupported(format!(
-                "the ref template {template:?}: only {{model}} is ported"
-            )));
+            let field = parse_field(&chars, &mut index)?;
+            out.push_str(&replacement(template, &field, model)?);
         }
     }
-    out.push_str(rest);
     Ok(out)
+}
+
+/// `parse_field`: reads a replacement field from after its `{` to after its `}`.
+fn parse_field(chars: &[char], index: &mut usize) -> Result<ReplacementField, SchemaError> {
+    let start = *index;
+    let mut last = None;
+    while let Some(&c) = chars.get(*index) {
+        *index += 1;
+        last = Some(c);
+        match c {
+            '{' => return Err(value_error("unexpected '{' in field name")),
+            '[' => {
+                while chars.get(*index).is_some_and(|&c| c != ']') {
+                    *index += 1;
+                }
+            }
+            '}' | ':' | '!' => break,
+            _ => {}
+        }
+    }
+    let name: String = chars[start..index.saturating_sub(1).max(start)]
+        .iter()
+        .collect();
+    match last {
+        Some('}') => Ok(ReplacementField {
+            name,
+            converted: false,
+        }),
+        Some(c @ ('!' | ':')) => {
+            if c == '!' {
+                if *index >= chars.len() {
+                    return Err(value_error(
+                        "end of string while looking for conversion specifier",
+                    ));
+                }
+                *index += 1;
+                if let Some(&after) = chars.get(*index) {
+                    *index += 1;
+                    if after == '}' {
+                        return Ok(ReplacementField {
+                            name,
+                            converted: true,
+                        });
+                    }
+                    if after != ':' {
+                        return Err(value_error("expected ':' after conversion specifier"));
+                    }
+                }
+            }
+            let mut depth = 1;
+            while let Some(&c) = chars.get(*index) {
+                *index += 1;
+                match c {
+                    '{' => depth += 1,
+                    '}' => {
+                        depth -= 1;
+                        if depth == 0 {
+                            return Ok(ReplacementField {
+                                name,
+                                converted: true,
+                            });
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            Err(value_error("unmatched '{' in format spec"))
+        }
+        _ => Err(value_error("expected '}' before end of string")),
+    }
+}
+
+/// The text of a replacement field with the only keyword argument `model`
+/// (`get_field_object` and `field_name_split`): the part of the name before the first `.`
+/// or `[` is looked up first, so a field on another key raises its `KeyError` whatever
+/// follows.
+fn replacement(
+    template: &str,
+    field: &ReplacementField,
+    model: &str,
+) -> Result<String, SchemaError> {
+    let first = field.name.split(['.', '[']).next().unwrap_or_default();
+    let positional = |position: &str| {
+        SchemaError::Declaration(
+            "IndexError",
+            format!("Replacement index {position} out of range for positional args tuple"),
+        )
+    };
+    if first.is_empty() {
+        return Err(positional("0"));
+    }
+    if first.chars().all(|c| c.is_ascii_digit()) {
+        // `get_integer` refuses an index above `PY_SSIZE_T_MAX`.
+        return match first.parse::<i64>() {
+            Ok(position) => Err(positional(&position.to_string())),
+            Err(_) => Err(value_error("Too many decimal digits in format string")),
+        };
+    }
+    if first.chars().all(char::is_numeric) {
+        return Err(SchemaError::Unsupported(format!(
+            "the ref template {template:?}: a field index of digits that are not ASCII"
+        )));
+    }
+    if first != "model" {
+        return Err(key_error(first));
+    }
+    if field.converted || field.name != "model" {
+        return Err(SchemaError::Unsupported(format!(
+            "the ref template {template:?}: only a plain {{model}} field is ported"
+        )));
+    }
+    Ok(model.to_owned())
 }
 
 /// `_is_nullable_schema`.

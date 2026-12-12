@@ -386,7 +386,28 @@ def record() -> list[Case]:
     for name in [*MODELS, *LAZY_MODELS]:
         for mode in ("validation", "serialization"):
             schemas.call(f"{name} {mode}", name, mode, None)
-    for template in ("{other}", "bad{", "x}", "{{{model}}}", "#/fixed"):
+    for template in (
+        "{other}",
+        "bad{",
+        "x}",
+        "{{{model}}}",
+        "#/fixed",
+        "a}}b{model}",
+        "{model",
+        "{model[}",
+        "{mo{del}}",
+        "{model!}",
+        "{model!",
+        "{model!sx}",
+        "{}",
+        "{3}",
+        "{it's}",
+        "{é}",
+        "{model]}",
+        "{other.x}",
+        "{x:{y}}",
+        "{other}bad{",
+    ):
         schemas.call(f"Hidden ref_template {template}", "Hidden", "validation", template)
 
     adapters = Case(

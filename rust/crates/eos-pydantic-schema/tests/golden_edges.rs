@@ -775,3 +775,43 @@ fn a_union_of_members_that_may_be_equal_in_python_is_not_ported() {
         r#"{"anyOf": [{"minimum": 1, "type": "number"}, {"minimum": 2, "type": "number"}]}"#
     );
 }
+
+/// A ref template that Python formats with more than a plain `{model}` field (a conversion,
+/// a format spec, an index, an attribute) or with an index of digits that are not ASCII
+/// is not ported, while the KeyError of another key comes first.
+#[test]
+fn a_ref_template_that_formats_the_model_otherwise_is_not_ported() {
+    let classes = classes();
+    let hidden = classes.model("Hidden");
+    let schema = |template: &str| {
+        let options = Options {
+            by_alias: None,
+            ref_template: template.to_owned(),
+            mode: Mode::Validation,
+        };
+        model_json_schema(&classes.registry, hidden, &options)
+    };
+    for template in [
+        "{model!s}",
+        "{model:>6}",
+        "{model:}",
+        "{model[0]}",
+        "{model.x}",
+        "{\u{0661}}",
+    ] {
+        let failure = schema(template).expect_err("a template that is not ported");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{template}: {failure}"
+        );
+    }
+    let failure = schema("{other!s:>6}").expect_err("a KeyError");
+    assert_eq!(
+        (
+            eos_numeric::PyException::class_name(&failure),
+            failure.to_string()
+        ),
+        ("KeyError", "'other'".to_owned())
+    );
+}

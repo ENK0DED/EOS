@@ -540,6 +540,200 @@
     "schema": "{\"$defs\": {\"Hidden\": {\"properties\": {\"child\": {\"$ref\": \"#/fixed\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}}, \"$ref\": \"#/fixed\"}",
     "warnings": []
    }
+  },
+  {
+   "label": "Hidden ref_template a}}b{model}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "a}}b{model}"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Child\": {\"description\": \"A child.\", \"properties\": {\"kind\": {\"const\": \"d\", \"default\": \"d\", \"title\": \"Kind\", \"type\": \"string\"}}, \"title\": \"Child\", \"type\": \"object\"}}, \"properties\": {\"child\": {\"$ref\": \"a}bChild\"}}, \"required\": [\"child\"], \"title\": \"Hidden\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "expected '}' before end of string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model[}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model[}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "expected '}' before end of string",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {mo{del}}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{mo{del}}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "unexpected '{' in field name",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model!}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model!}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "unmatched '{' in format spec",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model!",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model!"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "end of string while looking for conversion specifier",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model!sx}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model!sx}"
+   },
+   "result": {
+    "error": "ValueError",
+    "message": "expected ':' after conversion specifier",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{}"
+   },
+   "result": {
+    "error": "IndexError",
+    "message": "Replacement index 0 out of range for positional args tuple",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {3}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{3}"
+   },
+   "result": {
+    "error": "IndexError",
+    "message": "Replacement index 3 out of range for positional args tuple",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {it's}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{it's}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "\"it's\"",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {\u00e9}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{\u00e9}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'\u00e9'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {model]}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{model]}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'model]'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {other.x}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{other.x}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'other'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {x:{y}}",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{x:{y}}"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'x'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Hidden ref_template {other}bad{",
+   "args": {
+    "model": "Hidden",
+    "mode": "validation",
+    "ref_template": "{other}bad{"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'other'",
+    "warnings": []
+   }
   }
  ]
 }
