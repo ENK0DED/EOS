@@ -2508,3 +2508,128 @@ a path given as str, the same way.
   the `regex` crate after `pyre::translate`; a pattern nested deeper than the `regex`
   crate takes is refused with the typed error (test
   `deep_regex_is_refused_without_overflow`, on a thread with 2 MiB of stack).
+## pandas (`eos-pandas`)
+
+
+What `src/akkudoktoreos` uses of pandas 3.1.1, outside `server/dash/`: 38 modules import
+pandas. Counted with an AST walk over those 38 modules (`/var/tmp/eos-pandas/work/inv.py`):
+an attribute or call of that name anywhere in such a module. A name that numpy, `datetime`
+or `pendulum` also have (`sum`, `max`, `clip`, `where`, `date`, `floor`, `astype`, `copy`)
+is counted for all of them, so for those the count is an upper bound and the column
+"pandas" says how many of the lines are pandas (read line by line for the names of group
+(a); `np.where(...)` and `np.clip(...)` are left out of it). Arguments are those the call
+sites pass (keyword counts in brackets).
+
+The environment: pandas 3.1.1, numpy 2.4.6, **no bottleneck, no numexpr, no pyarrow**
+(`pandas.core.nanops._USE_BOTTLENECK` is false), so every reduction runs pandas' own
+`nanops` on numpy, and strings infer the dtype `str` =
+`StringDtype(storage="python", na_value=nan)` (object array of Python `str` underneath).
+
+The data the reference feeds pandas: nearly always `float64` Series and DataFrames on a
+`DatetimeIndex` in UTC (`tz="UTC"`, `datetime64[ns, UTC]` or `[us, UTC]`), with NaN for
+missing values; `bool` masks from comparisons; `int64` from `groupby(...).size()`,
+`cumcount`, `count`; `object` from records with `None` (`core/dataabc.py`) and `str`
+columns from JSON (`day`, `bucket` labels, `members`).
+
+#### (a) Containers and numeric operations
+
+| Name | Count | pandas | Dtypes | Arguments used | One place |
+|---|---|---|---|---|---|
+| `pd.Series(...)` | 179 | 179 | float64, object (`[None]`), bool, int64 | `index=`, `dtype=float`/`np.float64`, `name=`, `data=` (list, ndarray, dict) | `core/dataabc.py:1367` |
+| `pd.DataFrame(...)` | 168 | 168 | float64 columns, mixed | `index=`, `columns=`, dict of Series/arrays | `core/dataabc.py:1605` |
+| `pd.DataFrame.from_dict` | 1 | 1 | mixed | `orient="index"` | `core/pydantic.py:1200` |
+| `pd.Index(...)` | 15 | 15 | object/str, int64 | | `core/pydantic.py:1094` |
+| `.index` | 237 | ~230 | | | `adapter/homeassistant.py:652` |
+| `.columns` | 20 | 20 | | | `core/dataabc.py:1640` |
+| `.name` | 6 | 6 | | | `prediction/elecpriceresidualloadengine.py:227` |
+| `.dtype`, `.dtypes` | 3, 7 | 10 | | | `core/dataabc.py:1585`, `core/pydantic.py:1399` |
+| `.shape`, `.size`, `.empty`, `len()` | 17, 7, 44 | ~50 | | | `adapter/homeassistant.py:655` |
+| `.values` | 33 | ~25 | float64 | | `core/dataabc.py:412` |
+| `.to_numpy()` | 104 | ~100 | float64, bool, object | `dtype=float` (23) | `core/dataabc.py:1580` |
+| `.tolist()`, `.to_list()` | 42, 4 | ~30 | float64 | | `core/dataabc.py:2062` |
+| `.loc[...]` (get and set) | 79 | 79 | label, slice, bool mask, `(rows, column)` | | `adapter/homeassistant.py:653` |
+| `.iloc[...]` | 14 | 14 | position, slice `[-n:]` | | `core/dataabc.py:1378` |
+| `[...]` with a bool Series / column list | many | | bool | | `optimization/forecast.py:39` |
+| `.copy()` | 52 | ~30 | | | `core/dataabc.py:2893` |
+| `pd.concat` | 20 | 20 | float64 | `axis=1` (13), `join="inner"` (1); rows (7) | `core/dataabc.py:1385` |
+| `.reindex` | 44 | 44 | float64, bool, int64 (`fill_value=0`) | labels; `fill_value=0` (1), `method="bfill"` (1) | `prediction/elecpriceresidualload.py:234` |
+| `.combine_first` | 2 | 2 | float64 DataFrame/Series | | `prediction/elecpriceresidualloaddata.py:195` |
+| arithmetic `+ - * /`, comparisons between Series/DataFrames | many | | float64, bool | alignment of differently indexed operands | `prediction/pvakkuadapt.py:758` |
+| `.mul` | 1 | 1 | float64 DataFrame by Series | `axis=0` | `prediction/pvakkuadapt.py:1279` |
+| `.lt`, `.le`, `.gt`, `.ge`, `.eq` | 4, 1, 3, 4, 2 | ~10 | float64 | | `prediction/pvakkuadapttrend.py:98` |
+| `.between` | 2 | 2 | float64 | `inclusive="left"` (1) | `prediction/pvakkuadaptresponse.py:71` |
+| `.abs()` | 12 | ~3 | float64 | | `prediction/pvakkuadaptresponse.py:357` |
+| `pd.isna`, `pd.notna`, `pd.NA`, `pd.NaT` | 10, 12, 3, 4 | all | scalars, object arrays | | `core/dataabc.py:1589` |
+| `.isna()`, `.notna()`, `.isnull()` | 12, 27, 1 | ~20 | float64, DataFrame | then `.all(axis=1)`, `.any()` | `prediction/elecpriceresidualloadcore.py:462` |
+| `.fillna` | 31 | 31 | float64, bool (`fillna(False)`) | a number; `inplace=True` (3) | `prediction/pvforecastakkudoktorlocal.py:729` |
+| `.ffill()`, `.bfill()` | 8, 6 | 14 | float64 | | `core/dataabc.py:1464` |
+| `.dropna` | 18 | 18 | float64, DataFrame | `how="all"` (2) | `prediction/elecpriceresidualloadcore.py:328` |
+| `.interpolate` | 5 | 5 | float64 on a DatetimeIndex | `method="time"` (5) | `core/dataabc.py:1462` |
+| `.sum` | 60 | ~45 | float64, bool | `axis=1` (20), `min_count=n` (~20), `axis=0` | `prediction/pvakkuadapt.py:592` |
+| `.mean` | 38 | ~25 | float64 | `axis=1` (3), `skipna=True` (2) | `prediction/elecpriceresidualloadcore.py:784` |
+| `.median` | 4 | 1 | float64 (seconds) | | `prediction/priceabc.py:62` |
+| `.quantile` | 8 | 3 + rolling | float64 | `0.9`, `0.75`, a constant | `prediction/pvakkuadaptresponse.py:76` |
+| `.std` | 3 | 2 | float64 | `ddof=1` (1) | `prediction/priceabc.py:83` |
+| `.var` | 2 | 0 | | (both `np.var`) | |
+| `.min`, `.max` | 15, 41 | ~30 | float64, DatetimeIndex | `axis=1` (3), `skipna=False` (1) | `prediction/pvakkuadapt.py:815` |
+| `.all()`, `.any()` | 31, 17 | ~30 | bool | `axis=1` (10) | `prediction/elecpriceresidualloadengine.py:384` |
+| `.nunique` | 4 | 4 | str/object (`day`), DatetimeIndex | | `prediction/pvakkuadaptquality.py:108` |
+| `.count()`, `.size()` | 2, 1 | 2 | float64 groups | | `prediction/elecpriceresidualloadcore.py:921` |
+| `.clip` | 63 | ~45 | float64 | `lower=` (28), `upper=` (15), both positional (6), `min=`/`max=` (1), `upper=None` | `prediction/pvakkuadaptmodel.py:165` |
+| `.where` | 22 | 17 | float64 with bool Series/DataFrame cond | `other=` number or Series | `prediction/pvakkuadapt.py:758` |
+| `.diff` | 10 | 4 | float64, DatetimeIndex series | `periods=step` | `prediction/elecpricerevision.py:107` |
+| `.shift` | 2 | 2 | float64 | `-step`, `LEVEL_LAG_H` | `prediction/elecpriceresidualloadcore.py:323` |
+| `.astype` | 14 | ~7 | float64 from bool/object; int64 | `float`, `int`, mapping | `prediction/elecpriceresidualloaddata.py:89` |
+| `pd.to_numeric` | 6 | 6 | object -> float64 | `errors="coerce"` (5) | `core/dataabc.py:1420` |
+| `.sort_index()` | 18 | 18 | float64 Series and DataFrames | | `optimization/forecast.py:38` |
+| `.sort_values` | 5 | 5 | DatetimeIndex, DataFrame by column | `"distance"` | `prediction/pvakkuadaptquality.py:101` |
+| `.duplicated` | 5 | 5 | DatetimeIndex, column Index | `keep="last"` (3) | `optimization/forecast.py:39` |
+| `.drop_duplicates` | 4 | 4 | DatetimeIndex; DataFrame on columns | `["target", "bucket"]` | `prediction/priceabc.py:57` |
+| `.unique()` | 3 | 2 | Timedelta series, str | | `prediction/priceabc.py:226` |
+| `.value_counts()` | 2 | 2 | float64 seconds | | `prediction/elecpriceenergycharts.py:125` |
+| `.isin` | 5 | 5 | DatetimeIndex, str/date | | `prediction/pvakkuadaptmodel.py:97` |
+| `.groupby` | 19 | 18 | float64 by a column (str/date), `level=0`, an array of hours/dates | `.mean()`, `.sum()`, `.size()`, `.count()`, `.cumcount()`, `.agg(name=(col, "sum"/"size"))`, `.transform("mean")`, iteration | `prediction/elecpricetibber.py:330` |
+| `.agg` | 4 | 4 | float64 | named aggregations; `["mean", "count"]` on resample | `prediction/pvakkuadaptmodel.py:73` |
+| `.transform` | 1 | 1 | float64 groups | `"mean"` | `prediction/elecpricerevision.py:125` |
+| `.rolling` | 1 | 1 | float64 hourly | `(window, min_periods=n).quantile(q)` | `prediction/elecpriceresidualloadcore.py:322` |
+| `.tail` | 6 | 6 | float64 | `n` | `prediction/priceabc.py:59` |
+| `.rename` | 5 | 4 | Series name, `columns={...}` | | `prediction/elecpriceresidualloadcore.py:559` |
+| `.insert` | 2 | 1 | DataFrame column | | `optimization/solution.py:360` |
+| `.items()`, `.iterrows()`, `.itertuples()` | 61, 3, 1 | ~10 | | | `prediction/pvakkuadaptquality.py:44` |
+| `.T`, `.stack`, `.dot` | 7, 1, 9 | few | float64 | | `prediction/presence.py:232` |
+| `.equals` | 6 | 6 | DatetimeIndex | | `prediction/elecpricerevision.py:79` |
+| `.union`, `.intersection`, `.difference` | 3, 3, 1 | 5 | DatetimeIndex | | `prediction/elecpriceresidualloadcore.py:385` |
+| `.searchsorted` | 6 | 6 | DatetimeIndex | `side="left"` (3), `"right"` (1) | `core/dataabc.py:1377` |
+| `.to_dict()` | 9 | 9 | float64 Series; DataFrame | `orient="index"` (1), `"list"` (2) | `prediction/pvakkuadaptresponse.py:385` |
+| `.to_series()`, `.to_frame()` | 4 | 4 | DatetimeIndex | | `prediction/priceabc.py:58` |
+| `.map`, `.apply` | 3, 2 | 2 | | | `prediction/elecpricerevision.py:121` |
+
+#### (b) Dates (part 2)
+
+| Name | Count | Arguments used | One place |
+|---|---|---|---|
+| `pd.Timestamp(...)` | 114 (+9 `Timestamp.now`) | `tz="UTC"` (15), `unit="ms"` (12), `unit="s"` (2), `tz=` zone | `core/dataabc.py:1377` |
+| `pd.Timedelta(...)` | 61 | `minutes=`, `hours=`, `days=`, `seconds=` | `prediction/elecpriceenergycharts.py:147` |
+| `pd.DateOffset(...)` | 11 | `days=` | `prediction/elecpriceenergycharts.py:146` |
+| `pd.DatetimeIndex(...)` | 74 | `tz="UTC"` (3), `name="time"` (2) | `core/dataabc.py:1369` |
+| `pd.to_datetime` | 31 | `utc=True` (26), `format="mixed"` (12), `unit="ms"`, `unit="s"` | `core/dataabc.py:597` |
+| `pd.date_range` | 11 | `start`, `end`, `periods`, `freq="1h"`/`"15min"`/`"{n}s"`, `inclusive="left"` (6), `tz=` | `optimization/solution.py:313` |
+| `.tz_convert` | 53 | a zone name | `core/pydantic.py:1281` |
+| `.tz_localize` | 5 | `None`, a zone | `core/pydantic.py:1279` |
+| `.floor`, `.ceil`, `.normalize`, `.round` | 11, 19, 24, few | `"{n}min"`, `"1h"` | `prediction/pvakkuadaptmodel.py:52` |
+| `.resample(...)` | 8 | `"{n}min"`, `"1h"`, `"1s"`; `origin="epoch"`, a Timestamp, `"start_day"`; then `.first()`, `.mean()`, `.ffill()`, `.agg(["mean", "count"])` | `core/dataabc.py:1436` |
+| `.truncate` | 2 | `before=`, `after=` | `core/dataabc.py:1475` |
+| `.dt.*`, `.hour`, `.minute`, `.day`, `.date`, `.weekday`, `.month`, `.year` | 12, 21, 13, 23, ~100, 2, 3, 2 | | `prediction/elecpricerevision.py:93` |
+| `.total_seconds()` | 59 | on `Timedelta`, `TimedeltaIndex`, `.dt` | `prediction/priceabc.py:58` |
+| `.as_unit`, `.unit` | 1, 3 | `"ns"` | `optimization/forecast.py:40` |
+| `.to_pydatetime`, `.timestamp`, `.isoformat`, `.strftime` | 15, ~20, ~20, 5 | | `prediction/elecpriceresidualload.py:242` |
+| `is_datetime64_any_dtype` | 1 | | `core/pydantic.py` |
+
+#### (c) Input and output (part 2)
+
+| Name | Count | Arguments used | One place |
+|---|---|---|---|
+| `.to_dict` | 9 | `orient="index"`, `"list"` | `core/pydantic.py:1284` |
+| `pd.DataFrame.from_dict` | 1 | `orient="index"` | `core/pydantic.py:1200` |
+| `pd.read_csv` | 1 | `index_col=0` | `prediction/elecpriceresidualloaddata.py:164` |
+| `.to_json`, `read_json` | 0 | | |
