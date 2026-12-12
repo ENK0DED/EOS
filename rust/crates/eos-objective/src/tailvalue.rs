@@ -749,22 +749,38 @@ pub fn build_tail_value_curve(args: &TailCurveArgs<'_>) -> Result<ValueCurve, Er
 #[must_use]
 pub fn action_name(action: TailAction) -> &'static str {
     let (dc, discharge, ac_rate, export_rate) = action;
+    name_of(dc != 0, discharge != 0, ac_rate, export_rate)
+}
+
+/// [`action_name`] of the truth values of the two flags.
+fn name_of(dc: bool, discharge: bool, ac_rate: f64, export_rate: f64) -> &'static str {
     if export_rate > 0.0 {
         return "BATTERY_EXPORT";
     }
     if ac_rate > 0.0 {
         return "GRID_CHARGE";
     }
-    if dc != 0 && discharge != 0 {
+    if dc && discharge {
         return "SELF_CONSUMPTION";
     }
-    if dc != 0 {
+    if dc {
         return "PV_CHARGE_ONLY";
     }
-    if discharge != 0 {
+    if discharge {
         return "DISCHARGE_ONLY";
     }
     "HOLD"
+}
+
+/// Returns `int()` of a Python float that holds a flag, as the integral float of the same
+/// value: exact for every finite float, also beyond 64 bits (`int(1e20)`).
+fn flag_of(value: f64) -> Result<f64, Error> {
+    match int_of(value) {
+        // NaN and the infinities: Python's errors.
+        Err(error) if !value.is_finite() => Err(error),
+        // `+ 0.0`: the int of -0.5 is 0, without a sign.
+        _ => Ok(value.trunc() + 0.0),
+    }
 }
 
 /// Returns `int()` of a Python float that holds a flag or an action number.
@@ -837,15 +853,21 @@ pub fn tail_plan(
     )?;
     // `replay_tail` took the actions: they have two dimensions.
     let width = trace.actions.shape().get(1).copied().unwrap_or(0);
-    let table: Vec<TailAction> = (0..count)
+    // The flags as `flag_of` gives them: Python ints of any size.
+    let table: Vec<(f64, f64, f64, f64)> = (0..count)
         .map(|action| {
             let row = &trace.actions.as_slice()[action * width..(action + 1) * width];
             // `a[k]` of the row: numpy's IndexError behind its end.
             let item = |k: usize| -> Result<f64, Error> { Ok(row[numpy_index(k, width)?]) };
-            Ok((int_of(item(0)?)?, int_of(item(1)?)?, item(2)?, item(3)?))
+            Ok((flag_of(item(0)?)?, flag_of(item(1)?)?, item(2)?, item(3)?))
         })
         .collect::<Result<_, Error>>()?;
-    let names: Vec<&str> = table.iter().map(|&action| action_name(action)).collect();
+    let names: Vec<&str> = table
+        .iter()
+        .map(|&(dc, discharge, ac_rate, export_rate)| {
+            name_of(dc != 0.0, discharge != 0.0, ac_rate, export_rate)
+        })
+        .collect();
     let mut plan = Vec::with_capacity(slots);
     for slot in 0..slots {
         let row = &steps.as_slice()[slot * RP_COLUMNS..(slot + 1) * RP_COLUMNS];

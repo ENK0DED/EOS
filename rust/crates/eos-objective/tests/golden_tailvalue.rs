@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use eos_kernel::selfconsumption::load_table;
 use eos_models::inverter::InverterParams;
 use eos_models::storage::StorageParams;
-use eos_numeric::NdArray;
+use eos_numeric::{NdArray, py};
 use eos_objective::solutionmodel::{TailDiagnostics, TailPlanSlot};
 use eos_objective::tailvalue::{
     TailCurveArgs, TailInputs, action_name, build_tail_value_curve, replay_tail, solve_tail,
@@ -385,11 +385,24 @@ fn replay_tail_matches_python() -> Result<(), Error> {
 }
 
 /// Returns a tail plan as the columns of `plan_columns` in `parity/targets/objectivetail.py`.
-fn plan_columns(plan: &[TailPlanSlot]) -> Value {
+/// `float_flags`: the two flags as floats, as the target writes them for flags beyond 64
+/// bits.
+fn plan_columns(plan: &[TailPlanSlot], float_flags: bool) -> Value {
     let floats =
         |field: fn(&TailPlanSlot) -> f64| Value::from(plan.iter().map(field).collect::<Vec<f64>>());
     let ints =
         |field: fn(&TailPlanSlot) -> i64| Value::from(plan.iter().map(field).collect::<Vec<i64>>());
+    let flags = |field: fn(&TailPlanSlot) -> f64| {
+        if float_flags {
+            floats(field)
+        } else {
+            Value::from(
+                plan.iter()
+                    .map(|slot| py::int(field(slot)).expect("a flag of 64 bits"))
+                    .collect::<Vec<i64>>(),
+            )
+        }
+    };
     let strings = |field: fn(&TailPlanSlot) -> &str| Value::list(plan.iter().map(field));
     Value::map([
         ("slot", ints(|slot| slot.slot)),
@@ -431,8 +444,8 @@ fn plan_columns(plan: &[TailPlanSlot]) -> Value {
             floats(|slot| slot.remaining_value_euro),
         ),
         ("ac_charge_factor", floats(|slot| slot.ac_charge_factor)),
-        ("dc_charge_allowed", ints(|slot| slot.dc_charge_allowed)),
-        ("discharge_allowed", ints(|slot| slot.discharge_allowed)),
+        ("dc_charge_allowed", flags(|slot| slot.dc_charge_allowed)),
+        ("discharge_allowed", flags(|slot| slot.discharge_allowed)),
         (
             "battery_grid_export_factor",
             floats(|slot| slot.battery_grid_export_factor),
@@ -441,6 +454,18 @@ fn plan_columns(plan: &[TailPlanSlot]) -> Value {
 }
 
 /// Returns one slot as the dict of `TailPlanSlot.model_dump()`.
+/// Returns a flag of a `TailPlanSlot` as the int of the model.
+fn flag_value(flag: f64) -> Value {
+    Value::from(py::int(flag).expect("a flag of 64 bits"))
+}
+
+/// Returns a recorded int flag as the port holds it.
+fn flag(value: &Value) -> Result<f64, Error> {
+    let flag = value.as_i64()?;
+    #[allow(clippy::cast_precision_loss, reason = "the recorded flags are small")]
+    Ok(flag as f64)
+}
+
 fn slot_value(slot: &TailPlanSlot) -> Value {
     Value::map([
         ("slot", Value::from(slot.slot)),
@@ -482,8 +507,8 @@ fn slot_value(slot: &TailPlanSlot) -> Value {
             Value::from(slot.remaining_value_euro),
         ),
         ("ac_charge_factor", Value::from(slot.ac_charge_factor)),
-        ("dc_charge_allowed", Value::from(slot.dc_charge_allowed)),
-        ("discharge_allowed", Value::from(slot.discharge_allowed)),
+        ("dc_charge_allowed", flag_value(slot.dc_charge_allowed)),
+        ("discharge_allowed", flag_value(slot.discharge_allowed)),
         (
             "battery_grid_export_factor",
             Value::from(slot.battery_grid_export_factor),
@@ -537,6 +562,12 @@ fn changed(mut curve: ValueCurve, call: &Call) -> Result<ValueCurve, Error> {
     match change.as_str()? {
         "" => {}
         "no tariffs" => trace.arrays[3].clear(),
+        "flags of 1e20" => {
+            let rows = trace.actions.shape()[0];
+            for row in 0..rows {
+                trace.actions[[row, 0]] = 1e20;
+            }
+        }
         "no action rows" => trace.actions = zeros(&[0, 4]),
         "no actions" => trace.actions = zeros(&[0, 0]),
         "actions of no dimension" => trace.actions = zeros(&[]),
@@ -562,6 +593,8 @@ fn tail_plan_matches_python() -> Result<(), Error> {
             .entry(name.clone())
             .or_insert_with(|| builds.of(&name).curve());
         let curve = &changed(curve.clone(), call)?;
+        let float_flags =
+            call.args().get("change").map(Value::as_str).transpose()? == Some("flags of 1e20");
         let actual = tail_plan(
             curve,
             number(call.arg("energy_wh")?)?,
@@ -569,7 +602,7 @@ fn tail_plan_matches_python() -> Result<(), Error> {
         );
         report.add(compare_outcome(
             call,
-            actual.map(|plan| plan_columns(&plan)),
+            actual.map(|plan| plan_columns(&plan, float_flags)),
         ));
         Ok(())
     })
@@ -581,7 +614,7 @@ fn tail_plan_of_a_curve_without_trace_is_empty() -> Result<(), Error> {
         let actual = tail_plan(&ValueCurve::default(), number(call.arg("energy_wh")?)?, 0.0);
         report.add(compare_outcome(
             call,
-            actual.map(|plan| plan_columns(&plan)),
+            actual.map(|plan| plan_columns(&plan, false)),
         ));
         Ok(())
     })
@@ -628,8 +661,8 @@ fn tail_plan_slot_has_the_defaults_of_the_model() -> Result<(), Error> {
                 slot_value_euro: float("slot_value_euro")?,
                 remaining_value_euro: float("remaining_value_euro")?,
                 ac_charge_factor: float("ac_charge_factor")?,
-                dc_charge_allowed: fields.get("dc_charge_allowed")?.as_i64()?,
-                discharge_allowed: fields.get("discharge_allowed")?.as_i64()?,
+                dc_charge_allowed: flag(fields.get("dc_charge_allowed")?)?,
+                discharge_allowed: flag(fields.get("discharge_allowed")?)?,
                 battery_grid_export_factor: float("battery_grid_export_factor")?,
                 ..TailPlanSlot::default()
             };

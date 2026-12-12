@@ -4,6 +4,8 @@
 //! `akkudoktoreos/optimization/solutionmodel.py`, pydantic models there. Their fields are
 //! plain numbers and strings: pydantic turns the numpy floats the tail gives into Python
 //! floats, which keep their bits (also `-0.0`), so the structs here hold `f64` and `i64`.
+//! The two flags of [`TailPlanSlot`] are `int()` of a float of the action table, which can
+//! be any Python int: they are `f64` holding that int exactly.
 //! The other models of the module describe the solution of the optimizer and are not part
 //! of the objective.
 
@@ -37,8 +39,10 @@ pub struct TailPlanSlot {
     pub slot_value_euro: f64,
     pub remaining_value_euro: f64,
     pub ac_charge_factor: f64,
-    pub dc_charge_allowed: i64,
-    pub discharge_allowed: i64,
+    /// `int()` of the flag of the action, an integral float (`1e20` for a flag of `1e20`).
+    pub dc_charge_allowed: f64,
+    /// `int()` of the flag of the action, an integral float.
+    pub discharge_allowed: f64,
     pub battery_grid_export_factor: f64,
 }
 

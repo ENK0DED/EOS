@@ -1229,6 +1229,38 @@
     "type": "TypingError",
     "message": "numba cannot compile the function for the types of these arguments"
    }
+  },
+  {
+   "label": "plain, 0.0 Wh, flags of 1e20",
+   "args": {
+    "build": "plain",
+    "energy_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "control_horizon_hours": {"$f64": "4004000000000000", "repr": "2.5"},
+    "change": "flags of 1e20"
+   },
+   "result": {
+    "slot": {"$shared": "s0"},
+    "hour_from_start": {"$shared": "s1"},
+    "action": ["PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION", "SELF_CONSUMPTION"],
+    "alternative_action": ["SELF_CONSUMPTION", "SELF_CONSUMPTION", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "GRID_CHARGE", "GRID_CHARGE", "PV_CHARGE_ONLY", "GRID_CHARGE", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY", "PV_CHARGE_ONLY"],
+    "decision_margin_euro": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAUTKsYQG4/AKDbnYsGMz8AAAAAAAAAAAAAAAAAAAAAAABmHDVJCD8AAAAAAAAAAAAAgIiTWIQ+AAA3Qjte/T4AXN8eMd+AP8AaUkBpVYc/"}},
+    "soc_start_percentage": {"$shared": "s26"},
+    "soc_end_percentage": {"$shared": "s27"},
+    "pv_wh": {"$shared": "s5"},
+    "load_wh": {"$shared": "s6"},
+    "grid_import_wh": {"$shared": "s28"},
+    "grid_export_wh": {"$shared": "s29"},
+    "battery_charge_wh": {"$shared": "s30"},
+    "battery_discharge_wh": {"$shared": "s31"},
+    "import_price_euro_per_kwh": {"$shared": "s11"},
+    "feed_in_tariff_euro_per_kwh": {"$shared": "s12"},
+    "slot_value_euro": {"$shared": "s32"},
+    "remaining_value_euro": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "6LyIocZ5BEDxnxZMFYgEQF1dSlV0jARAOyUhsPqMBECNU82NTxoDQO0Yi4ma+P8/LPAFLdjf/T+dxuQeiDL2PwE/owes6vA/KCAsheMe6j+FPo7rMOHnP4IDfvt4NOc/"}},
+    "ac_charge_factor": {"$shared": "s15"},
+    "dc_charge_allowed": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "QIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVEQIy1eB2vFURAjLV4Ha8VRECMtXgdrxVE"}},
+    "discharge_allowed": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+    "battery_grid_export_factor": {"$shared": "s15"}
+   }
   }
  ]
 }

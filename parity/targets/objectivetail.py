@@ -140,19 +140,21 @@ def _curve(build: str) -> ValueCurve:
     return tl.build_tail_value_curve(**builds()[build])
 
 
-def plan_columns(plan: list[TailPlanSlot]) -> dict[str, Any]:
+def plan_columns(plan: list[TailPlanSlot], float_flags: bool = False) -> dict[str, Any]:
     """Return the slots of a tail plan as columns.
 
     Per field of ``TailPlanSlot`` the list of its strings, or the array of its numbers
-    (int64 for the int fields, float64 else).
+    (int64 for the int fields, float64 else). ``float_flags`` writes the two flags as
+    float64, for flags beyond 64 bits: ``int`` of an integral float is that float exactly.
     """
     dumps = [slot.model_dump() for slot in plan]
     columns: dict[str, Any] = {}
+    flags = ("dc_charge_allowed", "discharge_allowed") if float_flags else ()
     for name, info in TailPlanSlot.model_fields.items():
         values = [dump[name] for dump in dumps]
         if info.annotation is str:
             columns[name] = values
-        elif info.annotation is int:
+        elif info.annotation is int and name not in flags:
             columns[name] = np.array(values, dtype=np.int64)
         else:
             columns[name] = np.array(values, dtype=np.float64)
@@ -164,6 +166,10 @@ def _changed(curve: ValueCurve, change: str) -> ValueCurve:
     trace = curve.trace
     if not change or trace is None:
         return curve
+    if change == "flags of 1e20":
+        actions = trace.actions.copy()
+        actions[:, 0] = 1e20
+        return replace(curve, trace=replace(trace, actions=actions))
     if change == "no tariffs":
         return replace(curve, trace=replace(trace, arrays=(*trace.arrays[:3], np.zeros(0))))
     actions = {
@@ -185,7 +191,8 @@ def tail_plan(
     ``change`` changes the trace of the curve first (``_changed``).
     """
     curve = _changed(_curve(build), change)
-    return plan_columns(tl.tail_plan(curve, energy_wh, control_horizon_hours))
+    plan = tl.tail_plan(curve, energy_wh, control_horizon_hours)
+    return plan_columns(plan, change == "flags of 1e20")
 
 
 def tail_plan_of_curve(energy_wh: float) -> dict[str, Any]:
@@ -501,6 +508,7 @@ def record() -> list[Case]:
         "actions of no dimension",
         "actions of one dimension",
         "actions of three dimensions",
+        "flags of 1e20",
     ):
         plan.call(f"plain, 0.0 Wh, {change}", "plain", 0.0, 2.5, change)
     without = Case(
