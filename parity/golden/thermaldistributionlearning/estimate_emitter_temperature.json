@@ -49,19 +49,25 @@
   "s6": {"$nd": {"dtype": "<f8", "shape": [51], "zlib": "eNo7/FUjpr/J1MHjYZXIOndTh7NngKDH1MFaqsXfqNzUYdZMEDB1KLTlur7YwNRBM6b/0NcMU4clBUABZVMHoCagTlMHkHRBranDm8Adcq3ZCHkY/zDIHiZThy97H1jNn23qADJGQ8bUIctsoe6tdKj5BVD1q6HuaTd1kG99HbgjztQBKPo6sALqnkhTB5CwnKupQxBIYiLUfKA/wM7Rg+qbh3A3TB9MfcFz3XUTg0wdQLbadkHN/2ECdwfMXpg82J8hUHfPgYp7IfwJCzeYf9H9HZ/UKX/xANTdrAhxmH9h7obZBwCgnK4j"}},
   "s7": {"$nd": {"dtype": "|b1", "shape": [51], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEB"}},
   "s8": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpjYBgFgxEAAAGYAAE="}},
-  "s9": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjqIo89YmPjYGBpabjI4hO/vcfzJ9y6tEXEM21QuUbiE4T8fsKoq8d/QxWZxG3E8w/Ou0oWP6zTxSYXq26Fqxv+gOD7yD6UEM5mP8tacUPEG3qkf0ZRN9nvwfm8+4rAtPrrH+D9d/52P8NWb/AlQO/QPQHMx6wOUHnL4LFpa8Hgd2hImkL1j9xyxSwu98q7AOLz/pW9xNEZ2rNAau36woFm+PZ+/wDiGafdA3sjpu3HcHm7s/SBOu3LmEHm5fwYuMHZNpnselnZHNg5uY4vALbo8j8HhwezbO3gPkbAz3BtP/OZrB4bb4EmA59Kg/W39CaBtZvZCQLdq+6fjdYfAV/PNgdJ9YIg/XLvV0AshcA8ZqF5A=="}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [53], "zlib": "eNpjYAABawdjEPjs5DBrJhBIWkH4m60c0kDgmZPD2TNA4GMFoXuc4eIo8jzOUP2WDmBjGZyh5lhC1VlC5Z3h5oGVNVjB9YPpM04OslvPeb59BDV/mRPEHGMruHkQGuremWjiMH/cdIKabwl3N8QcZ4i4gzNcHqw+0hnVn0B3zFBOPfPxJsIdifZH/peudXa4Ni2fv/Mwwj8o9jnAzHGG+w8SHlZw98HcC9MHNj/NGR7+MHNh9gIAIkSkEA=="}},
-  "s11": {"$nd": {"dtype": "|b1", "shape": [53], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}},
-  "s12": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjYBgFQwEAAAGoAAE="}},
-  "s13": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNodxX9UDAYAwPEcFc4KhXqOFW69/IjdOEsoblNWuFmxG41aCzVlskI1sXvUuLUaN84qE2piitPKCreUduNQy1lFtcKh0pVDTdnr+/nnY7XWVNBhZ2Nl9TD+PEfZF7PlaAknSC/zQH0Zfxt8lUeY9XxQaeA3nar4RF4NT/P+h7VV9ewV3sh/dDfzYtVDvunyhFdq2/mebyd/Xmfh1qhujhH0cs8BK3P/O90H8eBSW06VC3l0ix1nxI3kScLRnJfpzBLJOC4ud2EfxSS+2urGS5OmcI3DdF6dI+HmOVKOMHiyOWQeb7X48Ovk93i3yI/fyPfn/bJlPNa4nI9GrGD3PgXnpwXzbHEIXywK4/cD1vO1hkj+KCaaa21iOEQTy6Zp2zlal8jPA3dyoknJgxKSea/9Ph6ZncqHpD+wi17NOcEa9jBn8HnlzzzX6TiX5eXyB96n+FbVGf44/Bw3dBdyuOoCt7lc5C1aHf/nW8676ip5SPQ1/l5wk8eoqznT3cji0lo+Jb/H77Q08YW4+7xA+IgrM1t5maSDb5d3cbDiBbe09nBkUh93Ogg6+9+WY81WXkN4j2EY24UO5wMWBxaljOFs0VienD+eC2QT+F2jmC9FuPOivql8PW0GB4pncl3RbA4N8OJHDfN5U8xCfmGziL/WLGZrjyW8Tydnh6BA1phWsmvCKs61X8PTs0O5UBrO8/Qb+ErwRvY3b+Iq5RZWOG3lxrx4Xue9g9urdvFX4bv5VXcKf6NS8VDXNE7T7mcnv4OcVXeY34rO4tOCbJ6pPsG/u5/khaWn+U95ActbtGyMK+JPhSV8P/MSfyEp467yCt6u0POAtuucnHSL7R1rWJ1zh8d51fMxQwNPCW3ms5YH7JnymC+L2tk338wGmYWDjC+5PuIVf9b3mh+nDezq/0uxLb8sGso7AuzYpnEEq2JGsaOtMx/WiHiChwv/opvIM4Lc+DfTZJ6f4MHl9hIOyJ7F1VJP/kQ/l5uCfXi9WcZPlb4c6+TPvXlLWem9nIXVQZwermDnntV8RLWW3VzD+FftOp7lF8kldVEsi97MekEsf6jexnfcE3lNaRI/kCt5Y8sefha3l+OFqSzISucUiZqHVxziHxUZPL7tCB9POsZTHXP5XE4ez/E6wzrDWfYLLeQblmJekVLKd0U6Dsu/wk9klbzZ+Bd3R9zgpL4qtk2/zd+Ja3lU8V3+KaCJJza28MkYE79t28pFmqfs7dHFFbrnvCSoh/829fKqhAHP+v/X3po3ZA/mDumw/v8HCIRlEg=="}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1kkFErVEUhZskEolLIuWJ3MSbdA+JOB7PTSI30eR6PJGIlERuIo9E4k6a1LTGjRu/pjVu3LhmKWnUf5b/a3GuzmQ7e6+91tr7nLdqs/3/tRaPnho3I90hPlxuzfYOhnh/V5y+EOceW5Xrns78qBpCnErnpfaFo96l4/79ynX98aMWb0aKxvdavDgvzlCIz42UcR48/eDQX0rAgRCviuvDmH0Qc1xez/nS9NXhEJNs/Yd5mSPZblVcBw/PWjrjvuf92s+U9cAVqCLjOjzwE1No9ruPvUwI4D74uTM/vjXGzxDf0nsH39kLvm8LufYvz43PnE/vNV2+36T79c4z7sMnutrLgueGh0g/d3DwoQdfzoP/PK8xfzuf3/FFXmuOjuhrX3+c1/ssuh998Nrjcvk+K+UeG56TPv37uuv4gAcddPFBP31ad7Pc04b14SHCQx0eeNHDl/7VmufIcbkuOOr6Tpvmwa/szJsPXM4jG3+dhwf/9Os5dxzpA6//uG4e5tZ/2g1xWwvyPPDgAz0ieP3/VePgQw88vOCoax17jviDh/ly/3rHQ+9N+zwxjvl5B+bR/2t13onwoa9//c91fMKPHvugnzo6+tdHjvDAr/c4Lf/pQae+/uOxfWiutvdAZA/c0YOPPL7QZc/fzU0fdaXPPDd49PBBP/7pB/cJCoju+Q=="}},
-  "s15": {"$nd": {"dtype": "|b1", "shape": [241], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
-  "s16": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNpjYBgFo2AUjIJRMApGwUABAAeIAAE="}},
-  "s17": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNolkH0w1wccx3+Sx0zO2NLOrbbmMhp5yLBKOJ0wm5+nqfM0z4fUStyiH+mSGkptot/9dKU2/fJQ11wN/UJkHo7CPGSZ6nSRZ0Kp3fflr9e9nz7fB0lpfvmEtqrIwV7lT4EKz5nbAiUJGVVwg+s98ujWerggfSBQ9D7xb5jS2krvdFUHtFTrhhmmPdzbV/eYnoXxICw/8hR/vfULWKEyyt1UrTE4/cUkvo7XLFoza56dp/Zb7sbaiSaFfNvalQIlp/rVoEORlkCRk74OeW73h+iA5I/JzaoN0PZ7DckzzdejNUc+I9eXGgl0yM0xIT/k8RX5jonN5JE/bIGvje3IS722khcbOcJX2s4w5clOevJj7tyb1PgO3WLkTd7T4wct7AOW38M2kF6yVQjUdQyH57ui4LroWPY3pfH0Yxr2QbeqQ+Sqrsmwqz4Vv0Q9jfv5smNwY8IJ9r13s+ilPc2Fc2/z6Hem/AoLqgrpFZ2TovcfvAgX1Iu5I6u8Sv4m+zp+0dZydJn4Bve+dKmEsqA7cNU31fScPq1Fx2Q2cOesTxPUlbeQ+5q3w1qtR9xTO90ND5f0snv8fAAejxti94vLM7hKOgw7+kdhiHyCXcCzae7N+czBnB8X8ef73y3/j3TlKUG3n10pUPRIQx09Ya0lUNHspQPDgvVgTe1HAh3Goj5B18kN0dqan7MXZxvBB1eNuSMdMSEfkZuhX1Zbsbvf9zW+JNIOfdJgG/lSmyO+o9gF30NlF/deJrrDoFxPOB4spm9b40//oMoe2HM5kNwoIpS9f0I47G6Iglkn4+hl1CWwDxo8gL9ZkYSOUzsMb42n4KeeSaPfH318+X+EZcHd1tlwxvEMtBzLY1c6mI+WKC7A2V4Ze82mS+jFuivo9ZuuwYqlUmjmfYN954pb9CJtKvH/8Kvie0S+CrhdqZa81rwRaho00fNJbCMvWOzgToRSJzR16IUp4f305v0GoY3yEFyzMEzeEziCXmE6Bgttp7jX5jRLPiNf4HkHI9/g55opTQs963+VBUr6TqkKFA0oaQpUrNb6gFw3TQc/Y4s+vRKZAXS6bgilq9eR/2W/AWqFGLHTKzOB4oBN9Hb/bsHd5zIrGHDbBnoYbyOXWO6gXyJyRsdE7OTeJVd3dHGNJ/l/KmL8rjBv9j+5BeC75uxB750PJrctDGPn2xiFXns6ht5oQjw93b795GtuHsBPGkvCb85MRbctpbFrPn8UfS8uE91+NIvdq7JstKFvHoz/+Rx+WWEBfK5xAX9xXsZ+OOcy+v3QleX3SL7G816blMHvsyvYDdtUwvDsO/SdV1ejQ+zvsZOm16Pd4hvZ7TrSgq/t2oY/uPEhOvHhP+x/C+2DytsHYKXyELv7Bs+W3yP9BTwsHsWP/XacOzL/KXz1jjn03YUF6K/2Dj4pUJoR7skvKgtU6K1VFygJ7V8l8H/I6b0K"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1VUt1xDAMNIAlEAImkFNvfvY1BEpgCZRAAYRACiAElkAAZAGEwBIogSbuTpwZ2b7oOZLG0uiT57qfIYWfaT9dCv1xfuO/fMTwPPRrDO44oejvx3kVmf23eOqz303w+sS4u57wl/f38Y33Kf6Xd3GHHeIDbr67ZOLHd8L/Sicu+Q3FnvL16ZTIW/2hR15k3yXOfygSetiDL+CCR8XL93sy70MPCR5gTzxe4qL4L/kTzmLrT/6z1M2X9+Cv8WU5xfr7vujxDsXzXfjRfqW8fak/1eGSN/WNK/j6HXf1Jz61rnM0daW+DbZ/tb903qCv8hIsj8ov9cEUz7lAnK05J7yXrSvNfS92oe1XnddN6lGZM/J3Nk+tl/JFfM+WH+RBc+8tT1TPy14jfN+Yo0761klfL3Y+dA/RPG2NfhuljnOs999o86I9/Ih1Pnrhd7P8aX9TfQbJr7N33SfE99qIt7d7tDW3tA9uqd7f+j/0ycyLStJPH+EP5Oy0Eg=="}},
-  "s19": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpb0MbIAAIL8peZgukI72ww7fhhAZjWmnoNTAtb8YBULvhzzxFMP20uB9PnNNaC6e1nH4HpBUUSTCC6U9wPTBftaQbT0Yk7wbQL23swrbtahRlEiwVEgen/X/rB9IuZR8H0RbvfYHrXYwMWEL24Iw1M9+jOAdOlly6C6bhydlYQ7S5jC6YNDhaBacm0FWCaifsemH69XpgNRF8J8QTTe3/Wgell87aA6X7nV2C64oU8O4hO7A0F015G3WDa+PoBMC1T8w1MsyrqcABpAMuDU2w="}},
-  "s20": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
-  "s21": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYBgFlAAAAUAAAQ=="}}
+  "s9": {"$nd": {"dtype": "|b1", "shape": [51], "b64": "AAAAAQAAAAAAAAAAAAABAAEAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAQAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [51], "zlib": "eNpjYMAOWBloA5jQ+MwMAwNY6GwfI4nqARFgABA="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjqIo89YmPjYGBpabjI4hO/vcfzJ9y6tEXEM21QuUbiE4T8fsKoq8d/QxWZxG3E8w/Ou0oWP6zTxSYXq26Fqxv+gOD7yD6UEM5mP8tacUPEG3qkf0ZRN9nvwfm8+4rAtPrrH+D9d/52P8NWb/AlQO/QPQHMx6wOUHnL4LFpa8Hgd2hImkL1j9xyxSwu98q7AOLz/pW9xNEZ2rNAau36woFm+PZ+/wDiGafdA3sjpu3HcHm7s/SBOu3LmEHm5fwYuMHZNpnselnZHNg5uY4vALbo8j8HhwezbO3gPkbAz3BtP/OZrB4bb4EmA59Kg/W39CaBtZvZCQLdq+6fjdYfAV/PNgdJ9YIg/XLvV0AshcA8ZqF5A=="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [53], "zlib": "eNpjYAABawdjEPjs5DBrJhBIWkH4m60c0kDgmZPD2TNA4GMFoXuc4eIo8jzOUP2WDmBjGZyh5lhC1VlC5Z3h5oGVNVjB9YPpM04OslvPeb59BDV/mRPEHGMruHkQGuremWjiMH/cdIKabwl3N8QcZ4i4gzNcHqw+0hnVn0B3zFBOPfPxJsIdifZH/peudXa4Ni2fv/Mwwj8o9jnAzHGG+w8SHlZw98HcC9MHNj/NGR7+MHNh9gIAIkSkEA=="}},
+  "s13": {"$nd": {"dtype": "|b1", "shape": [53], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjYBgFQwEAAAGoAAE="}},
+  "s15": {"$nd": {"dtype": "|b1", "shape": [53], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAAQABAQAAAAAAAAAAAAAAAAA="}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [53], "zlib": "eNpjYBicgHGQuIMJjc8CpZnp7A4ABvgACw=="}},
+  "s17": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNpjYBgF9AQAAXAAAQ=="}},
+  "s18": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNpjYBgFAwEAAXgAAQ=="}},
+  "s19": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNodxX9UDAYAwPEcFc4KhXqOFW69/IjdOEsoblNWuFmxG41aCzVlskI1sXvUuLUaN84qE2piitPKCreUduNQy1lFtcKh0pVDTdnr+/nnY7XWVNBhZ2Nl9TD+PEfZF7PlaAknSC/zQH0Zfxt8lUeY9XxQaeA3nar4RF4NT/P+h7VV9ewV3sh/dDfzYtVDvunyhFdq2/mebyd/Xmfh1qhujhH0cs8BK3P/O90H8eBSW06VC3l0ix1nxI3kScLRnJfpzBLJOC4ud2EfxSS+2urGS5OmcI3DdF6dI+HmOVKOMHiyOWQeb7X48Ovk93i3yI/fyPfn/bJlPNa4nI9GrGD3PgXnpwXzbHEIXywK4/cD1vO1hkj+KCaaa21iOEQTy6Zp2zlal8jPA3dyoknJgxKSea/9Ph6ZncqHpD+wi17NOcEa9jBn8HnlzzzX6TiX5eXyB96n+FbVGf44/Bw3dBdyuOoCt7lc5C1aHf/nW8676ip5SPQ1/l5wk8eoqznT3cji0lo+Jb/H77Q08YW4+7xA+IgrM1t5maSDb5d3cbDiBbe09nBkUh93Ogg6+9+WY81WXkN4j2EY24UO5wMWBxaljOFs0VienD+eC2QT+F2jmC9FuPOivql8PW0GB4pncl3RbA4N8OJHDfN5U8xCfmGziL/WLGZrjyW8Tydnh6BA1phWsmvCKs61X8PTs0O5UBrO8/Qb+ErwRvY3b+Iq5RZWOG3lxrx4Xue9g9urdvFX4bv5VXcKf6NS8VDXNE7T7mcnv4OcVXeY34rO4tOCbJ6pPsG/u5/khaWn+U95ActbtGyMK+JPhSV8P/MSfyEp467yCt6u0POAtuucnHSL7R1rWJ1zh8d51fMxQwNPCW3ms5YH7JnymC+L2tk338wGmYWDjC+5PuIVf9b3mh+nDezq/0uxLb8sGso7AuzYpnEEq2JGsaOtMx/WiHiChwv/opvIM4Lc+DfTZJ6f4MHl9hIOyJ7F1VJP/kQ/l5uCfXi9WcZPlb4c6+TPvXlLWem9nIXVQZwermDnntV8RLWW3VzD+FftOp7lF8kldVEsi97MekEsf6jexnfcE3lNaRI/kCt5Y8sefha3l+OFqSzISucUiZqHVxziHxUZPL7tCB9POsZTHXP5XE4ez/E6wzrDWfYLLeQblmJekVLKd0U6Dsu/wk9klbzZ+Bd3R9zgpL4qtk2/zd+Ja3lU8V3+KaCJJza28MkYE79t28pFmqfs7dHFFbrnvCSoh/829fKqhAHP+v/X3po3ZA/mDumw/v8HCIRlEg=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1kkFErVEUhZskEolLIuWJ3MSbdA+JOB7PTSI30eR6PJGIlERuIo9E4k6a1LTGjRu/pjVu3LhmKWnUf5b/a3GuzmQ7e6+91tr7nLdqs/3/tRaPnho3I90hPlxuzfYOhnh/V5y+EOceW5Xrns78qBpCnErnpfaFo96l4/79ynX98aMWb0aKxvdavDgvzlCIz42UcR48/eDQX0rAgRCviuvDmH0Qc1xez/nS9NXhEJNs/Yd5mSPZblVcBw/PWjrjvuf92s+U9cAVqCLjOjzwE1No9ruPvUwI4D74uTM/vjXGzxDf0nsH39kLvm8LufYvz43PnE/vNV2+36T79c4z7sMnutrLgueGh0g/d3DwoQdfzoP/PK8xfzuf3/FFXmuOjuhrX3+c1/ssuh998Nrjcvk+K+UeG56TPv37uuv4gAcddPFBP31ad7Pc04b14SHCQx0eeNHDl/7VmufIcbkuOOr6Tpvmwa/szJsPXM4jG3+dhwf/9Os5dxzpA6//uG4e5tZ/2g1xWwvyPPDgAz0ieP3/VePgQw88vOCoax17jviDh/ly/3rHQ+9N+zwxjvl5B+bR/2t13onwoa9//c91fMKPHvugnzo6+tdHjvDAr/c4Lf/pQae+/uOxfWiutvdAZA/c0YOPPL7QZc/fzU0fdaXPPDd49PBBP/7pB/cJCoju+Q=="}},
+  "s21": {"$nd": {"dtype": "|b1", "shape": [241], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNpjYBgFo2AUjIJRMApGwUABAAeIAAE="}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [241], "zlib": "eNolkH0w1wccx3+Sx0zO2NLOrbbmMhp5yLBKOJ0wm5+nqfM0z4fUStyiH+mSGkptot/9dKU2/fJQ11wN/UJkHo7CPGSZ6nSRZ0Kp3fflr9e9nz7fB0lpfvmEtqrIwV7lT4EKz5nbAiUJGVVwg+s98ujWerggfSBQ9D7xb5jS2krvdFUHtFTrhhmmPdzbV/eYnoXxICw/8hR/vfULWKEyyt1UrTE4/cUkvo7XLFoza56dp/Zb7sbaiSaFfNvalQIlp/rVoEORlkCRk74OeW73h+iA5I/JzaoN0PZ7DckzzdejNUc+I9eXGgl0yM0xIT/k8RX5jonN5JE/bIGvje3IS722khcbOcJX2s4w5clOevJj7tyb1PgO3WLkTd7T4wct7AOW38M2kF6yVQjUdQyH57ui4LroWPY3pfH0Yxr2QbeqQ+Sqrsmwqz4Vv0Q9jfv5smNwY8IJ9r13s+ilPc2Fc2/z6Hem/AoLqgrpFZ2TovcfvAgX1Iu5I6u8Sv4m+zp+0dZydJn4Bve+dKmEsqA7cNU31fScPq1Fx2Q2cOesTxPUlbeQ+5q3w1qtR9xTO90ND5f0snv8fAAejxti94vLM7hKOgw7+kdhiHyCXcCzae7N+czBnB8X8ef73y3/j3TlKUG3n10pUPRIQx09Ya0lUNHspQPDgvVgTe1HAh3Goj5B18kN0dqan7MXZxvBB1eNuSMdMSEfkZuhX1Zbsbvf9zW+JNIOfdJgG/lSmyO+o9gF30NlF/deJrrDoFxPOB4spm9b40//oMoe2HM5kNwoIpS9f0I47G6Iglkn4+hl1CWwDxo8gL9ZkYSOUzsMb42n4KeeSaPfH318+X+EZcHd1tlwxvEMtBzLY1c6mI+WKC7A2V4Ze82mS+jFuivo9ZuuwYqlUmjmfYN954pb9CJtKvH/8Kvie0S+CrhdqZa81rwRaho00fNJbCMvWOzgToRSJzR16IUp4f305v0GoY3yEFyzMEzeEziCXmE6Bgttp7jX5jRLPiNf4HkHI9/g55opTQs963+VBUr6TqkKFA0oaQpUrNb6gFw3TQc/Y4s+vRKZAXS6bgilq9eR/2W/AWqFGLHTKzOB4oBN9Hb/bsHd5zIrGHDbBnoYbyOXWO6gXyJyRsdE7OTeJVd3dHGNJ/l/KmL8rjBv9j+5BeC75uxB750PJrctDGPn2xiFXns6ht5oQjw93b795GtuHsBPGkvCb85MRbctpbFrPn8UfS8uE91+NIvdq7JstKFvHoz/+Rx+WWEBfK5xAX9xXsZ+OOcy+v3QleX3SL7G816blMHvsyvYDdtUwvDsO/SdV1ejQ+zvsZOm16Pd4hvZ7TrSgq/t2oY/uPEhOvHhP+x/C+2DytsHYKXyELv7Bs+W3yP9BTwsHsWP/XacOzL/KXz1jjn03YUF6K/2Dj4pUJoR7skvKgtU6K1VFygJ7V8l8H/I6b0K"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [241], "zlib": "eNp1VUt1xDAMNIAlEAImkFNvfvY1BEpgCZRAAYRACiAElkAAZAGEwBIogSbuTpwZ2b7oOZLG0uiT57qfIYWfaT9dCv1xfuO/fMTwPPRrDO44oejvx3kVmf23eOqz303w+sS4u57wl/f38Y33Kf6Xd3GHHeIDbr67ZOLHd8L/Sicu+Q3FnvL16ZTIW/2hR15k3yXOfygSetiDL+CCR8XL93sy70MPCR5gTzxe4qL4L/kTzmLrT/6z1M2X9+Cv8WU5xfr7vujxDsXzXfjRfqW8fak/1eGSN/WNK/j6HXf1Jz61rnM0daW+DbZ/tb903qCv8hIsj8ov9cEUz7lAnK05J7yXrSvNfS92oe1XnddN6lGZM/J3Nk+tl/JFfM+WH+RBc+8tT1TPy14jfN+Yo0761klfL3Y+dA/RPG2NfhuljnOs999o86I9/Ih1Pnrhd7P8aX9TfQbJr7N33SfE99qIt7d7tDW3tA9uqd7f+j/0ycyLStJPH+EP5Oy0Eg=="}},
+  "s25": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpb0MbIAAIL8peZgukI72ww7fhhAZjWmnoNTAtb8YBULvhzzxFMP20uB9PnNNaC6e1nH4HpBUUSTCC6U9wPTBftaQbT0Yk7wbQL23swrbtahRlEiwVEgen/X/rB9IuZR8H0RbvfYHrXYwMWEL24Iw1M9+jOAdOlly6C6bhydlYQ7S5jC6YNDhaBacm0FWCaifsemH69XpgNRF8J8QTTe3/Wgell87aA6X7nV2C64oU8O4hO7A0F015G3WDa+PoBMC1T8w1MsyrqcABpAMuDU2w="}},
+  "s26": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s27": {"$nd": {"dtype": "<i8", "shape": [40], "zlib": "eNpjYBgFlAAAAUAAAQ=="}}
  },
  "calls": [
   {
@@ -895,7 +901,7 @@
    }
   },
   {
-   "label": "exact step budget",
+   "label": "step budget 97",
    "args": {
     "room": {
      "key": "room",
@@ -1017,6 +1023,174 @@
      "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
     },
     "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "step budget 96, the segment count",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 96
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=33.72192033934533, lower_temperature_c=33.72192033934533, upper_temperature_c=33.72192033934533, remaining_initial_uncertainty_c=0.0, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+      "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "lower_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "upper_temperature_c": {"$f64": "4040dc67e2bbe718", "repr": "33.72192033934533"},
+     "remaining_initial_uncertainty_c": {"$f64": "0000000000000000", "repr": "0.0"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":33.72192033934533,\"lower_temperature_c\":33.72192033934533,\"upper_temperature_c\":33.72192033934533,\"remaining_initial_uncertainty_c\":0.0,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "step budget 95",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "4113880000000000", "repr": "320000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"},
+     "maximum_steps": 95
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter observer history exceeds its declared step budget"
    }
   },
   {
@@ -1653,7 +1827,7 @@
    }
   },
   {
-   "label": "uncertainty at the limit",
+   "label": "uncertainty 14.7 K over a 5 K limit",
    "args": {
     "room": {
      "key": "room",
@@ -1685,6 +1859,172 @@
      "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
      "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
      "maximum_initial_uncertainty_c": {"$f64": "4014000000000000", "repr": "5.0"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Emitter initial-state uncertainty remains above the configured limit"
+   }
+  },
+  {
+   "label": "uncertainty 5e-11 K over its limit",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "417312d000000000", "repr": "20000000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "402d694d54bb7d0d", "repr": "14.705668113600519"},
+     "max_age_seconds": 1200,
+     "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "result": {
+    "repr": "ThermalEmitterEstimate(temperature_c=31.44427353793013, lower_temperature_c=24.09143948110487, upper_temperature_c=38.79710759475539, remaining_initial_uncertainty_c=14.705668113650518, history_start=DateTime(2024, 1, 15, 0, 0, 0, tzinfo=Timezone('UTC')), estimated_at=datetime.datetime(2024, 1, 15, 12, 2, tzinfo=Timezone('UTC')), based_on_observed_at=datetime.datetime(2024, 1, 15, 12, 0, tzinfo=Timezone('UTC')), continuous_history_seconds=43320.0, used_segments=96, discarded_gap_segments=0, quality_flags=('emitter_state_is_estimated_not_measured', 'initial_interval_from_declared_temperature_bounds', 'initial_state_uncertainty_only_not_sensor_or_parameter_error', 'exact_causal_zero_order_hold_between_source_events'))",
+    "fields_set": ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+    "value": [
+     "model",
+     "ThermalEmitterEstimate",
+     {
+      "temperature_c": {"$f64": "403f71bbe91be35c", "repr": "31.44427353793013"},
+      "lower_temperature_c": {"$f64": "4038176893ece89c", "repr": "24.09143948110487"},
+      "upper_temperature_c": {"$f64": "404366079f256f0e", "repr": "38.79710759475539"},
+      "remaining_initial_uncertainty_c": {"$f64": "402d694d54bbeb00", "repr": "14.705668113650518"},
+      "history_start": [
+       "datetime",
+       "pendulum",
+       [2024, 1, 15, 0, 0, 0, 0],
+       1,
+       ["Timezone", "UTC"]
+      ],
+      "estimated_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 2, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "based_on_observed_at": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 12, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+      "used_segments": 96,
+      "discarded_gap_segments": 0,
+      "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+     },
+     ["based_on_observed_at", "continuous_history_seconds", "discarded_gap_segments", "estimated_at", "history_start", "lower_temperature_c", "quality_flags", "remaining_initial_uncertainty_c", "temperature_c", "upper_temperature_c", "used_segments"],
+     null
+    ],
+    "dump": {
+     "temperature_c": {"$f64": "403f71bbe91be35c", "repr": "31.44427353793013"},
+     "lower_temperature_c": {"$f64": "4038176893ece89c", "repr": "24.09143948110487"},
+     "upper_temperature_c": {"$f64": "404366079f256f0e", "repr": "38.79710759475539"},
+     "remaining_initial_uncertainty_c": {"$f64": "402d694d54bbeb00", "repr": "14.705668113650518"},
+     "history_start": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 15, 0, 0, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ],
+     "estimated_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 2, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "based_on_observed_at": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 15, 12, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["tuple", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_python_json": {
+     "temperature_c": {"$f64": "403f71bbe91be35c", "repr": "31.44427353793013"},
+     "lower_temperature_c": {"$f64": "4038176893ece89c", "repr": "24.09143948110487"},
+     "upper_temperature_c": {"$f64": "404366079f256f0e", "repr": "38.79710759475539"},
+     "remaining_initial_uncertainty_c": {"$f64": "402d694d54bbeb00", "repr": "14.705668113650518"},
+     "history_start": "2024-01-15T00:00:00Z",
+     "estimated_at": "2024-01-15T12:02:00Z",
+     "based_on_observed_at": "2024-01-15T12:00:00Z",
+     "continuous_history_seconds": {"$f64": "40e5270000000000", "repr": "43320.0"},
+     "used_segments": 96,
+     "discarded_gap_segments": 0,
+     "quality_flags": ["list", "emitter_state_is_estimated_not_measured", "initial_interval_from_declared_temperature_bounds", "initial_state_uncertainty_only_not_sensor_or_parameter_error", "exact_causal_zero_order_hold_between_source_events"]
+    },
+    "dump_json": "{\"temperature_c\":31.44427353793013,\"lower_temperature_c\":24.09143948110487,\"upper_temperature_c\":38.79710759475539,\"remaining_initial_uncertainty_c\":14.705668113650518,\"history_start\":\"2024-01-15T00:00:00Z\",\"estimated_at\":\"2024-01-15T12:02:00Z\",\"based_on_observed_at\":\"2024-01-15T12:00:00Z\",\"continuous_history_seconds\":43320.0,\"used_segments\":96,\"discarded_gap_segments\":0,\"quality_flags\":[\"emitter_state_is_estimated_not_measured\",\"initial_interval_from_declared_temperature_bounds\",\"initial_state_uncertainty_only_not_sensor_or_parameter_error\",\"exact_causal_zero_order_hold_between_source_events\"]}"
+   }
+  },
+  {
+   "label": "uncertainty 2e-10 K over its limit",
+   "args": {
+    "room": {
+     "key": "room",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s1"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "water": {
+     "key": "water",
+     "us": {"$shared": "s0"},
+     "values": {"$shared": "s4"},
+     "present": {"$shared": "s2"},
+     "status": {"$shared": "s3"},
+     "zone": ["ZoneInfo", "Europe/Berlin"]
+    },
+    "now": [
+     "datetime",
+     "stdlib",
+     [2024, 1, 15, 12, 2, 0, 0],
+     0,
+     ["timezone", 0, null]
+    ],
+    "parameters": {
+     "capacity_j_per_k": {"$f64": "417312d000000000", "repr": "20000000.0"},
+     "water_conductance_w_per_k": {"$f64": "4079a00000000000", "repr": "410.0"},
+     "room_conductance_w_per_k": {"$f64": "4063600000000000", "repr": "155.0"},
+     "minimum_temperature_c": {"$f64": "4024000000000000", "repr": "10.0"},
+     "maximum_temperature_c": {"$f64": "404e000000000000", "repr": "60.0"},
+     "maximum_initial_uncertainty_c": {"$f64": "402d694d54ba3332", "repr": "14.705668113450518"},
      "max_age_seconds": 1200,
      "minimum_history_hours": {"$f64": "4000000000000000", "repr": "2.0"}
     }
@@ -2702,15 +3042,19 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "water": {
      "key": "water",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
-     "present": {"$shared": "s11"},
-     "status": {"$shared": "s12"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$shared": "s13"},
+     "status": {"$shared": "s14"},
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s15"},
+     "generation": {"$shared": "s16"}
     },
     "now": [
      "datetime",
@@ -2826,15 +3170,19 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "water": {
      "key": "water",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
-     "present": {"$shared": "s11"},
-     "status": {"$shared": "s12"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
+     "present": {"$shared": "s13"},
+     "status": {"$shared": "s14"},
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s15"},
+     "generation": {"$shared": "s16"}
     },
     "now": [
      "datetime",
@@ -2950,7 +3298,9 @@
      "values": {"$nd": {"dtype": "<f8", "shape": [49], "zlib": "eNrzeFglss7d1CFoh1zr64mmDvKtrwN3zDN1WFJgy3Vd2dRh1kwgiDR1eBMIVJANlY8zdTj8VSOmv8nUoRCobLGBqYMHyJx2U4eY/kNfNeZAxQugfBlTB5DxgT9MHEDa5Vqh5q1G0CDVtl5Qc5kQ9oHVuyLcAxOH2X/2DBD0QPV3mTqscwc6RM/UQRNkcQbU3gqE/2Dmw/TB/AP250yEOTAa7I1aUwcRsMFQ97CiuWc1wlxYOIDVhyDcCwsnmPtg4QoLJwB4Cafw"}},
      "present": {"$nd": {"dtype": "|b1", "shape": [49], "b64": "AQEBAQEBAQEBAQEBAQEAAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
      "status": {"$nd": {"dtype": "<i8", "shape": [49], "zlib": "eNpjYKAvYB7m9pELAAbIAAc="}},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$nd": {"dtype": "|b1", "shape": [49], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+     "generation": {"$shared": "s3"}
     },
     "water": {
      "key": "water",
@@ -3081,8 +3431,10 @@
      "us": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNpjSHix8QMfGwODZ+9zMG1kJPsRREtfDwLTLDUdYPqtwj4wfe3oZzC9P0vzE4hewR8PpidumQKmqyJPgenkf//BtM9i088g2tQjG0zLvV0AptknXQPTH8x4voDom7cdwfShhnIwvVp1LZiecuoRmK7Nl/gKotNE/MC0/85mMG0RtxNM3/nY/w1EH512FEyvs/4Npqc/MPgOohta08B0ptYcMB10/iKYti5h/wGiVSRtwTTvviIw/S1pBZi+z34PTJ9YI/wTRG8M9ATTs77Vgenm2VvAdI7DKzAd+lT+F4i26woF0+r63WBa4MoBEA0AFDB1MQ=="}},
      "values": {"$nd": {"dtype": "<f8", "shape": [46], "zlib": "eNo7ewYEnByMwcDZYdZMILgJ5W+G0p8R9FmQ8h6oukgoLWkFVW/pwAAG1nDxNBBY5gTlO8P5YGUOzlB7rSD8Bku4ORD1MD5UnsEKYr8PTD3U/GdQdwH9gcLncYbqc0Z1H5I9MPPA9s1ENxdNHuh+CB8RTjB/wOTRwwlsThrC3wDDHoec"}},
      "present": {"$nd": {"dtype": "|b1", "shape": [46], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
-     "status": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNpjYBgF9AQAAXAAAQ=="}},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "status": {"$shared": "s17"},
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$nd": {"dtype": "|b1", "shape": [46], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+     "generation": {"$shared": "s17"}
     },
     "now": [
      "datetime",
@@ -3205,8 +3557,10 @@
      "us": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNpjSHix8QMfGwODZ+9zMG1kJPsRREtfDwLTLDUdYPqtwj4wfe3oZzC9P0vzE4hewR8PpidumQKmqyJPgenkf//BtM9i088g2tQjG0zLvV0AptknXQPTH8x4voDom7cdwfShhnIwvVp1LZiecuoRmK7Nl/gKotNE/MC0/85mMG0RtxNMKzK/B9NcK1S+gejPPlFg+s7HfjB9dNpRML3O+jeYnv7A4DuIbmhNA9OZWnPAdND5i2DauoT9B4hWkbQF07z7isD0t6QVYPo++z0wfWKN8E8QvTHQE0zP+lYHpptnbwHTOQ6vwHToU/lfINquKxREAwARsncv"}},
      "values": {"$nd": {"dtype": "<f8", "shape": [47], "zlib": "eNo7ewYEnByMwcDZYdZMILgJ5W+G0p8R9FmQ8h6oukgoLWkFVW/pwAAG1nDxNBBY5gTlO8P5YGUOzlB7rSD8Bku4ORD1MD5UnsEKYr8PTD3U/GdOcHfD+GB1PM4Q+gymOMQ8Z1R3I9kPswds7kx0+9DkJaH2+CDCD+Y/mDx6+AEAwJuN2g=="}},
      "present": {"$nd": {"dtype": "|b1", "shape": [47], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}},
-     "status": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNpjYBgFAwEAAXgAAQ=="}},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "status": {"$shared": "s18"},
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$nd": {"dtype": "|b1", "shape": [47], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+     "generation": {"$shared": "s18"}
     },
     "now": [
      "datetime",
@@ -3320,18 +3674,18 @@
    "args": {
     "room": {
      "key": "room",
-     "us": {"$shared": "s13"},
-     "values": {"$shared": "s14"},
-     "present": {"$shared": "s15"},
-     "status": {"$shared": "s16"},
+     "us": {"$shared": "s19"},
+     "values": {"$shared": "s20"},
+     "present": {"$shared": "s21"},
+     "status": {"$shared": "s22"},
      "zone": ["timezone", 0, null]
     },
     "water": {
      "key": "water",
-     "us": {"$shared": "s17"},
-     "values": {"$shared": "s18"},
-     "present": {"$shared": "s15"},
-     "status": {"$shared": "s16"},
+     "us": {"$shared": "s23"},
+     "values": {"$shared": "s24"},
+     "present": {"$shared": "s21"},
+     "status": {"$shared": "s22"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -3444,18 +3798,18 @@
    "args": {
     "room": {
      "key": "room",
-     "us": {"$shared": "s13"},
-     "values": {"$shared": "s14"},
-     "present": {"$shared": "s15"},
-     "status": {"$shared": "s16"},
+     "us": {"$shared": "s19"},
+     "values": {"$shared": "s20"},
+     "present": {"$shared": "s21"},
+     "status": {"$shared": "s22"},
      "zone": ["timezone", 0, null]
     },
     "water": {
      "key": "water",
-     "us": {"$shared": "s17"},
-     "values": {"$shared": "s18"},
-     "present": {"$shared": "s15"},
-     "status": {"$shared": "s16"},
+     "us": {"$shared": "s23"},
+     "values": {"$shared": "s24"},
+     "present": {"$shared": "s21"},
+     "status": {"$shared": "s22"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -3487,18 +3841,18 @@
    "args": {
     "room": {
      "key": "room",
-     "us": {"$shared": "s19"},
+     "us": {"$shared": "s25"},
      "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYAABUweGUZosGgBAVRJJ"}},
-     "present": {"$shared": "s20"},
-     "status": {"$shared": "s21"},
+     "present": {"$shared": "s26"},
+     "status": {"$shared": "s27"},
      "zone": ["timezone", 0, null]
     },
     "water": {
      "key": "water",
-     "us": {"$shared": "s19"},
+     "us": {"$shared": "s25"},
      "values": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACCBkcHhlGaLBoA1VgoKQ=="}},
-     "present": {"$shared": "s20"},
-     "status": {"$shared": "s21"},
+     "present": {"$shared": "s26"},
+     "status": {"$shared": "s27"},
      "zone": ["timezone", 0, null]
     },
     "now": [

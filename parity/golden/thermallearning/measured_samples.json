@@ -48,18 +48,15 @@
   "s5": {"$nd": {"dtype": "<f8", "shape": [26], "b64": "uB6F61E4M0BZqZuW9AkyQFK4HoXrETJAZmZmZmbmMUDD9ShcjwIzQHE9CtejMDJASOF6FK5HMkBI4XoUrsczQEaqpaQF7TFArkfhehRuMkB7FK5H4foxQMP1KFyPAjRA16NwPQqXM0DhehSuR+EyQII7wE0pNDNAEtul49HxMUAfhetRuF4zQEjhehSuhzJAAAAAAACANEA9CtejcL0xQOF6FK5HoTFAMzMzMzOzMkCkcD0K1+MxQArXo3A9yjFA16NwPQpXMkDhehSuRyEyQA=="}},
   "s6": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAAE="}},
   "s7": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAA=="}},
-  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgAAYOix8A4GAABg6LHwDgYA"}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAP//////////"}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "je21oPfGsL4AAAAAAAAAAA=="}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAACEAAAAAAAAAAQA=="}},
-  "s14": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s15": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
-  "s16": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
-  "s17": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}},
-  "s18": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAYB1p2UEAAIBiHWnZQQAAAGUdadlB"}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAD4fwAAAAAAADVA"}}
+  "s8": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AAEAAAAAAAABAAAAAAABAQAAAAAAAAAAAAA="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgAAYOix8A4GAABg6LHwDgYA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAP//////////"}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
+  "s16": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -81,11 +78,708 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAYB1p2UEAAABBHmnZQQAAACIfadlBAAAAAyBp2UEAAADkIGnZQQAAAMUhadlBAAAApiJp2UEAAACHI2nZQQAAAGgkadlBAAAASSVp2UEAAAAqJmnZQQAAAAsnadlBAAAA7Cdp2UEAAADNKGnZQQAAAK4padlBAAAAjypp2UEAAABwK2nZQQAAAFEsadlBAAAAMi1p2UEAAAATLmnZQQAAAPQuadlBAAAA1S9p2UEAAAC2MGnZQQAAAJcxadlBAAAAeDJp2UE="}},
-    "values": {"$shared": "s1"},
-    "status": {"$shared": "s3"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034800000000000", "repr": "20.5"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034028f5c28f5c3", "repr": "20.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033970a3d70a3d7", "repr": "19.59"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40333851eb851eb8", "repr": "19.22"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032e147ae147ae1", "repr": "18.88"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033266666666666", "repr": "19.15"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403363d70a3d70a4", "repr": "19.39"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403399999999999a", "repr": "19.6"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033c7ae147ae148", "repr": "19.78"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40335eb851eb851f", "repr": "19.37"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033028f5c28f5c3", "repr": "19.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032b33333333333", "repr": "18.7"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40326e147ae147ae", "repr": "18.43"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403230a3d70a3d71", "repr": "18.19"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031fae147ae147b", "repr": "17.98"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031ca3d70a3d70a", "repr": "17.79"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031a147ae147ae1", "repr": "17.63"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031e66666666666", "repr": "17.9"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40322147ae147ae1", "repr": "18.13"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032570a3d70a3d7", "repr": "18.34"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403287ae147ae148", "repr": "18.53"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403247ae147ae148", "repr": "18.28"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403211eb851eb852", "repr": "18.07"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031e3d70a3d70a4", "repr": "17.89"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "clean middle",
@@ -106,11 +800,372 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAYB1p2UEAAABBHmnZQQAAACIfadlBAAAAAyBp2UEAAADkIGnZQQAAAMUhadlBAAAApiJp2UEAAACHI2nZQQAAAGgkadlBAAAASSVp2UEAAAAqJmnZQQAAAAsnadlBAAAA7Cdp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [13], "b64": "AAAAAACANEDD9ShcjwI0QNejcD0KlzNAuB6F61E4M0DhehSuR+EyQGZmZmZmJjNApHA9CtdjM0CamZmZmZkzQEjhehSuxzNAH4XrUbheM0DD9ShcjwIzQDMzMzMzszJArkfhehRuMkA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [13], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034800000000000", "repr": "20.5"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034028f5c28f5c3", "repr": "20.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033970a3d70a3d7", "repr": "19.59"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40333851eb851eb8", "repr": "19.22"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032e147ae147ae1", "repr": "18.88"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033266666666666", "repr": "19.15"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403363d70a3d70a4", "repr": "19.39"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403399999999999a", "repr": "19.6"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033c7ae147ae148", "repr": "19.78"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40335eb851eb851f", "repr": "19.37"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033028f5c28f5c3", "repr": "19.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032b33333333333", "repr": "18.7"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40326e147ae147ae", "repr": "18.43"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "clean before",
@@ -131,11 +1186,7 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "messy end",
@@ -146,7 +1197,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -156,11 +1209,624 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [22], "b64": "AAAAYB1p2UEAAABBHmnZQQAAACIfadlBAAAAAyBp2UEAAADkIGnZQQAAAGgkadlBAAAASSVp2UEAAAAqJmnZQQAAAAsnadlBAAAA7Cdp2UEAAADNKGnZQQAAAK4padlBAAAAjypp2UEAAABwK2nZQQAAAFEsadlBAAAAMi1p2UEAAAATLmnZQQAAAPQuadlBAAAA1S9p2UEAAAC2MGnZQQAAAJcxadlBAAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [22], "b64": "AAAAAACANEDD9ShcjwI0QAAAAAAAAPh/uB6F61E4M0CCO8BNKTQzQEjhehSuxzNAH4XrUbheM0DD9ShcjwIzQDMzMzMzszJArkfhehRuMkBGqqWkBe0xQHsUrkfh+jFACtejcD3KMUDhehSuR6ExQGZmZmZm5jFA4XoUrkchMkAAAAAAAAD4f0jhehSuhzJASOF6FK5HMkAS26Xj0fExQKRwPQrX4zFAPQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "AAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034800000000000", "repr": "20.5"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034028f5c28f5c3", "repr": "20.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": null,
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "invalid",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40333851eb851eb8", "repr": "19.22"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403334294dc03b82", "repr": "19.203755244666816"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": true,
+        "generation": "meter-1"
+       },
+       ["generation", "reset", "status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033c7ae147ae148", "repr": "19.78"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40335eb851eb851f", "repr": "19.37"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "estimated",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033028f5c28f5c3", "repr": "19.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032b33333333333", "repr": "18.7"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40326e147ae147ae", "repr": "18.43"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031ed05a4a5aa46", "repr": "17.925867357678975"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": true,
+        "generation": "meter-4"
+       },
+       ["generation", "reset", "status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031fae147ae147b", "repr": "17.98"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031ca3d70a3d70a", "repr": "17.79"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031a147ae147ae1", "repr": "17.63"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031e66666666666", "repr": "17.9"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40322147ae147ae1", "repr": "18.13"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 5, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": null,
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "invalid",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403287ae147ae148", "repr": "18.53"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "invalid",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403247ae147ae148", "repr": "18.28"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031f1d1e3a5db12", "repr": "17.944608905784726"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": true,
+        "generation": "meter-3"
+       },
+       ["generation", "reset", "status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 6, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031e3d70a3d70a4", "repr": "17.89"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "messy middle",
@@ -171,7 +1837,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -181,11 +1849,288 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAYB1p2UEAAABBHmnZQQAAACIfadlBAAAAAyBp2UEAAADkIGnZQQAAAGgkadlBAAAASSVp2UEAAAAqJmnZQQAAAAsnadlBAAAA7Cdp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAACANEDD9ShcjwI0QAAAAAAAAPh/uB6F61E4M0CCO8BNKTQzQEjhehSuxzNAH4XrUbheM0DD9ShcjwIzQDMzMzMzszJArkfhehRuMkA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAAAAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034800000000000", "repr": "20.5"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034028f5c28f5c3", "repr": "20.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": null,
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "invalid",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 1, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40333851eb851eb8", "repr": "19.22"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 2, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "403334294dc03b82", "repr": "19.203755244666816"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": true,
+        "generation": "meter-1"
+       },
+       ["generation", "reset", "status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033c7ae147ae148", "repr": "19.78"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 15, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40335eb851eb851f", "repr": "19.37"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "estimated",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 30, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4033028f5c28f5c3", "repr": "19.01"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 3, 45, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4032b33333333333", "repr": "18.7"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 4, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "40326e147ae147ae", "repr": "18.43"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "messy before",
@@ -196,7 +2141,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -206,21 +2153,17 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "same stamp end",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -231,21 +2174,46 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAYB1p2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "same stamp middle",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -256,21 +2224,46 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAYB1p2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "same stamp before",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -281,21 +2274,17 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "epoch end",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -306,21 +2295,74 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$shared": "s12"},
-    "values": {"$shared": "s13"},
-    "status": {"$shared": "s14"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1969, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4000000000000000", "repr": "2.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "epoch middle",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -331,21 +2373,74 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$shared": "s12"},
-    "values": {"$shared": "s13"},
-    "status": {"$shared": "s14"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1969, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4000000000000000", "repr": "2.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "epoch before",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -356,21 +2451,74 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$shared": "s12"},
-    "values": {"$shared": "s13"},
-    "status": {"$shared": "s14"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1969, 12, 31, 23, 59, 59, 999999],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4008000000000000", "repr": "3.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [1970, 1, 1, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4000000000000000", "repr": "2.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "sparse end",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s15"},
-     "values": {"$shared": "s16"},
+     "us": {"$shared": "s14"},
+     "values": {"$shared": "s15"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s17"},
+     "status": {"$shared": "s16"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -381,21 +2529,102 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$shared": "s18"},
-    "values": {"$shared": "s19"},
-    "status": {"$shared": "s17"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034000000000000", "repr": "20.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 10, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": null,
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "unavailable",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 20, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4035000000000000", "repr": "21.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "estimated",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "sparse middle",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s15"},
-     "values": {"$shared": "s16"},
+     "us": {"$shared": "s14"},
+     "values": {"$shared": "s15"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s17"},
+     "status": {"$shared": "s16"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -406,21 +2635,102 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$shared": "s18"},
-    "values": {"$shared": "s19"},
-    "status": {"$shared": "s17"}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 0, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4034000000000000", "repr": "20.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 10, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": null,
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "unavailable",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ],
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 0, 0, 20, 0],
+       0,
+       ["timezone", 0, null]
+      ],
+      "key": "room",
+      "value": {"$f64": "4035000000000000", "repr": "21.0"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "estimated",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "sparse before",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s15"},
-     "values": {"$shared": "s16"},
+     "us": {"$shared": "s14"},
+     "values": {"$shared": "s15"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s17"},
+     "status": {"$shared": "s16"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -431,11 +2741,7 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "empty end",
@@ -456,11 +2762,7 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "empty middle",
@@ -481,11 +2783,7 @@
      ["ZoneInfo", "Europe/Berlin"]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "empty before",
@@ -506,11 +2804,7 @@
      ["timezone", 0, null]
     ]
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
-   }
+   "result": []
   },
   {
    "label": "naive now",

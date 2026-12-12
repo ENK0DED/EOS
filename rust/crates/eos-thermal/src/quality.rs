@@ -9,6 +9,7 @@ use eos_pydantic::model::model_validate;
 use eos_pydantic::schema::{Config, Extra, Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time as pt;
+use eos_pydantic_time::objects::from_datetime;
 use eos_time::datetime::DateTime;
 
 use crate::error::{Error, Result};
@@ -164,6 +165,45 @@ impl MeasurementSample {
                 generation: optional_str_of(quality, "SampleQuality", "generation")?,
             },
         })
+    }
+
+    /// The validated `MeasurementSample` instance of the sample:
+    /// `MeasurementSample(date_time=..., key=..., value=..., quality=SampleQuality(...))`,
+    /// the quality given its status, and its reset and generation where they differ from
+    /// the defaults (the fields the instance records as set).
+    ///
+    /// # Errors
+    ///
+    /// The `ValidationError` of a sample the model refuses, such as a non-finite value.
+    pub fn to_instance(&self) -> Result<Value> {
+        let status = match self.quality.status {
+            SampleStatus::Measured => "measured",
+            SampleStatus::Estimated => "estimated",
+            SampleStatus::Invalid => "invalid",
+            SampleStatus::Unavailable => "unavailable",
+        };
+        let mut quality = Dict::new();
+        quality.insert(Value::from("status"), Value::from(status));
+        if self.quality.reset {
+            quality.insert(Value::from("reset"), Value::Bool(true));
+        }
+        if let Some(generation) = &self.quality.generation {
+            quality.insert(Value::from("generation"), Value::from(generation.as_str()));
+        }
+        let quality = model_validate(sample_quality(), &Value::Dict(quality), None)
+            .map_err(Error::from_model)?;
+        let mut sample = Dict::new();
+        sample.insert(
+            Value::from("date_time"),
+            from_datetime(self.date_time.clone()),
+        );
+        sample.insert(Value::from("key"), Value::from(self.key.as_str()));
+        sample.insert(
+            Value::from("value"),
+            self.value.map_or(Value::None, Value::Float),
+        );
+        sample.insert(Value::from("quality"), quality);
+        model_validate(measurement_sample(), &Value::Dict(sample), None).map_err(Error::from_model)
     }
 
     /// `sample.date_time.timestamp()`.

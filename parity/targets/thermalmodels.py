@@ -189,6 +189,15 @@ def _temperature_interval() -> list[tuple[str, Any]]:
     ]  # fmt: skip
 
 
+def _contiguous(count: int) -> dict[str, Any]:
+    """A plan of ``count`` contiguous quarter hours, leased for the first."""
+    start = datetime.datetime(2024, 1, 15, tzinfo=datetime.timezone.utc)
+    dates = [(start + datetime.timedelta(minutes=15 * i)).isoformat() for i in range(count + 1)]
+    return {"zone_id": "living", "plan_id": "p1", "source": "eos", "revision": 0,
+            "basis_control_revision": 3, "issued_at": dates[0], "valid_until": dates[1],
+            "intervals": [_interval(a, b) for a, b in zip(dates, dates[1:])]}  # fmt: skip
+
+
 def _plan() -> list[tuple[str, Any]]:
     a = _interval("2024-01-01T00:00:00Z", "2024-01-01T00:15:00Z")
     b = _interval("2024-01-01T00:15:00Z", "2024-01-01T00:30:00Z")
@@ -504,6 +513,13 @@ def _validate_case() -> Case:
                 for kind in ("json", "json_strict"):
                     case.call(f"{model} UTC {kind} {label}", UTC_CTX, model, text, kind)
         case.call(f"{model} UTC python not a dict", UTC_CTX, model, encode([1]), "python")
+    # The longest plan and one interval more (the bound does not depend on the mode).
+    case.call("ThermalPlan UTC json 384 intervals", UTC_CTX, "ThermalPlan",
+              json.dumps(_contiguous(384)), "json")  # fmt: skip
+    case.call("ThermalPlan UTC json 385 intervals", UTC_CTX, "ThermalPlan",
+              json.dumps(_contiguous(385)), "json")  # fmt: skip
+    case.call("ThermalPlan UTC python 385 intervals", UTC_CTX, "ThermalPlan",
+              encode(_contiguous(385)), "python")  # fmt: skip
     return case
 
 

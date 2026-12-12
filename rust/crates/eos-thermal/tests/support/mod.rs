@@ -6,7 +6,8 @@
 use eos_parity::{Call, Error, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::value::{Dict, Value};
-use eos_thermal::quality::{MeasurementSample, SampleQuality, SampleStatus};
+use eos_pydantic_time::objects::from_datetime;
+use eos_thermal::quality::{MeasurementSample, measurement_sample, sample_quality};
 use eos_thermal::thermaldistribution::{
     Distribution, FlowOrFan, air_distribution_settings, direct_distribution_settings,
     water_distribution_settings,
@@ -18,7 +19,7 @@ use eos_time::datetime::{DateTime, DtClass, Naive};
 use eos_time::timedelta::TimeDelta;
 use eos_time::tz;
 
-use crate::common::{Registry, decode, decode_zone};
+use crate::common::{self, Registry, decode, decode_zone};
 
 /// A failure to set up a call: the golden form does not hold what the target writes.
 pub fn setup(what: impl std::fmt::Display) -> Error {
@@ -54,6 +55,14 @@ fn validated(
     golden: &Golden,
 ) -> Result<Value, Error> {
     model::model_validate(class, &plain(golden)?, None).map_err(|e| setup(format!("{e:?}")))
+}
+
+/// `class.model_validate(data)` of a Python value.
+fn instance(
+    class: &std::sync::Arc<eos_pydantic::schema::ModelClass>,
+    data: Value,
+) -> Result<Value, Error> {
+    model::model_validate(class, &data, None).map_err(|e| setup(format!("{e:?}")))
 }
 
 /// The distribution of `_distribution(data)`: the settings class chosen by `kind`.
@@ -194,25 +203,57 @@ pub fn samples(table: &Golden) -> Result<Vec<MeasurementSample>, Error> {
     let values = table.get("values")?.to_f64s()?;
     let present = table.get("present")?.as_array()?.to_bool()?;
     let status = table.get("status")?.to_i64s()?;
+    let map = table.as_map()?;
+    let reset = match map.get("reset") {
+        Some(column) => column.as_array()?.to_bool()?,
+        None => vec![false; us.len()],
+    };
+    let generation = match map.get("generation") {
+        Some(column) => column.to_i64s()?,
+        None => vec![0; us.len()],
+    };
     let zone = zone(table.get("zone")?)?;
     let mut rows = Vec::with_capacity(us.len());
     for (i, at) in us.iter().enumerate() {
         let status = match status[i] {
-            0 => SampleStatus::Measured,
-            1 => SampleStatus::Estimated,
-            2 => SampleStatus::Invalid,
-            3 => SampleStatus::Unavailable,
+            0 => "measured",
+            1 => "estimated",
+            2 => "invalid",
+            3 => "unavailable",
             other => return Err(setup(format!("status {other}"))),
         };
-        rows.push(MeasurementSample {
-            date_time: datetime_at(*at, &zone)?,
-            key: key.clone(),
-            value: present[i].then_some(values[i]),
-            quality: SampleQuality {
-                status,
-                ..SampleQuality::default()
+        // `MeasurementSample(...)` of the target, read back with `from_instance`.
+        let mut quality = Dict::new();
+        quality.insert(Value::from("status"), Value::from(status));
+        if reset[i] {
+            quality.insert(Value::from("reset"), Value::Bool(true));
+        }
+        if generation[i] != 0 {
+            quality.insert(
+                Value::from("generation"),
+                Value::from(format!("meter-{}", generation[i])),
+            );
+        }
+        let quality = instance(sample_quality(), Value::Dict(quality))?;
+        let mut sample = Dict::new();
+        sample.insert(
+            Value::from("date_time"),
+            from_datetime(datetime_at(*at, &zone)?),
+        );
+        sample.insert(Value::from("key"), Value::from(key.as_str()));
+        sample.insert(
+            Value::from("value"),
+            if present[i] {
+                Value::Float(values[i])
+            } else {
+                Value::None
             },
-        });
+        );
+        sample.insert(Value::from("quality"), quality);
+        let instance = instance(measurement_sample(), Value::Dict(sample))?;
+        rows.push(
+            MeasurementSample::from_instance(&instance).map_err(|e| setup(format!("{e:?}")))?,
+        );
     }
     Ok(rows)
 }
@@ -243,26 +284,16 @@ pub fn times(grid: &Golden) -> Result<Vec<DateTime>, Error> {
         .collect()
 }
 
-/// `{"stamps", "values", "status"}` of samples, as the target returns them.
+/// The whole samples, as the target returns them: each encoded instance.
 pub fn sample_table(rows: &[MeasurementSample]) -> Result<Golden, Error> {
-    let mut stamps = Vec::with_capacity(rows.len());
-    let mut values = Vec::with_capacity(rows.len());
-    let mut status = Vec::with_capacity(rows.len());
-    for row in rows {
-        stamps.push(row.date_time.timestamp().map_err(setup)?);
-        values.push(row.value.unwrap_or(f64::NAN));
-        status.push(match row.quality.status {
-            SampleStatus::Measured => 0,
-            SampleStatus::Estimated => 1,
-            SampleStatus::Invalid => 2,
-            SampleStatus::Unavailable => 3,
-        });
-    }
-    Ok(Golden::map([
-        ("stamps", Golden::from(stamps)),
-        ("values", Golden::from(values)),
-        ("status", Golden::from(status)),
-    ]))
+    rows.iter()
+        .map(|row| {
+            row.to_instance()
+                .map(|instance| common::encode(&instance))
+                .map_err(|e| setup(format!("{e:?}")))
+        })
+        .collect::<Result<Vec<_>, _>>()
+        .map(Golden::List)
 }
 
 /// The argument `name` of a call.

@@ -49,9 +49,11 @@
   "s6": {"$nd": {"dtype": "<f8", "shape": [26], "b64": "uB6F61E4M0BZqZuW9AkyQFK4HoXrETJAZmZmZmbmMUDD9ShcjwIzQHE9CtejMDJASOF6FK5HMkBI4XoUrsczQEaqpaQF7TFArkfhehRuMkB7FK5H4foxQMP1KFyPAjRA16NwPQqXM0DhehSuR+EyQII7wE0pNDNAEtul49HxMUAfhetRuF4zQEjhehSuhzJAAAAAAACANEA9CtejcL0xQOF6FK5HoTFAMzMzMzOzMkCkcD0K1+MxQArXo3A9yjFA16NwPQpXMkDhehSuRyEyQA=="}},
   "s7": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAAE="}},
   "s8": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAA=="}},
-  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
-  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
+  "s9": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AAEAAAAAAAABAAAAAAABAQAAAAAAAAAAAAA="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -1823,7 +1825,9 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "times": {
      "us": {"$shared": "s4"},
@@ -2263,7 +2267,9 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "times": {
      "us": {"$shared": "s4"},
@@ -2703,7 +2709,9 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "times": {
      "us": {"$shared": "s4"},
@@ -3143,7 +3151,9 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "times": {
      "us": {"$shared": "s4"},
@@ -3579,10 +3589,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s11"},
+     "status": {"$shared": "s13"},
      "zone": ["timezone", 0, null]
     },
     "times": {
@@ -4019,10 +4029,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s11"},
+     "status": {"$shared": "s13"},
      "zone": ["timezone", 0, null]
     },
     "times": {
@@ -4459,10 +4469,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s11"},
+     "status": {"$shared": "s13"},
      "zone": ["timezone", 0, null]
     },
     "times": {
@@ -4899,10 +4909,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s9"},
-     "values": {"$shared": "s10"},
+     "us": {"$shared": "s11"},
+     "values": {"$shared": "s12"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s11"},
+     "status": {"$shared": "s13"},
      "zone": ["timezone", 0, null]
     },
     "times": {
@@ -6384,7 +6394,9 @@
      "values": {"$shared": "s6"},
      "present": {"$shared": "s7"},
      "status": {"$shared": "s8"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s9"},
+     "generation": {"$shared": "s10"}
     },
     "times": {
      "us": {"$nd": {"dtype": "<i8", "shape": [60], "zlib": "eNodxUtEwwEAwOGlJ9OSjR4SY5XSLjs0yiyS6MFIKVpKGeuyMr1YpJKWXjqMHkrtMDGWLCalGmVKHZapjBRJ6bm1dVis/H/f5RONy+Q/khSRyC9OY3niZ1S4Nxbgw9A+S17srL+fZud1H/9etnDtqZaXDgr52Z3OamckIjxpD3Jg2cuKxS02WxfYOzrImUPt3GGqZpehlON6KTc0xb6FV+sf+LXKx+UVLraqbHxTPMJF8m4eyK7jkwwVy1JzuCv+FxbeiT5xwvsF6x7dvB5c4Q//GGvOjDxzrOOgR80l2/k87Ehm39pbSDjLdsWG2T3endjgJMsUN5pNvNnTzKFODVe2KnheJ+a7mvCXsFJ7y5ayIz5XOji3YI6Nef3skbYJ/wPJ5Jel"}},

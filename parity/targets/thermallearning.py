@@ -42,32 +42,44 @@ def _model(data: dict[str, Any]) -> Any:
     return MODELS[data["class"]].model_validate(fields)
 
 
+def _quality(status: int, reset: bool, generation: int) -> SampleQuality:
+    """The quality of a table row.
+
+    ``reset`` and ``generation`` (``meter-<n>``) are given only where the row sets them, so
+    that the instance records which fields were given.
+    """
+    data: dict[str, Any] = {"status": STATUS[status]}
+    if reset:
+        data["reset"] = True
+    if generation:
+        data["generation"] = f"meter-{generation}"
+    return SampleQuality.model_validate(data)
+
+
 def _samples(table: dict[str, Any] | None) -> list[MeasurementSample] | None:
-    """The samples of a table."""
+    """The samples of a table; its ``reset`` and ``generation`` columns are optional."""
     if table is None:
         return None
     zone = decode_zone(table["zone"])
+    n = len(table["us"])
+    reset = table.get("reset", np.zeros(n, dtype=bool))
+    generation = table.get("generation", np.zeros(n, dtype=np.int64))
     return [
         MeasurementSample(
             date_time=(EPOCH + datetime.timedelta(microseconds=int(us))).astimezone(zone),
             key=table["key"],
             value=float(value) if present else None,
-            quality=SampleQuality.model_validate({"status": STATUS[int(status)]}),
+            quality=_quality(int(status), bool(flag), int(meter)),
         )
-        for us, value, present, status in zip(
-            table["us"], table["values"], table["present"], table["status"]
+        for us, value, present, status, flag, meter in zip(
+            table["us"], table["values"], table["present"], table["status"], reset, generation
         )
     ]
 
 
-def _table_of(rows: list[MeasurementSample]) -> dict[str, Any]:
-    """The stamps, values and status of samples."""
-    stamps, values, status = np.zeros(len(rows)), np.zeros(len(rows)), np.zeros(len(rows), int)
-    for i, row in enumerate(rows):
-        stamps[i] = row.date_time.timestamp()
-        values[i] = np.nan if row.value is None else row.value
-        status[i] = STATUS.index(row.quality.status)
-    return {"stamps": stamps, "values": values, "status": status}
+def _table_of(rows: list[MeasurementSample]) -> list[Any]:
+    """The whole samples: each encoded instance, with its key, zone, fold and quality."""
+    return [encode(row) for row in rows]
 
 
 def _times(grid: dict[str, Any]) -> list[datetime.datetime]:
@@ -266,20 +278,27 @@ def _perturb(seed: int, table: dict[str, Any], *, gaps: tuple[tuple[int, int], .
              duplicates: int = 0, invalid: int = 0, shuffle: bool = False) -> dict[str, Any]:  # fmt: skip
     """Return the table with gaps, duplicates, invalid samples and shuffled order.
 
-    Gaps are index ranges dropped; duplicates repeat timestamps with other values; invalid
-    samples get another status, half of them without a value.
+    Gaps are index ranges dropped; duplicates repeat timestamps with other values and other
+    metadata (a reset and a generation); invalid samples get another status, half of them
+    without a value.
     """
     rng = np.random.default_rng(seed)
-    keep = np.ones(len(table["us"]), dtype=bool)
+    size = len(table["us"])
+    keep = np.ones(size, dtype=bool)
     for begin, length in gaps:
         keep[begin : begin + length] = False
-    columns = {key: np.asarray(table[key])[keep] for key in ("us", "values", "present", "status")}
+    full = {"reset": np.zeros(size, dtype=bool), "generation": np.zeros(size, dtype=np.int64),
+            **table}  # fmt: skip
+    names = ("us", "values", "present", "status", "reset", "generation")
+    columns = {key: np.asarray(full[key])[keep] for key in names}
     n = len(columns["us"])
     if duplicates:
         picks = rng.choice(n - 2, duplicates, replace=False)
         for key in columns:
             columns[key] = np.concatenate([columns[key], columns[key][picks]])
         columns["values"][n:] += rng.normal(0.0, 0.2, duplicates)
+        columns["reset"][n:] = ~columns["reset"][n:]
+        columns["generation"][n:] += np.arange(1, duplicates + 1)
     if invalid:
         picks = rng.choice(n - 3, invalid, replace=False)
         columns["status"][picks] = rng.integers(1, 4, invalid)
@@ -592,6 +611,19 @@ def _fit_case(utc: Any, berlin: Any) -> Case:
             sparse = room.copy()
             sparse[::5] = np.nan
             case.call("no full windows", grid(n, utc), sparse, sim["outdoor"], sim["power"], {})
+    # The gates on one day of zeros with power pulses in the training part: a standard
+    # deviation of exactly 50 W (100 W pulses) passes the power gate, 99 W pulses fail it
+    # and 0 W fails the variation gate. One room value of 11.25 at index 282 makes the
+    # held-out score exactly 0.75 K, the bound that still passes; its neighbours pass and
+    # fail.
+    for height in (0.0, 99.0, 100.0, 101.0):
+        for last in (11.249999999999998, 11.25, 11.250000000000002):
+            gated = np.zeros(288)
+            gated[282] = last
+            pulses = np.zeros(288)
+            pulses[1:192:2] = height
+            case.call(f"gates {height:g} W, held-out {last!r}", grid(288, berlin), gated,
+                      np.zeros(288), pulses, {})  # fmt: skip
     # Near 20 °C every error is a multiple of 2**-48 and its sum is exact in any order;
     # shifted to 0 °C (the model is linear in the outdoor temperature) the order counts.
     sim = _simulate(999, 72, 300, ELECTRIC)

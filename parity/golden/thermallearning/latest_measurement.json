@@ -48,12 +48,14 @@
   "s5": {"$nd": {"dtype": "<f8", "shape": [26], "b64": "uB6F61E4M0BZqZuW9AkyQFK4HoXrETJAZmZmZmbmMUDD9ShcjwIzQHE9CtejMDJASOF6FK5HMkBI4XoUrsczQEaqpaQF7TFArkfhehRuMkB7FK5H4foxQMP1KFyPAjRA16NwPQqXM0DhehSuR+EyQII7wE0pNDNAEtul49HxMUAfhetRuF4zQEjhehSuhzJAAAAAAACANEA9CtejcL0xQOF6FK5HoTFAMzMzMzOzMkCkcD0K1+MxQArXo3A9yjFA16NwPQpXMkDhehSuRyEyQA=="}},
   "s6": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AQEBAQEBAQEBAQEBAAEBAQEBAQEBAQEBAAE="}},
   "s7": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAA=="}},
-  "s8": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgAAYOix8A4GAABg6LHwDgYA"}},
-  "s9": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s11": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
-  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
+  "s8": {"$nd": {"dtype": "|b1", "shape": [26], "b64": "AAEAAAAAAAABAAAAAAABAQAAAAAAAAAAAAA="}},
+  "s9": {"$nd": {"dtype": "<i8", "shape": [26], "b64": "AAAAAAAAAAACAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgAAYOix8A4GAABg6LHwDgYA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGDosfAOBgCA9oCy8A4GAACNGbPwDgYA"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAANEAAAAAAAAAAAAAAAAAAADVA"}},
+  "s15": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAADAAAAAAAAAAEAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -126,11 +128,36 @@
     ],
     "maximum_age_seconds": 900
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "clean 3600",
@@ -152,11 +179,36 @@
     ],
     "maximum_age_seconds": 3600
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "messy 0",
@@ -167,7 +219,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -192,7 +246,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -217,7 +273,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -228,11 +286,36 @@
     ],
     "maximum_age_seconds": 900
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "messy 3600",
@@ -243,7 +326,9 @@
      "values": {"$shared": "s5"},
      "present": {"$shared": "s6"},
      "status": {"$shared": "s7"},
-     "zone": ["ZoneInfo", "Europe/Berlin"]
+     "zone": ["ZoneInfo", "Europe/Berlin"],
+     "reset": {"$shared": "s8"},
+     "generation": {"$shared": "s9"}
     },
     "now": [
      "datetime",
@@ -254,21 +339,46 @@
     ],
     "maximum_age_seconds": 3600
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "same stamp 0",
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -290,10 +400,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -315,10 +425,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -340,10 +450,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s8"},
-     "values": {"$shared": "s9"},
+     "us": {"$shared": "s10"},
+     "values": {"$shared": "s11"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQEB"}},
-     "status": {"$shared": "s10"},
+     "status": {"$shared": "s12"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -365,10 +475,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s12"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s13"},
+     "status": {"$shared": "s15"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -390,10 +500,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s12"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s13"},
+     "status": {"$shared": "s15"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -415,10 +525,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s12"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s13"},
+     "status": {"$shared": "s15"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -440,10 +550,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s12"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s13"},
+     "status": {"$shared": "s15"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -580,11 +690,36 @@
     ],
     "maximum_age_seconds": 900
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "microsecond over",
@@ -616,10 +751,10 @@
    "args": {
     "samples": {
      "key": "room",
-     "us": {"$shared": "s11"},
-     "values": {"$shared": "s12"},
+     "us": {"$shared": "s13"},
+     "values": {"$shared": "s14"},
      "present": {"$nd": {"dtype": "|b1", "shape": [3], "b64": "AQAB"}},
-     "status": {"$shared": "s13"},
+     "status": {"$shared": "s15"},
      "zone": ["timezone", 0, null]
     },
     "now": [
@@ -681,11 +816,36 @@
     ],
     "maximum_age_seconds": "9223372036854775808"
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "lease 10**30",
@@ -707,11 +867,36 @@
     ],
     "maximum_age_seconds": "1000000000000000000000000000000"
    },
-   "result": {
-    "stamps": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAeDJp2UE="}},
-    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "PQrXo3C9MUA="}},
-    "status": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
-   }
+   "result": [
+    [
+     "model",
+     "MeasurementSample",
+     {
+      "date_time": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 15, 7, 0, 0, 0],
+       0,
+       ["ZoneInfo", "Europe/Berlin"]
+      ],
+      "key": "room",
+      "value": {"$f64": "4031bd70a3d70a3d", "repr": "17.74"},
+      "quality": [
+       "model",
+       "SampleQuality",
+       {
+        "status": "measured",
+        "reset": false,
+        "generation": null
+       },
+       ["status"],
+       null
+      ]
+     },
+     ["date_time", "key", "quality", "value"],
+     null
+    ]
+   ]
   },
   {
    "label": "lease -10**30",

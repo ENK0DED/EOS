@@ -87,7 +87,10 @@ def _case() -> Case:
     call("tight lease", h, max_age_seconds=900)
     call("short lease", h, max_age_seconds=600)
     call("step budget", h, maximum_steps=10)
-    call("exact step budget", h, maximum_steps=97)
+    # The history has 96 segments: a budget of 96 passes, 95 fails.
+    call("step budget 97", h, maximum_steps=97)
+    call("step budget 96, the segment count", h, maximum_steps=96)
+    call("step budget 95", h, maximum_steps=95)
     for label, changes in (
         ("nan capacity", {"capacity_j_per_k": float("nan")}),
         ("inf maximum", {"maximum_temperature_c": float("inf")}),
@@ -104,8 +107,16 @@ def _case() -> Case:
         ("zero lease", {"max_age_seconds": 0}),
         ("history too short", {"minimum_history_hours": 12.5}),
         ("uncertainty too high", {"capacity_j_per_k": 2.0e8}),
-        ("uncertainty at the limit", {"capacity_j_per_k": 2.0e7,
-                                      "maximum_initial_uncertainty_c": 5.0}),
+        ("uncertainty 14.7 K over a 5 K limit", {"capacity_j_per_k": 2.0e7,
+                                                 "maximum_initial_uncertainty_c": 5.0}),
+        # The remaining width is 14.705668113650518 K: a limit 5e-11 K below it passes by
+        # the 1e-10 K allowance, 2e-10 K below it fails.
+        ("uncertainty 5e-11 K over its limit", {
+            "capacity_j_per_k": 2.0e7,
+            "maximum_initial_uncertainty_c": 14.705668113650518 - 5e-11}),
+        ("uncertainty 2e-10 K over its limit", {
+            "capacity_j_per_k": 2.0e7,
+            "maximum_initial_uncertainty_c": 14.705668113650518 - 2e-10}),
         ("outside bounds", {"maximum_temperature_c": 22.0}),
         # Ints beyond 2**53: Python adds two int conductances exactly and compares int
         # bounds exactly, where their floats round together.
