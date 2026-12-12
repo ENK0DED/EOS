@@ -1790,7 +1790,8 @@ impl<'a> Objective<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError` for an array of no dimension and its `ValueError` for a last
-    /// axis that does not broadcast to the batteries.
+    /// axis that does not broadcast to the batteries; `Undefined` for credits beyond the
+    /// memory bound of the port, of an empty array too.
     pub fn terminal_credit_many(&self, final_soc_wh: &NdArray<f64>) -> Result<NdArray<f64>, Error> {
         let batteries = self.battery_columns.shape()[0];
         let shape = final_soc_wh.shape();
@@ -1802,7 +1803,6 @@ impl<'a> Objective<'a> {
                 "too many indices for array: array is 0-dimensional, but 1 were indexed",
             ));
         };
-        let rows: usize = leading.iter().product();
         if batteries == 0 {
             return Ok(NdArray::try_filled(leading, 0.0)?);
         }
@@ -1817,6 +1817,10 @@ impl<'a> Objective<'a> {
                 compact_shape(&sliced)
             )));
         }
+        // The credit array, before anything else is reserved: numpy's `MemoryError` for a
+        // leading shape no address space holds, also of an empty array.
+        let mut output = NdArray::try_filled(leading, 0.0)?;
+        let rows = output.len();
         let length = if taken == 1 { batteries } else { taken };
         let values = final_soc_wh.as_slice();
         let mut energy = Vec::with_capacity(rows);
@@ -1849,7 +1853,8 @@ impl<'a> Objective<'a> {
             }
             credit
         };
-        Ok(NdArray::from_vec(leading, credit).expect("one credit per leading index"))
+        output.as_mut_slice().copy_from_slice(&credit);
+        Ok(output)
     }
 
     /// Returns the end value of one Wh of heat stored in a thermal device \[EUR/Wh\].

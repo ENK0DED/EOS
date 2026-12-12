@@ -145,3 +145,19 @@ fn a_grid_beyond_the_memory_bound_is_undefined() -> Result<(), eos_parity::Error
     assert_undefined_by(build_tail_value_curve(&args), "(1099511627776,)");
     Ok(())
 }
+
+/// Final states of no battery in 2^59 rows: an empty array, whose 2^59 credits take
+/// 4 EiB. numpy raises `MemoryError`; the port refuses the credit array before it
+/// reserves anything (it aborted on the reservation before).
+#[test]
+fn credits_of_an_empty_state_matrix_beyond_the_memory_bound_are_undefined()
+-> Result<(), eos_parity::Error> {
+    let mut setups = Setups::load()?;
+    let objective = setups.objective("house", "fixed")?;
+    let final_soc = NdArray::from_vec(&[1 << 59, 0], Vec::new()).expect("an empty array");
+    assert_undefined_by(
+        objective.terminal_credit_many(&final_soc),
+        "(576460752303423488,)",
+    );
+    Ok(())
+}
