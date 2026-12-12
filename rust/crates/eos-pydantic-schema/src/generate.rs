@@ -867,7 +867,7 @@ impl Generator {
         }
         if let Value::Set(items) | Value::FrozenSet(items) = &default
             && items.len() > 1
-            && let Some(sorted) = py_sorted(items)
+            && let Some(sorted) = py_sorted(items)?
         {
             default = Value::List(sorted);
         }
@@ -1383,17 +1383,51 @@ fn all_json_refs(item: &Json, refs: &mut Vec<String>) {
 }
 
 /// `sorted(values)`, or `None` where Python's `<` raises `TypeError`.
-fn py_sorted(items: &[Value]) -> Option<Vec<Value>> {
+///
+/// # Errors
+///
+/// [`SchemaError::Unsupported`] for a NaN among the values: Python's sort then depends on
+/// the order of the set, which is not that of the declaration.
+fn py_sorted(items: &[Value]) -> Result<Option<Vec<Value>>, SchemaError> {
     let mut failed = false;
+    let mut unordered = false;
     let mut sorted = items.to_vec();
-    sorted.sort_by(|a, b| match py_compare(a, b) {
+    sorted.sort_by(|a, b| match py_order(a, b) {
         Ok(Some(ordering)) => ordering,
-        _ => {
+        Ok(None) => {
+            unordered = true;
+            std::cmp::Ordering::Equal
+        }
+        Err(()) => {
             failed = true;
             std::cmp::Ordering::Equal
         }
     });
-    (!failed).then_some(sorted)
+    if unordered && !failed {
+        return Err(SchemaError::Unsupported(
+            "a set default with a NaN, which Python sorts by the order of the set".to_owned(),
+        ));
+    }
+    Ok((!failed).then_some(sorted))
+}
+
+/// The order of two values under Python's `<`: numbers and strings as
+/// `eos_pydantic::value::py_compare` orders them, bytes by their bytes, tuples and lists
+/// item by item (the first items that are not equal decide, else the length). `Ok(None)`
+/// for NaN, `Err` where Python raises `TypeError`.
+fn py_order(a: &Value, b: &Value) -> Result<Option<std::cmp::Ordering>, ()> {
+    match (a, b) {
+        (Value::Bytes(x), Value::Bytes(y)) => Ok(Some(x.cmp(y))),
+        (Value::Tuple(x), Value::Tuple(y)) | (Value::List(x), Value::List(y)) => {
+            for (p, q) in x.iter().zip(y) {
+                if !eos_pydantic::value::py_eq(p, q) {
+                    return py_order(p, q);
+                }
+            }
+            Ok(Some(x.len().cmp(&y.len())))
+        }
+        _ => py_compare(a, b).map_err(|_| ()),
+    }
 }
 
 /// `sort`: the keys of every dict in order, except below `properties` and `default`.
