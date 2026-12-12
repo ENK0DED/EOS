@@ -43,9 +43,12 @@
 //! Everywhere else both give the outcome of `BytesIO`.
 //!
 //! What it does not read ends with [`PickleError::Unsupported`], a typed error that is
-//! not an exception of the reference: the opcodes of the text protocols apart from
-//! `GLOBAL` and `PERSID`, `READONLY_BUFFER`, calls and states of other forms than numpy
-//! writes, dtypes other than numbers. Python's unpickler goes on there (mostly into
+//! not an exception of the reference: `READONLY_BUFFER` (0x98); `BINSTRING`,
+//! `SHORT_BINSTRING` and `OBJ` of protocol 1; the opcodes of protocol 0 with a text
+//! argument or an older form apart from `GLOBAL` and `PERSID` (`FLOAT`, `INT`, `LONG`,
+//! `STRING`, `UNICODE`, `DICT`, `GET`, `INST`, `LIST`, `PUT`; protocol 1 writes a bool as
+//! `INT` and a wide int as `LONG`); calls and states of other forms than numpy writes,
+//! dtypes other than numbers. Python's unpickler goes on there (mostly into
 //! another exception). An allocation that fails in Python for a size the data does not
 //! hold (`MemoryError`) is not reproduced: a length beyond the data is
 //! `pickle data was truncated` here.
@@ -2177,8 +2180,9 @@ impl<'a> Unpickler<'a> {
                          was given",
                     );
                 }
-                // The opcodes of the text protocols and READONLY_BUFFER, which the
-                // pickles in question do not hold.
+                // FLOAT, INT, LONG, STRING, BINSTRING, SHORT_BINSTRING, UNICODE, DICT,
+                // GET, INST, LIST, OBJ, PUT and READONLY_BUFFER, which the pickles in
+                // question do not hold.
                 b'F' | b'I' | b'L' | b'S' | b'T' | b'U' | b'V' | b'd' | b'g' | b'i' | b'l'
                 | b'o' | b'p' | 0x98 => {
                     return unsupported(format!("the pickle opcode 0x{opcode:02x}"));
