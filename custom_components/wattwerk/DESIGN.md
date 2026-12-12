@@ -122,7 +122,11 @@ together like this:
     instant updates then stay off and a repair issue explains how to free it.
     When instant updates are off, on unload (also before a change of the server
     address) and when the entry is removed, the integration reads the setting
-    again and clears it only if it still points to this entry's webhook.
+    again and clears it only if it is still exactly the URL this entry
+    generates. A URL that only contains the webhook path is not ours. Reading
+    and writing `notify_url` run under the configuration lock of the entry,
+    with the read just before the write; a writer outside Home Assistant can
+    still change it in between, since the server has no conditional update.
   - *Measurements*: one entity selector per measurement key the server reports
     (`GET /v1/measurement/keys`). Mapped entities are pushed as measurements.
     Units are converted to the typed channel of the key first

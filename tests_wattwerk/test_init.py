@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 from typing import Any
+from unittest.mock import patch
 
 from freezegun.api import FrozenDateTimeFactory
 import pytest
@@ -470,6 +472,7 @@ async def test_remove_entry_clears_notify_url(
 ) -> None:
     """Removing an entry that is not loaded clears the notify URL of its webhook."""
     url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    await hass.config.async_update(internal_url="http://ha.test:8123")
     hass.config_entries.async_update_entry(
         entry, options={CONF_INSTANT_UPDATES: True, CONF_WEBHOOK_ID: WEBHOOK_ID}
     )
@@ -494,6 +497,7 @@ async def test_instant_updates_never_replace_foreign_notify_url(
     issue = ir.async_get(hass).async_get_issue(DOMAIN, f"notify_url_in_use_{entry.entry_id}")
     assert issue is not None
     assert issue.translation_key == "notify_url_in_use"
+    assert WEBHOOK_ID not in hass.data.get("webhook", {})
     client = await hass_client_no_auth()
     response = await client.post(f"/api/webhook/{WEBHOOK_ID}", json={})
     plans = len(requests(aioclient_mock, "get", "/v1/energy-management/plan"))
@@ -504,6 +508,75 @@ async def test_instant_updates_never_replace_foreign_notify_url(
     assert await hass.config_entries.async_unload(entry.entry_id)
     await hass.async_block_till_done()
     assert requests(aioclient_mock, "put", "/v1/config/ems/notify_url") == []
+
+
+@pytest.mark.parametrize(
+    "foreign",
+    [
+        f"https://other.test/relay/api/webhook/{WEBHOOK_ID}/extra",
+        f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}/",
+        f"https://ha.example/api/webhook/{WEBHOOK_ID}",
+    ],
+)
+async def test_notify_url_with_our_path_is_not_ours(
+    hass: HomeAssistant,
+    berlin: None,
+    entry: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    foreign: str,
+) -> None:
+    """Only exactly the generated URL is ours; another one keeps a repair issue."""
+    assert await _setup_instant(hass, entry, aioclient_mock, True, foreign) == []
+    issue = ir.async_get(hass).async_get_issue(DOMAIN, f"notify_url_in_use_{entry.entry_id}")
+    assert issue is not None
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    assert requests(aioclient_mock, "put", "/v1/config/ems/notify_url") == []
+
+
+async def test_instant_updates_off_keeps_url_with_our_path(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """Turning instant updates off leaves a longer URL that contains our path."""
+    foreign = f"https://other.test/relay/api/webhook/{WEBHOOK_ID}/extra"
+    assert await _setup_instant(hass, entry, aioclient_mock, False, foreign) == []
+
+
+async def test_retire_waits_for_a_running_write(
+    hass: HomeAssistant, berlin: None, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A destination written while the entry unloads is read before the clear."""
+    url = f"http://ha.test:8123/api/webhook/{WEBHOOK_ID}"
+    await _setup_instant(hass, entry, aioclient_mock, True, url)
+    config = entry.runtime_data.config
+    server = {"value": url}
+    started, release = asyncio.Event(), asyncio.Event()
+    writes: list[Any] = []
+
+    async def put(path: str, value: Any) -> dict[str, Any]:
+        if value:
+            started.set()
+            await release.wait()
+        writes.append(value)
+        server["value"] = value
+        return config_with({path: value})
+
+    async def get(path: str) -> Any:
+        return server["value"]
+
+    with (
+        patch.object(config.client, "set_config_value", side_effect=put),
+        patch.object(config.client, "get_config_value", side_effect=get),
+    ):
+        change = asyncio.create_task(
+            config.async_set_value("ems/notify_url", "http://other.test/n")
+        )
+        await started.wait()
+        retire = asyncio.create_task(hass.config_entries.async_unload(entry.entry_id))
+        await asyncio.sleep(0)
+        release.set()
+        await asyncio.gather(change, retire)
+    assert writes == ["http://other.test/n"]
 
 
 async def test_reconfigure_retires_notify_url_on_old_server(

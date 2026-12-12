@@ -46,6 +46,10 @@ _LOGGER = logging.getLogger(__name__)
 _PROVIDER_FAILURE = re.compile(r"Provider (\S+) fails on update")
 
 
+#: Returned by the ``choose`` callback of ``async_replace_server_value`` to write nothing.
+UNCHANGED: Any = object()
+
+
 @dataclass(slots=True)
 class WattwerkRuntimeData:
     """Runtime data of one config entry."""
@@ -484,6 +488,33 @@ class WattwerkConfigCoordinator(DataUpdateCoordinator[ConfigData]):
             value = update(self.data.value(path) if self.data else None)
             await self._async_write(path, value)
             return value
+
+    async def async_replace_server_value(self, path: str, choose: Callable[[Any], Any]) -> Any:
+        """Read a value from the server and write what ``choose`` returns, as one step.
+
+        The value is read from the server just before the write, under ``lock``, so a
+        write by this entry cannot come between the read and the write.
+
+        Args:
+            path: ``/``-separated path of the setting.
+            choose: Returns the new value from the one read, or ``UNCHANGED`` to
+                write nothing.
+
+        Returns:
+            The value read from the server.
+
+        Raises:
+            HomeAssistantError: The server refused or cannot be reached.
+        """
+        async with self.lock:
+            try:
+                current = await self.client.get_config_value(path)
+            except WattwerkError as err:
+                raise server_error(err) from err
+            value = choose(current)
+            if value is not UNCHANGED:
+                await self._async_write(path, value)
+            return current
 
     async def _async_write(self, path: str, value: Any) -> None:
         """Write a value and take over the answer; the caller holds ``lock``.

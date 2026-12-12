@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import logging
+from typing import Any
 
 from aiohttp import web
 
 from homeassistant.components import webhook
 from homeassistant.const import CONF_URL, Platform
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import issue_registry as ir
@@ -29,6 +31,7 @@ from .coordinator import (
     WattwerkConfigCoordinator,
     WattwerkConfigEntry,
     WattwerkPlanCoordinator,
+    UNCHANGED,
     WattwerkRuntimeData,
     create_client,
 )
@@ -132,14 +135,20 @@ def webhook_url(hass: HomeAssistant, webhook_id: str) -> str:
     return webhook.async_generate_url(hass, webhook_id, allow_internal=True, prefer_external=False)
 
 
-def _is_our_notify_url(value: object, webhook_id: str) -> bool:
-    """Return whether a ``notify_url`` of the server points to this entry's webhook.
+def _our_notify_url(hass: HomeAssistant, webhook_id: str) -> str | None:
+    """Return the URL this entry generates for its webhook, None without a URL of HA.
+
+    A ``notify_url`` of the server is ours only if it is exactly this URL.
 
     Args:
-        value: Current ``ems.notify_url`` of the server.
+        hass: Home Assistant.
         webhook_id: Webhook id of the entry.
     """
-    return isinstance(value, str) and f"/api/webhook/{webhook_id}" in value
+    try:
+        return webhook_url(hass, webhook_id)
+    except Exception as err:  # noqa: BLE001 - no URL of Home Assistant is configured
+        _LOGGER.warning("Instant updates need a URL of Home Assistant: %s", err)
+        return None
 
 
 def _notify_issue_id(entry: WattwerkConfigEntry) -> str:
@@ -167,13 +176,28 @@ async def _async_setup_instant_updates(hass: HomeAssistant, entry: WattwerkConfi
         ir.async_delete_issue(hass, DOMAIN, _notify_issue_id(entry))
         return
     runtime = entry.runtime_data
-    current = runtime.config.data.value(NOTIFY_URL_PATH) if runtime.config.data else None
-    if not entry.options.get(CONF_INSTANT_UPDATES):
+    instant = entry.options.get(CONF_INSTANT_UPDATES)
+    if not instant:
         ir.async_delete_issue(hass, DOMAIN, _notify_issue_id(entry))
-        if _is_our_notify_url(current, webhook_id):
-            await _async_retire_notify_url(runtime.config, webhook_id)
+    url = _our_notify_url(hass, webhook_id)
+    if url is None:
         return
-    if current and not _is_our_notify_url(current, webhook_id):
+    if not instant:
+        current = runtime.config.data.value(NOTIFY_URL_PATH) if runtime.config.data else None
+        if current == url:
+            await _async_retire_notify_url(runtime.config, url)
+        return
+
+    def claim(current: Any) -> Any:
+        """Point the server to the webhook unless it already notifies an address."""
+        return UNCHANGED if current else url
+
+    try:
+        current = await runtime.config.async_replace_server_value(NOTIFY_URL_PATH, claim)
+    except HomeAssistantError as err:
+        _LOGGER.warning("Could not set the notification URL of the server: %s", err)
+        return
+    if current and current != url:
         _LOGGER.warning("The server already notifies another address; instant updates stay off")
         ir.async_create_issue(
             hass,
@@ -197,34 +221,24 @@ async def _async_setup_instant_updates(hass: HomeAssistant, entry: WattwerkConfi
 
     webhook.async_register(hass, DOMAIN, NAME, webhook_id, handle_webhook, allowed_methods=["POST"])
     entry.async_on_unload(lambda: webhook.async_unregister(hass, webhook_id))
-    try:
-        url = webhook_url(hass, webhook_id)
-    except Exception as err:  # noqa: BLE001 - no URL of Home Assistant is configured
-        _LOGGER.warning("Instant updates need a URL of Home Assistant: %s", err)
-        return
     runtime.notify_url_set = True
-    if current != url:
-        try:
-            await runtime.config.async_set_value(NOTIFY_URL_PATH, url)
-        except Exception as err:  # noqa: BLE001 - polling still works
-            _LOGGER.warning("Could not set the notification URL of the server: %s", err)
 
 
-async def _async_retire_notify_url(config: WattwerkConfigCoordinator, webhook_id: str) -> None:
-    """Clear ``ems.notify_url`` of the server if it still points to this webhook.
+async def _async_retire_notify_url(config: WattwerkConfigCoordinator, url: str) -> None:
+    """Clear ``ems.notify_url`` of the server if it is still exactly our URL.
 
-    The current value is read again first, so a destination set by someone else in
-    the meantime is kept.
+    The value is read again just before the write, under the configuration lock of
+    the entry, so a destination set in the meantime is kept.
 
     Args:
         config: The configuration coordinator of the entry.
-        webhook_id: Webhook id of the entry.
+        url: URL of this entry's webhook.
     """
     try:
-        current = await config.client.get_config_value(NOTIFY_URL_PATH)
-        if _is_our_notify_url(current, webhook_id):
-            await config.async_set_value(NOTIFY_URL_PATH, None)
-    except Exception as err:  # noqa: BLE001 - the server may be gone
+        await config.async_replace_server_value(
+            NOTIFY_URL_PATH, lambda current: None if current == url else UNCHANGED
+        )
+    except HomeAssistantError as err:
         _LOGGER.warning("Could not clear the notification URL of the server: %s", err)
 
 
@@ -250,7 +264,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) ->
     if unloaded and webhook_id and entry.runtime_data.notify_url_set:
         # Retire the hook: after a change of the server address, the old server would
         # still call this Home Assistant.
-        await _async_retire_notify_url(entry.runtime_data.config, webhook_id)
+        if url := _our_notify_url(hass, webhook_id):
+            await _async_retire_notify_url(entry.runtime_data.config, url)
     return unloaded
 
 
@@ -265,10 +280,13 @@ async def async_remove_entry(hass: HomeAssistant, entry: WattwerkConfigEntry) ->
     webhook_id = entry.options.get(CONF_WEBHOOK_ID)
     if not webhook_id:
         return
+    url = _our_notify_url(hass, webhook_id)
+    if url is None:
+        return
     client = create_client(hass, entry.data[CONF_URL], entry.data.get(CONF_VERIFY_SSL, True))
     try:
         current = await client.get_config_value(NOTIFY_URL_PATH)
-        if _is_our_notify_url(current, webhook_id):
+        if current == url:
             await client.set_config_value(NOTIFY_URL_PATH, None)
     except WattwerkError as err:
         _LOGGER.debug("Notification URL not cleared: %s", err)
