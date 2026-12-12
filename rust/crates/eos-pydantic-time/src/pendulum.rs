@@ -7,7 +7,7 @@ use std::sync::Arc;
 use eos_pydantic::validate::{CoreSchema, FnError, Handler, Info};
 use eos_pydantic::value::Value;
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass};
-use eos_time::duration::{DurClass, Duration};
+use eos_time::duration::{DurClass, Duration, IntervalEnd};
 use eos_time::error::PyResult;
 use eos_time::parsing::{self, Options};
 use eos_time::timedelta::Num;
@@ -137,15 +137,23 @@ fn rebuild(d: &Duration) -> PyResult<Duration> {
     )
 }
 
-/// pendulum's `Duration.__neg__`.
+/// pendulum's `Duration.__neg__`, and `Interval.__neg__`:
+/// `self.__class__(self.end, self.start, self._absolute)`. The intervals here come from
+/// `parse`, which builds them with `absolute=False`.
 fn negate(d: &Duration) -> PyResult<Duration> {
-    if d.interval.is_some() {
-        // `Interval.__neg__` swaps start and end; no ISO interval text starts with `-`
-        // after `lstrip`, so it is not ported.
-        return Err(eos_time::error::PyError::new(
-            eos_time::error::Kind::NotImplementedError,
-            "the negation of an interval is not ported",
-        ));
+    if let Some(interval) = &d.interval {
+        return match (&interval.end, &interval.start) {
+            (IntervalEnd::DateTime(end), IntervalEnd::DateTime(start)) => {
+                eos_time::duration::interval(end, start, false)
+            }
+            (IntervalEnd::Date(end), IntervalEnd::Date(start)) => {
+                eos_time::duration::date_interval(end, start, false)
+            }
+            // `Interval.__new__`: "Both start and end of an Interval must have the same type".
+            _ => Err(eos_time::error::PyError::value(
+                "Both start and end of an Interval must have the same type",
+            )),
+        };
     }
     Duration::new(
         int(-d.remaining_days),
