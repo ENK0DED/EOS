@@ -1,0 +1,431 @@
+"""Golden cases of the date, time, duration and zone field types of the models of EOS.
+
+``rust/crates/eos-pydantic-time`` gives, for every such annotation a model of
+``akkudoktoreos`` uses, the validation, errors and dumps of pydantic 2.14.4 /
+pydantic-core 2.50.5 (with speedate 0.18.0) and of ``pydantic_extra_types.pendulum_dt``
+2.11.2. One small model per annotation, ``x`` of the type and ``y`` of its ``Optional``,
+gets every kind of input: ISO strings in each form and near-miss, with and without zone,
+fractions of every length, numbers as timestamps, date objects of each class, ``None``
+and wrong types, as ``model_validate`` (lax and strict) and ``model_validate_json`` (lax
+and strict).
+
+Each call runs in a modelled process (``parity/targets/datetimeutil.py``): the frozen
+clock 2024-06-15 10:20:30.123456 UTC, the zone data of the ``tzdata`` package, and the local
+zone of ``ctx`` (``UTC``, or ``Europe/Berlin`` for pendulum and the C library). Values are
+passed and returned in the form of ``parity/pydantictimecodec.py``.
+"""
+
+import datetime
+import json
+import math
+import zoneinfo
+from typing import Any, Optional
+
+import pendulum
+from pendulum.tz.timezone import FixedTimezone
+from pydantic import AwareDatetime, BaseModel, ValidationError
+from pydantic_extra_types import pendulum_dt
+
+from akkudoktoreos.config.config import GeneralSettings
+from akkudoktoreos.core.pydantic import PydanticDateTimeDataFrame
+from akkudoktoreos.thermal.thermalmodels import UTCDatetime
+from akkudoktoreos.utils import datetimeutil as dtu
+from akkudoktoreos.utils.datetimeutil import Date, DateTime, Duration, Time
+from parity.case import Case
+from parity.pydantictimecodec import decode, encode, error_outcome, instance_outcome
+from parity.targets.datetimeutil import _bundled_zone_data, _context, _ctx, _frozen_clock
+
+
+class DateTimeField(BaseModel):
+    """``DateTime`` of ``datetimeutil`` (``pydantic_extra_types.pendulum_dt.DateTime``)."""
+
+    x: DateTime
+    y: Optional[DateTime] = None
+
+
+class DurationField(BaseModel):
+    """``Duration`` of ``datetimeutil`` (``pydantic_extra_types.pendulum_dt.Duration``)."""
+
+    x: Duration
+    y: Optional[Duration] = None
+
+
+class DateField(BaseModel):
+    """``Date`` of ``datetimeutil`` (``pydantic_extra_types.pendulum_dt.Date``)."""
+
+    x: Date
+    y: Optional[Date] = None
+
+
+class TimeField(BaseModel):
+    """``Time`` of ``datetimeutil``, EOS's own class."""
+
+    x: Time
+    y: Optional[Time] = None
+
+
+class DatetimeField(BaseModel):
+    """``datetime.datetime``."""
+
+    x: datetime.datetime
+    y: Optional[datetime.datetime] = None
+
+
+class AwareField(BaseModel):
+    """``pydantic.AwareDatetime``."""
+
+    x: AwareDatetime
+    y: Optional[AwareDatetime] = None
+
+
+class UTCField(BaseModel):
+    """``UTCDatetime`` of ``thermal/thermalmodels.py``."""
+
+    x: UTCDatetime
+    y: Optional[UTCDatetime] = None
+
+
+# Folder of the cases of each model below ``pydantic/time``.
+FOLDERS: dict[str, str] = {
+    "DateTimeField": "pendulum_datetime",
+    "DurationField": "pendulum_duration",
+    "DateField": "pendulum_date",
+    "TimeField": "time",
+    "DatetimeField": "datetime",
+    "AwareField": "aware_datetime",
+    "UTCField": "utc_datetime",
+}
+
+MODELS: dict[str, type[BaseModel]] = {
+    cls.__name__: cls
+    for cls in (
+        DateTimeField,
+        DurationField,
+        DateField,
+        TimeField,
+        DatetimeField,
+        AwareField,
+        UTCField,
+    )
+}
+
+UTC_CTX = _ctx("UTC")
+BERLIN_CTX = _ctx("Europe/Berlin", tz="Europe/Berlin")
+
+
+def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str, Any]:
+    """Validate ``data`` with the model named ``model`` in the process of ``ctx``.
+
+    ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
+    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``.
+    """
+    cls = MODELS[model]
+    with _context(ctx):
+        try:
+            if kind == "python":
+                instance = cls.model_validate(decode(data, MODELS))
+            elif kind == "strict":
+                instance = cls.model_validate(decode(data, MODELS), strict=True)
+            elif kind == "json":
+                instance = cls.model_validate_json(data)
+            else:
+                instance = cls.model_validate_json(data, strict=True)
+        except ValidationError as error:
+            return {"error": error_outcome(error)}
+        return {"ok": instance_outcome(instance)}
+
+
+def round_trip(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
+    """Validate ``data``, then validate both dumps again and compare with ``==``.
+
+    Returns the outcome of each validation of a dump and whether it equals the first
+    instance.
+    """
+    cls = MODELS[model]
+    with _context(ctx):
+        first = cls.model_validate(decode(data, MODELS))
+        out: dict[str, Any] = {}
+        for name, again in (
+            ("python", lambda: cls.model_validate(BaseModel.model_dump(first))),
+            ("json", lambda: cls.model_validate_json(BaseModel.model_dump_json(first))),
+        ):
+            try:
+                instance = again()
+            except ValidationError as error:
+                out[name] = {"error": error_outcome(error)}
+                continue
+            out[name] = {"ok": instance_outcome(instance), "equal": instance == first}
+        return out
+
+
+def validate_timezone_override(value: Optional[str]) -> Optional[str]:
+    """``GeneralSettings.validate_timezone_override`` of ``config/config.py``."""
+    return GeneralSettings.validate_timezone_override(value)
+
+
+def validate_timezone(value: Optional[str]) -> Optional[str]:
+    """``PydanticDateTimeDataFrame.validate_timezone`` of ``core/pydantic.py``."""
+    return PydanticDateTimeDataFrame.validate_timezone(value)
+
+
+def _json_object(text: str) -> str:
+    """Return the JSON text ``{"x": <text>}``."""
+    return '{"x": ' + text + "}"
+
+
+def _zones() -> dict[str, Any]:
+    return {
+        "berlin": pendulum.timezone("Europe/Berlin"),
+        "utc": pendulum.timezone("UTC"),
+        "zoneinfo": zoneinfo.ZoneInfo("Europe/Berlin"),
+        "fixed": FixedTimezone(5400, "+01:30"),
+        "timezone": datetime.timezone(datetime.timedelta(hours=-3)),
+        "named": datetime.timezone(datetime.timedelta(hours=2), "XYZ"),
+        "stdutc": datetime.timezone.utc,
+    }
+
+
+def _objects() -> list[tuple[str, Any]]:
+    """Date, time, duration and zone objects of every class EOS passes."""
+    zone = _zones()
+    from pydantic_core import TzInfo
+
+    return [
+        ("stdlib naive", datetime.datetime(2024, 3, 31, 2, 30, 15, 250)),
+        ("stdlib naive fold", datetime.datetime(2024, 10, 27, 2, 30, fold=1)),
+        ("stdlib utc", datetime.datetime(2024, 1, 1, 12, 0, tzinfo=zone["stdutc"])),
+        ("stdlib -03:00", datetime.datetime(2024, 1, 1, 12, 0, 0, 5, tzinfo=zone["timezone"])),
+        ("stdlib named", datetime.datetime(2024, 7, 1, 12, 0, tzinfo=zone["named"])),
+        ("stdlib zoneinfo", datetime.datetime(2024, 7, 1, 12, 0, tzinfo=zone["zoneinfo"])),
+        ("stdlib berlin gap", datetime.datetime(2024, 3, 31, 2, 30, tzinfo=zone["berlin"])),
+        ("stdlib TzInfo", datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-1800))),
+        ("pendulum berlin", pendulum.datetime(2024, 10, 27, 2, 30, tz="Europe/Berlin")),
+        (
+            "pendulum berlin fold 0",
+            pendulum.DateTime(2024, 10, 27, 2, 30, tzinfo=zone["berlin"], fold=0),
+        ),
+        ("pendulum fixed", pendulum.DateTime(2024, 1, 1, 0, 0, 0, 999999, tzinfo=zone["fixed"])),
+        ("pendulum naive", pendulum.DateTime(2024, 1, 1, 6, 0)),
+        ("pydantic utc", pendulum_dt.DateTime(2024, 2, 29, 23, 59, 59, tzinfo=zone["utc"])),
+        ("stdlib year 1", datetime.datetime(1, 1, 1, tzinfo=zone["stdutc"])),
+        ("stdlib year 9999", datetime.datetime(9999, 12, 31, 23, 59, 59, 999999)),
+        ("date", datetime.date(2024, 2, 29)),
+        ("pendulum date", pendulum.Date(2024, 1, 1)),
+        ("pydantic date", pendulum_dt.Date(1999, 12, 31)),
+        ("time", datetime.time(12, 30)),
+        ("time aware", datetime.time(12, 30, 0, 1, tzinfo=zone["timezone"])),
+        ("pendulum time", pendulum.Time(23, 59, 59, 999999)),
+        ("pendulum time berlin", pendulum.Time(8, 0, tzinfo=zone["berlin"])),
+        (
+            "eos time",
+            dtu.Time._create_from_pendulum_time(pendulum.Time(6, 15).replace(tzinfo=zone["utc"])),
+        ),
+        ("timedelta", datetime.timedelta(days=1, seconds=3661, microseconds=500)),
+        ("timedelta negative", datetime.timedelta(seconds=-1)),
+        ("pendulum duration", pendulum.Duration(years=1, months=2, days=10, minutes=5)),
+        ("pendulum negative", pendulum.Duration(days=-3, hours=-4)),
+        ("pydantic duration", pendulum_dt.Duration(weeks=2, seconds=1, microseconds=7)),
+        ("zone", zone["berlin"]),
+    ]
+
+
+NUMBERS: list[Any] = [
+    0, 1, -1, 86399, 86400, 1704067200, 20_000_000_000, 20_000_000_001, -20_000_000_001,
+    1_704_067_200_123, 253402300799, 253402300800, -62167219200, -62167219201,
+    -62135596800, 2**63 - 1, -(2**63), 2**64, -(2**70), 1704067200.5, 1704067200.123456789,
+    0.5, -0.5, 1e-7, 20_000_000_000.5, 1.7e12 + 0.25, 1e20, -1e20, math.nan, math.inf,
+    -math.inf, -0.0, True, False,
+]  # fmt: skip
+
+OTHERS: list[Any] = [None, [], [12, 30], {}, {"hour": 1}, b"2024-01-01T00:00:00Z", b""]
+
+DATETIME_STRINGS: list[str] = [
+    "2024-01-01T00:00:00", "2024-01-01T00:00:00Z", "2024-01-01t00:00:00z",
+    "2024-01-01 00:00:00+01:00", "2024-01-01_00:00", "2024-01-01T00:00+0100",
+    "2024-01-01T00:00:00−01:00", "2024-01-01T00:00:00−", "2024-01-01T00:00:00-23:59",
+    "2024-01-01T00:00:00+24:00", "2024-01-01T00:00:00+01:60", "2024-01-01T00:00:00+01",
+    "2024-01-01T00:00:00+1:00", "2024-01-01T00:00:00 +01:00", "2024-01-01T00:00:00Zjunk",
+    "2024-01-01T00:00:00.1", "2024-01-01T00:00:00.12", "2024-01-01T00:00:00.123",
+    "2024-01-01T00:00:00.1234", "2024-01-01T00:00:00.12345", "2024-01-01T00:00:00.123456",
+    "2024-01-01T00:00:00.1234567", "2024-01-01T00:00:00.123456789012Z",
+    "2024-01-01T00:00:00,5+02:00", "2024-01-01T00:00:00.", "2024-01-01T00:00:00.Z",
+    "2024-01-01T23:59:60", "2024-01-01T24:00:00", "2024-01-01T00:60", "2024-01-01T00:00:61",
+    "2024-01-01T00:0", "2024-01-01T0", "2024-01-01T", "2024-01-01X00:00",
+    "2024-02-29T12:00:00", "2023-02-29T12:00:00", "2024-02-30", "2024-04-31", "2024-13-01",
+    "2024-00-10", "2024-01-00", "2024-01-01", "2024-01-01Z", "2024-01-1", "2024-1-01",
+    "20240101", "20240101T120000", "2024-W01-1", "2024-001", "2024-06", "2024",
+    "0000-01-01T00:00:00", "0000-01-01", "0001-01-01T00:00:00Z", "9999-12-31T23:59:59.999999",
+    "2024-03-31T02:30:00", "2024-10-27T02:30:00+01:00", "2024-06-15T10:20:30.123456+02:00",
+    " 2024-01-01T00:00:00", "2024-01-01T00:00:00 ", "", "now", "today", "12:00", "12:00:00Z",
+    "1704067200", "1704067200.5", "1704067200.", ".5", "-.5", "+1704067200", "-1",
+    "1704067200123", "20000000001", "1e9", "1.5e3", "1_704_067_200", "99999999999999999999",
+    "99999999999999999999.5", "1704067200.1234567", "nan", "inf", "0x10",
+    "2024-01-01T12:00:00 Europe/Berlin", "P1D", "PT1H", "2024-01-01/2024-01-02",
+    "2024-01-01T00:00:00/P1D", "Mon, 01 Jan 2024 12:00:00", "January 1st 2024",
+    "٢٠٢٤-01-01T00:00:00", "garbage",
+]  # fmt: skip
+
+DURATION_STRINGS: list[str] = [
+    "P1D", "PT1H", "PT1M", "PT1S", "PT0.5S", "PT1.000001S", "P1Y2M3DT4H5M6.789S", "P1W",
+    "P2W3D", "-P1D", "-PT1H30M", "--P1D", "P", "-P", "PT", "P0D", "PT0S", "P1DT", "PT36H",
+    "P1.5D", "PT1.5H", "P1M", "P1Y", "-P1Y2M", "P1D/P2D", "PT1H/2024-01-01T00:00:00",
+    "2024-01-01T00:00:00/2024-01-02T12:00:00", "2024-01-01", "12:00", "1 day", "86400", "",
+    "p1d", "P1d", "PT1H ", " PT1H", "P-1D", "PT-1H", "P1DT1H1M1.5S", "P99999999D",
+    "P1Y1Y", "PT1M1H", "1:00:00", "now",
+]  # fmt: skip
+
+DATE_STRINGS: list[str] = [
+    "2024-01-01", "2024-02-29", "2023-02-29", "2024-13-01", "0000-01-01", "0001-01-01",
+    "9999-12-31", "2024-01-01T12:00:00+05:00", "2024-01-01T23:30:00-05:00", "2024-W01-1",
+    "2024-001", "20240101", "2024-06", "2024", "12:00", "now", "today", "", "P1D",
+    "2024-01-01/2024-01-02", "1704067200", "Mon, 01 Jan 2024", "garbage", " 2024-01-01",
+]  # fmt: skip
+
+TIME_STRINGS: list[str] = [
+    "12:00", "12:00:00", "12:00:00.5", "12:00:00.123456", "23:59:59.9999999", "00:00",
+    "24:00", "12:60", "25:00", "12", "1200", "12h", "12:00 Europe/Berlin",
+    "12:00 UTC", "12:00:00Z", "12:00+02:00", "12:00 +02:00", "12:00-0530", "T12:00",
+    "12:00 PM", "noon", "2024-01-01T12:00:00", "2024-01-01T12:00:00+01:00", "", "now",
+    "12:00 Mars/Olympus", "12:00:00.123456 UTC", "06:15:00.000000 Europe/Berlin",
+]  # fmt: skip
+
+ZONE_NAMES: list[Optional[str]] = [
+    None, "Europe/Berlin", "europe/berlin", "UTC", "utc", "Etc/UTC", "GMT", "Z", "CET",
+    "US/Eastern", "Asia/Kolkata", "Mars/Olympus", "", " Europe/Berlin", "Europe/Berlin ",
+    "../etc/passwd", "/Europe/Berlin", "Europe//Berlin", "Europe/Berlin/", "+01:00", "local",
+    "Europe\\Berlin", "\x00", "a" * 300,
+]  # fmt: skip
+
+
+def _strings_for(model: str) -> list[str]:
+    if model == "DurationField":
+        return DURATION_STRINGS
+    if model == "DateField":
+        return DATE_STRINGS
+    if model == "TimeField":
+        return TIME_STRINGS
+    return DATETIME_STRINGS
+
+
+def _json_number(value: Any) -> str:
+    """The JSON text of a number (jiter reads ``NaN``, ``Infinity`` and ``-Infinity``)."""
+    if type(value) is bool:
+        return "true" if value else "false"
+    if type(value) is float and math.isnan(value):
+        return "NaN"
+    if type(value) is float and math.isinf(value):
+        return "Infinity" if value > 0 else "-Infinity"
+    return json.dumps(value)
+
+
+def _validate_case(model: str, description: str) -> Case:
+    """The case ``validate`` of one model: every input of every kind."""
+    case = Case(f"pydantic/time/{FOLDERS[model]}/validate", validate, description)
+    strings = _strings_for(model)
+    objects = _objects()
+
+    def call(label: str, ctx: dict[str, Any], data: Any, kind: str) -> None:
+        zone = "UTC" if ctx is UTC_CTX else "Berlin"
+        case.call(f"{model} {zone} {kind} {label}", ctx, model, data, kind)
+
+    for ctx in (UTC_CTX, BERLIN_CTX):
+        for index, text in enumerate(strings):
+            call(f"str #{index} {text!r:.50}", ctx, {"x": text}, "python")
+        for label, value in objects:
+            call(f"object {label}", ctx, {"x": encode(value)}, "python")
+    for index, number in enumerate(NUMBERS):
+        call(f"number #{index} {number!r}", UTC_CTX, {"x": encode(number)}, "python")
+    for index, other in enumerate(OTHERS):
+        call(f"other #{index} {other!r}", UTC_CTX, {"x": encode(other)}, "python")
+    for index, text in enumerate(strings[::3]):
+        call(f"str #{index} {text!r:.50}", UTC_CTX, {"x": text}, "strict")
+    for label, value in objects:
+        call(f"object {label}", UTC_CTX, {"x": encode(value)}, "strict")
+    for index, number in enumerate(NUMBERS[::4]):
+        call(f"number #{index} {number!r}", UTC_CTX, {"x": encode(number)}, "strict")
+    for kind in ("json", "json_strict"):
+        for index, text in enumerate(strings if kind == "json" else strings[::3]):
+            call(f"str #{index} {text!r:.50}", UTC_CTX, _json_object(json.dumps(text)), kind)
+        for index, number in enumerate(NUMBERS if kind == "json" else NUMBERS[::4]):
+            literal = _json_number(number)
+            call(f"number #{index} {literal}", UTC_CTX, _json_object(literal), kind)
+        for text in ("null", "[]", "{}", '"\\ud800"', "[1704067200]"):
+            call(f"other {text}", UTC_CTX, _json_object(text), kind)
+    # The optional field, a missing field and a value that is not a dict.
+    first = strings[0] if model != "TimeField" else "12:00"
+    call("y None", UTC_CTX, {"x": first, "y": None}, "python")
+    call("y set", UTC_CTX, {"x": first, "y": first}, "python")
+    call("y wrong", UTC_CTX, {"x": first, "y": encode([1])}, "python")
+    call("missing", UTC_CTX, {}, "python")
+    call("not a dict", UTC_CTX, encode([1]), "python")
+    call("json y null", UTC_CTX, '{"x": ' + json.dumps(first) + ', "y": null}', "json")
+    return case
+
+
+def record() -> list[Case]:
+    """Record the cases of the date field types."""
+    with _bundled_zone_data(), _frozen_clock():
+        cases = [
+            _validate_case(
+                "DateTimeField",
+                "DateTime of datetimeutil (pendulum_dt): pydantic-core's datetime parser in the "
+                "handler of the wrap validator, then pendulum.parse(strict=True) and "
+                "DateTime.instance.",
+            ),
+            _validate_case(
+                "DurationField",
+                "Duration of datetimeutil (pendulum_dt): the wrap validator that never calls its "
+                "handler, pendulum.parse(exact=True), and the ISO 8601 text of the JSON dump.",
+            ),
+            _validate_case(
+                "DateField",
+                "Date of datetimeutil (pendulum_dt): pendulum.parse and Date(year, month, day).",
+            ),
+            _validate_case(
+                "TimeField",
+                "Time of datetimeutil: Time._validate (to_time) after any_schema and the plain "
+                "serializer Time._serialize, also in mode python.",
+            ),
+            _validate_case(
+                "DatetimeField",
+                "datetime.datetime: speedate 0.18.0 as pydantic-core 2.50.5 calls it, the "
+                "fallback to a date, timestamps by magnitude, TzInfo.",
+            ),
+            _validate_case(
+                "AwareField", "pydantic.AwareDatetime: datetime_schema(tz_constraint='aware')."
+            ),
+            _validate_case(
+                "UTCField",
+                "UTCDatetime of thermal/thermalmodels.py: AwareDatetime and UTC.convert.",
+            ),
+        ]
+        trips = Case(
+            "pydantic/time/round_trip",
+            round_trip,
+            "Validate, dump in both modes, validate the dump again and compare with ==.",
+        )
+        samples = {
+            "DateTimeField": ["2024-01-01T00:00:00.5+01:30", "2024-10-27T02:30:00", "12:00"],
+            "DurationField": ["P1Y2M3DT4H5M6.789S", "-PT1H30M", "P0D", "PT0.000001S"],
+            "DateField": ["2024-02-29", "2024-01-01T23:30:00-05:00"],
+            "TimeField": ["12:00", "06:15:00.000000 Europe/Berlin", "12:00+02:00"],
+            "DatetimeField": ["2024-01-01T00:00:00.5+01:30", "2024-01-01", "1704067200"],
+            "AwareField": ["2024-01-01T00:00:00-23:59", "2024-01-01T00:00:00Z"],
+            "UTCField": ["2024-10-27T02:30:00+01:00", "2024-01-01T00:00:00.000001-01:00"],
+        }
+        for model, texts in samples.items():
+            for ctx in (UTC_CTX, BERLIN_CTX):
+                zone = "UTC" if ctx is UTC_CTX else "Berlin"
+                for text in texts:
+                    trips.call(f"{model} {zone} {text!r}", ctx, model, {"x": text, "y": text})
+        cases.append(trips)
+        for function in (validate_timezone_override, validate_timezone):
+            zones = Case(
+                f"pydantic/time/zones/{function.__name__}",
+                function,
+                "A zone name held in a str field and checked by a field validator.",
+            )
+            for name in ZONE_NAMES:
+                zones.call(f"{name!r:.40}", name)
+            cases.append(zones)
+        return cases

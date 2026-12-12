@@ -1,0 +1,3879 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/round_trip",
+ "function": "parity.targets.pydantictime:round_trip",
+ "description": "Validate, dump in both modes, validate the dump again and compare with ==.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "DateTimeField UTC '2024-01-01T00:00:00.5+01:30'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "2024-01-01T00:00:00.5+01:30",
+     "y": "2024-01-01T00:00:00.5+01:30"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), y=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), y=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateTimeField UTC '2024-10-27T02:30:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "2024-10-27T02:30:00",
+     "y": "2024-10-27T02:30:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00Z",
+       "y": "2024-10-27T02:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00Z\",\"y\":\"2024-10-27T02:30:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00Z",
+       "y": "2024-10-27T02:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00Z\",\"y\":\"2024-10-27T02:30:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateTimeField UTC '12:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "12:00",
+     "y": "12:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-06-15T12:00:00Z",
+       "y": "2024-06-15T12:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-06-15T12:00:00Z\",\"y\":\"2024-06-15T12:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-06-15T12:00:00Z",
+       "y": "2024-06-15T12:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-06-15T12:00:00Z\",\"y\":\"2024-06-15T12:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateTimeField Berlin '2024-01-01T00:00:00.5+01:30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "2024-01-01T00:00:00.5+01:30",
+     "y": "2024-01-01T00:00:00.5+01:30"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), y=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")), y=DateTime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=FixedTimezone(5400, name=\"+01:30\")))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["FixedTimezone", 5400, "+01:30"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["FixedTimezone", 5400, "+01:30"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateTimeField Berlin '2024-10-27T02:30:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "2024-10-27T02:30:00",
+     "y": "2024-10-27T02:30:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00Z",
+       "y": "2024-10-27T02:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00Z\",\"y\":\"2024-10-27T02:30:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 10, 27, 2, 30, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 10, 27, 2, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T02:30:00Z",
+       "y": "2024-10-27T02:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T02:30:00Z\",\"y\":\"2024-10-27T02:30:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateTimeField Berlin '12:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateTimeField",
+    "data": {
+     "x": "12:00",
+     "y": "12:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         1,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        1,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-06-15T12:00:00Z",
+       "y": "2024-06-15T12:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-06-15T12:00:00Z\",\"y\":\"2024-06-15T12:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateTimeField(x=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')), y=DateTime(2024, 6, 15, 12, 0, 0, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateTimeField",
+       {
+        "x": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-06-15T12:00:00Z",
+       "y": "2024-06-15T12:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-06-15T12:00:00Z\",\"y\":\"2024-06-15T12:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC 'P1Y2M3DT4H5M6.789S'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "P1Y2M3DT4H5M6.789S",
+     "y": "P1Y2M3DT4H5M6.789S"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000), y=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+        "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+       "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+      },
+      "dump_python_json": {
+       "x": "P1Y2M3DT4H5M6.789S",
+       "y": "P1Y2M3DT4H5M6.789S"
+      },
+      "dump_json": "{\"x\":\"P1Y2M3DT4H5M6.789S\",\"y\":\"P1Y2M3DT4H5M6.789S\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000), y=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+        "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+       "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+      },
+      "dump_python_json": {
+       "x": "P1Y2M3DT4H5M6.789S",
+       "y": "P1Y2M3DT4H5M6.789S"
+      },
+      "dump_json": "{\"x\":\"P1Y2M3DT4H5M6.789S\",\"y\":\"P1Y2M3DT4H5M6.789S\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC '-PT1H30M'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-PT1H30M",
+     "y": "-PT1H30M"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(hours=-1, minutes=-30), y=Duration(hours=-1, minutes=-30))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "-PT1H30M",
+       "y": "-PT1H30M"
+      },
+      "dump_json": "{\"x\":\"-PT1H30M\",\"y\":\"-PT1H30M\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(hours=-1, minutes=-30), y=Duration(hours=-1, minutes=-30))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "-PT1H30M",
+       "y": "-PT1H30M"
+      },
+      "dump_json": "{\"x\":\"-PT1H30M\",\"y\":\"-PT1H30M\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC 'P0D'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "P0D",
+     "y": "P0D"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(), y=Duration())",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "P0D",
+       "y": "P0D"
+      },
+      "dump_json": "{\"x\":\"P0D\",\"y\":\"P0D\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(), y=Duration())",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "P0D",
+       "y": "P0D"
+      },
+      "dump_json": "{\"x\":\"P0D\",\"y\":\"P0D\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField UTC 'PT0.000001S'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "PT0.000001S",
+     "y": "PT0.000001S"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(microseconds=1), y=Duration(microseconds=1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "PT0.000001S",
+       "y": "PT0.000001S"
+      },
+      "dump_json": "{\"x\":\"PT0.000001S\",\"y\":\"PT0.000001S\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(microseconds=1), y=Duration(microseconds=1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "PT0.000001S",
+       "y": "PT0.000001S"
+      },
+      "dump_json": "{\"x\":\"PT0.000001S\",\"y\":\"PT0.000001S\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin 'P1Y2M3DT4H5M6.789S'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "P1Y2M3DT4H5M6.789S",
+     "y": "P1Y2M3DT4H5M6.789S"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000), y=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+        "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+       "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+      },
+      "dump_python_json": {
+       "x": "P1Y2M3DT4H5M6.789S",
+       "y": "P1Y2M3DT4H5M6.789S"
+      },
+      "dump_json": "{\"x\":\"P1Y2M3DT4H5M6.789S\",\"y\":\"P1Y2M3DT4H5M6.789S\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000), y=Duration(years=1, months=2, days=3, hours=4, minutes=5, seconds=6, microseconds=789000))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+        "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 428, 14706, 789000, 1, 2],
+       "y": ["duration", "pydantic", 428, 14706, 789000, 1, 2]
+      },
+      "dump_python_json": {
+       "x": "P1Y2M3DT4H5M6.789S",
+       "y": "P1Y2M3DT4H5M6.789S"
+      },
+      "dump_json": "{\"x\":\"P1Y2M3DT4H5M6.789S\",\"y\":\"P1Y2M3DT4H5M6.789S\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin '-PT1H30M'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "-PT1H30M",
+     "y": "-PT1H30M"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(hours=-1, minutes=-30), y=Duration(hours=-1, minutes=-30))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "-PT1H30M",
+       "y": "-PT1H30M"
+      },
+      "dump_json": "{\"x\":\"-PT1H30M\",\"y\":\"-PT1H30M\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(hours=-1, minutes=-30), y=Duration(hours=-1, minutes=-30))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+        "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", -1, -5400, 0, 0, 0],
+       "y": ["duration", "pydantic", -1, -5400, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "-PT1H30M",
+       "y": "-PT1H30M"
+      },
+      "dump_json": "{\"x\":\"-PT1H30M\",\"y\":\"-PT1H30M\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin 'P0D'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "P0D",
+     "y": "P0D"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(), y=Duration())",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "P0D",
+       "y": "P0D"
+      },
+      "dump_json": "{\"x\":\"P0D\",\"y\":\"P0D\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(), y=Duration())",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 0, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 0, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "P0D",
+       "y": "P0D"
+      },
+      "dump_json": "{\"x\":\"P0D\",\"y\":\"P0D\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DurationField Berlin 'PT0.000001S'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "PT0.000001S",
+     "y": "PT0.000001S"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DurationField(x=Duration(microseconds=1), y=Duration(microseconds=1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "PT0.000001S",
+       "y": "PT0.000001S"
+      },
+      "dump_json": "{\"x\":\"PT0.000001S\",\"y\":\"PT0.000001S\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DurationField(x=Duration(microseconds=1), y=Duration(microseconds=1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DurationField",
+       {
+        "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+        "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": ["duration", "pydantic", 0, 0, 1, 0, 0],
+       "y": ["duration", "pydantic", 0, 0, 1, 0, 0]
+      },
+      "dump_python_json": {
+       "x": "PT0.000001S",
+       "y": "PT0.000001S"
+      },
+      "dump_json": "{\"x\":\"PT0.000001S\",\"y\":\"PT0.000001S\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateField UTC '2024-02-29'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": "2024-02-29",
+     "y": "2024-02-29"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 2, 29), y=Date(2024, 2, 29))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-02-29",
+       "y": "2024-02-29"
+      },
+      "dump_json": "{\"x\":\"2024-02-29\",\"y\":\"2024-02-29\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 2, 29), y=Date(2024, 2, 29))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-02-29",
+       "y": "2024-02-29"
+      },
+      "dump_json": "{\"x\":\"2024-02-29\",\"y\":\"2024-02-29\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateField UTC '2024-01-01T23:30:00-05:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DateField",
+    "data": {
+     "x": "2024-01-01T23:30:00-05:00",
+     "y": "2024-01-01T23:30:00-05:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 1, 1), y=Date(2024, 1, 1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01",
+       "y": "2024-01-01"
+      },
+      "dump_json": "{\"x\":\"2024-01-01\",\"y\":\"2024-01-01\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 1, 1), y=Date(2024, 1, 1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01",
+       "y": "2024-01-01"
+      },
+      "dump_json": "{\"x\":\"2024-01-01\",\"y\":\"2024-01-01\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin '2024-02-29'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": "2024-02-29",
+     "y": "2024-02-29"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 2, 29), y=Date(2024, 2, 29))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-02-29",
+       "y": "2024-02-29"
+      },
+      "dump_json": "{\"x\":\"2024-02-29\",\"y\":\"2024-02-29\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 2, 29), y=Date(2024, 2, 29))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 2, 29]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 2, 29]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-02-29",
+       "y": "2024-02-29"
+      },
+      "dump_json": "{\"x\":\"2024-02-29\",\"y\":\"2024-02-29\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DateField Berlin '2024-01-01T23:30:00-05:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DateField",
+    "data": {
+     "x": "2024-01-01T23:30:00-05:00",
+     "y": "2024-01-01T23:30:00-05:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 1, 1), y=Date(2024, 1, 1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01",
+       "y": "2024-01-01"
+      },
+      "dump_json": "{\"x\":\"2024-01-01\",\"y\":\"2024-01-01\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DateField(x=Date(2024, 1, 1), y=Date(2024, 1, 1))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DateField",
+       {
+        "x": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ],
+        "y": [
+         "date",
+         "pydantic",
+         [2024, 1, 1]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ],
+       "y": [
+        "date",
+        "pydantic",
+        [2024, 1, 1]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01",
+       "y": "2024-01-01"
+      },
+      "dump_json": "{\"x\":\"2024-01-01\",\"y\":\"2024-01-01\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC '12:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "12:00",
+     "y": "12:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=Time(12, 0, 0, 0, tzinfo=UTC))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":\"12:00:00.000000 UTC\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=Time(12, 0, 0, 0, tzinfo=UTC))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":\"12:00:00.000000 UTC\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC '06:15:00.000000 Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "06:15:00.000000 Europe/Berlin",
+     "y": "06:15:00.000000 Europe/Berlin"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(6, 15, 0, 0, tzinfo=Europe/Berlin), y=Time(6, 15, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"06:15:00.000000 Europe/Berlin\",\"y\":\"06:15:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(6, 15, 0, 0, tzinfo=Europe/Berlin), y=Time(6, 15, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"06:15:00.000000 Europe/Berlin\",\"y\":\"06:15:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField UTC '12:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "12:00+02:00",
+     "y": "12:00+02:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=Time(12, 0, 0, 0, tzinfo=UTC))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":\"12:00:00.000000 UTC\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=UTC), y=Time(12, 0, 0, 0, tzinfo=UTC))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 UTC",
+       "y": "12:00:00.000000 UTC"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 UTC\",\"y\":\"12:00:00.000000 UTC\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin '12:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "12:00",
+     "y": "12:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=Time(12, 0, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":\"12:00:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=Time(12, 0, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":\"12:00:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin '06:15:00.000000 Europe/Berlin'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "06:15:00.000000 Europe/Berlin",
+     "y": "06:15:00.000000 Europe/Berlin"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(6, 15, 0, 0, tzinfo=Europe/Berlin), y=Time(6, 15, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"06:15:00.000000 Europe/Berlin\",\"y\":\"06:15:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(6, 15, 0, 0, tzinfo=Europe/Berlin), y=Time(6, 15, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [6, 15, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "06:15:00.000000 Europe/Berlin",
+       "y": "06:15:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"06:15:00.000000 Europe/Berlin\",\"y\":\"06:15:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "TimeField Berlin '12:00+02:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "12:00+02:00",
+     "y": "12:00+02:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=Time(12, 0, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":\"12:00:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "TimeField(x=Time(12, 0, 0, 0, tzinfo=Europe/Berlin), y=Time(12, 0, 0, 0, tzinfo=Europe/Berlin))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "TimeField",
+       {
+        "x": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ],
+        "y": [
+         "time",
+         "eos",
+         [12, 0, 0, 0],
+         0,
+         ["Timezone", "Europe/Berlin"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_python_json": {
+       "x": "12:00:00.000000 Europe/Berlin",
+       "y": "12:00:00.000000 Europe/Berlin"
+      },
+      "dump_json": "{\"x\":\"12:00:00.000000 Europe/Berlin\",\"y\":\"12:00:00.000000 Europe/Berlin\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC '2024-01-01T00:00:00.5+01:30'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "2024-01-01T00:00:00.5+01:30",
+     "y": "2024-01-01T00:00:00.5+01:30"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)), y=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)), y=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC '2024-01-01'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "2024-01-01",
+     "y": "2024-01-01"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=datetime.datetime(2024, 1, 1, 0, 0))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00",
+       "y": "2024-01-01T00:00:00"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":\"2024-01-01T00:00:00\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=datetime.datetime(2024, 1, 1, 0, 0))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00",
+       "y": "2024-01-01T00:00:00"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":\"2024-01-01T00:00:00\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField UTC '1704067200'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "1704067200",
+     "y": "1704067200"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin '2024-01-01T00:00:00.5+01:30'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "2024-01-01T00:00:00.5+01:30",
+     "y": "2024-01-01T00:00:00.5+01:30"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)), y=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)), y=datetime.datetime(2024, 1, 1, 0, 0, 0, 500000, tzinfo=TzInfo(5400)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 500000],
+         0,
+         ["TzInfo", 5400]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 500000],
+        0,
+        ["TzInfo", 5400]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00.500000+01:30",
+       "y": "2024-01-01T00:00:00.500000+01:30"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00.500000+01:30\",\"y\":\"2024-01-01T00:00:00.500000+01:30\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin '2024-01-01'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "2024-01-01",
+     "y": "2024-01-01"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=datetime.datetime(2024, 1, 1, 0, 0))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00",
+       "y": "2024-01-01T00:00:00"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":\"2024-01-01T00:00:00\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0), y=datetime.datetime(2024, 1, 1, 0, 0))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         null
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        null
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00",
+       "y": "2024-01-01T00:00:00"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00\",\"y\":\"2024-01-01T00:00:00\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "DatetimeField Berlin '1704067200'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "DatetimeField",
+    "data": {
+     "x": "1704067200",
+     "y": "1704067200"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "DatetimeField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "DatetimeField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AwareField UTC '2024-01-01T00:00:00-23:59'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AwareField",
+    "data": {
+     "x": "2024-01-01T00:00:00-23:59",
+     "y": "2024-01-01T00:00:00-23:59"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00-23:59",
+       "y": "2024-01-01T00:00:00-23:59"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00-23:59\",\"y\":\"2024-01-01T00:00:00-23:59\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00-23:59",
+       "y": "2024-01-01T00:00:00-23:59"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00-23:59\",\"y\":\"2024-01-01T00:00:00-23:59\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AwareField UTC '2024-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "AwareField",
+    "data": {
+     "x": "2024-01-01T00:00:00Z",
+     "y": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AwareField Berlin '2024-01-01T00:00:00-23:59'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AwareField",
+    "data": {
+     "x": "2024-01-01T00:00:00-23:59",
+     "y": "2024-01-01T00:00:00-23:59"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00-23:59",
+       "y": "2024-01-01T00:00:00-23:59"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00-23:59\",\"y\":\"2024-01-01T00:00:00-23:59\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(-86340)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", -86340]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", -86340]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00-23:59",
+       "y": "2024-01-01T00:00:00-23:59"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00-23:59\",\"y\":\"2024-01-01T00:00:00-23:59\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "AwareField Berlin '2024-01-01T00:00:00Z'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "AwareField",
+    "data": {
+     "x": "2024-01-01T00:00:00Z",
+     "y": "2024-01-01T00:00:00Z"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "AwareField(x=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)), y=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=TzInfo(0)))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "AwareField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 0, 0, 0, 0],
+         0,
+         ["TzInfo", 0]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["TzInfo", 0]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T00:00:00Z",
+       "y": "2024-01-01T00:00:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T00:00:00Z\",\"y\":\"2024-01-01T00:00:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC '2024-10-27T02:30:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": "2024-10-27T02:30:00+01:00",
+     "y": "2024-10-27T02:30:00+01:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T01:30:00Z",
+       "y": "2024-10-27T01:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T01:30:00Z\",\"y\":\"2024-10-27T01:30:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T01:30:00Z",
+       "y": "2024-10-27T01:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T01:30:00Z\",\"y\":\"2024-10-27T01:30:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "UTCField UTC '2024-01-01T00:00:00.000001-01:00'",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "UTCField",
+    "data": {
+     "x": "2024-01-01T00:00:00.000001-01:00",
+     "y": "2024-01-01T00:00:00.000001-01:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T01:00:00.000001Z",
+       "y": "2024-01-01T01:00:00.000001Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T01:00:00.000001Z\",\"y\":\"2024-01-01T01:00:00.000001Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T01:00:00.000001Z",
+       "y": "2024-01-01T01:00:00.000001Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T01:00:00.000001Z\",\"y\":\"2024-01-01T01:00:00.000001Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "UTCField Berlin '2024-10-27T02:30:00+01:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "UTCField",
+    "data": {
+     "x": "2024-10-27T02:30:00+01:00",
+     "y": "2024-10-27T02:30:00+01:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T01:30:00Z",
+       "y": "2024-10-27T01:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T01:30:00Z\",\"y\":\"2024-10-27T01:30:00Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 10, 27, 1, 30, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 10, 27, 1, 30, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 10, 27, 1, 30, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-10-27T01:30:00Z",
+       "y": "2024-10-27T01:30:00Z"
+      },
+      "dump_json": "{\"x\":\"2024-10-27T01:30:00Z\",\"y\":\"2024-10-27T01:30:00Z\"}"
+     },
+     "equal": true
+    }
+   }
+  },
+  {
+   "label": "UTCField Berlin '2024-01-01T00:00:00.000001-01:00'",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "model": "UTCField",
+    "data": {
+     "x": "2024-01-01T00:00:00.000001-01:00",
+     "y": "2024-01-01T00:00:00.000001-01:00"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T01:00:00.000001Z",
+       "y": "2024-01-01T01:00:00.000001Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T01:00:00.000001Z\",\"y\":\"2024-01-01T01:00:00.000001Z\"}"
+     },
+     "equal": true
+    },
+    "json": {
+     "ok": {
+      "repr": "UTCField(x=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')), y=datetime.datetime(2024, 1, 1, 1, 0, 0, 1, tzinfo=Timezone('UTC')))",
+      "fields_set": ["x", "y"],
+      "value": [
+       "model",
+       "UTCField",
+       {
+        "x": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "y": [
+         "datetime",
+         "stdlib",
+         [2024, 1, 1, 1, 0, 0, 1],
+         0,
+         ["Timezone", "UTC"]
+        ]
+       },
+       ["x", "y"],
+       null
+      ],
+      "dump": {
+       "x": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "y": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 1, 0, 0, 1],
+        0,
+        ["Timezone", "UTC"]
+       ]
+      },
+      "dump_python_json": {
+       "x": "2024-01-01T01:00:00.000001Z",
+       "y": "2024-01-01T01:00:00.000001Z"
+      },
+      "dump_json": "{\"x\":\"2024-01-01T01:00:00.000001Z\",\"y\":\"2024-01-01T01:00:00.000001Z\"}"
+     },
+     "equal": true
+    }
+   }
+  }
+ ]
+}

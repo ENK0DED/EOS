@@ -362,5 +362,11 @@ TARGETS = {
             "parity.targets.pydanticschemadeclarations",
             "pydantic's JSON Schema of the declarations of eos-pydantic part 2",
         ),
+        Target(
+            "pydantic_time",
+            "pydantic/time",
+            "parity.targets.pydantictime",
+            "pydantic's validation, errors and dumps of the date, time, duration and zone fields",
+        ),
     )
 }
