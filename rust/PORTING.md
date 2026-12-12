@@ -2680,7 +2680,13 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   float, not a number, or an int string past `[-2**63, 2**64)`, or if one past
   `2**63 - 1` meets a negative one; int64 if an int is seen (a bool counts as 1); bool
   if only bools; int64 for no values. `"-0"` is int64 0 alone and float64 `-0.0` among
-  floats. A uint64 result is `Error::NotPorted` (unit test). `series_to_numeric`. Of
+  floats. A uint64 result stays `Error::NotPorted`: an int string past `2**63 - 1`
+  without a negative or missing value, `'9223372036854775808'` alone already, gives
+  uint64 in pandas, and the port has no uint64 column (unit test
+  `to_numeric_of_a_uint64_result_is_not_ported`). EOS reaches it only with such a raw
+  value in supplied weather or measurement data (`pvforecastakkudoktorlocal.py:717,763`,
+  `pvakkuadapt.py:357-361`, `core/dataabc.py:1420`, `optimization/forecast.py:38`);
+  no normal measurement is that large. `series_to_numeric`. Of
   the project's calls, `DataFrame.apply(pd.to_numeric)` (`prediction/pvakkuadapt.py`)
   is not ported.
 - **Index.union and Index.intersection** are `setops::union(&a, &b, Sort)` and

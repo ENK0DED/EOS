@@ -2041,15 +2041,26 @@ mod tests {
     use super::*;
 
     /// pandas gives uint64 for an int string past `2**63 - 1` without a negative or
-    /// missing value (`['9223372036854775808', '1']`); the codec has no uint64.
+    /// missing value (`['9223372036854775808']` alone, with `'1'`, up to
+    /// `'18446744073709551615'`); the port has no uint64 column, so it refuses them.
     #[test]
     fn to_numeric_of_a_uint64_result_is_not_ported() {
-        let texts = ["9223372036854775808", "1"].map(|t| Some(t.to_owned()));
-        let series = Series::new(Column::Str(texts.to_vec()), None, Scalar::None);
-        assert!(series.is_ok(), "{series:?}");
-        let Ok(series) = series else { return };
-        let result = series.to_numeric();
-        assert!(matches!(result, Err(Error::NotPorted(_))), "{result:?}");
+        let inputs: [&[&str]; 3] = [
+            &["9223372036854775808"],
+            &["9223372036854775808", "1"],
+            &["18446744073709551615"],
+        ];
+        for input in inputs {
+            let texts = input.iter().map(|t| Some((*t).to_owned())).collect();
+            let series = Series::new(Column::Str(texts), None, Scalar::None);
+            assert!(series.is_ok(), "{series:?}");
+            let Ok(series) = series else { return };
+            let result = series.to_numeric();
+            assert!(
+                matches!(result, Err(Error::NotPorted(_))),
+                "{input:?}: {result:?}"
+            );
+        }
     }
 
     /// pandas fails inside `where` of int64 with a whole float past int64: `AssertionError`
