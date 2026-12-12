@@ -688,15 +688,47 @@ What the port had to copy, each with the golden case that proves it:
 - **`dtrtrs` looks for a zero on the diagonal with `damin` and `idamin`**, SSE2 kernels in
   which a NaN wins or loses by its position. A matrix with a NaN on the diagonal is
   reported singular or solved accordingly. Case: `holtwinters/openblas/dtrtrs`.
-- **OpenBLAS splits `ddot` over threads above 10000 values** unless
-  `OPENBLAS_NUM_THREADS=1` (the recorder pins it; read in `kernel/x86_64/ddot.c`, the
-  threaded sum is not recorded). A series that long gets another objective in production
-  than in the golden cases.
+- **The contract is OpenBLAS with one thread, a stated deviation.** OpenBLAS splits
+  `ddot` over threads above 10000 values (`kernel/x86_64/ddot.c`), so with the default
+  thread count the Python result depends on the number of cores: the dot product of
+  10001 ones, the first two replaced by `1e16` and `-1e16`, with ones is 8749 with one
+  thread and 9945 with 22. A history of 10001 values
+  (`default_rng(42).standard_normal(10001) * 0.0001`, period 168, 3 hours) gives the first
+  forecast `3ec2f866b85b4915` with one thread and in Rust, `3ec2f866b9610896` with 22
+  threads. Up to 10000 values both agree. The port computes as one thread does; the
+  recorder pins `OPENBLAS_NUM_THREADS=1`. Cases: `holtwinters/openblas/ddot`, call
+  "10001 and 10000 values, cancelling", and `holtwinters/priceabc/predict_ets`, call
+  "10001 values, period 168".
+- **The OpenBLAS routines take what the fit passes and say what they leave out.**
+  `dgemv_transposed` takes a sign, not a factor: for other factors the kernel fuses the
+  last scaled sum and returns early for 0, which is not ported. Every routine takes
+  contiguous slices: with other strides `ddot` and `daxpy` of OpenBLAS round
+  differently, `dgemv` with a strided `y` and `dnrm2` do not. `dpotrf` scales a row with
+  the kernel that writes zeros for a factor of 0, not with the public `dscal`, so an
+  infinite diagonal gives zeros and stops at the next column. Cases:
+  `holtwinters/openblas/dgemv`, `dscal`, `dpotrf`.
 - **Read the machine code of a compiled extension, not only its source.** In scipy's
   `_lbfgsb` module `pow(x, 2.0)` is `x * x`, nothing is fused, and `fmax` and `fmin` are
-  calls into glibc (a NaN loses; of two equal values the second is returned), for which
-  the compiler swapped the arguments in some places. The swap decides the sign of a
-  zero. Cases: `holtwinters/scipy/minimize_lbfgsb`, calls "zeros of both signs ...".
+  calls into glibc 2.43 (a quiet NaN loses; a signalling NaN on either side gives a
+  quiet NaN, that of `x + y`; of two equal values the second is returned), for which the
+  compiler swapped the arguments of 17 of the 26 calls of the source (listed in
+  `lbfgsb.rs`). The swap decides the sign of a zero. Cases:
+  `holtwinters/scipy/minimize_lbfgsb`, calls "zeros of both signs ...", and
+  `holtwinters/scipy/setulb_script`, which drives the C code with chosen answers into
+  the paths no fit reaches (NaN in `fmin`, a signalling NaN, tied breakpoints, the clip
+  of the subspace step, a line search started with wrong input).
+- **scipy clips the start with arrays of bounds**, numpy's loop `MIN(MAX(x, lo), hi)`
+  that returns the bound for an equal value: a start of `-0.0` with a lower bound of 0
+  becomes `+0.0`, while `np.clip` with scalar bounds keeps `-0.0`. **NaN bounds are no
+  bounds** (`new_bounds_to_old` keeps only a bound that compares beyond the infinity),
+  one pair of bounds holds for every variable, and the checks run in scipy's order
+  (`maxls` after the first evaluations). Case: `holtwinters/scipy/minimize_lbfgsb`.
+- **The horizon follows statsmodels' index rule.** For `steps` hours, `end = nobs +
+  steps - 1`: below `-nobs` it is a `KeyError` (the end matches no location), below
+  `nobs` a `ValueError` ("Prediction must have `end` after `start`."). The ints are
+  Python's: no overflow, numpy's "Maximum allowed dimension exceeded" above `2**63 - 1`
+  elements, "array is too big" above `2**63 - 1` bytes, then a `MemoryError` with
+  numpy's size text. Case: `holtwinters/priceabc/predict_ets`.
 - **scipy hands `f` to the L-BFGS-B code by value.** After a failed line search the C
   code restores `x`, `f` and the gradient, but `f` does not come back: `result.fun` is
   the value of the last trial point, not of `result.x`. Cases: the calls that end
