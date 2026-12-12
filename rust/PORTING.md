@@ -1594,7 +1594,9 @@ the bullet says how it was checked.
   int" for every value outside the C `int` range (`to_duration` "3000000000 hours"); the
   constructor (`PyArg` "i") raises "signed integer is greater than maximum"
   (`to_time` "tuple (2**40,)"), or "Python int too large to convert to C long" beyond
-  64 bits.
+  64 bits. It converts each argument in full before it reads the next one: `Time(2**63 - 1,
+  2**100)` is "greater than maximum", `Time(12, 30, 2**100)` "C long" (unit test
+  `time_fields_convert_in_order`).
 - Ints beyond 64 bits are `Input::BigInt` (`Input::int` picks it): `to_datetime`,
   `to_time`, `datetime.time`, the int zones, `to_timezone`, `to_duration` and the
   tolerance of `compare_datetimes` answer as Python does (unit tests

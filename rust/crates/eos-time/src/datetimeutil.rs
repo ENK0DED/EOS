@@ -27,8 +27,8 @@ use crate::error::{Kind, PyError, PyResult};
 use crate::formatter::{self, Target};
 use crate::parsing::{self, Options};
 use crate::pyformat::{self, Arg};
-use crate::pyint::BigInt;
 use crate::pyint::floor_div;
+use crate::pyint::{self, BigInt};
 use crate::pyre;
 use crate::pystr;
 use crate::timedelta::{Num, TimeDelta, WideNum};
@@ -381,14 +381,13 @@ pub fn eos_time(
     }
 }
 
-/// `int` conversion of a positional argument of `datetime.time(...)`.
+/// `int` conversion of a positional argument of `datetime.time(...)`: `PyArg_Parse` "i"
+/// converts each argument in full, C `long` and then the C `int` range, before it reads
+/// the next one; the field ranges are checked after all of them.
 fn c_int_arg(value: &Input) -> PyResult<i64> {
     match value {
-        Input::Int(i) => Ok(*i),
-        // `PyLong_AsLong` of `PyArg_Parse` "i".
-        Input::BigInt(_) => Err(PyError::overflow(
-            "Python int too large to convert to C long",
-        )),
+        Input::Int(i) => pyint::arg_int(&BigInt::from(*i)).map(i64::from),
+        Input::BigInt(b) => pyint::arg_int(b).map(i64::from),
         Input::Bool(b) => Ok(i64::from(*b)),
         other => Err(PyError::type_error(format!(
             "'{}' object cannot be interpreted as an integer",
@@ -2293,6 +2292,63 @@ mod tests {
     /// with CPython 3.13, pendulum 3.3.0 and TZ=UTC for 2**63, -2**63-1, 2**100, -2**100
     /// (`/var/tmp/eos-recheck/time-fix/wide.py`). The golden codec carries 64 bits only, so
     /// these calls live here and not in the golden files.
+    /// `PyArg_ParseTuple` "i" converts each field in full (C `long`, then the C `int`
+    /// range) before it reads the next one, so the first failing field names the error.
+    /// Measured with Python 3.13.13 (`Time(*fields)` and `to_time(fields)`).
+    #[test]
+    fn time_fields_convert_in_order() {
+        let ctx = Context::new(
+            TzSource::Bundled,
+            Environ::tz("UTC"),
+            Clock::Frozen(1_718_446_830_123_456),
+        );
+        let chain = |e: PyError| {
+            let mut text = format!("{}: {}", e.kind.name(), e.message);
+            let mut cause = e.cause.as_deref();
+            while let Some(c) = cause {
+                text.push_str(&format!(" <- {}: {}", c.kind.name(), c.message));
+                cause = c.cause.as_deref();
+            }
+            text
+        };
+        let field = |w: &str| Input::int(big(w));
+        let wide = "1267650600228229401496703205376";
+        let greater = "OverflowError: signed integer is greater than maximum";
+        let less = "OverflowError: signed integer is less than minimum";
+        let long = "OverflowError: Python int too large to convert to C long";
+        for (fields, expected) in [
+            (vec!["9223372036854775807", wide], greater),
+            (vec!["-9223372036854775808", wide], less),
+            (vec!["2147483648", wide], greater),
+            (vec!["12", "2147483648", wide], greater),
+            (vec!["12", "30", wide], long),
+        ] {
+            let args: Vec<Input> = fields.iter().map(|w| field(w)).collect();
+            let (time, to) = with_context(ctx.clone(), || {
+                (
+                    time_new(&args, &Input::None).map(|_| ()),
+                    to_time(
+                        &Input::Tuple(args.clone()),
+                        &Input::None,
+                        false,
+                        &Input::None,
+                    )
+                    .map(|_| ()),
+                )
+            });
+            assert_eq!(chain(time.unwrap_err()), expected, "Time{fields:?}");
+            let shown = fields.join(", ");
+            assert_eq!(
+                chain(to.unwrap_err()),
+                format!(
+                    "ValueError: Invalid time value: ({shown}) of type: <class 'tuple'> <- \
+                     {expected}"
+                ),
+                "to_time({fields:?})"
+            );
+        }
+    }
+
     #[test]
     fn ints_beyond_64_bits() {
         let ctx = || {
