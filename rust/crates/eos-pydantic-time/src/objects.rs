@@ -8,8 +8,9 @@ use std::sync::Arc;
 
 use eos_pydantic::value::{ExtObject, ExtValue, Value};
 use eos_time::datetime::{Date, DateClass, DateTime, DtClass, Naive, Time, TimeClass};
-use eos_time::datetimeutil::Input;
+use eos_time::datetimeutil::{self, Input};
 use eos_time::duration::{DurClass, Duration};
+use eos_time::error::PyResult;
 use eos_time::tz::{Tz, ZoneClass};
 
 use crate::speedate;
@@ -273,30 +274,49 @@ impl ExtObject for DateObject {
     }
 }
 
-/// `time.__eq__`: naive and aware times differ; aware times compare their wall time
-/// less `utcoffset()` unless they share the tzinfo object.
-fn time_eq(a: &Time, b: &Time) -> bool {
+/// `datetime.time.__eq__` (`time_richcompare`): the fields if both zones are the same
+/// object or neither has an offset; else the wall seconds less the days and seconds of
+/// `utcoffset()` (its microseconds do not count), then the microseconds; naive against
+/// aware is `False`.
+///
+/// # Errors
+///
+/// The error of `utcoffset()` (a zone of 24 hours or more).
+fn time_eq_plain(a: &Time, b: &Time) -> PyResult<bool> {
     let fields = |t: &Time| (t.hour, t.minute, t.second, t.microsecond);
-    match (&a.tz, &b.tz) {
-        (None, None) => fields(a) == fields(b),
-        (Some(x), Some(y)) if x.is(y) => fields(a) == fields(b),
-        (Some(_), Some(_)) => {
-            let (Ok(Some(x)), Ok(Some(y))) = (a.utcoffset(), b.utcoffset()) else {
-                return match (a.utcoffset(), b.utcoffset()) {
-                    (Ok(None), Ok(None)) => fields(a) == fields(b),
-                    _ => false,
-                };
-            };
-            let total = |t: &Time, offset: &eos_time::timedelta::TimeDelta| {
-                (i128::from(t.hour) * 3600 + i128::from(t.minute) * 60 + i128::from(t.second))
-                    * 1_000_000
-                    + i128::from(t.microsecond)
-                    - offset.total_microseconds()
-            };
-            total(a, &x) == total(b, &y)
-        }
-        _ => false,
+    if let (Some(x), Some(y)) = (&a.tz, &b.tz)
+        && x.is(y)
+    {
+        return Ok(fields(a) == fields(b));
     }
+    match (a.utcoffset()?, b.utcoffset()?) {
+        (None, None) => Ok(fields(a) == fields(b)),
+        (Some(x), Some(y)) => {
+            let seconds = |t: &Time, offset: &eos_time::timedelta::TimeDelta| {
+                i64::from(t.hour) * 3600 + i64::from(t.minute) * 60 + i64::from(t.second)
+                    - offset.days() * 86_400
+                    - offset.seconds()
+            };
+            Ok(seconds(a, &x) == seconds(b, &y) && a.microsecond == b.microsecond)
+        }
+        _ => Ok(false),
+    }
+}
+
+/// `a == b` of two times: EOS's `Time.__eq__` where either is one (Python tries the
+/// subclass's `__eq__` first), else `datetime.time.__eq__`.
+///
+/// # Errors
+///
+/// The errors of `Time.__eq__` (`eos_time::datetimeutil::eos_eq`) and of `utcoffset()`.
+pub fn time_eq(a: &Time, b: &Time) -> PyResult<bool> {
+    if a.class == TimeClass::Eos {
+        return datetimeutil::eos_eq(a, &Input::Time(b.clone()));
+    }
+    if b.class == TimeClass::Eos {
+        return datetimeutil::eos_eq(b, &Input::Time(a.clone()));
+    }
+    time_eq_plain(a, b)
 }
 
 /// `pytime_as_time`: the speedate value of a time, `None` where `tzinfo.utcoffset()`
@@ -347,7 +367,7 @@ impl ExtObject for TimeObject {
         other
             .as_any()
             .downcast_ref::<Self>()
-            .is_some_and(|other| time_eq(&self.0, &other.0))
+            .is_some_and(|other| time_eq(&self.0, &other.0).unwrap_or(false))
     }
 
     fn is_instance_of(&self, class: &str) -> bool {
