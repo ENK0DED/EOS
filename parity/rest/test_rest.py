@@ -356,8 +356,10 @@ class TestReplay:
         assert "config: status 200, recorded 201" in text
         assert "config: header x-parity: '1' missing" in text
         assert "backups: body differs at /20260916082030/version" in text
+        # The body was changed without its recorded length.
+        assert "backups: recorded content-length ['82'], the recorded body has 84 bytes" in text
         assert "save: file EOS.config.json: changed, the recording did not change it" in text
-        assert len(problems) == 4, text
+        assert len(problems) == 5, text
 
 
 def _exchange(name: str, label: str) -> dict[str, Any]:
@@ -411,3 +413,46 @@ class TestExclusions:
         assert self._compare(exchange, body.replace(folder, b"/opt/eos/profiles")) == []
         for wrong in (b"", b"relative/dir", b"/opt/eos/"):
             assert self._compare(exchange, body.replace(folder, wrong)) != [], wrong
+
+
+class TestHeaders:
+    """Headers are compared as multisets; the stored content-length is that of the body."""
+
+    ROOT = "/srv/eos-root"
+
+    def _compare(self, exchange: dict[str, Any], headers: list[tuple[str, str]]) -> list[str]:
+        body = b"" if exchange["request"]["method"] == "HEAD" else self._body(exchange)
+        status = exchange["response"]["status"]
+        return replay._compare_response(exchange, status, headers, body, self.ROOT)
+
+    def _body(self, exchange: dict[str, Any]) -> bytes:
+        return fmt.decode_bytes(exchange["response"]["body"], self.ROOT)
+
+    def test_a_header_sent_twice_is_not_one_recorded_once(self) -> None:
+        exchange = _exchange("a/health", "health")
+        headers = _answer(exchange, self._body(exchange))
+        assert self._compare(exchange, headers) == []
+        doubled = headers + [h for h in headers if h[0].lower() == "content-type"]
+        assert any("not recorded" in problem for problem in self._compare(exchange, doubled))
+        exchange["response"]["headers"] += [
+            h for h in exchange["response"]["headers"] if h[0].lower() == "content-type"
+        ]
+        assert any("missing" in problem for problem in self._compare(exchange, headers))
+
+    def test_a_head_answer_is_compared_as_a_multiset(self) -> None:
+        document = fmt.load("a/docs")
+        exchange = next(e for e in document["exchanges"] if e["request"]["method"] == "HEAD")
+        headers = [(name, value) for name, value in exchange["response"]["headers"]]
+        assert self._compare(exchange, headers) == []
+        assert self._compare(exchange, headers + headers[:1]) != []
+        assert self._compare(exchange, headers[1:]) != []
+
+    def test_the_stored_content_length_is_checked(self) -> None:
+        exchange = _exchange("a/health", "health")
+        headers = _answer(exchange, self._body(exchange))
+        exchange["response"]["headers"] = [
+            [name, str(int(value) + 1) if name.lower() == "content-length" else value]
+            for name, value in exchange["response"]["headers"]
+        ]
+        problems = self._compare(exchange, headers)
+        assert any("recorded content-length" in problem for problem in problems)

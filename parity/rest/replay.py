@@ -33,6 +33,7 @@ none.
 from __future__ import annotations
 
 import argparse
+import collections
 import concurrent.futures
 import http.client
 import json
@@ -237,27 +238,36 @@ def _compare_response(
     if _is_json(expected_body) and not _is_json(body):
         problems.append("body is not JSON, the recorded body is")
     head = exchange["request"]["method"] == "HEAD"
-    # ``content-length`` of a body is checked against the body below: the recorded value
-    # is the length with the root placeholder, the real one depends on the root.
-    wanted = sorted(
+    # Headers are compared as multisets: a header sent twice must be recorded twice. The
+    # ``content-length`` of a body is checked against the body below: the recorded value is
+    # the length with the root placeholder, the real one depends on the root. A HEAD
+    # answer has no body, its ``content-length`` is compared as recorded.
+    wanted = collections.Counter(
         (name.lower(), value)
         for name, value in recorded["headers"]
         if name.lower() != "content-length" or head
     )
-    answered = sorted(
+    answered = collections.Counter(
         (name.lower(), fmt.shown_text(value, root))
         for name, value in headers
         if name.lower() not in fmt.TRANSPORT_HEADERS and (name.lower() != "content-length" or head)
     )
-    for item in wanted:
-        if item not in answered:
-            problems.append(f"header {item[0]}: {item[1]!r} missing")
-    for item in answered:
-        if item not in wanted:
-            problems.append(f"header {item[0]}: {item[1]!r} not recorded")
+    for (name, value), count in sorted((wanted - answered).items()):
+        problems.append(f"header {name}: {value!r} missing" + (f" ({count}x)" if count > 1 else ""))
+    for (name, value), count in sorted((answered - wanted).items()):
+        problems.append(
+            f"header {name}: {value!r} not recorded" + (f" ({count}x)" if count > 1 else "")
+        )
     length = [value for name, value in headers if name.lower() == "content-length"]
-    recorded_length = any(name.lower() == "content-length" for name, _ in recorded["headers"])
+    recorded_length = [
+        value for name, value in recorded["headers"] if name.lower() == "content-length"
+    ]
     if not head:
+        stored = len(fmt.decode_bytes(recorded["body"], fmt.ROOT_TOKEN))
+        if recorded_length not in ([], [str(stored)]):
+            problems.append(
+                f"recorded content-length {recorded_length}, the recorded body has {stored} bytes"
+            )
         if recorded_length and length != [str(len(body))]:
             problems.append(f"content-length {length}, the body has {len(body)} bytes")
         if not recorded_length and length:
