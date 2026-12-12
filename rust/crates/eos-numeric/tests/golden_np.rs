@@ -70,9 +70,13 @@ fn interp_is_that_of_numpy() -> Result<(), Error> {
     for call in &Case::load("numeric/numpy_interp")?.calls {
         let (xp, fp) = (call.arg("xp")?.to_f64s()?, call.arg("fp")?.to_f64s()?);
         let x = call.arg("x")?.to_f64s()?;
-        report.add(call.compare_result(np::interp_array(&x, &xp, &fp)));
+        report
+            .add(call.compare_result(np::interp_array(&x, &xp, &fp).expect("points with values")));
         // For increasing points the search does not depend on the value before.
-        let single: Vec<f64> = x.into_iter().map(|x| np::interp(x, &xp, &fp)).collect();
+        let single: Vec<f64> = x
+            .into_iter()
+            .map(|x| np::interp(x, &xp, &fp).expect("points with values"))
+            .collect();
         report.add(call.compare_result(single));
     }
     report.finish();
@@ -87,10 +91,25 @@ fn interp_of_any_points_is_that_of_numpy() -> Result<(), Error> {
     for call in &Case::load("numeric/numpy_interp_any_points")?.calls {
         let (xp, fp) = (call.arg("xp")?.to_f64s()?, call.arg("fp")?.to_f64s()?);
         let x = call.arg("x")?.to_f64s()?;
-        report.add(call.compare_result(np::interp_array(&x, &xp, &fp)));
+        report
+            .add(call.compare_result(np::interp_array(&x, &xp, &fp).expect("points with values")));
     }
     report.finish();
     Ok(())
+}
+
+/// numpy 2.4.6: `np.interp(0.5, [], [])` raises `ValueError("array of sample points is
+/// empty")`, `np.interp(0.5, [0.0], [])` and `np.interp(0.5, [0.0, 1.0], [1.0])` raise
+/// `ValueError("fp and xp are not of the same length.")`.
+#[test]
+fn interp_without_points_is_the_error_of_numpy() {
+    let empty = np::interp_array(&[0.5], &[], &[]).unwrap_err();
+    assert_eq!(empty.to_string(), "array of sample points is empty");
+    for (xp, fp) in [(&[0.0][..], &[][..]), (&[0.0, 1.0][..], &[1.0][..])] {
+        let lengths = np::interp(0.5, xp, fp).unwrap_err();
+        assert_eq!(lengths.to_string(), "fp and xp are not of the same length.");
+    }
+    assert_eq!(np::interp_array(&[], &[], &[]), Err(np::InterpError::Empty));
 }
 
 #[test]

@@ -1,0 +1,41 @@
+{
+ "format": "eos-golden/1",
+ "case": "numeric/njit_range",
+ "function": "parity.targets.numeric:njit_range",
+ "description": "range(start, stop) in compiled code takes stop - start positions, and none if that difference is not positive. The difference is taken in 64 bits: where it does not fit, it wraps. So range(1, -2**63) does not end (2**63 - 1 positions from 1 on), and range(-1, 2**63 - 1) takes no position. The loops stop after 5 positions.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "pairs up to the ends of 64 bits",
+   "args": {
+    "start": {"$nd": {"dtype": "<i8", "shape": [23], "b64": "AQAAAAAAAAABAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAD9/////////wAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAgAEAAAAAAAAAAgAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAAHAAAAAAAAAP////////9////////////+////////////////////AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIABAAAAAAAAgA=="}},
+    "stop": {"$nd": {"dtype": "<i8", "shape": [23], "b64": "BAAAAAAAAAABAAAAAAAAAAMAAAAAAAAAAAAAAAAAAAACAAAAAAAAAP////////9//////////38DAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAEAAAAAAACAAgAAAAAAAIAFAAAAAAAAgAAAAAAAAACA/////////3//////////f/7///////9//////////38AAAAAAAAAAP///////////v//////////////////fw=="}},
+    "limit": 5
+   },
+   "result": {"$nd": {"dtype": "<i8", "shape": [23, 3], "zlib": "eNpjZoAARijNzEBdwAql//6HAEY0cRhgQRNHV4fmrgYmKI1LPYyGqmNgo5G/2KE0N5o7oN6th9Hkmg/V/5+ZQnfCwo0FLdzQxXGZAwDqMSJP"}}
+  }
+ ]
+}

@@ -2472,6 +2472,15 @@
    "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNpjYACBD/YMo/QoTXX6wbChAQfIdew="}}
   },
   {
+   "label": "unsorted efficiency curve of seven points",
+   "args": {
+    "x": {"$shared": "s1"},
+    "xp": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "KVyPwvUozD9xPQrXo3DNP83MzMzMzNw/MzMzMzMz6z9mZmZmZmbuP5qZmZmZmek/MzMzMzMz6z8="}},
+    "fp": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "KVyPwvUo5D/Xo3A9CtfrP0jhehSuR+E/9ihcj8L14D/D9Shcj8LlPwrXo3A9Cu8/mpmZmZmZ4T8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [101], "zlib": "eNrVkf9H3HEcx5NzcjLTl0mmJUlJ5iST1LOT1EoSyeSsmZlamaMvckUyZzI5ub6o2EqlJPfTpJKWK7MaSW2SxOd513XfZNIqmUuf97sP+w+i5y9vbx7v5/P5er8yzHbXefoRMu7ZuTdhyTfshSCv5hBojXOWMIi3UkGEqhaSbKEABDVhCeAiXZB+dAjM6keElB82CfpgkIY+SDv7MSQWd4yRYSEvnkjQi0lp+L+HxJweZEt5sJgkQDcKpKEba8LORZTeFkTsh9XN8WLiMFXfPVBEzHwvf9ZjIprr+046Qe0dETX3uPZNHrFb8frhi1zi859plSQaBJZDLY+4/tUeSDMSG20rXxKfEv0JupoHWUTd0vPoyExqPYm/YQES31TqMJXoMb3ybqcQ1Z6p0fVkavMRwTSjGk18/SEMia53yy2OBKJMdfv4iIiXAxNKZe/Q+xhi9nRHbUi0OkQwUZjzUk2m9p/Eb1EvihgTsXqiUdjpCIlFUtsD8XO8eP4srGCw6FOT758C0e7gSoEaur91qWj7U7R98M7PGxi5lKU="}}
+  },
+  {
    "label": "first point NaN",
    "args": {
     "x": {"$shared": "s1"},

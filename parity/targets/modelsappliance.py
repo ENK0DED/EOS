@@ -44,6 +44,39 @@ APPLIANCES = (
 )
 
 
+def pack_appliances_slots(
+    appliances: tuple[app.ApplianceParams, ...], power: int, less: int
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Call ``appliance.pack_appliances`` for ``2**power - less`` slots.
+
+    A golden value holds ints of 64 bits with a sign, so the slots are given by a power.
+    """
+    return app.pack_appliances(appliances, 2**power - less)
+
+
+def _slots_case() -> Case:
+    case = Case(
+        "models/appliance/pack_appliances_slots",
+        pack_appliances_slots,
+        "Numbers of slots numpy has no array for, with an appliance and without one: 2**63 "
+        "is no dimension, and from 2**60 on the floats of a row have more bytes than 63 bits "
+        "count, also in an array without rows. Without an appliance 2**60 - 1 and 2**57 "
+        "slots give arrays without elements. (An appliance and 2**57 slots are more memory "
+        "than a machine has, MemoryError: not recorded.)",
+    )
+    one = (app.ApplianceParams(run_energy_wh=()),)
+    for label, power, less in (
+        ("2**63 slots: no dimension of numpy", 63, 0),
+        ("2**63 - 1 slots: more bytes than 63 bits count", 63, 1),
+        ("2**60 slots: more bytes than 63 bits count", 60, 0),
+    ):
+        case.call(f"an appliance, {label}", one, power, less)
+        case.call(f"no appliance, {label}", (), power, less)
+    case.call("no appliance, 2**60 - 1 slots: arrays without elements", (), 60, 1)
+    case.call("no appliance, 2**57 slots: arrays without elements", (), 57, 0)
+    return case
+
+
 def _pack_case() -> Case:
     case = Case(
         "models/appliance/pack_appliances",
@@ -114,4 +147,4 @@ def _load_case() -> Case:
 
 def record() -> list[Case]:
     """Record one case per function of the appliance model."""
-    return [_pack_case(), _load_case()]
+    return [_pack_case(), _slots_case(), _load_case()]

@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/thermal/thermal_step",
  "function": "akkudoktoreos.devices.models.thermal:thermal_step",
- "description": "One slot of each device: no heat, time sharing, a point of the table and heat above the table (the temperatures follow it all the same).",
+ "description": "One slot of each device: no heat, time sharing, a point of the table and heat above the table (the temperatures follow it all the same). A dynamics matrix of another number of dimensions fails the compilation (TypingError).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -74,7 +74,9 @@
   "s43": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "BQAAAAAAAAADAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAFAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAAAAAAADAAAAAAAAAAQAAAAAAAAA"}},
   "s44": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "BHc/lYhRREC2sdOjEE9DQDf0sfdHTwtAPFKwPTGUOkCs58eu0UUuQGJppoglpEZAPB6RhJRU4D9IsHiO8nJNQPycoaNjzEZA83jD7B8kNkD9dPLGiNgIQGVNJ0hNB0xA"}},
   "s45": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "Y0ZhUSVKSEASvsLonHMpQBCc7YuAMm1AAAAAAAAgjEA="}},
-  "s46": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Xas/De87MkBFRfTuwC4zQDhNLD94yjNA"}}
+  "s46": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "Xas/De87MkBFRfTuwC4zQDhNLD94yjNA"}},
+  "s47": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s48": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}}
  },
  "calls": [
   {
@@ -539,6 +541,32 @@
    ],
    "after": {
     "out_temperature": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "NKBB4vdpM0Bg48vNPVozQPIpO3Y9jzNA"}}
+   }
+  },
+  {
+   "label": "one point: the dynamics matrix a as a vector",
+   "args": {
+    "data": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s47"},
+     {"$shared": "s47"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s48"},
+     {"$shared": "s48"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8H8="}}
+    ],
+    "slot": 0,
+    "temperature": {"$shared": "s11"},
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "previous_share": {"$f64": "0000000000000000", "repr": "0.0"},
+    "out_temperature": {"$shared": "s11"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   }
  ]

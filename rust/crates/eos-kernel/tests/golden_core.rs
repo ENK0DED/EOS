@@ -6,7 +6,7 @@ use eos_kernel::core::{self, BatchPlanArrays, KernelInputs, PlanArrays};
 use eos_kernel::simulate::kernel_arguments;
 use eos_numeric::{NdArray, View2};
 use eos_parity::{Call, Error, Value};
-use support::common::{compare_outcome, pair};
+use support::common::{compare_outcome, pair, two_to};
 use support::{Scenarios, replay};
 
 /// Returns the float argument of a call.
@@ -334,6 +334,130 @@ fn run_plan() -> Result<(), Error> {
         report.add(call.compare_after("series", &series));
         report.add(call.compare_after("device", &device));
         report.add(call.compare_after("totals", totals));
+        Ok(())
+    })
+}
+
+/// The arrays a call gives in place of those of its problem: the argument `given`, a dict
+/// by the name of the parameter of `core.run_plan`.
+struct Given {
+    s_fields: Option<NdArray<f64>>,
+    s_tables: Option<NdArray<f64>>,
+    s_available: Option<NdArray<f64>>,
+}
+
+impl Given {
+    /// Returns the arrays of a call.
+    ///
+    /// # Panics
+    ///
+    /// If the call gives an array this test has no place for.
+    fn of(call: &Call) -> Result<Self, Error> {
+        let given = call.arg("given")?.as_map()?;
+        for name in given.keys() {
+            assert!(
+                matches!(name.as_str(), "s_fields" | "s_tables" | "s_available"),
+                "{}: the test does not replace {name}",
+                call.place()
+            );
+        }
+        let array = |name: &str| given.get(name).map(Value::to_ndarray_f64).transpose();
+        Ok(Self {
+            s_fields: array("s_fields")?,
+            s_tables: array("s_tables")?,
+            s_available: array("s_available")?,
+        })
+    }
+
+    /// Returns what is given from a problem, with the arrays of the call in their places.
+    fn inputs<'a>(&'a self, inputs: KernelInputs<'a>) -> KernelInputs<'a> {
+        KernelInputs {
+            s_fields: self.s_fields.as_ref().unwrap_or(inputs.s_fields),
+            s_tables: self.s_tables.as_ref().unwrap_or(inputs.s_tables),
+            s_available: self.s_available.as_ref().unwrap_or(inputs.s_available),
+            ..inputs
+        }
+    }
+}
+
+#[test]
+fn run_plan_given() -> Result<(), Error> {
+    let mut scenarios = Scenarios::load()?;
+    replay("kernel/core/run_plan_given", |call, report| {
+        let problem = scenarios.of(call)?;
+        let given = Given::of(call)?;
+        let inputs = given
+            .inputs(kernel_arguments(problem, None).expect("the arrays of a recorded problem"));
+        let grid_charge = array(call, "plan_grid_charge")?;
+        let discharge_limit = array(call, "plan_discharge_limit")?;
+        let pv_charge = array(call, "plan_pv_charge")?;
+        let export = array(call, "plan_export")?;
+        let vehicle_charge = array(call, "plan_vehicle_charge")?;
+        let starts = call.arg("plan_starts")?.to_ndarray_i64()?;
+        let plan = PlanArrays {
+            plan_grid_charge: View2::of(&grid_charge),
+            plan_discharge_limit: View2::of(&discharge_limit),
+            plan_pv_charge: View2::of(&pv_charge),
+            plan_export: View2::of(&export),
+            plan_vehicle_charge: View2::of(&vehicle_charge),
+            plan_starts: View2::of(&starts),
+        };
+        let start_slot = match call.arg("start_power")? {
+            Value::Null => 0,
+            power => two_to(power, 0)?,
+        };
+        let mut soc = floats(call, "soc")?;
+        let mut series = array(call, "series")?;
+        let mut device = array(call, "device")?;
+        let mut totals = floats(call, "totals")?;
+        let actual = core::run_plan(
+            start_slot,
+            &mut soc,
+            &inputs,
+            &plan,
+            &mut series,
+            &mut device,
+            &mut totals,
+            None,
+            f64::INFINITY,
+        );
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
+        report.add(call.compare_after("soc", soc));
+        report.add(call.compare_after("series", &series));
+        report.add(call.compare_after("device", &device));
+        report.add(call.compare_after("totals", totals));
+        Ok(())
+    })
+}
+
+#[test]
+fn run_batch_given() -> Result<(), Error> {
+    let mut scenarios = Scenarios::load()?;
+    replay("kernel/core/run_batch_given", |call, report| {
+        let problem = scenarios.of(call)?;
+        let given = Given::of(call)?;
+        let inputs = given
+            .inputs(kernel_arguments(problem, None).expect("the arrays of a recorded problem"));
+        let grid_charge = array(call, "plans_grid_charge")?;
+        let discharge_limit = array(call, "plans_discharge_limit")?;
+        let pv_charge = array(call, "plans_pv_charge")?;
+        let export = array(call, "plans_export")?;
+        let vehicle_charge = array(call, "plans_vehicle_charge")?;
+        let starts = call.arg("plans_starts")?.to_ndarray_i64()?;
+        let plans = BatchPlanArrays {
+            plans_grid_charge: &grid_charge,
+            plans_discharge_limit: &discharge_limit,
+            plans_pv_charge: &pv_charge,
+            plans_export: &export,
+            plans_vehicle_charge: &vehicle_charge,
+            plans_starts: &starts,
+        };
+        let soc_start = floats(call, "soc_start")?;
+        let mut totals = array(call, "totals")?;
+        let actual = core::run_batch(&soc_start, &inputs, &plans, &mut totals);
+        report.add(compare_outcome(call, actual.map(|()| Value::Null)));
+        report.add(call.compare_after("soc_start", soc_start));
+        report.add(call.compare_after("totals", &totals));
         Ok(())
     })
 }

@@ -20,8 +20,8 @@
 //! ([`njit::true_div`]). This only happens with curves that are not valid (a load fraction
 //! twice, an efficiency of 0) and with a point count of 0.
 
-use eos_numeric::unchecked::Unchecked;
-use eos_numeric::{NdArray, py};
+use eos_numeric::unchecked::{Leading, Unchecked};
+use eos_numeric::{NdArray, njit, py};
 
 use crate::error::{Error, compiled_ints, signed};
 
@@ -206,10 +206,10 @@ pub fn dc_to_ac_efficiency_at(
     slot_duration_h: f64,
     scale: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[inverter])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
-    let _: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
-    let _: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
+    let curve_y_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    compiled_ints(&[inverter])?;
     if fields_at.get([inverter, F_DC_TO_AC_POINTS])? == 0.0 {
         return Ok(fields_at.get([inverter, F_DC_TO_AC_EFFICIENCY])?);
     }
@@ -219,10 +219,18 @@ pub fn dc_to_ac_efficiency_at(
     } else {
         0.0
     };
-    // Python: int(fields[...]). A count below 1 leaves the loop over the points empty.
-    let points =
-        usize::try_from(py::njit_int(fields_at.get([inverter, F_DC_TO_AC_POINTS])?)).unwrap_or(0);
-    interpolate_curve_points(curve_x, curve_y, inverter, DC_TO_AC, points, load_fraction)
+    // Python: int(fields[...]). A negative count leaves the loop over the points empty;
+    // a NaN, an infinity or a count beyond 64 bits is `i64::MIN` in compiled code, and from
+    // that count the loop does not end, see `curve_efficiency`.
+    let points = py::njit_int(fields_at.get([inverter, F_DC_TO_AC_POINTS])?);
+    curve_efficiency(
+        curve_x_at,
+        curve_y_at,
+        inverter,
+        DC_TO_AC,
+        points,
+        load_fraction,
+    )
 }
 
 /// Returns the grid charge level the inverter can execute.
@@ -241,8 +249,8 @@ pub fn ac_charge_factor(
     inverter: usize,
     factor: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[inverter])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
+    compiled_ints(&[inverter])?;
     let mut factor = factor;
     if factor <= 0.0
         || fields_at.get([inverter, F_BATTERY])? < 0.0
@@ -298,9 +306,9 @@ pub fn solve_ac_for_dc_energy(
     rated_wh: f64,
     upper_ac_wh: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[inverter, points])?;
     let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
     let curve_y_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    compiled_ints(&[inverter, points])?;
     let points_int = signed(points);
     if dc_wh <= 0.0 || rated_wh <= 0.0 || upper_ac_wh <= 0.0 {
         return Ok(0.0);
@@ -360,7 +368,7 @@ pub fn solve_ac_for_dc_energy(
     // converge on it from the bound.
     let mut ac_wh = py::min(upper_ac_wh, dc_wh);
     for _ in 0..50 {
-        let efficiency = interpolate_curve_points(
+        let efficiency = curve_efficiency_at(
             curve_x,
             curve_y,
             inverter,
@@ -377,14 +385,31 @@ pub fn solve_ac_for_dc_energy(
     Ok(ac_wh)
 }
 
+/// What [`interpolate_curve_points`] returns.
+#[derive(Debug, Clone, PartialEq)]
+pub enum CurveValue {
+    /// The efficiency: for curves of three dimensions, as [`pack_inverters`] builds them.
+    Float(f64),
+    /// One efficiency per element of a point, for a `curve_y` of more than three
+    /// dimensions: the array numba returns then, of the shape of the further dimensions.
+    Array(NdArray<f64>),
+}
+
 /// Returns the efficiency of the first `points` points of a curve at a load fraction.
 ///
 /// Port of `inverter.py:interpolate_curve_points`, compiled code.
 ///
+/// The function takes a `curve_y` of more than three dimensions too, as numba compiles
+/// the reference for one (measured for four and five dimensions): a point
+/// `curve_y[inverter, kind, position]` is then an array, the arithmetic is that of each
+/// of its elements, and the result is an array. The other compiled functions of the
+/// reference need a number there and call [`curve_efficiency_at`].
+///
 /// # Errors
 ///
 /// See [`Error`]: the inverter or the kind outside the arrays, or more points than the
-/// arrays hold.
+/// arrays hold. `TypingError` for a `curve_x` of another number of dimensions than three
+/// and a `curve_y` of fewer.
 pub fn interpolate_curve_points(
     curve_x: &NdArray<f64>,
     curve_y: &NdArray<f64>,
@@ -392,18 +417,105 @@ pub fn interpolate_curve_points(
     kind: usize,
     points: usize,
     load_fraction: f64,
-) -> Result<f64, Error> {
+) -> Result<CurveValue, Error> {
+    let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
+    let curve_y_at: Leading<'_, f64, 3> = Leading::of("curve_y", curve_y)?;
     compiled_ints(&[inverter, kind, points])?;
+    let shape = curve_y_at.rest();
+    if shape.is_empty() {
+        return curve_efficiency_at(curve_x, curve_y, inverter, kind, points, load_fraction)
+            .map(CurveValue::Float);
+    }
+    // A point is a view of `curve_y`: its elements are read where the code calculates
+    // with them or returns them, not where it takes the view.
+    let array = |values: Vec<f64>| {
+        CurveValue::Array(NdArray::from_vec(shape, values).expect("the elements of a part"))
+    };
+    let mut first_fraction = curve_x_at.get([inverter, kind, 0])?;
+    let mut first_position = 0;
+    if load_fraction <= first_fraction {
+        return Ok(array(curve_y_at.part([inverter, kind, 0])?.to_vec()));
+    }
+    for position in 1..points {
+        let fraction = curve_x_at.get([inverter, kind, position])?;
+        if load_fraction <= fraction {
+            // The divisor is not 0: first_fraction < load_fraction <= fraction.
+            let weight = (load_fraction - first_fraction) / (fraction - first_fraction);
+            let first = curve_y_at.part([inverter, kind, first_position])?;
+            let efficiency = curve_y_at.part([inverter, kind, position])?;
+            return Ok(array(
+                first
+                    .iter()
+                    .zip(efficiency)
+                    .map(|(&first, &efficiency)| first + weight * (efficiency - first))
+                    .collect(),
+            ));
+        }
+        first_fraction = fraction;
+        first_position = position;
+    }
+    Ok(array(
+        curve_y_at.part([inverter, kind, first_position])?.to_vec(),
+    ))
+}
+
+/// Returns [`interpolate_curve_points`] for curves of three dimensions: the efficiency as
+/// a number.
+///
+/// Port of `inverter.py:interpolate_curve_points`, compiled code, as the compiled
+/// functions of the reference call it: they calculate with the result as a number, so
+/// numba refuses a `curve_y` of more dimensions for them.
+///
+/// # Errors
+///
+/// See [`Error`]: the inverter or the kind outside the arrays, or more points than the
+/// arrays hold. `TypingError` for a curve array of another number of dimensions than
+/// three.
+pub fn curve_efficiency_at(
+    curve_x: &NdArray<f64>,
+    curve_y: &NdArray<f64>,
+    inverter: usize,
+    kind: usize,
+    points: usize,
+    load_fraction: f64,
+) -> Result<f64, Error> {
     let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
     let curve_y_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    compiled_ints(&[inverter, kind, points])?;
+    curve_efficiency(
+        curve_x_at,
+        curve_y_at,
+        inverter,
+        kind,
+        signed(points),
+        load_fraction,
+    )
+}
+
+/// Returns [`curve_efficiency_at`] for a number of points as compiled code holds it: a
+/// signed int, which `dc_to_ac_efficiency_at` makes of a float field.
+///
+/// The loop is `range(1, points)` of compiled code ([`njit::range`]): empty for a count
+/// below 2, and without end for `i64::MIN` (the int of a NaN or of an infinite field).
+/// Then it takes the points of the curve in their order until the load fraction is not
+/// above one, and behind the curve what follows it in the arrays (measured on numba
+/// 0.68.1, golden case `models/inverter/dc_to_ac_efficiency_at`).
+fn curve_efficiency(
+    curve_x_at: Unchecked<'_, f64, 3>,
+    curve_y_at: Unchecked<'_, f64, 3>,
+    inverter: usize,
+    kind: usize,
+    points: i64,
+    load_fraction: f64,
+) -> Result<f64, Error> {
     let mut first_fraction = curve_x_at.get([inverter, kind, 0])?;
     let mut first_efficiency = curve_y_at.get([inverter, kind, 0])?;
     if load_fraction <= first_fraction {
         return Ok(first_efficiency);
     }
-    for position in 1..points {
-        let fraction = curve_x_at.get([inverter, kind, position])?;
-        let efficiency = curve_y_at.get([inverter, kind, position])?;
+    for position in njit::range(1, points) {
+        let fraction = curve_x_at.get((inverter, kind, position))?;
+        let efficiency = curve_y_at.get((inverter, kind, position))?;
         if load_fraction <= fraction {
             // The divisor is not 0: first_fraction < load_fraction <= fraction.
             return Ok(first_efficiency
@@ -440,9 +552,9 @@ pub fn solve_ac_for_charge_dc_energy(
     dc_wh: f64,
     rated_wh: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[inverter, points])?;
     let curve_x_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_x", curve_x)?;
     let curve_y_at: Unchecked<'_, f64, 3> = Unchecked::of("curve_y", curve_y)?;
+    compiled_ints(&[inverter, points])?;
     let points_int = signed(points);
     if dc_wh <= 0.0 {
         return Ok(0.0);
@@ -534,10 +646,10 @@ pub fn solve_ac_for_charge_dc_energy(
     // Only possible numerically at a kink: converge on it.
     let mut ac_wh = njit::true_div(
         dc_wh,
-        interpolate_curve_points(curve_x, curve_y, inverter, AC_TO_DC, points, 1.0)?,
+        curve_efficiency_at(curve_x, curve_y, inverter, AC_TO_DC, points, 1.0)?,
     )?;
     for _ in 0..50 {
-        let efficiency = interpolate_curve_points(
+        let efficiency = curve_efficiency_at(
             curve_x,
             curve_y,
             inverter,

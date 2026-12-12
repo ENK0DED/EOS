@@ -4,7 +4,7 @@ mod common;
 
 use common::{
     bools, compare_outcome, each, shaped, thermal_args, thermal_data, thermal_data_value,
-    thermal_params, thermal_value,
+    thermal_params, thermal_value, two_to,
 };
 use eos_models::Error as ModelError;
 use eos_models::thermal::{self, ThermalParams};
@@ -222,6 +222,21 @@ fn base_electric_w() -> Result<(), Error> {
             &array(call, "op_electric")?,
             &call.arg("op_count")?.to_i64s()?,
             index(call, "slot")?,
+            float(call, "heat_w")?,
+        );
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
+fn base_electric_w_slot() -> Result<(), Error> {
+    replay("models/thermal/base_electric_w_slot", |call, report| {
+        let actual = thermal::base_electric_w(
+            &array(call, "op_heat")?,
+            &array(call, "op_electric")?,
+            &call.arg("op_count")?.to_i64s()?,
+            two_to(call.arg("power")?, 0)?,
             float(call, "heat_w")?,
         );
         report.add(compare_outcome(call, actual));

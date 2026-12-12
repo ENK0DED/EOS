@@ -187,6 +187,33 @@ def dense_curve(curve: tuple[tuple[float, float], ...]) -> np.ndarray:
     return sto._dense_curve(curve)
 
 
+def table_entry_storage(tables: np.ndarray, power: int, table: int, index: int) -> float:
+    """Call ``storage.table_entry`` for the storage ``2**power``.
+
+    A golden value holds ints of 64 bits with a sign, so the storage is given by its power.
+    Before, the function is called with storage 0 on tables of three dimensions: that
+    compiles it for signed ints, as every use by the reference does. (A first call of a
+    fresh process with a storage of 2**63 compiles it for unsigned ints instead, and returns
+    a value.)
+    """
+    sto.table_entry(np.ones((1, 1, 1)), 0, 0, 0)
+    return float(sto.table_entry(tables, 2**power, table, index))
+
+
+def pack_storages_slots(
+    storages: tuple[sto.StorageParams, ...], slot_duration_h: float, power: int, less: int
+) -> tuple[np.ndarray, ...]:
+    """Call ``storage.pack_storages`` for ``2**power - less`` slots."""
+    return sto.pack_storages(storages, slot_duration_h, 2**power - less)
+
+
+def pack_discharge_floors_slots(
+    storages: tuple[sto.StorageParams, ...], power: int, less: int
+) -> np.ndarray:
+    """Call ``storage.pack_discharge_floors`` for ``2**power - less`` slots."""
+    return sto.pack_discharge_floors(storages, 2**power - less)
+
+
 def table_entry_each(tables: np.ndarray, storage: int, table: int, index: np.ndarray) -> np.ndarray:
     """Call ``storage.table_entry`` for each element of ``index``."""
     return np.array([sto.table_entry(tables, storage, table, int(value)) for value in index])
@@ -343,7 +370,9 @@ def _pack_case() -> Case:
         sto.pack_storages,
         "No storage, each storage alone and all together, slot durations of an hour, a quarter "
         "and 0, horizons of 0 slots and more, rough storages, and what fails: a limit table of "
-        "two values, a curve without points.",
+        "two values, a curve without points, also behind a storage with several rates of "
+        "which one is NaN (the order of its rates does not follow from the values, the error "
+        "of the later storage does).",
     )
     case.call("no storage", (), 1.0, SLOTS)
     for index, storage in enumerate(STORAGES):
@@ -404,6 +433,27 @@ def _pack_case() -> Case:
     case.call(
         "one charge rate, NaN",
         (STORAGES[0], sto.StorageParams(capacity_wh=1000.0, charge_rates=(math.nan,))),
+        1.0,
+        SLOTS,
+    )
+    # Several rates of which one is NaN: their order in the result does not follow from the
+    # values. An error of a storage behind them does.
+    case.call(
+        "several rates with a NaN, then a curve without points",
+        (
+            sto.StorageParams(capacity_wh=1000.0, charge_rates=(math.nan, 1.0)),
+            sto.StorageParams(capacity_wh=1000.0, discharging_efficiency_curve=()),
+        ),
+        1.0,
+        SLOTS,
+    )
+    case.call(
+        "several rates with a NaN, then a limit table of two values",
+        (
+            sto.StorageParams(capacity_wh=1000.0, charge_rates=(0.5, math.nan, 1.0)),
+            STORAGES[0],
+            sto.StorageParams(capacity_wh=1000.0, charge_power_limit_w_by_soc=(1.0, 2.0)),
+        ),
         1.0,
         SLOTS,
     )
@@ -581,6 +631,40 @@ _WIDE_LEVELS: tuple[tuple[str, dict[str, Any]], ...] = (
             "charge_power_step_w": -_HUGE * 2.0**-63,
         },
     ),
+    # Several rates of which one is NaN: the order of the sorted set does not follow from
+    # the values, but these errors do not depend on it. With one positive rate it is the
+    # first and the last one; a step of 0 or NaN fails for every rate; and of two positive
+    # rates both are divided, whichever comes first.
+    (
+        "a NaN and one positive rate, step 0",
+        {"charge_rates": (math.nan, 1.0), "charge_power_step_w": 0.0},
+    ),
+    (
+        "a NaN and one positive rate, step NaN",
+        {"charge_rates": (math.nan, 1.0), "charge_power_step_w": math.nan},
+    ),
+    (
+        "a NaN and one positive rate, a tiny step",
+        {"charge_rates": (math.nan, 1.0), "charge_power_step_w": 1e-320},
+    ),
+    (
+        "a NaN and two positive rates, step 0",
+        {"charge_rates": (0.5, math.nan, 1.0), "charge_power_step_w": 0.0},
+    ),
+    (
+        "a NaN and three positive rates, step NaN",
+        {"charge_rates": (0.5, 0.25, math.nan, 1.0), "charge_power_step_w": math.nan},
+    ),
+    (
+        "a NaN and two positive rates, a tiny step",
+        {"charge_rates": (math.nan, 0.5, 1.0), "charge_power_step_w": 1e-320},
+    ),
+    (
+        # 0.5 * 5000 / inf is 0, inf * 5000 / inf is NaN: one of the two fails, and it is
+        # the first or the last rate.
+        "a NaN, a finite and an infinite rate, an infinite step",
+        {"charge_rates": (math.nan, 0.5, math.inf), "charge_power_step_w": math.inf},
+    ),
 )
 
 
@@ -594,7 +678,8 @@ def _levels_case(rng: np.random.Generator) -> Case:
         f"of numpy default_rng({SEED}). Then steps whose multiples are ints beyond 2^53, 2^63 "
         "and 2^64, where numpy changes the type of the array of multiples, lengths that "
         "np.arange refuses or takes for none, an infinite step, a single rate that is NaN, "
-        "and 16777217 multiples that are all levels.",
+        "16777217 multiples that are all levels, and several rates of which one is NaN with "
+        "a step that fails whatever the order of the rates is.",
     )
     base = STORAGES[0]
 
@@ -722,6 +807,56 @@ def _floors_case() -> Case:
     case.call("all storages, no slots", storages, 0)
     case.call("rough floors", rough, 7)
     case.call("rough floors, longer horizon", rough, 12)
+    return case
+
+
+# Numbers of slots at the limits of numpy, as ``(power, less)`` of ``2**power - less``. An
+# array of more memory than the machine has (a storage and 2**57 slots: MemoryError) is not
+# recorded: where it starts depends on the machine.
+_NO_ARRAY = (
+    ("2**63 slots: no dimension of numpy", 63, 0),
+    ("2**63 - 1 slots: more bytes than 63 bits count", 63, 1),
+    ("2**60 slots: more bytes than 63 bits count", 60, 0),
+)
+
+
+def _slots_cases() -> list[Case]:
+    packed = Case(
+        "models/storage/pack_storages_slots",
+        pack_storages_slots,
+        "Numbers of slots numpy has no array for, with a storage and without one: 2**63 is "
+        "no dimension, and from 2**60 on the floats of a row have more bytes than 63 bits "
+        "count, also in an array without rows. Without a storage 2**60 - 1 and 2**57 slots "
+        "give arrays without elements.",
+    )
+    floors = Case(
+        "models/storage/pack_discharge_floors_slots",
+        pack_discharge_floors_slots,
+        "Numbers of slots numpy has no array for, with a storage and without one, as in the "
+        "case pack_storages_slots.",
+    )
+    one = (sto.StorageParams(capacity_wh=1.0),)
+    for label, power, less in _NO_ARRAY:
+        packed.call(f"a storage, {label}", one, 1.0, power, less)
+        packed.call(f"no storage, {label}", (), 1.0, power, less)
+        floors.call(f"a storage, {label}", one, power, less)
+        floors.call(f"no storage, {label}", (), power, less)
+    for label, power, less in (("2**60 - 1 slots", 60, 1), ("2**57 slots", 57, 0)):
+        packed.call(f"no storage, {label}: arrays without elements", (), 1.0, power, less)
+        floors.call(f"no storage, {label}: an array without elements", (), power, less)
+    return [packed, floors]
+
+
+def _table_entry_storage_case() -> Case:
+    case = Case(
+        "models/storage/table_entry_storage",
+        table_entry_storage,
+        "A storage of 2**63 after the function was compiled for signed ints: the int does "
+        "not fit, OverflowError. With tables of two dimensions numba compiles the function "
+        "again and fails at that, before it converts the int: TypingError.",
+    )
+    case.call("tables of three dimensions", np.ones((1, 1, 1)), 63, 0, 0)
+    case.call("tables of two dimensions", np.ones((1, 1)), 63, 0, 0)
     return case
 
 
@@ -1222,7 +1357,9 @@ def record() -> list[Case]:
         _levels_case(rng),
         _dense_case(rng),
         _floors_case(),
+        *_slots_cases(),
         _table_entry_case(tables),
+        _table_entry_storage_case(),
         _cap_case(rng, fields, tables),
         _efficiency_case(fields, tables),
         _rated_case(fields, tables),

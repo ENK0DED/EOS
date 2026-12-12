@@ -234,6 +234,34 @@ def python_floor_div_mod_float(a: np.ndarray, b: np.ndarray) -> dict[str, np.nda
     }
 
 
+@njit
+def _njit_range(start: int, stop: int, limit: int) -> tuple[int, int, int]:
+    count = 0
+    first = 0
+    last = 0
+    for position in range(start, stop):
+        if count == 0:
+            first = position
+        count += 1
+        last = position
+        if count >= limit:
+            break
+    return count, first, last
+
+
+def njit_range(start: np.ndarray, stop: np.ndarray, limit: int) -> np.ndarray:
+    """Return how ``range(start, stop)`` runs in compiled code, for each pair.
+
+    Returns:
+        One row per pair: the number of positions the loop took before it ended or reached
+        ``limit``, the first and the last of them (0 and 0 for no position).
+    """
+    return np.array(
+        [_njit_range(int(a), int(b), limit) for a, b in zip(start, stop, strict=True)],
+        dtype=np.int64,
+    )
+
+
 def njit_int(x: np.ndarray) -> np.ndarray:
     """Return ``int(x)`` of each float as compiled code computes it."""
     return np.array([_njit_int(float(value)) for value in x], dtype=np.int64)
@@ -845,6 +873,26 @@ def _int_and_round_cases(rng: np.random.Generator) -> list[Case]:
     case.sweep("in range", ("x",), in_range)
     case.sweep("not representable", ("x",), np.array(_NO_INT))
     cases.append(case)
+    case = Case(
+        "numeric/njit_range",
+        njit_range,
+        "range(start, stop) in compiled code takes stop - start positions, and none if that "
+        "difference is not positive. The difference is taken in 64 bits: where it does not "
+        "fit, it wraps. So range(1, -2**63) does not end (2**63 - 1 positions from 1 on), "
+        "and range(-1, 2**63 - 1) takes no position. The loops stop after 5 positions.",
+    )
+    low, high = -(2**63), 2**63 - 1
+    pairs = np.array(
+        [
+            (1, 4), (1, 1), (5, 3), (0, 0), (-3, 2), (0, high), (1, high), (low, low + 3),
+            (1, low), (2, low), (0, low), (1, low + 1), (1, low + 2), (7, low + 5),
+            (high, low), (-1, high), (-2, high), (-1, high - 1), (low, high), (low, 0),
+            (low, -1), (low, -2), (low + 1, high),
+        ],
+        dtype=np.int64,
+    )  # fmt: skip
+    case.call("pairs up to the ends of 64 bits", pairs[:, 0], pairs[:, 1], 5)
+    cases.append(case)
     case = Case("numeric/python_int", python_int, "int() of Python floats truncates.")
     case.sweep("in range", ("x",), in_range)
     cases.append(case)
@@ -1052,11 +1100,22 @@ def _interp_any_points_cases() -> Case:
         case.call(
             f"few values, {count} points", rng.uniform(-3.5, 3.5, 3), xp, rng.uniform(-1, 1, count)
         )
-    # An efficiency curve whose fractions are not sorted, as the storage model passes it,
-    # at the 101 fractions of its table: the result differs from a search per value.
+    # Efficiency curves whose fractions are not sorted, as the storage model passes them,
+    # at the 101 fractions of its table. With four points numpy searches every value from
+    # the left: one call for all values gives what a call per value gives. From five points
+    # on the search starts at the interval of the value before, and on the curve of seven
+    # points some values differ between the two (checked here).
+    fractions = np.linspace(0.0, 1.0, 101)
     xp = np.array([0.0, 0.75, 0.25, 1.0])
     fp = np.array([1.0, 1.0, 0.5, 0.5])
-    case.call("unsorted efficiency curve", np.linspace(0.0, 1.0, 101), xp, fp)
+    case.call("unsorted efficiency curve", fractions, xp, fp)
+    xp7 = np.array([0.22, 0.23, 0.45, 0.85, 0.95, 0.8, 0.85])
+    fp7 = np.array([0.63, 0.87, 0.54, 0.53, 0.68, 0.97, 0.55])
+    for points, values, depends in ((xp, fp, False), (xp7, fp7, True)):
+        each = np.array([np.interp(fraction, points, values) for fraction in fractions])
+        if bool(np.any(each != np.interp(fractions, points, values))) != depends:
+            raise RuntimeError(f"np.interp over {len(points)} points: the search is not as said")
+    case.call("unsorted efficiency curve of seven points", fractions, xp7, fp7)
     case.call("first point NaN", np.linspace(0.0, 1.0, 101), np.array([math.nan, 1.0]), fp[:2])
     # Infinite distances between points: 0 * inf and inf - inf in the slope.
     xp = np.array([-math.inf, 0.0, 1.0, math.inf])

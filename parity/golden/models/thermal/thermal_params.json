@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/thermal/thermal_params",
  "function": "parity.targets.modelsthermal:thermal_params",
- "description": "The constructor: devices that are valid (their fields after the validation), and every message of the validation, alone and where two apply (the first wins).",
+ "description": "The constructor: devices that are valid (their fields after the validation), and every message of the validation, alone and where two apply (the first wins). One valid device has no slot and operating tables of 2**60 - 1 columns, the widest numpy has.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -139,16 +139,17 @@
   "s108": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ovL+T6xLNkCOD3FZCsE1QA=="}},
   "s109": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "g1IcxgUhpUBYb2jOFGWnQA=="}},
   "s110": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "HH3YuZt1M0D/zuU6JGk1QA=="}},
-  "s111": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
-  "s112": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
-  "s113": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
-  "s114": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
-  "s115": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
-  "s116": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAABAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
-  "s117": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAA="}},
-  "s118": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAgjEAAAAAAAAD4fwAAAAAAGKVAAAAAAAAAAAAAAAAAAECfQAAAAAAAQI9AAAAAAAAACMAAAAAAAAAQQAAAAAAAABRAAAAAAABwl0AAAAAAAADwvwAAAAAAAAAA"}},
-  "s119": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAABZQA=="}},
-  "s120": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8="}}
+  "s111": {"$nd": {"dtype": "<f8", "shape": [0, 1152921504606846975], "b64": ""}},
+  "s112": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s113": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s114": {"$nd": {"dtype": "<f8", "shape": [4, 2], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s115": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s116": {"$nd": {"dtype": "<f8", "shape": [4, 4], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}},
+  "s117": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAABAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
+  "s118": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AwAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAQAAAAAAAAA="}},
+  "s119": {"$nd": {"dtype": "<f8", "shape": [4, 3], "b64": "AAAAAAAgjEAAAAAAAAD4fwAAAAAAGKVAAAAAAAAAAAAAAAAAAECfQAAAAAAAQI9AAAAAAAAACMAAAAAAAAAQQAAAAAAAABRAAAAAAABwl0AAAAAAAADwvwAAAAAAAAAA"}},
+  "s120": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAABZQA=="}},
+  "s121": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAPA/AAAAAAAA8D8="}}
  },
  "calls": [
   {
@@ -647,6 +648,68 @@
    }
   },
   {
+   "label": "valid: no slots, operating tables of 2**60 - 1 columns",
+   "args": {
+    "arguments": {
+     "initial_temperature_c": {"$shared": "s108"},
+     "dynamics_a": {"$nd": {"dtype": "<f8", "shape": [0, 2, 2], "b64": ""}},
+     "dynamics_b": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+     "dynamics_e": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+     "outdoor_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "slot_hours": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "operating_heat_w": {"$shared": "s111"},
+     "operating_electric_w": {"$shared": "s111"},
+     "operating_count": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "capacity_wh_per_k": {"$shared": "s109"},
+     "reference_temperature_c": {"$shared": "s110"},
+     "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "blocked": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+     "fixed_power_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "initial_running": false,
+     "running_auxiliary_power_w": {"$f64": "403ce717f7356f00", "repr": "28.902709436936675"},
+     "startup_energy_wh": {"$f64": "40438fa22e3d3901", "repr": "39.1221368597926"},
+     "startup_warmup_s": {"$f64": "4060319423c1fc3b", "repr": "129.54933345687627"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "409cb1dc58f5dea4", "repr": "1836.4651831071033"},
+     "under_weight": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+     "name": "rough20261228",
+     "defrost_flags": ["made_by_hand"]
+    }
+   },
+   "result": {
+    "initial_temperature_c": {"$shared": "s108"},
+    "dynamics_a": {"$nd": {"dtype": "<f8", "shape": [0, 2, 2], "b64": ""}},
+    "dynamics_b": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "dynamics_e": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "outdoor_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "slot_hours": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "operating_heat_w": {"$shared": "s111"},
+    "operating_electric_w": {"$shared": "s111"},
+    "operating_count": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "capacity_wh_per_k": {"$shared": "s109"},
+    "reference_temperature_c": {"$shared": "s110"},
+    "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "blocked": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}},
+    "fixed_power_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "initial_running": false,
+    "running_auxiliary_power_w": {"$f64": "403ce717f7356f00", "repr": "28.902709436936675"},
+    "startup_energy_wh": {"$f64": "40438fa22e3d3901", "repr": "39.1221368597926"},
+    "startup_warmup_s": {"$f64": "4060319423c1fc3b", "repr": "129.54933345687627"},
+    "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "reference_heat_w": {"$f64": "409cb1dc58f5dea4", "repr": "1836.4651831071033"},
+    "under_weight": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "name": "rough20261228",
+    "defrost_rate_per_hour": null,
+    "defrost_electric_w": null,
+    "defrost_flags": ["made_by_hand"],
+    "_arrays": null
+   }
+  },
+  {
    "label": "states: 1",
    "args": {
     "arguments": {
@@ -772,7 +835,7 @@
     "arguments": {
      "initial_temperature_c": {"$shared": "s71"},
      "dynamics_a": {"$shared": "s72"},
-     "dynamics_b": {"$shared": "s111"},
+     "dynamics_b": {"$shared": "s112"},
      "dynamics_e": {"$shared": "s74"},
      "outdoor_c": {"$shared": "s75"},
      "slot_hours": {"$shared": "s76"},
@@ -823,7 +886,7 @@
      "dynamics_b": {"$shared": "s73"},
      "dynamics_e": {"$shared": "s74"},
      "outdoor_c": {"$shared": "s75"},
-     "slot_hours": {"$shared": "s112"},
+     "slot_hours": {"$shared": "s113"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
@@ -951,7 +1014,7 @@
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
      "operating_count": {"$shared": "s81"},
-     "capacity_wh_per_k": {"$shared": "s112"},
+     "capacity_wh_per_k": {"$shared": "s113"},
      "reference_temperature_c": {"$shared": "s83"}
     }
    },
@@ -1001,7 +1064,7 @@
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
-     "under_weight": {"$shared": "s113"}
+     "under_weight": {"$shared": "s114"}
     }
    },
    "raises": {
@@ -1021,7 +1084,7 @@
      "slot_hours": {"$shared": "s76"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
-     "operating_heat_w": {"$shared": "s114"},
+     "operating_heat_w": {"$shared": "s115"},
      "operating_electric_w": {"$shared": "s80"},
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
@@ -1094,7 +1157,7 @@
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
-     "operating_electric_w": {"$shared": "s113"},
+     "operating_electric_w": {"$shared": "s114"},
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"}
@@ -1122,7 +1185,7 @@
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
-     "defrost_rate_per_hour": {"$shared": "s113"}
+     "defrost_rate_per_hour": {"$shared": "s114"}
     }
    },
    "raises": {
@@ -1147,7 +1210,7 @@
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
-     "defrost_electric_w": {"$shared": "s115"}
+     "defrost_electric_w": {"$shared": "s116"}
     }
    },
    "raises": {
@@ -1217,7 +1280,7 @@
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
-     "operating_count": {"$shared": "s116"},
+     "operating_count": {"$shared": "s117"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"}
     }
@@ -1266,7 +1329,7 @@
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
-     "operating_count": {"$shared": "s117"},
+     "operating_count": {"$shared": "s118"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"}
     }
@@ -1336,7 +1399,7 @@
      "slot_hours": {"$shared": "s76"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
-     "operating_heat_w": {"$shared": "s118"},
+     "operating_heat_w": {"$shared": "s119"},
      "operating_electric_w": {"$shared": "s80"},
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
@@ -1352,7 +1415,7 @@
     "slot_hours": {"$shared": "s76"},
     "comfort_min_c": {"$shared": "s77"},
     "comfort_max_c": {"$shared": "s78"},
-    "operating_heat_w": {"$shared": "s118"},
+    "operating_heat_w": {"$shared": "s119"},
     "operating_electric_w": {"$shared": "s80"},
     "operating_count": {"$shared": "s81"},
     "capacity_wh_per_k": {"$shared": "s82"},
@@ -1437,7 +1500,7 @@
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
      "operating_count": {"$shared": "s81"},
-     "capacity_wh_per_k": {"$shared": "s119"},
+     "capacity_wh_per_k": {"$shared": "s120"},
      "reference_temperature_c": {"$shared": "s83"}
     }
    },
@@ -1453,7 +1516,7 @@
     "operating_heat_w": {"$shared": "s79"},
     "operating_electric_w": {"$shared": "s80"},
     "operating_count": {"$shared": "s81"},
-    "capacity_wh_per_k": {"$shared": "s119"},
+    "capacity_wh_per_k": {"$shared": "s120"},
     "reference_temperature_c": {"$shared": "s83"},
     "protection_min_c": {"$shared": "s89"},
     "blocked": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAABAA=="}},
@@ -1681,7 +1744,7 @@
      "dynamics_b": {"$shared": "s73"},
      "dynamics_e": {"$shared": "s74"},
      "outdoor_c": {"$shared": "s75"},
-     "slot_hours": {"$shared": "s120"},
+     "slot_hours": {"$shared": "s121"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
@@ -1697,7 +1760,7 @@
     "dynamics_b": {"$shared": "s73"},
     "dynamics_e": {"$shared": "s74"},
     "outdoor_c": {"$shared": "s75"},
-    "slot_hours": {"$shared": "s120"},
+    "slot_hours": {"$shared": "s121"},
     "comfort_min_c": {"$shared": "s77"},
     "comfort_max_c": {"$shared": "s78"},
     "operating_heat_w": {"$shared": "s79"},
@@ -1728,10 +1791,10 @@
     "arguments": {
      "initial_temperature_c": {"$shared": "s71"},
      "dynamics_a": {"$shared": "s72"},
-     "dynamics_b": {"$shared": "s111"},
+     "dynamics_b": {"$shared": "s112"},
      "dynamics_e": {"$shared": "s74"},
      "outdoor_c": {"$shared": "s75"},
-     "slot_hours": {"$shared": "s112"},
+     "slot_hours": {"$shared": "s113"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
@@ -1758,12 +1821,12 @@
      "slot_hours": {"$shared": "s76"},
      "comfort_min_c": {"$shared": "s77"},
      "comfort_max_c": {"$shared": "s78"},
-     "operating_heat_w": {"$shared": "s114"},
+     "operating_heat_w": {"$shared": "s115"},
      "operating_electric_w": {"$shared": "s80"},
      "operating_count": {"$shared": "s81"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
-     "under_weight": {"$shared": "s115"}
+     "under_weight": {"$shared": "s116"}
     }
    },
    "raises": {
@@ -1785,7 +1848,7 @@
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
-     "operating_count": {"$shared": "s116"},
+     "operating_count": {"$shared": "s117"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
      "blocked": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
@@ -1810,7 +1873,7 @@
      "comfort_max_c": {"$shared": "s78"},
      "operating_heat_w": {"$shared": "s79"},
      "operating_electric_w": {"$shared": "s80"},
-     "operating_count": {"$shared": "s117"},
+     "operating_count": {"$shared": "s118"},
      "capacity_wh_per_k": {"$shared": "s82"},
      "reference_temperature_c": {"$shared": "s83"},
      "blocked": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}

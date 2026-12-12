@@ -2,8 +2,9 @@
 
 use std::fmt;
 
+use eos_numeric::np::InterpError;
 use eos_numeric::py::ZeroDivisionError;
-use eos_numeric::unchecked;
+use eos_numeric::{CreateError, unchecked};
 
 /// A failure of a function of the reference.
 ///
@@ -35,9 +36,11 @@ pub enum Error {
     /// - the result depends on the order of a Python set that holds a NaN, which follows
     ///   from the addresses of the float objects.
     ///
-    /// One more input is reported so, as it is the same in kind: charge levels whose arrays
-    /// Python cannot allocate on its machine (`MemoryError` or the end of the process,
-    /// depending on the memory that is free), see
+    /// One more input is reported so, as it is the same in kind: an array of more than
+    /// 2^35 bytes ([`eos_numeric::MEMORY_BOUND`]), which Python gets or not depending on
+    /// the memory of its machine (`MemoryError`, or the end of the process). That is an
+    /// array whose size comes from an argument (a number of slots, of appliance cycles, of
+    /// storages) and the charge levels of
     /// [`levels_with_steps`](crate::storage::levels_with_steps).
     Undefined(String),
 }
@@ -93,18 +96,46 @@ impl From<unchecked::Error> for Error {
     }
 }
 
+impl From<CreateError> for Error {
+    fn from(error: CreateError) -> Self {
+        match error {
+            CreateError::Dimension | CreateError::Negative | CreateError::TooBig => {
+                Self::Value(error.to_string())
+            }
+            CreateError::Memory { .. } => Self::Undefined(error.to_string()),
+        }
+    }
+}
+
+impl From<InterpError> for Error {
+    fn from(error: InterpError) -> Self {
+        Self::Value(error.to_string())
+    }
+}
+
 /// Checks the int arguments of a compiled function: each must fit the signed 64 bit int
 /// the function is compiled for.
 ///
 /// A compiled function of the reference takes a Python int as `int64`. For a larger one
 /// the call fails before the function runs.
 ///
+/// A port calls this after it has checked the dimensions of its arrays, which is the
+/// order of numba: a call with arrays of other dimensions than every call before finds no
+/// compiled function, numba compiles one for the types of these arguments, and that
+/// fails (`TypingError`) before any argument is converted. Measured on numba 0.68.1 with
+/// `storage.py:table_entry` and `thermal.py:base_electric_w`: an array of a wrong number
+/// of dimensions and an int of 2^63 raise `TypingError`.
+///
 /// # Errors
 ///
 /// `OverflowError` ("int too big to convert") for a value above `i64::MAX`. That is what
-/// the reference raises once the function is compiled for ints, which every regular call
-/// before has done; a first call with such a value would compile the function a second
-/// time for unsigned ints, with other arithmetic.
+/// the reference raises once the function is compiled for signed ints and arrays of these
+/// dimensions, which every regular call before has done. The comparison with the
+/// reference is with this signed specialisation. A first call of a process with such a
+/// value compiles the function for an unsigned int instead (`uint64`), with other
+/// arithmetic: measured, `table_entry` of a `(1, 1, 1)` array of ones with the storage
+/// 2^63 then returns 1.0 and `base_electric_w` with the slot 2^63 and no heat returns
+/// 0.0, where the signed specialisation raises.
 pub fn compiled_ints(values: &[usize]) -> Result<(), Error> {
     if values.iter().all(|&value| i64::try_from(value).is_ok()) {
         Ok(())

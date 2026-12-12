@@ -243,6 +243,33 @@
     "scenario": "rateshalf"
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
+  },
+  {
+   "label": "nanstep",
+   "args": {
+    "scenario": "nanstep"
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "nantable",
+   "args": {
+    "scenario": "nantable"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (101,)"
+   }
+  },
+  {
+   "label": "bare",
+   "args": {
+    "scenario": "bare"
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
   }
  ]
 }

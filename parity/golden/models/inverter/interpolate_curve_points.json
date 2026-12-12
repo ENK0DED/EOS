@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "models/inverter/interpolate_curve_points",
  "function": "akkudoktoreos.devices.models.inverter:interpolate_curve_points",
- "description": "Curves of six, four and one point and one with a repeated load fraction: at the points, next to them, between them, outside and at NaN and infinities. Also with fewer points than the curve has.",
+ "description": "Curves of six, four and one point and one with a repeated load fraction: at the points, next to them, between them, outside and at NaN and infinities. Also with fewer points than the curve has. Then efficiencies of four and five dimensions: the result is an array, of the shape of the dimensions behind the third (also without elements); and curves of fewer dimensions, which fail the compilation (TypingError).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -40,8 +40,15 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4o3+6hAEA5tI5KQ=="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [10, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YJhgAEAhUZ9pw=="}}
+  "s0": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAPmDUTBFbaQ+id9hDRC1D6AZT+YF8tss79YdUUNHUIeQY6A5g7zp4BgTc0sv+BPW3Vw8ABEsPxAonhT2v1D2isntx4w20uAHY3OSk="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [9, 2, 6], "zlib": "eNpjYKAtmDUTBF7anz0DAm/sbbmuLy6wfWf/sEpknfvDd/ZgLtd7+x1yra8Dd7yzNwaD1/aHv2rE9B96CxdPA4N39gx0BjB3Ax0DdNF7qtsvD/Ke3Fuiza0GBVvVGxLd8QCq/gOUfmFPmnoY/cAev3rMcKNUPXr6gaUDWLqgVD2l6YKQOgBj5X2n"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 2], "b64": "mpmZmZmZ6T+amZmZmZn5P83MzMzMzOw/zczMzMzM/D9mZmZmZmbuP2ZmZmZmZv4/"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "mpmZmZmZ6T+amZmZmZn5Pw=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "ZmZmZmZm7j9mZmZmZmb+Pw=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 1], "b64": "mpmZmZmZ6T/NzMzMzMzsP2ZmZmZmZu4/"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 2, 2], "b64": "mpmZmZmZ6T+amZmZmZn5PzQzMzMzMwNAmpmZmZmZCUDNzMzMzMzsP83MzMzMzPw/mpmZmZmZBUDNzMzMzMwMQGZmZmZmZu4/ZmZmZmZm/j/MzMzMzMwGQGZmZmZmZg5A"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "ZmZmZmZm7j9mZmZmZmb+P8zMzMzMzAZAZmZmZmZmDkA="}}
  },
  "calls": [
   {
@@ -931,6 +938,300 @@
     "load_fraction": {"$f64": "3fe3333333333333", "repr": "0.6"}
    },
    "result": {"$f64": "3fee3d70a3d70a3d", "repr": "0.945"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2) at 0.25",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "NDMzMzMz6z80MzMzMzP7Pw=="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2) at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "zczMzMzM7D/NzMzMzMz8Pw=="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2) at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2) at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2) at nan",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s5"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 1) at 0.25",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s6"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "NDMzMzMz6z8="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 1) at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s6"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "zczMzMzM7D8="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 1) at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s6"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "mpmZmZmZ6T8="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 1) at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s6"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 1) at nan",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s6"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ZmZmZmZm7j8="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 0) at 0.25",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 0], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 0) at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 0], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 0) at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 0], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 0) at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 0], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 0) at nan",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 1, 3, 0], "b64": ""}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2, 2) at 0.25",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s7"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "NDMzMzMz6z80MzMzMzP7P2dmZmZmZgRANDMzMzMzC0A="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2, 2) at 0.5",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s7"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "zczMzMzM7D/NzMzMzMz8P5qZmZmZmQVAzczMzMzMDEA="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2, 2) at -1.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s7"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "bff0000000000000", "repr": "-1.0"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "mpmZmZmZ6T+amZmZmZn5PzQzMzMzMwNAmpmZmZmZCUA="}}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2, 2) at 2.0",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s7"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": {"$shared": "s8"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2, 2) at nan",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s7"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$shared": "s8"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2), no points",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 0,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2), one point",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 1,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "result": {"$shared": "s4"}
+  },
+  {
+   "label": "efficiencies of shape (1, 1, 3, 2), load fractions of two dimensions",
+   "args": {
+    "curve_x": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "AAAAAAAAAAAAAAAAAADgPwAAAAAAAPA/"}},
+    "curve_y": {"$shared": "s3"},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "efficiencies of two dimensions",
+   "args": {
+    "curve_x": {"$shared": "s2"},
+    "curve_y": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "mpmZmZmZ6T/NzMzMzMzsP2ZmZmZmZu4/"}},
+    "inverter": 0,
+    "kind": 0,
+    "points": 3,
+    "load_fraction": {"$f64": "3fd0000000000000", "repr": "0.25"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
   }
  ]
 }

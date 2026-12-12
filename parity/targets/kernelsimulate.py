@@ -235,6 +235,17 @@ def simulate_thermal(
     return simulate_thermal_of(problem, plan, start_slot, start)
 
 
+def simulate_thermal_from(
+    scenario: str, start: Optional[ThermalStart], power: int, more: int
+) -> ThermalResult:
+    """Call ``simulate_thermal`` with the idle plan from the slot ``2**power + more``.
+
+    A golden value holds ints of 64 bits with a sign, so the slot is given by a power.
+    """
+    problem = ks.scenario(scenario)
+    return simulate_thermal_of(problem, Plan.idle(problem), 2**power + more, start)
+
+
 def _thermal_result(
     start_slot: int,
     share: np.ndarray,
@@ -448,7 +459,7 @@ def _simulate_case(rng: np.random.Generator) -> Case:
     )
     case.call("exportlimit: a feed-in of +0.0 is not above a limit of -0.0", "exportlimit")
     case.call(
-        "shave: a discharge power just below the load leaves an import",
+        "shave: a discharge power 1e-12 below the load covers it, no import is left",
         "shave",
         {"battery_discharge_limit": one * 0.0},
     )
@@ -625,6 +636,24 @@ def _small_cases() -> list[Case]:
     arrays.call("heated: no thermal heat", "heated", {"thermal_heat_w": np.zeros((0, 0))})
     arrays.call("tables: the idle plan", "tables")
     return [state, thermal, arguments, arrays]
+
+
+def _thermal_from_case() -> Case:
+    case = Case(
+        "kernel/simulate/simulate_thermal_from",
+        simulate_thermal_from,
+        "Start slots far behind the horizon of the problem heated (24 slots), with a start "
+        "state: the results would have 24 - start slots, and numpy refuses that number "
+        "before anything else is looked at. Down to -2**63 it is a negative dimension, "
+        "below that it is no dimension at all. Without a start state the start itself is "
+        "refused first.",
+    )
+    start = initial_thermal_state_of(ks.scenario("heated"))
+    case.call("slot 2**63 + 24: -2**63 slots, a negative dimension", "heated", start, 63, 24)
+    case.call("slot 2**63 + 25: -2**63 - 1 slots, no dimension", "heated", start, 63, 25)
+    case.call("slot 2**64 - 1: no dimension", "heated", start, 64, -1)
+    case.call("slot 2**64 - 1 without a start state", "heated", None, 64, -1)
+    return case
 
 
 def _thermal_cases(rng: np.random.Generator) -> list[Case]:
@@ -876,4 +905,5 @@ def record() -> list[Case]:
         *_batch_cases(),
         *_small_cases(),
         *_thermal_cases(rng),
+        _thermal_from_case(),
     ]

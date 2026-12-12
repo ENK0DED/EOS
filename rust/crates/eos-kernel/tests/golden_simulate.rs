@@ -8,7 +8,7 @@ use eos_kernel::simulate::{self, SimulationResult, ThermalResult, ThermalResultA
 use eos_kernel::{Plan, PlanningProblem};
 use eos_numeric::NdArray;
 use eos_parity::{Call, Case, Error, Value};
-use support::common::{compare_outcome, number, shaped};
+use support::common::{compare_outcome, number, shaped, two_to};
 use support::{
     Scenarios, batch_value, change_plan, kernel_inputs_value, optional_thermal_start,
     plan_arrays_value, replay, simulation_value, thermal_result_value, thermal_start_value,
@@ -74,9 +74,9 @@ impl Plans {
     ) -> Result<Plan, Error> {
         match choice {
             Value::Int(_) => Ok(self.of(scenario)[choice.as_usize()?].clone()),
-            Value::Null => Ok(Plan::idle(problem)),
+            Value::Null => Ok(Plan::idle(problem).expect("the arrays of a small problem")),
             changes => {
-                let mut plan = Plan::idle(problem);
+                let mut plan = Plan::idle(problem).expect("the arrays of a small problem");
                 change_plan(&mut plan, changes)?;
                 Ok(plan)
             }
@@ -310,7 +310,7 @@ fn simulate_thermal() -> Result<(), Error> {
         let plan = match call.arg("heat_w")? {
             position @ Value::Int(_) => plans.of(scenario)[position.as_usize()?].clone(),
             heat => {
-                let mut plan = Plan::idle(problem);
+                let mut plan = Plan::idle(problem).expect("the arrays of a small problem");
                 plan.thermal_heat_w = heat.to_ndarray_f64()?;
                 plan
             }
@@ -322,6 +322,23 @@ fn simulate_thermal() -> Result<(), Error> {
             call.arg("start_slot")?.as_usize()?,
             start.as_ref(),
         );
+        report.add(compare_outcome(
+            call,
+            actual.map(|result| thermal_result_value(&result)),
+        ));
+        Ok(())
+    })
+}
+
+#[test]
+fn simulate_thermal_from() -> Result<(), Error> {
+    let mut scenarios = Scenarios::load()?;
+    replay("kernel/simulate/simulate_thermal_from", |call, report| {
+        let problem = scenarios.of(call)?;
+        let plan = Plan::idle(problem).expect("the arrays of a small problem");
+        let start = optional_thermal_start(call.arg("start")?)?;
+        let start_slot = two_to(call.arg("power")?, call.arg("more")?.as_i64()?)?;
+        let actual = simulate::simulate_thermal(problem, &plan, start_slot, start.as_ref());
         report.add(compare_outcome(
             call,
             actual.map(|result| thermal_result_value(&result)),

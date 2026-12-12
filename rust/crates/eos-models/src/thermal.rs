@@ -31,8 +31,8 @@
 //! here, with one field per entry.
 
 use eos_numeric::pyfmt::shape_repr;
-use eos_numeric::unchecked::{Unchecked, UncheckedMut};
-use eos_numeric::{NdArray, np, py};
+use eos_numeric::unchecked::{Predecessor, Unchecked, UncheckedMut};
+use eos_numeric::{NdArray, njit, np, py};
 
 use crate::error::{Error, compiled_ints, numpy_index, signed};
 
@@ -776,8 +776,8 @@ impl ThermalParams {
             (rates[0], extras[0] * share)
         } else {
             (
-                np::interp(heat_w, &heat, &rates),
-                np::interp(heat_w, &heat, &extras),
+                np::interp(heat_w, &heat, &rates)?,
+                np::interp(heat_w, &heat, &extras)?,
             )
         };
         let exponent = -rate * share * self.slot_hours[slot];
@@ -870,7 +870,11 @@ fn broadcast_length(operands: &[Option<usize>]) -> Result<usize, Error> {
 /// # Errors
 ///
 /// See [`Error`]: a slot or a count outside the tables. The last point is read at
-/// `count - 1` without a check.
+/// `count - 1` without a check: a count of 0 or less counts from the end of the row, and
+/// so does a count of `i64::MIN`, whose `count - 1` does not fit 64 bits (the last column
+/// of the row, see [`Predecessor`]). With that count the loop over the points does not end
+/// at the count either (see [`njit::range`]): it takes the points of the row in their
+/// order, like a count of the row's width.
 pub fn base_electric_w(
     op_heat: &NdArray<f64>,
     op_electric: &NdArray<f64>,
@@ -878,9 +882,9 @@ pub fn base_electric_w(
     slot: usize,
     heat_w: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[slot])?;
     let op_heat: Unchecked<'_, f64, 2> = Unchecked::of("op_heat", op_heat)?;
     let op_electric: Unchecked<'_, f64, 2> = Unchecked::of("op_electric", op_electric)?;
+    compiled_ints(&[slot])?;
     let op_count = Unchecked::slice("op_count", op_count);
     if heat_w <= RUN_TOLERANCE_W {
         return Ok(0.0);
@@ -889,8 +893,10 @@ pub fn base_electric_w(
     if count == 0 {
         return Ok(-1.0);
     }
+    // `count - 1` as compiled code indexes with it, also for a count of `i64::MIN`.
+    let last_point = Predecessor(count);
     let first = op_heat.get([slot, 0])?;
-    let last = op_heat.get((slot, count - 1))?;
+    let last = op_heat.get((slot, last_point))?;
     if heat_w > last + RUN_TOLERANCE_W {
         return Ok(-1.0);
     }
@@ -902,9 +908,11 @@ pub fn base_electric_w(
         return Ok(op_electric.get([slot, 0])?);
     }
     if heat_w >= last {
-        return Ok(op_electric.get((slot, count - 1))?);
+        return Ok(op_electric.get((slot, last_point))?);
     }
-    for point in 1..count {
+    // `range(1, count)` of compiled code: for a count of `i64::MIN` it does not end, and
+    // the loop walks the row (and what follows it) until a point holds the heat.
+    for point in njit::range(1, count) {
         let upper = op_heat.get((slot, point))?;
         if heat_w <= upper {
             let lower = op_heat.get((slot, point - 1))?;
@@ -919,36 +927,65 @@ pub fn base_electric_w(
                     * (op_electric.get((slot, point))? - op_electric.get((slot, point - 1))?));
         }
     }
-    Ok(op_electric.get((slot, count - 1))?)
+    Ok(op_electric.get((slot, last_point))?)
 }
 
 /// The arrays of [`ThermalArrays`] as compiled code reads them.
+///
+/// numba fixes the number of dimensions of an array where a function indexes it, also in
+/// the functions it calls, and not for a member of the `data` tuple that the function only
+/// hands on or leaves alone. So each compiled function checks the arrays it reads
+/// (measured for every array and 0 to 5 dimensions, numba 0.68.1):
+///
+/// - `heat_share`: the operating heat.
+/// - `thermal_electric_wh`: the operating heat and the electric table.
+/// - `electric_within_limit`: none.
+/// - `thermal_step` and `run_thermal`: all of them.
 struct ThermalViews<'a> {
-    a: Unchecked<'a, f64, 3>,
-    b: Unchecked<'a, f64, 2>,
-    e: Unchecked<'a, f64, 2>,
     outdoor: Unchecked<'a, f64, 1>,
     hours: Unchecked<'a, f64, 1>,
-    op_heat: Unchecked<'a, f64, 2>,
-    op_electric: Unchecked<'a, f64, 2>,
     op_count: Unchecked<'a, i64, 1>,
     fixed_w: Unchecked<'a, f64, 1>,
 }
 
 impl<'a> ThermalViews<'a> {
+    /// Returns the views of the one-dimensional arrays, which have their dimension by
+    /// their type.
+    fn of(data: &ThermalArrays<'a>) -> Self {
+        Self {
+            outdoor: Unchecked::slice("data[D_OUTDOOR]", data.outdoor),
+            hours: Unchecked::slice("data[D_HOURS]", data.hours),
+            op_count: Unchecked::slice("data[D_OP_COUNT]", data.op_count),
+            fixed_w: Unchecked::slice("data[D_FIXED_W]", data.fixed_w),
+        }
+    }
+}
+
+/// Returns the operating heat of a device as compiled code reads it.
+fn op_heat_of<'a>(data: &ThermalArrays<'a>) -> Result<Unchecked<'a, f64, 2>, Error> {
+    Ok(Unchecked::of("data[D_OP_HEAT]", data.op_heat)?)
+}
+
+/// Returns the electric table of a device as compiled code reads it.
+fn op_electric_of<'a>(data: &ThermalArrays<'a>) -> Result<Unchecked<'a, f64, 2>, Error> {
+    Ok(Unchecked::of("data[D_OP_ELECTRIC]", data.op_electric)?)
+}
+
+/// The matrices of the room model as compiled code reads them.
+struct DynamicsViews<'a> {
+    a: Unchecked<'a, f64, 3>,
+    b: Unchecked<'a, f64, 2>,
+    e: Unchecked<'a, f64, 2>,
+}
+
+impl<'a> DynamicsViews<'a> {
     /// Returns the views; an array of another number of dimensions is an error, as numba
-    /// refuses the call.
+    /// refuses the call of a function that reads the matrices.
     fn of(data: &ThermalArrays<'a>) -> Result<Self, Error> {
         Ok(Self {
             a: Unchecked::of("data[D_A]", data.a)?,
             b: Unchecked::of("data[D_B]", data.b)?,
             e: Unchecked::of("data[D_E]", data.e)?,
-            outdoor: Unchecked::slice("data[D_OUTDOOR]", data.outdoor),
-            hours: Unchecked::slice("data[D_HOURS]", data.hours),
-            op_heat: Unchecked::of("data[D_OP_HEAT]", data.op_heat)?,
-            op_electric: Unchecked::of("data[D_OP_ELECTRIC]", data.op_electric)?,
-            op_count: Unchecked::slice("data[D_OP_COUNT]", data.op_count),
-            fixed_w: Unchecked::slice("data[D_FIXED_W]", data.fixed_w),
         })
     }
 }
@@ -961,15 +998,18 @@ impl<'a> ThermalViews<'a> {
 /// # Errors
 ///
 /// See [`Error`]: a slot outside the arrays, or an operating table without a column.
+/// `TypingError` for an operating heat of another number of dimensions than two; the
+/// other arrays of `data` are not read and can have any.
 pub fn heat_share(data: &ThermalArrays<'_>, slot: usize, heat_w: f64) -> Result<f64, Error> {
+    let op_heat = op_heat_of(data)?;
     compiled_ints(&[slot])?;
-    let views = ThermalViews::of(data)?;
+    let views = ThermalViews::of(data);
     if views.op_count.get(slot)? == 0 || heat_w <= RUN_TOLERANCE_W {
         return Ok(0.0);
     }
     // The divisor is at least the tolerance or NaN.
     Ok(py::min(
-        heat_w / py::max(views.op_heat.get([slot, 0])?, RUN_TOLERANCE_W),
+        heat_w / py::max(op_heat.get([slot, 0])?, RUN_TOLERANCE_W),
         1.0,
     ))
 }
@@ -991,15 +1031,19 @@ pub fn heat_share(data: &ThermalArrays<'_>, slot: usize, heat_w: f64) -> Result<
 ///
 /// See [`Error`]: a slot outside the arrays. The electric power of the first operating
 /// point is read in every call, also without heat: for an operating table without a
-/// column that is outside the array ([`Error::Undefined`]).
+/// column that is outside the array ([`Error::Undefined`]). `TypingError` for an operating
+/// heat or an electric table of another number of dimensions than two; the matrices of
+/// the room model are not read and can have any.
 pub fn thermal_electric_wh(
     data: &ThermalArrays<'_>,
     slot: usize,
     heat_w: f64,
     previous_share: f64,
 ) -> Result<(f64, bool), Error> {
+    op_heat_of(data)?;
+    let op_electric = op_electric_of(data)?;
     compiled_ints(&[slot])?;
-    let views = ThermalViews::of(data)?;
+    let views = ThermalViews::of(data);
     let mut base = base_electric_w(data.op_heat, data.op_electric, data.op_count, slot, heat_w)?;
     let supported = base >= 0.0;
     if !supported {
@@ -1015,7 +1059,7 @@ pub fn thermal_electric_wh(
     let mut energy = power * views.hours.get(slot)?;
     let ramp = py::max(share - previous_share, 0.0);
     // The compressor starts at its first operating point.
-    let start_w = views.op_electric.get([slot, 0])?;
+    let start_w = op_electric.get([slot, 0])?;
     energy += ramp * (scalars[S_STARTUP_WH] + scalars[S_WARMUP_S] / 3600.0 * start_w);
     Ok((energy, supported))
 }
@@ -1031,7 +1075,8 @@ pub fn thermal_electric_wh(
 ///
 /// # Errors
 ///
-/// See [`Error`]: a slot outside the hours.
+/// See [`Error`]: a slot outside the hours. The function reads no array of several
+/// dimensions, so those of `data` can have any number of them.
 pub fn electric_within_limit(
     data: &ThermalArrays<'_>,
     slot: usize,
@@ -1039,7 +1084,7 @@ pub fn electric_within_limit(
     energy_wh: f64,
 ) -> Result<bool, Error> {
     compiled_ints(&[slot])?;
-    let views = ThermalViews::of(data)?;
+    let views = ThermalViews::of(data);
     if heat_w <= RUN_TOLERANCE_W {
         return Ok(true);
     }
@@ -1071,15 +1116,18 @@ pub fn thermal_step(
     previous_share: f64,
     out_temperature: &mut [f64],
 ) -> Result<(f64, bool), Error> {
+    let dynamics = DynamicsViews::of(data)?;
+    op_heat_of(data)?;
+    op_electric_of(data)?;
     compiled_ints(&[slot])?;
-    let views = ThermalViews::of(data)?;
+    let views = ThermalViews::of(data);
     let mut out_temperature = UncheckedMut::slice("out_temperature", out_temperature);
     let outdoor = views.outdoor.get(slot)?;
     let states = temperature.len();
     for i in 0..states {
-        let mut value = views.b.get([slot, i])? * heat_w + views.e.get([slot, i])? * outdoor;
+        let mut value = dynamics.b.get([slot, i])? * heat_w + dynamics.e.get([slot, i])? * outdoor;
         for (j, &state) in temperature.iter().enumerate() {
-            value += views.a.get([slot, i, j])? * state;
+            value += dynamics.a.get([slot, i, j])? * state;
         }
         out_temperature.set(i, value)?;
     }
@@ -1121,10 +1169,12 @@ pub fn run_thermal(
     electric_wh: &mut [f64],
     share: &mut [f64],
 ) -> Result<usize, Error> {
-    compiled_ints(&[start_slot])?;
-    ThermalViews::of(data)?;
+    DynamicsViews::of(data)?;
+    op_heat_of(data)?;
+    op_electric_of(data)?;
     let mut temperatures: UncheckedMut<'_, f64, 2> =
         UncheckedMut::of("temperatures", temperatures)?;
+    compiled_ints(&[start_slot])?;
     let mut electric_wh = UncheckedMut::slice("electric_wh", electric_wh);
     let mut share = UncheckedMut::slice("share", share);
     let states = temperature0.len();
@@ -1192,9 +1242,9 @@ pub fn comfort_hours(
     under_weight: &NdArray<f64>,
     out: &mut [f64],
 ) -> Result<(), Error> {
-    compiled_ints(&[start_slot])?;
     let temperatures: Unchecked<'_, f64, 2> = Unchecked::of("temperatures", temperatures)?;
     let under_weight: Unchecked<'_, f64, 2> = Unchecked::of("under_weight", under_weight)?;
+    compiled_ints(&[start_slot])?;
     let comfort_min = Unchecked::slice("comfort_min", comfort_min);
     let comfort_max = Unchecked::slice("comfort_max", comfort_max);
     let protection_min = Unchecked::slice("protection_min", protection_min);

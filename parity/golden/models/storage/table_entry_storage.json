@@ -1,0 +1,58 @@
+{
+ "format": "eos-golden/1",
+ "case": "models/storage/table_entry_storage",
+ "function": "parity.targets.modelsstorage:table_entry_storage",
+ "description": "A storage of 2**63 after the function was compiled for signed ints: the int does not fit, OverflowError. With tables of two dimensions numba compiles the function again and fails at that, before it converts the int: TypingError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "tables of three dimensions",
+   "args": {
+    "tables": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}},
+    "power": 63,
+    "table": 0,
+    "index": 0
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too big to convert"
+   }
+  },
+  {
+   "label": "tables of two dimensions",
+   "args": {
+    "tables": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+    "power": 63,
+    "table": 0,
+    "index": 0
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  }
+ ]
+}

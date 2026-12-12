@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/storage/levels_with_steps",
  "function": "akkudoktoreos.devices.models.storage:levels_with_steps",
- "description": "No step, steps between the levels, on the levels (within 1e-9 and just outside), above the highest level, negative, 0 (division by zero), NaN and tiny (the count is infinite), no positive level, no charge power, levels in no order, and random steps of numpy default_rng(20261215). Then steps whose multiples are ints beyond 2^53, 2^63 and 2^64, where numpy changes the type of the array of multiples, lengths that np.arange refuses or takes for none, an infinite step, a single rate that is NaN, and 16777217 multiples that are all levels.",
+ "description": "No step, steps between the levels, on the levels (within 1e-9 and just outside), above the highest level, negative, 0 (division by zero), NaN and tiny (the count is infinite), no positive level, no charge power, levels in no order, and random steps of numpy default_rng(20261215). Then steps whose multiples are ints beyond 2^53, 2^63 and 2^64, where numpy changes the type of the array of multiples, lengths that np.arange refuses or takes for none, an infinite step, a single rate that is NaN, 16777217 multiples that are all levels, and several rates of which one is NaN with a step that fails whatever the order of the rates is.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -6583,6 +6583,249 @@
     {"$f64": "46293e5939a08cea", "repr": "1e+30"},
     {"$f64": "46293e5939a08cec", "repr": "1.0000000000000003e+30"}
    ]
+  },
+  {
+   "label": "a NaN and one positive rate, step 0",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "a NaN and one positive rate, step NaN",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "a NaN and one positive rate, a tiny step",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "00000000000007e8", "repr": "1e-320"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "a NaN and two positive rates, step 0",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "a NaN and three positive rates, step NaN",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fd0000000000000", "repr": "0.25"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "7ff8000000000000", "repr": "nan"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "a NaN and two positive rates, a tiny step",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "00000000000007e8", "repr": "1e-320"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "a NaN, a finite and an infinite rate, an infinite step",
+   "args": {
+    "storage": {
+     "capacity_wh": {"$f64": "40c3880000000000", "repr": "10000.0"},
+     "initial_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "min_soc_pct": {"$f64": "0000000000000000", "repr": "0.0"},
+     "max_soc_pct": {"$f64": "4059000000000000", "repr": "100.0"},
+     "charging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "discharging_efficiency": {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+     "max_charge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "max_discharge_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"},
+     "lcos_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+     "charge_rates": [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "7ff0000000000000", "repr": "inf"}
+     ],
+     "peak_shaving": false,
+     "charge_power_step_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "charge_power_limit_w_by_soc": null,
+     "discharge_power_limit_w_by_soc": null,
+     "charging_efficiency_curve": null,
+     "discharging_efficiency_curve": null,
+     "is_vehicle": false,
+     "available": null,
+     "discharge_floor_pct": null,
+     "full_charge_hold_slots": 0
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
   }
  ]
 }

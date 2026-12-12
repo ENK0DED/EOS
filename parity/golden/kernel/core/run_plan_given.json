@@ -1,0 +1,282 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/core/run_plan_given",
+ "function": "parity.targets.kernelcore:run_plan_given",
+ "description": "Direct calls with arrays of another number of dimensions than the problem gives, and with a start slot of 2**63. The availability of the storages with a dimension more: the reference compares a part of it with 0, and of an array numba takes the truth value, which is that of its element if it has one and else the ValueError of numpy; without a vehicle it is not looked at. Storage tables of two dimensions fail the compilation (TypingError), also together with a start slot that does not fit a signed int; with the dimensions of the problem that start slot is an OverflowError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [1, 3], "b64": "AgAAAAAAAAASAAAAAAAAAAsAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [11, 24], "zlib": "eNpjYAABkQMMo/QoPUqP0qP0KD1Kj9JE0gCVrdqh"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24], "zlib": "eNpjYAABkQMMo/QoPUqP0qP0KD2EaADWN7Lh"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24], "zlib": "eNpjYAABFQcwxSByYEjSDuuHtvtH6VF6lB6lR2mSaQAF9bLM"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAJqZmZmZmdk/AAAAAAAAAABmZmZmZmbmPwAAAAAAAAAA"}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA4D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAAAA"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAAAA"}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [11, 6], "zlib": "eNpjYAABkQMMo/QoDaQBw7k2qQ=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [1, 9, 6], "zlib": "eNpjYAABkQMMo/SQoAE9Kyy5"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [11, 6], "zlib": "eNqLb3wdkLQ436Hk0n136ekVDpGhXK+tM5Y6LL3px+KfXungtaj96YHsqQ78WerzshrrHBgIACEWDyujU6sclAtt1UOTSzDUr7Vdw1ZtOR9V3KHf4QHj0rrFG3wx1F/7tOhFZsJVexhf08p2m3HCKfvEVc3GAhrd9oTc0+ITeuJBzkV7Kc65ncdaZ9kvWWzVecPR0eHGH8spyZe9HGIv+AmulihxyCjwv+NTmO/g77q/LpAhzmGJUUHVlwxDgv4dGBCwF0Ib2KKKJ9ii0qQDAIOeTGU="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [1, 9, 6], "zlib": "eNpjYAABPwevJ5zHzxn7OHjoz0wvyfB0OMic/MRLIsDByVOA9enNUIetMXfa78yMcAArP7DJYZ1emk3igo0OUtX1jRMPrXfYeKR6bqzcFofJ0SFucQG7HR4VX14ZfGAfRD0SqFv8t/S453yH2ucZ8j2xCyDyDv0OIl33Q1YqJWGob2FYwz27Y7bDyoU7SmadnQORb+h2qGdX7hZ9He+gIjrX8s3PQgd+ofRd7R+rHZ4dLzfs12h14KmWiHSN/2Z/8WrieUbLpfYw8+IbXwckLc53KLl03116eoXDmqXFtZPmNTkwdItO+7/+sz1DgvlV7rWLyFaPDhwupgbm+wig+hcIcPl3re0atmrL+ajiwPCBMQE9iYSa"}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "n9auIuK04T8WHe8wPRXTPyiQbhSHVNA/j/g9VU71iEAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}}
+ },
+ "calls": [
+  {
+   "label": "pvonly: the availability with a last dimension of 1",
+   "args": {
+    "scenario": "pvonly",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 24, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAIAq1EA="}},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 24], "zlib": "eNqb6XzEwOJRtUPmg3kqMpo1Du+OanOa3lzi0GJ/PldOdoLDtYblcuUrNjhMMHovXb1vvcOcZRICtkeKHC4uq+T8kNzgsOxIsKlrf7HDrovzWKKeNTvkKK5aF2Ne4FAhcaJqwqvtDhmTDFPO3JrosP3tdb/8NRscogprr3npb3B48dBaJrqs3kHZw3Vek1Cxw9cTdnOY/lU5aBucKhGpX+hgt8nkdffiToffu/2ttuuUOQjO5d77/l6Nw8nzQteEPQoc4jTP39hUVOLAAAVHeOccnJ/U7rCBP/FXaHooRLxjscOJbSvKi3ZUOETM5M3zzqyEi6PTm5n4vUqmdDqseBX4+9iK2Q4MHDJVS7Qe2zN8OCjH0iZtzUAjMBMa/hsszq0SWuroMO0rl6Vf/xwHBhFT5jfPP9mLZLUGP/re57DkwsvEbu5uuH8ZOKbkTt1yxx7G/cFvylXhHeLA4OC/Pyb3rf2ifVE7u89spnn4Lwi0rBNq2Ggfue3CrN82JfaZn6XudR24bO9cO/m/2W5Ne4ODqe95zI/by8Ytj17CeRLu3gNHFs3cnCwP58883py8dul0+0TWKd84TI3tuXjkJRf+/mNfybzUp0L8pv2tw99irnd8t+fp98s84/3VPiBI06hD75C9byXLupXmu+3L2IIMomsO2f9189mykPGJvefGc0xvXY/b5wp3Ld8Yv83+YNo0P/lZe+zVJ0W8n+a7zL7+ec/pstfr4fa/V7945332Onsf3fpLTDeq7WcfUdhQlHHSPu1QjrmfyAL7KJH+46HtC+Di6HQ606PijMUb7C/mK89b/veg/d5HPDwM7zns6zRd07ifO1ox0BnMMDvju/REGyS9KJTD6XvvdOZa2qxzeLDWplw1vcEhKnziK7M5qx2wGgLTh85HF6c2cJgPMd+h3mFAzKGW/UMZmB8zyYurxfB/xLWfuz/smwRPP9f4Vm/S65k0xMOpYO+gdh65+Y4O+RcAh6J7Xw=="}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24], "zlib": "eNpjYAABFQcGArQxCAQbOaSnAcEyK6Lps2eAoMYRTqeBxV0h5l7wpA7tsJ44etEeCH3pCGl08GlU+tUFMN2gdYUqNEHwYo0DCk0sQFdPrjmUApZVDig0qfooNWcUjIJRMCwBAALhZGw="}},
+    "totals": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "a0ggmd4rHUCr78NSaxLyP4BMb8RDpxhA1h9AzhiGxEAAAAAAAAAAAO9kutsma6pA"}}
+   }
+  },
+  {
+   "label": "pvonly: the availability with a last dimension of 2",
+   "args": {
+    "scenario": "pvonly",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 24, 2], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"
+   },
+   "after": {
+    "device": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "pvonly: the availability with a last dimension of 0",
+   "args": {
+    "scenario": "pvonly",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 24, 0], "b64": ""}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The truth value of an empty array is ambiguous. Use `array.size > 0` to check that an array is not empty."
+   },
+   "after": {
+    "device": {"$shared": "s5"}
+   }
+  },
+  {
+   "label": "small: the availability with a last dimension of 1",
+   "args": {
+    "scenario": "small",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 6, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}},
+    "plan_grid_charge": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "plan_pv_charge": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "plan_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "series": {"$shared": "s10"},
+    "device": {"$shared": "s11"},
+    "totals": {"$shared": "s4"}
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "series": {"$shared": "s12"},
+    "device": {"$shared": "s13"},
+    "totals": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "small: the availability with a last dimension of 2",
+   "args": {
+    "scenario": "small",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 6, 2], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}},
+    "plan_grid_charge": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "plan_pv_charge": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "plan_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "series": {"$shared": "s10"},
+    "device": {"$shared": "s11"},
+    "totals": {"$shared": "s4"}
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "series": {"$shared": "s12"},
+    "device": {"$shared": "s13"},
+    "totals": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "small: the availability with a last dimension of 0",
+   "args": {
+    "scenario": "small",
+    "given": {
+     "s_available": {"$nd": {"dtype": "<f8", "shape": [1, 6, 0], "b64": ""}}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAADAskA="}},
+    "plan_grid_charge": {"$shared": "s6"},
+    "plan_discharge_limit": {"$shared": "s7"},
+    "plan_pv_charge": {"$shared": "s8"},
+    "plan_export": {"$shared": "s9"},
+    "plan_vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+    "plan_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "series": {"$shared": "s10"},
+    "device": {"$shared": "s11"},
+    "totals": {"$shared": "s4"}
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAv0A="}},
+    "series": {"$shared": "s12"},
+    "device": {"$shared": "s13"},
+    "totals": {"$shared": "s14"}
+   }
+  },
+  {
+   "label": "pvonly: storage tables of two dimensions",
+   "args": {
+    "scenario": "pvonly",
+    "given": {
+     "s_tables": {"$shared": "s15"}
+    },
+    "start_power": null,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "pvonly: a start slot of 2**63",
+   "args": {
+    "scenario": "pvonly",
+    "given": {},
+    "start_power": 63,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "int too big to convert"
+   }
+  },
+  {
+   "label": "pvonly: a start slot of 2**63 and storage tables of two dimensions",
+   "args": {
+    "scenario": "pvonly",
+    "given": {
+     "s_tables": {"$shared": "s15"}
+    },
+    "start_power": 63,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s0"},
+    "plan_starts": {"$shared": "s1"},
+    "series": {"$shared": "s2"},
+    "device": {"$shared": "s3"},
+    "totals": {"$shared": "s4"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  }
+ ]
+}

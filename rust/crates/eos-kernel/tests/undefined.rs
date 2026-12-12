@@ -41,6 +41,52 @@ fn idle_batch(problem: &PlanningProblem, count: usize) -> [NdArray<f64>; 5] {
     ]
 }
 
+/// Arrays that numpy and numba accept by their dimensions and that take more memory than
+/// a machine has: Python raises MemoryError on the machine of the golden cases, and what
+/// it does elsewhere depends on that machine. The sizes numpy and numba refuse themselves
+/// are recorded (`kernel/problem/idle_cycles`, `kernel/core/run_batch_given`).
+#[test]
+fn arrays_of_more_memory_than_the_bound_are_undefined() -> Result<(), eos_parity::Error> {
+    let memory = |result: Result<(), Error>, shape: &str| match result {
+        Err(Error::Undefined(text)) => assert!(
+            text.contains(&format!("an array of shape {shape} takes")),
+            "{text:?} does not name {shape}"
+        ),
+        other => panic!("expected Undefined for {shape}, got {other:?}"),
+    };
+    let scenarios = Scenarios::load()?;
+    // 2^57 cycles of the appliance of the problem house: start slots of 2^60 bytes.
+    let mut args = scenarios.args("house")?;
+    args.appliance_cycles = vec![1 << 57];
+    let problem = PlanningProblem::new(args).expect("any number of cycles is a problem");
+    memory(Plan::idle(&problem).map(|_| ()), "(1, 144115188075855872)");
+    // Storage fields of 2^40 rows without a column: run_batch makes the results of one
+    // plan for that many storages.
+    let bare = PlanningProblem::new(scenarios.args("bare")?).expect("a recorded problem");
+    let inputs = simulate::kernel_arguments(&bare, None).expect("the arrays of the problem");
+    let fields = NdArray::filled(&[1 << 40, 0], 0.0);
+    let inputs = core::KernelInputs {
+        s_fields: &fields,
+        ..inputs
+    };
+    let empty = NdArray::filled(&[0, 0, 1], 0.0);
+    let starts = NdArray::filled(&[0, 0, 1], -1);
+    let plans = BatchPlanArrays {
+        plans_grid_charge: &empty,
+        plans_discharge_limit: &empty,
+        plans_pv_charge: &empty,
+        plans_export: &empty,
+        plans_vehicle_charge: &empty,
+        plans_starts: &starts,
+    };
+    let mut totals = NdArray::filled(&[0, N_TOTALS], 0.0);
+    memory(
+        core::run_batch(&[], &inputs, &plans, &mut totals),
+        "(1099511627776, 9, 1)",
+    );
+    Ok(())
+}
+
 /// A load of NaN makes the index of the discharging efficiency the smallest int. With a
 /// vehicle behind the battery that lands on the vehicle's first table (the recorded
 /// scenario `spillnext`); without one it lands behind the tables of the problem.
@@ -50,7 +96,14 @@ fn a_table_read_behind_the_last_storage_is_undefined() -> Result<(), eos_parity:
     let mut args = scenarios.args("spillnext")?;
     args.vehicles.clear();
     let problem = PlanningProblem::new(args).expect("a problem the reference builds");
-    let result = simulate::simulate(&problem, &Plan::idle(&problem), 0, None, None, None);
+    let result = simulate::simulate(
+        &problem,
+        &Plan::idle(&problem).expect("the arrays of a small problem"),
+        0,
+        None,
+        None,
+        None,
+    );
     assert_undefined(
         result,
         "reads tables[0, 3, -9223372036854775808] of shape (1, 4, 101)",
@@ -111,7 +164,7 @@ fn a_start_state_of_too_many_temperatures_is_undefined() -> Result<(), eos_parit
     let states = start.temperature_c[0].len();
     let rows = problem.slots() + 1;
     start.temperature_c[0].extend(vec![20.0; rows * states]);
-    let plan = Plan::idle(problem);
+    let plan = Plan::idle(problem).expect("the arrays of a small problem");
     let result = simulate::simulate_thermal(problem, &plan, 0, Some(&start));
     assert_undefined(
         result,
@@ -131,7 +184,7 @@ fn a_start_state_of_too_many_temperatures_is_undefined() -> Result<(), eos_parit
 fn a_heat_row_longer_than_the_horizon_is_undefined() -> Result<(), eos_parity::Error> {
     let mut scenarios = Scenarios::load()?;
     let problem = scenarios.problem("heated")?;
-    let mut plan = Plan::idle(problem);
+    let mut plan = Plan::idle(problem).expect("the arrays of a small problem");
     plan.thermal_heat_w = NdArray::filled(&[problem.thermal.len(), problem.slots() + 1], 0.0);
     let start = ThermalStart {
         temperature_c: simulate::initial_thermal_state(problem).temperature_c,

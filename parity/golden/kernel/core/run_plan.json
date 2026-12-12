@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/core/run_plan",
  "function": "parity.targets.kernelcore:run_plan",
- "description": "Direct calls on the problems of kernelscenarios, without the electricity of thermal devices: from slot 0 with an AC export ceiling, from a later slot, with a reference state per slot, a problem without battery, a single slot; and failures by a division by zero (the results hold what was written before): a discharging efficiency of 0, a slot duration of 0; a first slot of no length does not fail.",
+ "description": "Direct calls on the problems of kernelscenarios, without the electricity of thermal devices: from slot 0 with an AC export ceiling, from a later slot, with a reference state per slot, a problem without battery, a single slot; and failures by a division by zero (the results hold what was written before): a discharging efficiency of 0, a slot duration of 0; a first slot of no length does not fail. Then results of more dimensions than the reference makes (each value is written to every element of its part: a series of shape (11, 1, 2) gets it twice) and of fewer (TypingError, nothing is written).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -47,7 +47,12 @@
   "s16": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
   "s17": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
   "s18": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "//////////8="}},
-  "s19": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAD4fw=="}}
+  "s19": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAA+H8AAAAAAAD4fw=="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/AAAAAAAA8L8AAAAAAADwvwAAAAAAAPC/"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAAAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8D8AAAAAAAAAAAAAAAAAAAAA"}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [1, 3], "b64": "FwAAAAAAAAAKAAAAAAAAAAMAAAAAAAAA"}},
+  "s23": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "mBIaSKePIUBNkmoFBnnoP3Npw+cWCCBA6Xqnf89exEAAAAAAAAAAAHqir0IDfJxA"}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24], "zlib": "eNpjYAABkQMMo/QoPUqP0qP0KD2EaADWN7Lh"}}
  },
  "calls": [
   {
@@ -394,6 +399,132 @@
     "series": {"$nd": {"dtype": "<f8", "shape": [11, 47], "zlib": "eNrtlXs01GkYx2WT0rbZLJLacUmpULq4xMz7uKwIa9yHJmblMmWRS8wYl9+4jCGVEXLpIink1qhBiiRKbLEupYS0lMoK5ZY0+8ey53D2bPvHnrY/fP75nuc5z/uc7/O+73lfeiO2/IUjBlJH2+tstcJB0Of2QZ4RBuYuzwI4TRgI4bLWBvCZMKTXTnytTQPg9+RVeYSCwf3bjq3S/jDhVrOgVZQJZ4KFdXVKaHDDVMaXyPEB3kVpXRl1OpxPOpunpcWC0dhKzWctUTDCYKwOQkFQEJsa11oXDsnPs3NP3A8AjNdz6KSxByzOiNn5spQKH6tM+jZJYcBzoasNmzChcCG+gmLmDcYp79SDJ5ggQDhwmFHiDR1x8jpx6pHgVSO3MGEDE6rEzrTeKPWF8yseNB1PCgUJh4ZXy39mgOOZm/tqVWigDAmvSI3+oN6XM9bBCgbuqaKuF/ohwDNssyiJD4U9yREPqAP+wGb3+yQkRMNK2ilRnGU4VNl826XTh0HkI56rBJMBzaqRZkppNMhtS4sS8vECI52Q1Ho8E5wVViwqSsGg+Q2/Q+ZrPzgmJMqfSA2Bbm/5/CA5DFR7uHWi4t4g8AnaOkVeB0zmA4u8HEcwKgFHV5KzVWYRaEYYOKdvz4bSt4K/ZHfHQW3vw7PmNfHgIHklwpLj98m+n5stIZPdiWqHgWA8zg/ecQkUpt7UDQ/mwa51t8QiNmeDlWRD37JtjC/O9zz/LSOe8ssmFnkj04WVP54Q3oSKr2BNnGQikoWOaA3xp4S59dfpF/U8Wcba+RfrhO0Lqwkq7akuUtImqLepCw1hO1CTWdkka6sucixM7qf8EI6iI9x5buQ4VBRVKuDsyUGGylz3/YciUbGXXWUA9QjaoFwxUGAShka6+zOzAgOQl/pxjL/ID23HtbyN02cj6oG8pkUj0chCxIMlT2UgtYiKpEu9MWjAqTDvCJ+BAh4XbBQZi0SbFpcJH6KQ0XsBvWFtvRaC6ldlHdcHNqMVfvQLdbwxwnNF1spzJVKoQ5RucLzAlSBt3CyR+ns+oawR1d99+JRQNtifNWxihzxNWhr6mhxQX5DskvHT8WjHbk7w+1uxaNBqM47vFo3Grh425/ZHoNZEZw6vLQyd7n70NkOMjgIntPa2dkWjlG/aa7Mm2KgT61kfSwpFk7/1tK9aG4Xs/eQIJeZsFKO7Ruk7MQb61Ll8cPEdCsCaUW28guLr3Z3IQUhwnQG0Ib+7KeEywQ3oifHVgwKjPJS7VIe+xb0UPRWvLUy7mYq+tPuVo3hN6qfLXIQ+3PkoLNGKau0bc1Y3N6Hd9Qkxgf4NSN80Y4049+xn892muYu7ys8SunHhht90WABRqvul6DsLaAniFnngnIDCGJxIfGzw17unYsPy0meq4jV0GzTNRPLR8CslM0rlNmBP7dx5LgYHJti+fJqrMlB05aw3brQGWkNYFOfOHqC5JdnrrydDELMrsrrYBrJ9ZKT3XraHd24KV4yX2UC61gXJJ0GWwL4qoya8wAIEbGt7w4JJoLH/WOZpazsYbOc0omorGPxVgeTcZQcnVUKKJcWtoZDqby1bbwsV2OiuVswCpqrGYwKpe0B7n+eawo8WUK8iez18CQlqQq9tLdqvC+S2ikn3NjOU7n1U1E4wEXniWMp1mXdQeWCOUkqaDuylK8Z/P24AtQaxvPP3yEAJnJLJTbcHtlqkPnOBHSTodVbfDbQBkjshw4lsA6O+pi7imBVkP77nIW9kBxrY0GWJIRIki9VYegVbQ3UG2Z/dbwt9pUupIiwSbPet569Lspr/R+aZZ57PBBH/p5Lws/PU8n+3noKfXU+Z1gNz4pn+xJl4Wq3KZ/eZyRPn+DGczsO0bsHPjmfUqXy2H9ocHwfx/zwPeU4/yhy/M3OQ8bN9Eef4J+P/fp8BP3/n/h/+AFPIhWs="}},
     "device": {"$nd": {"dtype": "<f8", "shape": [1, 9, 47], "zlib": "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"}},
     "totals": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "XBbXk+/N0j9TGd2Jv6oEQIg2YpcBUQLAA07sHqZ/qkAAAAAAAAAAAAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "bare: a series of shape (11, 1, 2), a device array without storage",
+   "args": {
+    "scenario": "bare",
+    "start_slot": 0,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "plan_vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "plan_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 1, 2], "b64": "AAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMA="}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [0, 9, 1], "b64": ""}},
+    "totals": {"$shared": "s20"},
+    "slot_soc_wh": null,
+    "rated_export_limit_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "constants": null
+   },
+   "result": null,
+   "after": {
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 1, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "totals": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "pvonly: a series of three and a device array of four dimensions",
+   "args": {
+    "scenario": "pvonly",
+    "start_slot": 0,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s21"},
+    "plan_starts": {"$shared": "s22"},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 24, 2], "zlib": "eNrtxTENAAAIA7CJwL8WpC2I4GufJmc2tm3btm3bTxc9HbVQ"}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24, 3], "zlib": "eNrtxTENAAAIA7CJwL8WpC28aGifJmc2tm3btm3btv0ujwwYvw=="}},
+    "totals": {"$shared": "s20"},
+    "slot_soc_wh": null,
+    "rated_export_limit_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "constants": null
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAECW4EA="}},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 24, 2], "zlib": "eNrt1X1MzHEcB/BzNXRUligqMYxNTrQiD93PSEieEu1OUVdTa50o0pNOd+YIJcKp5XrQwypdl+VpjO6om6bauG7tNrSy0pzocV01m7n31U9D8zCH9z+vP37f7/f3/X732fcjXCOzX9YYQwg/O069oeKckxiWW5TMedbEh69qwtPcdt2CTIOMaFVmMkxe8s4q5n4JfGZukHWC0FmXG2XUzubCXJmno2tSOLxTl2HIfM2D9LXPU9tyM+ERy6roZBMJrJnDrro8hQ9vvq3fvL9IDJkH4hQbF+mccV9aGhiic/Z614wEs3DYVeWSTh2MhmXU7E1u70NhbECwwmJcBNTc3bL8pt1hWHe7VqNeLYbyGjPF5PVh0K55GmsnPQtSyGEOzh8IsiW0cqx9ZL6pUZAo6Y5UL3SFn+YIsqG30JjjHhwFKSNlyHiyZVTTjREXTsIdfe6XeNIYSKEd6+cbjtdp1D+LfnXJCqhnEZLqX3RDqRQF5sF8n1ee/Pf+MD66sn2dNBNSjGUue6dOhzm1rX6JExIhhXvFn+isZcDxF0JTb6h0ktJr6kg74r6D0FqkWWyXZHEcPtYUtTY3F0J9r3/RNuejZtxShtbiWFV+7/MGaGQjVrQ4XIFjmvPT2uyUsFHo9ML3rCe08c1j5RjJoT/NOoXaMQk+kGUJy9i28It6qOSxi69dYmi91qGZLRQ8gUGOrIDdIZ2w3FrRLXKuhg3S7t31gh44MWlzcLV7F1Qe8mhx6PsAPaIMrxcsvQsPj91uz4qtgI+OqbkRM0qhvQVfYkCXwNDJp/JK95TDprC4drpVO5yX4v3uokcufCqkbU3wU0Hy+TlNAwuWcdYytHpsut5DyRHBrjMrL3qdCYFpspnig0FyyDRPqvQ6IYLk9cnjye6jNoYHZYuhizQhf4JpFpT7GAoSXRZBr7m2q847ey/XSvkbMjOSGOaQWFoFO3AKeIRW4gl7nY2MBcnzJQb2jIcP8uDL4pWRc/dxIXPXuTdO6YXwR/c34vdv+Rvv76eEuEoMN364+v6/Xx3yef5HbzPi+/OVkN8fhUmhhH46Bf6/0e9J2L3h7iX5o+v94xltfxtt//vd+/uD++9Hhh0Gzg=="}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24, 3], "zlib": "eNpjYAABFQcGImljEAg2IppOTwOCZVZE02fPAEGNIwadBpZ3pTsN9vYFT6LpWTOB4KcvBg2iZgoGYtBge9SCBw0NjjfrUKJpsL8d1pNGL9pDGn3pCGl08Gns9KsLA0I3aF0hiWbIvo6Vblh9CyvN8ObuoKIdpj0gicYJXqxxwErTWj2p5lAL0Nr9A+UvavmXVMCyygErTWv1pJoz2Pw72PxFLf+OglEwCkbBKBgFo2AUjIJRMAooAgAjs4h9"}},
+    "totals": {"$shared": "s23"}
+   }
+  },
+  {
+   "label": "pvonly: a series with a last dimension of 0",
+   "args": {
+    "scenario": "pvonly",
+    "start_slot": 0,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s21"},
+    "plan_starts": {"$shared": "s22"},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 24, 0], "b64": ""}},
+    "device": {"$shared": "s24"},
+    "totals": {"$shared": "s20"},
+    "slot_soc_wh": null,
+    "rated_export_limit_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "constants": null
+   },
+   "result": null,
+   "after": {
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAECW4EA="}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [1, 9, 24], "zlib": "eNpjYAABFQcGKG0MAsFGcDo9DQiWWcHps2eAoMbRIQ3MdyVIg4294AmnZ80Egp++DiBqpmAgRJ1aMNE02F3WoXAabK7DelR60R5U+tIRVDr4NIR+dYEoukHrCgrNkH0dwl99C8J/c5ck2mHaAxQaDl6sIY6PLo4LENJPrDm4zEMHLKsciOKji5NqHqnm4DJvFIyCUTCkAQC2eYLQ"}},
+    "totals": {"$shared": "s23"}
+   }
+  },
+  {
+   "label": "pvonly: a series of one dimension",
+   "args": {
+    "scenario": "pvonly",
+    "start_slot": 0,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s21"},
+    "plan_starts": {"$shared": "s22"},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11], "b64": "AAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwA=="}},
+    "device": {"$shared": "s24"},
+    "totals": {"$shared": "s20"},
+    "slot_soc_wh": null,
+    "rated_export_limit_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "constants": null
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "pvonly: a device array of two dimensions",
+   "args": {
+    "scenario": "pvonly",
+    "start_slot": 0,
+    "soc": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAABAr0A="}},
+    "plan_grid_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_pv_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+    "plan_vehicle_charge": {"$shared": "s21"},
+    "plan_starts": {"$shared": "s22"},
+    "series": {"$nd": {"dtype": "<f8", "shape": [11, 24], "zlib": "eNpjYAABkQMMo/QoPUqP0qP0KD1Kj9JE0gCVrdqh"}},
+    "device": {"$nd": {"dtype": "<f8", "shape": [1, 9], "b64": "AAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTAAAAAAAAAFMAAAAAAAAAUwAAAAAAAABTA"}},
+    "totals": {"$shared": "s20"},
+    "slot_soc_wh": null,
+    "rated_export_limit_wh": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "constants": null
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
    }
   }
  ]

@@ -13,7 +13,9 @@ use std::sync::OnceLock;
 use eos_models::Error;
 use eos_models::appliance::{ApplianceParams, pack_appliances};
 use eos_models::inverter::{InverterParams, pack_inverters};
-use eos_models::storage::{StorageParams, levels_with_steps, pack_discharge_floors, pack_storages};
+use eos_models::storage::{
+    StorageParams, levels_with_steps, pack_discharge_floors, pack_storages, rates_without_order,
+};
 use eos_models::thermal::ThermalParams;
 use eos_numeric::pyfmt::{float_repr, shape_repr};
 use eos_numeric::{NdArray, np};
@@ -296,6 +298,12 @@ impl PlanningProblem {
     /// grid import limit what [`levels_with_steps`] returns for the charge power step of a
     /// battery (its `Undefined` included).
     ///
+    /// A battery with several charge rates of which one is NaN has levels in an order that
+    /// does not follow from its values ([`rates_without_order`]), and the reference goes
+    /// on with them. So what it raises after that comes first: the exception of a battery
+    /// behind it, and of packing the storages. Only if nothing raises is the result
+    /// [`Error::Undefined`].
+    ///
     /// A failure is kept like a result: every later call returns the same error. The
     /// reference keeps only a result and builds the arrays again after a failure. For the
     /// same problem that fails again in the same way; it differs only if an array inside
@@ -310,17 +318,29 @@ impl PlanningProblem {
     /// Builds the flat arrays of the kernel.
     fn build_kernel_arrays(&self) -> Result<KernelArrays, Error> {
         let mut storages = self.batteries.clone();
+        let mut without_order = None;
         if self.grid.import_limit_w.is_some() {
             // A battery that cannot take a level falls back to the next lower one it can
             // set.
             for battery in &mut storages {
-                battery.charge_rates = levels_with_steps(battery)?;
+                match levels_with_steps(battery) {
+                    Ok(levels) => battery.charge_rates = levels,
+                    // The reference has levels in some order here and goes on. The rates
+                    // stay as they are: packing them finds the same.
+                    Err(Error::Undefined(reason)) if rates_without_order(&battery.charge_rates) => {
+                        without_order.get_or_insert(Error::Undefined(reason));
+                    }
+                    Err(error) => return Err(error),
+                }
             }
         }
         storages.extend(self.vehicles.iter().cloned());
         let packed = pack_storages(&storages, self.slot_duration_h, self.slots())?;
+        if let Some(no_order) = without_order {
+            return Err(no_order);
+        }
         let inverters = pack_inverters(&self.inverters);
-        let appliances = pack_appliances(&self.appliances, self.slots());
+        let appliances = pack_appliances(&self.appliances, self.slots())?;
         let table = load_table();
         let constants = vec![
             self.slot_duration_h,
@@ -339,7 +359,7 @@ impl PlanningProblem {
             .collect();
         Ok(KernelArrays {
             constants,
-            storage_floor: pack_discharge_floors(&storages, self.slots()),
+            storage_floor: pack_discharge_floors(&storages, self.slots())?,
             storage_fields: packed.fields,
             storage_tables: packed.tables,
             storage_rates: packed.rates,
@@ -421,20 +441,27 @@ impl Plan {
     /// Returns the plan that lets batteries discharge and charge from PV, nothing else.
     ///
     /// Port of `problem.py:Plan.idle`.
-    #[must_use]
-    pub fn idle(problem: &PlanningProblem) -> Self {
+    ///
+    /// # Errors
+    ///
+    /// `ValueError` of numpy for a number of appliance cycles it has no array for: the
+    /// starts have one column per cycle of the appliance with the most ("Maximum allowed
+    /// dimension exceeded" above `i64::MAX`, "array is too big; ..." for more bytes than
+    /// that). [`Error::Undefined`] for an array of more than 2^35 bytes, see
+    /// [`Error::Undefined`].
+    pub fn idle(problem: &PlanningProblem) -> Result<Self, Error> {
         let batteries = problem.batteries.len();
         let slots = problem.slots();
         let cycles = problem.appliance_cycles.iter().copied().max().unwrap_or(1);
-        Self {
-            battery_grid_charge: NdArray::filled(&[batteries, slots], 0.0),
-            battery_discharge_limit: NdArray::filled(&[batteries, slots], 1.0),
-            battery_pv_charge: NdArray::filled(&[batteries, slots], 1.0),
-            battery_export: NdArray::filled(&[batteries, slots], 0.0),
-            vehicle_charge: NdArray::filled(&[problem.vehicles.len(), slots], 0.0),
-            appliance_starts: NdArray::filled(&[problem.appliances.len(), cycles], -1),
-            thermal_heat_w: NdArray::filled(&[problem.thermal.len(), slots], 0.0),
-        }
+        Ok(Self {
+            battery_grid_charge: NdArray::try_filled(&[batteries, slots], 0.0)?,
+            battery_discharge_limit: NdArray::try_filled(&[batteries, slots], 1.0)?,
+            battery_pv_charge: NdArray::try_filled(&[batteries, slots], 1.0)?,
+            battery_export: NdArray::try_filled(&[batteries, slots], 0.0)?,
+            vehicle_charge: NdArray::try_filled(&[problem.vehicles.len(), slots], 0.0)?,
+            appliance_starts: NdArray::try_filled(&[problem.appliances.len(), cycles], -1)?,
+            thermal_heat_w: NdArray::try_filled(&[problem.thermal.len(), slots], 0.0)?,
+        })
     }
 
     /// Checks that the plan matches the problem.

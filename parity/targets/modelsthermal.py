@@ -62,6 +62,40 @@ def views(unit: thm.ThermalParams) -> dict[str, Any]:
     }
 
 
+def base_electric_w_slot(
+    op_heat: np.ndarray, op_electric: np.ndarray, op_count: np.ndarray, power: int, heat_w: float
+) -> float:
+    """Call ``thermal.base_electric_w`` with the slot ``2**power``.
+
+    A golden value holds ints of 64 bits with a sign, so the slot is given by its power.
+    Before, the function is called with slot 0 on tables of two dimensions: that compiles it
+    for signed ints, as every use by the reference does. (A first call of a fresh process
+    with a slot of 2**63 compiles it for unsigned ints instead, and returns a value.)
+    """
+    one = np.ones((1, 1))
+    thm.base_electric_w(one, one, np.ones(1, dtype=np.int64), 0, 0.0)
+    return float(thm.base_electric_w(op_heat, op_electric, op_count, 2**power, heat_w))
+
+
+def _single() -> thm.ThermalParams:
+    """Return a device of one slot, two states and one operating point of 1 W for 1 W."""
+    return thm.ThermalParams(
+        initial_temperature_c=np.zeros(2),
+        dynamics_a=np.zeros((1, 2, 2)),
+        dynamics_b=np.zeros((1, 2)),
+        dynamics_e=np.zeros((1, 2)),
+        outdoor_c=np.zeros(1),
+        slot_hours=np.ones(1),
+        comfort_min_c=np.zeros(1),
+        comfort_max_c=np.ones(1),
+        operating_heat_w=np.ones((1, 1)),
+        operating_electric_w=np.ones((1, 1)),
+        operating_count=np.ones(1, dtype=np.int64),
+        capacity_wh_per_k=np.ones(2),
+        reference_temperature_c=np.ones(2),
+    )
+
+
 def heat_range_w(unit: thm.ThermalParams, slot: int) -> Optional[tuple[float, float]]:
     """Call ``ThermalParams.heat_range_w``."""
     return unit.heat_range_w(slot)
@@ -255,7 +289,9 @@ def _params_case() -> Case:
         "models/thermal/thermal_params",
         thermal_params,
         "The constructor: devices that are valid (their fields after the validation), and "
-        "every message of the validation, alone and where two apply (the first wins).",
+        "every message of the validation, alone and where two apply (the first wins). One "
+        "valid device has no slot and operating tables of 2**60 - 1 columns, the widest "
+        "numpy has.",
     )
     for name, unit in devices().items():
         case.call(f"again: {name}", _arguments(unit))
@@ -289,6 +325,15 @@ def _params_case() -> Case:
     empty = ts.rough_thermal_arguments(SEED + 12, 0, 2, points=2)
     empty["operating_count"] = np.zeros(0, dtype=np.int64)
     case.call("valid: no slots", empty)
+    # Without a slot the operating tables have no element, and numpy takes any width whose
+    # bytes fit 63 bits: 2**60 - 1 columns of floats. No array of the device is made by
+    # that width.
+    widest = dict(empty)
+    widest["operating_heat_w"] = np.zeros((0, 2**60 - 1))
+    widest["operating_electric_w"] = np.zeros((0, 2**60 - 1))
+    widest.pop("defrost_rate_per_hour", None)
+    widest.pop("defrost_electric_w", None)
+    case.call("valid: no slots, operating tables of 2**60 - 1 columns", widest)
 
     def broken(label: str, **changes: Any) -> None:
         case.call(label, {**required, **changes})
@@ -405,8 +450,10 @@ def _defrost_cases(rng: np.random.Generator) -> list[Case]:
         "Expected defrosts: a device without rates, slots without points and barred slots, "
         "no heat, time sharing below the first point, interpolation above it, a negative "
         "rate that makes math.exp overflow, slots behind the horizon (an IndexError of numpy, "
-        "None without rates) and a first operating point whose heat is NaN (np.interp then "
-        "gives the value of the last point).",
+        "None without rates) and a first operating point whose heat is NaN: between the "
+        "points the formula of np.interp gives NaN, which numpy replaces by the value of the "
+        "points only where both have the same value (rates 1 and 1 give 1, rates 2 and 1 "
+        "give NaN); at and behind the last point the result is its value.",
     )
     case.call("no rates", units["direct"], 0, 2000.0)
     grids: dict[str, tuple[list[int], list[float]]] = {}
@@ -468,6 +515,20 @@ def _defrost_cases(rng: np.random.Generator) -> list[Case]:
     )
     for heat in (0.5, 1.0, 2.0):
         case.call(f"a first point that is NaN: heat {heat}", first_nan, 0, heat)
+    falling = np.array([[2.0, 1.0]])
+    first_nan_falling = _plain(
+        SEED + 83,
+        1,
+        2,
+        operating_heat_w=points,
+        operating_electric_w=ones,
+        defrost_rate_per_hour=falling,
+        defrost_electric_w=falling,
+    )
+    for heat in (0.5, 1.0, 2.0):
+        case.call(
+            f"a first point that is NaN, values 2 and 1: heat {heat}", first_nan_falling, 0, heat
+        )
 
     each = Case(
         "models/thermal/defrost_at_each",
@@ -514,7 +575,10 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         "Every branch on a table made by hand: no heat, no points, above the table, the "
         "chord below the first point, the points, between points, points of the same heat, a "
         "first point of 0 W, a last point that is NaN (the loop ends without a hit), a heat "
-        "that is NaN, and a count of -1 (compiled code counts the index from the end).",
+        "that is NaN, a count of -1 (compiled code counts the index from the end) and a "
+        "count of -2**63: count - 1 does not fit 64 bits, and compiled code still counts it "
+        "from the end (it decides that by the count, not by the wrapped difference), so the "
+        "last point is the last column of the row.",
     )
     tolerance = thm.RUN_TOLERANCE_W
     for label, slot, value in (
@@ -554,6 +618,23 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         ("count -1: chord", 4, 350.0),
     ):
         base.call(label, heat, electric, count, slot, float(value))
+    lowest = np.iinfo(np.int64).min
+    for width in (1, 2, 3):
+        table = np.arange(1.0, 1.0 + 2 * width).reshape(2, width)
+        counts = np.array([1, lowest], dtype=np.int64)
+        for label, value in (
+            ("below the first point", width + 0.5),
+            ("the first point", width + 1.0),
+            ("between the first and the last point", 1.5 * width + 0.75),
+            ("the last point", 2.0 * width),
+            ("above the last point", 2.0 * width + 1.0),
+        ):
+            base.call(
+                f"count -2**63, {width} columns: {label} of the row",
+                table, 10.0 * table, counts, 1, value,
+            )  # fmt: skip
+    one = np.ones((1, 1))
+    base.call("count -2**63, one row", one, one, np.array([lowest], dtype=np.int64), 0, 1.0)
 
     base_each = Case(
         "models/thermal/base_electric_w_each",
@@ -564,7 +645,9 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         "models/thermal/heat_share",
         thm.heat_share,
         "Run time: no heat, the tolerance, below, at and above the first point, a slot "
-        "without points, a first point of 0 W, NaN.",
+        "without points, a first point of 0 W, NaN. Then arrays of another number of "
+        "dimensions: only the operating heat is indexed, with another one the compilation "
+        "fails (TypingError).",
     )
     share_each = Case(
         "models/thermal/heat_share_each",
@@ -575,7 +658,9 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         "models/thermal/thermal_electric_wh",
         thm.thermal_electric_wh,
         "Electric energy of a slot: no heat, time sharing, between points, above the table "
-        "(not supported), each with the heat pump off, half and fully running before.",
+        "(not supported), each with the heat pump off, half and fully running before. Then "
+        "arrays of another number of dimensions: the operating heat and electricity are "
+        "indexed (TypingError), the dynamics are not.",
     )
     energy_each = Case(
         "models/thermal/thermal_electric_wh_each",
@@ -586,7 +671,8 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         "models/thermal/electric_within_limit",
         thm.electric_within_limit,
         "The power limit: no heat is not checked, energies below, at and above the limit "
-        "times the hours of the slot, at the tolerance and next to it, NaN.",
+        "times the hours of the slot, at the tolerance and next to it, NaN. Then arrays of "
+        "another number of dimensions: none of them is indexed, the result is the same.",
     )
     within_each = Case(
         "models/thermal/electric_within_limit_each",
@@ -660,7 +746,41 @@ def _electric_cases(rng: np.random.Generator) -> list[Case]:
         for q in (5e-6, 2e-5, 1.0, 1500.0):
             share.call(f"first point {text}: heat {q}", zero_unit.arrays(), slot_index, q)
             energy.call(f"first point {text}: heat {q}", zero_unit.arrays(), slot_index, q, 0.25)
-    return [base, base_each, share, share_each, energy, energy_each, within, within_each]
+    # Arrays of another number of dimensions. numba compiles a function for the types of
+    # its arguments, and the compilation fails only for an array that the function or one
+    # it calls indexes: the three functions never read the dynamics, heat_share reads the
+    # operating heat, thermal_electric_wh also the operating electricity, and
+    # electric_within_limit neither.
+    single = _single().arrays()
+    vector = np.ones(1)
+    cube = np.ones((1, 1, 1))
+    for label, position, replacement in (
+        ("the dynamics matrix a as a vector", 0, vector),
+        ("the dynamics b as a vector", 1, vector),
+        ("the dynamics e of three dimensions", 2, cube),
+        ("the operating heat as a vector", 5, vector),
+        ("the operating heat of three dimensions", 5, cube),
+        ("the operating electricity as a vector", 6, vector),
+        ("the operating electricity of three dimensions", 6, cube),
+    ):
+        changed = (*single[:position], replacement, *single[position + 1 :])
+        share.call(f"one point: {label}", changed, 0, 0.5)
+        energy.call(f"one point: {label}", changed, 0, 0.5, 0.0)
+        within.call(f"one point: {label}", changed, 0, 0.5, 0.5)
+
+    big = Case(
+        "models/thermal/base_electric_w_slot",
+        base_electric_w_slot,
+        "A slot of 2**63 after the function was compiled for signed ints: the int does not "
+        "fit, OverflowError. With a table of another number of dimensions numba compiles "
+        "the function again and fails at that, before it converts the int: TypingError.",
+    )
+    one = np.ones((1, 1))
+    ones = np.ones(1, dtype=np.int64)
+    big.call("tables of two dimensions", one, one, ones, 63, 0.0)
+    big.call("an operating heat of three dimensions", cube, one, ones, 63, 0.0)
+    big.call("an operating electricity as a vector", one, vector, ones, 63, 0.0)
+    return [base, base_each, share, share_each, energy, energy_each, within, within_each, big]
 
 
 def _run_cases(rng: np.random.Generator) -> list[Case]:
@@ -669,7 +789,8 @@ def _run_cases(rng: np.random.Generator) -> list[Case]:
         "models/thermal/thermal_step",
         thm.thermal_step,
         "One slot of each device: no heat, time sharing, a point of the table and heat above "
-        "the table (the temperatures follow it all the same).",
+        "the table (the temperatures follow it all the same). A dynamics matrix of another "
+        "number of dimensions fails the compilation (TypingError).",
     )
     step_each = Case(
         "models/thermal/thermal_step_each",
@@ -682,7 +803,9 @@ def _run_cases(rng: np.random.Generator) -> list[Case]:
         thm.run_thermal,
         "Whole heat plans a planner could choose, from slot 0 and from later slots, with the "
         "heat pump off and running before; plans with heat above the table in one and in two "
-        "slots (the status is the first of them, counted from 1), a start behind the horizon.",
+        "slots (the status is the first of them, counted from 1), a start behind the horizon. "
+        "Temperatures of three dimensions and a dynamics matrix as a vector fail the "
+        "compilation (TypingError), and nothing is written.",
     )
     comfort = Case(
         "models/thermal/comfort_hours",
@@ -771,6 +894,18 @@ def _run_cases(rng: np.random.Generator) -> list[Case]:
                     unit.under_weight,
                     np.zeros(3),
                 )
+    # thermal_step and run_thermal index every array: each needs its dimensions.
+    single = _single().arrays()
+    flat = (np.ones(1), *single[1:])
+    step.call("one point: the dynamics matrix a as a vector", flat, 0, np.zeros(2), 0.5, 0.0, np.zeros(2))  # fmt: skip
+    run.call(
+        "one point: temperatures of three dimensions",
+        single, 0, np.zeros(2), 0.0, np.zeros(1), np.full((2, 2, 2), -1.0), np.zeros(1), np.zeros(1),
+    )  # fmt: skip
+    run.call(
+        "one point: the dynamics matrix a as a vector",
+        flat, 0, np.zeros(2), 0.0, np.zeros(1), np.full((2, 2), -1.0), np.zeros(1), np.zeros(1),
+    )  # fmt: skip
     unit = units["rough2"]
     comfort.call(
         "one row of temperatures: nothing counts",

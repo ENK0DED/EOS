@@ -5,7 +5,7 @@ mod support;
 use eos_kernel::selfconsumption::load_table;
 use eos_kernel::{Plan, PlanningProblem};
 use eos_parity::{Error, Value};
-use support::common::{compare_outcome, thermal_data_value, thermal_value};
+use support::common::{compare_outcome, thermal_data_value, thermal_value, two_to};
 use support::{
     Scenarios, change_arguments, change_plan, int, kernel_arrays_value, plan, plan_value, replay,
 };
@@ -207,7 +207,23 @@ fn idle() -> Result<(), Error> {
     let mut scenarios = Scenarios::load()?;
     replay("kernel/problem/idle", |call, report| {
         let problem = scenarios.of(call)?;
-        report.add(call.compare_result(plan_value(&Plan::idle(problem))));
+        report.add(call.compare_result(plan_value(
+            &Plan::idle(problem).expect("the arrays of a small problem"),
+        )));
+        Ok(())
+    })
+}
+
+#[test]
+fn idle_cycles() -> Result<(), Error> {
+    let scenarios = Scenarios::load()?;
+    replay("kernel/problem/idle_cycles", |call, report| {
+        let mut args = scenarios.args(call.arg("scenario")?.as_str()?)?;
+        let cycles = two_to(call.arg("power")?, -call.arg("less")?.as_i64()?)?;
+        args.appliance_cycles = vec![cycles; args.appliances.len()];
+        let problem = PlanningProblem::new(args).expect("any number of cycles is a problem");
+        let actual = Plan::idle(&problem).map(|plan| plan_value(&plan));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }
@@ -232,7 +248,7 @@ fn validate() -> Result<(), Error> {
     let mut scenarios = Scenarios::load()?;
     replay("kernel/problem/validate", |call, report| {
         let problem = scenarios.of(call)?;
-        let mut plan = Plan::idle(problem);
+        let mut plan = Plan::idle(problem).expect("the arrays of a small problem");
         change_plan(&mut plan, call.arg("changes")?)?;
         let actual = plan.validate(problem).map(|()| Value::Null);
         report.add(compare_outcome(call, actual));

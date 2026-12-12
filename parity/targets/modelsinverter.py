@@ -263,7 +263,10 @@ def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarr
         inv.interpolate_curve_points,
         "Curves of six, four and one point and one with a repeated load fraction: at the "
         "points, next to them, between them, outside and at NaN and infinities. Also with "
-        "fewer points than the curve has.",
+        "fewer points than the curve has. Then efficiencies of four and five dimensions: "
+        "the result is an array, of the shape of the dimensions behind the third (also "
+        "without elements); and curves of fewer dimensions, which fail the compilation "
+        "(TypingError).",
     )
     for index, kind, name, neighbours in (
         (1, inv.DC_TO_AC, "dc to ac", True),
@@ -297,6 +300,32 @@ def _interpolate_case(curve_x: np.ndarray, curve_y: np.ndarray, fields: np.ndarr
                 points,
                 fraction,
             )
+    # A curve of more than three dimensions: numba compiles the function for it, a point of
+    # the curve is then an array, and so is the result. (With a curve of another number of
+    # dimensions for the load fractions the compilation fails.)
+    xs = np.array([[[0.0, 0.5, 1.0]]])
+    ys = np.array([0.8, 0.9, 0.95]).reshape(1, 1, 3)
+    for tail in ((2,), (1,), (0,), (2, 2)):
+        count = int(np.prod(tail))
+        wide = np.ascontiguousarray(
+            ys.reshape(1, 1, 3, *([1] * len(tail))) * np.arange(1.0, 1.0 + count).reshape(tail)
+        )
+        for fraction in (0.25, 0.5, -1.0, 2.0, math.nan):
+            case.call(
+                f"efficiencies of shape {(1, 1, 3, *tail)} at {_number(fraction)}",
+                xs, wide, 0, inv.DC_TO_AC, 3, fraction,
+            )  # fmt: skip
+    pair = np.ascontiguousarray(ys.reshape(1, 1, 3, 1) * np.array([1.0, 2.0]))
+    case.call("efficiencies of shape (1, 1, 3, 2), no points", xs, pair, 0, inv.DC_TO_AC, 0, 0.25)
+    case.call("efficiencies of shape (1, 1, 3, 2), one point", xs, pair, 0, inv.DC_TO_AC, 1, 0.25)
+    case.call(
+        "efficiencies of shape (1, 1, 3, 2), load fractions of two dimensions",
+        np.array([[0.0, 0.5, 1.0]]), pair, 0, inv.DC_TO_AC, 3, 0.25,
+    )  # fmt: skip
+    case.call(
+        "efficiencies of two dimensions",
+        xs, np.array([[0.8, 0.9, 0.95]]), 0, inv.DC_TO_AC, 3, 0.25,
+    )  # fmt: skip
     return case
 
 
@@ -305,7 +334,9 @@ def _efficiency_at_case(fields: np.ndarray, curve_x: np.ndarray, curve_y: np.nda
         "models/inverter/dc_to_ac_efficiency_at",
         inv.dc_to_ac_efficiency_at,
         "Without curve, and with a curve for slot energies from 0 to above the limit, slot "
-        "durations and scales including 0, and an inverter without power.",
+        "durations and scales including 0, and an inverter without power. Then numbers of "
+        "points that are no count: a negative one reads the first point only, and NaN, an "
+        "infinity or 1e300 (-2**63 as an int of compiled code) walk the whole curve.",
     )
     for index, inverter in enumerate(INVERTERS[:5]):
         limit_wh = inverter.max_power_w
@@ -326,6 +357,23 @@ def _efficiency_at_case(fields: np.ndarray, curve_x: np.ndarray, curve_y: np.nda
                     hours,
                     scale,
                 )
+    # A number of points that is no count. The reference takes int() of the field and runs
+    # range(1, points): a negative number gives no position, and what has no 64 bit int
+    # (NaN, infinities, 1e300) is -2**63 in compiled code, from which range(1, ...) does
+    # not end: the loop then walks along the curve until a load fraction is not below the
+    # point. (Above the last point it would leave the arrays: not recorded.)
+    small = np.zeros((1, fields.shape[1]))
+    small[0, inv.F_MAX_POWER_W] = 1.0
+    small[0, inv.F_DC_TO_AC_EFFICIENCY] = 0.5
+    xs = np.array([[[0.0, 0.5, 1.0], [0.0, 0.25, 1.0]]])
+    ys = np.array([[[0.8, 0.9, 0.95], [0.7, 0.75, 0.85]]])
+    for points in (-1.0, -5.0, math.nan, math.inf, -math.inf, 1e300, -(2.0**63)):
+        changed = small.copy()
+        changed[0, inv.F_DC_TO_AC_POINTS] = points
+        for energy in (-1.0, 0.25, 0.75, 1.0):
+            case.call(
+                f"{_number(points)} points, {energy} Wh", changed, xs, ys, 0, energy, 1.0, 1.0
+            )
     return case
 
 

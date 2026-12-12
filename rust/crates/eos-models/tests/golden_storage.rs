@@ -2,7 +2,7 @@
 
 mod common;
 
-use common::{compare_outcome, pair, points, storage_params, storages};
+use common::{compare_outcome, pair, points, storage_params, storages, two_to};
 use eos_models::Error as ModelError;
 use eos_models::storage::{self, StorageParams};
 use eos_numeric::NdArray;
@@ -95,6 +95,65 @@ fn pack_storages() -> Result<(), Error> {
     Ok(())
 }
 
+/// Returns the number of slots `2**power - less` of a call.
+fn slots(call: &Call) -> Result<usize, Error> {
+    two_to(call.arg("power")?, -call.arg("less")?.as_i64()?)
+}
+
+#[test]
+fn pack_storages_slots() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/pack_storages_slots")?.calls {
+        let actual = storage::pack_storages(
+            &storages(call.arg("storages")?)?,
+            float(call, "slot_duration_h")?,
+            slots(call)?,
+        )
+        .map(|packed| {
+            Value::list([
+                &packed.fields,
+                &packed.tables,
+                &packed.rates,
+                &packed.available,
+            ])
+        });
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn pack_discharge_floors_slots() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/pack_discharge_floors_slots")?.calls {
+        let actual =
+            storage::pack_discharge_floors(&storages(call.arg("storages")?)?, slots(call)?);
+        report.add(compare_outcome(
+            call,
+            actual.map(|floors| Value::from(&floors)),
+        ));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn table_entry_storage() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/storage/table_entry_storage")?.calls {
+        let actual = storage::table_entry(
+            &array(call, "tables")?,
+            two_to(call.arg("power")?, 0)?,
+            call.arg("table")?.as_usize()?,
+            call.arg("index")?.as_i64()?,
+        );
+        report.add(compare_outcome(call, actual));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn levels_with_steps() -> Result<(), Error> {
     let mut report = Report::new();
@@ -110,6 +169,28 @@ fn levels_with_steps() -> Result<(), Error> {
 /// text that names the input.
 fn undefined<T>(result: Result<T, ModelError>, input: &str) -> bool {
     matches!(result, Err(ModelError::Undefined(text)) if text.contains(input))
+}
+
+/// A storage and 2^57 slots are valid dimensions of numpy, and a MemoryError on the
+/// machine of the golden cases ("Unable to allocate 1.00 EiB"): what Python does depends
+/// on its machine, so the port names the array instead. The sizes numpy itself refuses are
+/// the cases `pack_storages_slots` and `pack_discharge_floors_slots`.
+#[test]
+fn arrays_of_more_memory_than_the_bound_are_undefined() {
+    let one = [StorageParams::new(1.0)];
+    assert!(undefined(
+        storage::pack_storages(&one, 1.0, 1 << 57),
+        "an array of shape (1, 144115188075855872) takes 1152921504606846976 bytes"
+    ));
+    assert!(undefined(
+        storage::pack_discharge_floors(&one, 1 << 57),
+        "an array of shape (1, 144115188075855872) takes 1152921504606846976 bytes"
+    ));
+    // One float more than the bound of 2^35 bytes.
+    assert!(undefined(
+        storage::pack_discharge_floors(&one, (1 << 32) + 1),
+        "an array of shape (1, 4294967297) takes 34359738376 bytes"
+    ));
 }
 
 #[test]
@@ -186,7 +267,10 @@ fn pack_discharge_floors() -> Result<(), Error> {
             &storages(call.arg("storages")?)?,
             call.arg("slots")?.as_usize()?,
         );
-        report.add(call.compare_result(&actual));
+        report.add(compare_outcome(
+            call,
+            actual.map(|floors| Value::from(&floors)),
+        ));
     }
     report.finish();
     Ok(())

@@ -202,6 +202,101 @@ def run_batch(
     core.run_batch(*call)
 
 
+# The names of the arguments of ``core.run_plan`` that ``_kernel_arguments`` returns.
+_GIVEN = (
+    "constants", "pv", "load", "price", "tariff", "load_axis", "load_levels", "load_values",
+    "s_fields", "s_tables", "s_rates", "s_available", "s_floor", "batteries", "i_fields",
+    "curve_x", "curve_y", "run_energy", "run_slots", "pinned",
+)  # fmt: skip
+
+
+def _given(scenario: str, given: dict[str, np.ndarray]) -> list[Any]:
+    """Return what is given from a problem, with the arrays of ``given`` in their places."""
+    arguments = list(_kernel_arguments(ks.scenario(scenario)))
+    for name, array in given.items():
+        arguments[_GIVEN.index(name)] = array
+    return arguments
+
+
+def run_plan_given(
+    scenario: str,
+    given: dict[str, np.ndarray],
+    start_power: Optional[int],
+    soc: np.ndarray,
+    plan_grid_charge: np.ndarray,
+    plan_discharge_limit: np.ndarray,
+    plan_pv_charge: np.ndarray,
+    plan_export: np.ndarray,
+    plan_vehicle_charge: np.ndarray,
+    plan_starts: np.ndarray,
+    series: np.ndarray,
+    device: np.ndarray,
+    totals: np.ndarray,
+) -> None:
+    """Call ``core.run_plan`` on a problem of ``kernelscenarios`` with some arrays replaced.
+
+    Args:
+        scenario: Name of the problem.
+        given: Arrays by the name of their parameter of ``core.run_plan``; they replace
+            those of ``simulate._kernel_arguments(problem)``.
+        start_power: None for the start slot 0, else the start slot is ``2**start_power``
+            (a golden value holds ints of 64 bits with a sign). The function is then called
+            from slot 0 with copies first: that compiles it for signed ints, as every use by
+            the reference does.
+        soc: As ``core.run_plan``.
+        plan_grid_charge: As ``core.run_plan``.
+        plan_discharge_limit: As ``core.run_plan``.
+        plan_pv_charge: As ``core.run_plan``.
+        plan_export: As ``core.run_plan``.
+        plan_vehicle_charge: As ``core.run_plan``.
+        plan_starts: As ``core.run_plan``.
+        series: As ``core.run_plan``.
+        device: As ``core.run_plan``.
+        totals: As ``core.run_plan``.
+    """
+    arguments = _given(scenario, given)
+    plan = (
+        plan_grid_charge, plan_discharge_limit, plan_pv_charge, plan_export, plan_vehicle_charge,
+        plan_starts,
+    )  # fmt: skip
+    start_slot = 0
+    if start_power is not None:
+        warm: tuple[Any, ...] = (
+            0, soc.copy(), *arguments, *plan, series.copy(), device.copy(), totals.copy(), None,
+            math.inf,
+        )  # fmt: skip
+        core.run_plan(*warm)
+        start_slot = 2**start_power
+    call: tuple[Any, ...] = (
+        start_slot, soc, *arguments, *plan, series, device, totals, None, math.inf,
+    )  # fmt: skip
+    core.run_plan(*call)
+
+
+def run_batch_given(
+    scenario: str,
+    given: dict[str, np.ndarray],
+    soc_start: np.ndarray,
+    plans_grid_charge: np.ndarray,
+    plans_discharge_limit: np.ndarray,
+    plans_pv_charge: np.ndarray,
+    plans_export: np.ndarray,
+    plans_vehicle_charge: np.ndarray,
+    plans_starts: np.ndarray,
+    totals: np.ndarray,
+) -> None:
+    """Call ``core.run_batch`` on a problem of ``kernelscenarios`` with some arrays replaced.
+
+    ``given`` holds arrays by the name of their parameter of ``core.run_batch``; they
+    replace those of ``simulate._kernel_arguments(problem)``.
+    """
+    call: tuple[Any, ...] = (
+        soc_start, *_given(scenario, given), plans_grid_charge, plans_discharge_limit,
+        plans_pv_charge, plans_export, plans_vehicle_charge, plans_starts, totals,
+    )  # fmt: skip
+    core.run_batch(*call)
+
+
 def _packed(name: str) -> dict[str, np.ndarray]:
     """Return the storage and inverter arrays of a problem."""
     data = ks.scenario(name).kernel_arrays()
@@ -527,7 +622,10 @@ def _run_plan_case(rng: np.random.Generator) -> Case:
         "devices: from slot 0 with an AC export ceiling, from a later slot, with a reference "
         "state per slot, a problem without battery, a single slot; and failures by a "
         "division by zero (the results hold what was written before): a discharging "
-        "efficiency of 0, a slot duration of 0; a first slot of no length does not fail.",
+        "efficiency of 0, a slot duration of 0; a first slot of no length does not fail. "
+        "Then results of more dimensions than the reference makes (each value is written to "
+        "every element of its part: a series of shape (11, 1, 2) gets it twice) and of fewer "
+        "(TypingError, nothing is written).",
     )
 
     def call(
@@ -607,6 +705,94 @@ def _run_plan_case(rng: np.random.Generator) -> Case:
         initial_state(house),
         constants=constants,
     )
+    # Results of more dimensions. The reference only assigns numbers to ``series[k, slot]``,
+    # ``device[storage, k, slot]`` and ``totals[k]``, and numba compiles such an assignment
+    # for an array with more dimensions too: every element of that part gets the number.
+    bare = ks.scenario("bare")
+    case.call(
+        "bare: a series of shape (11, 1, 2), a device array without storage",
+        "bare", 0, np.zeros(0), *_plan_arrays(bare, ks.Plan.idle(bare)),
+        np.full((core.N_SERIES, 1, 2), -5.0), np.zeros((0, core.N_DEVICE, 1)),
+        np.full(core.N_TOTALS, -1.0),
+    )  # fmt: skip
+    pvonly = ks.scenario("pvonly")
+    plan = ks.random_plan(pvonly, SEED + 6)
+    for label, series, device in (
+        (
+            "a series of three and a device array of four dimensions",
+            np.full((core.N_SERIES, pvonly.slots, 2), -5.0),
+            np.full((1, core.N_DEVICE, pvonly.slots, 3), -5.0),
+        ),
+        (
+            "a series with a last dimension of 0",
+            np.full((core.N_SERIES, pvonly.slots, 0), -5.0),
+            np.full((1, core.N_DEVICE, pvonly.slots), -5.0),
+        ),
+        (
+            "a series of one dimension",
+            np.full(core.N_SERIES, -5.0),
+            np.full((1, core.N_DEVICE, pvonly.slots), -5.0),
+        ),
+        (
+            "a device array of two dimensions",
+            np.full((core.N_SERIES, pvonly.slots), -5.0),
+            np.full((1, core.N_DEVICE), -5.0),
+        ),
+    ):
+        case.call(
+            f"pvonly: {label}",
+            "pvonly", 0, initial_state(pvonly), *_plan_arrays(pvonly, plan), series, device,
+            np.full(core.N_TOTALS, -1.0),
+        )  # fmt: skip
+    return case
+
+
+def _widened(array: np.ndarray, last: int) -> np.ndarray:
+    """Return the array with one dimension more, of ``last`` copies of each element."""
+    return np.ascontiguousarray(np.repeat(array[..., None], last, axis=array.ndim))
+
+
+def _run_plan_given_case() -> Case:
+    case = Case(
+        "kernel/core/run_plan_given",
+        run_plan_given,
+        "Direct calls with arrays of another number of dimensions than the problem gives, "
+        "and with a start slot of 2**63. The availability of the storages with a dimension "
+        "more: the reference compares a part of it with 0, and of an array numba takes the "
+        "truth value, which is that of its element if it has one and else the ValueError of "
+        "numpy; without a vehicle it is not looked at. Storage tables of two dimensions fail "
+        "the compilation (TypingError), also together with a start slot that does not fit a "
+        "signed int; with the dimensions of the problem that start slot is an OverflowError.",
+    )
+
+    def call(
+        label: str, name: str, given: dict[str, np.ndarray], start_power: Optional[int] = None
+    ) -> None:
+        problem = ks.scenario(name)
+        plan = ks.random_plan(problem, SEED + 7)
+        series, device, _ = _results(name)
+        case.call(
+            f"{name}: {label}", name, given, start_power, initial_state(problem),
+            *_plan_arrays(problem, plan), series - 5.0, device - 5.0,
+            np.full(core.N_TOTALS, -1.0),
+        )  # fmt: skip
+
+    for name in ("pvonly", "small"):
+        available = _kernel_arguments(ks.scenario(name))[_GIVEN.index("s_available")]
+        for last in (1, 2, 0):
+            call(
+                f"the availability with a last dimension of {last}",
+                name,
+                {"s_available": _widened(available, last)},
+            )
+    call("storage tables of two dimensions", "pvonly", {"s_tables": np.ones((1, 1))})
+    call("a start slot of 2**63", "pvonly", {}, 63)
+    call(
+        "a start slot of 2**63 and storage tables of two dimensions",
+        "pvonly",
+        {"s_tables": np.ones((1, 1))},
+        63,
+    )
     return case
 
 
@@ -660,6 +846,72 @@ def _run_batch_case() -> Case:
     return case
 
 
+def _run_batch_given_case() -> Case:
+    case = Case(
+        "kernel/core/run_batch_given",
+        run_batch_given,
+        "Direct calls with arrays of another number of dimensions than the problem gives. "
+        "numba compiles the function for its arguments before it runs: a batch without "
+        "plans fails for storage tables or totals of one dimension too (TypingError). "
+        "Totals of three dimensions get each total in every element of its part. PV charge "
+        "permissions of four and an availability of three dimensions are compared with 0 "
+        "as arrays: the comparison of their element if they have one, else the ValueError "
+        "of numpy, and nothing where no battery or vehicle looks at them. A grid charge of "
+        "four dimensions fails the compilation. Storage fields of 2**58 rows without "
+        "columns ask for results of more bytes than 63 bits count (ValueError of numba).",
+    )
+
+    def call(
+        label: str,
+        name: str,
+        count: int,
+        given: Optional[dict[str, np.ndarray]] = None,
+        totals: Optional[np.ndarray] = None,
+        widen: Optional[tuple[int, int]] = None,
+    ) -> None:
+        problem = ks.scenario(name)
+        plans = ks.random_plans(problem, SEED + 21, count) if count else [ks.Plan.idle(problem)]
+        arrays = [_plan_arrays(problem, plan) for plan in plans]
+        stacked = [
+            np.ascontiguousarray(np.stack([a[position] for a in arrays])[:count])
+            for position in range(6)
+        ]
+        if widen is not None:
+            stacked[widen[0]] = _widened(stacked[widen[0]], widen[1])
+        case.call(
+            f"{name}: {label}", name, given or {}, initial_state(problem), *stacked,
+            np.full((count, core.N_TOTALS), -1.0) if totals is None else totals,
+        )  # fmt: skip
+
+    call("no plan", "bare", 0)
+    call("no plan, storage tables of one dimension", "bare", 0, {"s_tables": np.ones(1)})
+    call(
+        "no plan, storage fields of 2**58 rows without columns",
+        "bare",
+        0,
+        {"s_fields": np.zeros((2**58, 0))},
+    )
+    call("no plan, totals of one dimension", "many", 0, totals=np.zeros(0))
+    available = _kernel_arguments(ks.scenario("many"))[_GIVEN.index("s_available")]
+    for last in (1, 2, 0):
+        call(
+            f"two plans, totals with a last dimension of {last}",
+            "many",
+            2,
+            totals=np.full((2, core.N_TOTALS, last), -1.0),
+        )
+        call(f"PV charge permissions with a last dimension of {last}", "many", 2, widen=(2, last))
+        call(
+            f"the availability with a last dimension of {last}",
+            "many",
+            2,
+            {"s_available": _widened(available, last)},
+        )
+    call("PV charge permissions with a last dimension of 2, no battery", "pvonly", 2, widen=(2, 2))
+    call("a grid charge of four dimensions", "many", 2, widen=(0, 1))
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of ``optimization/kernel/core.py``."""
     rng = np.random.default_rng(SEED)
@@ -668,5 +920,7 @@ def record() -> list[Case]:
         *_discharge_cases(rng),
         *_shave_cases(rng),
         _run_plan_case(rng),
+        _run_plan_given_case(),
         _run_batch_case(),
+        _run_batch_given_case(),
     ]

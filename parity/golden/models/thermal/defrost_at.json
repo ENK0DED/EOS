@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/thermal/defrost_at",
  "function": "parity.targets.modelsthermal:defrost_at",
- "description": "Expected defrosts: a device without rates, slots without points and barred slots, no heat, time sharing below the first point, interpolation above it, a negative rate that makes math.exp overflow, slots behind the horizon (an IndexError of numpy, None without rates) and a first operating point whose heat is NaN (np.interp then gives the value of the last point).",
+ "description": "Expected defrosts: a device without rates, slots without points and barred slots, no heat, time sharing below the first point, interpolation above it, a negative rate that makes math.exp overflow, slots behind the horizon (an IndexError of numpy, None without rates) and a first operating point whose heat is NaN: between the points the formula of np.interp gives NaN, which numpy replaces by the value of the points only where both have the same value (rates 1 and 1 give 1, rates 2 and 1 give NaN); at and behind the last point the result is its value.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -93,7 +93,8 @@
   "s62": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
   "s63": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "2wTtISTipkCapAmKDWSSQA=="}},
   "s64": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "Ct3hj/vHM0DRWp+fG1s2QA=="}},
-  "s65": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "h67/OAN3BEDzEbTerR4AQCq+642n/gRA"}}
+  "s65": {"$nd": {"dtype": "<f8", "shape": [1, 3], "b64": "h67/OAN3BEDzEbTerR4AQCq+642n/gRA"}},
+  "s66": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAEAAAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -1681,6 +1682,132 @@
      "name": "rough20261299",
      "defrost_rate_per_hour": {"$shared": "s62"},
      "defrost_electric_w": {"$shared": "s62"},
+     "defrost_flags": [],
+     "_arrays": null
+    },
+    "slot": 0,
+    "heat_w": {"$f64": "4000000000000000", "repr": "2.0"}
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "7ff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "a first point that is NaN, values 2 and 1: heat 0.5",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s57"},
+     "dynamics_a": {"$shared": "s58"},
+     "dynamics_b": {"$shared": "s59"},
+     "dynamics_e": {"$shared": "s60"},
+     "outdoor_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "YNMDdeNk8z8="}},
+     "slot_hours": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Hh0pc56v3D8="}},
+     "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Vs7ReelSM0A="}},
+     "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2fpjwF35NEA="}},
+     "operating_heat_w": {"$shared": "s61"},
+     "operating_electric_w": {"$shared": "s62"},
+     "operating_count": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
+     "capacity_wh_per_k": {"$shared": "s63"},
+     "reference_temperature_c": {"$shared": "s64"},
+     "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "atdAfpihMEA="}},
+     "blocked": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}},
+     "fixed_power_w": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bLWa7oLEPEA="}},
+     "initial_running": true,
+     "running_auxiliary_power_w": {"$f64": "40479ecb84f60e21", "repr": "47.24058591856397"},
+     "startup_energy_wh": {"$f64": "401f869434c460a8", "repr": "7.881424736486373"},
+     "startup_warmup_s": {"$f64": "4048309ebb5738db", "repr": "48.37984411009685"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "404fa07d87b2222c", "repr": "63.25383087346958"},
+     "under_weight": {"$shared": "s65"},
+     "name": "rough20261299",
+     "defrost_rate_per_hour": {"$shared": "s66"},
+     "defrost_electric_w": {"$shared": "s66"},
+     "defrost_flags": [],
+     "_arrays": null
+    },
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": [
+    {"$f64": "7ff8000000000000", "repr": "nan"},
+    {"$f64": "7ff8000000000000", "repr": "nan"},
+    {"$f64": "fff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "a first point that is NaN, values 2 and 1: heat 1.0",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s57"},
+     "dynamics_a": {"$shared": "s58"},
+     "dynamics_b": {"$shared": "s59"},
+     "dynamics_e": {"$shared": "s60"},
+     "outdoor_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "YNMDdeNk8z8="}},
+     "slot_hours": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Hh0pc56v3D8="}},
+     "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Vs7ReelSM0A="}},
+     "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2fpjwF35NEA="}},
+     "operating_heat_w": {"$shared": "s61"},
+     "operating_electric_w": {"$shared": "s62"},
+     "operating_count": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
+     "capacity_wh_per_k": {"$shared": "s63"},
+     "reference_temperature_c": {"$shared": "s64"},
+     "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "atdAfpihMEA="}},
+     "blocked": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}},
+     "fixed_power_w": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bLWa7oLEPEA="}},
+     "initial_running": true,
+     "running_auxiliary_power_w": {"$f64": "40479ecb84f60e21", "repr": "47.24058591856397"},
+     "startup_energy_wh": {"$f64": "401f869434c460a8", "repr": "7.881424736486373"},
+     "startup_warmup_s": {"$f64": "4048309ebb5738db", "repr": "48.37984411009685"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "404fa07d87b2222c", "repr": "63.25383087346958"},
+     "under_weight": {"$shared": "s65"},
+     "name": "rough20261299",
+     "defrost_rate_per_hour": {"$shared": "s66"},
+     "defrost_electric_w": {"$shared": "s66"},
+     "defrost_flags": [],
+     "_arrays": null
+    },
+    "slot": 0,
+    "heat_w": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "result": [
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "3ff0000000000000", "repr": "1.0"},
+    {"$f64": "7ff8000000000000", "repr": "nan"}
+   ]
+  },
+  {
+   "label": "a first point that is NaN, values 2 and 1: heat 2.0",
+   "args": {
+    "unit": {
+     "initial_temperature_c": {"$shared": "s57"},
+     "dynamics_a": {"$shared": "s58"},
+     "dynamics_b": {"$shared": "s59"},
+     "dynamics_e": {"$shared": "s60"},
+     "outdoor_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "YNMDdeNk8z8="}},
+     "slot_hours": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Hh0pc56v3D8="}},
+     "comfort_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "Vs7ReelSM0A="}},
+     "comfort_max_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "2fpjwF35NEA="}},
+     "operating_heat_w": {"$shared": "s61"},
+     "operating_electric_w": {"$shared": "s62"},
+     "operating_count": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}},
+     "capacity_wh_per_k": {"$shared": "s63"},
+     "reference_temperature_c": {"$shared": "s64"},
+     "protection_min_c": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "atdAfpihMEA="}},
+     "blocked": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}},
+     "fixed_power_w": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "bLWa7oLEPEA="}},
+     "initial_running": true,
+     "running_auxiliary_power_w": {"$f64": "40479ecb84f60e21", "repr": "47.24058591856397"},
+     "startup_energy_wh": {"$f64": "401f869434c460a8", "repr": "7.881424736486373"},
+     "startup_warmup_s": {"$f64": "4048309ebb5738db", "repr": "48.37984411009685"},
+     "max_electric_power_w": {"$f64": "7ff0000000000000", "repr": "inf"},
+     "reference_heat_w": {"$f64": "404fa07d87b2222c", "repr": "63.25383087346958"},
+     "under_weight": {"$shared": "s65"},
+     "name": "rough20261299",
+     "defrost_rate_per_hour": {"$shared": "s66"},
+     "defrost_electric_w": {"$shared": "s66"},
      "defrost_flags": [],
      "_arrays": null
     },

@@ -482,10 +482,12 @@ fn broadcast_error(from: usize, into: usize) -> Error {
 /// # Errors
 ///
 /// - `ValueError` if a heat power lies outside the operating table of its slot, if a later
-///   start has no start state, if the start is behind the horizon (numpy's "negative
-///   dimensions are not allowed"), and for a heat row that is shorter than the horizon and
-///   not one value from the start slot on (numpy's "could not broadcast input array from
-///   shape (0,) into shape (2,)").
+///   start has no start state, if the start is behind the horizon, and for a heat row that
+///   is shorter than the horizon and not one value from the start slot on (numpy's "could
+///   not broadcast input array from shape (0,) into shape (2,)"). A start behind the
+///   horizon gives the results a negative number of slots, which numpy refuses: "negative
+///   dimensions are not allowed", and "Maximum allowed dimension exceeded" for a start more
+///   than 2^63 slots behind it (numpy checks first that a dimension fits 64 bits).
 /// - `IndexError` if the heat plan has no row for a device (numpy's "index 1 is out of
 ///   bounds for axis 0 with size 1") or the start state no entry (Python's "tuple index
 ///   out of range").
@@ -513,20 +515,20 @@ pub fn simulate_thermal(
             &initial
         }
     };
-    let Some(length) = slots.checked_sub(start_slot) else {
-        return Err(Error::Value(
-            "negative dimensions are not allowed".to_owned(),
-        ));
-    };
+    // length = slots - start_slot, a Python int: negative for a start behind the horizon.
+    let signed_length = slots as i128 - start_slot as i128;
     let mut temperatures = Vec::with_capacity(devices);
-    let mut heat = NdArray::filled(&[devices, length], 0.0);
-    let mut electric = NdArray::filled(&[devices, length], 0.0);
-    let mut share = NdArray::filled(&[devices, length], 0.0);
+    // np.zeros((devices, length)): numpy refuses a negative length here.
+    let results = [devices as i128, signed_length];
+    let mut heat = NdArray::try_filled_signed(&results, 0.0)?;
+    let mut electric = NdArray::try_filled_signed(&results, 0.0)?;
+    let mut share = NdArray::try_filled_signed(&results, 0.0)?;
+    let length = heat.shape()[1];
     let mut under_kh = vec![0.0; devices];
     let mut over_kh = vec![0.0; devices];
     let mut protection_kh = vec![0.0; devices];
     for (device, unit) in problem.thermal.iter().enumerate() {
-        let mut trajectory = NdArray::filled(&[length + 1, unit.states()], 0.0);
+        let mut trajectory = NdArray::try_filled(&[length + 1, unit.states()], 0.0)?;
         let heat_row = heat_row(&plan.thermal_heat_w, device)?;
         let temperature0 = start
             .temperature_c
@@ -713,9 +715,11 @@ fn series_row(series: &NdArray<f64>, row: usize) -> Vec<f64> {
 ///
 /// Returns the time series from `start_slot` on, the totals and the final state.
 ///
-/// The slots and indices of this module are unsigned. The reference also takes a negative
-/// `start_slot` with a state of charge (its slots then count from the end of the horizon
-/// first); no caller in `src/akkudoktoreos` passes one, so the port has no form for it.
+/// The slots and indices of this module are unsigned. The reference refuses a negative
+/// `start_slot` like one behind the horizon: on a problem of one slot,
+/// `simulate(start_slot=-1)` raises `ValueError("start_slot -1 is outside of 0 ... 1.")`
+/// before it looks at the state of charge (`simulate.py:313`). No caller in
+/// `src/akkudoktoreos` passes one, and the port has no form for it.
 ///
 /// # Errors
 ///
@@ -773,8 +777,8 @@ pub fn simulate(
             shape_repr(reference.shape())
         )));
     }
-    let mut series = NdArray::filled(&[core::N_SERIES, length], 0.0);
-    let mut device = NdArray::filled(&[storages, core::N_DEVICE, length], 0.0);
+    let mut series = NdArray::try_filled(&[core::N_SERIES, length], 0.0)?;
+    let mut device = NdArray::try_filled(&[storages, core::N_DEVICE, length], 0.0)?;
     let mut totals = [0.0; core::N_TOTALS];
     let plan_arrays = plan_arrays(problem, plan)?;
     let mut thermal = None;
@@ -802,7 +806,7 @@ pub fn simulate(
         hours[0] = slot_h * problem.first_slot_fraction;
     }
     // Power at the storage side: raw energy of the slot over the simulated hours.
-    let mut battery_power_w = NdArray::filled(&[batteries, length], 0.0);
+    let mut battery_power_w = NdArray::try_filled(&[batteries, length], 0.0)?;
     for battery in 0..batteries {
         for index in 0..length {
             let net_battery_wh = device[[battery, core::DV_CHARGE_RAW, index]]
@@ -924,7 +928,9 @@ pub fn shared_thermal_load(
 ///
 /// # Errors
 ///
-/// What [`simulate`] returns for a plan.
+/// What [`simulate`] returns for a plan. `ValueError` of numpy ("array is too big; ...")
+/// if the appliance starts of the batch, `(plans, appliances, cycles)`, have more bytes
+/// than `i64::MAX`: only plans of a problem without appliances can have starts that wide.
 pub fn simulate_batch(problem: &PlanningProblem, plans: &[Plan]) -> Result<BatchResult, Error> {
     let count = plans.len();
     let batteries = problem.batteries.len();
@@ -955,8 +961,8 @@ pub fn simulate_batch(problem: &PlanningProblem, plans: &[Plan]) -> Result<Batch
         });
     };
     // np.stack of one array of every plan: (plans, rows, slots).
-    let stack = |views: Vec<View2<'_, f64>>, rows: usize| {
-        let mut stacked = NdArray::filled(&[count, rows, slots], 0.0);
+    let stack = |views: Vec<View2<'_, f64>>, rows: usize| -> Result<NdArray<f64>, Error> {
+        let mut stacked = NdArray::try_filled(&[count, rows, slots], 0.0)?;
         let size = rows * slots;
         for (position, view) in views.iter().enumerate() {
             for row in 0..rows {
@@ -964,10 +970,12 @@ pub fn simulate_batch(problem: &PlanningProblem, plans: &[Plan]) -> Result<Batch
                 stacked.as_mut_slice()[offset..offset + slots].copy_from_slice(view.row(row));
             }
         }
-        stacked
+        Ok(stacked)
     };
     let width = cycles.max(1);
-    let mut starts = NdArray::filled(&[count, problem.appliances.len(), width], -1_i64);
+    // The width is that of the widest starts of a plan, which without an appliance is a
+    // number no memory holds: numpy refuses what does not fit an array.
+    let mut starts = NdArray::try_filled(&[count, problem.appliances.len(), width], -1_i64)?;
     for (position, plan) in arrays.iter().enumerate() {
         for appliance in 0..problem.appliances.len() {
             for (cycle, &start) in plan.plan_starts.row(appliance).iter().enumerate() {
@@ -975,35 +983,36 @@ pub fn simulate_batch(problem: &PlanningProblem, plans: &[Plan]) -> Result<Batch
             }
         }
     }
-    let mut totals = NdArray::filled(&[count, core::N_TOTALS], 0.0);
+    let mut totals = NdArray::try_filled(&[count, core::N_TOTALS], 0.0)?;
     let arguments = kernel_arguments(problem, Some(&load))?;
+    let soc_start = initial_state(problem)?;
     let batch = BatchPlanArrays {
         plans_grid_charge: &stack(
             arrays.iter().map(|plan| plan.plan_grid_charge).collect(),
             batteries,
-        ),
+        )?,
         plans_discharge_limit: &stack(
             arrays
                 .iter()
                 .map(|plan| plan.plan_discharge_limit)
                 .collect(),
             batteries,
-        ),
+        )?,
         plans_pv_charge: &stack(
             arrays.iter().map(|plan| plan.plan_pv_charge).collect(),
             batteries,
-        ),
+        )?,
         plans_export: &stack(
             arrays.iter().map(|plan| plan.plan_export).collect(),
             batteries,
-        ),
+        )?,
         plans_vehicle_charge: &stack(
             arrays.iter().map(|plan| plan.plan_vehicle_charge).collect(),
             vehicles,
-        ),
+        )?,
         plans_starts: &starts,
     };
-    core::run_batch(&initial_state(problem)?, &arguments, &batch, &mut totals)?;
+    core::run_batch(&soc_start, &arguments, &batch, &mut totals)?;
     let column = |total: usize| (0..count).map(|plan| totals[[plan, total]]).collect();
     Ok(BatchResult {
         total_cost_eur: column(core::TO_COST),

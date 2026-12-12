@@ -233,18 +233,26 @@ pub struct PackedStorages {
 /// settings. Up to the bound the port returns what Python returns when it has the memory.
 const STEP_ARRAYS_BYTES: u128 = 1 << 35;
 
+/// Returns whether the sorted set of these charge rates has no order that follows from
+/// the values: several rates of which one is NaN.
+///
+/// The reference builds a set of the Python floats and sorts it. Two NaN are two members
+/// of the set if they are two objects and one member if they are the same object, the set
+/// yields a NaN at a place that follows from the address of the object, and a sort leaves
+/// a NaN where it finds it. A single NaN is the one member of its set.
+#[must_use]
+pub fn rates_without_order(rates: &[f64]) -> bool {
+    rates.len() > 1 && rates.iter().any(|rate| rate.is_nan())
+}
+
 /// Returns the distinct values in their order: of equal values (`0.0` and `-0.0`) the
 /// first one, as a Python set keeps them. A single NaN is the one member of its set.
 ///
 /// # Errors
 ///
-/// [`Error::Undefined`] for several values of which one is NaN. The reference builds a
-/// set of the Python floats and sorts it. Two NaN are two members of the set if they are
-/// two objects and one member if they are the same object, the set yields a NaN at a
-/// place that follows from the address of the object, and a sort leaves a NaN where it
-/// finds it: none of this follows from the values.
+/// [`Error::Undefined`] for [`rates_without_order`].
 fn distinct(values: &[f64]) -> Result<Vec<f64>, Error> {
-    if values.len() > 1 && values.iter().any(|value| value.is_nan()) {
+    if rates_without_order(values) {
         return Err(Error::Undefined(format!(
             "charge_rates has {} rates and one is NaN: the reference sorts a Python set of \
              them, and the members of a set with a NaN (by the identity of the float objects) \
@@ -431,7 +439,12 @@ impl Multiples {
 /// from its source and its input:
 ///
 /// - Several charge rates of which one is NaN: the order of a Python set with a NaN
-///   follows from the addresses of its float objects.
+///   follows from the addresses of its float objects. An exception that every order of
+///   the set raises comes first: the reference divides the first and the last positive
+///   level of its list by the step, so a step of 0 is the `ZeroDivisionError` whatever the
+///   order, and so is the `ValueError` or the `OverflowError` of the conversion if the
+///   quotient of every positive level (or of all but one, with two or more) is NaN, or is
+///   infinite. Measured for one to three positive rates beside a NaN.
 /// - More multiples than fit 2^35 bytes (32 GiB) of the arrays of the reference: 8 bytes
 ///   per multiple, and 16 more per multiple and positive level. Below 2^60 multiples numpy
 ///   tries to allocate them, and on the machine of the golden cases (26 GB, no swap)
@@ -439,7 +452,10 @@ impl Multiples {
 ///   its settings. Up to the bound the port returns what Python returns when it has the
 ///   memory.
 pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
-    let mut levels = distinct(&storage.charge_rates)?;
+    let mut levels = match distinct(&storage.charge_rates) {
+        Ok(levels) => levels,
+        Err(no_order) => return Err(error_of_every_order(storage).unwrap_or(no_order)),
+    };
     sort_ascending(&mut levels);
     let positive: Vec<f64> = levels
         .iter()
@@ -452,10 +468,7 @@ pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
     if positive.is_empty() || storage.max_charge_power_w <= 0.0 {
         return Ok(levels);
     }
-    let divide = |level: f64| -> Result<f64, Error> {
-        py::true_div(level * storage.max_charge_power_w, step_w)
-            .map_err(|_| Error::FloatDivisionByZero)
-    };
+    let divide = |level: f64| multiple_of(storage, step_w, level);
     let first = python_whole(divide(positive[0])?.ceil())?;
     let last = python_whole(divide(positive[positive.len() - 1])?.floor())?;
     let (multiples, count) = Multiples::arange(first, last)?;
@@ -495,6 +508,49 @@ pub fn levels_with_steps(storage: &StorageParams) -> Result<Vec<f64>, Error> {
     Ok(levels)
 }
 
+/// Returns `level * max_charge_power_w / step_w` of `levels_with_steps`, a division of
+/// Python floats.
+fn multiple_of(storage: &StorageParams, step_w: f64, level: f64) -> Result<f64, Error> {
+    py::true_div(level * storage.max_charge_power_w, step_w).map_err(|_| Error::FloatDivisionByZero)
+}
+
+/// Returns the exception `levels_with_steps` raises for every order of its set of charge
+/// rates, `None` if the outcome depends on the order. For charge rates of
+/// [`rates_without_order`].
+///
+/// The reference takes the positive members of the sorted set in their order and converts
+/// `ceil(first * power / step)` and then `floor(last * power / step)` to ints. With one
+/// positive level both are that level. With several, any two different ones can be the
+/// first and the last, so the exception is the same for every order if every level raises
+/// it, or all but one do (that one is then the first or the last of a pair, and the other
+/// one raises).
+fn error_of_every_order(storage: &StorageParams) -> Option<Error> {
+    let step_w = storage.charge_power_step_w?;
+    let mut positive: Vec<f64> = Vec::new();
+    for &rate in &storage.charge_rates {
+        if rate > 0.0 && !positive.contains(&rate) {
+            positive.push(rate);
+        }
+    }
+    // Python: `not positive or max_charge_power_w <= 0.0` returns the levels.
+    if positive.is_empty() || storage.max_charge_power_w <= 0.0 {
+        return None;
+    }
+    // ceil() and floor() fail for the same quotients: NaN and the infinities.
+    let raised: Vec<Option<Error>> = positive
+        .iter()
+        .map(|&level| {
+            multiple_of(storage, step_w, level)
+                .and_then(python_whole)
+                .err()
+        })
+        .collect();
+    let error = raised.iter().flatten().next()?;
+    let same = raised.iter().flatten().all(|other| other == error);
+    let silent = raised.iter().filter(|raised| raised.is_none()).count();
+    (same && (silent == 0 || (silent == 1 && positive.len() > 1))).then(|| error.clone())
+}
+
 /// Interpolates an efficiency curve at every power percent 0 ... 100.
 ///
 /// Port of `storage.py:_dense_curve`.
@@ -516,7 +572,7 @@ pub fn dense_curve(curve: &[(f64, f64)]) -> Result<Vec<f64>, Error> {
         &np::linspace(0.0, 1.0, TABLE_POINTS),
         &fractions,
         &efficiencies,
-    ))
+    )?)
 }
 
 /// Writes the energies of a power limit per SoC percent into a table.
@@ -553,25 +609,33 @@ fn write_limit_table(
 ///
 /// # Errors
 ///
-/// `ValueError` for a power limit table that has neither 101 values nor one, and for an
-/// efficiency curve without points, as numpy and Python raise them. [`Error::Undefined`]
-/// for several charge rates of which one is NaN (see [`levels_with_steps`]); a single NaN
-/// rate is the one level.
+/// `ValueError` for a number of slots numpy has no array for ("Maximum allowed dimension
+/// exceeded" above `i64::MAX`, "array is too big; ..." for more bytes than that; the
+/// arrays are created before a storage is looked at), for a power limit table that has
+/// neither 101 values nor one, and for an efficiency curve without points, as numpy and
+/// Python raise them.
+///
+/// [`Error::Undefined`] for several charge rates of which one is NaN (see
+/// [`rates_without_order`]; a single NaN rate is the one level), after the storages behind
+/// it were packed: an exception of one of them comes first, as the reference raises it
+/// whatever the order of the rates was. [`Error::Undefined`] also for arrays of more than
+/// 2^35 bytes, see [`Error::Undefined`].
 pub fn pack_storages(
     storages: &[StorageParams],
     slot_duration_h: f64,
     slots: usize,
 ) -> Result<PackedStorages, Error> {
     let count = storages.len();
-    let mut fields = NdArray::filled(&[count, N_FIELDS], 0.0);
-    let mut tables = NdArray::filled(&[count, N_TABLES, TABLE_POINTS], 0.0);
+    let mut fields = NdArray::try_filled(&[count, N_FIELDS], 0.0)?;
+    let mut tables = NdArray::try_filled(&[count, N_TABLES, TABLE_POINTS], 0.0)?;
     let width = storages
         .iter()
         .map(|storage| storage.charge_rates.len())
         .max()
         .unwrap_or(1);
-    let mut rates = NdArray::filled(&[count, py::max(width, 1)], -1.0);
-    let mut available = NdArray::filled(&[count, slots], 1.0);
+    let mut rates = NdArray::try_filled(&[count, py::max(width, 1)], -1.0)?;
+    let mut available = NdArray::try_filled(&[count, slots], 1.0)?;
+    let mut without_order = None;
     for (index, storage) in storages.iter().enumerate() {
         fields[[index, F_CAPACITY_WH]] = storage.capacity_wh;
         fields[[index, F_CHARGING_EFFICIENCY]] = storage.charging_efficiency;
@@ -643,10 +707,17 @@ pub fn pack_storages(
             }
         }
         // sorted(set(charge_rates), reverse=True)
-        let mut levels = distinct(&storage.charge_rates)?;
-        sort_ascending(&mut levels);
-        for (position, &level) in levels.iter().rev().enumerate() {
-            rates[[index, position]] = level;
+        match distinct(&storage.charge_rates) {
+            Ok(mut levels) => {
+                sort_ascending(&mut levels);
+                for (position, &level) in levels.iter().rev().enumerate() {
+                    rates[[index, position]] = level;
+                }
+            }
+            // The reference goes on with rates in an order of its own.
+            Err(no_order) => {
+                without_order.get_or_insert(no_order);
+            }
         }
         if let Some(window) = &storage.available {
             for slot in 0..slots {
@@ -657,12 +728,15 @@ pub fn pack_storages(
             }
         }
     }
-    Ok(PackedStorages {
-        fields,
-        tables,
-        rates,
-        available,
-    })
+    match without_order {
+        Some(no_order) => Err(no_order),
+        None => Ok(PackedStorages {
+            fields,
+            tables,
+            rates,
+            available,
+        }),
+    }
 }
 
 /// Returns the discharge floor of every storage and slot \[Wh\], 0 where none is set.
@@ -671,9 +745,16 @@ pub fn pack_storages(
 ///
 /// See [`StorageParams::discharge_floor_pct`]; a floor below the minimum state of charge
 /// has no effect (the step functions take the higher of both).
-#[must_use]
-pub fn pack_discharge_floors(storages: &[StorageParams], slots: usize) -> NdArray<f64> {
-    let mut floors = NdArray::filled(&[storages.len(), slots], 0.0);
+///
+/// # Errors
+///
+/// `ValueError` for a number of slots numpy has no array for, and [`Error::Undefined`]
+/// for an array of more than 2^35 bytes, as [`pack_storages`].
+pub fn pack_discharge_floors(
+    storages: &[StorageParams],
+    slots: usize,
+) -> Result<NdArray<f64>, Error> {
+    let mut floors = NdArray::try_filled(&[storages.len(), slots], 0.0)?;
     for (index, storage) in storages.iter().enumerate() {
         let Some(floor_pct) = &storage.discharge_floor_pct else {
             continue;
@@ -685,7 +766,7 @@ pub fn pack_discharge_floors(storages: &[StorageParams], slots: usize) -> NdArra
             floors[[index, slot]] = value / 100.0 * storage.capacity_wh;
         }
     }
-    floors
+    Ok(floors)
 }
 
 /// Returns a table entry with the index clamped to `0 ... 100`.
@@ -701,8 +782,8 @@ pub fn table_entry(
     table: usize,
     index: i64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[storage, table])?;
     let tables: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage, table])?;
     if index <= 0 {
         return Ok(tables.get([storage, table, 0])?);
     }
@@ -744,9 +825,9 @@ pub fn discharge_slot_cap_wh(
     slot_duration_h: f64,
     scale: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage])?;
     if fields_at.get([storage, F_HAS_DISCHARGE_LIMIT])? == 0.0 {
         return Ok(fields_at.get([storage, F_MAX_DISCHARGE_W])? * slot_duration_h * scale);
     }
@@ -769,9 +850,9 @@ pub fn discharging_efficiency_at(
     slot_raw_wh: f64,
     scale: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage])?;
     if fields_at.get([storage, F_HAS_DISCHARGE_EFFICIENCY])? == 0.0 {
         return Ok(fields_at.get([storage, F_DISCHARGING_EFFICIENCY])?);
     }
@@ -796,9 +877,9 @@ pub fn rated_discharge_energy_dc_wh(
     storage: usize,
     scale: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage])?;
     let rated_slot_wh = fields_at.get([storage, F_RATED_DISCHARGE_WH])? * scale;
     Ok(rated_slot_wh * discharging_efficiency_at(fields, tables, storage, rated_slot_wh, scale)?)
 }
@@ -828,9 +909,9 @@ pub fn remaining_discharge_energy_dc_wh(
     scale: f64,
     floor_wh: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let _: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage])?;
     let cap_wh = discharge_slot_cap_wh(fields, tables, soc_wh, storage, slot_duration_h, scale)?;
     // max() and min() keep their first argument when a comparison with NaN is false: a NaN
     // limit gives a NaN here, a NaN state of charge 0.
@@ -885,11 +966,18 @@ pub fn remaining_discharge_energy_dc_wh(
 ///
 /// With an efficiency curve the table index is `int(energy of the slot / scale * 100 /
 /// rated energy + 0.5)`, read unchecked: above 100 it is the last entry, but a negative
-/// one counts from the end, and one below -101 leaves the table. That is the index of a
-/// very negative energy, of a NaN and of an overflow to infinity (all of them
-/// `i64::MIN`, which is the first entry of the table after this one). Inside `tables` the
-/// value there is the efficiency, as in the reference; outside it the result is
-/// [`Error::Undefined`]. The same holds for a storage outside the arrays.
+/// one counts from the end, and one below -101 leaves the table. Two kinds of index do
+/// that:
+///
+/// - A negative energy gives a negative index that is a number: -199 is 98 entries before
+///   the start of its table, which is entry 3 of the table before it in `tables` (each has
+///   101 entries).
+/// - A NaN, an infinity and a quotient beyond 64 bits have no int: the conversion gives
+///   `i64::MIN`. Plus the 101 entries of the axis and times 8 bytes, only the 101 is left
+///   of it: the first entry of the table after this one.
+///
+/// Inside `tables` the value there is the efficiency, as in the reference; outside it the
+/// result is [`Error::Undefined`]. The same holds for a storage outside the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -907,9 +995,9 @@ pub fn discharge(
     limit_factor: f64,
     floor_wh: f64,
 ) -> Result<(f64, f64), Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let tables_at: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
+    compiled_ints(&[storage])?;
     let mut soc = UncheckedMut::slice("soc", soc);
     let mut discharged_raw = UncheckedMut::slice("discharged_raw", discharged_raw);
     let mut discharged_dc = UncheckedMut::slice("discharged_dc", discharged_dc);
@@ -988,13 +1076,14 @@ pub fn discharge(
 /// `ZeroDivisionError` if the efficiency or (with an efficiency curve) `scale` is 0.
 /// Nothing was updated then.
 ///
-/// With an efficiency curve the table index is read unchecked, as in [`discharge`]: the
-/// index of a NaN energy (a NaN PV surplus), of a very negative one and of an overflow
-/// (`100 / rated energy` of a tiny rated power is infinite) is `i64::MIN`, which is the
-/// first entry of the table after the charging efficiencies, the discharging efficiency
-/// at no power. Inside `tables` the value there is the efficiency, as in the reference;
-/// outside it the result is [`Error::Undefined`]. The same holds for a storage outside
-/// the arrays.
+/// With an efficiency curve the table index is read unchecked, as in [`discharge`]. A
+/// negative index that is a number counts from the end and, below -101, reads the table
+/// before: -199 is entry 3 of the charge limits. The index of a NaN energy (a NaN PV
+/// surplus) and of an overflow (`100 / rated energy` of a tiny rated power is infinite)
+/// has no int and is `i64::MIN`, which is the first entry of the table after the charging
+/// efficiencies: the discharging efficiency at no power. Inside `tables` the value there
+/// is the efficiency, as in the reference; outside it the result is [`Error::Undefined`].
+/// The same holds for a storage outside the arrays.
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -1014,10 +1103,10 @@ pub fn charge(
     slot_duration_h: f64,
     scale: f64,
 ) -> Result<(f64, f64), Error> {
-    compiled_ints(&[storage])?;
     let fields_at: Unchecked<'_, f64, 2> = Unchecked::of("fields", fields)?;
     let tables_at: Unchecked<'_, f64, 3> = Unchecked::of("tables", tables)?;
     let rates: Unchecked<'_, f64, 2> = Unchecked::of("rates", rates)?;
+    compiled_ints(&[storage])?;
     let mut soc = UncheckedMut::slice("soc", soc);
     let mut charged_raw = UncheckedMut::slice("charged_raw", charged_raw);
     let mut charged_stored = UncheckedMut::slice("charged_stored", charged_stored);

@@ -3,7 +3,7 @@
 use std::ops::Index;
 
 use crate::NdArray;
-use crate::unchecked::{self, Position, Unchecked};
+use crate::unchecked::{self, Element, Leading, Position, Unchecked};
 
 /// A two-dimensional array that borrows its elements: a whole [`NdArray`] of two
 /// dimensions or `a[i]` of one of three dimensions.
@@ -14,7 +14,12 @@ use crate::unchecked::{self, Position, Unchecked};
 /// compiled code reads through [`View2::unchecked`] instead: without a check, and for a
 /// view of [`View2::plane`] or [`View2::plane_unchecked`] within the memory of the whole
 /// array, as numba does.
-#[derive(Debug, Clone, Copy, PartialEq)]
+///
+/// Two views are equal if they have the same shape and the same elements
+/// (`np.array_equal`), whatever arrays they belong to. A view that lies outside its array
+/// (possible only for one of [`View2::plane_unchecked`]) has no elements to compare and is
+/// equal to nothing, itself included.
+#[derive(Debug, Clone, Copy)]
 pub struct View2<'a, T> {
     /// The elements of the array the view belongs to.
     memory: &'a [T],
@@ -116,7 +121,20 @@ impl<'a, T> View2<'a, T> {
     }
 }
 
-impl<'a, T: Copy> View2<'a, T> {
+impl<T: PartialEq> PartialEq for View2<'_, T> {
+    fn eq(&self, other: &Self) -> bool {
+        match (self.range(), other.range()) {
+            (Some(left), Some(right)) => {
+                self.rows == other.rows
+                    && self.columns == other.columns
+                    && self.memory[left] == other.memory[right]
+            }
+            _ => false,
+        }
+    }
+}
+
+impl<'a, T: Element> View2<'a, T> {
     /// Returns `array[index]` of an array of three dimensions as compiled code takes it:
     /// for any index, also one outside the first dimension. Such a view starts outside its
     /// plane (a negative index counts from the end, once) and has a meaning only for
@@ -140,9 +158,16 @@ impl<'a, T: Copy> View2<'a, T> {
     pub fn unchecked(&self, name: &'static str) -> Unchecked<'a, T, 2> {
         Unchecked::at(name, self.memory, self.start, [self.rows, self.columns])
     }
+
+    /// Returns [`View2::unchecked`] as an array whose parts are single elements, for code
+    /// that also takes an array of more dimensions there.
+    #[must_use]
+    pub fn leading(&self, name: &'static str) -> Leading<'a, T, 2> {
+        self.unchecked(name).into()
+    }
 }
 
-impl<'a, T: Copy> From<Unchecked<'a, T, 2>> for View2<'a, T> {
+impl<'a, T: Element> From<Unchecked<'a, T, 2>> for View2<'a, T> {
     fn from(view: Unchecked<'a, T, 2>) -> Self {
         let (memory, start, [rows, columns]) = view.parts();
         Self {
@@ -175,7 +200,7 @@ mod tests {
 
     #[test]
     fn a_plane_is_a_slab_of_the_array() {
-        let array = NdArray::from_vec(&[2, 2, 3], (0..12).collect()).unwrap();
+        let array = NdArray::from_vec(&[2, 2, 3], (0..12_i64).collect()).unwrap();
         let plane = View2::plane(&array, 1);
         assert_eq!((plane.rows(), plane.columns()), (2, 3));
         assert_eq!(plane[[0, 0]], 6);
@@ -208,7 +233,7 @@ mod tests {
 
     #[test]
     fn compiled_code_reads_a_plane_within_the_whole_array() {
-        let array = NdArray::from_vec(&[2, 2, 3], (0..12).collect()).unwrap();
+        let array = NdArray::from_vec(&[2, 2, 3], (0..12_i64).collect()).unwrap();
         let plane = View2::plane(&array, 0).unchecked("plans");
         // Row 2 of the first plan is row 0 of the second.
         assert_eq!(plane.get([2_usize, 1]), Ok(7));
@@ -218,15 +243,34 @@ mod tests {
         assert!(beyond.unchecked("plans").get([0_usize, 0]).is_err());
         let last = View2::plane_unchecked("plans", &array, -1_i64).unwrap();
         assert_eq!(last.row(0), &[6, 7, 8]);
-        let flat = NdArray::from_vec(&[2, 3], (0..6).collect()).unwrap();
+        let flat = NdArray::from_vec(&[2, 3], (0..6_i64).collect()).unwrap();
         assert!(View2::plane_unchecked("plans", &flat, 0_usize).is_err());
     }
 
     #[test]
     #[should_panic(expected = "the view is outside its array")]
     fn a_checked_read_of_a_plane_outside_panics() {
-        let array = NdArray::from_vec(&[2, 2, 3], (0..12).collect()).unwrap();
+        let array = NdArray::from_vec(&[2, 2, 3], (0..12_i64).collect()).unwrap();
         let beyond = View2::plane_unchecked("plans", &array, 2_usize).unwrap();
         let _ = beyond[[0, 0]];
+    }
+
+    // `np.array_equal(a[0], a[1])` is true for `a = np.ones((2, 1, 1))`.
+    #[test]
+    fn views_are_equal_by_shape_and_elements() {
+        let ones = NdArray::filled(&[2, 1, 1], 1.0);
+        assert_eq!(View2::plane(&ones, 0), View2::plane(&ones, 1));
+        let other = NdArray::filled(&[1, 1], 1.0);
+        assert_eq!(View2::plane(&ones, 1), View2::of(&other));
+        // What lies outside the view does not count, a NaN there neither.
+        let array = NdArray::from_vec(&[2, 1, 2], vec![1.0, 2.0, f64::NAN, 4.0]).unwrap();
+        assert_eq!(View2::plane(&array, 0), View2::new(&[1.0, 2.0], 1, 2));
+        assert_ne!(View2::plane(&array, 0), View2::new(&[1.0, 2.0], 2, 1));
+        assert_ne!(View2::plane(&array, 0), View2::new(&[1.0, 3.0], 1, 2));
+        assert_ne!(View2::plane(&array, 1), View2::plane(&array, 1));
+        let beyond = View2::plane_unchecked("a", &ones, 2_usize).unwrap();
+        assert_ne!(beyond, beyond);
+        let nothing = NdArray::<f64>::filled(&[2, 0, 3], 0.0);
+        assert_eq!(View2::plane(&nothing, 0), View2::plane(&nothing, 1));
     }
 }

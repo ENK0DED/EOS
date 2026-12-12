@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/thermal/electric_within_limit",
  "function": "akkudoktoreos.devices.models.thermal:electric_within_limit",
- "description": "The power limit: no heat is not checked, energies below, at and above the limit times the hours of the slot, at the tolerance and next to it, NaN.",
+ "description": "The power limit: no heat is not checked, energies below, at and above the limit times the hours of the slot, at the tolerance and next to it, NaN. Then arrays of another number of dimensions: none of them is indexed, the result is the same.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -57,7 +57,12 @@
   "s26": {"$nd": {"dtype": "<f8", "shape": [12, 16], "zlib": "eNr7mFnjbbi62mHXy5UbXvfMpTs9/31aRvaMGgeOaw0puh/n0p3+bb6MV+FylUN2xw6n2YZz6U77HxW3+K5W5fBN/KztzRdz6E6XCoue+6VW6SAyf9u/lTVz6E6fyLbNb+sod3Culv7aeHY23WmJb8fORv4pc1jYfynXZdJsutNvz3toRLKUOZzbL1r58PMsutNCDJ3MnyrKHdgTfsS/OTab7vSFKA3dUw4VDhJTghYlSs+hO+2jt9aa6XWFQ4jKsi2ByXPoTq+X/vG4yLXaYf+5o79fJ86lOw0AOCcjpA=="}},
   "s27": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIAAAAAAAAA"}},
   "s28": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRAAAAAAAAAFEAAAAAAAAAUQAAAAAAAABRA"}},
-  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAANEAAAAAAAAA+QAAAAAAAAF5AAAAAAAAA8H8="}}
+  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAANEAAAAAAAAA+QAAAAAAAAF5AAAAAAAAA8H8="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8H8="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [1, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
  },
  "calls": [
   {
@@ -416,6 +421,153 @@
     "energy_wh": {"$f64": "7ff8000000000000", "repr": "nan"}
    },
    "result": false
+  },
+  {
+   "label": "one point: the dynamics matrix a as a vector",
+   "args": {
+    "data": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the dynamics b as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the dynamics e of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s34"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the operating heat as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the operating heat of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s34"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the operating electricity as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "one point: the operating electricity of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s34"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "energy_wh": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": true
   }
  ]
 }

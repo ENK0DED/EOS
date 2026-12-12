@@ -23,6 +23,19 @@ pub fn number(value: &Value) -> Result<f64, Error> {
     }
 }
 
+/// Returns `2**power + more` for a recorded power: an int a golden value, with its ints
+/// of 64 bits and a sign, cannot hold. The recorder passes such an int by its power too.
+///
+/// # Panics
+///
+/// If the int does not fit 64 bits without a sign: the types of the port have no place
+/// for it.
+pub fn two_to(power: &Value, more: i64) -> Result<usize, Error> {
+    let power = u32::try_from(power.as_usize()?).expect("a power up to 64");
+    let value = (1_i128 << power) + i128::from(more);
+    Ok(usize::try_from(value).expect("an int of 64 bits without a sign"))
+}
+
 /// Returns the floats of a recorded tuple of numbers.
 pub fn floats(value: &Value) -> Result<Vec<f64>, Error> {
     value.as_list()?.iter().map(number).collect()
@@ -130,6 +143,10 @@ pub fn appliance_params(value: &Value) -> Result<ApplianceParams, Error> {
 
 /// Checks a failure against the recorded exception: its class and its message.
 ///
+/// Of a `TypingError` only the class: the text numba writes lists its types and the paths
+/// of its installation, so the recorder keeps a text of its own for it and the port
+/// another one.
+///
 /// # Panics
 ///
 /// If the message differs: the text of an exception is behavior of the reference.
@@ -139,7 +156,9 @@ pub fn compare_error(call: &Call, error: &ModelError) -> Result<(), Mismatch> {
         .unwrap_or_else(|| panic!("{}: not an exception of Python: {error}", call.place()));
     call.compare_raised(kind)?;
     let raised = call.raised().expect("compare_raised found an exception");
-    assert_eq!(raised.message, error.to_string(), "{}", call.place());
+    if kind != "TypingError" {
+        assert_eq!(raised.message, error.to_string(), "{}", call.place());
+    }
     Ok(())
 }
 

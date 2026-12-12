@@ -1,0 +1,68 @@
+{
+ "format": "eos-golden/1",
+ "case": "kernel/problem/idle_cycles",
+ "function": "parity.targets.kernelproblem:idle_cycles",
+ "description": "The idle plan of the problem house with numbers of cycles numpy has no array of start slots for: 2**63 is no dimension, and from 2**60 on the ints of a row have more bytes than 63 bits count. (2**57 cycles are more memory than a machine has, MemoryError: not recorded.)",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pydantic": "2.14.4"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43"
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1"
+ },
+ "calls": [
+  {
+   "label": "2**63 cycles: no dimension of numpy",
+   "args": {
+    "scenario": "house",
+    "power": 63,
+    "less": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  },
+  {
+   "label": "2**63 - 1 cycles: more bytes than 63 bits count",
+   "args": {
+    "scenario": "house",
+    "power": 63,
+    "less": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "2**60 cycles: more bytes than 63 bits count",
+   "args": {
+    "scenario": "house",
+    "power": 60,
+    "less": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  }
+ ]
+}

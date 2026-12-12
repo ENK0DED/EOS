@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "kernel/problem/kernel_arrays",
  "function": "parity.targets.kernelproblem:kernel_arrays",
- "description": "The arrays of every problem of kernelscenarios, and the two they cannot be built for: a limit table of two values, and a charge power step of 0 W with a grid import limit (Python's own division by zero, with its message).",
+ "description": "The arrays of every problem of kernelscenarios, and the ones they cannot be built for: a limit table of two values, and a charge power step of 0 W with a grid import limit (Python's own division by zero, with its message); the same two behind a battery with the charge rates NaN and 1, whose order does not follow from the values (the error does).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -659,6 +659,47 @@
     "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
     "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
     "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA4D8="}}
+   }
+  },
+  {
+   "label": "nanstep",
+   "args": {
+    "scenario": "nanstep"
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "nantable",
+   "args": {
+    "scenario": "nantable"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (101,)"
+   }
+  },
+  {
+   "label": "bare",
+   "args": {
+    "scenario": "bare"
+   },
+   "result": {
+    "constants": {"$shared": "s0"},
+    "storage_fields": {"$nd": {"dtype": "<f8", "shape": [0, 20], "b64": ""}},
+    "storage_tables": {"$nd": {"dtype": "<f8", "shape": [0, 4, 101], "b64": ""}},
+    "storage_rates": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_available": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "storage_floor": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "inverter_fields": {"$shared": "s21"},
+    "curve_x": {"$shared": "s8"},
+    "curve_y": {"$shared": "s8"},
+    "run_energy": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "run_slots": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    "pinned": {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    "initial_soc_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
    }
   }
  ]

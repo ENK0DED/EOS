@@ -3,7 +3,7 @@
 mod common;
 
 use common::{compare_outcome, each};
-use eos_models::inverter::{self, InverterParams};
+use eos_models::inverter::{self, CurveValue, InverterParams};
 use eos_parity::{Call, Case, Error, Report, Value};
 
 /// Returns the curve of a recorded dataclass field: a list of points or `None`.
@@ -99,10 +99,19 @@ fn interpolate_curve_points() -> Result<(), Error> {
             call.arg("points")?.as_usize()?,
             float(call, "load_fraction")?,
         );
-        report.add(compare_outcome(call, actual));
+        report.add(compare_outcome(call, actual.map(curve_value)));
     }
     report.finish();
     Ok(())
+}
+
+/// Returns what `interpolate_curve_points` returned as the recorder writes it: a float,
+/// or the array of a `curve_y` of more than three dimensions.
+fn curve_value(value: CurveValue) -> Value {
+    match value {
+        CurveValue::Float(efficiency) => Value::from(efficiency),
+        CurveValue::Array(efficiencies) => Value::from(&efficiencies),
+    }
 }
 
 #[test]
@@ -197,7 +206,8 @@ fn interpolate_curve_points_each() -> Result<(), Error> {
             floats(call, "load_fraction")?
                 .into_iter()
                 .map(|load_fraction| {
-                    inverter::interpolate_curve_points(
+                    // The curves of these cases have three dimensions.
+                    inverter::curve_efficiency_at(
                         &curve_x,
                         &curve_y,
                         inverter,

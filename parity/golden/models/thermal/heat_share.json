@@ -2,7 +2,7 @@
  "format": "eos-golden/1",
  "case": "models/thermal/heat_share",
  "function": "akkudoktoreos.devices.models.thermal:heat_share",
- "description": "Run time: no heat, the tolerance, below, at and above the first point, a slot without points, a first point of 0 W, NaN.",
+ "description": "Run time: no heat, the tolerance, below, at and above the first point, a slot without points, a first point of 0 W, NaN. Then arrays of another number of dimensions: only the operating heat is indexed, with another one the compilation fails (TypingError).",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -57,7 +57,12 @@
   "s26": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "acqgR0LreECRxS8whiCDQEO2T4iw73hADWq9jR8pfkA="}},
   "s27": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}},
   "s28": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "h17k47shTUB+jOi3CP05QA=="}},
-  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wjIcRixPK0B3UeHsopFGQJNLXlRXa3FAAAAAAAAA8H8="}}
+  "s29": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "wjIcRixPK0B3UeHsopFGQJNLXlRXa3FAAAAAAAAA8H8="}},
+  "s30": {"$nd": {"dtype": "<f8", "shape": [1, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s31": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
+  "s32": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA8H8="}},
+  "s33": {"$nd": {"dtype": "<f8", "shape": [1, 2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s34": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
  },
  "calls": [
   {
@@ -559,6 +564,152 @@
     "heat_w": {"$f64": "4097700000000000", "repr": "1500.0"}
    },
    "result": {"$f64": "3ff0000000000000", "repr": "1.0"}
+  },
+  {
+   "label": "one point: the dynamics matrix a as a vector",
+   "args": {
+    "data": [
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "one point: the dynamics b as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "one point: the dynamics e of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s34"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "one point: the operating heat as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "one point: the operating heat of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s34"},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "raises": {
+    "type": "TypingError",
+    "message": "numba cannot compile the function for the types of these arguments"
+   }
+  },
+  {
+   "label": "one point: the operating electricity as a vector",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "one point: the operating electricity of three dimensions",
+   "args": {
+    "data": [
+     {"$shared": "s33"},
+     {"$shared": "s30"},
+     {"$shared": "s30"},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+     {"$shared": "s31"},
+     {"$shared": "s34"},
+     {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}},
+     {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+     {"$shared": "s32"}
+    ],
+    "slot": 0,
+    "heat_w": {"$f64": "3fe0000000000000", "repr": "0.5"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
   }
  ]
 }

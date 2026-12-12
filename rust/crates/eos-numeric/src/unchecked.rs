@@ -10,9 +10,19 @@
 //! 2. The positions are combined to one offset in elements, in C order and in 64 bit
 //!    arithmetic that wraps: `((i0 * n1) + i1) * n2 + i2`.
 //! 3. The address is the start of the array plus the offset times the element size, again
-//!    wrapping. So for 8 byte elements only the low 61 bits of the offset count.
+//!    wrapping. So for 8 byte elements only the low 61 bits of the offset count. The views
+//!    here take the element types of the reference ([`Element`]: 8 byte floats and ints, 1
+//!    byte bools), whose sizes are powers of two; for another size the offsets that reach
+//!    an element are not a mask of the low bits, and the views do not compile.
 //! 4. `a[i]` of an array of more dimensions is the same array from another start: a later
 //!    access adds its offset to that start, and nothing checks either.
+//! 5. An index the code computes as `n - 1` from a signed int is counted from the end if
+//!    `n` is below 1, also where the difference does not fit 64 bits ([`Predecessor`]).
+//! 6. An array with more dimensions than the code has positions for: `a[i, j] = value`
+//!    writes the value to every element of the part `a[i, j]`, and `a[i, j]` in a
+//!    comparison is that part ([`Leading`], [`LeadingMut`]). numba compiles both. Where
+//!    the reference does something else with `a[i, j]`, a number is needed and numba
+//!    refuses the call; those arrays are taken with [`Unchecked::of`].
 //!
 //! An access that ends inside the memory of the array therefore has a defined result, also
 //! with positions outside their axes: `a[0, 5]` of a shape `(2, 3)` is `a[1, 2]`, and an
@@ -54,6 +64,8 @@ pub enum Error {
         expected: usize,
         /// The number of dimensions found.
         found: usize,
+        /// Whether the code of the reference also fits an array of more dimensions.
+        more: bool,
     },
 }
 
@@ -82,9 +94,12 @@ impl fmt::Display for Error {
                 array,
                 expected,
                 found,
+                more,
             } => write!(
                 f,
-                "{array} has {found} dimensions, the compiled reference is written for {expected}"
+                "{array} has {found} dimensions, the compiled reference is written for \
+                 {expected}{}",
+                if *more { " or more" } else { "" }
             ),
         }
     }
@@ -113,6 +128,35 @@ impl Position for i64 {
 impl Position for usize {
     fn offset(self, _length: usize) -> i64 {
         bits(self)
+    }
+}
+
+/// The index `n - 1` that compiled code computes from a signed int `n`.
+///
+/// numba subtracts without a wrap (`sub nsw`), so LLVM decides "the index is negative" by
+/// `n < 1` and not by the sign of the difference. For every `n` above `i64::MIN` both are
+/// the same, and the index is `n - 1` as an `i64`. For `i64::MIN` the index is counted
+/// from the end although the wrapped difference is `i64::MAX`: its offset is
+/// `i64::MAX + length`, wrapping. Measured on numba 0.68.1 with `a[1, i - 1]` and with
+/// `thermal.py:base_electric_w` for rows of 1 to 9 columns: with 8 byte elements that is
+/// the last column of the row.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Predecessor(pub i64);
+
+impl fmt::Display for Predecessor {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", i128::from(self.0) - 1)
+    }
+}
+
+impl Position for Predecessor {
+    fn offset(self, length: usize) -> i64 {
+        let index = self.0.wrapping_sub(1);
+        if self.0 < 1 {
+            index.wrapping_add(bits(length))
+        } else {
+            index
+        }
     }
 }
 
@@ -190,14 +234,50 @@ impl<P: Position, Q: Position, R: Position> Indices<3> for (P, Q, R) {
     }
 }
 
+mod sealed {
+    /// Keeps [`super::Element`] to the types of this module.
+    pub trait Sealed {}
+    impl Sealed for f64 {}
+    impl Sealed for i64 {}
+    impl Sealed for bool {}
+}
+
+/// An element type of the arrays of the reference: `float64`, `int64` and `bool`.
+///
+/// The trait is sealed. The address rule of the views (step 3 of the module description)
+/// holds for elements of 2^k bytes: the address wraps at 2^64 bytes, so the element number
+/// wraps at 2^(64 - k). For another size (a packed record of 3 bytes, say) the offset
+/// `2^62` is `3 * 2^62` bytes away and reaches no element, which a mask of low bits does
+/// not express.
+pub trait Element: Copy + sealed::Sealed {
+    /// The `k` of the element size 2^k bytes.
+    const SIZE_BITS: u32;
+}
+
+impl Element for f64 {
+    const SIZE_BITS: u32 = 3;
+}
+
+impl Element for i64 {
+    const SIZE_BITS: u32 = 3;
+}
+
+impl Element for bool {
+    const SIZE_BITS: u32 = 0;
+}
+
+// The sizes the constants above state.
+const _: () = assert!(
+    std::mem::size_of::<f64>() == 8
+        && std::mem::size_of::<i64>() == 8
+        && std::mem::size_of::<bool>() == 1
+);
+
 /// Returns the element an offset from a start reaches, `None` outside the `elements` of
 /// the array (step 3 of the module description).
-fn element<T>(elements: usize, start: u64, offset: i64) -> Option<usize> {
+fn element<T: Element>(elements: usize, start: u64, offset: i64) -> Option<usize> {
     // The address wraps at 2^64 bytes, the element number at 2^64 / size.
-    let size_bits = std::mem::size_of::<T>()
-        .next_power_of_two()
-        .trailing_zeros();
-    let reached = start.wrapping_add(offset.cast_unsigned()) & (u64::MAX >> size_bits);
+    let reached = start.wrapping_add(offset.cast_unsigned()) & (u64::MAX >> T::SIZE_BITS);
     usize::try_from(reached)
         .ok()
         .filter(|&reached| reached < elements)
@@ -212,6 +292,7 @@ fn shape_of<T, const N: usize>(
         array,
         expected: N,
         found: source.shape().len(),
+        more: false,
     })
 }
 
@@ -231,7 +312,7 @@ pub struct Unchecked<'a, T, const N: usize> {
     shape: [usize; N],
 }
 
-impl<'a, T: Copy, const N: usize> Unchecked<'a, T, N> {
+impl<'a, T: Element, const N: usize> Unchecked<'a, T, N> {
     /// Returns the view of a whole array. `array` is its name in messages.
     ///
     /// # Errors
@@ -282,7 +363,7 @@ impl<'a, T: Copy, const N: usize> Unchecked<'a, T, N> {
     }
 }
 
-impl<'a, T: Copy> Unchecked<'a, T, 1> {
+impl<'a, T: Element> Unchecked<'a, T, 1> {
     /// Returns the view of a one-dimensional array.
     #[must_use]
     pub fn slice(array: &'static str, memory: &'a [T]) -> Self {
@@ -316,7 +397,7 @@ pub struct UncheckedMut<'a, T, const N: usize> {
     shape: [usize; N],
 }
 
-impl<'a, T: Copy, const N: usize> UncheckedMut<'a, T, N> {
+impl<'a, T: Element, const N: usize> UncheckedMut<'a, T, N> {
     /// Returns the view of a whole array. `array` is its name in messages.
     ///
     /// # Errors
@@ -370,7 +451,7 @@ impl<'a, T: Copy, const N: usize> UncheckedMut<'a, T, N> {
     }
 }
 
-impl<'a, T: Copy> UncheckedMut<'a, T, 1> {
+impl<'a, T: Element> UncheckedMut<'a, T, 1> {
     /// Returns the view of a one-dimensional array.
     #[must_use]
     pub fn slice(array: &'static str, memory: &'a mut [T]) -> Self {
@@ -387,22 +468,22 @@ impl<'a, T: Copy> UncheckedMut<'a, T, 1> {
 /// Implements `a[i]` for an array of `$n` dimensions: a view of `$m = $n - 1`.
 macro_rules! sub_view {
     ($n:literal, $m:literal) => {
-        impl<'a, T: Copy> Unchecked<'a, T, $n> {
+        impl<'a, T: Element> Unchecked<'a, T, $n> {
             /// Returns `a[position]`: the same memory from another start, which can be
             /// outside (only an access through the result finds that).
             #[must_use]
             pub fn sub(&self, position: impl Position) -> Unchecked<'a, T, $m> {
-                let (start, shape) = sub_start(self.start, &self.shape, position);
+                let (start, shape) = sub_start(self.start, &self.shape, position, &[]);
                 Unchecked::at(self.array, self.memory, start, shape)
             }
         }
 
-        impl<T: Copy> UncheckedMut<'_, T, $n> {
+        impl<T: Element> UncheckedMut<'_, T, $n> {
             /// Returns `a[position]` for reading and writing: the same memory from another
             /// start, which can be outside (only an access through the result finds that).
             #[must_use]
             pub fn sub_mut(&mut self, position: impl Position) -> UncheckedMut<'_, T, $m> {
-                let (start, shape) = sub_start(self.start, &self.shape, position);
+                let (start, shape) = sub_start(self.start, &self.shape, position, &[]);
                 UncheckedMut {
                     array: self.array,
                     memory: self.memory,
@@ -414,20 +495,274 @@ macro_rules! sub_view {
     };
 }
 
-/// Returns the start and the shape of `a[position]`.
+/// Returns the start and the shape of `a[position]`. `rest` holds the lengths of the
+/// dimensions behind those of `shape`.
 fn sub_start<const N: usize, const M: usize>(
     start: u64,
     shape: &[usize; N],
     position: impl Position,
+    rest: &[usize],
 ) -> (u64, [usize; M]) {
-    let mut rest = [0; M];
-    rest.copy_from_slice(&shape[1..]);
-    let offset = position.offset(shape[0]).wrapping_mul(stride(&rest));
-    (start.wrapping_add(offset.cast_unsigned()), rest)
+    let mut later = [0; M];
+    later.copy_from_slice(&shape[1..]);
+    let offset = position
+        .offset(shape[0])
+        .wrapping_mul(stride(&later))
+        .wrapping_mul(stride(rest));
+    (start.wrapping_add(offset.cast_unsigned()), later)
 }
 
 sub_view!(2, 1);
 sub_view!(3, 2);
+
+/// Returns the leading `N` lengths of a shape and the lengths behind them.
+fn leading_shape<'s, const N: usize>(
+    array: &'static str,
+    shape: &'s [usize],
+) -> Result<([usize; N], &'s [usize]), Error> {
+    match shape.split_at_checked(N) {
+        Some((leading, rest)) => Ok((<[usize; N]>::try_from(leading).expect("split at N"), rest)),
+        None => Err(Error::Dimensions {
+            array,
+            expected: N,
+            found: shape.len(),
+            more: true,
+        }),
+    }
+}
+
+/// Returns where the part `a[index]` lies in the memory: its first element and their
+/// number. `None` if one of its elements is outside. A part without elements is nowhere,
+/// and inside.
+fn part<T: Element>(
+    elements: usize,
+    start: u64,
+    offset: i64,
+    rest: &[usize],
+) -> Option<std::ops::Range<usize>> {
+    let length = stride(rest);
+    if rest.contains(&0) {
+        return Some(0..0);
+    }
+    let first = element::<T>(elements, start, offset.wrapping_mul(length))?;
+    let end = first.checked_add(usize::try_from(length).ok()?)?;
+    (end <= elements).then_some(first..end)
+}
+
+/// Builds the error of an access outside the memory of an array with further axes.
+#[cold]
+fn outside_part<const N: usize>(
+    array: &'static str,
+    index: impl Indices<N>,
+    shape: &[usize; N],
+    rest: &[usize],
+    write: bool,
+) -> Error {
+    let whole: Vec<usize> = shape.iter().chain(rest).copied().collect();
+    Error::Outside {
+        array,
+        index: index.text(),
+        shape: shape_repr(&whole),
+        write,
+    }
+}
+
+/// An array of `N` or more dimensions as compiled code reads it with `N` positions: point
+/// 6 of the module description. With exactly `N` dimensions a part is one element.
+#[derive(Debug, Clone, Copy)]
+pub struct Leading<'a, T, const N: usize> {
+    array: &'static str,
+    memory: &'a [T],
+    start: u64,
+    shape: [usize; N],
+    rest: &'a [usize],
+}
+
+impl<'a, T: Element, const N: usize> Leading<'a, T, N> {
+    /// Returns the view of a whole array. `array` is its name in messages.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Dimensions`] if the array has fewer than `N` dimensions.
+    pub fn of(array: &'static str, source: &'a NdArray<T>) -> Result<Self, Error> {
+        let (shape, rest) = leading_shape(array, source.shape())?;
+        Ok(Self {
+            array,
+            memory: source.as_slice(),
+            start: 0,
+            shape,
+            rest,
+        })
+    }
+
+    /// Returns the lengths of the `N` dimensions the code has positions for.
+    #[must_use]
+    pub fn shape(&self) -> [usize; N] {
+        self.shape
+    }
+
+    /// Returns the lengths of the dimensions behind them: the shape of a part.
+    #[must_use]
+    pub fn rest(&self) -> &'a [usize] {
+        self.rest
+    }
+
+    /// Returns the elements of the part `a[index]` in C order: one element for an array of
+    /// `N` dimensions.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Outside`] if an element of the part is outside the memory of the array.
+    pub fn part(&self, index: impl Indices<N>) -> Result<&'a [T], Error> {
+        match part::<T>(
+            self.memory.len(),
+            self.start,
+            index.offset(&self.shape),
+            self.rest,
+        ) {
+            Some(range) => Ok(&self.memory[range]),
+            None => Err(outside_part(
+                self.array,
+                index,
+                &self.shape,
+                self.rest,
+                false,
+            )),
+        }
+    }
+}
+
+impl<'a, T: Element> From<Unchecked<'a, T, 2>> for Leading<'a, T, 2> {
+    fn from(view: Unchecked<'a, T, 2>) -> Self {
+        Self {
+            array: view.array,
+            memory: view.memory,
+            start: view.start,
+            shape: view.shape,
+            rest: &[],
+        }
+    }
+}
+
+/// An array of `N` or more dimensions as compiled code writes it with `N` positions:
+/// point 6 of the module description. With exactly `N` dimensions a part is one element.
+#[derive(Debug)]
+pub struct LeadingMut<'a, T, const N: usize> {
+    array: &'static str,
+    memory: &'a mut [T],
+    start: u64,
+    shape: [usize; N],
+    rest: &'a [usize],
+}
+
+impl<'a, T: Element, const N: usize> LeadingMut<'a, T, N> {
+    /// Returns the view of a whole array. `array` is its name in messages.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Dimensions`] if the array has fewer than `N` dimensions.
+    pub fn of(array: &'static str, source: &'a mut NdArray<T>) -> Result<Self, Error> {
+        let (whole, memory) = source.parts_mut();
+        let (shape, rest) = leading_shape(array, whole)?;
+        Ok(Self {
+            array,
+            memory,
+            start: 0,
+            shape,
+            rest,
+        })
+    }
+
+    /// Returns the lengths of the `N` dimensions the code has positions for.
+    #[must_use]
+    pub fn shape(&self) -> [usize; N] {
+        self.shape
+    }
+
+    /// Writes `value` to every element of the part `a[index]`: `a[index] = value`. For an
+    /// array of `N` dimensions that is one element, and a part without elements takes
+    /// nothing.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::Outside`] if an element of the part is outside the memory of the array.
+    /// Nothing was written then.
+    pub fn fill(&mut self, index: impl Indices<N>, value: T) -> Result<(), Error> {
+        match part::<T>(
+            self.memory.len(),
+            self.start,
+            index.offset(&self.shape),
+            self.rest,
+        ) {
+            Some(range) => {
+                self.memory[range].fill(value);
+                Ok(())
+            }
+            None => Err(outside_part(
+                self.array,
+                index,
+                &self.shape,
+                self.rest,
+                true,
+            )),
+        }
+    }
+}
+
+impl<'a, T: Element> LeadingMut<'a, T, 1> {
+    /// Returns the view of a one-dimensional array.
+    #[must_use]
+    pub fn slice(array: &'static str, memory: &'a mut [T]) -> Self {
+        let shape = [memory.len()];
+        Self {
+            array,
+            memory,
+            start: 0,
+            shape,
+            rest: &[],
+        }
+    }
+}
+
+/// Implements `a[i]` for an array with `$n` leading dimensions: a view with `$m = $n - 1`.
+macro_rules! sub_leading {
+    ($n:literal, $m:literal) => {
+        impl<'a, T: Element> Leading<'a, T, $n> {
+            /// Returns `a[position]`: the same memory from another start, which can be
+            /// outside (only an access through the result finds that).
+            #[must_use]
+            pub fn sub(&self, position: impl Position) -> Leading<'a, T, $m> {
+                let (start, shape) = sub_start(self.start, &self.shape, position, self.rest);
+                Leading {
+                    array: self.array,
+                    memory: self.memory,
+                    start,
+                    shape,
+                    rest: self.rest,
+                }
+            }
+        }
+
+        impl<T: Element> LeadingMut<'_, T, $n> {
+            /// Returns `a[position]` for writing: the same memory from another start,
+            /// which can be outside (only an access through the result finds that).
+            #[must_use]
+            pub fn sub_mut(&mut self, position: impl Position) -> LeadingMut<'_, T, $m> {
+                let (start, shape) = sub_start(self.start, &self.shape, position, self.rest);
+                LeadingMut {
+                    array: self.array,
+                    memory: self.memory,
+                    start,
+                    shape,
+                    rest: self.rest,
+                }
+            }
+        }
+    };
+}
+
+sub_leading!(2, 1);
+sub_leading!(3, 2);
 
 #[cfg(test)]
 mod tests {
@@ -519,6 +854,98 @@ mod tests {
             error.to_string(),
             "tables has 2 dimensions, the compiled reference is written for 3"
         );
+    }
+
+    #[test]
+    fn an_offset_of_two_to_the_sixty_reaches_no_element() {
+        // Eight byte elements: the address wraps at 2^61 elements, not before.
+        let one = [7_i64];
+        let view = Unchecked::slice("one", &one);
+        assert_eq!(view.get(0_usize), Ok(7));
+        assert!(view.get(1_usize << 60).is_err());
+        assert!(view.get(1_i64 << 60).is_err());
+        assert_eq!(view.get(1_usize << 61), Ok(7));
+        let mut written = [7_i64];
+        let mut view = UncheckedMut::slice("one", &mut written);
+        assert!(view.set(1_usize << 60, 1).is_err());
+        view.set(1_usize << 61, 2).unwrap();
+        assert_eq!(written, [2]);
+    }
+
+    // What numba 0.68.1 returned for `a[1, n - 1]` and for `thermal.py:base_electric_w`
+    // with a count of -2**63 (golden case models/thermal/base_electric_w).
+    #[test]
+    fn the_predecessor_of_the_smallest_int_is_counted_from_the_end() {
+        for width in 1..10 {
+            let array = counted(&[2, width]);
+            let view = Unchecked::<f64, 2>::of("a", &array).unwrap();
+            #[allow(clippy::cast_precision_loss)]
+            let last = (2 * width - 1) as f64;
+            assert_eq!(view.get((1_usize, Predecessor(i64::MIN))), Ok(last));
+            assert_eq!(view.get((1_usize, Predecessor(0))), Ok(last));
+            assert_eq!(
+                view.get((1_usize, Predecessor(1))),
+                Ok(last - (width - 1) as f64)
+            );
+        }
+        assert_eq!(Predecessor(i64::MIN).to_string(), "-9223372036854775809");
+        assert_eq!(Predecessor(5).to_string(), "4");
+        let one = counted(&[1, 1]);
+        let view = Unchecked::<f64, 2>::of("a", &one).unwrap();
+        assert_eq!(view.get((0_usize, Predecessor(i64::MIN))), Ok(0.0));
+    }
+
+    // The expected values are those numba 0.68.1 wrote for `a[i, j] = value` into
+    // `np.arange(12.0).reshape(2, 3, 2)` and arrays of other shapes.
+    #[test]
+    fn a_write_to_a_part_fills_it() {
+        let mut array = counted(&[2, 3, 2]);
+        let mut view = LeadingMut::<f64, 2>::of("a", &mut array).unwrap();
+        assert_eq!(view.shape(), [2, 3]);
+        view.fill([0_usize, 5], -1.0).unwrap(); // the part a[1, 2]
+        view.fill((1_usize, -3_i64), -2.0).unwrap(); // the part a[1, 0]
+        let error = view.fill([1_usize, 3], 0.0).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "the compiled reference writes a[1, 3] of shape (2, 3, 2) without a bounds check, \
+             outside the memory of the array: what it overwrites does not follow from the input"
+        );
+        view.sub_mut(0_usize).fill(1_usize, -3.0).unwrap();
+        assert_eq!(
+            array.as_slice(),
+            &[
+                0.0, 1.0, -3.0, -3.0, 4.0, 5.0, -2.0, -2.0, 8.0, 9.0, -1.0, -1.0
+            ]
+        );
+    }
+
+    #[test]
+    fn a_part_without_elements_takes_nothing() {
+        let mut empty = NdArray::<f64>::filled(&[2, 3, 0], 0.0);
+        let mut view = LeadingMut::<f64, 2>::of("a", &mut empty).unwrap();
+        view.fill([7_usize, 7], 1.0).unwrap();
+        let mut narrow = NdArray::<f64>::filled(&[2, 0, 4], 0.0);
+        let mut view = LeadingMut::<f64, 2>::of("a", &mut narrow).unwrap();
+        assert!(view.fill([0_usize, 0], 1.0).is_err());
+    }
+
+    #[test]
+    fn a_part_is_read_as_its_elements() {
+        let array = counted(&[2, 3, 2]);
+        let view = Leading::<f64, 2>::of("a", &array).unwrap();
+        assert_eq!(view.rest(), &[2]);
+        assert_eq!(view.part([1_usize, 0]), Ok(&[6.0, 7.0][..]));
+        assert_eq!(view.sub(1_usize).part(-1_i64), Ok(&[10.0, 11.0][..]));
+        assert!(view.part([2_usize, 0]).is_err());
+        let exact = Leading::<f64, 3>::of("a", &array).unwrap();
+        assert_eq!(exact.part([1_usize, 2, 1]), Ok(&[11.0][..]));
+        let error = Leading::<f64, 3>::of("a", &counted(&[2, 3])).unwrap_err();
+        assert_eq!(
+            error.to_string(),
+            "a has 2 dimensions, the compiled reference is written for 3 or more"
+        );
+        let plane = Unchecked::<f64, 3>::of("a", &array).unwrap().sub(1_usize);
+        assert_eq!(Leading::from(plane).part([2_usize, 1]), Ok(&[11.0][..]));
     }
 
     #[test]

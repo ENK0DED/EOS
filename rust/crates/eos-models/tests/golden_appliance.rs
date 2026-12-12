@@ -2,9 +2,9 @@
 
 mod common;
 
-use common::compare_outcome;
+use common::{compare_outcome, two_to};
 use eos_models::appliance::{self, ApplianceParams};
-use eos_parity::{Case, Error, Report, Value};
+use eos_parity::{Call, Case, Error, Mismatch, Report, Value};
 
 /// Returns the floats of a recorded tuple of floats.
 fn floats(value: &Value) -> Result<Vec<f64>, Error> {
@@ -24,23 +24,56 @@ fn params(value: &Value) -> Result<ApplianceParams, Error> {
     })
 }
 
+/// Compares `pack_appliances` for the appliances of a call and a number of slots.
+fn compare_packed(call: &Call, slots: usize) -> Result<Result<(), Mismatch>, Error> {
+    let appliances: Vec<ApplianceParams> = call
+        .arg("appliances")?
+        .as_list()?
+        .iter()
+        .map(params)
+        .collect::<Result<_, _>>()?;
+    let actual = appliance::pack_appliances(&appliances, slots).map(|packed| {
+        Value::list([
+            Value::from(&packed.run_energy),
+            Value::from(&packed.run_slots),
+            Value::from(&packed.pinned),
+        ])
+    });
+    Ok(compare_outcome(call, actual))
+}
+
 #[test]
 fn pack_appliances() -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load("models/appliance/pack_appliances")?.calls {
-        let appliances: Vec<ApplianceParams> = call
-            .arg("appliances")?
-            .as_list()?
-            .iter()
-            .map(params)
-            .collect::<Result<_, _>>()?;
-        let packed = appliance::pack_appliances(&appliances, call.arg("slots")?.as_usize()?);
-        let actual = Value::list([
-            Value::from(&packed.run_energy),
-            Value::from(&packed.run_slots),
-            Value::from(&packed.pinned),
-        ]);
-        report.add(call.compare_result(actual));
+        report.add(compare_packed(call, call.arg("slots")?.as_usize()?)?);
+    }
+    report.finish();
+    Ok(())
+}
+
+/// An appliance and 2^57 slots are valid dimensions of numpy, and a MemoryError on the
+/// machine of the golden cases: the port names the array instead of an exception.
+#[test]
+fn a_pinned_load_of_more_memory_than_the_bound_is_undefined() {
+    let one = [ApplianceParams {
+        run_energy_wh: Vec::new(),
+        pinned_load_wh: None,
+    }];
+    let result = appliance::pack_appliances(&one, 1 << 57);
+    assert!(
+        matches!(&result, Err(eos_models::Error::Undefined(text))
+            if text.contains("an array of shape (1, 144115188075855872) takes")),
+        "{result:?}"
+    );
+}
+
+#[test]
+fn pack_appliances_slots() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("models/appliance/pack_appliances_slots")?.calls {
+        let slots = two_to(call.arg("power")?, -call.arg("less")?.as_i64()?)?;
+        report.add(compare_packed(call, slots)?);
     }
     report.finish();
     Ok(())

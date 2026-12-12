@@ -89,6 +89,27 @@ fn binary_search_with_guess(key: f64, arr: &[f64], guess: usize) -> Interval {
     }
 }
 
+/// Why `np.interp` has no result: the `ValueError` of numpy, whose message `Display`
+/// writes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InterpError {
+    /// No points: "array of sample points is empty".
+    Empty,
+    /// Another number of values than points: "fp and xp are not of the same length."
+    Lengths,
+}
+
+impl std::fmt::Display for InterpError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            Self::Empty => "array of sample points is empty",
+            Self::Lengths => "fp and xp are not of the same length.",
+        })
+    }
+}
+
+impl std::error::Error for InterpError {}
+
 /// Returns `np.interp(x, xp, fp)` for an array `x`: the piecewise linear function through
 /// the points `(xp, fp)` at every `x`, constant outside the points.
 ///
@@ -101,23 +122,23 @@ fn binary_search_with_guess(key: f64, arr: &[f64], guess: usize) -> Interval {
 /// array must be interpolated as a whole, not value by value: use [`interp`] only where
 /// the reference passes a single number.
 ///
-/// # Panics
+/// # Errors
 ///
-/// If `xp` is empty or `fp` has another length, where numpy raises `ValueError` ("array of
-/// sample points is empty", "fp and xp are not of the same length.").
-#[must_use]
-pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Vec<f64> {
-    assert!(!xp.is_empty(), "array of sample points is empty");
-    assert!(
-        xp.len() == fp.len(),
-        "fp and xp are not of the same length."
-    );
+/// [`InterpError`], the `ValueError` of numpy: for no points, and for another number of
+/// values than points.
+pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Result<Vec<f64>, InterpError> {
+    if xp.is_empty() {
+        return Err(InterpError::Empty);
+    }
+    if xp.len() != fp.len() {
+        return Err(InterpError::Lengths);
+    }
     let len = xp.len();
     let left = fp[0];
     let right = fp[len - 1];
     if len == 1 {
         let (xp_val, fp_val) = (xp[0], fp[0]);
-        return x
+        return Ok(x
             .iter()
             .map(|&x_val| {
                 if x_val < xp_val {
@@ -128,7 +149,7 @@ pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Vec<f64> {
                     fp_val
                 }
             })
-            .collect();
+            .collect());
     }
     // numpy computes the slopes before the loop when there are at most as many points as
     // values of x, and on demand otherwise. Both are the same division.
@@ -166,7 +187,7 @@ pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Vec<f64> {
         };
         result.push(value);
     }
-    result
+    Ok(result)
 }
 
 /// Returns `np.interp(x, xp, fp)` for one number `x`: [`interp_array`] of that one value.
@@ -176,12 +197,11 @@ pub fn interp_array(x: &[f64], xp: &[f64], fp: &[f64]) -> Vec<f64> {
 /// repeated points the last counts), constant outside. Do not call it in a loop over the
 /// values of an array the reference interpolates at once, see [`interp_array`].
 ///
-/// # Panics
+/// # Errors
 ///
-/// If `xp` is empty or `fp` has another length, where numpy raises `ValueError`.
-#[must_use]
-pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> f64 {
-    interp_array(&[x], xp, fp)[0]
+/// [`InterpError`] like [`interp_array`].
+pub fn interp(x: f64, xp: &[f64], fp: &[f64]) -> Result<f64, InterpError> {
+    Ok(interp_array(&[x], xp, fp)?[0])
 }
 
 /// The length up to which numpy adds a block with eight running sums.

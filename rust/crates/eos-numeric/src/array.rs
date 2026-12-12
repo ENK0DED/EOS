@@ -3,20 +3,151 @@
 use std::fmt;
 use std::ops::{Index, IndexMut};
 
-/// A shape and a number of elements that do not belong together.
+use crate::pyfmt::shape_repr;
+
+/// The memory of one array above which the port does not create it: 2^35 bytes (32 GiB).
+///
+/// Whether Python gets that much depends on its machine and its settings (`MemoryError`,
+/// an array whose pages are never touched, or the end of the process), so the outcome of
+/// the reference does not follow from its input. The machine the golden cases come from
+/// has 26 GB of memory and no swap.
+pub const MEMORY_BOUND: u64 = 1 << 35;
+
+/// Why an array of a shape is not created.
+///
+/// The first three are the refusals of numpy (`np.zeros`, `np.ones`, `np.full`, measured
+/// on numpy 2.4.6) and of numba compiled code (`np.zeros`, `np.empty`, numba 0.68.1), and
+/// `Display` writes the message of their `ValueError`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum CreateError {
+    /// A dimension that does not fit a signed 64 bit int.
+    Dimension,
+    /// A negative dimension.
+    Negative,
+    /// More bytes than a signed 64 bit int counts.
+    TooBig,
+    /// More bytes than [`MEMORY_BOUND`], or than this machine gives: not an exception of
+    /// the reference, whose outcome depends on the memory of its machine.
+    Memory {
+        /// The shape as Python writes it.
+        shape: String,
+        /// The bytes of the elements.
+        bytes: u64,
+    },
+}
+
+impl fmt::Display for CreateError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Dimension => f.write_str("Maximum allowed dimension exceeded"),
+            Self::Negative => f.write_str("negative dimensions are not allowed"),
+            Self::TooBig => f.write_str(
+                "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum \
+                 possible size.",
+            ),
+            Self::Memory { shape, bytes } => write!(
+                f,
+                "an array of shape {shape} takes {bytes} bytes: whether the reference gets \
+                 them depends on the memory of its machine, and the port creates no array \
+                 above {MEMORY_BOUND} bytes"
+            ),
+        }
+    }
+}
+
+impl std::error::Error for CreateError {}
+
+/// Who creates an array: their checks of a shape differ.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Creator {
+    /// `np.zeros(shape)` and its relatives in Python code.
+    Numpy,
+    /// `np.zeros(shape)` and `np.empty(shape)` in numba compiled code.
+    Numba,
+}
+
+/// Returns the bytes of one element as numpy counts them (at least 1).
+fn item_size<T>() -> i64 {
+    i64::try_from(std::mem::size_of::<T>().max(1)).expect("the size of a type fits 64 bits")
+}
+
+/// Returns the number of elements of an array of these dimensions, if its creator makes
+/// one.
+///
+/// numpy (`PyArray_NewFromDescr`, measured): a dimension outside the signed 64 bit ints is
+/// refused first, wherever it stands. Then the dimensions in their order: a negative one is
+/// refused; one that is not 0 multiplies the bytes, which must stay within `i64::MAX`. A
+/// dimension of 0 is skipped there, so `(0, 2**60)` of 8 byte elements is too big and
+/// `(0, 2**60 - 1)` is an empty array.
+///
+/// numba (`numba/np/arrayobj.py:_empty_nd_impl`, measured): the product of all dimensions
+/// in their order, then times the element size, each step within `i64::MAX`. A dimension
+/// of 0 does not end the check: `(2**60 - 1, 9, 0)` is too big, `(0, 9, 2**62)` is empty.
+fn elements_of<T>(dimensions: &[i128], creator: Creator) -> Result<usize, CreateError> {
+    if dimensions
+        .iter()
+        .any(|&dimension| i64::try_from(dimension).is_err())
+    {
+        return Err(CreateError::Dimension);
+    }
+    let mut bytes = item_size::<T>();
+    let mut elements = 1_i64;
+    let mut empty = false;
+    for &dimension in dimensions {
+        let dimension = i64::try_from(dimension).expect("checked above");
+        if dimension < 0 {
+            return Err(CreateError::Negative);
+        }
+        match creator {
+            Creator::Numpy => {
+                if dimension == 0 {
+                    empty = true;
+                } else {
+                    bytes = bytes.checked_mul(dimension).ok_or(CreateError::TooBig)?;
+                }
+            }
+            Creator::Numba => {
+                elements = elements.checked_mul(dimension).ok_or(CreateError::TooBig)?;
+            }
+        }
+    }
+    let elements = match creator {
+        Creator::Numpy if empty => 0,
+        Creator::Numpy => bytes / item_size::<T>(),
+        Creator::Numba => {
+            elements
+                .checked_mul(item_size::<T>())
+                .ok_or(CreateError::TooBig)?;
+            elements
+        }
+    };
+    Ok(usize::try_from(elements).expect("not negative"))
+}
+
+/// Returns the dimensions as numpy takes them.
+fn signed(shape: &[usize]) -> Vec<i128> {
+    shape.iter().map(|&length| length as i128).collect()
+}
+
+/// A shape and a number of elements that do not belong together, or a shape no numpy
+/// array has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ShapeError {
     shape: Vec<usize>,
     elements: usize,
+    refused: Option<CreateError>,
 }
 
 impl fmt::Display for ShapeError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(
-            f,
-            "an array of shape {:?} cannot hold {} elements",
-            self.shape, self.elements
-        )
+        match &self.refused {
+            Some(refused) => write!(f, "numpy has no array of shape {:?}: {refused}", self.shape),
+            None => write!(
+                f,
+                "an array of shape {:?} cannot hold {} elements",
+                self.shape, self.elements
+            ),
+        }
     }
 }
 
@@ -28,6 +159,10 @@ impl std::error::Error for ShapeError {}
 /// compiled Python code an index is one position per dimension; unlike there, a wrong
 /// number of positions or a position outside the array panics, and negative positions do
 /// not exist.
+///
+/// Every array has a shape a numpy array of the same element size can have: no dimension
+/// above `i64::MAX`, and not more than `i64::MAX` bytes over the dimensions that are not 0
+/// (see [`CreateError`]). So `(0, 2**63)` is no array here either.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NdArray<T> {
     shape: Vec<usize>,
@@ -39,16 +174,18 @@ impl<T> NdArray<T> {
     ///
     /// # Errors
     ///
-    /// If the shape does not have `data.len()` elements.
+    /// If the shape does not have `data.len()` elements, or is one numpy refuses: the
+    /// reference cannot hold such an array, so no input has it.
     pub fn from_vec(shape: &[usize], data: Vec<T>) -> Result<Self, ShapeError> {
-        let elements = shape
-            .iter()
-            .try_fold(1_usize, |product, &n| product.checked_mul(n));
-        if elements != Some(data.len()) {
-            return Err(ShapeError {
-                shape: shape.to_vec(),
-                elements: data.len(),
-            });
+        let refuse = |refused| ShapeError {
+            shape: shape.to_vec(),
+            elements: data.len(),
+            refused,
+        };
+        let elements = elements_of::<T>(&signed(shape), Creator::Numpy)
+            .map_err(|error| refuse(Some(error)))?;
+        if elements != data.len() {
+            return Err(refuse(None));
         }
         Ok(Self {
             shape: shape.to_vec(),
@@ -91,6 +228,11 @@ impl<T> NdArray<T> {
         self.data
     }
 
+    /// Returns the shape and the elements in C order for writing.
+    pub(crate) fn parts_mut(&mut self) -> (&[usize], &mut [T]) {
+        (&self.shape, &mut self.data)
+    }
+
     /// Returns the position of an element in the data.
     fn offset<const N: usize>(&self, index: [usize; N]) -> usize {
         assert!(
@@ -114,21 +256,76 @@ impl<T> NdArray<T> {
 impl<T: Clone> NdArray<T> {
     /// Returns an array of the given shape with every element set to `value`.
     ///
-    /// `NdArray::filled(&[n, m], 0.0)` is `np.zeros((n, m))`.
+    /// `NdArray::filled(&[n, m], 0.0)` is `np.zeros((n, m))` for a shape the code itself
+    /// fixes. Where a length comes from an argument, use [`NdArray::try_filled`].
     ///
     /// # Panics
     ///
-    /// If the number of elements does not fit `usize`.
+    /// If numpy refuses the shape (see [`CreateError`]).
     #[must_use]
     pub fn filled(shape: &[usize], value: T) -> Self {
-        let elements = shape
-            .iter()
-            .try_fold(1_usize, |product, &n| product.checked_mul(n))
-            .unwrap_or_else(|| panic!("shape {shape:?} has too many elements"));
+        let elements = elements_of::<T>(&signed(shape), Creator::Numpy)
+            .unwrap_or_else(|error| panic!("shape {shape:?}: {error}"));
         Self {
             shape: shape.to_vec(),
             data: vec![value; elements],
         }
+    }
+
+    /// Returns an array of the given shape with every element set to `value`, as numpy
+    /// creates it in Python code: `np.zeros(shape)`, `np.ones(shape)`, `np.full(shape, v)`.
+    ///
+    /// # Errors
+    ///
+    /// [`CreateError`]: what numpy refuses, and more memory than [`MEMORY_BOUND`] or than
+    /// this machine gives.
+    pub fn try_filled(shape: &[usize], value: T) -> Result<Self, CreateError> {
+        Self::try_filled_signed(&signed(shape), value)
+    }
+
+    /// Returns [`NdArray::try_filled`] for dimensions that are Python ints: they can be
+    /// negative or beyond 64 bits, which numpy refuses.
+    ///
+    /// # Errors
+    ///
+    /// See [`NdArray::try_filled`].
+    pub fn try_filled_signed(dimensions: &[i128], value: T) -> Result<Self, CreateError> {
+        let elements = elements_of::<T>(dimensions, Creator::Numpy)?;
+        let shape: Vec<usize> = dimensions
+            .iter()
+            .map(|&dimension| usize::try_from(dimension).expect("checked not to be negative"))
+            .collect();
+        Self::allocate(shape, elements, value)
+    }
+
+    /// Returns an array of the given shape with every element set to `value`, as numba
+    /// compiled code creates it: `np.zeros(shape)` and `np.empty(shape)`, whose elements
+    /// the code writes before it reads them.
+    ///
+    /// # Errors
+    ///
+    /// [`CreateError`]: what numba refuses (its check differs from numpy's for a shape
+    /// with a dimension of 0), and more memory than [`MEMORY_BOUND`] or than this machine
+    /// gives.
+    pub fn try_filled_compiled(shape: &[usize], value: T) -> Result<Self, CreateError> {
+        let elements = elements_of::<T>(&signed(shape), Creator::Numba)?;
+        Self::allocate(shape.to_vec(), elements, value)
+    }
+
+    /// Allocates the elements of a shape its creator accepted.
+    fn allocate(shape: Vec<usize>, elements: usize, value: T) -> Result<Self, CreateError> {
+        let bytes = elements as u64 * item_size::<T>().unsigned_abs();
+        let memory = || CreateError::Memory {
+            shape: shape_repr(&shape),
+            bytes,
+        };
+        if bytes > MEMORY_BOUND {
+            return Err(memory());
+        }
+        let mut data = Vec::new();
+        data.try_reserve_exact(elements).map_err(|_| memory())?;
+        data.resize(elements, value);
+        Ok(Self { shape, data })
     }
 }
 
@@ -180,6 +377,60 @@ mod tests {
     fn an_array_without_dimensions_has_one_element() {
         let array = NdArray::from_vec(&[], vec![7]).unwrap();
         assert_eq!(array[[]], 7);
+    }
+
+    #[test]
+    fn a_shape_numpy_refuses_is_no_array() {
+        // No test allocates by these sizes: the buffers are empty.
+        let dimension = NdArray::<f64>::from_vec(&[0, 1 << 63], Vec::new()).unwrap_err();
+        assert_eq!(
+            dimension.to_string(),
+            "numpy has no array of shape [0, 9223372036854775808]: Maximum allowed dimension \
+             exceeded"
+        );
+        let bytes = NdArray::<f64>::from_vec(&[0, 1 << 60], Vec::new()).unwrap_err();
+        assert!(bytes.to_string().ends_with("the maximum possible size."));
+        assert!(NdArray::<f64>::from_vec(&[0, (1 << 60) - 1], Vec::new()).is_ok());
+        assert!(NdArray::<bool>::from_vec(&[0, (1 << 63) - 1], Vec::new()).is_ok());
+    }
+
+    // The outcomes are those of numpy 2.4.6 and numba 0.68.1 for the same shapes
+    // (`np.zeros(shape)` in Python and in a compiled function).
+    #[test]
+    fn numpy_checks_the_dimensions_in_its_order() {
+        let create = |dimensions: &[i128]| {
+            NdArray::try_filled_signed(dimensions, 0.0).map(|array| array.shape().to_vec())
+        };
+        assert_eq!(create(&[-1, 1 << 63]), Err(CreateError::Dimension));
+        assert_eq!(create(&[0, -(1 << 63) - 1]), Err(CreateError::Dimension));
+        assert_eq!(create(&[-1, 1 << 62]), Err(CreateError::Negative));
+        assert_eq!(create(&[1 << 62, -1]), Err(CreateError::TooBig));
+        assert_eq!(create(&[0, 1 << 60]), Err(CreateError::TooBig));
+        assert_eq!(create(&[0, (1 << 60) - 1]), Ok(vec![0, (1 << 60) - 1]));
+        assert_eq!(create(&[2, 3]), Ok(vec![2, 3]));
+        assert_eq!(
+            NdArray::try_filled(&[1 << 40], 0.0),
+            Err(CreateError::Memory {
+                shape: "(1099511627776,)".to_owned(),
+                bytes: 1 << 43
+            })
+        );
+    }
+
+    #[test]
+    fn numba_multiplies_all_dimensions() {
+        let create =
+            |shape: &[usize]| NdArray::try_filled_compiled(shape, 0.0).map(|array| array.len());
+        assert_eq!(create(&[(1 << 60) - 1, 9, 0]), Err(CreateError::TooBig));
+        assert_eq!(create(&[1 << 58, 9, 0]), Ok(0));
+        assert_eq!(create(&[0, 9, 1 << 62]), Ok(0));
+        assert_eq!(create(&[2, 1 << 62, 0]), Err(CreateError::TooBig));
+        assert_eq!(create(&[1 << 60]), Err(CreateError::TooBig));
+        assert!(matches!(
+            create(&[(1 << 60) - 1]),
+            Err(CreateError::Memory { .. })
+        ));
+        assert_eq!(create(&[2, 3]), Ok(6));
     }
 
     #[test]

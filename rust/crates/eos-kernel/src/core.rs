@@ -45,7 +45,7 @@ use eos_models::Error;
 use eos_models::appliance::appliance_load_of_row_wh;
 use eos_models::error::compiled_ints;
 use eos_models::{inverter as inv, storage as sto};
-use eos_numeric::unchecked::{Position, Unchecked, UncheckedMut};
+use eos_numeric::unchecked::{Leading, LeadingMut, Position, Unchecked, UncheckedMut};
 use eos_numeric::{NdArray, View2, py};
 
 use crate::selfconsumption::expected_direct_power_w;
@@ -216,7 +216,9 @@ impl<'a> BatchPlanArrays<'a> {
     ///
     /// # Errors
     ///
-    /// `TypingError` if an array does not have three dimensions.
+    /// `TypingError` if an array does not have three dimensions. [`run_batch`] itself also
+    /// takes PV charge permissions of more dimensions, as the reference does; the plan of
+    /// such a batch has no [`PlanArrays`].
     pub fn plan(&self, plan: usize) -> Result<PlanArrays<'a>, Error> {
         Ok(PlanArrays {
             plan_grid_charge: View2::plane_unchecked(
@@ -239,6 +241,103 @@ impl<'a> BatchPlanArrays<'a> {
             plan_starts: View2::plane_unchecked("plans_starts", self.plans_starts, plan)?,
         })
     }
+}
+
+/// The decisions of one plan as compiled code reads them.
+struct PlanViews<'a> {
+    grid_charge: Unchecked<'a, f64, 2>,
+    discharge_limit: View2<'a, f64>,
+    /// `run_batch` takes permissions of more than three dimensions: a permission is then
+    /// an array, see [`is_zero`].
+    pv_charge: Leading<'a, f64, 2>,
+    export: Unchecked<'a, f64, 2>,
+    vehicle_charge: Unchecked<'a, f64, 2>,
+    starts: Unchecked<'a, i64, 2>,
+}
+
+impl<'a> PlanViews<'a> {
+    /// Returns the views of the arrays of one plan.
+    fn of(plan: &PlanArrays<'a>) -> Self {
+        Self {
+            grid_charge: plan.plan_grid_charge.unchecked("plan_grid_charge"),
+            discharge_limit: plan.plan_discharge_limit,
+            pv_charge: plan.plan_pv_charge.leading("plan_pv_charge"),
+            export: plan.plan_export.unchecked("plan_export"),
+            vehicle_charge: plan.plan_vehicle_charge.unchecked("plan_vehicle_charge"),
+            starts: plan.plan_starts.unchecked("plan_starts"),
+        }
+    }
+}
+
+/// The decisions of many plans as compiled code reads them.
+struct BatchViews<'a> {
+    grid_charge: Unchecked<'a, f64, 3>,
+    discharge_limit: Unchecked<'a, f64, 3>,
+    pv_charge: Leading<'a, f64, 3>,
+    export: Unchecked<'a, f64, 3>,
+    vehicle_charge: Unchecked<'a, f64, 3>,
+    starts: Unchecked<'a, i64, 3>,
+}
+
+impl<'a> BatchViews<'a> {
+    /// Returns the views; an array of a number of dimensions the reference is not compiled
+    /// for is an error. Measured for every array and 0 to 5 dimensions (numba 0.68.1): each
+    /// needs three, and the PV charge permissions three or more.
+    fn of(plans: &BatchPlanArrays<'a>) -> Result<Self, Error> {
+        Ok(Self {
+            grid_charge: Unchecked::of("plans_grid_charge", plans.plans_grid_charge)?,
+            discharge_limit: Unchecked::of("plans_discharge_limit", plans.plans_discharge_limit)?,
+            pv_charge: Leading::of("plans_pv_charge", plans.plans_pv_charge)?,
+            export: Unchecked::of("plans_export", plans.plans_export)?,
+            vehicle_charge: Unchecked::of("plans_vehicle_charge", plans.plans_vehicle_charge)?,
+            starts: Unchecked::of("plans_starts", plans.plans_starts)?,
+        })
+    }
+
+    /// Returns the arrays of one plan: `plans_x[plan]` without a check.
+    fn plan(&self, plan: usize) -> PlanViews<'a> {
+        PlanViews {
+            grid_charge: self.grid_charge.sub(plan),
+            discharge_limit: self.discharge_limit.sub(plan).into(),
+            pv_charge: self.pv_charge.sub(plan),
+            export: self.export.sub(plan),
+            vehicle_charge: self.vehicle_charge.sub(plan),
+            starts: self.starts.sub(plan),
+        }
+    }
+}
+
+/// Returns `part == 0.0` as the condition of an `if` in compiled code, for the part
+/// `a[i, j]` of an array.
+///
+/// Of an array with exactly the dimensions the code has positions for, the part is one
+/// number. Of one with more it is an array, and numba compiles the comparison of an array
+/// and takes its truth value (measured on numba 0.68.1): the comparison of its element if
+/// it has one, else the `ValueError` of numpy.
+fn is_zero(part: &[f64]) -> Result<bool, Error> {
+    match part {
+        [value] => Ok(*value == 0.0),
+        [] => Err(Error::Value(
+            "The truth value of an empty array is ambiguous. Use `array.size > 0` to check \
+             that an array is not empty."
+                .to_owned(),
+        )),
+        _ => Err(Error::Value(
+            "The truth value of an array with more than one element is ambiguous. Use a.any() \
+             or a.all()"
+                .to_owned(),
+        )),
+    }
+}
+
+/// Returns `np.zeros(length)` of compiled code.
+///
+/// # Errors
+///
+/// What [`NdArray::try_filled_compiled`] returns: the lengths here are those of arrays, and
+/// an array without elements can have a length no memory holds.
+fn zeros(length: usize) -> Result<Vec<f64>, Error> {
+    Ok(NdArray::try_filled_compiled(&[length], 0.0)?.into_vec())
 }
 
 /// Returns `array[index]` of a one-dimensional array as compiled code reads it.
@@ -290,14 +389,36 @@ pub fn rated_export_energy_ac_wh(
     slot_h: f64,
     scale: f64,
 ) -> Result<f64, Error> {
-    compiled_ints(&[inverter, battery])?;
     check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
+    compiled_ints(&[inverter, battery])?;
     let rated_dc =
         sto::rated_discharge_energy_dc_wh(s_fields, s_tables, battery, scale)? * export_factor;
     Ok(rated_dc
         * inv::dc_to_ac_efficiency_at(
             i_fields, curve_x, curve_y, inverter, rated_dc, slot_h, scale,
         )?)
+}
+
+/// Checks the number of dimensions of the arrays of [`KernelInputs`], as numba does when
+/// it compiles `run_plan` or `run_batch` for them: before the function runs, so also for a
+/// batch without plans. Measured for every array and 0 to 5 dimensions (numba 0.68.1):
+/// each needs the dimensions of the reference, and `s_available` two or more.
+fn check_inputs(inputs: &KernelInputs<'_>) -> Result<(), Error> {
+    check_dimensions(
+        inputs.s_fields,
+        inputs.s_tables,
+        inputs.i_fields,
+        inputs.curve_x,
+        inputs.curve_y,
+    )?;
+    let _: Leading<'_, f64, 2> = Leading::of("s_available", inputs.s_available)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("s_floor", inputs.s_floor)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("s_rates", inputs.s_rates)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("load_values", inputs.load_values)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("run_energy", inputs.run_energy)?;
+    let _: Unchecked<'_, i64, 1> = Unchecked::of("run_slots", inputs.run_slots)?;
+    let _: Unchecked<'_, f64, 2> = Unchecked::of("pinned", inputs.pinned)?;
+    Ok(())
 }
 
 /// Checks the number of dimensions of the storage and inverter arrays, as numba does
@@ -354,9 +475,9 @@ pub fn discharge_to_ac(
     scale: f64,
     floor_wh: f64,
 ) -> Result<(f64, f64), Error> {
-    compiled_ints(&[inverter, battery])?;
     check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
     let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    compiled_ints(&[inverter, battery])?;
     if requested_ac_wh <= 0.0 || limit_factor <= 0.0 {
         return Ok((0.0, 0.0));
     }
@@ -447,10 +568,10 @@ pub fn shave_peak(
     scale: f64,
     floor_wh: &[f64],
 ) -> Result<(f64, f64), Error> {
-    compiled_ints(&[slot])?;
     check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
     let s_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("s_fields", s_fields)?;
     let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
+    compiled_ints(&[slot])?;
     let plan_discharge_limit_at = plan_discharge_limit.unchecked("plan_discharge_limit");
     let mut import_wh = import_wh;
     let mut losses_wh = 0.0;
@@ -541,8 +662,17 @@ pub fn shave_peak(
 /// that becomes a table index: each reads or writes at the offset
 /// [`eos_numeric::unchecked`] describes. Inside the array that is what the reference does
 /// too, and the result is the same; outside it the result is [`Error::Undefined`], with
-/// everything written before. `TypingError` for an array of another number of dimensions,
-/// `OverflowError` for a `start_slot` or a number of batteries above `i64::MAX`.
+/// everything written before.
+///
+/// `TypingError` for an array of a number of dimensions the reference is not compiled
+/// for, then `OverflowError` for a `start_slot` or a number of batteries above `i64::MAX`.
+/// Every array needs its dimensions, except three whose parts the reference only assigns a
+/// number to or compares (measured, see [`eos_numeric::unchecked`]): `series` can have
+/// more than two and `device` more than three, and a result is then written to every
+/// element of its part (`series` of shape `(11, 1, 2)` gets each value twice);
+/// `s_available` can have more than two, and a part of one element counts as that element
+/// (of none or of several, the `ValueError` of numpy for the truth value of an array,
+/// raised in the slot that looks at it).
 #[expect(
     clippy::too_many_arguments,
     reason = "the parameters of the Python function"
@@ -562,17 +692,18 @@ pub fn run_plan(
         start_slot,
         soc,
         inputs,
-        plan,
+        &PlanViews::of(plan),
         series,
         device,
-        UncheckedMut::slice("totals", totals),
+        LeadingMut::slice("totals", totals),
         slot_soc_wh,
         rated_export_limit_wh,
     )
 }
 
-/// Simulates a plan like [`run_plan`], with the totals as compiled code hands them over
-/// from `run_batch`: `totals[plan]`, a row that is not checked to exist.
+/// Simulates a plan like [`run_plan`], with the plan and the totals as compiled code hands
+/// them over from `run_batch`: `plans_x[plan]` and `totals[plan]`, parts that are not
+/// checked to exist and that can have more dimensions (see [`run_batch`]).
 #[expect(
     clippy::too_many_arguments,
     clippy::needless_range_loop,
@@ -582,10 +713,10 @@ fn run_plan_into(
     start_slot: usize,
     soc: &mut [f64],
     inputs: &KernelInputs<'_>,
-    plan: &PlanArrays<'_>,
+    plan: &PlanViews<'_>,
     series: &mut NdArray<f64>,
     device: &mut NdArray<f64>,
-    mut totals: UncheckedMut<'_, f64, 1>,
+    mut totals: LeadingMut<'_, f64, 1>,
     slot_soc_wh: Option<&NdArray<f64>>,
     rated_export_limit_wh: f64,
 ) -> Result<(), Error> {
@@ -611,36 +742,33 @@ fn run_plan_into(
         run_slots,
         pinned,
     } = *inputs;
-    compiled_ints(&[start_slot, batteries])?;
-    // numba fixes the number of dimensions of every array before the function runs.
-    check_dimensions(s_fields, s_tables, i_fields, curve_x, curve_y)?;
+    // numba fixes the number of dimensions of every array before the function runs, and
+    // converts the ints after that.
+    check_inputs(inputs)?;
     let s_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("s_fields", s_fields)?;
     let i_fields_at: Unchecked<'_, f64, 2> = Unchecked::of("i_fields", i_fields)?;
-    let s_available_at: Unchecked<'_, f64, 2> = Unchecked::of("s_available", s_available)?;
+    let s_available_at: Leading<'_, f64, 2> = Leading::of("s_available", s_available)?;
     let s_floor_at: Unchecked<'_, f64, 2> = Unchecked::of("s_floor", s_floor)?;
-    let _: Unchecked<'_, f64, 2> = Unchecked::of("s_rates", s_rates)?;
-    let _: Unchecked<'_, f64, 2> = Unchecked::of("load_values", load_values)?;
-    let _: Unchecked<'_, f64, 2> = Unchecked::of("run_energy", run_energy)?;
     let run_slots_at: Unchecked<'_, i64, 1> = Unchecked::of("run_slots", run_slots)?;
-    let _: Unchecked<'_, f64, 2> = Unchecked::of("pinned", pinned)?;
-    let mut series: UncheckedMut<'_, f64, 2> = UncheckedMut::of("series", series)?;
-    let mut device: UncheckedMut<'_, f64, 3> = UncheckedMut::of("device", device)?;
+    let mut series: LeadingMut<'_, f64, 2> = LeadingMut::of("series", series)?;
+    let mut device: LeadingMut<'_, f64, 3> = LeadingMut::of("device", device)?;
     let slot_soc_wh = match slot_soc_wh {
         Some(reference) => Some(Unchecked::<f64, 2>::of("slot_soc_wh", reference)?),
         None => None,
     };
+    compiled_ints(&[start_slot, batteries])?;
     let constants = Unchecked::slice("constants", constants);
     let pv = Unchecked::slice("pv", pv);
     let load = Unchecked::slice("load", load);
     let price = Unchecked::slice("price", price);
     let tariff = Unchecked::slice("tariff", tariff);
-    let plan_grid_charge_at = plan.plan_grid_charge.unchecked("plan_grid_charge");
-    let plan_discharge_limit = plan.plan_discharge_limit;
+    let plan_grid_charge_at = plan.grid_charge;
+    let plan_discharge_limit = plan.discharge_limit;
     let plan_discharge_limit_at = plan_discharge_limit.unchecked("plan_discharge_limit");
-    let plan_pv_charge_at = plan.plan_pv_charge.unchecked("plan_pv_charge");
-    let plan_export_at = plan.plan_export.unchecked("plan_export");
-    let plan_vehicle_charge_at = plan.plan_vehicle_charge.unchecked("plan_vehicle_charge");
-    let plan_starts_at = plan.plan_starts.unchecked("plan_starts");
+    let plan_pv_charge_at = plan.pv_charge;
+    let plan_export_at = plan.export;
+    let plan_vehicle_charge_at = plan.vehicle_charge;
+    let plan_starts_at = plan.starts;
 
     let slots = pv.shape()[0];
     let storages = s_fields_at.shape()[0];
@@ -654,8 +782,8 @@ fn run_plan_into(
     // Appliance load per slot, summed over the appliances in order. The order shows in the
     // last bit of the sum.
     let appliances = run_slots_at.shape()[0];
-    let mut appliance_total = vec![0.0; slots];
-    let mut appliance_curve = vec![0.0; slots];
+    let mut appliance_total = zeros(slots)?;
+    let mut appliance_curve = zeros(slots)?;
     for appliance in 0..appliances {
         appliance_load_of_row_wh(
             run_energy,
@@ -671,18 +799,18 @@ fn run_plan_into(
         }
     }
 
-    let mut discharged_raw = vec![0.0; storages];
-    let mut discharged_dc = vec![0.0; storages];
-    let mut charged_raw = vec![0.0; storages];
-    let mut charged_stored = vec![0.0; storages];
-    let mut charge_cap = vec![0.0; storages];
-    let mut pv_charged_raw = vec![0.0; storages];
-    let mut grid_charged_ac = vec![0.0; storages];
-    let mut grid_factor = vec![0.0; inverters];
-    let mut spare = vec![0.0; inverters];
-    let mut discharged_ac = vec![0.0; storages];
-    let mut soc_before = vec![0.0; storages];
-    let mut floor_wh = vec![0.0; storages];
+    let mut discharged_raw = zeros(storages)?;
+    let mut discharged_dc = zeros(storages)?;
+    let mut charged_raw = zeros(storages)?;
+    let mut charged_stored = zeros(storages)?;
+    let mut charge_cap = zeros(storages)?;
+    let mut pv_charged_raw = zeros(storages)?;
+    let mut grid_charged_ac = zeros(storages)?;
+    let mut grid_factor = zeros(inverters)?;
+    let mut spare = zeros(inverters)?;
+    let mut discharged_ac = zeros(storages)?;
+    let mut soc_before = zeros(storages)?;
+    let mut floor_wh = zeros(storages)?;
 
     let mut total_cost = 0.0;
     let mut total_revenue = 0.0;
@@ -709,8 +837,8 @@ fn run_plan_into(
             soc_before[storage] = soc_wh;
             floor_wh[storage] = s_floor_at.get([storage, slot])?;
             let capacity = s_fields_at.get([storage, sto::F_CAPACITY_WH])?;
-            device.set([storage, DV_SOC_WH, index], soc_wh)?;
-            device.set(
+            device.fill([storage, DV_SOC_WH, index], soc_wh)?;
+            device.fill(
                 [storage, DV_SOC_PCT, index],
                 if capacity > 0.0 {
                     soc_wh / capacity * 100.0
@@ -731,7 +859,7 @@ fn run_plan_into(
         for vehicle in 0..storages.saturating_sub(batteries) {
             let storage = batteries + vehicle;
             let mut factor = plan_vehicle_charge_at.get([vehicle, slot])?;
-            if s_available_at.get([storage, slot])? == 0.0 {
+            if is_zero(s_available_at.part([storage, slot])?)? {
                 factor = 0.0;
             }
             // `>`: a level of 0 does not call the charging, which would divide by an
@@ -908,7 +1036,7 @@ fn run_plan_into(
                     continue;
                 }
                 let battery = storage_index(battery);
-                if plan_pv_charge_at.get([battery, slot])? == 0.0 {
+                if is_zero(plan_pv_charge_at.part([battery, slot])?)? {
                     continue;
                 }
                 let (stored, losses) = sto::charge(
@@ -1084,7 +1212,7 @@ fn run_plan_into(
                             f64::INFINITY
                         };
                         headroom
-                            * inv::interpolate_curve_points(
+                            * inv::curve_efficiency_at(
                                 curve_x,
                                 curve_y,
                                 inverter,
@@ -1212,13 +1340,13 @@ fn run_plan_into(
             sources += read("soc_before", &soc_before, battery)? - read("soc", soc, battery)?;
         }
 
-        series.set([SR_LOAD, index], consumption)?;
-        series.set([SR_FEED_IN, index], feed_in)?;
-        series.set([SR_IMPORT, index], grid_import)?;
-        series.set([SR_COST, index], cost)?;
-        series.set([SR_REVENUE, index], revenue)?;
-        series.set([SR_LOSSES, index], slot_total_losses)?;
-        series.set(
+        series.fill([SR_LOAD, index], consumption)?;
+        series.fill([SR_FEED_IN, index], feed_in)?;
+        series.fill([SR_IMPORT, index], grid_import)?;
+        series.fill([SR_COST, index], cost)?;
+        series.fill([SR_REVENUE, index], revenue)?;
+        series.fill([SR_LOSSES, index], slot_total_losses)?;
+        series.fill(
             [SR_APPLIANCE, index],
             if appliances > 0 {
                 appliance_total[slot]
@@ -1230,18 +1358,18 @@ fn run_plan_into(
         if !import_limit_w.is_nan() {
             import_excess = py::max(grid_import - import_limit_w * slot_h * scale, 0.0);
         }
-        series.set([SR_IMPORT_EXCESS, index], import_excess)?;
-        series.set([SR_EXPORT_CURTAILED, index], export_curtailed)?;
-        series.set([SR_BALANCE_RESIDUAL, index], sources - sinks)?;
-        series.set([SR_VEHICLE_LOSS, index], vehicle_loss)?;
+        series.fill([SR_IMPORT_EXCESS, index], import_excess)?;
+        series.fill([SR_EXPORT_CURTAILED, index], export_curtailed)?;
+        series.fill([SR_BALANCE_RESIDUAL, index], sources - sinks)?;
+        series.fill([SR_VEHICLE_LOSS, index], vehicle_loss)?;
         for storage in 0..storages {
-            device.set([storage, DV_CHARGE_RAW, index], charged_raw[storage])?;
-            device.set([storage, DV_CHARGE_STORED, index], charged_stored[storage])?;
-            device.set([storage, DV_DISCHARGE_RAW, index], discharged_raw[storage])?;
-            device.set([storage, DV_DISCHARGE_DC, index], discharged_dc[storage])?;
-            device.set([storage, DV_DISCHARGE_AC, index], discharged_ac[storage])?;
-            device.set([storage, DV_PV_CHARGE_RAW, index], pv_charged_raw[storage])?;
-            device.set(
+            device.fill([storage, DV_CHARGE_RAW, index], charged_raw[storage])?;
+            device.fill([storage, DV_CHARGE_STORED, index], charged_stored[storage])?;
+            device.fill([storage, DV_DISCHARGE_RAW, index], discharged_raw[storage])?;
+            device.fill([storage, DV_DISCHARGE_DC, index], discharged_dc[storage])?;
+            device.fill([storage, DV_DISCHARGE_AC, index], discharged_ac[storage])?;
+            device.fill([storage, DV_PV_CHARGE_RAW, index], pv_charged_raw[storage])?;
+            device.fill(
                 [storage, DV_GRID_CHARGE_AC, index],
                 grid_charged_ac[storage],
             )?;
@@ -1254,12 +1382,12 @@ fn run_plan_into(
         total_export_curtailed += export_curtailed;
     }
 
-    totals.set(TO_COST, total_cost)?;
-    totals.set(TO_REVENUE, total_revenue)?;
-    totals.set(TO_BALANCE, total_cost - total_revenue)?;
-    totals.set(TO_LOSSES, total_losses)?;
-    totals.set(TO_IMPORT_EXCESS, total_import_excess)?;
-    totals.set(TO_EXPORT_CURTAILED, total_export_curtailed)?;
+    totals.fill(TO_COST, total_cost)?;
+    totals.fill(TO_REVENUE, total_revenue)?;
+    totals.fill(TO_BALANCE, total_cost - total_revenue)?;
+    totals.fill(TO_LOSSES, total_losses)?;
+    totals.fill(TO_IMPORT_EXCESS, total_import_excess)?;
+    totals.fill(TO_EXPORT_CURTAILED, total_export_curtailed)?;
     Ok(())
 }
 
@@ -1281,23 +1409,39 @@ fn run_plan_into(
 /// Like [`run_plan`]; the totals of the plans before are written. [`Error::Undefined`]
 /// also for a `totals` with fewer rows than plans or with rows so narrow that the last
 /// plan's values end outside it, and for a `soc_start` with fewer values than storages.
+///
+/// The dimensions of every array are checked before a plan is looked at and before
+/// `soc_start` is read, as numba compiles the function before it runs: a batch without
+/// plans raises `TypingError` for an array of a wrong number of dimensions too. Every
+/// array needs its dimensions, except three (measured, see [`eos_numeric::unchecked`]):
+/// `totals` can have more than two, and each total is then written to every element of its
+/// part of the row; `plans_pv_charge` can have more than three and `s_available` more than
+/// two, and a part of one element counts as that element (of none or of several, the
+/// `ValueError` of numpy for the truth value of an array).
+///
+/// `ValueError` of numba ("array is too big; ...") if the results of one plan,
+/// `(storages, N_DEVICE, slots)`, have more elements or bytes than `i64::MAX`, which only
+/// storage fields without a column can ask for. [`Error::Undefined`] for more than 2^35
+/// bytes, see [`Error::Undefined`].
 pub fn run_batch(
     soc_start: &[f64],
     inputs: &KernelInputs<'_>,
     plans: &BatchPlanArrays<'_>,
     totals: &mut NdArray<f64>,
 ) -> Result<(), Error> {
+    // What numba checks when it compiles the function for these arguments.
+    check_inputs(inputs)?;
+    let plans = BatchViews::of(plans)?;
+    let mut totals: LeadingMut<'_, f64, 2> = LeadingMut::of("totals", totals)?;
     compiled_ints(&[inputs.batteries])?;
-    let mut totals: UncheckedMut<'_, f64, 2> = UncheckedMut::of("totals", totals)?;
     let soc_start = Unchecked::slice("soc_start", soc_start);
-    let count = Unchecked::<f64, 3>::of("plans_grid_charge", plans.plans_grid_charge)?.shape()[0];
-    // Every array has the dimensions of the reference, or numba refuses the call.
-    plans.plan(0)?;
+    let count = plans.grid_charge.shape()[0];
     let slots = inputs.pv.len();
-    let storages = Unchecked::<f64, 2>::of("s_fields", inputs.s_fields)?.shape()[0];
-    let mut series = NdArray::filled(&[N_SERIES, slots], 0.0);
-    let mut device = NdArray::filled(&[storages, N_DEVICE, slots], 0.0);
-    let mut soc = vec![0.0; storages];
+    let storages = inputs.s_fields.shape()[0];
+    // np.empty: every element is written before it is read.
+    let mut series = NdArray::try_filled_compiled(&[N_SERIES, slots], 0.0)?;
+    let mut device = NdArray::try_filled_compiled(&[storages, N_DEVICE, slots], 0.0)?;
+    let mut soc = zeros(storages)?;
     for plan in 0..count {
         for (storage, value) in soc.iter_mut().enumerate() {
             *value = soc_start.get(storage)?;
@@ -1306,7 +1450,7 @@ pub fn run_batch(
             0,
             &mut soc,
             inputs,
-            &plans.plan(plan)?,
+            &plans.plan(plan),
             &mut series,
             &mut device,
             totals.sub_mut(plan),

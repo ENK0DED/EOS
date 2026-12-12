@@ -75,6 +75,17 @@ def idle(scenario: str) -> dict[str, Any]:
     return ks.plan_fields(Plan.idle(ks.scenario(scenario)))
 
 
+def idle_cycles(scenario: str, power: int, less: int) -> dict[str, Any]:
+    """Return the arrays of ``Plan.idle`` for a problem with ``2**power - less`` cycles.
+
+    Every appliance of the problem gets that number of cycles. A golden value holds ints of
+    64 bits with a sign, so the number is given by a power.
+    """
+    problem = ks.scenario(scenario)
+    cycles = (2**power - less,) * len(problem.appliances)
+    return ks.plan_fields(Plan.idle(dataclasses.replace(problem, appliance_cycles=cycles)))
+
+
 def copy(plan: dict[str, Any]) -> dict[str, Any]:
     """Return the arrays of the copy of a plan, and whether one of them is the same array."""
     original = Plan(**plan)
@@ -100,7 +111,8 @@ def _scenarios_case() -> Case:
         ks.scenario,
         "The problems of parity.targets.kernelscenarios by name: the valid ones (house, many, "
         "quarter, heated, pvonly, derated, moment, rough, small, nothing) and the ones the "
-        "kernel fails on (stalled, tables, stepless). Other cases name their problem.",
+        "kernel fails on (stalled, tables, stepless, nanstep, nantable). Other cases name "
+        "their problem.",
     )
     for name in ks.names():
         case.call(name, name)
@@ -243,9 +255,11 @@ def _arrays_case() -> Case:
     case = Case(
         "kernel/problem/kernel_arrays",
         kernel_arrays,
-        "The arrays of every problem of kernelscenarios, and the two they cannot be built "
+        "The arrays of every problem of kernelscenarios, and the ones they cannot be built "
         "for: a limit table of two values, and a charge power step of 0 W with a grid import "
-        "limit (Python's own division by zero, with its message).",
+        "limit (Python's own division by zero, with its message); the same two behind a "
+        "battery with the charge rates NaN and 1, whose order does not follow from the values "
+        "(the error does).",
     )
     for name in ks.names():
         case.call(name, name)
@@ -260,6 +274,21 @@ def _idle_case() -> Case:
     )
     for name in ks.VALID:
         case.call(name, name)
+    return case
+
+
+def _idle_cycles_case() -> Case:
+    case = Case(
+        "kernel/problem/idle_cycles",
+        idle_cycles,
+        "The idle plan of the problem house with numbers of cycles numpy has no array of "
+        "start slots for: 2**63 is no dimension, and from 2**60 on the ints of a row have "
+        "more bytes than 63 bits count. (2**57 cycles are more memory than a machine has, "
+        "MemoryError: not recorded.)",
+    )
+    case.call("2**63 cycles: no dimension of numpy", "house", 63, 0)
+    case.call("2**63 - 1 cycles: more bytes than 63 bits count", "house", 63, 1)
+    case.call("2**60 cycles: more bytes than 63 bits count", "house", 60, 0)
     return case
 
 
@@ -362,6 +391,7 @@ def record() -> list[Case]:
         _problem_case(),
         _arrays_case(),
         _idle_case(),
+        _idle_cycles_case(),
         _copy_case(),
         _validate_case(),
     ]

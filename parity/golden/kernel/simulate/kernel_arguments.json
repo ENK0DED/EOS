@@ -830,6 +830,54 @@
    ]
   },
   {
+   "label": "nanstep",
+   "args": {
+    "scenario": "nanstep",
+    "load": null
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "nantable",
+   "args": {
+    "scenario": "nantable",
+    "load": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "could not broadcast input array from shape (2,) into shape (101,)"
+   }
+  },
+  {
+   "label": "bare",
+   "args": {
+    "scenario": "bare",
+    "load": null
+   },
+   "result": [
+    {"$shared": "s0"},
+    {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 20], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 4, 101], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    0,
+    {"$shared": "s45"},
+    {"$shared": "s27"},
+    {"$shared": "s27"},
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}},
+    {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+    {"$nd": {"dtype": "<f8", "shape": [0, 1], "b64": ""}}
+   ]
+  },
+  {
    "label": "many: another load",
    "args": {
     "scenario": "many",

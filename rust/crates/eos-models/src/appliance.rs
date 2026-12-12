@@ -35,8 +35,17 @@ pub struct PackedAppliances {
 /// Flattens appliance parameters into `(run_energy, run_slots, pinned)`.
 ///
 /// Port of `appliance.py:pack_appliances`.
-#[must_use]
-pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAppliances {
+///
+/// # Errors
+///
+/// `ValueError` of numpy for a number of slots it has no array for ("Maximum allowed
+/// dimension exceeded" above `i64::MAX`, "array is too big; ..." for more bytes than
+/// that). [`Error::Undefined`] for an array of more than 2^35 bytes, see
+/// [`Error::Undefined`].
+pub fn pack_appliances(
+    appliances: &[ApplianceParams],
+    slots: usize,
+) -> Result<PackedAppliances, Error> {
     let count = appliances.len();
     // Python: max(..., default=1), then max(width, 1).
     let longest = appliances
@@ -44,9 +53,9 @@ pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAp
         .map(|appliance| appliance.run_energy_wh.len())
         .max();
     let width = py::max(longest.unwrap_or(1), 1);
-    let mut run_energy = NdArray::filled(&[count, width], 0.0);
-    let mut run_slots = NdArray::filled(&[count], 0_i64);
-    let mut pinned = NdArray::filled(&[count, slots], 0.0);
+    let mut run_energy = NdArray::try_filled(&[count, width], 0.0)?;
+    let mut run_slots = NdArray::try_filled(&[count], 0_i64)?;
+    let mut pinned = NdArray::try_filled(&[count, slots], 0.0)?;
     for (index, appliance) in appliances.iter().enumerate() {
         for (offset, &energy) in appliance.run_energy_wh.iter().enumerate() {
             run_energy[[index, offset]] = energy;
@@ -60,11 +69,11 @@ pub fn pack_appliances(appliances: &[ApplianceParams], slots: usize) -> PackedAp
             }
         }
     }
-    PackedAppliances {
+    Ok(PackedAppliances {
         run_energy,
         run_slots,
         pinned,
-    }
+    })
 }
 
 /// Writes the load curve of one appliance \[Wh per slot\] into `out`.
@@ -121,10 +130,10 @@ pub fn appliance_load_of_row_wh(
     slots: usize,
     out: &mut [f64],
 ) -> Result<(), Error> {
-    compiled_ints(&[appliance, slots])?;
     let run_energy: Unchecked<'_, f64, 2> = Unchecked::of("run_energy", run_energy)?;
     let run_slots: Unchecked<'_, i64, 1> = Unchecked::of("run_slots", run_slots)?;
     let pinned: Unchecked<'_, f64, 2> = Unchecked::of("pinned", pinned)?;
+    compiled_ints(&[appliance, slots])?;
     let mut out = UncheckedMut::slice("out", out);
     for slot in 0..slots {
         out.set(slot, pinned.get([appliance, slot])?)?;
