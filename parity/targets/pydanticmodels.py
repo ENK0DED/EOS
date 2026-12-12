@@ -177,7 +177,7 @@ def _type_text(annotation: Any) -> str:
 
 
 def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
-    """Return what ``model_fields`` states of one field, the default factory called."""
+    """Return what ``model_fields`` states of one field, the default factory called and named."""
     validation_alias = info.validation_alias
     if validation_alias is None:
         aliases: list[str] = []
@@ -191,6 +191,7 @@ def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
         "required": info.is_required(),
         "default": None if info.default is PydanticUndefined else encode(info.default),
         "factory": None if factory is None else encode(factory()),  # type: ignore[call-arg]
+        "factory_name": None if factory is None else factory.__qualname__,
         "alias": info.alias,
         "validation_alias": aliases,
         "serialization_alias": info.serialization_alias,

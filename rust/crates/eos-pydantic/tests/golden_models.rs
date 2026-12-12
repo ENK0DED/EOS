@@ -907,16 +907,22 @@ fn description(class: &ModelClass) -> Golden {
         .iter()
         .map(|field| {
             let info = &field.field;
-            let (required, default, factory) = match &info.default {
-                Default::Required => (true, Golden::Null, Golden::Null),
-                Default::Value(value) => (false, encode(value), Golden::Null),
-                Default::Factory(func, _) => (false, Golden::Null, encode(&func())),
+            let (required, default, factory, factory_name) = match &info.default {
+                Default::Required => (true, Golden::Null, Golden::Null, Golden::Null),
+                Default::Value(value) => (false, encode(value), Golden::Null, Golden::Null),
+                Default::Factory(func, name) => (
+                    false,
+                    Golden::Null,
+                    encode(&func()),
+                    Golden::Str(name.clone()),
+                ),
             };
             Golden::map([
                 ("name", Golden::Str(field.name.clone())),
                 ("required", Golden::Bool(required)),
                 ("default", default),
                 ("factory", factory),
+                ("factory_name", factory_name),
                 ("alias", optional_str(info.alias.as_ref())),
                 (
                     "validation_alias",
