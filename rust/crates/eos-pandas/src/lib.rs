@@ -33,6 +33,7 @@ pub mod nanops;
 pub mod rolling;
 pub mod scalar;
 pub mod series;
+pub mod setops;
 
 pub use column::{Column, Dtype, TimeUnit};
 pub use error::Error;

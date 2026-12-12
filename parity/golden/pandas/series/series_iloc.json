@@ -42,7 +42,11 @@
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAUAAAAAAAAAB4AAAAAAAAAKAAAAAAAAAA="}},
   "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAABAAAAAAAAAEEA="}},
-  "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}}
+  "s2": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AIBJgCdMBgAAJN1WKEwGAADIcC0pTAYAAGwEBCpMBgAAEJjaKkwGAAC0K7ErTAYA"}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAyHAtKUwGAAAQmNoqTAYA"}}
  },
  "calls": [
   {
@@ -208,7 +212,7 @@
      "step": 2
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"}}
+    "values": {"$shared": "s3"}
    }
   },
   {
@@ -303,7 +307,7 @@
      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAABAAAAAAAAAAMAAAAAAAAA"}}
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}}
+    "values": {"$shared": "s4"}
    }
   },
   {
@@ -567,6 +571,240 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAIQA=="}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, slice [-2, None, None]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": {
+     "slice": [-2, null, null]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ABCY2ipMBgAAtCuxK0wGAA=="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAUQA=="}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, slice [None, None, 2]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": {
+     "slice": [null, null, 2]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "2h",
+     "dtype": "datetime64[us]",
+     "values": {"$shared": "s6"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, slice [None, None, -1]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": {
+     "slice": [null, null, -1]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "-1h",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "ALQrsStMBgAAEJjaKkwGAABsBAQqTAYAAMhwLSlMBgAAJN1WKEwGAACASYAnTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAFEAAAAAAAAAQQAAAAAAAAAhAAAAAAAAAAEAAAAAAAADwPwAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, slice [4, 1, -2]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": {
+     "slice": [4, 1, -2]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "-2h",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ABCY2ipMBgAAyHAtKUwGAA=="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAEEAAAAAAAAAAQA=="}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, slice [3, 3, None]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": {
+     "slice": [3, 3, null]
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, positions in steps",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": [0, 2, 4]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "2h",
+     "dtype": "datetime64[us]",
+     "values": {"$shared": "s6"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "hourly DatetimeIndex, uneven positions",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s5"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s2"}
+    },
+    "key": [0, 1, 3]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAJN1WKEwGAABsBAQqTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s4"}
    }
   }
  ]

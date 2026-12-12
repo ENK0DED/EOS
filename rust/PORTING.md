@@ -2598,9 +2598,16 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   monotonic index (`ValueError("index must be monotonic increasing or decreasing")`) and
   over a **decreasing** index follow its order (`bfill` takes the next smaller label).
   `series_reindex` ("bfill of an unsorted index").
-- **Arithmetic** between Series aligns on the union of the labels (sorted); comparisons
-  need equal labels. `s + s` is one object in the reference: the replay reads the alias.
-  `series_binary`.
+- **Arithmetic** between Series aligns on `Index.join(how="outer", sort=True)`
+  (`setops::join_outer`); comparisons need equal labels. An empty side gives the other,
+  sorted. Increasing labels of two `Index` give their merge with the name of the left
+  (`_join_monotonic`), a `RangeIndex` with a range their `union` (the name both share),
+  else the sorted union with the name of the left. Two `RangeIndex` unite to a
+  `RangeIndex` where `RangeIndex._union` finds one (`RangeIndex(0, 1)` and
+  `RangeIndex(2, 3)` give `RangeIndex(0, 4, 2)`; steps 2 that interleave give step 1),
+  else to an `Index` (`RangeIndex(0, 2)` and `Index([2, 4])` give `Index([0, 1, 2, 4])`).
+  `s + s` is one object in the reference: the replay reads the alias. `series_binary`
+  ("aligned +, ...").
 - **where/clip** (`Block.where`): a condition that is all true returns a copy with the
   dtype; otherwise int64 holds a whole float and becomes float64 for NaN or a fraction,
   bool becomes object. `clip` swaps scalar bounds with Python `min`/`max`, a NaN bound is
@@ -2639,10 +2646,29 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
   columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
   the blocks, each a new array in the order of its memory.
-- **concat(axis=1)**: equal indexes are kept, otherwise the union in the order the labels
-  come (int labels not sorted) or the intersection; an unnamed Series is named by the
-  count of the unnamed ones before it (`["x", 0]`, dtype object), all unnamed give a
-  `RangeIndex`. `concat` ("one named", "unsorted int labels").
+- **concat(axis=1)** (`_get_combined_index` of the distinct index objects,
+  `setops::combined_index`): one index object is kept (the same `&Series` twice is one
+  object, as in pandas; a clone is another). `join="inner"` intersects in order:
+  `RangeIndex._intersection` solves the steps (`RangeIndex(0, 10, 2)` and
+  `RangeIndex(0, 12, 3)` give `RangeIndex(0, 10, 6)`, two descending ranges a descending
+  one), others keep the labels of the first that the others hold. `join="outer"`:
+  indexes all of the class `Index` are kept if equal, else the labels of the first and
+  then the new ones in order, named only if all share the name; with a `RangeIndex` or
+  `DatetimeIndex` among them they are united in order with `sort=False` (a `RangeIndex`
+  only where `self` increases and holds the other, else the labels in order). A Series
+  whose labels repeat raises `ValueError("cannot reindex on an axis with duplicate
+  labels")` unless its index equals the combined one: an inner concat of two equal
+  indexes `[1, 1]` raises, of one index object twice does not. Equal `DatetimeIndex`
+  keep their `freq`. An unnamed Series is named by the count of the unnamed ones before
+  it (`["x", 0]`, dtype object), all unnamed give a `RangeIndex`. `concat` ("one named",
+  "unsorted int labels", "overlapping RangeIndex, ...", "both descending, inner",
+  "equal labels named and not, outer", "repeated labels, ...", "equal hourly
+  DatetimeIndex keep the freq").
+- **freq of a DatetimeIndex**: a slice multiplies it by the step (`"h"` by 2 is `"2h"`,
+  by -1 `"-1h"`), `take` keeps it for none or one position and multiplies it where the
+  positions step evenly (`maybe_indices_to_slice`), a mask (also `dropna`) keeps it only
+  where the labels kept are one run. `series_iloc`, `series_take`, `series_filter`,
+  `series_dropna` ("hourly ...", "15min DatetimeIndex at ...").
 - **groupby sum and mean of sorted keys without NaN are `np.add.reduceat`** (pandas 3.1.1
   `_reduceat_aggregate`): the first value of a group plus the pairwise sum of the others
   (`np::add_reduceat`), so `[-0.0, -0.0]` sums to `-0.0`. Unsorted keys or a NaN value

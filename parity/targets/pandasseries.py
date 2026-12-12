@@ -497,6 +497,11 @@ def _record_selection() -> list[Case]:
     case.call(
         "slice of datetimes", series([1.0, 2.0, 3.0], index=_times(3)), {"slice": [1, None, None]}
     )
+    hourly = series(np.arange(6.0), index=pd.date_range("2026-03-04", periods=6, freq="h"))
+    for key in ([-2, None, None], [None, None, 2], [None, None, -1], [4, 1, -2], [3, 3, None]):
+        case.call(f"hourly DatetimeIndex, slice {key}", hourly, {"slice": key})
+    case.call("hourly DatetimeIndex, positions in steps", hourly, [0, 2, 4])
+    case.call("hourly DatetimeIndex, uneven positions", hourly, [0, 1, 3])
     cases.append(case)
 
     descending = encode(pd.RangeIndex(6, 0, -2))
@@ -507,6 +512,9 @@ def _record_selection() -> list[Case]:
         "Series.take of positions; IndexError for a position past the end.",
     )
     case.call("positions", labelled, [3, 0, 0])
+    hourly = series(np.arange(6.0), index=pd.date_range("2026-03-04", periods=6, freq="15min"))
+    for positions in ([4, 2, 0], [0, 2, 4], [1, 2, 3], [2], [], [0, 1, 3]):
+        case.call(f"15min DatetimeIndex at {positions}", hourly, positions)
     case.call("no positions", labelled, [])
     case.call(
         "past the end of a RangeIndex(6, 0, -2)",
@@ -579,6 +587,10 @@ def _record_selection() -> list[Case]:
     )
     case.call("all false", labelled, np.zeros(4, dtype=bool))
     case.call("mask too short", labelled, np.array([True, False]))
+    hourly = series(np.arange(6.0), index=pd.date_range("2026-03-04", periods=6, freq="h"))
+    case.call("hourly, all true (freq kept)", hourly, np.ones(6, dtype=bool))
+    case.call("hourly, one run (freq kept)", hourly, np.array([0, 1, 1, 1, 0, 0], dtype=bool))
+    case.call("hourly, two runs (no freq)", hourly, np.array([1, 0, 1, 0, 0, 0], dtype=bool))
     mask = pd.Series([False, True, True, False], index=[10, 20, 30, 40])
     case.call("mask Series", labelled, encode(mask))
     cases.append(case)
@@ -667,6 +679,36 @@ def _record_elementwise() -> list[Case]:
         case.call(f"int64 {op} float64", integers, op, b)
         case.call(f"int64 {op} overlapping labels", integers, op, shifted)
         case.call(f"RangeIndex {op} shorter RangeIndex", ranged, op, ranged_short)
+    for label, left, right in [
+        ("RangeIndex named and RangeIndex of step 2", (0, 2, 1, "idx"), (1, 5, 2, None)),
+        ("empty RangeIndex and one label", (0, 0, 1, "idx"), (0, 1, 1, None)),
+        ("RangeIndex of step 2 and an empty one", (1, 5, 2, "idx"), (0, 0, 1, None)),
+        ("disjoint RangeIndex", (0, 1, 1, None), (2, 3, 1, None)),
+        ("descending and ascending RangeIndex", (5, 0, -1, None), (0, 3, 1, None)),
+        ("interleaved RangeIndex", (0, 10, 2, "r"), (1, 10, 2, "r")),
+    ]:
+        left_index = pd.RangeIndex(*left[:3], name=left[3])
+        right_index = pd.RangeIndex(*right[:3], name=right[3])
+        case.call(
+            f"aligned +, {label}",
+            series(np.arange(len(left_index), dtype="float64"), index=left_index, name="v"),
+            "+",
+            series(np.ones(len(right_index)), index=right_index),
+        )
+    for label, left_labels, right_labels in [
+        ("empty Index and one label", pd.Index([], dtype="int64", name="idx"), pd.RangeIndex(1)),
+        ("increasing labels named a and b", pd.Index([1, 2], name="a"), pd.Index([2, 3], name="b")),
+        ("unsorted labels named a", pd.Index([3, 1], name="a"), pd.Index([2])),
+        ("labels and a RangeIndex", pd.Index([0, 1, 7]), pd.RangeIndex(2, 4)),
+        ("RangeIndex and labels that are a range", pd.RangeIndex(0, 2), pd.Index([2, 4])),
+        ("empty RangeIndex and unsorted labels", pd.RangeIndex(0, 0), pd.Index([5, 3])),
+    ]:
+        case.call(
+            f"aligned +, {label}",
+            series(np.arange(len(left_labels), dtype="float64"), index=left_labels),
+            "+",
+            series(np.ones(len(right_labels)), index=right_labels),
+        )
     case.call("int64 / 0", integers, "/", 0)
     case.call("a / 0.0", a, "/", 0.0)
     case.call("int64 < 4", integers, "<", 4)
@@ -776,6 +818,14 @@ def _record_elementwise() -> list[Case]:
         case.call("bool", bools)
         case.call("object", objects)
         case.call("str", strings)
+        if function is series_dropna:
+            hourly = pd.date_range("2026-03-04", periods=4, freq="h")
+            case.call("hourly, nothing missing", encode(pd.Series(np.arange(4.0), index=hourly)))
+            case.call("hourly, first missing", encode(pd.Series([nan, 1, 2, 3], index=hourly)))
+            case.call("hourly, second missing", encode(pd.Series([0, nan, 2, 3], index=hourly)))
+            case.call(
+                "hourly, every second missing", encode(pd.Series([0, nan, 2, nan], index=hourly))
+            )
         cases.append(case)
 
     case = Case(

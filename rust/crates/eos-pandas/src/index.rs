@@ -288,8 +288,27 @@ impl Index {
                     .collect();
                 self.range_shallow_copy(taken, self.name.clone())
             }
-            Labels::Values(column) => Self::new(column.take_in_range(positions), self.name.clone()),
+            Labels::Values(column) => {
+                let mut taken = Self::new(column.take_in_range(positions), self.name.clone());
+                taken.freq = self.freq.as_deref().and_then(|f| take_freq(f, positions));
+                taken
+            }
         }
+    }
+
+    /// Returns the labels where `mask` is true, which the caller checked is as long as
+    /// the index. A `DatetimeIndex` keeps its `freq` where the labels kept are one run
+    /// (`maybe_booleans_to_slice`), else it has none.
+    pub(crate) fn masked(&self, mask: &[bool]) -> Self {
+        let positions = crate::column::mask_positions(mask);
+        let mut kept = self.take_in_range(&positions);
+        if let Some(freq) = &self.freq {
+            let run = positions
+                .windows(2)
+                .all(|w| matches!(w, [a, b] if a.checked_add(1) == Some(*b)));
+            kept.freq = run.then(|| freq.clone());
+        }
+        kept
     }
 
     /// Returns `RangeIndex._shallow_copy(values, name)` of int64 labels for a
@@ -345,10 +364,13 @@ impl Index {
             }
             Labels::Values(column) => {
                 let positions = crate::series::slice_positions(start, stop, step, self.len())?;
-                Ok(Self::new(
-                    column.take_in_range(&positions),
-                    self.name.clone(),
-                ))
+                let mut sliced = Self::new(column.take_in_range(&positions), self.name.clone());
+                // `_get_getitem_freq` of a slice: the freq times the step.
+                sliced.freq = match step {
+                    None | Some(1) => self.freq.clone(),
+                    Some(k) => self.freq.as_deref().and_then(|f| freq_times(f, k)),
+                };
+                Ok(sliced)
             }
         }
     }
@@ -367,7 +389,7 @@ impl Index {
                 column.filter(mask)?;
             }
         }
-        Ok(self.take_in_range(&crate::column::mask_positions(mask)))
+        Ok(self.masked(mask))
     }
 
     /// Returns `Index.equals`: the same labels in the same order, NaN equal to NaN;
@@ -398,6 +420,49 @@ impl Index {
             Scalar::None
         }
     }
+}
+
+/// Returns the `freq` of `DatetimeIndex.take(positions)`: kept for none or one position,
+/// times the step where the positions step evenly (`maybe_indices_to_slice`), else none.
+fn take_freq(freq: &str, positions: &[usize]) -> Option<String> {
+    let [first, second, ..] = positions else {
+        return Some(freq.to_owned());
+    };
+    let signed = |p: usize| i64::try_from(p).ok();
+    let step = signed(*second)?.checked_sub(signed(*first)?)?;
+    let even = positions.windows(2).all(|w| match w {
+        [a, b] => {
+            signed(*b)
+                .zip(signed(*a))
+                .and_then(|(b, a)| b.checked_sub(a))
+                == Some(step)
+        }
+        _ => false,
+    });
+    (even && step != 0)
+        .then(|| freq_times(freq, step))
+        .flatten()
+}
+
+/// Returns `k * offset` as `freqstr` writes it: the multiple before the rule code, left
+/// out for 1 (`"h"` times 2 is `"2h"`, `"15min"` times -3 is `"-45min"`).
+fn freq_times(freq: &str, k: i64) -> Option<String> {
+    let digits = freq
+        .char_indices()
+        .find(|&(i, c)| !(c.is_ascii_digit() || (i == 0 && c == '-')))
+        .map_or(freq.len(), |(i, _)| i);
+    let (count, code) = freq.split_at(digits);
+    let n = match count {
+        "" => 1,
+        "-" => -1,
+        _ => count.parse::<i64>().ok()?,
+    };
+    let m = n.checked_mul(k)?;
+    Some(if m == 1 {
+        code.to_owned()
+    } else {
+        format!("{m}{code}")
+    })
 }
 
 /// Returns the range a sequence of ints is (`maybe_sequence_to_range`), `None` if the

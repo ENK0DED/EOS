@@ -264,6 +264,17 @@ impl Series {
         Ok(self.take_in_range(positions))
     }
 
+    /// Returns the values where `mask` (as long as the Series) is true, with their labels
+    /// ([`Index::masked`] keeps a `freq`).
+    pub(crate) fn masked(&self, mask: &[bool]) -> Self {
+        let positions = crate::column::mask_positions(mask);
+        Self {
+            values: self.values.take_in_range(&positions),
+            index: self.index.masked(mask),
+            name: self.name.clone(),
+        }
+    }
+
     /// Returns the values at `positions`, which the caller computed from this Series,
     /// with their labels: a position past the end is left out.
     pub(crate) fn take_in_range(&self, positions: &[usize]) -> Self {
@@ -390,7 +401,7 @@ impl Series {
     /// `IndexError("Boolean index has wrong length: 2 instead of 3")`.
     pub fn filter(&self, mask: &[bool]) -> Result<Self, Error> {
         crate::column::check_mask(mask, self.len())?;
-        Ok(self.take_in_range(&crate::column::mask_positions(mask)))
+        Ok(self.masked(mask))
     }
 
     /// Returns `series[condition]` of a bool Series with the same labels.
@@ -501,12 +512,12 @@ impl Series {
 
     /// Returns the aligned operands of a binary operator between Series
     /// (`Series._align_for_op`): equal indexes stay, else both are reindexed to the
-    /// outer join of the indexes ([`outer_join`]).
+    /// outer join of the indexes ([`crate::setops::join_outer`]).
     fn align(&self, other: &Self) -> Result<(Self, Self), Error> {
         if self.index.equals(&other.index) {
             return Ok((self.clone(), other.clone()));
         }
-        let joined = outer_join(&self.index, &other.index)?;
+        let joined = crate::setops::join_outer(&self.index, &other.index)?;
         let left = self.reindex(&joined, false, None, None)?;
         let right = other.reindex(&joined, false, None, None)?;
         Ok((left, right))
@@ -964,7 +975,7 @@ fn element_matches(values: &Column, i: usize, value: &Scalar) -> bool {
 }
 
 /// Returns the order that sorts unique labels, missing ones last.
-fn argsort(values: &Column, ascending: bool) -> Result<Vec<usize>, Error> {
+pub(crate) fn argsort(values: &Column, ascending: bool) -> Result<Vec<usize>, Error> {
     let n = values.len();
     let (mut present, missing): (Vec<usize>, Vec<usize>) = (0..n).partition(|&i| !values.is_na(i));
     let mut failed = false;
@@ -1043,54 +1054,6 @@ pub fn concat_columns(a: &Column, b: &Column) -> Result<Column, Error> {
             )));
         }
     })
-}
-
-/// Returns the outer join of two indexes as arithmetic aligns them (`Index.join(how=
-/// "outer", sort=True)`): the sorted union of unique labels of one dtype, with the name
-/// of the left index. Two `RangeIndex` whose union is a range give a `RangeIndex`.
-///
-/// # Errors
-///
-/// [`Error::NotPorted`] for labels that are not unique, of different dtypes, or that do
-/// not compare.
-pub fn outer_join(a: &Index, b: &Index) -> Result<Index, Error> {
-    if a.dtype() != b.dtype() {
-        return Err(Error::NotPorted(
-            "aligning labels of different dtypes".to_owned(),
-        ));
-    }
-    if !a.is_unique() || !b.is_unique() {
-        return Err(Error::NotPorted(
-            "aligning labels that are not unique".to_owned(),
-        ));
-    }
-    let joined = concat_columns(&a.column(), &b.column())?;
-    let mut keep: Vec<usize> = (0..a.len()).collect();
-    for j in 0..b.len() {
-        if !(0..a.len()).any(|i| same_label(&joined, i, &joined, a.len().saturating_add(j))) {
-            keep.push(a.len().saturating_add(j));
-        }
-    }
-    let union = joined.take_in_range(&keep);
-    let order = argsort(&union, true)?;
-    let sorted = union.take_in_range(&order);
-    if let (Labels::Range { .. }, Labels::Range { .. }, Column::Int64(v)) =
-        (&a.labels, &b.labels, &sorted)
-        && let [first, second, ..] = v.as_slice()
-    {
-        let past_int64 =
-            || Error::NotPorted("a RangeIndex whose step or stop is past int64".to_owned());
-        let step = second.checked_sub(*first).ok_or_else(past_int64)?;
-        let one_step = |w: &[i64]| match w {
-            [x, y] => y.checked_sub(*x) == Some(step),
-            _ => false,
-        };
-        if step != 0 && v.windows(2).all(one_step) {
-            let stop = v.last().and_then(|last| last.checked_add(step));
-            return Index::range(*first, stop.ok_or_else(past_int64)?, step, a.common_name(b));
-        }
-    }
-    Ok(Index::new(sorted, a.name.clone()))
 }
 
 /// The other value of [`Series::where_`].
@@ -1406,19 +1369,5 @@ fn float_operand(column: &Column) -> Option<Vec<f64>> {
         Column::Float64(_) | Column::Int64(_) => column.to_f64(),
         Column::Bool(v) => Some(v.iter().map(|&b| f64::from(u8::from(b))).collect()),
         _ => None,
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// pandas unites `RangeIndex(-2**63, -2**63 + 1)` and `RangeIndex(1, 2)` to
-    /// `RangeIndex(-2**63, 2**63 + 2, 2**63 + 1)`, whose stop and step are past int64.
-    #[test]
-    fn a_union_of_ranges_past_int64_is_not_ported() {
-        let joined = Index::range(i64::MIN, -9_223_372_036_854_775_807, 1, Scalar::None)
-            .and_then(|a| Index::range(1, 2, 1, Scalar::None).and_then(|b| outer_join(&a, &b)));
-        assert!(matches!(joined, Err(Error::NotPorted(_))), "{joined:?}");
     }
 }

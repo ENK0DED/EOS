@@ -5,7 +5,7 @@ mod common;
 
 use common::{flag, frame, frame_value, of_series, replay, scalar, series};
 use eos_pandas::frame::{RowReduction, concat_axis1};
-use eos_pandas::{Dtype, Error as PandasError};
+use eos_pandas::{Dtype, Error as PandasError, Series};
 use eos_parity::{Case, Error, Report};
 
 #[test]
@@ -75,7 +75,10 @@ fn concat() -> Result<(), Error> {
             .map(series)
             .collect::<Result<Vec<_>, _>>()?;
         let inner = call.arg("join")?.as_str()? == "inner";
-        let outcome = concat_axis1(&objs, inner);
+        // `objs * repeat`: the same Series again, so the same index objects.
+        let repeat = call.arg("repeat")?.as_usize()?;
+        let refs: Vec<&Series> = (0..repeat).flat_map(|_| objs.iter()).collect();
+        let outcome = concat_axis1(&refs, inner);
         let datetimes = objs
             .iter()
             .all(|s| matches!(s.index.dtype(), Dtype::Datetime64(_)));

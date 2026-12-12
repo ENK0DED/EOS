@@ -41,7 +41,9 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAAYAAAAAAAAA"}},
-  "s1": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}}
+  "s1": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AwAAAAAAAAD8/////////wUAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAkAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AIBJgCdMBgAAJN1WKEwGAADIcC0pTAYAAGwEBCpMBgA="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}}
  },
  "calls": [
   {
@@ -264,6 +266,130 @@
     },
     "dtype": "str",
     "values": ["a", "b"]
+   }
+  },
+  {
+   "label": "hourly, nothing missing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$shared": "s2"}
+    },
+    "dtype": "float64",
+    "values": {"$shared": "s3"}
+   }
+  },
+  {
+   "label": "hourly, first missing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAABAAAAAAAAACEA="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ACTdVihMBgAAyHAtKUwGAABsBAQqTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}}
+   }
+  },
+  {
+   "label": "hourly, second missing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAABAAAAAAAAACEA="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAyHAtKUwGAABsBAQqTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAhA"}}
+   }
+  },
+  {
+   "label": "hourly, every second missing",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "h",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAD4fwAAAAAAAABAAAAAAAAA+H8="}}
+    }
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AIBJgCdMBgAAyHAtKUwGAA=="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAQA=="}}
    }
   }
  ]

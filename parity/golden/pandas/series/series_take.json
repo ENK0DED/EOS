@@ -41,7 +41,9 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAUAAAAAAAAAB4AAAAAAAAAKAAAAAAAAAA="}},
-  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAABAAAAAAAAAEEA="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+D8AAAAAAAD4fwAAAAAAAABAAAAAAAAAEEA="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "AIBJgCdMBgAAae61J0wGAABSk+snTAYAADs4IShMBgAAJN1WKEwGAAANgowoTAYA"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}}
  },
  "calls": [
   {
@@ -72,6 +74,198 @@
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAD4PwAAAAAAAPg/"}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at [4, 2, 0]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": [4, 2, 0]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "-30min",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ACTdVihMBgAAUpPrJ0wGAACASYAnTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAEEAAAAAAAAAAQAAAAAAAAAAA"}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at [0, 2, 4]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": [0, 2, 4]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "30min",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAUpPrJ0wGAAAk3VYoTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAQAAAAAAAABBA"}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at [1, 2, 3]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": [1, 2, 3]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "15min",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AGnutSdMBgAAUpPrJ0wGAAA7OCEoTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at [2]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": [2]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "15min",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AFKT6ydMBgA="}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at []",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": []
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": "15min",
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   }
+  },
+  {
+   "label": "15min DatetimeIndex at [0, 1, 3]",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "DatetimeIndex",
+      "name": null,
+      "freq": "15min",
+      "dtype": "datetime64[us]",
+      "values": {"$shared": "s2"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "positions": [0, 1, 3]
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[us]",
+     "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIBJgCdMBgAAae61J0wGAAA7OCEoTAYA"}}
+    },
+    "dtype": "float64",
+    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAAhA"}}
    }
   },
   {

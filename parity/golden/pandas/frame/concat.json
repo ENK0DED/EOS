@@ -54,7 +54,19 @@
   "s11": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAABAAAAAAAAAA=="}},
   "s12": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
   "s13": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAABAAAAAAAAAA=="}},
-  "s14": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAAFAAAAAAAAAA=="}}
+  "s14": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAAFAAAAAAAAAA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEA="}},
+  "s18": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA+H8="}},
+  "s19": {"$nd": {"dtype": "<f8", "shape": [7], "b64": "AAAAAAAAAEAAAAAAAAD4fwAAAAAAAPh/AAAAAAAAAEAAAAAAAAD4fwAAAAAAAABAAAAAAAAAAEA="}},
+  "s20": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}},
+  "s21": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AwAAAAAAAAABAAAAAAAAAA=="}},
+  "s23": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}},
+  "s24": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}},
+  "s25": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAEAAAAAAAAAAQA=="}},
+  "s26": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AIBJgCdMBgAAJN1WKEwGAA=="}}
  },
  "calls": [
   {
@@ -88,7 +100,8 @@
       "values": {"$shared": "s2"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -158,7 +171,8 @@
       "values": {"$shared": "s2"}
      }
     ],
-    "join": "inner"
+    "join": "inner",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -228,7 +242,8 @@
       "values": {"$shared": "s4"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -298,7 +313,8 @@
       "values": {"$shared": "s4"}
      }
     ],
-    "join": "inner"
+    "join": "inner",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -368,7 +384,8 @@
       "values": {"$shared": "s1"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -438,7 +455,8 @@
       "values": {"$shared": "s9"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -509,7 +527,8 @@
       "values": {"$shared": "s10"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -577,7 +596,8 @@
       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+D8="}}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -644,7 +664,8 @@
       "values": {"$shared": "s10"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -663,7 +684,7 @@
     "data": [
      {
       "dtype": "float64",
-      "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAPh/"}}
+      "values": {"$shared": "s15"}
      },
      {
       "dtype": "float64",
@@ -711,7 +732,8 @@
       "values": {"$shared": "s10"}
      }
     ],
-    "join": "inner"
+    "join": "inner",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -778,7 +800,8 @@
       "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
      }
     ],
-    "join": "inner"
+    "join": "inner",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -860,7 +883,8 @@
       "values": {"$shared": "s4"}
      }
     ],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "result": {
     "class": "DataFrame",
@@ -911,11 +935,1723 @@
    "label": "no Series",
    "args": {
     "objs": [],
-    "join": "outer"
+    "join": "outer",
+    "repeat": 1
    },
    "raises": {
     "type": "ValueError",
     "message": "No objects to concatenate"
+   }
+  },
+  {
+   "label": "disjoint RangeIndex, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 1,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 2,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 4,
+     "step": 2
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAD4fw=="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAAAQA=="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "overlapping RangeIndex, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 1,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s15"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA+H8AAAAAAAAIQAAAAAAAABBA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "RangeIndex of steps 2 and 3, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 12,
+       "step": 3
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s17"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AAAAAAAAAAACAAAAAAAAAAQAAAAAAAAABgAAAAAAAAAIAAAAAAAAAAMAAAAAAAAACQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s18"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s19"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "descending RangeIndex, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 5,
+       "stop": 0,
+       "step": -1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s20"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 5,
+     "stop": -1,
+     "step": -1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/"}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAAAEAAAAAAAAAAQAAAAAAAAABA"}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "both descending, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 9,
+       "stop": -1,
+       "step": -2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 9,
+       "stop": -3,
+       "step": -3
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s17"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "CQAAAAAAAAAHAAAAAAAAAAUAAAAAAAAAAwAAAAAAAAABAAAAAAAAAAYAAAAAAAAAAAAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s18"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s19"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interleaved RangeIndex, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 1,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s21"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "AAAAAAAAAAACAAAAAAAAAAQAAAAAAAAABgAAAAAAAAAIAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAAFAAAAAAAAAAcAAAAAAAAACQAAAAAAAAA="}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAABAAAAAAAAAAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAAEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "RangeIndex named and not, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "idx",
+      "index": {
+       "class": "RangeIndex",
+       "name": "idx",
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": ["idx", 0]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal labels named and not, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": "idx",
+       "dtype": "int64",
+       "values": {"$shared": "s22"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": "q",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s22"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "q"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "empty Index and empty RangeIndex, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "Index",
+       "name": "idx",
+       "dtype": "int64",
+       "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 0,
+       "step": 1
+      },
+      "dtype": "object",
+      "values": []
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "dtype": "object",
+      "values": []
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "empty RangeIndex and one label, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "idx",
+      "index": {
+       "class": "RangeIndex",
+       "name": "idx",
+       "start": 0,
+       "stop": 0,
+       "step": 1
+      },
+      "dtype": "object",
+      "values": []
+     },
+     {
+      "class": "Series",
+      "name": "v",
+      "index": {
+       "class": "RangeIndex",
+       "name": "v",
+       "start": 0,
+       "stop": 1,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 1,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["idx", "v"]
+    },
+    "data": [
+     {
+      "dtype": "object",
+      "values": [
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "repeated labels, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": "q",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s23"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "q"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "repeated labels, the same Series twice, outer",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 2
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s23"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "p"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "disjoint RangeIndex, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 1,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 2,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "overlapping RangeIndex, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 1,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 2,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAEA="}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAACEA="}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "RangeIndex of steps 2 and 3, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 12,
+       "step": 3
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s17"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 10,
+     "step": 6
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s24"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "descending RangeIndex, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 5,
+       "stop": 0,
+       "step": -1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 3,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s20"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 1,
+     "stop": 3,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s24"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "both descending, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 9,
+       "stop": -1,
+       "step": -2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 9,
+       "stop": -3,
+       "step": -3
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s17"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 9,
+     "stop": -3,
+     "step": -6
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s24"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s25"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "interleaved RangeIndex, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s16"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 1,
+       "stop": 10,
+       "step": 2
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s21"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "RangeIndex named and not, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "idx",
+      "index": {
+       "class": "RangeIndex",
+       "name": "idx",
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 2,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": ["idx", 0]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal labels named and not, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": "idx",
+       "dtype": "int64",
+       "values": {"$shared": "s22"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": "q",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s22"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s22"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "q"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "empty Index and empty RangeIndex, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "Index",
+       "name": "idx",
+       "dtype": "int64",
+       "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "class": "Series",
+      "name": null,
+      "index": {
+       "class": "RangeIndex",
+       "name": null,
+       "start": 0,
+       "stop": 0,
+       "step": 1
+      },
+      "dtype": "object",
+      "values": []
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+    },
+    "columns": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     },
+     {
+      "dtype": "object",
+      "values": []
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "empty RangeIndex and one label, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "idx",
+      "index": {
+       "class": "RangeIndex",
+       "name": "idx",
+       "start": 0,
+       "stop": 0,
+       "step": 1
+      },
+      "dtype": "object",
+      "values": []
+     },
+     {
+      "class": "Series",
+      "name": "v",
+      "index": {
+       "class": "RangeIndex",
+       "name": "v",
+       "start": 0,
+       "stop": 1,
+       "step": 1
+      },
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 0,
+     "step": 1
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["idx", "v"]
+    },
+    "data": [
+     {
+      "dtype": "object",
+      "values": []
+     },
+     {
+      "dtype": "float64",
+      "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 0]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 0]
+     }
+    ]
+   }
+  },
+  {
+   "label": "repeated labels, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": "q",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot reindex on an axis with duplicate labels"
+   }
+  },
+  {
+   "label": "repeated labels, the same Series twice, inner",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "p",
+      "index": {
+       "class": "Index",
+       "name": null,
+       "dtype": "int64",
+       "values": {"$shared": "s23"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     }
+    ],
+    "join": "inner",
+    "repeat": 2
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s23"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["p", "p"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
+   }
+  },
+  {
+   "label": "equal hourly DatetimeIndex keep the freq",
+   "args": {
+    "objs": [
+     {
+      "class": "Series",
+      "name": "x",
+      "index": {
+       "class": "DatetimeIndex",
+       "name": "t",
+       "freq": "h",
+       "dtype": "datetime64[us]",
+       "values": {"$shared": "s26"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "class": "Series",
+      "name": "y",
+      "index": {
+       "class": "DatetimeIndex",
+       "name": "t",
+       "freq": "h",
+       "dtype": "datetime64[us]",
+       "values": {"$shared": "s26"}
+      },
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "join": "outer",
+    "repeat": 1
+   },
+   "result": {
+    "class": "DataFrame",
+    "index": {
+     "class": "DatetimeIndex",
+     "name": "t",
+     "freq": "h",
+     "dtype": "datetime64[us]",
+     "values": {"$shared": "s26"}
+    },
+    "columns": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["x", "y"]
+    },
+    "data": [
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s8"}
+     },
+     {
+      "dtype": "float64",
+      "values": {"$shared": "s10"}
+     }
+    ],
+    "blocks": [
+     {
+      "columns": [0],
+      "strides": [0, 1]
+     },
+     {
+      "columns": [1],
+      "strides": [0, 1]
+     }
+    ]
    }
   }
  ]

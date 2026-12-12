@@ -80,8 +80,8 @@ impl Series {
     /// Returns `Series.dropna()`: the values that are present, with their labels.
     #[must_use]
     pub fn dropna(&self) -> Self {
-        let keep: Vec<usize> = (0..self.len()).filter(|&i| !self.values.is_na(i)).collect();
-        self.take_in_range(&keep)
+        let present: Vec<bool> = (0..self.len()).map(|i| !self.values.is_na(i)).collect();
+        self.masked(&present)
     }
 
     /// Returns `Series.interpolate(method)` with the defaults `limit_direction=

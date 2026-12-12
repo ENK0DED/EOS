@@ -5,9 +5,9 @@ use eos_numeric::{NdArray, np};
 
 use crate::column::{Column, Dtype};
 use crate::error::Error;
-use crate::index::{Index, Labels, same_label};
+use crate::index::Index;
 use crate::scalar::Scalar;
-use crate::series::{Series, concat_columns};
+use crate::series::Series;
 
 /// A block of pandas' `BlockManager`: columns of one dtype that pandas keeps in one
 /// two-dimensional array of `columns x rows`.
@@ -561,62 +561,30 @@ fn combine(
 /// its name, an unnamed Series by the count of the unnamed ones before it (`["x", 0]`,
 /// dtype object), a `RangeIndex` if no Series has a name.
 ///
-/// Equal indexes are kept. Otherwise `join="outer"` takes the union of the indexes in
-/// the order they come (the labels of the first, then the new labels of the next ones,
-/// not sorted: `concat` passes `sort=False`), `join="inner"` the labels of the first
-/// that all others hold; each Series is reindexed to it (NaN where a label is missing,
-/// int64 becoming float64).
+/// The index is [`crate::setops::combined_index`] of the distinct index objects: the
+/// same `&Series` passed twice holds one index object, as in pandas (a Rust clone is
+/// another object, like a deep copy). Each Series is reindexed to it (NaN where a label
+/// is missing, int64 becoming float64).
 ///
 /// # Errors
 ///
-/// `ValueError("No objects to concatenate")`; [`Error::NotPorted`] for indexes that are
-/// not unique or of different dtypes, and for `DatetimeIndex` that differ (their union
-/// and intersection keep or infer the `freq`, which needs the offsets of part 2).
-pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> {
-    let Some(first) = series.first() else {
+/// `ValueError("No objects to concatenate")`; `ValueError("cannot reindex on an axis
+/// with duplicate labels")` for a Series whose labels repeat and differ from the
+/// combined index (an inner join of equal indexes that repeat, unless they are one
+/// object); [`Error::NotPorted`] for the paths `combined_index` does not hold.
+pub fn concat_axis1(series: &[&Series], inner: bool) -> Result<DataFrame, Error> {
+    if series.is_empty() {
         return Err(Error::Value("No objects to concatenate".to_owned()));
-    };
-    let mut index = first.index.clone();
-    let all_equal = series.iter().all(|s| s.index.equals(&first.index));
-    if !all_equal {
-        for s in series.iter().skip(1) {
-            if !s.index.is_unique() || !index.is_unique() || s.index.dtype() != index.dtype() {
-                return Err(Error::NotPorted(
-                    "concat of indexes that are not unique or differ in dtype".to_owned(),
-                ));
-            }
-            if matches!(index.dtype(), Dtype::Datetime64(_)) {
-                // `DatetimeIndex` unions and intersects sorted and keeps or infers the
-                // `freq` (`DatetimeTimedeltaMixin._union`): offsets are not ported.
-                return Err(Error::NotPorted(
-                    "concat of DatetimeIndex that differ".to_owned(),
-                ));
-            }
-            let a = index.column();
-            let b = s.index.column();
-            let joined = concat_columns(&a, &b)?;
-            let keep: Vec<usize> = if inner {
-                (0..a.len())
-                    .filter(|&i| {
-                        (0..b.len())
-                            .any(|j| same_label(&joined, i, &joined, a.len().saturating_add(j)))
-                    })
-                    .collect()
-            } else {
-                let mut keep: Vec<usize> = (0..a.len()).collect();
-                for j in 0..b.len() {
-                    if !(0..a.len())
-                        .any(|i| same_label(&joined, i, &joined, a.len().saturating_add(j)))
-                    {
-                        keep.push(a.len().saturating_add(j));
-                    }
-                }
-                keep
-            };
-            let name = index.common_name(&s.index);
-            index = Index::new(joined.take_in_range(&keep), name);
+    }
+    // `_get_distinct_objs`: an index object counts once; the same Series passed twice
+    // holds the same index object.
+    let mut distinct: Vec<&Index> = Vec::new();
+    for (k, s) in series.iter().enumerate() {
+        if !series.iter().take(k).any(|t| std::ptr::eq(*t, *s)) {
+            distinct.push(&s.index);
         }
     }
+    let index = crate::setops::combined_index(&distinct, inner)?;
     let mut data = Vec::with_capacity(series.len());
     for s in series {
         data.push(s.reindex(&index, false, None, None)?.values);
@@ -649,9 +617,6 @@ pub fn concat_axis1(series: &[Series], inner: bool) -> Result<DataFrame, Error> 
     } else {
         Index::new(crate::series::infer_column(names), Scalar::None)
     };
-    if let Labels::Values(_) = &index.labels {
-        index.freq = None;
-    }
     DataFrame::from_blocks(index, columns, data, blocks)
 }
 

@@ -57,9 +57,15 @@ def frame_notna(frame: dict[str, Any]) -> Any:
     return encode(decode(frame).notna())
 
 
-def concat(objs: list[dict[str, Any]], join: Literal["inner", "outer"] = "outer") -> Any:
-    """Return ``pd.concat(objs, axis=1, join=join)`` of Series."""
-    return encode(pd.concat([decode(obj) for obj in objs], axis=1, join=join))
+def concat(
+    objs: list[dict[str, Any]], join: Literal["inner", "outer"] = "outer", repeat: int = 1
+) -> Any:
+    """Return ``pd.concat(objs * repeat, axis=1, join=join)`` of Series.
+
+    With ``repeat`` the same Series objects come again, so their indexes are the same
+    objects (``_get_distinct_objs`` counts them once).
+    """
+    return encode(pd.concat([decode(obj) for obj in objs] * repeat, axis=1, join=join))
 
 
 # --------------------------------------------------------------------------------------
@@ -274,6 +280,82 @@ def _record_concat() -> list[Case]:
     )
     case.call("three Series", [a, b, shifted])
     case.call("no Series", [])
+
+    def ranged(values: list[float], start: int, stop: int, step: int = 1, name: Any = None) -> Any:
+        return series(values, index=pd.RangeIndex(start, stop, step, name=name), name=name)
+
+    for join in ("outer", "inner"):
+        case.call(f"disjoint RangeIndex, {join}", [ranged([1.0], 0, 1), ranged([2.0], 2, 3)], join)
+        case.call(
+            f"overlapping RangeIndex, {join}",
+            [ranged([1.0, 2.0], 0, 2), ranged([3.0, 4.0], 1, 3)],
+            join,
+        )
+        case.call(
+            f"RangeIndex of steps 2 and 3, {join}",
+            [ranged([1.0] * 5, 0, 10, 2), ranged([2.0] * 4, 0, 12, 3)],
+            join,
+        )
+        case.call(
+            f"descending RangeIndex, {join}",
+            [ranged([1.0] * 5, 5, 0, -1), ranged([2.0] * 3, 0, 3)],
+            join,
+        )
+        case.call(
+            f"both descending, {join}",
+            [ranged([1.0] * 5, 9, -1, -2), ranged([2.0] * 4, 9, -3, -3)],
+            join,
+        )
+        case.call(
+            f"interleaved RangeIndex, {join}",
+            [ranged([1.0] * 5, 0, 10, 2), ranged([2.0] * 5, 1, 10, 2)],
+            join,
+        )
+        case.call(
+            f"RangeIndex named and not, {join}",
+            [ranged([1.0, 2.0], 0, 2, name="idx"), ranged([3.0, 4.0], 0, 2)],
+            join,
+        )
+        case.call(
+            f"equal labels named and not, {join}",
+            [
+                series([1.0, 2.0], index=pd.Index([3, 1], name="idx"), name="p"),
+                series([3.0, 4.0], index=pd.Index([3, 1]), name="q"),
+            ],
+            join,
+        )
+        case.call(
+            f"empty Index and empty RangeIndex, {join}",
+            [
+                series([], index=pd.Index([], dtype="int64", name="idx"), dtype="float64"),
+                ranged([], 0, 0),
+            ],
+            join,
+        )
+        case.call(
+            f"empty RangeIndex and one label, {join}",
+            [ranged([], 0, 0, name="idx"), ranged([1.0], 0, 1, name="v")],
+            join,
+        )
+        case.call(
+            f"repeated labels, {join}",
+            [
+                series([1.0, 2.0], index=[1, 1], name="p"),
+                series([3.0, 4.0], index=[1, 1], name="q"),
+            ],
+            join,
+        )
+        case.call(
+            f"repeated labels, the same Series twice, {join}",
+            [series([1.0, 2.0], index=[1, 1], name="p")],
+            join,
+            repeat=2,
+        )
+    hourly = pd.date_range("2026-03-04", periods=2, freq="h", name="t")
+    case.call(
+        "equal hourly DatetimeIndex keep the freq",
+        [series([1.0, 2.0], index=hourly, name="x"), series([3.0, 4.0], index=hourly, name="y")],
+    )
     return [case]
 
 
