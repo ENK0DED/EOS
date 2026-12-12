@@ -1252,6 +1252,23 @@ def _measurement_cases() -> list[Case]:
                 "battery1-discharge-power-w": ["raise", "ValueError", "bad key"],
             },
         ),
+        (
+            "raw values",
+            {
+                "battery1-soc-factor": True,
+                "battery1-temperature-degc": False,
+                "battery1-charge-power-w": [],
+                "battery1-discharge-power-w": {"value": 1.0},
+            },
+        ),
+        (
+            "lists",
+            {
+                "battery1-soc-factor": ["ValueError", "not a sentinel"],
+                "battery1-temperature-degc": [12.5],
+                "battery1-charge-power-w": "  2000 ",
+            },
+        ),
     ):
         point.call(label, BATTERY, values)
     current = Case(

@@ -858,6 +858,11 @@ def _measurement_cases() -> list[Case]:
         ("other key", {"inverter2-temperature-degc": 10.0}),
         ("raises", {"inverter1-temperature-degc": ["raise", "ValueError", "no data"]}),
         ("raises os", {"inverter1-temperature-degc": ["raise", "OSError", "disk"]}),
+        ("true", {"inverter1-temperature-degc": True}),
+        ("false", {"inverter1-temperature-degc": False}),
+        ("empty list", {"inverter1-temperature-degc": []}),
+        ("list", {"inverter1-temperature-degc": [1.5]}),
+        ("dict", {"inverter1-temperature-degc": {}}),
     ):
         point.call(label, INVERTER, values)
     current = Case(

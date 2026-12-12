@@ -232,22 +232,36 @@ pub fn bool_arg(call: &Call, key: &str) -> bool {
     call.arg(key).and_then(Golden::as_bool).expect("a bool")
 }
 
-/// The stub of `get_measurement().key_to_value` followed by `float(value)`.
+/// The stub of `get_measurement().key_to_value` followed by `float(value)`
+/// (`devicemeasurement.py`): only `["raise", class, message]` raises, every other value is
+/// converted as `float()` converts it, and a value `float()` refuses gives its error.
 pub struct StubMeasurement<'a>(pub &'a eos_parity::Map);
 
 impl MeasurementSource for StubMeasurement<'_> {
     fn key_to_value(&self, key: &str) -> Result<Option<f64>, String> {
         match self.0.get(key) {
             None | Some(Golden::Null) => Ok(None),
+            Some(Golden::Bool(value)) => Ok(Some(f64::from(u8::from(*value)))),
             Some(Golden::Float(value)) => Ok(Some(*value)),
             Some(Golden::Int(value)) => Ok(Some(*value as f64)),
             Some(Golden::Str(text)) => eos_pvlib::pystr::float(text)
                 .map(Some)
                 .map_err(|error| error.to_string()),
-            Some(Golden::List(raise)) => Err(raise[2].as_str().expect("a message").to_owned()),
-            Some(other) => panic!("no stub measurement {other:?}"),
+            Some(Golden::List(items)) => match items.as_slice() {
+                [Golden::Str(tag), _, Golden::Str(message)] if tag == "raise" => {
+                    Err(message.clone())
+                }
+                _ => Err(not_a_number("list")),
+            },
+            Some(Golden::Map(_)) => Err(not_a_number("dict")),
+            Some(other) => Err(format!("no stub conversion of {other:?}")),
         }
     }
+}
+
+/// The `TypeError` of `float(value)` for a value that is neither a string nor a number.
+fn not_a_number(type_name: &str) -> String {
+    format!("float() argument must be a string or a real number, not '{type_name}'")
 }
 
 pub fn values(call: &Call) -> &eos_parity::Map {

@@ -211,6 +211,99 @@
      ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: disk"]
     ]
    }
+  },
+  {
+   "label": "true",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": true
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "false",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": false
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "logs": []
+   }
+  },
+  {
+   "label": "empty list",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": []
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "list",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": [
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'list'"]
+    ]
+   }
+  },
+  {
+   "label": "dict",
+   "args": {
+    "document": {
+     "device_id": "inverter1"
+    },
+    "values": {
+     "inverter1-temperature-degc": {}
+    }
+   },
+   "result": {
+    "result": {
+     "temperature_degC": {"$f64": "4046800000000000", "repr": "45.0"}
+    },
+    "logs": [
+     ["WARNING", "Device measurement 'inverter1-temperature-degc' not available: float() argument must be a string or a real number, not 'dict'"]
+    ]
+   }
   }
  ]
 }
