@@ -16,7 +16,7 @@ use eos_profile::pyjson;
 use eos_pydantic::model;
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{EnumClass, EnumKind, Value};
+use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, Value};
 
 /// The models and enums the cases name.
 fn registry() -> &'static Registry {
@@ -273,6 +273,35 @@ fn json_text_of_dumped_values() -> Result<(), Error> {
             other => panic!("no indent: {}", other.repr()),
         };
         report.add(call.compare_outcome(pyjson::dumps(&value, indent).map(Golden::Str)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `dump_json_power_of_ten`: the digit limit of `int.__repr__` in `json.dumps`.
+#[test]
+fn json_text_of_ints_of_many_digits() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("profile/models/dump_json_power_of_ten")?.calls {
+        let exponent = u32::try_from(call.arg("exponent")?.as_i64()?).expect("an exponent");
+        let mut number = num_bigint::BigInt::from(10).pow(exponent);
+        if call.arg("negative")?.as_bool()? {
+            number = -number;
+        }
+        let number = Value::Int(Int::from_big(number));
+        let item = if call.arg("as_enum")?.as_bool()? {
+            EnumClass::new("Huge", EnumKind::IntMixin, vec![("X", number)]).member("X")
+        } else {
+            number
+        };
+        let value = if call.arg("as_key")?.as_bool()? {
+            let mut dict = Dict::new();
+            dict.insert(item, Value::from(0_i64));
+            Value::Dict(dict)
+        } else {
+            Value::List(vec![item])
+        };
+        report.add(call.compare_outcome(pyjson::dumps(&value, None).map(Golden::Str)));
     }
     report.finish();
     Ok(())

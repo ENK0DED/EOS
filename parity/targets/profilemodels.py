@@ -548,6 +548,41 @@ def _text_case() -> Case:
     return case
 
 
+def dump_json_power_of_ten(exponent: int, negative: bool, as_key: bool, as_enum: bool) -> str:
+    """``json.dumps(value, default=str)`` of ``±10**exponent``.
+
+    The int is a list item or (``as_key``) the key of a dict, as it is or (``as_enum``) the
+    member of an ``IntEnum``. The target makes the int: the codec writes ints by ``str()``,
+    which refuses more than 4300 digits too.
+    """
+    number = -(10**exponent) if negative else 10**exponent
+    item: Any = enum.IntEnum("Huge", {"X": number}).X if as_enum else number
+    return json.dumps({item: 0} if as_key else [item], default=str)
+
+
+def _digits_case() -> Case:
+    """Return the case of ``dump_json_power_of_ten``: the digit limit of int.__repr__."""
+    case = Case(
+        "profile/models/dump_json_power_of_ten",
+        dump_json_power_of_ten,
+        "json.dumps of ints of 4300 digits and more as items and keys, plain and as members "
+        "of an IntEnum: int.__repr__ refuses more than sys.get_int_max_str_digits() digits "
+        "(4300), the sign not counted.",
+    )
+    for exponent in (4299, 4300, 5000):
+        for negative in (False, True):
+            for as_key in (False, True):
+                for as_enum in (False, True):
+                    case.call(
+                        f"10**{exponent} negative {negative} key {as_key} enum {as_enum}",
+                        exponent,
+                        negative,
+                        as_key,
+                        as_enum,
+                    )
+    return case
+
+
 def _describe_case() -> Case:
     """Return the case of ``describe``: the field descriptions of every model."""
     case = Case(
@@ -563,4 +598,11 @@ def _describe_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of the profile document models."""
-    return [_validate_case(), _assign_case(), _dump_case(), _text_case(), _describe_case()]
+    return [
+        _validate_case(),
+        _assign_case(),
+        _dump_case(),
+        _text_case(),
+        _digits_case(),
+        _describe_case(),
+    ]

@@ -5096,7 +5096,13 @@ registry functions and the scenarios of the store on disk). Targets:
   its value, of a plain enum `TypeError`; `' ' * indent` is computed before anything is
   encoded, so an indent beyond `isize::MAX` is `OverflowError: cannot fit 'int' into an
   index-sized integer` also for a scalar. An indentation beyond `MEMORY_BOUND` bytes is
-  `Error::Undefined` (Python's `MemoryError` depends on the machine). The encoder keeps
+  `Error::Undefined` (Python's `MemoryError` depends on the machine). An int of more
+  than 4300 digits, the sign not counted, is `ValueError: Exceeds the limit (4300 digits)
+  for integer string conversion; use sys.set_int_max_str_digits() to increase the limit`
+  as an item and as a key, plain or of an int enum, where the encoder reaches it
+  (`dump_json_power_of_ten`: 10**4299 encoded, 10**4300 and 10**5000 refused; the
+  recorder runs with the default limit, its environment holding only the pinned
+  settings, so no `PYTHONINTMAXSTRDIGITS`). The encoder keeps
   its open containers on a stack of its own, not the call stack: Python encodes 9998
   nested containers and raises `RecursionError` beyond (at a depth that depends on the
   caller), the port is `Error::Undefined` beyond 9998 (unit test

@@ -7,8 +7,9 @@
 //! - `ensure_ascii`: `"` and `\` escaped, `\n \r \t \b \f` by name, every other code point
 //!   below 0x20 or above 0x7e as `\u00XX` (lowercase hex), code points above 0xFFFF as a
 //!   surrogate pair.
-//! - floats by `float.__repr__`, `NaN`, `Infinity`, `-Infinity`; ints by `int.__repr__`;
-//!   `true`, `false`, `null`.
+//! - floats by `float.__repr__`, `NaN`, `Infinity`, `-Infinity`; ints by `int.__repr__`,
+//!   which refuses more than 4300 digits (`sys.get_int_max_str_digits()`); `true`,
+//!   `false`, `null`.
 //! - members of a `str` enum are strings with their value, of an `int` enum their int,
 //!   of a plain enum `str(member)`; as dict keys the same, a plain enum refused.
 //! - an indent beyond `isize::MAX` is `OverflowError` before anything is encoded.
@@ -20,7 +21,7 @@ use std::fmt::Write as _;
 
 use eos_numeric::MEMORY_BOUND;
 use eos_numeric::pyfmt::float_repr;
-use eos_pydantic::value::{EnumKind, Value};
+use eos_pydantic::value::{EnumKind, Int, Value};
 
 use crate::Error;
 
@@ -33,9 +34,10 @@ use crate::Error;
 ///
 /// `OverflowError` `cannot fit 'int' into an index-sized integer` for an indent beyond
 /// `isize::MAX`; `TypeError` `keys must be str, int, float, bool or None, not {type}` for a
-/// dict key of another type. `Error::Undefined` where the text of the indents would pass
-/// [`MEMORY_BOUND`] bytes (Python raises `MemoryError` or not by its machine) and beyond
-/// [`MAX_NESTING`] nested containers.
+/// dict key of another type; `ValueError` of an int of more than [`INT_MAX_STR_DIGITS`]
+/// digits. `Error::Undefined` where the text of the indents would pass [`MEMORY_BOUND`]
+/// bytes (Python raises `MemoryError` or not by its machine) and beyond [`MAX_NESTING`]
+/// nested containers.
 pub fn dumps(value: &Value, indent: Option<usize>) -> Result<String, Error> {
     if let Some(width) = indent {
         if isize::try_from(width).is_err() {
@@ -133,12 +135,46 @@ fn key_text(key: &Value) -> Result<String, Error> {
         Value::Enum(member) if member.class.kind == EnumKind::IntMixin => key_text(member.value()),
         Value::Float(value) => Ok(float_text(*value)),
         Value::Bool(flag) => Ok(if *flag { "true" } else { "false" }.into()),
-        Value::Int(_) => Ok(key.repr()),
+        Value::Int(int) => int_text(int),
         Value::None => Ok("null".into()),
         other => Err(Error::type_error(format!(
             "keys must be str, int, float, bool or None, not {}",
             other.type_name()
         ))),
+    }
+}
+
+/// `sys.get_int_max_str_digits()` of Python 3.13 by default: `int.__repr__` refuses more
+/// digits (the sign not counted).
+pub const INT_MAX_STR_DIGITS: usize = 4300;
+
+/// `int.__repr__(value)`.
+///
+/// # Errors
+///
+/// `ValueError` `Exceeds the limit (4300 digits) for integer string conversion; use
+/// sys.set_int_max_str_digits() to increase the limit` for more than
+/// [`INT_MAX_STR_DIGITS`] digits.
+fn int_text(int: &Int) -> Result<String, Error> {
+    let exceeds = || {
+        Error::value(format!(
+            "Exceeds the limit ({INT_MAX_STR_DIGITS} digits) for integer string conversion; \
+             use sys.set_int_max_str_digits() to increase the limit"
+        ))
+    };
+    match int {
+        Int::Small(small) => Ok(small.to_string()),
+        Int::Big(big) => {
+            // 14301 bits and more make at least 4305 digits: refused without the text.
+            if big.bits() > 14_300 {
+                return Err(exceeds());
+            }
+            let text = big.to_string();
+            if text.trim_start_matches('-').len() > INT_MAX_STR_DIGITS {
+                return Err(exceeds());
+            }
+            Ok(text)
+        }
     }
 }
 
@@ -211,10 +247,7 @@ fn open<'a>(
         Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
             return open(member.value(), indent, level, out, stack);
         }
-        scalar => {
-            encode_scalar(scalar, out);
-            return Ok(());
-        }
+        scalar => return encode_scalar(scalar, out),
     };
     if stack.len() >= MAX_NESTING {
         return Err(Error::Undefined(format!(
@@ -239,12 +272,16 @@ fn open<'a>(
 }
 
 /// Writes a value that is no list, dict or member of an int enum.
-fn encode_scalar(value: &Value, out: &mut String) {
+///
+/// # Errors
+///
+/// The `ValueError` of an int of too many digits ([`int_text`]).
+fn encode_scalar(value: &Value, out: &mut String) -> Result<(), Error> {
     match value {
         Value::None => out.push_str("null"),
         Value::Bool(true) => out.push_str("true"),
         Value::Bool(false) => out.push_str("false"),
-        Value::Int(_) => out.push_str(&value.repr()),
+        Value::Int(int) => out.push_str(&int_text(int)?),
         Value::Float(float) => out.push_str(&float_text(*float)),
         Value::Str(text) => encode_string(text, out),
         Value::Enum(member) => match member.class.kind {
@@ -252,11 +289,12 @@ fn encode_scalar(value: &Value, out: &mut String) {
                 encode_string(value.as_str_like().unwrap_or_default(), out);
             }
             // An int enum is opened by `open`; its value is an int.
-            EnumKind::IntMixin => out.push_str(&member.value().repr()),
+            EnumKind::IntMixin => return encode_scalar(member.value(), out),
             EnumKind::Plain => encode_string(&value.str(), out),
         },
         other => encode_string(&other.str(), out),
     }
+    Ok(())
 }
 
 #[cfg(test)]
