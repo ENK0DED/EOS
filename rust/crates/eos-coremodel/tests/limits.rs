@@ -12,8 +12,10 @@ use eos_pydantic::value::{Int, Value};
 
 #[test]
 fn an_indent_wider_than_the_limit_is_a_memory_error() {
+    // The bound as a number, not taken from the constant under test.
+    assert_eq!(INDENT_LIMIT, 16_777_216);
     let value = Value::List(vec![Value::from(1)]);
-    let too_wide = i64::try_from(INDENT_LIMIT + 1).expect("a small limit");
+    let too_wide = 16_777_217;
     let error = pyjson::dumps(
         &value,
         &options(Some(Indent::Width(too_wide)), JsonDefault::Str),
@@ -33,14 +35,24 @@ fn an_indent_wider_than_the_limit_is_a_memory_error() {
         pyjson::dumps(&value, &options(Some(Indent::Width(2)), JsonDefault::Str)).as_deref(),
         Ok("[\n  1\n]")
     );
+    // A wide indent below the bound is written.
+    let wide = pyjson::dumps(
+        &value,
+        &options(Some(Indent::Width(1000)), JsonDefault::Str),
+    )
+    .expect("below the bound");
+    assert_eq!(wide, format!("[\n{}1\n]", " ".repeat(1000)));
 }
 
 #[test]
 fn a_list_extended_beyond_the_limit_is_a_memory_error() {
     let mut instance = build("Settings", &Golden::map([("name", Golden::from("n"))]));
     let mut store = PrivateStore::new();
-    let path = format!("numbers/{LIST_EXTENSION_LIMIT}");
-    let error = core::set_nested_value(&mut instance, &mut store, &path, &Value::from(1))
+    // The bound as a number, not taken from the constant under test; the bound in
+    // between (appending from a list that is not empty) is tested in `pydantic.rs`.
+    assert_eq!(LIST_EXTENSION_LIMIT, 1_048_576);
+    let path = "numbers/1048576";
+    let error = core::set_nested_value(&mut instance, &mut store, path, &Value::from(1))
         .expect_err("refused before the allocation");
     assert_eq!(error.class, "MemoryError");
     let huge = format!("numbers/{}", "9".repeat(30));

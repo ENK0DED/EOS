@@ -2222,3 +2222,20 @@ pub fn field_examples(class: &ModelClass, field_name: &str) -> Option<Value> {
         .get(&Value::Str("examples".to_owned()))
         .cloned()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::extension_allowed;
+
+    /// The bound on the items `_set_nested_value` appends, as numbers (no list of that
+    /// size is built): `target - len + 1` items, at most 1,048,576.
+    #[test]
+    fn a_list_extends_by_at_most_1_048_576_items() {
+        assert!(extension_allowed(0, 1_048_575));
+        assert!(!extension_allowed(0, 1_048_576));
+        // From a list that is not empty the count, not the index, is bounded.
+        assert!(extension_allowed(10, 1_048_585));
+        assert!(!extension_allowed(10, 1_048_586));
+        assert!(extension_allowed(2_000_000, 2_000_000));
+    }
+}
