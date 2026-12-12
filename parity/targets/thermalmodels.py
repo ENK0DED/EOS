@@ -49,7 +49,7 @@ from akkudoktoreos.thermal.thermalmodels import (
     ThermalState,
 )
 from parity.case import Case
-from parity.pydantictimecodec import encode
+from parity.pydantictimecodec import decode, encode
 from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
 from parity.targets.pydanticmodels import _computed_description, _field_description
 from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX, validate_in
@@ -102,7 +102,25 @@ def validate(ctx: dict[str, Any], model: str, data: Any, kind: str) -> dict[str,
     ``kind`` is ``python``, ``strict``, ``json`` (``data`` is the JSON text) or
     ``json_strict``, as in ``parity.targets.pydantictime.validate``.
     """
-    return validate_in(MODELS, ctx, model, data, kind)
+    return validate_in(MODELS, ctx, model, _instances(data), kind)
+
+
+def _instances(value: Any) -> Any:
+    """``value`` with each encoded model instance replaced by the instance.
+
+    ``parity.pydantictimecodec.decode`` passes an encoded instance to the codec of plain
+    values, which knows no date-times. This decodes the fields here and builds the
+    instance with exactly its recorded fields set; the rest stays encoded.
+    """
+    if isinstance(value, dict):
+        return {key: _instances(item) for key, item in value.items()}
+    if not isinstance(value, list) or not value:
+        return value
+    if value[0] != "model":
+        return [_instances(item) for item in value]
+    _, name, fields, fields_set, _extra = value
+    decoded = {key: decode(_instances(item), MODELS) for key, item in fields.items()}
+    return MODELS[name].model_construct(_fields_set=set(fields_set), **decoded)
 
 
 def describe(model: str) -> dict[str, Any]:
@@ -516,6 +534,13 @@ def _validate_case() -> Case:
                 for kind in ("json", "json_strict"):
                     case.call(f"{model} UTC {kind} {label}", UTC_CTX, model, text, kind)
         case.call(f"{model} UTC python not a dict", UTC_CTX, model, encode([1]), "python")
+    # A model instance as input, of the model itself and of a subclass (TemperatureInterval
+    # is a ThermalComfortBand), with its date-times.
+    interval = encode(TemperatureInterval.model_validate(_temperature_interval()[0][1]))
+    for kind in ("python", "strict"):
+        for name in ("ThermalComfortBand", "TemperatureInterval"):
+            case.call(f"{name} UTC {kind} TemperatureInterval instance", UTC_CTX, name,
+                      interval, kind)  # fmt: skip
     # The longest plan and one interval more (the bound does not depend on the mode).
     case.call("ThermalPlan UTC json 384 intervals", UTC_CTX, "ThermalPlan",
               json.dumps(_contiguous(384)), "json")  # fmt: skip

@@ -628,8 +628,34 @@ fn validate(call: &Call, registry: &Registry) -> Result<Result<Value, ModelError
 ///
 /// A case that does not load.
 pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
+    replay_validate_skipping(name, registry, &[])
+}
+
+/// [`replay_validate`] without the calls of `skips`, each a label and the reason the port
+/// cannot replay it yet.
+///
+/// # Errors
+///
+/// A case that does not load, and a label of `skips` that the case does not record.
+pub fn replay_validate_skipping(
+    name: &str,
+    registry: &Registry,
+    skips: &[(&str, &str)],
+) -> Result<(), Error> {
+    let case = Case::load(name)?;
+    for (label, _) in skips {
+        if !case.calls.iter().any(|call| call.label == *label) {
+            return Err(Error::Value(format!(
+                "{name} records no call {label:?} to skip"
+            )));
+        }
+    }
     let mut report = Report::new();
-    for call in &Case::load(name)?.calls {
+    for call in &case.calls {
+        if let Some((_, reason)) = skips.iter().find(|(label, _)| call.label == *label) {
+            call.skip(reason);
+            continue;
+        }
         let outcome = with_context(context(call)?, || {
             validate(call, registry).map(validation_outcome)
         })?;

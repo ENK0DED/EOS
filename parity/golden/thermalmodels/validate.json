@@ -44975,6 +44975,446 @@
    }
   },
   {
+   "label": "ThermalComfortBand UTC python TemperatureInterval instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalComfortBand",
+    "data": [
+     "model",
+     "TemperatureInterval",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TemperatureInterval(min_temperature_c=19.0, target_temperature_c=21.0, max_temperature_c=23.0, start_datetime=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), end_datetime=datetime.datetime(2024, 1, 1, 0, 15, tzinfo=Timezone('UTC')), heating_allowed=True, defrost_rate_per_run_hour=None, defrost_extra_electric_w=None, defrost_probability=None)",
+     "fields_set": ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     "value": [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     "dump": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_python_json": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-01-01T00:15:00Z",
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_json": "{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\",\"heating_allowed\":true,\"defrost_rate_per_run_hour\":null,\"defrost_extra_electric_w\":null,\"defrost_probability\":null}"
+    }
+   }
+  },
+  {
+   "label": "TemperatureInterval UTC python TemperatureInterval instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TemperatureInterval",
+    "data": [
+     "model",
+     "TemperatureInterval",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "TemperatureInterval(min_temperature_c=19.0, target_temperature_c=21.0, max_temperature_c=23.0, start_datetime=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), end_datetime=datetime.datetime(2024, 1, 1, 0, 15, tzinfo=Timezone('UTC')), heating_allowed=True, defrost_rate_per_run_hour=None, defrost_extra_electric_w=None, defrost_probability=None)",
+     "fields_set": ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     "value": [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     "dump": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_python_json": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-01-01T00:15:00Z",
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_json": "{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\",\"heating_allowed\":true,\"defrost_rate_per_run_hour\":null,\"defrost_extra_electric_w\":null,\"defrost_probability\":null}"
+    }
+   }
+  },
+  {
+   "label": "ThermalComfortBand UTC strict TemperatureInterval instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "ThermalComfortBand",
+    "data": [
+     "model",
+     "TemperatureInterval",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TemperatureInterval(min_temperature_c=19.0, target_temperature_c=21.0, max_temperature_c=23.0, start_datetime=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), end_datetime=datetime.datetime(2024, 1, 1, 0, 15, tzinfo=Timezone('UTC')), heating_allowed=True, defrost_rate_per_run_hour=None, defrost_extra_electric_w=None, defrost_probability=None)",
+     "fields_set": ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     "value": [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     "dump": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_python_json": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-01-01T00:15:00Z",
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_json": "{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\",\"heating_allowed\":true,\"defrost_rate_per_run_hour\":null,\"defrost_extra_electric_w\":null,\"defrost_probability\":null}"
+    }
+   }
+  },
+  {
+   "label": "TemperatureInterval UTC strict TemperatureInterval instance",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TemperatureInterval",
+    "data": [
+     "model",
+     "TemperatureInterval",
+     {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": "TemperatureInterval(min_temperature_c=19.0, target_temperature_c=21.0, max_temperature_c=23.0, start_datetime=datetime.datetime(2024, 1, 1, 0, 0, tzinfo=Timezone('UTC')), end_datetime=datetime.datetime(2024, 1, 1, 0, 15, tzinfo=Timezone('UTC')), heating_allowed=True, defrost_rate_per_run_hour=None, defrost_extra_electric_w=None, defrost_probability=None)",
+     "fields_set": ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+     "value": [
+      "model",
+      "TemperatureInterval",
+      {
+       "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+       "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+       "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+       "start_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "end_datetime": [
+        "datetime",
+        "stdlib",
+        [2024, 1, 1, 0, 15, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "heating_allowed": true,
+       "defrost_rate_per_run_hour": null,
+       "defrost_extra_electric_w": null,
+       "defrost_probability": null
+      },
+      ["end_datetime", "max_temperature_c", "min_temperature_c", "start_datetime", "target_temperature_c"],
+      null
+     ],
+     "dump": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 0, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "end_datetime": [
+       "datetime",
+       "stdlib",
+       [2024, 1, 1, 0, 15, 0, 0],
+       0,
+       ["Timezone", "UTC"]
+      ],
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_python_json": {
+      "min_temperature_c": {"$f64": "4033000000000000", "repr": "19.0"},
+      "target_temperature_c": {"$f64": "4035000000000000", "repr": "21.0"},
+      "max_temperature_c": {"$f64": "4037000000000000", "repr": "23.0"},
+      "start_datetime": "2024-01-01T00:00:00Z",
+      "end_datetime": "2024-01-01T00:15:00Z",
+      "heating_allowed": true,
+      "defrost_rate_per_run_hour": null,
+      "defrost_extra_electric_w": null,
+      "defrost_probability": null
+     },
+     "dump_json": "{\"min_temperature_c\":19.0,\"target_temperature_c\":21.0,\"max_temperature_c\":23.0,\"start_datetime\":\"2024-01-01T00:00:00Z\",\"end_datetime\":\"2024-01-01T00:15:00Z\",\"heating_allowed\":true,\"defrost_rate_per_run_hour\":null,\"defrost_extra_electric_w\":null,\"defrost_probability\":null}"
+    }
+   }
+  },
+  {
    "label": "ThermalPlan UTC json 384 intervals",
    "args": {
     "ctx": {
