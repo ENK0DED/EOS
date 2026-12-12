@@ -502,8 +502,9 @@ impl Generator {
             JsFunction::EnumWithoutMembers { name, doc } => Some((name, doc)),
             JsFunction::AddKeys(_) => None,
         });
-        // `get_json_schema_no_cases` calls the handler with an enum schema of its own, not
-        // with the is-instance schema.
+        // `get_json_schema_no_cases` calls the handler (with the updates and the extra of
+        // the metadata below) with an enum schema of its own, not with the is-instance
+        // schema; then `js_function` writes the enum's title and description over them.
         let mut json = match without_members {
             Some((name, doc)) => enum_json(name, doc.as_deref(), Vec::new()),
             None => self.handler(item)?,
@@ -560,16 +561,34 @@ impl Generator {
         item: Item<'_>,
         inner: Object,
     ) -> Result<Object, SchemaError> {
-        let keys = match function {
-            JsFunction::AddKeys(keys) => keys,
-            JsFunction::EnumWithoutMembers { .. } => return Ok(inner),
-        };
         let mut json = inner;
-        json.update(keys);
+        match function {
+            JsFunction::AddKeys(keys) => json.update(keys),
+            JsFunction::EnumWithoutMembers { name, doc } => {
+                // `handler.resolve_ref_schema(json_schema).update(js_updates)`, returning
+                // `json_schema`.
+                let mut updates = enum_json(name, doc.as_deref(), Vec::new());
+                updates.remove("enum");
+                match self.handler_resolve_ref(&json)? {
+                    Some(defs_ref) => {
+                        if let Some(stored) = self.definitions.get_mut(&defs_ref) {
+                            stored.update(&updates);
+                        }
+                    }
+                    None => json.update(&updates),
+                }
+            }
+        }
         if let Item::Schema(node) = item {
             json = self.populate_defs(node, json)?;
         }
-        let (mut original, defs_ref) = self.resolve_ref_schema(json.clone())?;
+        // `current_handler.resolve_ref_schema(json_schema)`.
+        let defs_ref = self.handler_resolve_ref(&json)?;
+        let mut original = defs_ref
+            .as_ref()
+            .and_then(|defs_ref| self.definitions.get(defs_ref))
+            .cloned()
+            .unwrap_or_else(|| json.clone());
         let had_ref = json.remove("$ref").is_some_and(|r| r.as_str() != Some(""));
         if had_ref && !json.is_empty() {
             original.update(&json);
@@ -1178,24 +1197,24 @@ impl Generator {
         }
     }
 
-    /// `resolve_ref_schema`, with the key of the definition it resolved to.
-    fn resolve_ref_schema(
-        &self,
-        mut json: Object,
-    ) -> Result<(Object, Option<String>), SchemaError> {
-        let mut defs_ref = None;
-        while let Some(value) = json.get("$ref").cloned() {
-            let (reference, found) = self.definition_of(&value)?;
-            let Some(found) = found else {
-                return Err(SchemaError::Declaration(
-                    "RuntimeError",
-                    format!("Cannot update undefined schema for $ref={reference}"),
-                ));
-            };
-            json = found.clone();
-            defs_ref = self.json_to_defs_refs.get(reference).cloned();
+    /// `GenerateJsonSchemaHandler.resolve_ref_schema` of the handler a JSON Schema function
+    /// gets: the key of the definition `json["$ref"]` names, `None` without a `$ref`; a ref
+    /// of no definition raises `LookupError`.
+    fn handler_resolve_ref(&self, json: &Object) -> Result<Option<String>, SchemaError> {
+        let Some(value) = json.get("$ref") else {
+            return Ok(None);
+        };
+        let (reference, found) = self.definition_of(value)?;
+        if found.is_none() {
+            return Err(SchemaError::Declaration(
+                "LookupError",
+                format!(
+                    "Could not find a ref for {reference}. Maybe you tried to call \
+                     resolve_ref_schema from within a recursive model?"
+                ),
+            ));
         }
-        Ok((json, defs_ref))
+        Ok(self.json_to_defs_refs.get(reference).cloned())
     }
 
     fn cache_defs_ref_schema(&mut self, core_ref: &str) -> Result<(String, Object), SchemaError> {

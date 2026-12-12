@@ -117,6 +117,32 @@
    }
   },
   {
+   "label": "enum without members with a title, validation",
+   "args": {
+    "fields": [
+     ["empty_titled", "validation"]
+    ],
+    "field_aliases": [null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"title\": \"hello\", \"description\": \"No members.\", \"enum\": []}], \"definitions\": {}}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "enum without members with a title, serialization",
+   "args": {
+    "fields": [
+     ["empty_titled", "serialization"]
+    ],
+    "field_aliases": [null]
+   },
+   "result": {
+    "schema": "{\"fields\": [{\"title\": \"hello\", \"description\": \"No members.\", \"enum\": []}], \"definitions\": {}}",
+    "warnings": []
+   }
+  },
+  {
    "label": "description that is not text",
    "args": {
     "fields": [

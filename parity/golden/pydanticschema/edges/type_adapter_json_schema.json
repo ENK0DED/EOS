@@ -515,6 +515,216 @@
     "schema": "{\"ge\": 1, \"type\": \"integer\"}",
     "warnings": []
    }
+  },
+  {
+   "label": "empty_title validation",
+   "args": {
+    "annotation": "empty_title",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_title serialization",
+   "args": {
+    "annotation": "empty_title",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_description validation",
+   "args": {
+    "annotation": "empty_description",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_description serialization",
+   "args": {
+    "annotation": "empty_description",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_extra_title validation",
+   "args": {
+    "annotation": "empty_extra_title",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_extra_title serialization",
+   "args": {
+    "annotation": "empty_extra_title",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"description\": \"No members.\", \"enum\": [], \"title\": \"Empty\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_none validation",
+   "args": {
+    "annotation": "empty_ref_none",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_none serialization",
+   "args": {
+    "annotation": "empty_ref_none",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'NoneType' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_int validation",
+   "args": {
+    "annotation": "empty_ref_int",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_int serialization",
+   "args": {
+    "annotation": "empty_ref_int",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "AttributeError",
+    "message": "'int' object has no attribute 'startswith'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_list validation",
+   "args": {
+    "annotation": "empty_ref_list",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'list'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_list serialization",
+   "args": {
+    "annotation": "empty_ref_list",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "TypeError",
+    "message": "unhashable type: 'list'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_text validation",
+   "args": {
+    "annotation": "empty_ref_text",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'x'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_text serialization",
+   "args": {
+    "annotation": "empty_ref_text",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "KeyError",
+    "message": "'x'",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_http validation",
+   "args": {
+    "annotation": "empty_ref_http",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "LookupError",
+    "message": "Could not find a ref for http://x. Maybe you tried to call resolve_ref_schema from within a recursive model?",
+    "warnings": []
+   }
+  },
+  {
+   "label": "empty_ref_http serialization",
+   "args": {
+    "annotation": "empty_ref_http",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "LookupError",
+    "message": "Could not find a ref for http://x. Maybe you tried to call resolve_ref_schema from within a recursive model?",
+    "warnings": []
+   }
+  },
+  {
+   "label": "path_ref_http validation",
+   "args": {
+    "annotation": "path_ref_http",
+    "mode": "validation"
+   },
+   "result": {
+    "error": "LookupError",
+    "message": "Could not find a ref for http://x. Maybe you tried to call resolve_ref_schema from within a recursive model?",
+    "warnings": []
+   }
+  },
+  {
+   "label": "path_ref_http serialization",
+   "args": {
+    "annotation": "path_ref_http",
+    "mode": "serialization"
+   },
+   "result": {
+    "error": "LookupError",
+    "message": "Could not find a ref for http://x. Maybe you tried to call resolve_ref_schema from within a recursive model?",
+    "warnings": []
+   }
   }
  ]
 }

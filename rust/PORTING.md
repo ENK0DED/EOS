@@ -6432,7 +6432,15 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
 - **Literals and enums**: `const` for one value, `enum` for more, `type` from the set of
   the types of the values; an enum a definition, also under `use_enum_values`, except an
   enum without members, which pydantic writes inline as `{"enum": [], "title": ...}`
-  without a definition (edges "WithEmpty", "enum without members").
+  without a definition (edges "WithEmpty", "enum without members"). Its JSON Schema
+  function calls the handler, which applies the title, description and extra of the
+  metadata, then writes the enum's title and description over them, so `Annotated[E,
+  Field(title="hello")]` keeps the title `E` (edges "empty_title", "empty_description",
+  "empty_extra_title", "enum without members with a title"); a `$ref` in the extra is
+  resolved by the handler with Python's errors: `AttributeError` or `TypeError` for a
+  value that is not text, `KeyError` for an unknown ref, `LookupError` for an unknown
+  `http` ref, as for the `{'format': 'path'}` function of `Path` (edges "empty_ref_*",
+  "path_ref_http").
 - **Definitions**: a nested model is a definition and a reference; the top-level
   reference is unpacked when it is referenced once and has no siblings (one level only;
   never unpacking fails `type_adapter_json_schema` call 4, "inner validation"); the

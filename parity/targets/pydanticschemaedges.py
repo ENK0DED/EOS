@@ -374,6 +374,15 @@ ADAPTERS: dict[str, Any] = {
     "literal_twins_union": Union[Literal[TwinA.X], Literal[TwinB.X]],
     "literal_plain_twins": Literal[PlainA.X, PlainB.X],
     "written_order": Annotated[_Wrapped, Ge(1), Field()],
+    "empty_title": Annotated[Empty, Field(title="hello")],
+    "empty_description": Annotated[Empty, Field(description="d")],
+    "empty_extra_title": Annotated[Empty, Field(json_schema_extra={"title": "t2"})],
+    "empty_ref_none": Annotated[Empty, Field(json_schema_extra={"$ref": None})],
+    "empty_ref_int": Annotated[Empty, Field(json_schema_extra={"$ref": 0})],
+    "empty_ref_list": Annotated[Empty, Field(json_schema_extra={"$ref": []})],
+    "empty_ref_text": Annotated[Empty, Field(json_schema_extra={"$ref": "x"})],
+    "empty_ref_http": Annotated[Empty, Field(json_schema_extra={"$ref": "http://x"})],
+    "path_ref_http": Annotated[Path, Field(json_schema_extra={"$ref": "http://x"})],
 }
 
 # The fields of the FastAPI calls: name, annotation (with its metadata), `FieldInfo`
@@ -386,6 +395,7 @@ API_FIELDS: dict[str, tuple[str, Any, dict[str, Any]]] = {
     "valias": ("v", int, {"validation_alias": "v_in", "serialization_alias": "v_out"}),
     "hidden": ("hidden", Hidden, {}),
     "with_empty": ("with_empty", WithEmpty, {}),
+    "empty_titled": ("e", Empty, {"title": "hello"}),
     "described": ("described", DescribedRoot, {}),
     "bounds": ("bounds", float, {"gt": 0, "le": 5, "ge": 1, "multiple_of": 2}),
 }
@@ -409,6 +419,34 @@ def type_adapter_json_schema(annotation: str, mode: JsonSchemaMode) -> dict[str,
     return outcome(lambda: TypeAdapter(ADAPTERS[annotation]).json_schema(mode=mode))
 
 
+def _model_fields(fields: list[list[str]]) -> list[ModelField]:
+    """FastAPI's ``ModelField`` of each field of ``API_FIELDS`` (key, mode)."""
+    model_fields = []
+    for key, mode in fields:
+        name, annotation, arguments = API_FIELDS[key]
+        info = FieldInfo.from_annotated_attribute(annotation, Field(**arguments))
+        model_fields.append(ModelField(field_info=info, name=name, mode=mode))  # type: ignore[arg-type]
+    return model_fields
+
+
+def get_definitions_mapping(fields: list[list[str]]) -> dict[str, Any]:
+    """FastAPI's ``get_definitions`` of fields of ``API_FIELDS`` (key, mode).
+
+    The result holds the schema of each field as the returned mapping holds it, before
+    ``get_schema_from_model_field`` sets a title, and the definitions.
+    """
+
+    def produce() -> Any:
+        model_fields = _model_fields(fields)
+        mapping, definitions = fastapi_get_definitions(
+            fields=model_fields, model_name_map={}, separate_input_output_schemas=True
+        )
+        schemas = [mapping[(field, field.mode)] for field in model_fields]
+        return {"fields": schemas, "definitions": definitions}
+
+    return outcome(produce)
+
+
 def get_definitions(fields: list[list[str]], field_aliases: list[Optional[str]]) -> dict[str, Any]:
     """FastAPI's ``get_definitions`` of fields of ``API_FIELDS`` (key, mode).
 
@@ -417,11 +455,7 @@ def get_definitions(fields: list[list[str]], field_aliases: list[Optional[str]])
     """
 
     def produce() -> Any:
-        model_fields = []
-        for key, mode in fields:
-            name, annotation, arguments = API_FIELDS[key]
-            info = FieldInfo.from_annotated_attribute(annotation, Field(**arguments))
-            model_fields.append(ModelField(field_info=info, name=name, mode=mode))  # type: ignore[arg-type]
+        model_fields = _model_fields(fields)
         mapping, definitions = fastapi_get_definitions(
             fields=model_fields, model_name_map={}, separate_input_output_schemas=True
         )
@@ -491,7 +525,11 @@ def record() -> list[Case]:
         "FastAPI's get_definitions of fields with validators in their metadata, a field alias "
         "given to get_schema_from_model_field, and bounds in pydantic's key order.",
     )
-    keys = [key for key in API_FIELDS if key not in {"hidden", "with_empty", "described"}]
+    keys = [
+        key
+        for key in API_FIELDS
+        if key not in {"hidden", "with_empty", "empty_titled", "described"}
+    ]
     definitions.call(
         "every field, validation", [[key, "validation"] for key in keys], [None] * len(keys)
     )
@@ -507,5 +545,17 @@ def record() -> list[Case]:
     )
     definitions.call("excluded child", [["hidden", "serialization"]], [None])
     definitions.call("enum without members", [["with_empty", "validation"]], [None])
+    for mode in ("validation", "serialization"):
+        definitions.call(
+            f"enum without members with a title, {mode}", [["empty_titled", mode]], [None]
+        )
     definitions.call("description that is not text", [["described", "validation"]], [None])
-    return [schemas, adapters, definitions]
+    mappings = Case(
+        "pydanticschema/edges/get_definitions_mapping",
+        get_definitions_mapping,
+        "FastAPI's get_definitions with the schemas of the fields as its mapping holds them: "
+        "the title of an enum without members over the title of the field.",
+    )
+    for mode in ("validation", "serialization"):
+        mappings.call(f"enum without members with a title, {mode}", [["empty_titled", mode]])
+    return [schemas, adapters, definitions, mappings]

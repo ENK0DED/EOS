@@ -30,6 +30,8 @@ struct Classes {
     color: Arc<EnumClass>,
     /// `TwinA`, `TwinB`, `PlainA` and `PlainB`.
     twins: Vec<Arc<EnumClass>>,
+    /// `Empty`, without members.
+    empty: Arc<EnumClass>,
 }
 
 impl Classes {
@@ -541,6 +543,7 @@ fn build() -> Classes {
         models: registered.into_iter().chain(models).collect(),
         color,
         twins,
+        empty,
     }
 }
 
@@ -576,6 +579,8 @@ fn adapter(key: &str) -> (Type, Field) {
     let union_of = |keys: &[&str]| Type::Union(keys.iter().map(|k| model_of(k)).collect());
     let color = enum_type(&classes.color);
     let tagged = || Field::required().discriminator("kind");
+    let empty = || enum_type(&classes.empty);
+    let extra = |pairs| Field::required().json_schema_extra(str_dict(pairs));
     match key {
         "plain_meta" => (Type::Int, with_metadata(Field::required(), vec![plain()])),
         "before_meta" => (
@@ -627,6 +632,18 @@ fn adapter(key: &str) -> (Type, Field) {
             annotated(Type::Int, vec![wrap()]),
             with_metadata(Field::required(), vec![Meta::Ge(Value::from(1))]),
         ),
+        "empty_title" => (empty(), Field::required().title("hello")),
+        "empty_description" => (empty(), Field::required().description("d")),
+        "empty_extra_title" => (empty(), extra(vec![("title", Value::from("t2"))])),
+        "empty_ref_none" => (empty(), extra(vec![("$ref", Value::None)])),
+        "empty_ref_int" => (empty(), extra(vec![("$ref", Value::from(0))])),
+        "empty_ref_list" => (empty(), extra(vec![("$ref", Value::List(Vec::new()))])),
+        "empty_ref_text" => (empty(), extra(vec![("$ref", Value::from("x"))])),
+        "empty_ref_http" => (empty(), extra(vec![("$ref", Value::from("http://x"))])),
+        "path_ref_http" => (
+            PathType::annotation(),
+            extra(vec![("$ref", Value::from("http://x"))]),
+        ),
         other => panic!("no adapter {other}"),
     }
 }
@@ -666,6 +683,11 @@ fn api_field(key: &str, mode: Mode) -> ApiField {
             "with_empty",
             model(classes.model("WithEmpty")),
             Field::required(),
+        ),
+        "empty_titled" => (
+            "e",
+            enum_type(&classes.empty),
+            Field::required().title("hello"),
         ),
         "described" => (
             "described",
@@ -761,6 +783,34 @@ fn get_definitions_of_the_edges() -> Result<(), Error> {
             true,
             &aliases,
         )));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn get_definitions_mapping_of_the_edges() -> Result<(), Error> {
+    let classes = classes();
+    let mut report = Report::new();
+    for call in &Case::load("pydanticschema/edges/get_definitions_mapping")?.calls {
+        let fields: Vec<ApiField> = pairs(call.arg("fields")?)?
+            .iter()
+            .map(|(key, mode)| api_field(key, mode_of(mode)))
+            .collect();
+        let result =
+            eos_pydantic_schema::fastapi::get_definitions(&classes.registry, &fields, true).map(
+                |defs| {
+                    let json = Json::Object(eos_pydantic_schema::Object::of([
+                        (
+                            "fields",
+                            Json::Array(defs.field_schemas.into_iter().map(Json::Object).collect()),
+                        ),
+                        ("definitions", Json::Object(defs.definitions)),
+                    ]));
+                    (json, defs.warnings)
+                },
+            );
+        report.add(call.compare_result(outcome(result)));
     }
     report.finish();
     Ok(())
