@@ -9,7 +9,12 @@ from urllib.parse import urlparse
 import probatio as vol
 
 from homeassistant.components import webhook
-from homeassistant.config_entries import ConfigFlow, ConfigFlowResult, OptionsFlow
+from homeassistant.config_entries import (
+    ConfigEntryState,
+    ConfigFlow,
+    ConfigFlowResult,
+    OptionsFlow,
+)
 from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
@@ -41,6 +46,15 @@ MEASUREMENT_DOMAINS = [
     "input_boolean",
     "device_tracker",
 ]
+
+
+def default_title(url: str) -> str:
+    """Return the title a new entry gets for a server URL.
+
+    Args:
+        url: Normalized base URL.
+    """
+    return f"{NAME} ({urlparse(url).hostname})"
 
 
 def own_entity_ids(hass: HomeAssistant, entry_id: str) -> set[str]:
@@ -163,9 +177,7 @@ class WattwerkConfigFlow(ConfigFlow, domain=DOMAIN):
             data, errors = await self._async_check(user_input)
             if not errors:
                 self._async_abort_entries_match({CONF_URL: data[CONF_URL]})
-                return self.async_create_entry(
-                    title=f"{NAME} ({urlparse(data[CONF_URL]).hostname})", data=data
-                )
+                return self.async_create_entry(title=default_title(data[CONF_URL]), data=data)
             user_input = data
         return self.async_show_form(
             step_id="user",
@@ -188,7 +200,16 @@ class WattwerkConfigFlow(ConfigFlow, domain=DOMAIN):
             if not errors:
                 if data[CONF_URL] != entry.data[CONF_URL]:
                     self._async_abort_entries_match({CONF_URL: data[CONF_URL]})
-                return self.async_update_reload_and_abort(entry, data_updates=data)
+                # A title still in the generated form follows the new host.
+                title = (
+                    default_title(data[CONF_URL])
+                    if entry.title == default_title(entry.data[CONF_URL])
+                    else entry.title
+                )
+                if entry.state is ConfigEntryState.LOADED:
+                    # The update listener of the loaded entry reloads it once.
+                    return self.async_update_and_abort(entry, data_updates=data, title=title)
+                return self.async_update_reload_and_abort(entry, data_updates=data, title=title)
             user_input = data
         return self.async_show_form(
             step_id="reconfigure",

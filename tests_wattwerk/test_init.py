@@ -6,6 +6,7 @@ from datetime import timedelta
 from typing import Any
 
 from freezegun.api import FrozenDateTimeFactory
+import pytest
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
     async_capture_events,
@@ -453,9 +454,7 @@ async def test_reconfigure_retires_notify_url_on_old_server(
         for call in aioclient_mock.mock_calls
         if call[0].lower() == "put" and call[1].path == "/v1/config/ems/notify_url"
     ]
-    assert writes[0] == ("eos.test", "null")
-    assert writes.count(("eos.test", "null")) == 1
-    assert writes[-1] == ("new.test", f'"{url}"')
+    assert writes == [("eos.test", "null"), ("new.test", f'"{url}"')]
 
 
 async def test_remove_entry_without_webhook(
@@ -518,3 +517,48 @@ async def test_new_and_removed_devices(
         )
         response = await client.receive_json()
         assert response["success"] is allowed
+
+
+async def test_reconfigure_loaded_entry_reloads_once(
+    hass: HomeAssistant,
+    loaded: MockConfigEntry,
+    aioclient_mock: AiohttpClientMocker,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A new address reloads the loaded entry once and updates a generated title."""
+    new = "http://new.test:8503"
+    for method, path, name in ROUTES.values():
+        aioclient_mock.request(method, new + path, json=body(name))
+    result = await loaded.start_reconfigure_flow(hass)
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_URL: new, CONF_VERIFY_SSL: True}
+    )
+    await hass.async_block_till_done()
+    assert result["reason"] == "reconfigure_successful"
+    assert loaded.state is ConfigEntryState.LOADED
+    assert loaded.data[CONF_URL] == new
+    assert loaded.title == "Wattwerk (new.test)"
+    new_reads = [
+        call
+        for call in aioclient_mock.mock_calls
+        if call[0].lower() == "get" and call[1].host == "new.test" and call[1].path == "/v1/config"
+    ]
+    assert len(new_reads) == 1
+    assert "update listener" not in caplog.text
+
+
+async def test_reconfigure_keeps_custom_title(
+    hass: HomeAssistant, loaded: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+) -> None:
+    """A title the user chose is kept."""
+    hass.config_entries.async_update_entry(loaded, title="Basement server")
+    await hass.async_block_till_done()
+    new = "http://new.test:8503"
+    for method, path, name in ROUTES.values():
+        aioclient_mock.request(method, new + path, json=body(name))
+    result = await loaded.start_reconfigure_flow(hass)
+    await hass.config_entries.flow.async_configure(
+        result["flow_id"], {CONF_URL: new, CONF_VERIFY_SSL: True}
+    )
+    await hass.async_block_till_done()
+    assert loaded.title == "Basement server"
