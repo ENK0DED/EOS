@@ -1,0 +1,296 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/runtime/lookup",
+ "function": "parity.targets.profileruntime:lookup",
+ "description": "PrecomputedCurve.lookup of a NaN query in every mode: the linear lookup runs off the end of its slopes (IndexError), NEAREST takes the first value, NONE none.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "two points linear clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "five points linear clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "two points linear reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "five points linear reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "linear",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "two points nearest clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "five points nearest clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "two points nearest reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "3fe0000000000000", "repr": "0.5"}
+  },
+  {
+   "label": "five points nearest reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "nearest",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": {"$f64": "3feccccccccccccd", "repr": "0.9"}
+  },
+  {
+   "label": "two points none clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "none",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": null
+  },
+  {
+   "label": "five points none clamp_to_nearest NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "none",
+    "out_of_range": "clamp_to_nearest",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": null
+  },
+  {
+   "label": "two points none reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "0000000000000000", "repr": "0.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "interpolation": "none",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": null
+  },
+  {
+   "label": "five points none reject NaN",
+   "args": {
+    "x": [
+     {"$f64": "3fa999999999999a", "repr": "0.05"},
+     {"$f64": "3fb999999999999a", "repr": "0.1"},
+     {"$f64": "3fd0000000000000", "repr": "0.25"},
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "y": [
+     {"$f64": "3feccccccccccccd", "repr": "0.9"},
+     {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+     {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+     {"$f64": "3fee666666666666", "repr": "0.95"},
+     {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+    ],
+    "interpolation": "none",
+    "out_of_range": "reject",
+    "query": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "result": null
+  }
+ ]
+}

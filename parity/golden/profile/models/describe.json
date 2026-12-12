@@ -1,0 +1,1424 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/models/describe",
+ "function": "parity.targets.profilemodels:describe",
+ "description": "model_fields and model_computed_fields of the profile document models: defaults, descriptions, examples and json_schema_extra, which the Rust declarations state too.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Units",
+   "args": {
+    "model": "Units"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "temperature",
+      "required": false,
+      "default": "degC",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unit of the temperature axis and the hard cutoffs: 'degC'.",
+       "examples": ["list", "degC"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "soc",
+      "required": false,
+      "default": "percent",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unit of the SOC axis: 'percent' (0..100).",
+       "examples": ["list", "percent"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "limit",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Unit of the limit values. 'C-rate' (multiply by nominal capacity for power), 'W' (absolute power) or 'A' (absolute current, needs nominal_voltage_v).",
+       "examples": ["list", "C-rate"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "EfficiencyCurve",
+   "args": {
+    "model": "EfficiencyCurve"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about the source or meaning of this curve.",
+       "examples": ["list", "Charge efficiency of a typical LFP pack"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "c_rate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing absolute C-rate breakpoints.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fd0000000000000", "repr": "0.25"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Efficiency fractions corresponding to each C-rate.",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee147ae147ae14", "repr": "0.94"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "interpolation",
+      "required": false,
+      "default": ["enum", "CurveInterpolation", "LINEAR"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Interpolation between C-rate breakpoints."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "out_of_range_behavior",
+      "required": false,
+      "default": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Clamp to the nearest endpoint or reject out-of-range C-rates."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "Axes",
+   "args": {
+    "model": "Axes"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "temperature_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing temperature breakpoints in degrees Celsius. Rows of the limit maps align with these values.",
+       "examples": [
+        "list",
+        ["list", -10, -5, 0, 5, 10, 15, 25, 35, 45, 50]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "soc_percent",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing SOC breakpoints in percent (0..100). Columns of the limit maps align with these values.",
+       "examples": [
+        "list",
+        ["list", 0, 5, 10, 20, 40, 60, 80, 90, 95, 100]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "ChargeDischargeLimitMap",
+   "args": {
+    "model": "ChargeDischargeLimitMap"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about what this map represents.",
+       "examples": ["list", "Max charge C-rate; rows = temperature, cols = SOC"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "values",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "2D grid of non-negative limit values. Rows align with axes.temperature_degC, columns with axes.soc_percent.",
+       "examples": [
+        "list",
+        [
+         "list",
+         [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "0000000000000000", "repr": "0.0"}
+         ],
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc3333333333333", "repr": "0.15"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd0000000000000", "repr": "0.25"},
+          {"$f64": "3fd0000000000000", "repr": "0.25"},
+          {"$f64": "3fc3333333333333", "repr": "0.15"},
+          {"$f64": "3fb47ae147ae147b", "repr": "0.08"},
+          {"$f64": "3f9eb851eb851eb8", "repr": "0.03"},
+          {"$f64": "0000000000000000", "repr": "0.0"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fd0000000000000", "repr": "0.25"},
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "0000000000000000", "repr": "0.0"}
+         ]
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "HardCutoffs",
+   "args": {
+    "model": "HardCutoffs"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about the cutoffs, e.g. their source.",
+       "examples": ["list", "Cell manufacturer data sheet"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_allowed_below_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Charging is inhibited strictly below this temperature.",
+       "examples": [
+        "list",
+        {"$f64": "c024000000000000", "repr": "-10.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_allowed_above_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Charging is inhibited strictly above this temperature.",
+       "examples": [
+        "list",
+        {"$f64": "404b800000000000", "repr": "55.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_allowed_below_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Discharging is inhibited strictly below this temperature.",
+       "examples": [
+        "list",
+        {"$f64": "c02e000000000000", "repr": "-15.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_allowed_above_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Discharging is inhibited strictly above this temperature.",
+       "examples": [
+        "list",
+        {"$f64": "404e000000000000", "repr": "60.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "BatteryProfileSettings",
+   "args": {
+    "model": "BatteryProfileSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "schema_version",
+      "required": false,
+      "default": "1.1",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Version of this schema, for forward-compatibility.",
+       "examples": ["list", "1.1"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "battery_model",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Model name of the battery pack.",
+       "examples": ["list", "BYD Battery-Box Premium HVS"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "chemistry",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Cell chemistry, if relevant for interpretation.",
+       "examples": ["list", "LFP"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "nominal_voltage_v",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Nominal voltage, used to convert power to current.",
+       "examples": [
+        "list",
+        {"$f64": "405999999999999a", "repr": "102.4"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "nominal_capacity_wh",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Nominal capacity of this battery model [Wh]. Required for the profile of a specific battery model. A generic profile, whose limits are C-rates, leaves it out; the battery device then has to set 'profile_adjustment.nominal_capacity_wh'.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "40c4000000000000", "repr": "10240.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_charge_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional absolute maximum charge power for this battery model. The effective limit should also respect the installed inverter/device limit.",
+       "examples": [
+        "list",
+        {"$f64": "40b3880000000000", "repr": "5000.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_discharge_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Optional absolute maximum discharge power for this battery model. The effective limit should also respect the installed inverter/device limit.",
+       "examples": [
+        "list",
+        {"$f64": "40b3880000000000", "repr": "5000.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "technical_min_soc_percent",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Manufacturer-defined technical minimum SOC [%], not the user's operational reserve setting.",
+       "examples": [
+        "list",
+        {"$f64": "4014000000000000", "repr": "5.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "technical_max_soc_percent",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Manufacturer-defined technical maximum SOC [%], not the user's operational target setting.",
+       "examples": [
+        "list",
+        {"$f64": "4057c00000000000", "repr": "95.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_interval_days",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum number of days between two full charges, e.g. the interval the battery management system needs to recalibrate its state of charge (typical for LFP) [d]. None if the battery needs no periodic full charge or the interval is unknown.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "4035000000000000", "repr": "21.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "full_charge_detect_percentage",
+      "required": false,
+      "default": 99,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Reported state of charge from which the battery management system counts as fully charged [%]. Many never report exactly 100 %.",
+       "examples": ["list", 99]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Charge efficiency curve versus absolute C-rate."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Discharge efficiency curve versus absolute C-rate."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "units",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Units of axes and limit values."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "interpolation",
+      "required": false,
+      "default": ["enum", "Interpolation", "BILINEAR"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "How to interpolate between grid points: 'bilinear', 'nearest' or 'none' (exact grid points only).",
+       "examples": ["list", "bilinear"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "out_of_range_behavior",
+      "required": false,
+      "default": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "What to do when a query lies outside the axis range but inside the hard cutoffs: 'clamp_to_nearest' or 'reject'.",
+       "examples": ["list", "clamp_to_nearest"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "axes",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Axis breakpoints for both dimensions."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "charge_limit_crate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum charge limit map."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "discharge_limit_crate",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Maximum discharge limit map."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "hard_cutoffs",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Absolute protection thresholds."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "InverterEfficiencyCurve",
+   "args": {
+    "model": "InverterEfficiencyCurve"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about the source or meaning of this curve.",
+       "examples": ["list", "Datasheet efficiency curve at nominal DC voltage"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "load_fraction",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing load fraction breakpoints: AC power relative to the nominal power [0.0 ... ].",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fc999999999999a", "repr": "0.2"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Efficiency at each load fraction breakpoint (0.0 ... 1.0].",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3fec28f5c28f5c29", "repr": "0.88"},
+         {"$f64": "3fedc28f5c28f5c3", "repr": "0.93"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "PowerDeratingCurve",
+   "args": {
+    "model": "PowerDeratingCurve"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "description",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Free-form note about the source or meaning of this curve.",
+       "examples": ["list", "Datasheet derating at nominal DC voltage"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "temperature_degC",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Strictly increasing ambient temperature breakpoints [degC].",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "4046800000000000", "repr": "45.0"},
+         {"$f64": "404e000000000000", "repr": "60.0"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "power_fraction",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Allowed fraction of the nominal power at each temperature breakpoint [0.0 ... 1.0].",
+       "examples": [
+        "list",
+        [
+         "list",
+         {"$f64": "3ff0000000000000", "repr": "1.0"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"}
+        ]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "InverterProfileSettings",
+   "args": {
+    "model": "InverterProfileSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "schema_version",
+      "required": false,
+      "default": "1.0",
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Version of this schema, for forward-compatibility.",
+       "examples": ["list", "1.0"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "inverter_model",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Model name of the inverter.",
+       "examples": ["list", "Generic hybrid inverter"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "nominal_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Nominal AC power of this inverter model [W]. Required for the profile of a specific model. A generic profile leaves it out; the inverter device then has to set 'profile_adjustment.nominal_power_w'.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "40c3880000000000", "repr": "10000.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "max_ac_charge_power_w",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "AC charge power limit of this inverter model [W]: the maximum AC power drawn from the grid to charge the battery. None if only the nominal power limits AC charging.",
+       "examples": [
+        "list",
+        null,
+        {"$f64": "40b3880000000000", "repr": "5000.0"}
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "ac_charge_limits_total_charge",
+      "required": false,
+      "default": false,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Whether the AC charge power limit also limits PV charging of the battery in the same slot. False if PV can charge the battery on top of the AC charge power.",
+       "examples": ["list", false]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "dc_to_ac_efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "DC\u2192AC efficiency (battery discharge) over the load fraction."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "ac_to_dc_efficiency",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "AC\u2192DC efficiency (battery charge from the grid) over the load fraction."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "power_derating",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Allowed fraction of the nominal power over the ambient temperature. None if the inverter is not derated."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {
+     "extra": "forbid",
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    }
+   }
+  },
+  {
+   "label": "ProfileEntry",
+   "args": {
+    "model": "ProfileEntry"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "name",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Profile name, without the '.json' suffix.",
+       "examples": ["list", "generic-lfp"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "source",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Where the document in effect comes from: 'user' (user data directory, editable) or 'package' (shipped with EOS, read only).",
+       "examples": ["list", "package"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     },
+     {
+      "name": "packaged",
+      "required": true,
+      "default": null,
+      "factory": null,
+      "alias": null,
+      "validation_alias": [],
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Whether a packaged profile of this name exists. Deleting a user profile that overrides it makes the packaged profile apply again.",
+       "examples": ["list", true]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true
+     }
+    ],
+    "computed": [],
+    "config": {}
+   }
+  }
+ ]
+}

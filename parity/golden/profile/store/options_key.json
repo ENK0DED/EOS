@@ -1,0 +1,171 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/store/options_key",
+ "function": "parity.targets.profilestore:options_key",
+ "description": "_options_key: defaults filled in, options sorted by name, unknown options kept, and the TypeError of an option named like the self parameter.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "battery defaults",
+   "args": {
+    "document_type": "BatteryProfileSettings",
+    "options": {}
+   },
+   "result": [
+    [
+     "s_step",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    [
+     "t_step",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   ]
+  },
+  {
+   "label": "battery steps",
+   "args": {
+    "document_type": "BatteryProfileSettings",
+    "options": {
+     "s_step": {"$f64": "4000000000000000", "repr": "2.0"},
+     "t_step": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": [
+    [
+     "s_step",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    [
+     "t_step",
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ]
+   ]
+  },
+  {
+   "label": "battery unknown",
+   "args": {
+    "document_type": "BatteryProfileSettings",
+    "options": {
+     "zeta": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "alpha": {"$f64": "4000000000000000", "repr": "2.0"},
+     "t_step": {"$f64": "4008000000000000", "repr": "3.0"}
+    }
+   },
+   "result": [
+    [
+     "alpha",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    [
+     "s_step",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    [
+     "t_step",
+     {"$f64": "4008000000000000", "repr": "3.0"}
+    ],
+    [
+     "zeta",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   ]
+  },
+  {
+   "label": "battery self",
+   "args": {
+    "document_type": "BatteryProfileSettings",
+    "options": {
+     "self": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "multiple values for argument 'self'"
+   }
+  },
+  {
+   "label": "inverter none",
+   "args": {
+    "document_type": "InverterProfileSettings",
+    "options": {}
+   },
+   "result": []
+  },
+  {
+   "label": "inverter options",
+   "args": {
+    "document_type": "InverterProfileSettings",
+    "options": {
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "b": {"$f64": "4000000000000000", "repr": "2.0"},
+     "a": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    }
+   },
+   "result": [
+    [
+     "a",
+     {"$f64": "3fe0000000000000", "repr": "0.5"}
+    ],
+    [
+     "b",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    [
+     "t_step",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   ]
+  },
+  {
+   "label": "base",
+   "args": {
+    "document_type": "ProfileDocument",
+    "options": {
+     "x": {"$f64": "3ff0000000000000", "repr": "1.0"}
+    }
+   },
+   "result": [
+    [
+     "x",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ]
+   ]
+  }
+ ]
+}

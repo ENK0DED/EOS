@@ -245,5 +245,23 @@ TARGETS = {
             "parity.targets.pydanticmodels",
             "pydantic's validation, errors, dumps and field descriptions of date-free EOS models",
         ),
+        Target(
+            "profile_runtime",
+            "profile/runtime",
+            "parity.targets.profileruntime",
+            "akkudoktoreos.devices.profile: curves, limit maps and the compiled profiles",
+        ),
+        Target(
+            "profile_models",
+            "profile/models",
+            "parity.targets.profilemodels",
+            "pydantic's validation, errors, dumps and field descriptions of the profile documents",
+        ),
+        Target(
+            "profile_store",
+            "profile/store",
+            "parity.targets.profilestore",
+            "akkudoktoreos.devices.profile.profilestore: kinds, names and the store on disk",
+        ),
     )
 }

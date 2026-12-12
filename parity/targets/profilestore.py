@@ -1,0 +1,660 @@
+"""Golden cases of ``akkudoktoreos.devices.profile.profilestore``.
+
+The module functions (kinds, the registry of profile types, the cache key of compile
+options) are recorded call by call. The store is recorded as scenarios: a fresh
+``ProfileStore`` on a fresh temporary directory runs a list of steps (save, load, get,
+delete, list, writes and permission changes of files from outside) and the scenario
+returns the outcome of every step: the result or the exception, the bytes and mode of
+files, the debug messages the store logs (captured from loguru) and which compiled
+profiles are the same object.
+
+The data folder and the package root of a scenario are arguments: the store under test
+is ``ProfileStore`` with ``user_dir`` and ``package_dir`` computed from them by the
+formulas of the reference, so no configuration is read. The package root is either the
+installed package (the bundled profiles) or a folder of the temporary directory. Paths in
+results are written relative to ``$ROOT`` (the temporary directory) and ``$PACKAGE`` (the
+package), and the random part of a temporary file name as ``XXXXXXXX``.
+"""
+
+import dataclasses
+import enum
+import json
+import os
+import re
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Any, Callable
+
+from loguru import logger
+
+import akkudoktoreos
+from akkudoktoreos.devices.profile import batteryprofile, profilestore
+from akkudoktoreos.devices.profile.batteryprofile import BatteryProfileSettings
+from akkudoktoreos.devices.profile.inverterprofile import InverterProfileSettings
+from akkudoktoreos.devices.profile.profilestore import (
+    ProfileBaseModel,
+    ProfileDocument,
+    ProfileStore,
+    profile_kind,
+)
+from parity.case import Case
+from parity.pydanticcodec import encode
+
+PACKAGE_ROOT = Path(akkudoktoreos.__file__).parent
+
+TYPES: dict[str, type[ProfileDocument[Any]]] = {
+    "BatteryProfileSettings": BatteryProfileSettings,
+    "InverterProfileSettings": InverterProfileSettings,
+    "ProfileDocument": ProfileDocument,
+}
+KINDS: dict[str, type[ProfileDocument[Any]]] = {
+    "battery": BatteryProfileSettings,
+    "inverter": InverterProfileSettings,
+}
+
+_TEMPORARY = re.compile(r"(\.[A-Za-z0-9._-]+\.)[a-z0-9_]{8}(\.tmp)")
+
+
+# ---------------------------------------------------------------------------------------
+# Module functions
+# ---------------------------------------------------------------------------------------
+
+
+def validated_kind(kind: Any, owner: str) -> str:
+    """``_validated_kind``."""
+    return profilestore._validated_kind(kind, owner)
+
+
+def profile_kind_of(document_type: str) -> str:
+    """``profile_kind`` of the class named ``document_type``."""
+    return profile_kind(TYPES[document_type])
+
+
+def profile_type(kind: str) -> str:
+    """``profile_type``, the class as its qualified name."""
+    cls = profilestore.profile_type(kind)
+    return f"{cls.__module__}.{cls.__qualname__}"
+
+
+def profile_kinds() -> list[str]:
+    """``profile_kinds``."""
+    return profilestore.profile_kinds()
+
+
+def options_key(document_type: str, options: dict[str, Any]) -> list[list[Any]]:
+    """``_options_key`` of the class named ``document_type``, pairs as lists."""
+    return [list(pair) for pair in profilestore._options_key(TYPES[document_type], options)]
+
+
+def register_subclass(module: str, qualname: str, kind: Any, own_kind: bool) -> dict[str, Any]:
+    """Define a profile type (``__pydantic_init_subclass__`` registers it) and report.
+
+    The class has the module and qualified name given and sets ``profile_kind`` to
+    ``kind`` if ``own_kind``. The registry is restored afterwards, so that each call
+    starts from the two profile types of the package.
+    """
+    saved = dict(profilestore._PROFILE_TYPES)
+    try:
+        namespace: dict[str, Any] = {"__module__": module, "__qualname__": qualname}
+        if own_kind:
+            namespace["profile_kind"] = kind
+        type(qualname, (ProfileBaseModel, ProfileDocument[Any]), namespace)
+        return {
+            "kinds": profilestore.profile_kinds(),
+            "types": {k: profile_type(k) for k in profilestore.profile_kinds()},
+        }
+    finally:
+        profilestore._PROFILE_TYPES.clear()
+        profilestore._PROFILE_TYPES.update(saved)
+
+
+# ---------------------------------------------------------------------------------------
+# Scenarios of the store
+# ---------------------------------------------------------------------------------------
+
+
+class _RootedStore(ProfileStore):
+    """``ProfileStore`` with the data folder and the package root as attributes.
+
+    ``user_dir`` and ``package_dir`` are the formulas of the reference with
+    ``get_config().general.data_folder_path`` and ``get_config().package_root_path``
+    replaced by the attributes.
+    """
+
+    data_folder: Path
+    package_root: Path
+
+    def user_dir(self, document_type: type[ProfileDocument[Any]]) -> Path:
+        return self.data_folder / "profile" / profile_kind(document_type)
+
+    def package_dir(self, document_type: type[ProfileDocument[Any]]) -> Path:
+        return self.package_root / "data" / "profile" / profile_kind(document_type)
+
+
+def _new_store(data_folder: Path, package_root: Path) -> _RootedStore:
+    """A store of its own: ``ProfileStore()`` would return the process singleton."""
+    store = object.__new__(_RootedStore)
+    ProfileStore.__init__(store)
+    store.data_folder = data_folder
+    store.package_root = package_root
+    return store
+
+
+def form(value: Any) -> Any:
+    """Return a compiled object as plain values: dataclass fields, enum values, lists."""
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return {f.name: form(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if isinstance(value, enum.Enum):
+        return value.value
+    if isinstance(value, tuple):
+        return [form(item) for item in value]
+    return value
+
+
+def scenario(package: str, steps: list[list[Any]]) -> list[dict[str, Any]]:
+    """Run ``steps`` on a fresh store in a fresh temporary directory.
+
+    Args:
+        package: ``"installed"`` for the package of the reference as package root,
+            ``"temporary"`` for the folder ``package`` of the temporary directory.
+        steps: Each a list: the name of the step and its arguments, see ``_step``.
+
+    Returns:
+        Per step ``{"ok": result}`` or ``{"raises": {"type": ..., "message": ...}}``.
+    """
+    root = Path(tempfile.mkdtemp(prefix="eos-profile-"))
+    package_root = PACKAGE_ROOT if package == "installed" else root / "package"
+    store = _new_store(root / "data", package_root)
+    messages: list[str] = []
+    handler = logger.add(
+        lambda message: messages.append(message.record["message"]),
+        level="DEBUG",
+        format="{message}",
+    )
+    compiled: list[Any] = []
+    saved_getter = batteryprofile.get_profile_store
+    batteryprofile.get_profile_store = lambda: store  # the delegates of BatteryProfileSettings
+    outcomes: list[dict[str, Any]] = []
+
+    def text(value: str) -> str:
+        value = value.replace(str(root), "$ROOT").replace(str(PACKAGE_ROOT), "$PACKAGE")
+        return _TEMPORARY.sub(r"\1XXXXXXXX\2", value)
+
+    try:
+        for step in steps:
+            messages.clear()
+            try:
+                result = _step(store, root, step, compiled, text)
+            except Exception as error:  # every exception of the store is an outcome
+                outcomes.append(
+                    {"raises": {"type": type(error).__name__, "message": text(str(error))}}
+                )
+                continue
+            if messages:
+                result = {"result": result, "log": [text(m) for m in messages]}
+            outcomes.append({"ok": result})
+    finally:
+        batteryprofile.get_profile_store = saved_getter
+        logger.remove(handler)
+        for path in [root, *root.rglob("*")]:
+            if path.is_dir() and not path.is_symlink():
+                path.chmod(0o755)
+        shutil.rmtree(root)
+    return outcomes
+
+
+def _compiled_outcome(value: Any, compiled: list[Any]) -> dict[str, Any]:
+    """The form of a compiled profile, or the index of the earlier one it is."""
+    for index, earlier in enumerate(compiled):
+        if earlier is value:
+            return {"same_as": index}
+    compiled.append(value)
+    return {"new": len(compiled) - 1, "profile": form(value)}
+
+
+def _step(
+    store: _RootedStore,
+    root: Path,
+    step: list[Any],
+    compiled: list[Any],
+    text: Callable[[str], str],
+) -> Any:
+    """Run one step of a scenario and return its result."""
+    name, *args = step
+    if name == "save":
+        kind, profile, document = args
+        return text(str(store.save(profile, KINDS[kind].model_validate_json(document))))
+    if name == "load":
+        return encode(store.load(KINDS[args[0]], args[1]))
+    if name == "load_file":
+        return encode(store.load_file(KINDS[args[0]], root / args[1]))
+    if name == "get":
+        kind, profile, options = args
+        return _compiled_outcome(store.get(KINDS[kind], profile, **options), compiled)
+    if name == "delete":
+        return text(str(store.delete(KINDS[args[0]], args[1])))
+    if name == "list":
+        return [encode(entry) for entry in store.list_profiles(KINDS[args[0]])]
+    if name == "path":
+        path, exists = store.path(KINDS[args[0]], args[1])
+        return [text(str(path)), exists]
+    if name == "existing_path":
+        return text(str(store.existing_path(KINDS[args[0]], args[1])))
+    if name == "user_dir":
+        return text(str(store.user_dir(KINDS[args[0]])))
+    if name == "package_dir":
+        return text(str(store.package_dir(KINDS[args[0]])))
+    if name == "filename":
+        return ProfileStore._filename(KINDS[args[0]], args[1])
+    if name == "clear_cache":
+        store.clear_cache(None if args[0] is None else KINDS[args[0]])
+        return None
+    if name == "write":
+        path = root / args[0]
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(args[1])
+        return None
+    if name == "mkdir":
+        (root / args[0]).mkdir(parents=True, exist_ok=True)
+        return None
+    if name == "chmod":
+        (root / args[0]).chmod(args[1])
+        return None
+    if name == "utime":
+        os.utime(root / args[0], ns=(args[1], args[1]))
+        return None
+    if name == "read":
+        path = root / args[0]
+        return {"bytes": path.read_bytes(), "mode": path.stat().st_mode & 0o7777}
+    if name == "listdir":
+        return sorted(text(entry.name) for entry in (root / args[0]).iterdir())
+    if name == "save_profile":
+        document = BatteryProfileSettings.model_validate_json(args[1])
+        return text(str(document.save_profile(args[0])))
+    if name == "load_profile":
+        return encode(BatteryProfileSettings.load_profile(args[0]))
+    if name == "from_profile_name":
+        return _compiled_outcome(BatteryProfileSettings.from_profile_name(*args), compiled)
+    if name == "from_json_file":
+        return _compiled_outcome(
+            BatteryProfileSettings.from_json_file(root / args[0], *args[1:]), compiled
+        )
+    raise ValueError(f"unknown step {name!r}")
+
+
+# ---------------------------------------------------------------------------------------
+# Documents and scenarios
+# ---------------------------------------------------------------------------------------
+
+SMALL: dict[str, Any] = {
+    "battery_model": "small",
+    "technical_min_soc_percent": 5.0,
+    "technical_max_soc_percent": 95.0,
+    "units": {"limit": "C-rate"},
+    "axes": {"temperature_degC": [0.0, 10.0, 25.0], "soc_percent": [0.0, 50.0, 100.0]},
+    "charge_limit_crate": {"values": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]},
+    "discharge_limit_crate": {"values": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]},
+    "charge_efficiency": {"c_rate": [0.1, 1.0], "efficiency": [0.95, 0.9]},
+    "discharge_efficiency": {
+        "c_rate": [0.1, 1.0],
+        "efficiency": [0.96, 0.91],
+        "interpolation": "nearest",
+    },
+    "hard_cutoffs": {
+        "charge_allowed_below_degC": -2.0,
+        "charge_allowed_above_degC": 27.5,
+        "discharge_allowed_below_degC": -4.5,
+        "discharge_allowed_above_degC": 30.0,
+    },
+}
+ROUGH = {
+    **SMALL,
+    "battery_model": 'Akku ä€\U0001f50b "quoted"\n',
+    "chemistry": None,
+    "nominal_voltage_v": float("inf"),
+    "nominal_capacity_wh": 10240.000000000002,
+    "max_charge_power_w": 5000,
+    "full_charge_interval_days": 1e-7,
+    "technical_max_soc_percent": 95.00000000000001,
+    "axes": {
+        "temperature_degC": [-1e16, 0.1, 1e16],
+        "soc_percent": [0.0, 33.333333333333336, 100.0],
+    },
+    "hard_cutoffs": {**SMALL["hard_cutoffs"], "charge_allowed_below_degC": float("nan")},
+}
+INVERTER: dict[str, Any] = {
+    "inverter_model": "Wechselrichter ä",
+    "nominal_power_w": 10000,
+    "dc_to_ac_efficiency": {"load_fraction": [0.05, 0.5, 1.0], "efficiency": [0.9, 0.97, 0.96]},
+    "ac_to_dc_efficiency": {"load_fraction": [0.05, 1.0], "efficiency": [0.88, 0.95]},
+    "power_derating": {"temperature_degC": [45.0, 60.0], "power_fraction": [1.0, 0.5]},
+}
+SMALL_JSON = json.dumps(SMALL)
+OTHER_JSON = json.dumps({**SMALL, "battery_model": "other one"})
+SAME_SIZE_JSON = json.dumps({**SMALL, "battery_model": "other two"})  # the size of OTHER_JSON
+USER = "data/profile/battery"
+T0 = 1_700_000_000_123_456_789
+
+
+def _scenarios() -> list[tuple[str, str, list[list[Any]]]]:
+    return [
+        (
+            "bundled profiles",
+            "installed",
+            [
+                ["user_dir", "battery"],
+                ["package_dir", "inverter"],
+                ["list", "battery"],
+                ["list", "inverter"],
+                ["path", "battery", "generic-lfp"],
+                ["path", "battery", "missing"],
+                ["existing_path", "inverter", "missing"],
+                ["get", "battery", "generic-lfp", {}],
+                ["get", "battery", "generic-lfp", {"t_step": 1.0, "s_step": 1.0}],
+                ["get", "inverter", "generic-hybrid", {}],
+                ["get", "inverter", "generic-hybrid", {}],
+                ["load", "battery", "legacy-flat"],
+                ["load_profile", "legacy-flat"],
+                ["from_profile_name", "legacy-flat", 5.0, 10.0],
+                ["delete", "battery", "generic-lfp"],
+                ["delete", "battery", "missing"],
+                ["get", "battery", "generic-lfp", {"t_step": 2.5}],
+            ],
+        ),
+        (
+            "user profile over a bundled one",
+            "installed",
+            [
+                ["save", "battery", "generic-lfp", SMALL_JSON],
+                ["read", f"{USER}/generic-lfp.json"],
+                ["listdir", USER],
+                ["list", "battery"],
+                ["path", "battery", "generic-lfp"],
+                ["get", "battery", "generic-lfp", {}],
+                ["delete", "battery", "generic-lfp"],
+                ["list", "battery"],
+                ["get", "battery", "generic-lfp", {"s_step": 50.0, "t_step": 10.0}],
+                ["delete", "battery", "generic-lfp"],
+            ],
+        ),
+        (
+            "names",
+            "temporary",
+            [
+                ["filename", "battery", name]
+                for name in [
+                    "a",
+                    "a.b_c-d",
+                    "9" * 100,
+                    "9" * 101,
+                    "",
+                    "-a",
+                    ".a",
+                    "a b",
+                    "a/b",
+                    "..",
+                    "a\n",
+                    "ä",
+                    "schema",
+                    "Schema",
+                ]
+            ]
+            + [
+                ["path", "inverter", "schema"],
+                ["save", "battery", "bad name", SMALL_JSON],
+                ["delete", "inverter", "a/b"],
+                ["get", "battery", "", {}],
+                ["load", "battery", "schema"],
+            ],
+        ),
+        (
+            "bytes of saved documents",
+            "temporary",
+            [
+                ["save", "battery", "rough", json.dumps(ROUGH)],
+                ["read", f"{USER}/rough.json"],
+                ["load", "battery", "rough"],
+                ["save", "inverter", "inv", json.dumps(INVERTER)],
+                ["read", "data/profile/inverter/inv.json"],
+                ["save", "battery", "rough", SMALL_JSON],
+                ["read", f"{USER}/rough.json"],
+                ["listdir", USER],
+                ["get", "inverter", "inv", {}],
+            ],
+        ),
+        (
+            "files of other origin",
+            "temporary",
+            [
+                ["write", f"{USER}/crlf.json", SMALL_JSON.replace(", ", ",\r\n").encode()],
+                ["write", f"{USER}/cr.json", b'{"battery_model":\r 1}'],
+                ["write", f"{USER}/bom.json", b"\xef\xbb\xbf" + SMALL_JSON.encode()],
+                [
+                    "write",
+                    f"{USER}/latin.json",
+                    SMALL_JSON.replace('"small"', '"sm\xe4ll"').encode("latin-1"),
+                ],
+                ["write", f"{USER}/syntax.json", b'{"battery_model": "x",\n  "units": }'],
+                ["write", f"{USER}/empty.json", b""],
+                [
+                    "write",
+                    f"{USER}/invalid.json",
+                    json.dumps({**SMALL, "technical_min_soc_percent": 99.0}).encode(),
+                ],
+                ["write", f"{USER}/schema.json", SMALL_JSON.encode()],
+                ["write", f"{USER}/.hidden.json", SMALL_JSON.encode()],
+                ["write", f"{USER}/notes.txt", b"x"],
+                ["write", f"{USER}/UPPER.JSON", SMALL_JSON.encode()],
+                ["write", f"{USER}/Upper.json", SMALL_JSON.encode()],
+                ["write", f"{USER}/{'x' * 101}.json", SMALL_JSON.encode()],
+                ["mkdir", f"{USER}/folder.json"],
+                ["write", "package/data/profile/battery/packaged.json", SMALL_JSON.encode()],
+                ["write", "package/data/profile/battery/crlf.json", OTHER_JSON.encode()],
+                ["list", "battery"],
+                ["list", "inverter"],
+                ["load", "battery", "crlf"],
+                ["load", "battery", "cr"],
+                ["load", "battery", "bom"],
+                ["load", "battery", "latin"],
+                ["load", "battery", "syntax"],
+                ["load", "battery", "empty"],
+                ["load", "battery", "invalid"],
+                ["load", "battery", "packaged"],
+                ["load", "battery", "folder"],
+                ["load_file", "battery", f"{USER}/folder.json"],
+                ["load_file", "battery", f"{USER}/none.json"],
+                ["load_file", "battery", f"{USER}/notes.txt"],
+                ["get", "battery", "invalid", {}],
+                ["delete", "battery", "folder"],
+                ["delete", "battery", "packaged"],
+                ["delete", "battery", "crlf"],
+                ["load", "battery", "crlf"],
+                ["chmod", f"{USER}/Upper.json", 0],
+                ["load", "battery", "Upper"],
+                ["get", "battery", "Upper", {}],
+                ["chmod", f"{USER}/Upper.json", 0o644],
+                ["from_json_file", f"{USER}/Upper.json", 2.0, 20.0],
+                ["from_json_file", f"{USER}/none.json", 1.0, 1.0],
+                ["from_json_file", f"{USER}/Upper.json", 0.0, 1.0],
+            ],
+        ),
+        (
+            "directories that cannot be written",
+            "temporary",
+            [
+                ["write", "data/profile", b"a file"],
+                ["save", "battery", "a", SMALL_JSON],
+                ["list", "battery"],
+                ["get", "battery", "a", {}],
+                ["write", "other/data/profile/inverter", b"a file"],
+                ["mkdir", "data2"],
+            ],
+        ),
+        (
+            "a kind folder that is a file",
+            "temporary",
+            [
+                ["write", USER, b"a file"],
+                ["save", "battery", "a", SMALL_JSON],
+                ["list", "battery"],
+                ["delete", "battery", "a"],
+            ],
+        ),
+        (
+            "a read-only kind folder",
+            "temporary",
+            [
+                ["save", "battery", "a", SMALL_JSON],
+                ["chmod", USER, 0o555],
+                ["save", "battery", "b", SMALL_JSON],
+                ["save", "battery", "a", OTHER_JSON],
+                ["delete", "battery", "a"],
+                ["chmod", USER, 0o755],
+                ["listdir", USER],
+                ["load", "battery", "a"],
+            ],
+        ),
+        (
+            "cache",
+            "temporary",
+            [
+                ["save", "battery", "a", SMALL_JSON],
+                ["utime", f"{USER}/a.json", T0],
+                ["get", "battery", "a", {}],
+                ["get", "battery", "a", {}],
+                ["get", "battery", "a", {"t_step": 1.0}],
+                ["clear_cache", "battery"],
+                ["get", "battery", "a", {}],
+                ["write", f"{USER}/a.json", OTHER_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0],
+                ["clear_cache", "inverter"],
+                ["get", "battery", "a", {}],
+                ["write", f"{USER}/a.json", SAME_SIZE_JSON.encode()],
+                ["utime", f"{USER}/a.json", T0],
+                ["clear_cache", "inverter"],
+                ["get", "battery", "a", {}],
+                ["load", "battery", "a"],
+                ["get", "battery", "a", {"t_step": 2.0}],
+                ["get", "battery", "a", {"s_step": 1.0, "t_step": 2.0}],
+                ["get", "battery", "a", {"zeta": 1.0}],
+                ["get", "battery", "a", {"self": 1.0}],
+                ["get", "battery", "missing", {"zeta": 1.0}],
+                ["get", "battery", "a", {"t_step": -1.0}],
+                ["clear_cache", None],
+                ["get", "battery", "a", {}],
+                ["save", "battery", "a", SMALL_JSON],
+                ["get", "battery", "a", {}],
+                ["save", "inverter", "a", json.dumps(INVERTER)],
+                ["get", "inverter", "a", {}],
+                ["get", "inverter", "a", {"t_step": 1.0}],
+                ["get", "battery", "a", {}],
+                ["save_profile", "b", SMALL_JSON],
+                ["from_profile_name", "b", 1.0, 1.0],
+                ["get", "battery", "b", {}],
+                ["from_profile_name", "b", 1.0, 2.0],
+                ["load_profile", "missing"],
+            ],
+        ),
+    ]
+
+
+def record() -> list[Case]:
+    """Record the cases of the profile store."""
+    kinds = Case(
+        "profile/store/validated_kind",
+        validated_kind,
+        "_validated_kind: valid kinds, a trailing newline (which `$` of re accepts), upper "
+        "case, digits first, separators, empty, and values that are no str.",
+    )
+    for kind in [
+        "battery",
+        "inverter",
+        "h2o",
+        "battery\n",
+        "battery\n\n",
+        "Battery",
+        "1x",
+        "",
+        "a-b",
+        "a b",
+        None,
+        7,
+        ["battery"],
+    ]:
+        kinds.call(repr(kind), kind, "Owner")
+
+    of = Case(
+        "profile/store/profile_kind_of",
+        profile_kind_of,
+        "profile_kind of the two profile types and of ProfileDocument itself (no kind).",
+    )
+    for name in TYPES:
+        of.call(name, name)
+
+    types = Case(
+        "profile/store/profile_type",
+        profile_type,
+        "profile_type of the registered kinds and of unknown ones (KeyError).",
+    )
+    for kind in ["battery", "inverter", "heatpump", "", "battery\n"]:
+        types.call(repr(kind), kind)
+
+    listed = Case("profile/store/profile_kinds", profile_kinds, "profile_kinds: the kinds, sorted.")
+    listed.call("all")
+
+    register = Case(
+        "profile/store/register_subclass",
+        register_subclass,
+        "__pydantic_init_subclass__ of ProfileDocument: a new kind, a kind of another class, "
+        "the same class again (a reload), invalid kinds and a subclass without a kind.",
+    )
+    battery_module = BatteryProfileSettings.__module__
+    for label, module, qualname, kind, own in [
+        ("new kind", "tests.profiles", "HeatPumpProfileSettings", "heatpump", True),
+        ("taken kind", "tests.profiles", "OtherBattery", "battery", True),
+        ("same class again", battery_module, "BatteryProfileSettings", "battery", True),
+        (
+            "same name in another module",
+            "tests.profiles",
+            "BatteryProfileSettings",
+            "battery",
+            True,
+        ),
+        ("invalid kind", "tests.profiles", "Bad", "Heat-Pump", True),
+        ("kind None", "tests.profiles", "Bad", None, True),
+        ("kind with newline", "tests.profiles", "Newline", "battery\n", True),
+        ("no kind of its own", "tests.profiles", "Plain", None, False),
+    ]:
+        register.call(label, module, qualname, kind, own)
+
+    keys = Case(
+        "profile/store/options_key",
+        options_key,
+        "_options_key: defaults filled in, options sorted by name, unknown options kept, and "
+        "the TypeError of an option named like the self parameter.",
+    )
+    for label, name, options in [
+        ("battery defaults", "BatteryProfileSettings", {}),
+        ("battery steps", "BatteryProfileSettings", {"s_step": 2.0, "t_step": 0.5}),
+        ("battery unknown", "BatteryProfileSettings", {"zeta": 1.0, "alpha": 2.0, "t_step": 3.0}),
+        ("battery self", "BatteryProfileSettings", {"self": 1.0}),
+        ("inverter none", "InverterProfileSettings", {}),
+        ("inverter options", "InverterProfileSettings", {"t_step": 1.0, "b": 2.0, "a": 0.5}),
+        ("base", "ProfileDocument", {"x": 1.0}),
+    ]:
+        keys.call(label, name, options)
+
+    scenarios = Case(
+        "profile/store/scenario",
+        scenario,
+        "ProfileStore on temporary directories: locations, listing, loading (CRLF, BOM, "
+        "other encodings, syntax and validation errors, folders, missing and unreadable "
+        "files), saving (bytes and mode of the file, the log message, folders that cannot "
+        "be written), deleting, the cache of compiled profiles (same object, recompiled "
+        "after a change of size, stale after a change that keeps size and time) and the "
+        "delegates of BatteryProfileSettings.",
+    )
+    for label, package, steps in _scenarios():
+        scenarios.call(label, package, steps)
+    return [kinds, of, types, listed, register, keys, scenarios]

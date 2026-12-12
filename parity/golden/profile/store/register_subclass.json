@@ -1,0 +1,162 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/store/register_subclass",
+ "function": "parity.targets.profilestore:register_subclass",
+ "description": "__pydantic_init_subclass__ of ProfileDocument: a new kind, a kind of another class, the same class again (a reload), invalid kinds and a subclass without a kind.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "new kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "HeatPumpProfileSettings",
+    "kind": "heatpump",
+    "own_kind": true
+   },
+   "result": {
+    "kinds": ["battery", "heatpump", "inverter"],
+    "types": {
+     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
+     "heatpump": "tests.profiles.HeatPumpProfileSettings",
+     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
+    }
+   }
+  },
+  {
+   "label": "taken kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "OtherBattery",
+    "kind": "battery",
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Profile kind 'battery' of OtherBattery is already used by akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings."
+   }
+  },
+  {
+   "label": "same class again",
+   "args": {
+    "module": "akkudoktoreos.devices.profile.batteryprofile",
+    "qualname": "BatteryProfileSettings",
+    "kind": "battery",
+    "own_kind": true
+   },
+   "result": {
+    "kinds": ["battery", "inverter"],
+    "types": {
+     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
+     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
+    }
+   }
+  },
+  {
+   "label": "same name in another module",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "BatteryProfileSettings",
+    "kind": "battery",
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Profile kind 'battery' of BatteryProfileSettings is already used by akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings."
+   }
+  },
+  {
+   "label": "invalid kind",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Bad",
+    "kind": "Heat-Pump",
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid profile kind 'Heat-Pump' of Bad: use lowercase letters and digits."
+   }
+  },
+  {
+   "label": "kind None",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Bad",
+    "kind": null,
+    "own_kind": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Invalid profile kind None of Bad: use lowercase letters and digits."
+   }
+  },
+  {
+   "label": "kind with newline",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Newline",
+    "kind": "battery\n",
+    "own_kind": true
+   },
+   "result": {
+    "kinds": ["battery", "battery\n", "inverter"],
+    "types": {
+     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
+     "battery\n": "tests.profiles.Newline",
+     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
+    }
+   }
+  },
+  {
+   "label": "no kind of its own",
+   "args": {
+    "module": "tests.profiles",
+    "qualname": "Plain",
+    "kind": null,
+    "own_kind": false
+   },
+   "result": {
+    "kinds": ["battery", "inverter"],
+    "types": {
+     "battery": "akkudoktoreos.devices.profile.batteryprofile.BatteryProfileSettings",
+     "inverter": "akkudoktoreos.devices.profile.inverterprofile.InverterProfileSettings"
+    }
+   }
+  }
+ ]
+}

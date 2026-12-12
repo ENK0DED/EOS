@@ -1,0 +1,235 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/runtime/lookup_many",
+ "function": "parity.targets.profileruntime:lookup_many",
+ "description": "PrecomputedChargeDischargeLimitMap.lookup_many of the same maps and points, with NaN and infinite queries, and the errors of a grid smaller than its counts.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6, 9], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD+CS0O7OpvsPySd0t4vyv4/QkMS13rj6j86eYoF77H+P2YAMV9zNOM/M4DJ8alK/j9jr07fNjL8Pyj9JgOX5eI/YtFH+W6I+z9uP9AVz/j4PxwvxhLnc/w/IOah2U7LqD+wymnMxTD5P74WRsX4heE/XoSQ4vdr6z9NxGm7RQ/yPzDmBKrVYtY/AAAAAAAA+H/Me1HBGDjxP5pEJgvlnO0/MeQPKLre/j/skSuDdLHoP+isPauYwOI/eNcx5alyxz9kYZeFDLL1P0JaIhladfI/0Gp4zoNdwD9GStJdIVP2P6Afl4GYFe8/+rkMnBsg7D/SEvpHteriP2gc0XBjxek/vLcFYg787j/3QRyUBUD+Py44+ZUAYOQ/7No/QKmq+T8HNUWunObzP4oSBZ3LSOY/cPbtalOqxj+w9QZQdsTWP269VTvfVvY/RAWVv7hm0z+3yUBUVvb3P7C9fe5q8fU/mUqiJbjj/D++AzBdiXT5P2996q65dPM/EllAD+Ui8z+wrjaK19PBPw4OqjnNIuE/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "order": "strided", "strides": [72, 8], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD8zgMnxqUr+P2OvTt82Mvw/KP0mA5fl4j9i0Uf5boj7P16EkOL3a+s/TcRpu0UP8j8w5gSq1WLWPwAAAAAAAPh/"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAkAAAAAAAABOQA=="}}
+ },
+ "calls": [
+  {
+   "label": "plain",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNo7ewYEBA8wgAHbATD3zIf9F8D0E3sIn8nBGAwEHEpqko5c3Cp1YHX3Q9HNz3gP/Mt6yBezmf3Ah1cHrsSo3rXPXhbhlFAmceAyY3TV9Twhh8fydiHifcIOchr7qv4lMBy4tVrvpV0Iu8OjSv91id+4DriWhq3TMBU+4PM9JkOFTfrAuqOONXmfuR3sKlWPL78gdGDWTBDghNoveiANDP7tN4Hyv/WvjLkUynfAKP1Vc7sxm4MNT3zWgeCv9h5+BxuCRJ/uN92xUT6UVexAkk9PfWormwPEnz/qIfQHGP2fAQoeKbfIf/3L7XD6jEZR1Gkhh5bwNd9/O322byn6x/Bmyk972flHrXINhQ+s6nc+8mIKs8MGpqBvZpJv9id57VNz/MzpkH3TdIoDm7DDRHctpzfd4geSN7zn4v4m4HCwWrVvXxjvgXmt0RWbV4ofYPDMrP9hcc9+EStDs/Q/jgMRMz3jdDLf2L/Qnud+ePff/VPkZTl8Jf/aR9ZfmPCuVtjBaG5/cl2F9IHf0VpWte4SB+ZMXiC49fMP+9V/j8y6lynikGO2l32G8Q978Tsz+u8GCDn8WGp4jzPnib3h7uqZHx+JH1gkXsH56gbLgYYj3xoro7bb15vaqS5IlToAACmE5VI="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqzrz3z+enJAAeBEwnXlvle3s9y6NSM61JuDqdSvFKW9gc5nNE5K39nu6jDkiXyj3fvE3GIvrem4amdmwMDGChA6AZjKN8eQju4QvneEDohACoeDKEVwqDykQ4OaxIquZysHLZXP/jd99fV4dlti1fbE+Qc2MU3njnz3gmibkI4VD0T1Dwnh5WL79UZePs62PRnBsSwqjiETbGaekEg1OGt3vUbQYqhDq9sn0yutlF12B7IzRQs7+ywe8GWZ4UVng6Vy7R2WwmoOzDs3sP27cj5/dNe7Zeqi7NzSOg63XVlcRDUnh/1EPoDjP7PAAXNV2tYX5uEOwRFPHqTeunzfpGTPssWCAQ6+OhZLLqy09jhl1jtuYS5QQ7HtNzYTj10dti0jnfdlEgbhxMv9tkaL/ljPzdCtG/mQyOHiPjmvSJe/g7c98JVfLmCHM5bWf1/1RPksOZL87JLeyMc/vN3Lim84ubwNb/Cee5+Uwf3ELZ1+iedHBLiqwRnLAtyuC7YvpZhe6jDo1uTNq4V8XfYVZ5R3S3l79CVaDvvmKeHwyKucrkraWoOs33rZ2hnRTj8y91ZvbTX3mHXMdOiR3wBDqq7H8UcTo1wAABEUb8z"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpzcha6XvX4lT0DGPyoP1MdeFDC4qN9wbe3WcGrjtnv2c6axPfnHVweRhs3nPy40uufvcZfNebpTx/ZO0UpSUaVfsJQB6MNn/Br7Lr3z56Pb5XlWaWHcHUPvJzizz5fgKHPQ6v6UcG1M3D1BneSwjYL3MZQl7ze776Z0R/7DevMuq5fPmi/4StbQNmRa/YpidNbeTZ9havfx2wQ21nyE6f7fu3kmSOt8AanPIxOYzCMLzZ5bE+qPnR6gfz0xhmi7+0Vni286Xd6BTy8YfLspq7r5jz7jNNcmD9h/C4h1rmnPZ7B+ej+R7cXxgcAoLykQg=="}}
+  },
+  {
+   "label": "fill",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "3fc0000000000000", "repr": "0.125"},
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNo7ewYEBA8wgAHbATD3zIf9F8D0E3sIn8nBGAwEHHyeTTN/XiV0QFn49Be+eukDnJI6whWzRA64hr7/ssqA70DL1/lrFI59tK9YafWq5vvz/W/mzFdOyBA5MFnHZIuqj8SBdcyFzoybmA5k/N5+eb0y8wGHL9OX7ai5sp/hDd/xrYVMB5Y9LdxgdZfbQeh52KtoI8kDs2aCACfUftEDaWDwb78JlB+iKrzK0kfogMGBn8f9zjEcOFV6+sQpF7YDfLvl1I6dZzlQV5fVFJwofGDp90sbv34SdoD480c9hP4Ao/8zQEGYRBrH8jUMDkqiU8zbeVkdorz9+ps2sTr0/Alu+ST3xT4lZMrEUCPBA5cYvtVeuCJ5YFJeUwNLM7tD2JXtfqaSLA7bUuSUli0QOmDUn6EX5M3u8Gt5/KrENg4HB7O8tq6f5+wn3T1YGuAB5Hu7zt7xfLf9H7dNTVvCvtv3ZnwymNEl6HAms/pUpOKf/Qorqpa91L5q33DlT4yp//r9U0RlGR9K/LafkON1JGrC1/0BWzY0nJj4fH+UocCOGyYsDimRU1bxJ7AcYI6X2/yDSdDBhWPREaEZPAfaph9MOhbBeCBnl9KUhy3/98/Ina28p+ixfbuvmPjhMAEHAIqY5RQ="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNoTO53xZo24pcOJxotVOYfv7s+aqMu/y9HGQSl97sVFFg4OQhceVu1b6uxwId/Vd65vmMO/yt3T5gq5OTCAgQKEbjCG8u0htIMrlO8NoRMCoOLBEFohDCof6WD5wPnf9bUhDvMf5PRK3PVxWHHiwK5rV6/vbxXjPKj2wBKibkI4VD0T1Dwnhwsif0yX7bRxYOyzvHsxM9ThUu6dC35XQh16Az4fSvwT7KD1/PlDtSRLh5+TJiz1uWzi8HT9m39rNjk6SKvvVd+ww9HB7m+sw486BYewWdf+G70zdGAReP/l1rZAqD0/6iH0Bxj9nwEK3myaUcuyxclBQSfNf5uepwMn1xy1M50BDof2N57O/a/r0GGlHHGMKczhnfealXJbPBz2Ln/ySLw12IGrqenyurOeDkLi7zc+0lFxSAy5P1V8f4TD0x1L+nest3B4/SOYWXmFp0OPhnrNUl5ZB4PplsJ7t4c55Bj8eTl5j7tD462Fk+L2mjhEHz9c9rvGxyFku8G7Rl52B0Pm1Xuii10dvjlEPt1R+mq/hP3kpdJbgh0eN/1b/f21kcOxism91lZODg0B32pf375sP/lj4e+PW90cVJLZ/v4+rO0AAD6yyPM="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNp74OUUf/b5AnsGMDhgb/CMZdXVpGv2b27ZO6xc9RNOw+SbvJ13W81+A+c/gOrX+KvGPP3pI3t2U9d1c559tnfzuhSrGPzN3slZ6HrV41dw9S/W2K6eceARnH9J6Jf71leP7Ge5qHE/nfMWLg6j+fhWWZ5VemhvcCcpbLPAbaj4j3qYvFVlF+v7jf/s30zUbi7Z+MJ+w6nMM0cNfsL98QDNf7joXzt55kgrvCGoLumi+8+8jt9wvlCkA/9Tpc/22086hIR9+w53zz5mg9jOkp/2G9aZdV2/fBAeHjB1MP16Fj+nMiQ8gfPjWiY8+p792j5D5mJB8tGXcH0wdbBwqrhu+HRl0XG4PejuTF7vd9/M6A9GeMHMg/EBK2q4DQ=="}}
+  },
+  {
+   "label": "cutoffs",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "c008000000000000", "repr": "-3.0"},
+     "allowed_max_degC": {"$f64": "3ffe666666666666", "repr": "1.9"}
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNo7ewYEBA8wgAHbATD3zIf9F8D0E3sIn8nBGAwEHGb4Lehk6pc64GSmFFs/ldlBRqFmOae12AH9T+3Wq9/zH2CISrj/93i7/dIVD5OmqQk6lJRPWTM74pf9g32Rr+yfMhzoe8n2U+UGj0NFYq5MetaH/SmLQg9peH7fn7POWECx+/P++On3YkWWSh7weaI9s6j35/5ZM0GAE2q/6IE0MPi33wTKX/LnpuUWK6kDrxKbP6z7w+7wbd+Pk9Mm8TgccvjKc+0e64HJjdvW3bktdaClbsXdlfEwf/6oh9AfYPR/BijwePr0mMW/h/vztLTau+6yONg4tQrJGv3dz3A/L/VE7k17gfiXv7RbH9tLtx8sb14t6LBN7EruvJVMDn96Ev6+Mvph39R52CanitNh0f71u5I3Mjt0Taq82dXM7vAsreyVhSWnw+7bR6b/viZ5wCxLIGFxHpdDV/hl0bLDzA4Kqp0/gr2O21cYWTKyvpM8wOhv+eTqY6EDj/9NCvWdJ3ig45ncnWUmL+0N7j5OKk95YB+zRFQobuI/+0eLFrXFr+J14Dj5vue37fP9RxyCFHK2CRzQqayJ4z8nfSC72VjqGovYgbDsTq66jzwOUe6/XoS+lzhQG+x99aWE9AEA5k3uSw=="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqrdahgrBQPcUiN26Hy4rebg9y3Z4+2RJs6lK9jPs/6LMhB8uiHoK69QQ5Pmz++lPLwdUj5vL8q8FiwAwMYKEDoBmMo3x5CO7hC+d4QOiEAKg7VpxAGlY90eChrtkL3mIdDTF8V4wYjd4cDWWf3n25hcTg7y/H1e30viLoJ4VD1TFDznByuPz+iuvumj8MX977Pmy75OmxZujY64Ie3Q5pyNdNGJWWHikVFjNsWhTnM6XVof7HU0sHQOOY8l46nw579vLkC7O4OESf+Sl/QDnVYH9G7ZKWeqsPHqVfunjCAuetHPYT+AKP/M0BBeW+jXqBUoMNz3afrecQ8HLTajl+4tDTUYXntNQ2ZTwYOdfyZfy+rBDq8+XHg/5p9AQ7zrYt/SgW7OGS8WXGhR9nf4b7OVSP2anWHO5zLxJ6IBTlY/4hceacjzGG6xeLg/KkODsH/9y/fIx3hcIbl3lnVZCsH61mithPVQhwWHJSIj10b6ODr9p25osDd4ejRrQG+M0IdUk6wXkvMCHR4WlqayiVp4nDKS2lCGZ+Mg+aESdtV2sIdUvgXrDc5HuZw6tIK/+IHeg5zxctniUxyc2h4s5y7aU6IAwDkXLnn"}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpjYACBH/VnqgMPSlh8tDd4xrLqatI1+4Jvb7OCVx2zZ4DKE0u7eV2KVQz+BtcHM8fwCb/Grnv/MMyD2Quj0cVJtR9Gv1hju3rGgUdE68+QuViQfPQlQfW/dvLMkVZ4g6Huu6PMFFaHf2S790JWxbnm2AM49cPCET18YbRTlJJkVOknku0HACP0iOc="}}
+  },
+  {
+   "label": "fill and cutoffs",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "401e000000000000", "repr": "7.5"},
+     "allowed_min_degC": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "allowed_max_degC": {"$f64": "400999999999999a", "repr": "3.2"}
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNo7ewYEBA8wgAHbATD3zIf9F8D0E3sIn8nBGAwEHNb0GKuL6nyyPyX0lt8hnf0Ah7zL22SBd/YFv/QT1nz5t59JY3rZpGsCBz71MbX73OFxqCldGnD7xe/9DCpTF+lWzrNvun3z2K0vjA4WfQE7Tc+KHPjzIbFiRt2v/WFfX+Y+1ZU4IPciZ+6Uj+wH2q7wKaumcjjMmgkCnFD7RQ+kgcG//SZQvpuNqYrXXmaHk447r/7SEHawmb2xo0P7g715ouXUxAlSB56wRHD7rPu//89CfTHxFZ/sIf78UQ+hP8Do/wxQcO9H3jYxIUaHTLGsVSHHZA58dH+dsu2hsIPVrzgB6xmMDmqfStva6lkPMLuf/7xkjtSB0h873i9qFnTIefW15Rsv44HJkf354onCDmv4HtXEzBA6kPdkL9/sUmaH4OKw/IxMEYeWZTJJvH1/9r9IqfV1ef/e3ifx1q/Jz//Z35+072l9noDDD/Oi/2GnX9vXT/PYsPyPoMMja2PF2AyBA3eYLq9lnf/fXopnwRkxc4EDysWHdG4+ETjwS/rXdq9N3A6pc6VTpXYLOmTx/V9YcpnVweBUzl+JY5f2M7w+cbHt6RX7I28Wh/2d+Gt/VUZSdrYri8OJ5Xf2+OlIHAAA6rPsnQ=="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNrTc97r9icu2MEhVcrqznl/h8/HDdZ5/3dy+LLOrbG36v9+kQdvY+pXOzto1ImwTL9s6bA/Nua/eby5AwMYKEDoBmMo3x5CO7hC+d4QOiEAKh4MoRXCoPKRDh+CbqX/vBXs4PlYtKxjX4ADzwpukaZL4Q4bVBb4eFT5Q9RNCIeqZ4Ka5+TAPWVao0u/r8PD/lZLu52hDokMG8/+kQlzuCxqIXZhiZfDOob3yqtmmDpUzs36LLHLyGG+9N7PTvsDHKR1lrL9tnB0UGTXe9jXEuywQdGdUfDbe/uVAcUTpueEQu35UQ+hP8Do/wxQsCdp44kLHlYOpW9sWcL1XB3yrWN6y8I0HRKeiUdy71Fx8Pu68f2Za+4OS+pnrEue6OjQXRiySemymUPK3aYN9xK8Hfasa14h9tXKofbBVe0UYR+HN1V361yv2zp832pykulTsMOVBc6Z70SdHCojDx7c1RzhcGdSurxgiaaDXtDd3HMfnB3eLe75GdIZ4vA1ie1Su46bg6GW6M76xHCHI/sPFPCfN3W4o/M99tZdR4cLkQmhysBwjzgq3SHxBujfq/ZBKw55Ophf4zunnRfhUO/n6Hs4IMIBAHgoubY="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqzquxifb/xn/0sFzXup3Pe2jOAwY96CC3n8OaWvcPKVT/h4noWP6cyJDyxN244+XGl1z97GN/gGcuqq0nX7PPsL4ie//EDrt7wCb/Grnv/7H/t5JkjrfDGPm9vqPX9sG/2cPMnajeXbHyBYW9+7at1O0s+2/PxrbI8q/TQ3uBOUthmgdto6n7Ub1hn1nX98kG4OLup67o5zz7D+b5HMne78n+yL/j2Nit41TG4vejmXBL65b711SOc8jBxmD/R5WH2wPgeWtWPCq6dsd+wt/Zd1sevcHGY/i4h1rmnPZ7Bww8mjx7eyev97psZ/bGHiW84lXnmqMFPjHCG0TO9FqnuePwHHt4XsirONccesD9THXhQwuIjhv8AxKy3+g=="}}
+  },
+  {
+   "label": "rough",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c00e6be15609f000", "repr": "-3.8026758882315335"},
+     "t_step": {"$f64": "3fdc687503d689d0", "repr": "0.4438755547982085"},
+     "s_min": {"$f64": "3ff70cc2624b2500", "repr": "1.440615066489329"},
+     "s_step": {"$f64": "402162398e7895a0", "repr": "8.69184537145594"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "Y4fMBVqlDMAptlFlSxgJwO/k1sQ8iwXAtRNcJC7+AcD2hMIHP+L8v4LizMYhyPW/ujR1sYHHFsDJchrQAlQEwCAfzS4us88/gIm6frzEzT9fo3R8BdsEwD84v+I9RRDA4DCUiHHj+L9kv6a2zt0TwK3KFaI4VRLAcZ7xPeSSCcCcsj9amq8UwBUGsRXIbxPA+tVrFhF4CMAAmGIwjGqKv7yzR2cwVfm/APAJVuFrDsCMTRQVxFEHwAHwCVbhaw7AOkzBcPfdDsCj2wT+oaIJwDL3DcNx1v+/uKA6yN4b879KVOAnzcISwICSMgfj/O2/AAAAAAAA+H8AAAAAAADwfwAAAAAAAPD/AAAAAAAAAAB/C9gtFzQKwPCXBNAysOi/vsTvvY0ICMDXGz+Oa2wBwMSer4W3evm/CWQiUmmEBcDgioNZ1/bTP0f8HdREABDAoF0giw5P2j9se92diS/9vyxMxM+k/fW/UK2xM+zJ1T9OwnIe9v0OwELeWh1JKxPAoI7FIpBw7L/AyjZzoBrpv6CUzCJho86/5shZEe9wA8AAhsObhecUwBDvxQKcbue/Vxi96kXLEcCZtn+2oUYRwOgB+Rvqrfq/EAB/y4nl579qpHUTL23/vyB4jZyZWRDABH2qnRk3EMC1lRRIiHkOwMQqpUVw//+/0CX8sEMt4r8="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [64], "b64": "WMJ4dgViT0CuzbPFyRAQQOm+Gg+3dkVAspfgmqTZUEBuU+o7fLksQEm2MQq5JzdA1cJT9pQfTUDgXgsnaiUXQBBF/qHu9CxAWG07GJQrN0AouHffsNw/QHwBWtPmRkRA5Cb4NnWfSEBMTJaaA/hMQNo4Gv9IqFBAjkvpMJDUUkA9VWuGSZY0QGoXhufHkk5Al62pNIe4TUBTo1aweSZEQDTCAZhsvlFAACVLYsIM9z/Aktl7IoQ7QDx01HuQNTpA+CFRUkMXSkC29/ugANwuQKyI+GWVm09AiDvHRHURQUCyzgBhwA86QIVszJbVpAnAh83UEXjHQEDMjDbr8ko7QErwdwBuulJA2AGPQo7/UUAAAAAAAAD4fwAAAAAAAPB/AAAAAAAA8P8AAAAAAAAAAAClXaI7ec2/WwcX3qNvIUCWSoI+J/5RQEC8YCBbdeK/MOE/MiktPUAfldCuOHUxQPcFsgIqzk1AqJomKAJiRkCVVal8FQIjQI34mHIN+kFA7Gr22/8wH0Ds2M68YoweQK1RB0fnaUJAM4pF5f7jRUCks5RQq8DzP0oDrPfKuj1ADVmTIYwZQUAd7AYhThM6QLUHmmuqBURA1iuSVnkXREAc3qhkWE1RQN4A0IBtRjJA/VHvr8DvRUDYQImGVF4XQEo9nXtKYSNAjnlHfvN/L0A="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNqzquxifb/xn31cy4RH37Nf289yUeN+Ouetfd7eUOv7Yd/svzvKTGF1+GfPAAY/6mF0xXXDpyuLjmOIu3ldilUM/oYhTiz9ZqJ2c8nGF3D9fHyrLM8qPbQ3uJMUtlngNk5zNf6qMU9/+sh+w1e2gLIj18i2n1g6JXF6K8+mrzjt0bP4OZUh4QnZ7lggP71xhuh7gvr3MRvEdpb8hKuDxRsu9ejxCQB2qIkE"}}
+  },
+  {
+   "label": "empty",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "grid smaller than counts",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s1"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMzFcAAAAAAAAAAQA=="}},
+    "socs": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAkAAAAAAAAACQA=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "SOC beyond the grid",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s1"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMzFcAzMzMzMzMVwA=="}},
+    "socs": {"$shared": "s2"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 1 with size 4"
+   }
+  },
+  {
+   "label": "zero counts",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 0,
+     "n_soc": 0,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperatures": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "MzMzMzMzFcAAAAAAAAAYwA=="}},
+    "socs": {"$shared": "s2"}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAAD4fw=="}}
+  }
+ ]
+}

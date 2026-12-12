@@ -1,0 +1,247 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/runtime/compile_profile_battery",
+ "function": "parity.targets.profileruntime:compile_profile_battery",
+ "description": "BatteryProfileSettings.compile_profile with its options, defaults and unknown ones.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "defaults",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {}
+   },
+   "result": {
+    "battery_model": "small",
+    "chemistry": null,
+    "nominal_voltage_v": null,
+    "max_charge_power_w": null,
+    "max_discharge_power_w": null,
+    "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+    "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+    "charge_efficiency": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ],
+     "interpolation": "linear",
+     "out_of_range_behavior": "clamp_to_nearest",
+     "slopes": [
+      {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+     ],
+     "intercepts": [
+      {"$f64": "3fee93e93e93e93e", "repr": "0.9555555555555555"}
+     ],
+     "midpoints": [
+      {"$f64": "3fe199999999999a", "repr": "0.55"}
+     ]
+    },
+    "discharge_efficiency": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     ],
+     "interpolation": "linear",
+     "out_of_range_behavior": "clamp_to_nearest",
+     "slopes": [
+      {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+     ],
+     "intercepts": [
+      {"$f64": "3feee5d4c3b2a190", "repr": "0.9655555555555555"}
+     ],
+     "midpoints": [
+      {"$f64": "3fe199999999999a", "repr": "0.55"}
+     ]
+    },
+    "limit_unit": "C-rate",
+    "charge_map": {
+     "grid": {"$nd": {"dtype": "<f8", "shape": [35, 101], "writeable": false, "zlib": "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"}},
+     "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 35,
+     "n_soc": 101,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+     "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+    },
+    "discharge_map": {
+     "grid": {"$nd": {"dtype": "<f8", "shape": [35, 101], "writeable": false, "zlib": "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"}},
+     "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "t_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "n_temp": 35,
+     "n_soc": 101,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    "nominal_capacity_wh": null,
+    "full_charge_interval_days": null,
+    "full_charge_detect_percentage": 99
+   }
+  },
+  {
+   "label": "steps",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {
+     "t_step": {"$f64": "4000000000000000", "repr": "2.0"},
+     "s_step": {"$f64": "4024000000000000", "repr": "10.0"}
+    }
+   },
+   "result": {
+    "battery_model": "small",
+    "chemistry": null,
+    "nominal_voltage_v": null,
+    "max_charge_power_w": null,
+    "max_discharge_power_w": null,
+    "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+    "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+    "charge_efficiency": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3fee666666666666", "repr": "0.95"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"}
+     ],
+     "interpolation": "linear",
+     "out_of_range_behavior": "clamp_to_nearest",
+     "slopes": [
+      {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+     ],
+     "intercepts": [
+      {"$f64": "3fee93e93e93e93e", "repr": "0.9555555555555555"}
+     ],
+     "midpoints": [
+      {"$f64": "3fe199999999999a", "repr": "0.55"}
+     ]
+    },
+    "discharge_efficiency": {
+     "x": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "y": [
+      {"$f64": "3feeb851eb851eb8", "repr": "0.96"},
+      {"$f64": "3fed1eb851eb851f", "repr": "0.91"}
+     ],
+     "interpolation": "linear",
+     "out_of_range_behavior": "clamp_to_nearest",
+     "slopes": [
+      {"$f64": "bfac71c71c71c712", "repr": "-0.05555555555555548"}
+     ],
+     "intercepts": [
+      {"$f64": "3feee5d4c3b2a190", "repr": "0.9655555555555555"}
+     ],
+     "midpoints": [
+      {"$f64": "3fe199999999999a", "repr": "0.55"}
+     ]
+    },
+    "limit_unit": "C-rate",
+    "charge_map": {
+     "grid": {"$nd": {"dtype": "<f8", "shape": [18, 11], "writeable": false, "zlib": "eNrVlD1MwlAUhZ1xhRVXnHWFM8KKM67OuCorrLrKijMzLCb+hWgAUYzFgNJWhEK74mzffQeGJoSUjTs1eed89xfKVyrqqMeLbrZ2Ay9b879ucR6tpq2zB+walXwy0kBZdE/Yz13czRNN1ETfxrX/alQ69L3iQKJL/fZwL32VL8WeksUfoWjRagOpiAI+o9WUgOByL/hT6nkHSXl/g9iKXereIeVEP5b+9oZ+rTdYdw8icz+X/hT9Jfrba/we/brvPuc2gG7/a+mPrcm/8Bfov6dfyokMOXcTum1zZf5CIH/Q36Jf7HmLfdncp8259akb8P2bdQ9xJEKT8zJ5FxbnZkNtOW0tOD/MOwrNsckpkZMgR/c/Yv2/G9fTCnB0fWPOYRyac0pOLMDR/U6wI+GE5tTJOQ5w9P4dZAQ43bieIEff05S/39nK+YTlHMp9uuipczRcnEiMeZ8T/j9MuE+H+3S4hyn3MONdzDg/l3177NvbOu4/Lzc24Q=="}},
+     "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "t_step": {"$f64": "4000000000000000", "repr": "2.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "4024000000000000", "repr": "10.0"},
+     "n_temp": 18,
+     "n_soc": 11,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+     "allowed_max_degC": {"$f64": "403b800000000000", "repr": "27.5"}
+    },
+    "discharge_map": {
+     "grid": {"$nd": {"dtype": "<f8", "shape": [18, 11], "writeable": false, "zlib": "eNrVlC9UwmAUxclkqFgxm8eNWDWTzVixApUMVTMZKybPGSgiDP8cZWMgjIEWiCrf29UwznemkZff/d373ve2WEzVB3KV5iqde0cjVZofNZZI1rN2IbHEqRG3zvMLtExVPval0Yfq2rTCKSQ2nR4yqs3wUKuqmiG2Y1zBVZYI2hZQtHp2gYu8Avr09ek7p6+HhPh69J3Rd0rfqVZ/SX0yQl+WQG/MPWHuyZZ/XqMvUW9Tb1AfzD3GOq0aXRwL0IVJfZr6osZfp5c49RGkLT7CiZSz5V/9p/5KPU/Txp4MZONMBh9y7jFzu8ztcu4RfR36OvS1IbjVkL5Dvssr9/nC/W1zMuTUyFlrOElygvd4JudJm2cdkcckp0xOkOORukFknjCnSI4R4gT7t7j3vpbTjsgT5si5pnoYqGe1uto8f+VY5ATf7R0OZbGd3z3/zLWK4PRDnCw5n1+qbnhfLe73gfsY8D4t3mWP93iPA6ku/yMdfv+3/F7bvCuTvOud434Dys84LQ=="}},
+     "t_min": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "t_step": {"$f64": "4000000000000000", "repr": "2.0"},
+     "s_min": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_step": {"$f64": "4024000000000000", "repr": "10.0"},
+     "n_temp": 18,
+     "n_soc": 11,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+     "allowed_max_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+    },
+    "nominal_capacity_wh": null,
+    "full_charge_interval_days": null,
+    "full_charge_detect_percentage": 99
+   }
+  },
+  {
+   "label": "unknown",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {
+     "t_step": {"$f64": "4000000000000000", "repr": "2.0"},
+     "zeta": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "alpha": {"$f64": "4000000000000000", "repr": "2.0"}
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unknown battery profile options: ['alpha', 'zeta']"
+   }
+  },
+  {
+   "label": "bad step",
+   "args": {
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[1.0, 0.9, 0.8], [0.7, 0.6, 0.5], [0.4, 0.3, 0.2]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.95, 0.9]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 1.0], \"efficiency\": [0.96, 0.91]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}",
+    "options": {
+     "s_step": {"$f64": "bff0000000000000", "repr": "-1.0"}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "t_step and s_step must be positive"
+   }
+  }
+ ]
+}

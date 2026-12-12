@@ -1,0 +1,283 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/runtime/lookup_limit",
+ "function": "parity.targets.profileruntime:lookup_limit",
+ "description": "PrecomputedChargeDischargeLimitMap.lookup of single points: NaN queries (round raises), a step of zero, a grid smaller than its counts, negative counts.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [6, 9], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD+CS0O7OpvsPySd0t4vyv4/QkMS13rj6j86eYoF77H+P2YAMV9zNOM/M4DJ8alK/j9jr07fNjL8Pyj9JgOX5eI/YtFH+W6I+z9uP9AVz/j4PxwvxhLnc/w/IOah2U7LqD+wymnMxTD5P74WRsX4heE/XoSQ4vdr6z9NxGm7RQ/yPzDmBKrVYtY/AAAAAAAA+H/Me1HBGDjxP5pEJgvlnO0/MeQPKLre/j/skSuDdLHoP+isPauYwOI/eNcx5alyxz9kYZeFDLL1P0JaIhladfI/0Gp4zoNdwD9GStJdIVP2P6Afl4GYFe8/+rkMnBsg7D/SEvpHteriP2gc0XBjxek/vLcFYg787j/3QRyUBUD+Py44+ZUAYOQ/7No/QKmq+T8HNUWunObzP4oSBZ3LSOY/cPbtalOqxj+w9QZQdsTWP269VTvfVvY/RAWVv7hm0z+3yUBUVvb3P7C9fe5q8fU/mUqiJbjj/D++AzBdiXT5P2996q65dPM/EllAD+Ui8z+wrjaK19PBPw4OqjnNIuE/"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 4], "order": "strided", "strides": [72, 8], "b64": "MNxiVrMQ2z/k4JWp/732P+BKQl/N56A/SCp74nDWzD8zgMnxqUr+P2OvTt82Mvw/KP0mA5fl4j9i0Uf5boj7P16EkOL3a+s/TcRpu0UP8j8w5gSq1WLWPwAAAAAAAPh/"}}
+ },
+ "calls": [
+  {
+   "label": "inside",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": {"$f64": "3ff2755a19225a42", "repr": "1.1536503774456297"}
+  },
+  {
+   "label": "NaN temperature",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "NaN SOC",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "0000000000000000", "repr": "0.0"},
+    "soc": {"$f64": "7ff8000000000000", "repr": "nan"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "NaN temperature below cutoff",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": {"$f64": "3ff0000000000000", "repr": "1.0"},
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "cannot convert float NaN to integer"
+   }
+  },
+  {
+   "label": "NaN cell with fill",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": {"$f64": "4008000000000000", "repr": "3.0"},
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "bffe666666666666", "repr": "-1.9"},
+    "soc": {"$f64": "4042600000000000", "repr": "36.75"}
+   },
+   "result": {"$f64": "4008000000000000", "repr": "3.0"}
+  },
+  {
+   "label": "zero step",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "raises": {
+    "type": "ZeroDivisionError",
+    "message": "float division by zero"
+   }
+  },
+  {
+   "label": "zero step outside",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "0000000000000000", "repr": "0.0"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "c014000000000000", "repr": "-5.0"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": null
+  },
+  {
+   "label": "grid smaller than counts",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s1"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "4010000000000000", "repr": "4.0"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": null
+  },
+  {
+   "label": "SOC beyond the grid",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s1"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
+    "soc": {"$f64": "404e000000000000", "repr": "60.0"}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 1 with size 4"
+   }
+  },
+  {
+   "label": "zero counts",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "3ffb333333333333", "repr": "1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 0,
+     "n_soc": 0,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "c015333333333333", "repr": "-5.3"},
+    "soc": {"$f64": "4002000000000000", "repr": "2.25"}
+   },
+   "result": null
+  },
+  {
+   "label": "negative step",
+   "args": {
+    "map_fields": {
+     "grid": {"$shared": "s0"},
+     "t_min": {"$f64": "c015333333333333", "repr": "-5.3"},
+     "t_step": {"$f64": "bffb333333333333", "repr": "-1.7"},
+     "s_min": {"$f64": "4002000000000000", "repr": "2.25"},
+     "s_step": {"$f64": "4027000000000000", "repr": "11.5"},
+     "n_temp": 6,
+     "n_soc": 9,
+     "fill": null,
+     "allowed_min_degC": null,
+     "allowed_max_degC": null
+    },
+    "temperature": {"$f64": "c018000000000000", "repr": "-6.0"},
+    "soc": {"$f64": "403e000000000000", "repr": "30.0"}
+   },
+   "result": null
+  }
+ ]
+}
