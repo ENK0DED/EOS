@@ -871,6 +871,22 @@ def expanduser(path: str, home: str) -> str:
         return str(Path(path).expanduser())
 
 
+def path_checks(files: dict[str, bytes], unreadable: list[str], name: str) -> dict[str, Any]:
+    """``Path(name).exists()``, ``is_file()`` and ``is_dir()`` in a temporary working folder.
+
+    Each is the bool or the exception raised, as ``[class, message]``.
+    """
+    with world([], files, unreadable):
+        path = Path(name)
+        result: dict[str, Any] = {}
+        for check in ("exists", "is_file", "is_dir"):
+            try:
+                result[check] = getattr(path, check)()
+            except Exception as error:
+                result[check] = [type(error).__name__, str(error)]
+        return result
+
+
 def _codec_names() -> list[str]:
     """Each alias of ``encodings.aliases`` and each module of the ``encodings`` package."""
     modules = {module.name for module in pkgutil.iter_modules(encodings.__path__)}
@@ -1493,6 +1509,18 @@ def record() -> list[Case]:
     ]:  # fmt: skip
         for path in ["~", "~/", "~/file", "~/a/b", "/abs", "rel", "./~"]:
             expansions.call(f"{path!r} with HOME={home!r}", path, home)
+    checks = Case(
+        "settings/sources/fs/path_checks",
+        path_checks,
+        "Path.exists(), is_file() and is_dir() of pathlib 3.13: a folder, a file, a name "
+        "below a file or below a folder that cannot be entered, NUL, a name too long.",
+    )
+    tree = {"d/f": b"x", "closed/x": b"x"}
+    for name in [
+        "d", "d/", "d/f", "d/f/", "d/f/x", "closed", "closed/x", "closed/missing", "missing",
+        "", ".", "a\x00b", "x" * 300, "d/" + "x" * 300,
+    ]:  # fmt: skip
+        checks.call(repr(name), tree, ["closed"], name)
     constructs = Case(
         "settings/sources/construct",
         construct,
@@ -1559,6 +1587,7 @@ def record() -> list[Case]:
         deep_constructs,
         constructs,
         expansions,
+        checks,
         encoding_names,
         json_loads,
         hashes,

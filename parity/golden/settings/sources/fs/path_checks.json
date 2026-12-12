@@ -1,0 +1,268 @@
+{
+ "format": "eos-golden/3",
+ "case": "settings/sources/fs/path_checks",
+ "function": "parity.targets.settingssources:path_checks",
+ "description": "Path.exists(), is_file() and is_dir() of pathlib 3.13: a folder, a file, a name below a file or below a folder that cannot be entered, NUL, a name too long.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'d'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d"
+   },
+   "result": {
+    "exists": true,
+    "is_file": false,
+    "is_dir": true
+   }
+  },
+  {
+   "label": "'d/'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d/"
+   },
+   "result": {
+    "exists": true,
+    "is_file": false,
+    "is_dir": true
+   }
+  },
+  {
+   "label": "'d/f'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d/f"
+   },
+   "result": {
+    "exists": true,
+    "is_file": true,
+    "is_dir": false
+   }
+  },
+  {
+   "label": "'d/f/'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d/f/"
+   },
+   "result": {
+    "exists": true,
+    "is_file": true,
+    "is_dir": false
+   }
+  },
+  {
+   "label": "'d/f/x'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d/f/x"
+   },
+   "result": {
+    "exists": false,
+    "is_file": false,
+    "is_dir": false
+   }
+  },
+  {
+   "label": "'closed'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "closed"
+   },
+   "result": {
+    "exists": true,
+    "is_file": false,
+    "is_dir": true
+   }
+  },
+  {
+   "label": "'closed/x'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "closed/x"
+   },
+   "result": {
+    "exists": ["PermissionError", "[Errno 13] Permission denied: 'closed/x'"],
+    "is_file": ["PermissionError", "[Errno 13] Permission denied: 'closed/x'"],
+    "is_dir": ["PermissionError", "[Errno 13] Permission denied: 'closed/x'"]
+   }
+  },
+  {
+   "label": "'closed/missing'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "closed/missing"
+   },
+   "result": {
+    "exists": ["PermissionError", "[Errno 13] Permission denied: 'closed/missing'"],
+    "is_file": ["PermissionError", "[Errno 13] Permission denied: 'closed/missing'"],
+    "is_dir": ["PermissionError", "[Errno 13] Permission denied: 'closed/missing'"]
+   }
+  },
+  {
+   "label": "'missing'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "missing"
+   },
+   "result": {
+    "exists": false,
+    "is_file": false,
+    "is_dir": false
+   }
+  },
+  {
+   "label": "''",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": ""
+   },
+   "result": {
+    "exists": true,
+    "is_file": false,
+    "is_dir": true
+   }
+  },
+  {
+   "label": "'.'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "."
+   },
+   "result": {
+    "exists": true,
+    "is_file": false,
+    "is_dir": true
+   }
+  },
+  {
+   "label": "'a\\x00b'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "a\u0000b"
+   },
+   "result": {
+    "exists": false,
+    "is_file": false,
+    "is_dir": false
+   }
+  },
+  {
+   "label": "'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": {
+    "exists": ["OSError", "[Errno 36] File name too long: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"],
+    "is_file": ["OSError", "[Errno 36] File name too long: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"],
+    "is_dir": ["OSError", "[Errno 36] File name too long: 'xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"]
+   }
+  },
+  {
+   "label": "'d/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'",
+   "args": {
+    "files": {
+     "d/f": {"$bytes": "eA=="},
+     "closed/x": {"$bytes": "eA=="}
+    },
+    "unreadable": ["closed"],
+    "name": "d/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   },
+   "result": {
+    "exists": ["OSError", "[Errno 36] File name too long: 'd/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"],
+    "is_file": ["OSError", "[Errno 36] File name too long: 'd/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"],
+    "is_dir": ["OSError", "[Errno 36] File name too long: 'd/xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'"]
+   }
+  }
+ ]
+}

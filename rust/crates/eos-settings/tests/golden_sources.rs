@@ -25,7 +25,7 @@ use eos_settings::json::{self, JsonConfigSettingsSource, JsonFiles};
 use eos_settings::settings::{
     self, BuiltinSources, CustomiseFn, InitArgs, Inputs, SettingsClass, Source,
 };
-use eos_settings::{deep, pyjson, pyset};
+use eos_settings::{deep, fs, pyjson, pyset};
 
 /// The models and settings classes of the target.
 struct Classes {
@@ -1306,6 +1306,43 @@ fn expanduser() -> Result<(), Error> {
             Ok(expanded) => call.compare_result(Golden::Str(expanded)),
             Err(error) => call.compare_raised(&error),
         });
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `exists`, `is_file` and `is_dir` of module `fs` on a name of `Path(name)`, in a world
+/// with a file below a folder and a folder that cannot be entered.
+#[test]
+fn path_checks() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("settings/sources/fs/path_checks")?.calls {
+        let world = World::new(map_arg(call, "files")?, call.arg("unreadable")?.as_list()?)?;
+        let name = PathObject::new(call.arg("name")?.as_str()?, true).text;
+        let path = world.root.join(&name);
+        let shown = std::ffi::OsStr::new(&name);
+        let checks: [(
+            &str,
+            fn(&Path, &std::ffi::OsStr) -> Result<bool, SettingsError>,
+        ); 3] = [
+            ("exists", fs::exists),
+            ("is_file", fs::is_file),
+            ("is_dir", fs::is_dir),
+        ];
+        let mut result = Map::new();
+        for (check, function) in checks {
+            let outcome = match function(&path, shown) {
+                Ok(answer) => Golden::Bool(answer),
+                Err(SettingsError::Py(error)) => Golden::List(vec![
+                    Golden::Str(error.class.into()),
+                    Golden::Str(error.message),
+                ]),
+                Err(other) => return Err(Error::Value(other.to_string())),
+            };
+            result.insert(check.to_owned(), outcome);
+        }
+        drop(world);
+        report.add(call.compare_result(Golden::Map(result)));
     }
     report.finish();
     Ok(())
