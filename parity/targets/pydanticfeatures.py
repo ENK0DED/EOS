@@ -361,6 +361,26 @@ class AliasesByName(BaseModel):
     choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
 
 
+class AliasesForbid(BaseModel):
+    """The same fields with ``extra="forbid"``: a key that loses to a better alias is extra."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    from_: int = Field(default=0, alias="from")
+    target: int = Field(default=0, validation_alias="to", serialization_alias="destination")
+    choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
+
+
+class AliasesAllow(BaseModel):
+    """The same fields with ``extra="allow"`` and ``populate_by_name=True``."""
+
+    model_config = ConfigDict(extra="allow", populate_by_name=True)
+
+    from_: int = Field(default=0, alias="from")
+    target: int = Field(default=0, validation_alias="to", serialization_alias="destination")
+    choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
+
+
 class Excluded(BaseModel):
     """A field with ``exclude=True`` and a frozen field."""
 
@@ -683,7 +703,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, Tagged, Containers, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        AliasesByName, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
+        AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, Frozen, Assigned,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
     )
@@ -1242,6 +1262,22 @@ def record() -> list[Case]:
         _calls(
             fields, model, [("json from", '{"from": 3, "to": 4, "pv_forecast_wh": 5}')], ("json",)
         )
+    conflicts = [
+        ("both orders 1", '{"pv_wh": 1, "pv_forecast_wh": 2}'),
+        ("both orders 2", '{"pv_forecast_wh": 2, "pv_wh": 1}'),
+        ("losing invalid", '{"pv_wh": 1, "pv_forecast_wh": "x"}'),
+        ("winning invalid", '{"pv_forecast_wh": 2, "pv_wh": "x"}'),
+        ("name and alias", '{"choice": 3, "pv_forecast_wh": 2}'),
+        ("alias and name", '{"pv_wh": 1, "choice": 3}'),
+        ("name only", '{"choice": 3}'),
+        ("from twice", '{"from": 1, "from_": 2, "from": 3}'),
+        ("repeated alias", '{"pv_forecast_wh": 2, "pv_wh": 1, "pv_forecast_wh": 4}'),
+        ("with an error", '{"to": "x", "pv_forecast_wh": 2, "pv_wh": 1, "zz": 0}'),
+    ]
+    for model in ("Aliases", "AliasesByName", "AliasesForbid", "AliasesAllow"):
+        _calls(fields, model, conflicts, ("json",))
+    _calls(fields, "AliasesForbid", [(repr(v), v) for v in alias_inputs])
+    _calls(fields, "AliasesAllow", [(repr(v), v) for v in alias_inputs])
     extra_inputs = [{"a": 1}, {"a": 1, "c": 2}, {"c": 3, "a": "x", "d": [1]}, {1: 2}, {"b": None}]
     for model in ("ExtraForbid", "ExtraIgnore", "ExtraAllow"):
         _calls(fields, model, [(repr(v), v) for v in extra_inputs])

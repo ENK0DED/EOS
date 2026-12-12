@@ -8,7 +8,7 @@ use crate::errors::{
     ErrorKind, InputType, LineError, LocItem, ValError, ValResult, ValidationError,
 };
 use crate::json::{JsonValue, parse};
-use crate::schema::{Default, Extra, ModelClass, ModelValidatorFn};
+use crate::schema::{Default, Extra, ModelClass, ModelField, ModelValidatorFn};
 use crate::validate::{Exactness, Handler, Input, State, json_to_value, validate};
 use crate::value::{Dict, ModelInstance, PyErrorValue, Value};
 
@@ -222,6 +222,52 @@ enum Mapping<'a> {
     Json(&'a [(String, JsonValue)]),
 }
 
+/// The priority of a key among the lookup keys of a field (`LookupFieldPriority`): an alias
+/// with its index, or the field name, which ranks below every alias when the field has
+/// any (`LookupType::Name`) and stands alone otherwise (`LookupType::Both`).
+#[derive(Debug, Clone, Copy)]
+enum LookupPriority {
+    Alias(usize),
+    Name,
+    Both,
+}
+
+impl LookupPriority {
+    fn of(field: &ModelField, position: usize) -> Self {
+        if !field.lookup_has_alias {
+            Self::Both
+        } else if field.lookup.get(position) == Some(&field.name)
+            && position + 1 == field.lookup.len()
+        {
+            // populate_by_name: the name after the aliases.
+            Self::Name
+        } else {
+            Self::Alias(position)
+        }
+    }
+
+    /// `is_higher_priority_than`.
+    fn is_higher_than(self, other: Self) -> bool {
+        match (self, other) {
+            (Self::Name, _) => false,
+            (_, Self::Name) => true,
+            (Self::Alias(a), Self::Alias(b)) => a < b,
+            (Self::Both, Self::Alias(b)) => 0 < b,
+            (Self::Alias(_) | Self::Both, Self::Both) => false,
+        }
+    }
+
+    /// `is_maximum_priority_for_lookup_type` with validation by alias (and by name with
+    /// `populate_by_name`).
+    fn is_maximum(self) -> bool {
+        match self {
+            Self::Both => true,
+            Self::Alias(index) => index == 0,
+            Self::Name => false,
+        }
+    }
+}
+
 /// `ModelFieldsValidator.validate`.
 #[allow(clippy::too_many_lines, reason = "one function in pydantic-core")]
 fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Fields> {
@@ -245,30 +291,49 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
     let mut fields_set_count = 0;
     let mut used_keys: Vec<String> = Vec::new();
 
-    // JSON: one pass over the keys; for each field the value of its best key, the later
-    // of equal keys (`is_higher_priority_than`), and the other keys as possible extras.
+    // JSON: one pass over the keys (`validate_json_by_iteration`). A key is offered to every
+    // field it names; a field keeps it unless its current key has a higher priority
+    // (`offer_field_input`). A key stays a possible extra unless a field kept it as its
+    // highest-priority key (`is_maximum_priority_for_lookup_type`); after the pass the key
+    // each field uses is marked consumed. Possible extras keep the position of their first
+    // occurrence and the value of their last.
+    let model_has_alias = class.fields.iter().any(|f| f.lookup_has_alias);
     let mut json_found: Vec<Option<(usize, &str, &JsonValue)>> = vec![None; class.fields.len()];
-    let mut json_extra: Vec<(&str, &JsonValue)> = Vec::new();
+    let mut json_extra: Vec<(&str, &JsonValue, bool)> = Vec::new();
     if let Mapping::Json(pairs) = &mapping {
         for (key, value) in *pairs {
-            let mut matched = false;
+            let mut might_be_extra = true;
             for (index, field) in class.fields.iter().enumerate() {
-                if let Some(priority) = field.lookup.iter().position(|k| k == key) {
-                    matched = true;
-                    let better = match json_found[index] {
-                        None => true,
-                        Some((current, _, _)) => priority <= current,
-                    };
-                    if better {
-                        json_found[index] = Some((priority, key.as_str(), value));
+                let Some(position) = field.lookup.iter().position(|k| k == key) else {
+                    continue;
+                };
+                let priority = LookupPriority::of(field, position);
+                let offered = match json_found[index] {
+                    Some((current, _, _)) => {
+                        !LookupPriority::of(field, current).is_higher_than(priority)
+                    }
+                    None => true,
+                };
+                if offered {
+                    json_found[index] = Some((position, key.as_str(), value));
+                    if !model_has_alias || priority.is_maximum() {
+                        might_be_extra = false;
                     }
                 }
             }
-            if !matched {
-                match json_extra.iter_mut().find(|(k, _)| *k == key) {
-                    Some(entry) => entry.1 = value,
-                    None => json_extra.push((key.as_str(), value)),
+            if might_be_extra {
+                match json_extra.iter_mut().find(|(k, _, _)| *k == key) {
+                    Some(entry) => {
+                        entry.1 = value;
+                        entry.2 = false;
+                    }
+                    None => json_extra.push((key.as_str(), value, false)),
                 }
+            }
+        }
+        for (_, key, _) in json_found.iter().flatten() {
+            if let Some(entry) = json_extra.iter_mut().find(|(k, _, _)| k == key) {
+                entry.2 = true;
             }
         }
     }
@@ -390,7 +455,7 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                 }
             }
             Mapping::Json(_) => {
-                for (key, value) in &json_extra {
+                for (key, value, _) in json_extra.iter().filter(|(_, _, consumed)| !consumed) {
                     handle(key, json_to_value(value), &mut errors, &mut fields_set);
                 }
             }

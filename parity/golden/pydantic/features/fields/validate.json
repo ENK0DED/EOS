@@ -912,6 +912,1844 @@
    }
   },
   {
+   "label": "Aliases json both orders 1",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json both orders 2",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json losing invalid",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json winning invalid",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Aliases",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for Aliases\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "Aliases json name and alias",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"choice\": 3, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=2.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json alias and name",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_wh\": 1, \"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json name only",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json from twice",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"from\": 1, \"from_\": 2, \"from\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=3, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 3,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json repeated alias",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1, \"pv_forecast_wh\": 4}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "Aliases(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "Aliases",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "Aliases json with an error",
+   "args": {
+    "model": "Aliases",
+    "data": "{\"to\": \"x\", \"pv_forecast_wh\": 2, \"pv_wh\": 1, \"zz\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "Aliases",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "to"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for Aliases\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json both orders 1",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json both orders 2",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json losing invalid",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json winning invalid",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesByName",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesByName\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json name and alias",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"choice\": 3, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=2.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json alias and name",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_wh\": 1, \"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json name only",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=3.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json from twice",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"from\": 1, \"from_\": 2, \"from\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=3, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 3,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json repeated alias",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1, \"pv_forecast_wh\": 4}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesByName(from_=0, target=0, choice=1.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesByName",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesByName json with an error",
+   "args": {
+    "model": "AliasesByName",
+    "data": "{\"to\": \"x\", \"pv_forecast_wh\": 2, \"pv_wh\": 1, \"zz\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesByName",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "to"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesByName\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json both orders 1",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json both orders 2",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json losing invalid",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json winning invalid",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for AliasesForbid\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json name and alias",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"choice\": 3, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "choice"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json alias and name",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_wh\": 1, \"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "choice"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json name only",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "choice"],
+       "msg": "Extra inputs are not permitted",
+       "input": 3,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json from twice",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"from\": 1, \"from_\": 2, \"from\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "from_"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json repeated alias",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1, \"pv_forecast_wh\": 4}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 4,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=4, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":4,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid json with an error",
+   "args": {
+    "model": "AliasesForbid",
+    "data": "{\"to\": \"x\", \"pv_forecast_wh\": 2, \"pv_wh\": 1, \"zz\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "to"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "zz"],
+       "msg": "Extra inputs are not permitted",
+       "input": 0,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "3 validation errors for AliasesForbid\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden\nzz\n  Extra inputs are not permitted [type=extra_forbidden, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"},{\"type\":\"extra_forbidden\",\"loc\":[\"zz\"],\"msg\":\"Extra inputs are not permitted\",\"input\":0,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json both orders 1",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)",
+     "fields_set": ["choice", "pv_forecast_wh"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice", "pv_forecast_wh"],
+      {
+       "pv_forecast_wh": 2
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "pv_forecast_wh": 2
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json both orders 2",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=2)",
+     "fields_set": ["choice", "pv_forecast_wh"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice", "pv_forecast_wh"],
+      {
+       "pv_forecast_wh": 2
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "pv_forecast_wh": 2
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json losing invalid",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_wh\": 1, \"pv_forecast_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh='x')",
+     "fields_set": ["choice", "pv_forecast_wh"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice", "pv_forecast_wh"],
+      {
+       "pv_forecast_wh": "x"
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "pv_forecast_wh": "x"
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":\"x\"}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json winning invalid",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesAllow\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json name and alias",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"choice\": 3, \"pv_forecast_wh\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=2.0, choice=3)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4000000000000000", "repr": "2.0"}
+      },
+      ["choice"],
+      {
+       "choice": 3
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": 3
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.0,\"choice\":3}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json alias and name",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_wh\": 1, \"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, choice=3)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice"],
+      {
+       "choice": 3
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": 3
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"choice\":3}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json name only",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"choice\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=3.0)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+      },
+      ["choice"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4008000000000000", "repr": "3.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json from twice",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"from\": 1, \"from_\": 2, \"from\": 3}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=3, target=0, choice=0.0, from_=2)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 3,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      {
+       "from_": 2
+      }
+     ],
+     "dump": {
+      "from_": 2,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":3,\"target\":0,\"choice\":0.0,\"from_\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json repeated alias",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"pv_forecast_wh\": 2, \"pv_wh\": 1, \"pv_forecast_wh\": 4}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.0, pv_forecast_wh=4)",
+     "fields_set": ["choice", "pv_forecast_wh"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["choice", "pv_forecast_wh"],
+      {
+       "pv_forecast_wh": 4
+      }
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "pv_forecast_wh": 4
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.0,\"pv_forecast_wh\":4}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow json with an error",
+   "args": {
+    "model": "AliasesAllow",
+    "data": "{\"to\": \"x\", \"pv_forecast_wh\": 2, \"pv_wh\": 1, \"zz\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "to"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesAllow\nto\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": "[{\"type\":\"int_parsing\",\"loc\":[\"to\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesForbid(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "AliasesForbid",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'from': 1}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "from": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesForbid(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesForbid",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      null
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'from_': 1}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "from_": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "from_"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'from': 1, 'from_': 2}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "from": 1,
+     "from_": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "from_"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nfrom_\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"from_\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'to': 2}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "to": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesForbid(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "AliasesForbid",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'target': 2}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "target": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "target"],
+       "msg": "Extra inputs are not permitted",
+       "input": 2,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\ntarget\n  Extra inputs are not permitted [type=extra_forbidden, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"target\"],\"msg\":\"Extra inputs are not permitted\",\"input\":2,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'pv_wh': 1.5}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "pv_wh": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesForbid(from_=0, target=0, choice=1.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesForbid",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'pv_forecast_wh': 2.5}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "pv_forecast_wh": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesForbid(from_=0, target=0, choice=2.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesForbid",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["choice"],
+      null
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'choice': 3.5}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "choice"],
+       "msg": "Extra inputs are not permitted",
+       "input": {"$f64": "400c000000000000", "repr": "3.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for AliasesForbid\nchoice\n  Extra inputs are not permitted [type=extra_forbidden, input_value=3.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"extra_forbidden\",\"loc\":[\"choice\"],\"msg\":\"Extra inputs are not permitted\",\"input\":3.5,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesForbid python {'pv_wh': 'x', 'pv_forecast_wh': 1}",
+   "args": {
+    "model": "AliasesForbid",
+    "data": {
+     "pv_wh": "x",
+     "pv_forecast_wh": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesForbid",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      },
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "pv_forecast_wh"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "2 validation errors for AliasesForbid\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing\npv_forecast_wh\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"},{\"type\":\"extra_forbidden\",\"loc\":[\"pv_forecast_wh\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=0.0)",
+     "fields_set": [],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      [],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'from': 1}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "from": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      {}
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'from_': 1}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "from_": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=1, target=0, choice=0.0)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      {}
+     ],
+     "dump": {
+      "from_": 1,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'from': 1, 'from_': 2}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "from": 1,
+     "from_": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=1, target=0, choice=0.0, from_=2)",
+     "fields_set": ["from_"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 1,
+       "target": 0,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["from_"],
+      {
+       "from_": 2
+      }
+     ],
+     "dump": {
+      "from_": 2,
+      "target": 0,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":1,\"target\":0,\"choice\":0.0,\"from_\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'to': 2}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "to": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'target': 2}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "target": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=2, choice=0.0)",
+     "fields_set": ["target"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 2,
+       "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+      },
+      ["target"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 2,
+      "choice": {"$f64": "0000000000000000", "repr": "0.0"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":2,\"choice\":0.0}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'pv_wh': 1.5}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "pv_wh": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=1.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+      },
+      ["choice"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'pv_forecast_wh': 2.5}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "pv_forecast_wh": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=2.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["choice"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "4004000000000000", "repr": "2.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":2.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'choice': 3.5}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": "AliasesAllow(from_=0, target=0, choice=3.5)",
+     "fields_set": ["choice"],
+     "value": [
+      "model",
+      "AliasesAllow",
+      {
+       "from_": 0,
+       "target": 0,
+       "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+      },
+      ["choice"],
+      {}
+     ],
+     "dump": {
+      "from_": 0,
+      "target": 0,
+      "choice": {"$f64": "400c000000000000", "repr": "3.5"}
+     },
+     "dump_json": "{\"from_\":0,\"target\":0,\"choice\":3.5}"
+    }
+   }
+  },
+  {
+   "label": "AliasesAllow python {'pv_wh': 'x', 'pv_forecast_wh': 1}",
+   "args": {
+    "model": "AliasesAllow",
+    "data": {
+     "pv_wh": "x",
+     "pv_forecast_wh": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasesAllow",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "float_parsing",
+       "loc": ["tuple", "pv_wh"],
+       "msg": "Input should be a valid number, unable to parse string as a number",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/float_parsing"
+      }
+     ],
+     "str": "1 validation error for AliasesAllow\npv_wh\n  Input should be a valid number, unable to parse string as a number [type=float_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_parsing",
+     "json": "[{\"type\":\"float_parsing\",\"loc\":[\"pv_wh\"],\"msg\":\"Input should be a valid number, unable to parse string as a number\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_parsing\"}]"
+    }
+   }
+  },
+  {
    "label": "ExtraForbid python {'a': 1}",
    "args": {
     "model": "ExtraForbid",

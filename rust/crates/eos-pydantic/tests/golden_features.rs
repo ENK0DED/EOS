@@ -433,6 +433,21 @@ fn registry() -> &'static Registry {
                 ..Config::default()
             },
         );
+        let aliases_forbid = aliases(
+            "AliasesForbid",
+            Config {
+                extra: Extra::Forbid,
+                ..Config::default()
+            },
+        );
+        let aliases_allow = aliases(
+            "AliasesAllow",
+            Config {
+                extra: Extra::Allow,
+                populate_by_name: true,
+                ..Config::default()
+            },
+        );
         let excluded = ModelBuilder::new("Excluded")
             .config(Config {
                 validate_assignment: true,
@@ -870,6 +885,8 @@ fn registry() -> &'static Registry {
             &defaults,
             &aliases_plain,
             &aliases_by_name,
+            &aliases_forbid,
+            &aliases_allow,
             &excluded,
             &extra_forbid,
             &extra_ignore,
