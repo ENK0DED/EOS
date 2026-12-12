@@ -1474,7 +1474,8 @@ impl<'a> Objective<'a> {
     /// Bounds sales at each shared level using the power of each physical inverter pair.
     ///
     /// Port of `objective.py:Objective._export_capacity_by_rate_wh`: a dict by level, so
-    /// equal levels are one entry (the first level, the value of the last).
+    /// equal levels are one entry (the first level, the value of the last); every NaN level
+    /// is an entry.
     fn export_capacity_by_rate_wh(&self, rates: &[f64]) -> Result<ExportBounds, Error> {
         let problem = self.problem;
         if !problem.direct_marketing || rates.is_empty() {
@@ -1508,12 +1509,10 @@ impl<'a> Objective<'a> {
             // An empty sum is the int 0 in the reference; a problem with batteries always
             // has an inverter of a battery.
             let value = py::sum(&energies);
-            if rate.is_nan() && bounds.iter().any(|(key, _)| key.is_nan()) {
-                return Err(Error::undefined(
-                    "two NaN export levels: whether they are one key of a dict depends on \
-                     whether they are the same float object",
-                ));
-            }
+            // A NaN is a key of its own: two NaN levels are one key of the dict if they are
+            // the same float object, two otherwise. Both give the same curve: their
+            // capacities are equal, so a second entry does not change the maximum, and
+            // `tail_actions` drops NaN levels, so no action looks one up.
             match bounds.iter_mut().find(|(key, _)| *key == rate) {
                 Some(entry) => entry.1 = value,
                 None => bounds.push((rate, value)),

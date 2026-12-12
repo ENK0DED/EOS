@@ -1,7 +1,7 @@
 //! Inputs for which the reference has no result of its own. Its compiled code reads
 //! outside an array, and what it finds there is whatever the process has in that place;
-//! or a result depends on whether two NaN floats are the same Python object (a key of a
-//! dict, an item of a tuple that `==` compares). The port names the cause instead
+//! or a result depends on whether two NaN floats are the same Python object (items of
+//! tuples that `==` compares). The port names the cause instead
 //! (`Undefined`), and never panics.
 //!
 //! These calls are not recorded: Python returns another value from run to run. Their
@@ -14,7 +14,6 @@ mod support;
 use eos_kernel::simulate::simulate;
 use eos_numeric::NdArray;
 use eos_objective::Error;
-use eos_objective::objective::Objective;
 use eos_objective::objective::thermal_comfort_cost;
 use eos_objective::terminalvalue::{combine_batteries, interpolate};
 use eos_parity::Value;
@@ -86,27 +85,6 @@ fn evaluate_from_the_last_slot_reads_the_empty_run_for_an_earlier_deadline()
     let result = simulate(problem, &plan, slots, Some(&full.final_soc_wh), None, None)
         .expect("a run of no slot");
     assert_undefined(objective.evaluate(&plan, &result, None), "soc_pct[3, 0, 0]");
-    Ok(())
-}
-
-/// Two NaN export levels of the lookahead are keys of a dict: one key if they are the same
-/// float object, two otherwise.
-#[test]
-fn two_nan_export_levels_are_undefined() -> Result<(), eos_parity::Error> {
-    let mut setups = Setups::load()?;
-    let mut settings = setups
-        .settings("many+tail", "lookahead")?
-        .expect("settings of a lookahead");
-    settings.terminal_value.tail_export_rates = vec![f64::NAN, 1.0, f64::NAN];
-    let problem = setups.problem("many+tail")?;
-    assert!(
-        problem.direct_marketing,
-        "the levels count with direct marketing only"
-    );
-    assert_undefined_by(
-        Objective::new(problem, Some(settings)).map(|_| ()),
-        "two NaN export levels",
-    );
     Ok(())
 }
 

@@ -351,7 +351,7 @@ def _setups_cases() -> list[Case]:
         "The settings of objectivescenarios for each setup of the objective cases, and the "
         "ones the constructor refuses.",
     )
-    for problem_name, settings_name in (*osc.SETUPS, *osc.REFUSED):
+    for problem_name, settings_name in (*osc.SETUPS, *osc.CONSTRUCTED, *osc.REFUSED):
         chosen.call(f"{problem_name}: {settings_name}", settings_name, problem_name)
     return [problems, chosen]
 
@@ -362,7 +362,7 @@ def _state_case() -> Case:
         objective_state,
         "What Objective.__init__ prepares for every setup, and its errors (one target too many).",
     )
-    for problem_name, settings_name in (*osc.SETUPS, *osc.REFUSED):
+    for problem_name, settings_name in (*osc.SETUPS, *osc.CONSTRUCTED, *osc.REFUSED):
         case.call(f"{problem_name}: {settings_name}", problem_name, settings_name)
     return case
 

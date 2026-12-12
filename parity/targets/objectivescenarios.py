@@ -150,6 +150,9 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
     - ``lookahead``: the curve refined over the tail, two charge and two export levels.
     - ``estimates``: lookahead with expected appliance loads of one value (broadcast).
     - ``exportzero``: lookahead whose export levels hold 0.0 and a repeated level.
+    - ``nanexport``, ``nanexports``: lookahead with export levels NaN, 1.0, NaN: the two NaN
+      the same float object (one key of the dict of export capacities), or two objects (two
+      keys).
     - ``targets``: random vehicle, full charge and reserve targets for every device.
     - ``thermal``: prices of the thermal devices and a scaled end value of the heat.
     - ``mode``: a mode that is no ``Literal`` value (``"auto"``), which is not ``"AUTO"``.
@@ -174,6 +177,14 @@ def settings(name: str, problem_name: str) -> Optional[ObjectiveSettings]:
         return ObjectiveSettings(TerminalValueSettings(mode="AUTO", window_slots=20), **rough)
     if name == "mode":
         return ObjectiveSettings(TerminalValueSettings(mode="auto", fixed_price_per_wh=fixed))  # type: ignore[arg-type]
+    if name in ("nanexport", "nanexports"):
+        shared = float("nan")
+        rates = (shared, 1.0, shared if name == "nanexport" else float("nan"))
+        lookahead = settings("lookahead", problem_name)
+        if lookahead is None:
+            raise KeyError("lookahead")
+        terminal = replace(lookahead.terminal_value, tail_export_rates=rates)
+        return replace(lookahead, terminal_value=terminal)
     if name in ("lookahead", "estimates", "exportzero"):
         terminal = TerminalValueSettings(
             mode="AUTO",
@@ -238,6 +249,12 @@ SETUPS = (
     ("moment", "targets"),
     ("flat", "default"),
     ("nothing", "default"),
+)
+
+# Setups only the cases of the constructor record (``settings``, ``objective_state``).
+CONSTRUCTED = (
+    ("many+tail", "nanexport"),
+    ("many+tail", "nanexports"),
 )
 
 # Settings an objective refuses.
