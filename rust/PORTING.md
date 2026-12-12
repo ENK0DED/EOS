@@ -5632,6 +5632,16 @@ child process (`tests/child`), and so do the tests `deepest_json` (9998 levels, 
 `Drop` of a `Value` still recurses: about 20,000 levels of dicts fit a 2 MiB stack, so a
 caller that keeps deeper values drops them with `deep::drop_value`.
 
+**`RecursionError` of the Python walks: not emulated.** `deep_update` of pydantic,
+`_replace_env_none_type_values` of the environment source, and `_merge_settings` and
+`_keep_out_of_config_file` of `config.py` call themselves once per level of nested dicts,
+so Python raises `RecursionError: maximum recursion depth exceeded` once the levels and
+the frames of the caller pass `sys.getrecursionlimit()` (1000): two dicts nested 1,100
+levels deep raise in all three functions of `config.py` and pydantic called from a
+script, 400 levels do not. Where that limit lies depends on the caller, not on the input,
+so the port does not raise there: it returns the result Python returns below the limit,
+at any depth (`deep_merges`, `deepest_json`). `json.loads` keeps its own limit (above).
+
 **Left out.**
 - pydantic-settings: the CLI source, reading a dotenv file (EOS never sets `env_file` and
   no caller passes `_env_file`, so `DotEnvSettingsSource` returns `{}`; an `env_file` gives
