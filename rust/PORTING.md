@@ -3138,9 +3138,10 @@ columns from JSON (`day`, `bucket` labels, `members`).
 | `.to_csv` | 1 | `compression={"method": "gzip", "mtime": 0}` | `prediction/elecpriceresidualloaddata.py:171` |
 ## The home appliances (`eos-appliance`)
 
-Port of `devices/appliancemasks.py` and `devices/appliancehistory.py` (in full) on top of
-`eos-time`, `eos-timewindow` and `eos-numeric`. The golden cases are recorded by the
-targets `appliance_masks` and `appliance_history` (`parity/golden/appliance/`); the cases
+Port of `devices/appliancemasks.py`, `devices/appliancehistory.py` and
+`devices/appliancescheduling.py` (all three in full) on top of `eos-time`, `eos-timewindow`
+and `eos-numeric`. The golden cases are recorded by the targets `appliance_masks`,
+`appliance_history` and `appliance_scheduling` (`parity/golden/appliance/`); the cases
 with dates run with the zone data and the frozen clocks of the `datetimeutil` target.
 
 ### appliancemasks
@@ -3200,3 +3201,59 @@ run do not make a matching larger than the number of orders); the highest instea
 lowest free order in `_matching` (a maximum matching has one size); and a float
 comparison with the cycles added to the exact one (no float lies between an int and its
 nearest float).
+
+### appliancescheduling
+
+The settings model `HomeApplianceCommonSettings` belongs to `eos-devsettings`, which is not
+ported yet. The scheduling reads it through the trait `ApplianceSettings`, which that
+model will implement. Each method returns the attribute of the validated model:
+
+| Trait method | Attribute of `HomeApplianceCommonSettings` | What to know |
+|---|---|---|
+| `device_id() -> &str` | `device_id` | |
+| `schedule_mode() -> ScheduleMode` | `schedule_mode` (`ConsumerScheduleMode`) | `Once`, `Daily` |
+| `earliest_start_datetime() -> Option<&DateTime>` | `earliest_start_datetime` | As validated: `to_datetime` moves an aware value to the local zone, a naive one is read as local time. |
+| `deadline_datetime() -> Option<&DateTime>` | `deadline_datetime` | As validated, see above. |
+| `deadline_policy() -> DeadlinePolicy` | `deadline_policy` (`ConsumerDeadlinePolicy`) | `BestEffort`, `Strict` |
+| `effective_num_cycles() -> Result<i64, eos_timewindow::Error>` | the computed field `effective_num_cycles` | `cycle_time_windows.num_cycles()` when the cycle windows are set, else `num_cycles`. It raises for a window value that `int()` refuses (`OverflowError` for an infinity). |
+| `min_cycle_gap_h() -> i64` | `min_cycle_gap_h` | |
+| `time_windows() -> Option<&[TimeWindow]>` | `time_windows.windows`, `None` for `time_windows` `None` | An empty sequence is not `None`: shared windows that allow no run. |
+| `cycle_time_windows() -> Option<&[ValueTimeWindow]>` | `cycle_time_windows.windows`, `None` for `None` | The reference reads `windows if sequence else []`: an empty sequence is the same as `None`. |
+| `load_profile_power_w() -> Option<&[f64]>` | `load_profile_power_w` | The reference takes `[float(v) for v in ...]`. |
+| `load_profile_interval_seconds() -> Option<i64>` | `load_profile_interval_seconds` | |
+| `duration_h() -> Option<i64>` | `duration_h` | |
+| `consumption_wh() -> Option<i64>` | `consumption_wh` | |
+
+No function of the module waits for `eos-devsettings`: all of them take the settings
+through the trait. What waits is the model itself (its validators, its defaults and the
+attributes the scheduling does not read). The replay implements the trait with a struct of
+the descriptor's values (`tests/golden_scheduling.rs`); the recorder builds the model with
+`model_construct` from the same values and refuses a descriptor whose validated model
+differs (two descriptors that validation refuses are marked `unvalidated`: a flat load
+without a duration, an infinite cycle value). The logging of the reference is not ported;
+the argument of a message that can raise is still evaluated (the run end of the
+BEST_EFFORT warning).
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `resample_power_to_slot_energy` | the same, `Vec<f64>` | `int(np.ceil(total / slot - 1e-9))` slots, `seg_start // slot` as Python's float floor division, `out[j] +=` with numpy's index (a negative index counts from the end, one beyond raises `IndexError("index j is out of bounds for axis 0 with size n")`). The three `ValueError`s come in the order of the reference. | `appliance/scheduling/resample_power_to_slot_energy` |
+| `consumption_wh / duration_h`, `duration_h * 3600` | `py::true_div_int`, `i64` | The true division of two ints is correctly rounded (not the division of two floats). A product beyond 64 bits is a `NotImplementedError`. | `appliance/scheduling/appliance_times` "washer ..." |
+| `settings.load_profile_interval_seconds or self.slot_seconds` | `Some(s) if s != 0` | 0 counts as unset. | — (validation refuses 0) |
+| `ApplianceTimes(...)` | `ApplianceTimes::new`, the settings borrowed | `ValueError`s for a slot that is not finite and positive and for more completed than configured cycles, in this order, then the profile, then `np.zeros(total_slots)` ("negative dimensions are not allowed"). | `appliance_times` "slot of 0 h", "slot of NaN h", "too many completed cycles", "no flat duration", "negative slots", "infinite cycle value" |
+| `to_duration(f"{seconds} seconds")` | `to_duration` of the float's `repr` | The regex rules of the masks (no sign, no exponent) apply. The immediate start of slot 0 calls `to_duration(duration_seconds)` of the float, which is seconds. | `appliance_times`, `household` |
+| `slot0.timezone` | `AttributeError` for a `datetime.datetime`, `ValueError("The slot origin must have a timezone.")` without a zone | `in_timezone` of a `datetime.datetime` raises `AttributeError` too. | `appliance_times` "naive slot origin", "stdlib slot origin" |
+| `start.replace(hour=12, ...)`, `noon.subtract(days=offset)` (`_windows_allow_run`) | `p_replace`, `shift` | A `datetime.datetime` has `replace` but no `subtract`: the `AttributeError` comes with the first window, not without windows. The intervals are sorted as pairs of floats (they are finite). | `appliance/scheduling/windows_allow_run` |
+| `self.pinned_load[slot] += ...` | numpy's index | An observation before slot 0 gives a negative slot, which counts from the end of the array. | `appliance_times` "... observation before slot 0" |
+| `max(started.add(seconds=d), now)` | `now` only if it is later (`py_cmp`) | The first of equal values. | `appliance_times` "... started this slot" |
+| `{start.timestamp(): start for start in ...}` (`open_orders`) | a `Vec` of items found by `==` | One entry per time stamp, the last start in the place of the first. | `household` "dishwasher, the same start reported twice ..." |
+| `reported_ends: dict[float, float]` | the items of the dict (`Vec<(f64, f64)>`) | The caller builds them as the dict holds them; `get` is found by `==`. | `household` "dishwasher, one run, its end reported ..." |
+| `math.ceil(exact - 1e-9)`, `math.floor(exact + 1e-9)` (`_slot_offset`, deadline, pinned end) | `ceil_int` to `i64` | All slot numbers are `i64`; one beyond 64 bits is a `NotImplementedError`. | `appliance_times` "earliest ...", "best effort, missed" |
+| `1 << cycle`, `sum(1 << r.cycle for r in option)` | `u64` | More than 63 cycles are a `NotImplementedError`, as in the masks. | — |
+| `dict` by date or cycle, `setdefault` | `Vec`s in the order of the first insertion | `sorted(by_date.items())` sorts by date (the keys are unique, so the lists are never compared); `sorted(cycle_slots.items())` by cycle. | `household`, `household_sweep` |
+| `sorted(runs, key=_start_order)`, `itertools.combinations`, `min(options, key=...)` | stable `sort_by_key`, `combinations` in the order of itertools, the first of equal keys | The key of `min` is a sorted list of ints, compared as lists. | `household` "... strict False", `household_sweep` |
+| `alternative != ordered` | `ApplianceRun: PartialEq` | Dataclass equality, field by field. | `household` |
+| `bisect_left(run.allowed_starts, earliest)` | `partition_point(s < earliest)` | | `household` |
+| `run.allowed_starts[0]`, `[-1]` | `first()`, `last()` | The reference never builds a run without starts. A caller of the public `fitting_order` or `choose_orders` that passes one gets `i64::MIN` as its start where Python raises `IndexError`. | — |
+| `plan_appliance(model, ...)` | takes the `ApplianceTimes` by value; `AppliancePlanInput::model` is it | In Python the caller keeps the same object; after the call it is `planned.model`. `allowed_start_slots` leaves `deadline_relaxed` of the last cycle on it, as in Python. | `household` |
+| `estimate[a:b] += values[:c]` | `add_slice` with Python's slices | Both lengths are always `run_end - start`; numpy's broadcasting of other lengths (one value, or a `ValueError`) is a `NotImplementedError`. | `household` "tail", "whole" |
+| `ApplianceDoesNotFitError` (a `ValueError`) | `Error::DoesNotFit`, class `ApplianceDoesNotFitError` | | `appliance_times` "does not fit, ...", "strict, missed" |

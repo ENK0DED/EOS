@@ -55,7 +55,7 @@ fn no_attribute(name: &str) -> PyError {
 }
 
 /// `moment.add(**units)` or `moment.subtract(**units)`.
-fn shift(
+pub(crate) fn shift(
     moment: &DateTime,
     units: &Units,
     forward: bool,
@@ -81,12 +81,12 @@ fn c_long(value: i128) -> std::result::Result<i64, PyError> {
 /// # Errors
 ///
 /// `ValueError` for NaN and `OverflowError` for an infinity, as `round` raises them.
-fn round_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
+pub(crate) fn round_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
     float_int(x, x.round_ties_even())
 }
 
 /// `math.ceil(x)` as an int, `None` beyond the range of `i128`.
-fn ceil_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
+pub(crate) fn ceil_int(x: f64) -> std::result::Result<Option<i128>, PyError> {
     float_int(x, x.ceil())
 }
 
@@ -161,7 +161,7 @@ pub fn allows(intervals: &[(i128, i128)], start: i128, run: i128, merge: bool) -
 
 /// Whether the date, weekday and month of the window let it open on the day of `anchor`
 /// (the checks of `_openings`).
-fn opens_on(window: &TimeWindow, anchor: &DateTime) -> bool {
+pub(crate) fn opens_on(window: &TimeWindow, anchor: &DateTime) -> bool {
     if let Some(date) = &window.date {
         let a = anchor.date();
         if (a.year, a.month, a.day) != (date.year, date.month, date.day) {

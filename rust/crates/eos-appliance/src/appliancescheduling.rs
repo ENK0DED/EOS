@@ -1,0 +1,1848 @@
+//! Start slots of household appliances, what the planning may choose between: port of
+//! `akkudoktoreos/devices/appliancescheduling.py`.
+//!
+//! A household appliance runs complete cycles of a fixed load profile. The plan chooses the
+//! start slot of every cycle; this module computes which start slots are allowed from the
+//! configuration (time windows, earliest start, deadline, cycles per day, minimum gap) and
+//! the state of the appliance (cycles already completed today, a run in progress).
+//!
+//! The configuration is read through [`ApplianceSettings`], which the settings model of
+//! the appliance (`HomeApplianceCommonSettings`, not ported here) implements. The logging
+//! of the reference is not ported; the arguments of its messages are evaluated where they
+//! can raise.
+
+use std::collections::BTreeSet;
+use std::fmt;
+
+use eos_numeric::pyfmt::float_repr;
+use eos_numeric::{CreateError, NdArray};
+use eos_numeric::{PyException, py};
+use eos_time::datetime::{Date, DateTime, DtClass, Replace, Units};
+use eos_time::datetimeutil::{Formatted, Input, compare_datetimes, start_of_day, to_duration};
+use eos_time::duration::Duration;
+use eos_time::error::{Kind, PyError};
+use eos_time::timedelta::Num;
+use eos_time::tz::TzArg;
+use eos_timewindow::configabc::{TimeWindow, ValueTimeWindow};
+
+use crate::appliancehistory::{OpenOrders, exact_rule_applies, safe_choices, touched_orders};
+use crate::appliancemasks::{MAX_CYCLES, OrderMasks, ceil_int, opens_on, round_int, shift};
+
+/// `STALE_RUN_FACTOR`: a run in progress whose start is more than this many run durations
+/// ago is taken as a stale report.
+pub const STALE_RUN_FACTOR: f64 = 2.0;
+/// `START_GRACE_SECONDS`: a run that starts at most this many seconds after its slot began
+/// counts as started at the slot start.
+pub const START_GRACE_SECONDS: f64 = 120.0;
+
+// ---------------------------------------------------------------- errors
+
+/// An exception of the reference.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Error {
+    /// An exception of Python's built-ins, of eos-time, eos-timewindow or numpy.
+    Py(eos_timewindow::Error),
+    /// `ApplianceDoesNotFitError(message)` (a `ValueError`): the runs of an appliance do
+    /// not fit its windows, deadline and the horizon.
+    DoesNotFit(String),
+}
+
+/// A result of the port.
+pub type Result<T> = std::result::Result<T, Error>;
+
+impl From<eos_timewindow::Error> for Error {
+    fn from(error: eos_timewindow::Error) -> Self {
+        Self::Py(error)
+    }
+}
+
+impl From<PyError> for Error {
+    fn from(error: PyError) -> Self {
+        Self::Py(error.into())
+    }
+}
+
+impl From<CreateError> for Error {
+    fn from(error: CreateError) -> Self {
+        Self::Py(error.into())
+    }
+}
+
+impl fmt::Display for Error {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Py(e) => e.fmt(f),
+            Self::DoesNotFit(message) => f.write_str(message),
+        }
+    }
+}
+
+impl std::error::Error for Error {}
+
+impl PyException for Error {
+    fn class_name(&self) -> &'static str {
+        match self {
+            Self::Py(e) => e.class_name(),
+            Self::DoesNotFit(_) => "ApplianceDoesNotFitError",
+        }
+    }
+
+    fn cause(&self) -> Option<&dyn PyException> {
+        match self {
+            Self::Py(e) => e.cause(),
+            Self::DoesNotFit(_) => None,
+        }
+    }
+}
+
+fn value_error(message: &str) -> Error {
+    PyError::value(message).into()
+}
+
+fn not_ported(message: impl Into<String>) -> Error {
+    PyError::new(Kind::NotImplementedError, message).into()
+}
+
+// ---------------------------------------------------------------- settings
+
+/// `ConsumerScheduleMode`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScheduleMode {
+    /// `ONCE`: a single run within the horizon.
+    Once,
+    /// `DAILY`: one run per local calendar day with a feasible full run.
+    Daily,
+}
+
+/// `ConsumerDeadlinePolicy`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DeadlinePolicy {
+    /// `BEST_EFFORT`: run as early as possible when the deadline cannot be met.
+    BestEffort,
+    /// `STRICT`: keep the deadline.
+    Strict,
+}
+
+/// The attributes of `HomeApplianceCommonSettings` that the scheduling reads, as the
+/// settings model holds them after its validation.
+///
+/// Each method stands for the attribute of its name; see "eos-appliance" in
+/// `rust/PORTING.md`.
+pub trait ApplianceSettings {
+    /// `device_id`.
+    fn device_id(&self) -> &str;
+    /// `schedule_mode`.
+    fn schedule_mode(&self) -> ScheduleMode;
+    /// `earliest_start_datetime`.
+    fn earliest_start_datetime(&self) -> Option<&DateTime>;
+    /// `deadline_datetime`.
+    fn deadline_datetime(&self) -> Option<&DateTime>;
+    /// `deadline_policy`.
+    fn deadline_policy(&self) -> DeadlinePolicy;
+    /// `effective_num_cycles` (a computed property, which may raise).
+    ///
+    /// # Errors
+    ///
+    /// The errors of `cycle_time_windows.num_cycles()`.
+    fn effective_num_cycles(&self) -> std::result::Result<i64, eos_timewindow::Error>;
+    /// `min_cycle_gap_h`.
+    fn min_cycle_gap_h(&self) -> i64;
+    /// `time_windows.windows`, `None` for `time_windows` `None`.
+    fn time_windows(&self) -> Option<&[TimeWindow]>;
+    /// `cycle_time_windows.windows`, `None` for `cycle_time_windows` `None` (an empty
+    /// sequence is the same as `None`: the reference reads `windows if sequence else []`).
+    fn cycle_time_windows(&self) -> Option<&[ValueTimeWindow]>;
+    /// `load_profile_power_w`.
+    fn load_profile_power_w(&self) -> Option<&[f64]>;
+    /// `load_profile_interval_seconds`.
+    fn load_profile_interval_seconds(&self) -> Option<i64>;
+    /// `duration_h`.
+    fn duration_h(&self) -> Option<i64>;
+    /// `consumption_wh`.
+    fn consumption_wh(&self) -> Option<i64>;
+}
+
+// ---------------------------------------------------------------- helpers
+
+/// `moment.add(seconds=seconds)`.
+fn add_seconds(moment: &DateTime, seconds: f64) -> std::result::Result<DateTime, PyError> {
+    shift(
+        moment,
+        &Units {
+            seconds: Num::Float(seconds),
+            ..Units::default()
+        },
+        true,
+    )
+}
+
+/// `moment + duration`: pendulum's `_add_timedelta_`, the wall clock addition of the
+/// standard library for a `datetime.datetime`.
+fn plus(moment: &DateTime, duration: &Duration) -> std::result::Result<DateTime, PyError> {
+    if moment.class == DtClass::Stdlib {
+        moment.add_td(&duration.td)
+    } else {
+        moment.plus_duration(duration)
+    }
+}
+
+/// `(later - earlier).total_seconds()`.
+fn seconds_between(later: &DateTime, earlier: &DateTime) -> std::result::Result<f64, PyError> {
+    Ok(later.minus_datetime(earlier)?.total_seconds())
+}
+
+/// `moment.timezone`, which a `datetime.datetime` does not have, and the `ValueError` of
+/// the reference without one.
+fn slot_zone(slot0: &DateTime) -> Result<TzArg> {
+    if slot0.class == DtClass::Stdlib {
+        return Err(PyError::new(
+            Kind::AttributeError,
+            "'datetime.datetime' object has no attribute 'timezone'",
+        )
+        .into());
+    }
+    match slot0.timezone() {
+        Some(tz) => Ok(TzArg::Tz(tz.clone())),
+        None => Err(value_error("The slot origin must have a timezone.")),
+    }
+}
+
+/// `moment.in_timezone(timezone)`.
+fn in_zone(moment: &DateTime, zone: &TzArg) -> std::result::Result<DateTime, PyError> {
+    if moment.class == DtClass::Stdlib {
+        return Err(PyError::new(
+            Kind::AttributeError,
+            "'datetime.datetime' object has no attribute 'in_timezone'",
+        ));
+    }
+    moment.in_timezone(zone)
+}
+
+/// `to_duration(value)` without `as_string`.
+fn duration_of(value: Input) -> Result<Duration> {
+    match to_duration(&value, &Input::None)? {
+        Formatted::Value(duration) => Ok(duration),
+        Formatted::Text(_) => Err(not_ported("to_duration returned a string")),
+    }
+}
+
+/// `to_duration(f"{seconds} seconds")` of a float.
+fn duration_text(seconds: f64) -> Result<Duration> {
+    duration_of(Input::Str(format!("{} seconds", float_repr(seconds))))
+}
+
+/// `math.ceil(x)` or `math.floor(x)` of a float as an int of 64 bits.
+fn whole(x: f64, up: bool) -> Result<i64> {
+    let value = if up {
+        ceil_int(x)?
+    } else {
+        ceil_int(-x)?.map(|v| -v)
+    };
+    value
+        .and_then(|v| i64::try_from(v).ok())
+        .ok_or_else(|| not_ported("an int beyond 64 bits"))
+}
+
+/// `int(x)` of a finite float as an int of 64 bits (towards zero).
+fn int_of(x: f64) -> Result<i64> {
+    if x.is_nan() {
+        return Err(PyError::value("cannot convert float NaN to integer").into());
+    }
+    if x.is_infinite() {
+        return Err(PyError::overflow("cannot convert float infinity to integer").into());
+    }
+    whole(x.trunc(), true)
+}
+
+/// `1 << cycle` of a cycle of the port.
+fn bit(cycle: i64) -> Result<u64> {
+    u32::try_from(cycle)
+        .ok()
+        .filter(|&c| (c as usize) < MAX_CYCLES)
+        .map(|c| 1_u64 << c)
+        .ok_or_else(|| not_ported(format!("the mask of cycle {cycle} is not ported")))
+}
+
+/// `sum(1 << run.cycle for run in runs)`.
+fn cycle_sum<'r>(runs: impl IntoIterator<Item = &'r ApplianceRun>) -> Result<u64> {
+    let mut sum: u64 = 0;
+    for run in runs {
+        sum = sum
+            .checked_add(bit(run.cycle)?)
+            .ok_or_else(|| not_ported("a sum of masks beyond 64 bits"))?;
+    }
+    Ok(sum)
+}
+
+/// `np.zeros(n)`.
+fn zeros(n: i64) -> Result<Vec<f64>> {
+    Ok(NdArray::try_filled_signed(&[i128::from(n)], 0.0)?.into_vec())
+}
+
+/// The position of a numpy index in an array of `len` values, or numpy's `IndexError`.
+fn position(index: i64, len: usize) -> Result<usize> {
+    let size = i64::try_from(len).unwrap_or(i64::MAX);
+    let wrapped = if index < 0 { index + size } else { index };
+    if (0..size).contains(&wrapped) {
+        #[allow(clippy::cast_sign_loss, clippy::cast_possible_truncation)]
+        return Ok(wrapped as usize);
+    }
+    Err(PyError::new(
+        Kind::IndexError,
+        format!("index {index} is out of bounds for axis 0 with size {len}"),
+    )
+    .into())
+}
+
+/// The date of a window value check: `window.value is not None and int(window.value) ==
+/// cycle` (`int` raises for an infinite value).
+fn is_cycle(window: &ValueTimeWindow, cycle: Option<i64>) -> Result<bool> {
+    match window.value {
+        None => Ok(false),
+        Some(value) => {
+            let index = int_of(value)?;
+            Ok(cycle == Some(index))
+        }
+    }
+}
+
+/// `str(date)`.
+fn date_text(date: &Date) -> String {
+    format!("{:04}-{:02}-{:02}", date.year, date.month, date.day)
+}
+
+fn same_date(a: &Date, b: &Date) -> bool {
+    (a.year, a.month, a.day) == (b.year, b.month, b.day)
+}
+
+fn date_key(date: &Date) -> (i64, u32, u32) {
+    (date.year, date.month, date.day)
+}
+
+/// `float(i)` of an index.
+#[allow(clippy::cast_precision_loss)]
+fn float(i: i64) -> f64 {
+    i as f64
+}
+
+// ---------------------------------------------------------------- the run profile
+
+/// `resample_power_to_slot_energy(power_w, input_interval_seconds, slot_interval_seconds)`:
+/// a piecewise-constant power profile as the energy of each slot [Wh].
+///
+/// # Errors
+///
+/// The `ValueError`s of the reference for an interval that is not finite and positive and
+/// for an empty profile or a value that is not finite and non-negative; the errors of
+/// `np.zeros` and numpy's `IndexError` for a slot beyond the array.
+pub fn resample_power_to_slot_energy(
+    power_w: &[f64],
+    input_interval_seconds: f64,
+    slot_interval_seconds: f64,
+) -> Result<Vec<f64>> {
+    if !input_interval_seconds.is_finite() || input_interval_seconds <= 0.0 {
+        return Err(value_error("Input interval must be finite and positive."));
+    }
+    if !slot_interval_seconds.is_finite() || slot_interval_seconds <= 0.0 {
+        return Err(value_error("Slot interval must be finite and positive."));
+    }
+    if power_w.is_empty() || power_w.iter().any(|&p| !p.is_finite() || p < 0.0) {
+        return Err(value_error(
+            "Power profile must contain finite non-negative values.",
+        ));
+    }
+    let count = i64::try_from(power_w.len()).unwrap_or(i64::MAX);
+    let total_seconds = float(count) * input_interval_seconds;
+    let n_slots = int_of((total_seconds / slot_interval_seconds - 1e-9).ceil())?;
+    let mut out = zeros(n_slots.max(0))?;
+    for (i, &power) in power_w.iter().enumerate() {
+        if power == 0.0 {
+            continue;
+        }
+        let i = i64::try_from(i).unwrap_or(i64::MAX);
+        let seg_start = float(i) * input_interval_seconds;
+        let seg_end = seg_start + input_interval_seconds;
+        let first = int_of(py::floor_div(seg_start, slot_interval_seconds).unwrap_or(f64::NAN))?;
+        let last =
+            int_of(py::floor_div(seg_end - 1e-9, slot_interval_seconds).unwrap_or(f64::NAN))?;
+        for j in first..=last {
+            let slot_start = float(j) * slot_interval_seconds;
+            let slot_end = slot_start + slot_interval_seconds;
+            let overlap = py::min(seg_end, slot_end) - py::max(seg_start, slot_start);
+            if overlap > 0.0 {
+                let at = position(j, out.len())?;
+                out[at] += power * overlap / 3600.0;
+            }
+        }
+    }
+    Ok(out)
+}
+
+// ---------------------------------------------------------------- ApplianceTimes
+
+/// `ApplianceTimes`: run profile, run in progress and allowed start slots of one household
+/// appliance.
+#[derive(Clone, Debug)]
+pub struct ApplianceTimes<'a, S: ApplianceSettings + ?Sized> {
+    /// `settings`.
+    pub settings: &'a S,
+    /// `device_id`.
+    pub device_id: String,
+    /// `slot_duration_h`.
+    pub slot_duration_h: f64,
+    /// `slot_seconds`: `slot_duration_h * 3600`.
+    pub slot_seconds: f64,
+    /// `total_slots`.
+    pub total_slots: i64,
+    /// `schedule_mode`.
+    pub schedule_mode: ScheduleMode,
+    /// `earliest_start_datetime`.
+    pub earliest_start_datetime: Option<DateTime>,
+    /// `deadline_datetime`, `None` with `ignore_deadline`.
+    pub deadline_datetime: Option<DateTime>,
+    /// `deadline_policy`.
+    pub deadline_policy: DeadlinePolicy,
+    /// `deadline_relaxed`: set by [`ApplianceTimes::allowed_start_slots`].
+    pub deadline_relaxed: bool,
+    /// `num_cycles`: `effective_num_cycles` of the settings.
+    pub num_cycles: i64,
+    /// `min_cycle_gap_h`, 0 with `ignore_gap`.
+    pub min_cycle_gap_h: i64,
+    /// `completed_cycles`.
+    pub completed_cycles: i64,
+    /// `run_started`.
+    pub run_started: Option<DateTime>,
+    /// `run_energy_wh`: the energy of each slot of a run [Wh].
+    pub run_energy_wh: Vec<f64>,
+    /// `run_slots`.
+    pub run_slots: i64,
+    /// `run_power_w`.
+    pub run_power_w: Vec<f64>,
+    /// `run_power_interval_seconds`.
+    pub run_power_interval_seconds: f64,
+    /// `run_duration_seconds`.
+    pub run_duration_seconds: f64,
+    /// `pinned_load`: the load of the run in progress [Wh per slot].
+    pub pinned_load: Vec<f64>,
+    /// `pinned_end_slot`.
+    pub pinned_end_slot: i64,
+    /// `pinned_start_datetime`.
+    pub pinned_start_datetime: Option<DateTime>,
+    /// `pinned_end_datetime`.
+    pub pinned_end_datetime: Option<DateTime>,
+    /// `pinned_run_date`.
+    pub pinned_run_date: Option<Date>,
+    /// `reported_starts`: all run starts reported for the planning day.
+    pub reported_starts: Vec<DateTime>,
+    /// `reported_ends`: the items of the dict of the ends by start (time stamps), see
+    /// [`crate::appliancehistory::run_ends`].
+    pub reported_ends: Vec<(f64, f64)>,
+    /// `none_completed_until`.
+    pub none_completed_until: Option<f64>,
+    /// `planning_time`.
+    pub planning_time: Option<DateTime>,
+}
+
+/// The run profile of `_build_run_profile`.
+struct RunProfile {
+    energy: Vec<f64>,
+    power: Vec<f64>,
+    interval: f64,
+}
+
+impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
+    /// `ApplianceTimes(settings, slot_duration_h, total_slots, completed_cycles=...,
+    /// run_started=..., ignore_deadline=..., ignore_gap=...)`.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError`s of the reference, the errors of the settings, of
+    /// [`resample_power_to_slot_energy`] and of `np.zeros(total_slots)`.
+    pub fn new(
+        settings: &'a S,
+        slot_duration_h: f64,
+        total_slots: i64,
+        completed_cycles: i64,
+        run_started: Option<DateTime>,
+        ignore_deadline: bool,
+        ignore_gap: bool,
+    ) -> Result<Self> {
+        if !slot_duration_h.is_finite() || slot_duration_h <= 0.0 {
+            return Err(value_error("Slot duration must be finite and positive."));
+        }
+        let slot_seconds = slot_duration_h * 3600.0;
+        let num_cycles = settings.effective_num_cycles()?;
+        if completed_cycles > num_cycles {
+            return Err(value_error("completed_cycles must not exceed num_cycles."));
+        }
+        let profile = Self::build_run_profile(settings, slot_seconds)?;
+        let pinned_load = zeros(total_slots)?;
+        let run_slots = i64::try_from(profile.energy.len()).unwrap_or(i64::MAX);
+        let count = i64::try_from(profile.power.len()).unwrap_or(i64::MAX);
+        Ok(Self {
+            settings,
+            device_id: settings.device_id().to_owned(),
+            slot_duration_h,
+            slot_seconds,
+            total_slots,
+            schedule_mode: settings.schedule_mode(),
+            earliest_start_datetime: settings.earliest_start_datetime().cloned(),
+            deadline_datetime: if ignore_deadline {
+                None
+            } else {
+                settings.deadline_datetime().cloned()
+            },
+            deadline_policy: settings.deadline_policy(),
+            deadline_relaxed: false,
+            num_cycles,
+            min_cycle_gap_h: if ignore_gap {
+                0
+            } else {
+                settings.min_cycle_gap_h()
+            },
+            completed_cycles,
+            run_started,
+            run_energy_wh: profile.energy,
+            run_slots,
+            run_duration_seconds: float(count) * profile.interval,
+            run_power_w: profile.power,
+            run_power_interval_seconds: profile.interval,
+            pinned_load,
+            pinned_end_slot: 0,
+            pinned_start_datetime: None,
+            pinned_end_datetime: None,
+            pinned_run_date: None,
+            reported_starts: Vec::new(),
+            reported_ends: Vec::new(),
+            none_completed_until: None,
+            planning_time: None,
+        })
+    }
+
+    /// `_build_run_profile()`: the energy of each slot of a single complete run.
+    fn build_run_profile(settings: &S, slot_seconds: f64) -> Result<RunProfile> {
+        let (power, interval) = if let Some(power) = settings.load_profile_power_w() {
+            // `settings.load_profile_interval_seconds or self.slot_seconds`.
+            let interval = match settings.load_profile_interval_seconds() {
+                Some(seconds) if seconds != 0 => float(seconds),
+                _ => slot_seconds,
+            };
+            (power.to_vec(), interval)
+        } else {
+            let (Some(duration_h), Some(consumption_wh)) =
+                (settings.duration_h(), settings.consumption_wh())
+            else {
+                return Err(value_error(
+                    "Flat appliance load requires duration and consumption.",
+                ));
+            };
+            let power = py::true_div_int(consumption_wh, duration_h)
+                .map_err(|e| PyError::new(Kind::ZeroDivisionError, e.to_string()))?;
+            let interval = duration_h
+                .checked_mul(3600)
+                .ok_or_else(|| not_ported("a duration beyond 64 bits"))?;
+            (vec![power], float(interval))
+        };
+        let energy = resample_power_to_slot_energy(&power, interval, slot_seconds)?;
+        Ok(RunProfile {
+            energy,
+            power,
+            interval,
+        })
+    }
+
+    /// The windows of the settings whose value is the cycle (`window.value is not None and
+    /// int(window.value) == cycle`); with `None` none is, but `int` is still evaluated.
+    fn cycle_windows(&self, cycle: Option<i64>) -> Result<Vec<&'a TimeWindow>> {
+        let mut windows = Vec::new();
+        for window in self.settings.cycle_time_windows().unwrap_or(&[]) {
+            if is_cycle(window, cycle)? {
+                windows.push(&window.window);
+            }
+        }
+        Ok(windows)
+    }
+
+    /// `order_mask(start, whole_run=...)`: the cycles whose windows contain the run, or
+    /// only its start (one second), as a bit set.
+    ///
+    /// # Errors
+    ///
+    /// The errors of `to_duration`, of the windows and of the date-time arithmetic.
+    pub fn order_mask(&self, start: &DateTime, whole_run: bool) -> Result<u64> {
+        let duration = if whole_run {
+            duration_text(self.run_duration_seconds)?
+        } else {
+            duration_of(Input::Str("1 seconds".to_owned()))?
+        };
+        if let Some(shared) = self.settings.time_windows() {
+            let shared: Vec<&TimeWindow> = shared.iter().collect();
+            if !windows_allow_run(&shared, start, &duration, false)? {
+                return Ok(0);
+            }
+        }
+        let mut mask = 0;
+        for cycle in 0..self.num_cycles {
+            let windows = self.cycle_windows(Some(cycle))?;
+            if windows.is_empty() || windows_allow_run(&windows, start, &duration, true)? {
+                mask |= bit(cycle)?;
+            }
+        }
+        Ok(mask)
+    }
+
+    /// `order_masks(start)`: the orders a run may have served, by its whole run, its start,
+    /// or any part (each minute of it).
+    ///
+    /// # Errors
+    ///
+    /// The errors of [`ApplianceTimes::order_mask`].
+    pub fn order_masks(&self, start: &DateTime) -> Result<BTreeSet<u64>> {
+        let mut touched = 0;
+        let mut offset = 0.0;
+        while offset < self.run_duration_seconds {
+            touched |= self.order_mask(&add_seconds(start, offset)?, false)?;
+            offset += 60.0;
+        }
+        let whole_run = self.order_mask(start, true)?;
+        let begin = self.order_mask(start, false)?;
+        Ok(BTreeSet::from([whole_run, begin, touched]))
+    }
+
+    /// `open_orders(now)`: what is known of the runs of the planning day: the masks of each
+    /// run with a reported start (and of the run that may have begun on the day before),
+    /// the number of further runs, the masks these may have, and how many runs are left.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the masks and of the date-time arithmetic.
+    #[allow(clippy::type_complexity)]
+    pub fn open_orders(
+        &self,
+        now: &DateTime,
+    ) -> Result<(Vec<BTreeSet<u64>>, i64, BTreeSet<u64>, i64)> {
+        let day = now.date();
+        let midnight = start_of_day(now)?;
+        let once = self.schedule_mode == ScheduleMode::Once;
+        // `{start.timestamp(): start for start in ...}`: one entry per time stamp, the last
+        // start in the place of the first.
+        let mut starts: Vec<(f64, DateTime)> = Vec::new();
+        let mut put = |key: f64, start: &DateTime| match starts.iter_mut().find(|(k, _)| *k == key)
+        {
+            Some(entry) => entry.1 = start.clone(),
+            None => starts.push((key, start.clone())),
+        };
+        for start in &self.reported_starts {
+            if same_date(&start.date(), &day) || (once && self.reached(start, &midnight)?) {
+                put(start.timestamp()?, start);
+            }
+        }
+        let running = self.run_in_progress()
+            && (once
+                || self
+                    .pinned_run_date
+                    .as_ref()
+                    .is_some_and(|d| same_date(d, &day)));
+        if running && let Some(pinned) = &self.pinned_start_datetime {
+            put(pinned.timestamp()?, pinned);
+        }
+        let reported = i64::try_from(starts.len()).unwrap_or(i64::MAX);
+        let mut unknown = 0.max(self.completed_cycles + i64::from(running) - reported);
+        let run_seconds = self.run_duration_seconds;
+        let step = py::min(self.slot_seconds, 900.0);
+        let mut possible = BTreeSet::from([0]);
+        let samples_meet = py::modulo(step, 60.0).unwrap_or(f64::NAN) == 0.0;
+        let mut fast = None;
+        let mut known = Vec::with_capacity(starts.len());
+        if (0.0 < run_seconds && run_seconds < 86400.0) || (run_seconds > 0.0 && samples_meet) {
+            let shared = self.settings.time_windows();
+            let mut cycles = Vec::new();
+            for cycle in 0..self.num_cycles {
+                let windows: Vec<TimeWindow> = self
+                    .cycle_windows(Some(cycle))?
+                    .into_iter()
+                    .cloned()
+                    .collect();
+                cycles.push(windows);
+            }
+            let mut masks = OrderMasks::new(shared, &cycles, run_seconds)?;
+            for (_, start) in &starts {
+                known.push(masks.of_run(start)?);
+            }
+            fast = Some(masks);
+        } else {
+            for (_, start) in &starts {
+                known.push(self.order_masks(start)?);
+            }
+        }
+        let left = self.num_cycles - reported - unknown;
+        // Without a run left, no order is planned today, whatever these runs have served.
+        if unknown != 0 && (left > 0 || (fast.is_some() && run_seconds < 86400.0)) {
+            possible.extend(self.masks_of_starts(fast.as_mut(), &midnight, now, step)?);
+            if once && !self.none_before(&midnight)? {
+                let mut back = run_seconds;
+                if run_seconds >= 86400.0 {
+                    back = py::floor_div(back, step).unwrap_or(f64::NAN) * step;
+                }
+                let first = shift(
+                    &midnight,
+                    &Units {
+                        seconds: Num::Float(back),
+                        ..Units::default()
+                    },
+                    false,
+                )?;
+                let before = self.masks_of_starts(fast.as_mut(), &first, &midnight, step)?;
+                if !before.is_subset(&possible) {
+                    known.push(possible.union(&before).copied().collect());
+                    unknown -= 1;
+                }
+            }
+        }
+        Ok((known, unknown, possible, left))
+    }
+
+    /// `_masks_of_starts(fast, first, last, step)`: the masks of the runs that may have
+    /// started from the first to the last moment.
+    fn masks_of_starts(
+        &self,
+        fast: Option<&mut OrderMasks>,
+        first: &DateTime,
+        last: &DateTime,
+        step: f64,
+    ) -> Result<BTreeSet<u64>> {
+        if let Some(fast) = fast {
+            if self.run_duration_seconds < 86400.0 {
+                return Ok(fast.of_past(first, last)?);
+            }
+            let minutes = round_int(step / 60.0)?
+                .ok_or_else(|| not_ported("a step beyond 2**127 minutes"))?;
+            return Ok(fast.of_samples(first, last, minutes)?);
+        }
+        let mut masks = BTreeSet::new();
+        let mut moment = first.clone();
+        while moment.timestamp()? <= last.timestamp()? {
+            masks.extend(self.order_masks(&moment)?);
+            moment = add_seconds(&moment, step)?;
+        }
+        Ok(masks)
+    }
+
+    /// `_none_before(midnight)`: whether no run of the day can have begun before midnight.
+    fn none_before(&self, midnight: &DateTime) -> Result<bool> {
+        let latest_end = midnight.timestamp()? + STALE_RUN_FACTOR * self.run_duration_seconds;
+        Ok(self
+            .none_completed_until
+            .is_some_and(|until| until >= latest_end))
+    }
+
+    /// `_reached(start, moment)`: whether a reported run ended at the moment or later.
+    fn reached(&self, start: &DateTime, moment: &DateTime) -> Result<bool> {
+        let key = start.timestamp()?;
+        let end = match self.reported_ends.iter().find(|(k, _)| *k == key) {
+            Some(&(_, end)) => end,
+            None => key + self.run_duration_seconds,
+        };
+        Ok(end >= moment.timestamp()?)
+    }
+
+    /// `run_in_progress`: whether a run in progress is pinned.
+    #[must_use]
+    pub fn run_in_progress(&self) -> bool {
+        self.pinned_start_datetime.is_some()
+    }
+
+    /// `math.ceil(self.min_cycle_gap_h / self.slot_duration_h)`.
+    fn gap_slots(&self) -> Result<i64> {
+        whole(float(self.min_cycle_gap_h) / self.slot_duration_h, true)
+    }
+
+    /// `separation_slots`: slots between the starts of two consecutive cycles.
+    ///
+    /// # Errors
+    ///
+    /// None in practice (an int beyond 64 bits is not ported).
+    pub fn separation_slots(&self) -> Result<i64> {
+        Ok(self.run_slots + self.gap_slots()?)
+    }
+
+    /// `pin_run_in_progress(slot0, observation)`: fix the remainder of the run in progress
+    /// as load from now on.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of a slot origin without a time zone, the errors of the date-time
+    /// arithmetic and numpy's `IndexError`.
+    pub fn pin_run_in_progress(&mut self, slot0: &DateTime, observation: &DateTime) -> Result<()> {
+        self.planning_time = Some(observation.clone());
+        self.pinned_load = zeros(self.total_slots)?;
+        self.pinned_end_slot = 0;
+        self.pinned_start_datetime = None;
+        self.pinned_end_datetime = None;
+        self.pinned_run_date = None;
+        let Some(started) = self.run_started.clone() else {
+            return Ok(());
+        };
+        if self.total_slots <= 0 {
+            return Ok(());
+        }
+        let zone = slot_zone(slot0)?;
+        let started = in_zone(&started, &zone)?;
+        let now = in_zone(observation, &zone)?;
+        let elapsed = seconds_between(&now, &started)?;
+        if elapsed < 0.0 || elapsed > STALE_RUN_FACTOR * self.run_duration_seconds {
+            return Ok(());
+        }
+        let slot_seconds = self.slot_seconds;
+        let now_offset = seconds_between(&now, slot0)?;
+        let start_offset = seconds_between(&started, slot0)?;
+        let end_offset = start_offset + self.run_duration_seconds;
+        let interval = self.run_power_interval_seconds;
+        for (index, &power) in self.run_power_w.iter().enumerate() {
+            let index = float(i64::try_from(index).unwrap_or(i64::MAX));
+            let mut segment_start = py::max(start_offset + index * interval, now_offset);
+            let segment_end = start_offset + (index + 1.0) * interval;
+            while power > 0.0 && segment_start < segment_end {
+                let slot = int_of(py::floor_div(segment_start, slot_seconds).unwrap_or(f64::NAN))?;
+                if slot >= self.total_slots {
+                    break;
+                }
+                let part_end = py::min(segment_end, float(slot + 1) * slot_seconds);
+                let at = position(slot, self.pinned_load.len())?;
+                self.pinned_load[at] += power * (part_end - segment_start) / 3600.0;
+                segment_start = part_end;
+            }
+        }
+        self.pinned_end_slot = self
+            .total_slots
+            .min(1.max(whole(end_offset / slot_seconds - 1e-9, true)?));
+        let end = add_seconds(&started, self.run_duration_seconds)?;
+        // `max(end, now)`: `now` only if it is later.
+        let pinned_end = if now.py_cmp(&end)? == std::cmp::Ordering::Greater {
+            now
+        } else {
+            end
+        };
+        self.pinned_run_date = Some(in_zone(&started, &zone)?.date());
+        self.pinned_start_datetime = Some(started);
+        self.pinned_end_datetime = Some(pinned_end);
+        Ok(())
+    }
+
+    /// `next_cycle_earliest_slot()`: earliest slot for the next cycle, after a pinned run
+    /// and its gap.
+    ///
+    /// # Errors
+    ///
+    /// None in practice (an int beyond 64 bits is not ported).
+    pub fn next_cycle_earliest_slot(&self) -> Result<i64> {
+        if !self.run_in_progress() {
+            return Ok(0);
+        }
+        Ok(self.pinned_end_slot + self.gap_slots()?)
+    }
+
+    /// `completed_cycles_on(first_date)`: cycles counted as done on the first planning
+    /// day, including a run in progress.
+    #[must_use]
+    pub fn completed_cycles_on(&self, first_date: &Date) -> i64 {
+        let pinned = self.run_in_progress()
+            && (self.schedule_mode == ScheduleMode::Once
+                || self
+                    .pinned_run_date
+                    .as_ref()
+                    .is_some_and(|d| same_date(d, first_date)));
+        self.num_cycles
+            .min(self.completed_cycles + i64::from(pinned))
+    }
+
+    /// `_slot_offset(moment, slot0, round_up=...)`: an absolute moment as a slot index
+    /// relative to slot 0.
+    fn slot_offset(&self, moment: &DateTime, slot0: &DateTime, round_up: bool) -> Result<i64> {
+        let zone = slot_zone(slot0)?;
+        let seconds = seconds_between(&in_zone(moment, &zone)?, slot0)?;
+        let exact = seconds / self.slot_seconds;
+        if round_up {
+            whole(exact - 1e-9, true)
+        } else {
+            whole(exact + 1e-9, false)
+        }
+    }
+
+    /// `allowed_start_slots(slot0=..., earliest_slot=..., horizon_end_slot=...,
+    /// cycle_index=...)`: the sorted start slots at which a full run is allowed.
+    ///
+    /// When a deadline leaves no start and the policy is BEST_EFFORT, the deadline is
+    /// dropped and only the earliest start is offered (with several cycles all of them),
+    /// and `deadline_relaxed` is set.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the windows, of `to_duration` and of the date-time arithmetic; the
+    /// `ValueError` of a cycle index outside the cycles.
+    pub fn allowed_start_slots(
+        &mut self,
+        slot0: &DateTime,
+        earliest_slot: i64,
+        horizon_end_slot: i64,
+        cycle_index: Option<i64>,
+    ) -> Result<Vec<i64>> {
+        self.deadline_relaxed = false;
+        let allowed = self.allowed_slots(
+            slot0,
+            earliest_slot,
+            horizon_end_slot,
+            cycle_index,
+            true,
+            None,
+        )?;
+        if !allowed.is_empty()
+            || self.deadline_datetime.is_none()
+            || self.deadline_policy == DeadlinePolicy::Strict
+        {
+            return Ok(allowed);
+        }
+        let relaxed = self.allowed_slots(
+            slot0,
+            earliest_slot,
+            horizon_end_slot,
+            cycle_index,
+            false,
+            None,
+        )?;
+        let Some(&first) = relaxed.first() else {
+            return Ok(relaxed);
+        };
+        self.deadline_relaxed = true;
+        // The warning names the end of the run.
+        self.run_end_datetime(first, slot0)?;
+        Ok(if self.num_cycles == 1 {
+            vec![first]
+        } else {
+            relaxed
+        })
+    }
+
+    /// `open_start_slots(...)`: the start slots at which a run of one slot would be
+    /// allowed, without the deadline, leaving room for the full run before the horizon end.
+    ///
+    /// # Errors
+    ///
+    /// As [`ApplianceTimes::allowed_start_slots`].
+    pub fn open_start_slots(
+        &self,
+        slot0: &DateTime,
+        earliest_slot: i64,
+        horizon_end_slot: i64,
+        cycle_index: i64,
+    ) -> Result<Vec<i64>> {
+        self.allowed_slots(
+            slot0,
+            earliest_slot,
+            horizon_end_slot.min(self.total_slots) - self.run_slots + 1,
+            Some(cycle_index),
+            false,
+            Some(1),
+        )
+    }
+
+    /// `_allowed_start_slots(...)`: the allowed start slots for one set of constraints;
+    /// `run_slots` replaces the length of the run.
+    fn allowed_slots(
+        &self,
+        slot0: &DateTime,
+        earliest_slot: i64,
+        horizon_end_slot: i64,
+        cycle_index: Option<i64>,
+        apply_deadline: bool,
+        run_slots: Option<i64>,
+    ) -> Result<Vec<i64>> {
+        let mut duration_seconds = self.run_duration_seconds;
+        let run_slots = match run_slots {
+            None => self.run_slots,
+            Some(slots) => {
+                // The open-window probe asks about at most one slot of the actual run.
+                duration_seconds = py::min(duration_seconds, float(slots) * self.slot_seconds);
+                slots
+            }
+        };
+        if run_slots <= 0 {
+            return Ok(Vec::new());
+        }
+        let mut first_start = earliest_slot.max(0);
+        let now = self.planning_time.as_ref();
+        if let Some(now) = now
+            && !self.within_start_grace(slot0)?
+        {
+            first_start = first_start.max(self.slot_offset(now, slot0, true)?);
+        }
+        if let Some(earliest) = &self.earliest_start_datetime {
+            first_start = first_start.max(self.slot_offset(earliest, slot0, true)?);
+        }
+        let mut last_start = horizon_end_slot.min(self.total_slots) - run_slots;
+        if apply_deadline && let Some(deadline) = &self.deadline_datetime {
+            let latest = deadline.timestamp()? - duration_seconds - slot0.timestamp()?;
+            last_start = last_start.min(whole(latest / self.slot_seconds + 1e-9, false)?);
+        }
+        let immediate = match now {
+            None => false,
+            Some(now) => {
+                let origin = slot0.timestamp()?;
+                let at = now.timestamp()?;
+                origin < at
+                    && at < slot0.timestamp()? + self.slot_seconds
+                    && earliest_slot <= 0
+                    && run_slots <= horizon_end_slot.min(self.total_slots)
+                    && match &self.earliest_start_datetime {
+                        None => true,
+                        Some(earliest) => earliest.timestamp()? <= now.timestamp()?,
+                    }
+                    && (!apply_deadline
+                        || match &self.deadline_datetime {
+                            None => true,
+                            Some(deadline) => {
+                                now.timestamp()? + self.run_duration_seconds
+                                    <= deadline.timestamp()?
+                            }
+                        })
+            }
+        };
+        if last_start < first_start && !immediate {
+            return Ok(Vec::new());
+        }
+        if let Some(cycle) = cycle_index
+            && !(0 <= cycle && cycle < self.num_cycles)
+        {
+            return Err(value_error(
+                "Cycle index is outside the configured cycle range.",
+            ));
+        }
+        let cycle_windows = self.cycle_windows(cycle_index)?;
+        let shared: Option<Vec<&TimeWindow>> =
+            self.settings.time_windows().map(|w| w.iter().collect());
+        let windows_allow = |start: &DateTime, duration: &Duration| -> Result<bool> {
+            if let Some(shared) = &shared
+                && !windows_allow_run(shared, start, duration, false)?
+            {
+                return Ok(false);
+            }
+            Ok(cycle_windows.is_empty()
+                || windows_allow_run(&cycle_windows, start, duration, true)?)
+        };
+        let mut allowed = Vec::new();
+        if immediate
+            && let Some(now) = now
+            && windows_allow(now, &duration_of(Input::Float(duration_seconds))?)?
+        {
+            allowed.push(0);
+        }
+        let run_duration = duration_text(duration_seconds)?;
+        let mut slot = first_start;
+        while slot <= last_start {
+            if !(slot == 0 && !allowed.is_empty()) {
+                let start = add_seconds(slot0, float(slot) * self.slot_seconds)?;
+                if windows_allow(&start, &run_duration)? {
+                    allowed.push(slot);
+                }
+            }
+            slot += 1;
+        }
+        Ok(allowed)
+    }
+
+    /// `_within_start_grace(slot0)`: whether the planning lies in the first
+    /// `START_GRACE_SECONDS` of slot 0.
+    fn within_start_grace(&self, slot0: &DateTime) -> Result<bool> {
+        let Some(now) = &self.planning_time else {
+            return Ok(false);
+        };
+        let elapsed = now.timestamp()? - slot0.timestamp()?;
+        Ok(0.0 <= elapsed && elapsed <= py::min(START_GRACE_SECONDS, self.slot_seconds))
+    }
+
+    /// `run_end_datetime(start_slot, slot0)`: the moment at which a run started at
+    /// `start_slot` finishes; a run in slot 0 starts at the planning time if that lies
+    /// within the slot.
+    ///
+    /// # Errors
+    ///
+    /// The errors of the date-time arithmetic.
+    pub fn run_end_datetime(&self, start_slot: i64, slot0: &DateTime) -> Result<DateTime> {
+        if start_slot == 0
+            && let Some(planning) = &self.planning_time
+        {
+            let origin = slot0.timestamp()?;
+            let at = planning.timestamp()?;
+            if origin < at && at < slot0.timestamp()? + self.slot_seconds {
+                return Ok(add_seconds(planning, self.run_duration_seconds)?);
+            }
+        }
+        Ok(add_seconds(
+            slot0,
+            float(start_slot) * self.slot_seconds + self.run_duration_seconds,
+        )?)
+    }
+
+    /// `deadline_missed(starts, slot0)`: whether the scheduled runs violate the deadline;
+    /// no run at all counts as missed.
+    ///
+    /// # Errors
+    ///
+    /// The `ValueError` of a slot origin without a time zone and the errors of the
+    /// date-time arithmetic.
+    pub fn deadline_missed(&self, starts: &[i64], slot0: &DateTime) -> Result<bool> {
+        let Some(deadline) = &self.deadline_datetime else {
+            return Ok(false);
+        };
+        let zone = slot_zone(slot0)?;
+        let mut ends = Vec::with_capacity(starts.len() + 1);
+        for &start in starts {
+            ends.push(if start == 0 && self.within_start_grace(slot0)? {
+                add_seconds(slot0, self.run_duration_seconds)?
+            } else {
+                self.run_end_datetime(start, slot0)?
+            });
+        }
+        if let Some(end) = &self.pinned_end_datetime {
+            ends.push(end.clone());
+        }
+        if ends.is_empty() {
+            return Ok(true);
+        }
+        let deadline = in_zone(deadline, &zone)?;
+        for end in &ends {
+            if compare_datetimes(end, &deadline, &Input::None)?.gt() {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+}
+
+/// `ApplianceTimes._windows_allow_run(windows, start, duration, merge=...)`: whether the
+/// windows cover the run, including windows anchored on previous local dates.
+///
+/// Shared windows (`merge` false) need one opening that covers the run; the windows of a
+/// cycle may cover it together. Offsets from the run start are compared.
+///
+/// # Errors
+///
+/// `AttributeError` for a `datetime.datetime` with windows; the errors of the windows and
+/// of the date-time arithmetic.
+pub fn windows_allow_run(
+    windows: &[&TimeWindow],
+    start: &DateTime,
+    duration: &Duration,
+    merge: bool,
+) -> Result<bool> {
+    let mut intervals: Vec<(f64, f64)> = Vec::new();
+    let run_end = plus(start, duration)?;
+    let run_seconds = seconds_between(&run_end, start)?;
+    // Noon is never skipped, so each day back has the right date. A `datetime.datetime`
+    // has no `subtract`: its noon is never used.
+    let noon = if start.class == DtClass::Stdlib {
+        start.clone()
+    } else {
+        start.p_replace(&Replace {
+            hour: Some(12),
+            minute: Some(0),
+            second: Some(0),
+            microsecond: Some(0),
+            ..Replace::default()
+        })?
+    };
+    for window in windows {
+        let days_back = whole(window.duration.total_seconds() / 86400.0, true)? + 1;
+        for offset in 0..=days_back {
+            let anchor = shift(
+                &noon,
+                &Units {
+                    days: Num::Int(offset),
+                    ..Units::default()
+                },
+                false,
+            )?;
+            if !opens_on(window, &anchor) {
+                continue;
+            }
+            let (opening, closing) = window.window_start_end(&anchor)?;
+            let opening_offset = seconds_between(&opening, start)?;
+            let closing_offset = seconds_between(&closing, start)?;
+            if opening_offset <= 0.0 && run_seconds <= closing_offset {
+                return Ok(true);
+            }
+            if merge && opening_offset < run_seconds && closing_offset > 0.0 {
+                intervals.push((opening_offset, closing_offset));
+            }
+        }
+    }
+    // The offsets are finite: the order is total.
+    intervals.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
+    let mut covered_until = 0.0;
+    for (opening_offset, closing_offset) in intervals {
+        if opening_offset > covered_until {
+            break;
+        }
+        covered_until = py::max(covered_until, closing_offset);
+        if covered_until >= run_seconds {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+// ---------------------------------------------------------------- planning
+
+/// `ApplianceRun`: one run an appliance still has to make within the horizon.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApplianceRun {
+    /// `cycle`: configured cycle index.
+    pub cycle: i64,
+    /// `date`: local date of the run (daily appliances), `None` for a once appliance.
+    pub date: Option<Date>,
+    /// `allowed_starts`: allowed start slots, ascending, never empty.
+    pub allowed_starts: Vec<i64>,
+    /// `deadline_relaxed`.
+    pub deadline_relaxed: bool,
+}
+
+impl ApplianceRun {
+    fn first(&self) -> i64 {
+        // Never empty: every run is made from at least one start.
+        self.allowed_starts.first().copied().unwrap_or(i64::MIN)
+    }
+
+    fn last(&self) -> i64 {
+        self.allowed_starts.last().copied().unwrap_or(i64::MIN)
+    }
+}
+
+/// `AppliancePlanInput`: what the planning needs to know about one appliance.
+#[derive(Clone, Debug)]
+pub struct AppliancePlanInput<'a, S: ApplianceSettings + ?Sized> {
+    /// `model`: the appliance (run profile, run in progress).
+    pub model: ApplianceTimes<'a, S>,
+    /// `runs`: the runs to plan, in chronological order of their allowed slots.
+    pub runs: Vec<ApplianceRun>,
+    /// `min_gap_slots`: minimum distance between the starts of consecutive runs.
+    pub min_gap_slots: i64,
+    /// `missing_runs`: due runs that do not fit and are not in `runs`.
+    pub missing_runs: i64,
+    /// `strict_rule`: the strict rule was used.
+    pub strict_rule: bool,
+    /// `open_orders`: the cycles that may still run on the first day, `None` if the
+    /// completed cycles are counted from the first one.
+    pub open_orders: Option<OpenOrders>,
+}
+
+/// A dict of the reference by date, in the order of its first insertion.
+type ByDate<T> = Vec<(Date, T)>;
+
+/// The start slots of each cycle, in the order of the first insertion of a cycle.
+type CycleSlots = Vec<(i64, Vec<i64>)>;
+
+fn entry<'v, T: Default>(map: &'v mut ByDate<T>, date: &Date) -> &'v mut T {
+    let index = match map.iter().position(|(d, _)| same_date(d, date)) {
+        Some(index) => index,
+        None => {
+            map.push((*date, T::default()));
+            map.len() - 1
+        }
+    };
+    &mut map[index].1
+}
+
+fn cycle_entry(map: &mut CycleSlots, cycle: i64) -> &mut Vec<i64> {
+    let index = match map.iter().position(|(c, _)| *c == cycle) {
+        Some(index) => index,
+        None => {
+            map.push((cycle, Vec::new()));
+            map.len() - 1
+        }
+    };
+    &mut map[index].1
+}
+
+/// `slot0.add(seconds=slot * slot_seconds).date()`.
+fn slot_date(slot0: &DateTime, slot: i64, slot_seconds: f64) -> Result<Date> {
+    Ok(add_seconds(slot0, float(slot) * slot_seconds)?.date())
+}
+
+/// `plan_appliance(model, slot0, start_slot, allow_missing=..., strict=...)`: the runs an
+/// appliance still has to make and the start slots of each.
+///
+/// # Errors
+///
+/// `ApplianceDoesNotFitError` if a run has no valid start, unless `allow_missing`; the
+/// errors of the start slots.
+pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
+    mut model: ApplianceTimes<'a, S>,
+    slot0: &DateTime,
+    start_slot: i64,
+    allow_missing: bool,
+    strict: bool,
+) -> Result<AppliancePlanInput<'a, S>> {
+    let first_date = slot0.date();
+    let completed = model.completed_cycles_on(&first_date);
+    let earliest_slot = start_slot.max(model.next_cycle_earliest_slot()?);
+    let mut allowed_by_cycle = Vec::new();
+    let mut relaxed_by_cycle = Vec::new();
+    for cycle in 0..model.num_cycles {
+        let total = model.total_slots;
+        allowed_by_cycle.push(model.allowed_start_slots(
+            slot0,
+            earliest_slot,
+            total,
+            Some(cycle),
+        )?);
+        relaxed_by_cycle.push(model.deadline_relaxed);
+    }
+    if allow_missing {
+        return plan_open_orders(model, slot0, &allowed_by_cycle, &relaxed_by_cycle, strict);
+    }
+    let mut groups: Vec<(Option<Date>, i64, Vec<i64>)> = Vec::new();
+    if model.schedule_mode == ScheduleMode::Once {
+        for (cycle, allowed) in (0..).zip(&allowed_by_cycle) {
+            if cycle >= completed {
+                groups.push((None, cycle, allowed.clone()));
+            }
+        }
+    } else {
+        let mut by_date: ByDate<CycleSlots> = Vec::new();
+        for (cycle, allowed) in (0..).zip(&allowed_by_cycle) {
+            for &slot in allowed {
+                let date = slot_date(slot0, slot, model.slot_seconds)?;
+                if same_date(&date, &first_date) && cycle < completed {
+                    continue;
+                }
+                cycle_entry(entry(&mut by_date, &date), cycle).push(slot);
+            }
+        }
+        let mut sorted: Vec<&(Date, CycleSlots)> = by_date.iter().collect();
+        sorted.sort_by_key(|(date, _)| date_key(date));
+        for (date, cycle_slots) in sorted {
+            let mut cycles: Vec<&(i64, Vec<i64>)> = cycle_slots.iter().collect();
+            cycles.sort_by_key(|(cycle, _)| *cycle);
+            for (cycle, allowed) in cycles {
+                groups.push((Some(*date), *cycle, allowed.clone()));
+            }
+        }
+        // A partially elapsed first day may have no feasible remaining run; later complete
+        // days must keep all configured cycles.
+        for (date, cycle_slots) in &by_date {
+            let expected: BTreeSet<i64> = (0..model.num_cycles)
+                .filter(|&c| !same_date(date, &first_date) || c >= completed)
+                .collect();
+            let present: BTreeSet<i64> = cycle_slots.iter().map(|(c, _)| *c).collect();
+            if present != expected {
+                return Err(Error::DoesNotFit(format!(
+                    "Home appliance '{}' has no complete cycle schedule on {}.",
+                    model.device_id,
+                    date_text(date)
+                )));
+            }
+        }
+    }
+    let mut runs = Vec::with_capacity(groups.len());
+    for (date, cycle, allowed) in groups {
+        if allowed.is_empty() {
+            return Err(Error::DoesNotFit(format!(
+                "Home appliance '{}' cycle {cycle} has no valid start within its windows, \
+                 deadline and control horizon.",
+                model.device_id
+            )));
+        }
+        let relaxed = usize::try_from(cycle)
+            .ok()
+            .and_then(|c| relaxed_by_cycle.get(c).copied())
+            .unwrap_or(false);
+        runs.push(ApplianceRun {
+            cycle,
+            date,
+            allowed_starts: allowed,
+            deadline_relaxed: relaxed,
+        });
+    }
+    // The plan places the runs in this order; cycle numbers identify windows, they do not
+    // impose a temporal order.
+    let separation = model.separation_slots()?;
+    let mut ordered = fitting_order(&runs, separation, 0);
+    if ordered.is_empty() {
+        ordered = runs;
+        ordered.sort_by_key(start_order);
+    }
+    let planned = pin_relaxed_runs(&ordered, separation);
+    Ok(AppliancePlanInput {
+        model,
+        runs: planned,
+        min_gap_slots: separation,
+        missing_runs: 0,
+        strict_rule: false,
+        open_orders: None,
+    })
+}
+
+/// `_plan_open_orders(...)`: plan the orders that are open in every possible history, as
+/// many as fit.
+fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
+    model: ApplianceTimes<'a, S>,
+    slot0: &DateTime,
+    allowed_by_cycle: &[Vec<i64>],
+    relaxed_by_cycle: &[bool],
+    strict: bool,
+) -> Result<AppliancePlanInput<'a, S>> {
+    let separation = model.separation_slots()?;
+    let first_date = slot0.date();
+    let once = model.schedule_mode == ScheduleMode::Once;
+    let mut by_date: ByDate<Vec<ApplianceRun>> = vec![(first_date, Vec::new())];
+    for ((cycle, allowed), &relaxed) in (0..).zip(allowed_by_cycle).zip(relaxed_by_cycle) {
+        let mut slots: ByDate<Vec<i64>> = Vec::new();
+        for &slot in allowed {
+            let date = if once {
+                first_date
+            } else {
+                slot_date(slot0, slot, model.slot_seconds)?
+            };
+            entry(&mut slots, &date).push(slot);
+        }
+        for (date, starts) in slots {
+            entry(&mut by_date, &date).push(ApplianceRun {
+                cycle,
+                date: if once { None } else { Some(date) },
+                allowed_starts: starts,
+                deadline_relaxed: relaxed,
+            });
+        }
+    }
+    let now = model.planning_time.clone().unwrap_or_else(|| slot0.clone());
+    let (known, unknown, possible, left) = model.open_orders(&now)?;
+    let today = by_date.remove(0).1;
+    let strict = strict || !exact_rule_applies(model.num_cycles)?;
+    let orders = if strict {
+        OpenOrders {
+            touched: touched_orders(&known, unknown, &possible),
+            ..OpenOrders::new(model.num_cycles, left)
+        }
+    } else {
+        OpenOrders {
+            safe: Some(safe_choices(model.num_cycles, &known, unknown, &possible)?),
+            ..OpenOrders::new(model.num_cycles, left)
+        }
+    };
+    let chosen = choose_orders(&today, &orders, separation, 0, 0)?;
+    // An order that is only left out to be careful is not missing: it may have been served.
+    let chosen_count = i64::try_from(chosen.len()).unwrap_or(i64::MAX);
+    let mut missing = if once || !today.is_empty() {
+        orders.most() - chosen_count
+    } else {
+        0
+    };
+    let mut runs = chosen;
+    by_date.sort_by_key(|(date, _)| date_key(date));
+    for (_, mut later) in by_date {
+        missing += model.num_cycles - i64::try_from(later.len()).unwrap_or(i64::MAX);
+        later.sort_by_key(start_order);
+        for run in later {
+            let mut candidate = runs.clone();
+            candidate.push(run);
+            let option = fitting_order(&candidate, separation, 0);
+            if option.is_empty() {
+                missing += 1;
+            } else {
+                runs = option;
+            }
+        }
+    }
+    let planned = pin_relaxed_runs(&runs, separation);
+    Ok(AppliancePlanInput {
+        model,
+        runs: planned,
+        min_gap_slots: separation,
+        missing_runs: missing,
+        strict_rule: strict,
+        open_orders: Some(orders),
+    })
+}
+
+/// The index combinations of `itertools.combinations(range(n), size)`, in its order.
+fn combinations(n: usize, size: usize) -> Vec<Vec<usize>> {
+    let mut result = Vec::new();
+    if size > n {
+        return result;
+    }
+    let mut indices: Vec<usize> = (0..size).collect();
+    loop {
+        result.push(indices.clone());
+        let Some(i) = (0..size).rev().find(|&i| indices[i] != i + n - size) else {
+            return result;
+        };
+        indices[i] += 1;
+        for j in i + 1..size {
+            indices[j] = indices[j - 1] + 1;
+        }
+    }
+}
+
+/// `_choose_orders(runs, orders, separation, planned=..., earliest=...)`: the runs of the
+/// first day to place: as many as are allowed and fit together.
+///
+/// # Errors
+///
+/// The `IndexError` of `OpenOrders.allows`.
+pub fn choose_orders(
+    runs: &[ApplianceRun],
+    orders: &OpenOrders,
+    separation: i64,
+    planned: u64,
+    earliest: i64,
+) -> Result<Vec<ApplianceRun>> {
+    if orders.safe.is_none() {
+        let mut chosen: Vec<ApplianceRun> = Vec::new();
+        let mut sorted = runs.to_vec();
+        sorted.sort_by_key(start_order);
+        for run in sorted {
+            let mut option = chosen.clone();
+            option.push(run);
+            let choice = planned | cycle_sum(&option)?;
+            if orders.allows(choice)? {
+                let fitting = fitting_order(&option, separation, earliest);
+                if !fitting.is_empty() {
+                    chosen = fitting;
+                }
+            }
+        }
+        return Ok(chosen);
+    }
+    let most = usize::try_from(orders.left.max(0)).unwrap_or(usize::MAX);
+    for size in (1..=runs.len().min(most)).rev() {
+        let mut options: Vec<Vec<ApplianceRun>> = Vec::new();
+        for indices in combinations(runs.len(), size) {
+            let option: Vec<ApplianceRun> = indices.iter().map(|&i| runs[i].clone()).collect();
+            if !orders.allows(planned | cycle_sum(&option)?)? {
+                continue;
+            }
+            let ordered = fitting_order(&option, separation, earliest);
+            if !ordered.is_empty() {
+                options.push(ordered);
+            }
+        }
+        // `min(options, key=sorted last starts)`: the first of equal keys.
+        let key = |option: &Vec<ApplianceRun>| {
+            let mut last: Vec<i64> = option.iter().map(ApplianceRun::last).collect();
+            last.sort_unstable();
+            last
+        };
+        let mut best: Option<(Vec<i64>, Vec<ApplianceRun>)> = None;
+        for option in options {
+            let k = key(&option);
+            if best.as_ref().is_none_or(|(b, _)| k < *b) {
+                best = Some((k, option));
+            }
+        }
+        if let Some((_, option)) = best {
+            return Ok(option);
+        }
+    }
+    Ok(Vec::new())
+}
+
+/// `_may_run_today(planned, cycle, first_date)`: whether a cycle may run on the first day,
+/// if no other one does.
+fn may_run_today<S: ApplianceSettings + ?Sized>(
+    planned: &AppliancePlanInput<'_, S>,
+    cycle: i64,
+    first_date: &Date,
+) -> Result<bool> {
+    match &planned.open_orders {
+        Some(orders) => Ok(orders.allows(bit(cycle)?)?),
+        None => Ok(cycle >= planned.model.completed_cycles_on(first_date)),
+    }
+}
+
+/// `_start_order(run)`: by the earliest and the latest start, then by cycle.
+fn start_order(run: &ApplianceRun) -> (i64, i64, i64) {
+    (run.first(), run.last(), run.cycle)
+}
+
+/// `_fitting_order(runs, separation, earliest)`: the earliest windows first, then the
+/// reverse pair or the earliest closing windows; empty if none fits.
+#[must_use]
+pub fn fitting_order(runs: &[ApplianceRun], separation: i64, earliest: i64) -> Vec<ApplianceRun> {
+    let mut ordered = runs.to_vec();
+    ordered.sort_by_key(start_order);
+    if fit_in_order(&ordered, separation, earliest) {
+        return ordered;
+    }
+    let alternative = if ordered.len() == 2 {
+        ordered.iter().rev().cloned().collect()
+    } else {
+        let mut by_last = ordered.clone();
+        by_last.sort_by_key(ApplianceRun::last);
+        by_last
+    };
+    if alternative != ordered && fit_in_order(&alternative, separation, earliest) {
+        return alternative;
+    }
+    Vec::new()
+}
+
+/// `_fit_in_order(runs, separation, earliest)`: whether all runs fit one after the other,
+/// each at its earliest start.
+fn fit_in_order(runs: &[ApplianceRun], separation: i64, mut earliest: i64) -> bool {
+    for run in runs {
+        let index = run.allowed_starts.partition_point(|&s| s < earliest);
+        let Some(&start) = run.allowed_starts.get(index) else {
+            return false;
+        };
+        earliest = start + separation;
+    }
+    true
+}
+
+/// `daily_run_has_no_room(planned, slot0)`: whether a daily appliance has no run although
+/// its windows are open.
+///
+/// # Errors
+///
+/// The errors of the start slots.
+pub fn daily_run_has_no_room<S: ApplianceSettings + ?Sized>(
+    planned: &AppliancePlanInput<'_, S>,
+    slot0: &DateTime,
+) -> Result<bool> {
+    let model = &planned.model;
+    if model.schedule_mode != ScheduleMode::Daily {
+        return Ok(false);
+    }
+    let first_date = slot0.date();
+    let planned_today = planned
+        .runs
+        .iter()
+        .any(|run| run.date.as_ref().is_some_and(|d| same_date(d, &first_date)));
+    for cycle in 0..model.num_cycles {
+        let earliest = model.next_cycle_earliest_slot()?;
+        for slot in model.open_start_slots(slot0, earliest, model.total_slots, cycle)? {
+            let date = slot_date(slot0, slot, model.slot_seconds)?;
+            if same_date(&date, &first_date) {
+                if !planned_today && may_run_today(planned, cycle, &first_date)? {
+                    return Ok(true);
+                }
+            } else if planned.runs.is_empty() {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
+}
+
+/// `_pin_relaxed_runs(runs, separation)`: the runs of a missed deadline reduced to the
+/// earliest joint placement.
+fn pin_relaxed_runs(runs: &[ApplianceRun], separation: i64) -> Vec<ApplianceRun> {
+    let mut result = Vec::with_capacity(runs.len());
+    let mut previous: Option<i64> = None;
+    for run in runs {
+        let usable: Vec<i64> = run
+            .allowed_starts
+            .iter()
+            .copied()
+            .filter(|&s| previous.is_none_or(|p| s >= p + separation))
+            .collect();
+        let starts = match usable.first() {
+            Some(&first) if run.deadline_relaxed => vec![first],
+            _ => run.allowed_starts.clone(),
+        };
+        previous = Some(usable.first().copied().unwrap_or_else(|| run.first()));
+        result.push(ApplianceRun {
+            cycle: run.cycle,
+            date: run.date,
+            allowed_starts: starts,
+            deadline_relaxed: run.deadline_relaxed,
+        });
+    }
+    result
+}
+
+/// `estimate[a:b] += values[:c]` of numpy, with Python's slices.
+fn add_slice(estimate: &mut [f64], a: i64, b: i64, values: &[f64], c: i64) -> Result<()> {
+    let clamp = |index: i64, len: usize| -> usize {
+        let len_i = i64::try_from(len).unwrap_or(i64::MAX);
+        let index = if index < 0 {
+            (index + len_i).max(0)
+        } else {
+            index.min(len_i)
+        };
+        usize::try_from(index).unwrap_or(0)
+    };
+    let (start, end) = (clamp(a, estimate.len()), clamp(b, estimate.len()));
+    let target_len = end.saturating_sub(start);
+    let source = &values[..clamp(c, values.len())];
+    if source.len() != target_len {
+        return Err(not_ported(format!(
+            "adding {} values to a slice of {target_len} (numpy broadcasting)",
+            source.len()
+        )));
+    }
+    for (slot, value) in estimate[start..end].iter_mut().zip(source) {
+        *slot += value;
+    }
+    Ok(())
+}
+
+/// `estimate_daily_load(inputs, slot0, start_slot, end_slot, skip_planned_days=...)`:
+/// the expected load of the daily appliances over a slot range [Wh per slot].
+///
+/// # Errors
+///
+/// The errors of the probes (an [`ApplianceTimes`] of each daily appliance over the range)
+/// and of their start slots.
+pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
+    inputs: &[AppliancePlanInput<'_, S>],
+    slot0: &DateTime,
+    start_slot: i64,
+    end_slot: i64,
+    skip_planned_days: bool,
+) -> Result<Vec<f64>> {
+    let mut estimate = zeros((end_slot - start_slot).max(0))?;
+    if start_slot >= end_slot {
+        return Ok(estimate);
+    }
+    let first_date = slot0.date();
+    for item in inputs {
+        let appliance = &item.model;
+        if appliance.schedule_mode != ScheduleMode::Daily {
+            continue;
+        }
+        // A probe sized to the estimated range shares the parameters (windows, earliest
+        // start) but has no deadline.
+        let mut probe = ApplianceTimes::new(
+            appliance.settings,
+            appliance.slot_duration_h,
+            end_slot,
+            appliance.completed_cycles,
+            None,
+            true,
+            false,
+        )?;
+        let mut by_date: ByDate<CycleSlots> = Vec::new();
+        for cycle in 0..appliance.num_cycles {
+            let allowed = probe.allowed_start_slots(slot0, start_slot, end_slot, Some(cycle))?;
+            for slot in allowed {
+                let date = slot_date(slot0, slot, appliance.slot_seconds)?;
+                if same_date(&date, &first_date) && !may_run_today(item, cycle, &first_date)? {
+                    continue;
+                }
+                cycle_entry(entry(&mut by_date, &date), cycle).push(slot);
+            }
+        }
+        let mut after_planned: Vec<(Option<Date>, i64)> = Vec::new();
+        if skip_planned_days {
+            let done = |date: &Date, cycle: i64| {
+                item.runs.iter().any(|run| {
+                    run.cycle == cycle && run.date.as_ref().is_some_and(|d| same_date(d, date))
+                })
+            };
+            for (date, cycles) in &mut by_date {
+                cycles.retain(|(cycle, _)| !done(date, *cycle));
+            }
+            // The planned runs end and keep their gap before any other run of their day,
+            // each at its earliest start after the run before, as in the plan.
+            let mut earliest = 0;
+            for run in &item.runs {
+                let start = run.allowed_starts.iter().copied().find(|&s| s >= earliest);
+                earliest = start.unwrap_or_else(|| run.first()) + item.min_gap_slots;
+                let same = |d: &Option<Date>| match (d, &run.date) {
+                    (None, None) => true,
+                    (Some(a), Some(b)) => same_date(a, b),
+                    _ => false,
+                };
+                match after_planned.iter_mut().find(|(d, _)| same(d)) {
+                    Some(entry) => entry.1 = entry.1.max(earliest),
+                    None => after_planned.push((run.date, 0.max(earliest))),
+                }
+            }
+        }
+        let gap_slots = appliance.run_slots + appliance.gap_slots()?;
+        let first_start = start_slot.max(appliance.next_cycle_earliest_slot()?);
+        for (date, cycle_slots) in &by_date {
+            let planned_after = after_planned
+                .iter()
+                .find(|(d, _)| d.as_ref().is_some_and(|d| same_date(d, date)))
+                .map_or(0, |(_, e)| *e);
+            let mut earliest = first_start.max(planned_after);
+            let first_of = |cycle: i64| {
+                cycle_slots
+                    .iter()
+                    .find(|(c, _)| *c == cycle)
+                    .and_then(|(_, s)| s.first().copied())
+                    .unwrap_or(i64::MIN)
+            };
+            let mut order: Vec<i64> = cycle_slots.iter().map(|(c, _)| *c).collect();
+            order.sort_by_key(|&c| first_of(c));
+            if same_date(date, &first_date)
+                && let Some(open_orders) = &item.open_orders
+            {
+                let mut possible = Vec::new();
+                for (cycle, slots) in cycle_slots {
+                    let free: Vec<i64> = slots.iter().copied().filter(|&s| s >= earliest).collect();
+                    if !free.is_empty() {
+                        possible.push(ApplianceRun {
+                            cycle: *cycle,
+                            date: Some(*date),
+                            allowed_starts: free,
+                            deadline_relaxed: false,
+                        });
+                    }
+                }
+                let planned = cycle_sum(
+                    item.runs
+                        .iter()
+                        .filter(|run| run.date.as_ref().is_some_and(|d| same_date(d, date))),
+                )?;
+                let chosen = choose_orders(
+                    &possible,
+                    open_orders,
+                    gap_slots,
+                    if skip_planned_days { planned } else { 0 },
+                    earliest,
+                )?;
+                order = chosen.iter().map(|run| run.cycle).collect();
+            } else if cycle_slots.len() > 1 {
+                let candidates: Vec<ApplianceRun> = order
+                    .iter()
+                    .map(|&c| ApplianceRun {
+                        cycle: c,
+                        date: Some(*date),
+                        allowed_starts: cycle_slots
+                            .iter()
+                            .find(|(cycle, _)| *cycle == c)
+                            .map(|(_, s)| s.clone())
+                            .unwrap_or_default(),
+                        deadline_relaxed: false,
+                    })
+                    .collect();
+                let fitting = fitting_order(&candidates, gap_slots, earliest);
+                if !fitting.is_empty() {
+                    order = fitting.iter().map(|run| run.cycle).collect();
+                }
+            }
+            for cycle in order {
+                let slots = cycle_slots
+                    .iter()
+                    .find(|(c, _)| *c == cycle)
+                    .map_or(&[][..], |(_, s)| s.as_slice());
+                let Some(&start) = slots.iter().find(|&&s| s >= earliest) else {
+                    continue;
+                };
+                let run_end = (start + appliance.run_slots).min(end_slot);
+                add_slice(
+                    &mut estimate,
+                    start - start_slot,
+                    run_end - start_slot,
+                    &appliance.run_energy_wh,
+                    run_end - start,
+                )?;
+                earliest = start + gap_slots;
+            }
+        }
+    }
+    Ok(estimate)
+}

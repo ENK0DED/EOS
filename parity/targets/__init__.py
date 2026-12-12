@@ -215,5 +215,11 @@ TARGETS = {
             "parity.targets.appliancehistory",
             "akkudoktoreos.devices.appliancehistory",
         ),
+        Target(
+            "appliance_scheduling",
+            "appliance/scheduling",
+            "parity.targets.appliancescheduling",
+            "akkudoktoreos.devices.appliancescheduling",
+        ),
     )
 }
