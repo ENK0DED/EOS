@@ -566,10 +566,12 @@ fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Replayed {
     let end = args.total_slots + args.tail_slots;
     let tail = estimate_daily_load(&plans, origin, args.total_slots, end, false)?;
     let whole = estimate_daily_load(&plans, origin, 0, end, true)?;
+    let horizon = estimate_daily_load(&plans, origin, 0, args.total_slots, false)?;
     Ok(map(vec![
         ("appliances", Value::List(out)),
         ("tail", floats(&tail)),
         ("whole", floats(&whole)),
+        ("horizon", floats(&horizon)),
     ]))
 }
 

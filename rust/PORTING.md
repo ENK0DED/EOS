@@ -3257,3 +3257,48 @@ BEST_EFFORT warning).
 | `plan_appliance(model, ...)` | takes the `ApplianceTimes` by value; `AppliancePlanInput::model` is it | In Python the caller keeps the same object; after the call it is `planned.model`. `allowed_start_slots` leaves `deadline_relaxed` of the last cycle on it, as in Python. | `household` |
 | `estimate[a:b] += values[:c]` | `add_slice` with Python's slices | Both lengths are always `run_end - start`; numpy's broadcasting of other lengths (one value, or a `ValueError`) is a `NotImplementedError`. | `household` "tail", "whole" |
 | `ApplianceDoesNotFitError` (a `ValueError`) | `Error::DoesNotFit`, class `ApplianceDoesNotFitError` | | `appliance_times` "does not fit, ...", "strict, missed" |
+
+### Checked by deliberate changes (eos-appliance, scheduling)
+
+Each change below was made alone and failed a case of `appliance/scheduling`; after it the
+file was restored. 80 changes were made, and 68 of them fail a case once these cases were
+added: "split shared windows" and "split cycle windows" (merged windows in `order_mask`,
+the minute step of `order_masks`), "... exactly two run durations ago" (`>` against the
+stale bound), "dryer once, a run since before midnight, no cycle completed" (a ONCE run in
+progress counts on the first day), "evening once, no run completed until exactly the
+latest end" and "... a second before ..." (`_none_before` and its `>=`), "slots of 1/7 h,
+the earliest start on a slot boundary" (the tolerance of `_slot_offset`), "a deadline
+exactly at the end of a run from the observation" (`<=` of the immediate start), the step
+`["allowed", slot0, 1, ...]` (`earliest_slot <= 0`), "crossed cycles" (the fallback order
+of runs that do not fit), "best effort, three cycles" (the previous start of
+`_pin_relaxed_runs`), "dishwasher late in the evening, ..." (`_may_run_today` without open
+orders and `planned_today`), "robot vacuum, slots of one hour" (the probe of one slot is no
+longer than the run), "a heater running, a pump of ten cycles, crossed cycles" (the strict
+rule above `MAX_EXACT_CYCLES`, the next earliest slot of the estimate, the sort of the
+runs of later days), "a run of 25 hours, slots of 10 min" (`left > 0`) and the estimate
+`horizon`. The others failed the cases from before.
+
+Equivalent for every input (no case can find them):
+- `0.0 <` instead of `0.0 <=` in `_within_start_grace`. A planning exactly at the start of
+  slot 0 gives slot offset 0 either way, and a run that starts then ends at the same moment.
+- `<=` instead of `<` for the planning after the slot start, in `run_end_datetime` and in
+  the immediate start. At the slot start, `planning_time + d` and `slot0 + d` are the same
+  moment. The immediate start then only repeats slot 0: its first start is 0, and its last
+  start is not negative.
+- `closing_offset >= 0` for a merged interval. An interval that closes at the run start
+  covers nothing and does not break the chain.
+- `days_back` without the `+ 1`. An opening `ceil(D / 1 day) + 1` days before the noon
+  anchor closes before the run's day begins, also over a 25-hour day.
+- The floor branch of `_slot_offset` (`round_up=False`) is never called.
+- The special case of two runs in `_fitting_order`. For two runs, the order by last start
+  is either the reverse pair or the order already tried, and in the second case the
+  reverse pair cannot fit.
+- `alternative != ordered`: an alternative equal to `ordered` was already tried.
+
+Not found by any case, and not shown to be equivalent:
+- `min(slot_seconds, 900)` changed to 600. The step only matters for runs of a day or
+  more, and the masks that their samples touch cover every window they pass.
+- `max` of the earliest slot after the planned runs of a day changed to the last one.
+  For the plans of `plan_appliance` the earliest slots only grow along the runs.
+- The planned orders passed to `_choose_orders` when `skip_planned_days` is false.
+- Sorting the last starts of an option in reverse, as the key of `min`.

@@ -317,8 +317,8 @@ def household(
     ``reported_starts``, ``reported_ends`` (pairs), ``none_completed_until`` and
     ``allow_missing``. The result has the plan of each appliance, its pinned run, whether a
     daily one has no room and whether the first starts miss the deadline, and the
-    estimates over the tail (``skip_planned_days`` False) and over the horizon and the tail
-    (True).
+    estimates over the tail (``skip_planned_days`` False), over the horizon and the tail
+    (True) and over the horizon (False).
     """
 
     def run() -> Any:
@@ -356,10 +356,12 @@ def household(
         whole = sch.estimate_daily_load(
             plans, origin, 0, total_slots + tail_slots, skip_planned_days=True
         )
+        horizon = sch.estimate_daily_load(plans, origin, 0, total_slots)
         return {
             "appliances": out,
             "tail": [float(v) for v in tail],
             "whole": [float(v) for v in whole],
+            "horizon": [float(v) for v in horizon],
         }
 
     return dtu_target._call(ctx, run)
@@ -463,6 +465,52 @@ POOL_PUMP = _appliance_settings(
     load_profile_interval_seconds=1800,
     time_windows=[_window((9, 0), 10)],
     cycle_time_windows=[_window((9, 0), 4, value=0.0), _window((14, 0), 5, value=0.0)],
+)
+
+
+# Shared windows that cover a run of the washer only together.
+SPLIT_SHARED = _appliance_settings(
+    "split_shared", time_windows=[_window((6, 0), 3), _window((9, 0), 3)]
+)
+# Cycle windows that cover it only together, and a cycle window of one minute.
+SPLIT_CYCLES = _appliance_settings(
+    "split_cycles",
+    cycle_time_windows=[
+        _window((7, 0), 2, value=0.0),
+        _window((9, 0), 3, value=0.0),
+        _window((7, 0), 1 / 60, value=1.0),
+    ],
+)
+# Two cycles of a run of 3 h whose windows do not let both run, in either order.
+CROSSED = _appliance_settings(
+    "crossed_cycles",
+    cycle_time_windows=[_window((15, 0), 3, value=0.0), _window((13, 0), 4, value=1.0)],
+)
+# A run of 20 minutes in a window of 30 minutes.
+ROBOT = _appliance_settings(
+    "robot_vacuum",
+    schedule_mode="DAILY",
+    load_profile_power_w=[30.0, 30.0],
+    load_profile_interval_seconds=600,
+    time_windows=[_window((9, 0), 0.5)],
+)
+# A run of 25 hours that may start from 00:05 to 00:10 only.
+LONG_RUN = _appliance_settings(
+    "dehumidifier",
+    load_profile_power_w=[300.0] * 25,
+    load_profile_interval_seconds=3600,
+    time_windows=[_window((0, 5), 25 + 5 / 60)],
+)
+# Once, two cycles: one in the evening up to midnight, one in the morning.
+EVENING_ONCE = _appliance_settings(
+    "evening_once",
+    duration_h=1,
+    consumption_wh=1000,
+    cycle_time_windows=[_window((20, 0), 4, value=0.0), _window((8, 0), 4, value=1.0)],
+)
+# Ten cycles a day: more than the exact rule takes.
+TEN_CYCLES = _appliance_settings(
+    "circulation_pump", schedule_mode="DAILY", num_cycles=10, duration_h=1, consumption_wh=50
 )
 
 
@@ -641,6 +689,99 @@ def _household_cases() -> list[Case]:
             96,
             False,
         )
+    # A once dryer: its window runs over midnight, so a run of the evening before may count.
+    evening_ts = _ts(tz, (y, m, d - 1, 21, 0, 0))
+    for label, ends, until in (
+        ("a run of the evening before, ended at midnight", [[evening_ts, midnight]], None),
+        (
+            "a run of the evening before, ended a second before midnight",
+            [[evening_ts, midnight - 1.0]],
+            None,
+        ),
+        ("no run completed until exactly the latest end", [], midnight + 7200.0),
+        ("no run completed until a second before the latest end", [], midnight + 7199.0),
+    ):
+        _call(
+            case,
+            f"dryer once, {label}",
+            ctx,
+            [
+                _appliance(
+                    DRYER_NIGHT,
+                    completed_cycles=1,
+                    reported_starts=[evening] if ends else [],
+                    reported_ends=ends,
+                    none_completed_until=until,
+                )
+            ],
+            slot0,
+            observation,
+            0.25,
+            192,
+            0,
+            96,
+            False,
+        )
+    # The evening cycle may have run before midnight unless no run was completed until its
+    # latest end.
+    early = _at(tz, (y, m, d, 7, 0, 0))
+    for label, until in (
+        ("no run completed until exactly the latest end", midnight + 7200.0),
+        ("no run completed until a second before the latest end", midnight + 7199.0),
+    ):
+        _call(
+            case,
+            f"evening once, {label}",
+            ctx,
+            [_appliance(EVENING_ONCE, completed_cycles=1, none_completed_until=until)],
+            early,
+            _at(tz, (y, m, d, 7, 4, 0)),
+            0.25,
+            192,
+            0,
+            96,
+            False,
+        )
+    # Runs in progress, more cycles than the exact rule takes, cycles that do not fit.
+    morning_slot0 = _at(tz, (y, m, d, 10, 0, 0))
+    _call(
+        case,
+        "a heater running, a pump of ten cycles, crossed cycles",
+        ctx,
+        [
+            _appliance(HEATER_DAILY, run_started=_at(tz, (y, m, d, 9, 30, 0))),
+            _appliance(TEN_CYCLES),
+            _appliance(_with(CROSSED, schedule_mode="DAILY"), allow_missing=False),
+            _appliance(CROSSED, allow_missing=False),
+            _appliance(_with(CROSSED, device_id="crossed_daily", schedule_mode="DAILY")),
+        ],
+        morning_slot0,
+        _at(tz, (y, m, d, 10, 4, 0)),
+        0.25,
+        192,
+        0,
+        96,
+        False,
+    )
+    _call(
+        case,
+        "dryer once, a run since before midnight, no cycle completed",
+        ctx,
+        [
+            _appliance(
+                DRYER_NIGHT,
+                run_started=_at(tz, (y, m, d - 1, 23, 30, 0)),
+                allow_missing=False,
+            )
+        ],
+        _at(tz, (y, m, d, 0, 0, 0)),
+        _at(tz, (y, m, d, 0, 10, 0)),
+        0.25,
+        192,
+        0,
+        96,
+        False,
+    )
     # A run of the washing machine in progress since before midnight (ONCE).
     _call(
         case,
@@ -697,6 +838,7 @@ def _times_cases() -> list[Case]:
                 ["open_orders", observation],
                 ["allowed", slot0, 0, 96, 0],
                 ["allowed", slot0, 3, 40, None],
+                ["allowed", slot0, 1, 96, 0],
                 ["open_start", slot0, 0, 96, 0],
                 ["run_end", 0, slot0],
                 ["run_end", 5, slot0],
@@ -714,6 +856,7 @@ def _times_cases() -> list[Case]:
         ("stale", _at(tz, (2024, 6, 15, 2, 0, 0)), later),
         ("in the future", _at(tz, (2024, 6, 15, 11, 0, 0)), later),
         ("past its duration", _at(tz, (2024, 6, 15, 8, 10, 0)), later),
+        ("exactly two run durations ago", _at(tz, (2024, 6, 15, 8, 9, 0)), later),
         (
             "observation before slot 0",
             _at(tz, (2024, 6, 15, 9, 0, 0)),
@@ -782,6 +925,17 @@ def _times_cases() -> list[Case]:
             "earliest and deadline",
             _with(WASHER, earliest_start_datetime=earliest, deadline_datetime=deadline_next),
         ),
+        (
+            "best effort, three cycles",
+            _with(
+                HEATER_DAILY, schedule_mode="ONCE", num_cycles=3, deadline_datetime=deadline_tight
+            ),
+        ),
+        (
+            "a deadline exactly at the end of a run from the observation",
+            _with(WASHER, deadline_datetime=_pyd(tz, (2024, 6, 15, 13, 9, 0)), time_windows=None),
+        ),
+        ("crossed cycles", CROSSED),
         (
             "earliest on a slot boundary",
             _with(WASHER, earliest_start_datetime=_pyd(tz, (2024, 6, 15, 13, 0, 0))),
@@ -854,6 +1008,112 @@ def _times_cases() -> list[Case]:
             False,
             [["pin", slot0, observation], ["allowed", slot0, 0, 300, 0], ["fields"]],
         )
+    # Windows that cover a run only together.
+    for label, settings in (
+        ("split shared windows", SPLIT_SHARED),
+        ("split cycle windows", SPLIT_CYCLES),
+    ):
+        _call(
+            case,
+            label,
+            ctx,
+            settings,
+            0.25,
+            96,
+            0,
+            None,
+            False,
+            False,
+            [
+                ["fields"],
+                ["order_mask", _at(tz, (2024, 6, 15, 7, 30, 0)), True],
+                ["order_mask", _at(tz, (2024, 6, 15, 7, 30, 0)), False],
+                ["order_masks", _at(tz, (2024, 6, 15, 6, 59, 0))],
+                ["order_masks", _at(tz, (2024, 6, 15, 7, 30, 0))],
+            ],
+        )
+    # A daily dishwasher late in the evening: windows open today, but too short for a run.
+    late = _at(tz, (2024, 6, 15, 21, 30, 0))
+    for allow_missing in (False, True):
+        _call(
+            case,
+            f"dishwasher late in the evening, allow_missing {allow_missing}",
+            ctx,
+            DISHWASHER,
+            0.25,
+            96,
+            1,
+            None,
+            False,
+            False,
+            [
+                ["pin", late, _at(tz, (2024, 6, 15, 21, 31, 0))],
+                ["open_start", late, 0, 96, 1],
+                ["plan", late, 0, allow_missing, False],
+            ],
+        )
+    # A run shorter than a slot.
+    _call(
+        case,
+        "robot vacuum, slots of one hour",
+        ctx,
+        ROBOT,
+        1.0,
+        48,
+        0,
+        None,
+        False,
+        False,
+        [
+            ["fields"],
+            ["pin", slot0, later],
+            ["open_start", slot0, 0, 48, 0],
+            ["allowed", slot0, 0, 48, 0],
+            ["plan", slot0, 0, True, False],
+        ],
+    )
+    # A run of 25 hours: the open orders sample the starts of the day.
+    for slot_h in (1 / 6, 1 / 3, 0.25):
+        _call(
+            case,
+            f"a run of 25 hours, slots of {round(slot_h * 60)} min",
+            ctx,
+            _with(LONG_RUN, num_cycles=2),
+            slot_h,
+            round(48 / slot_h),
+            1,
+            None,
+            False,
+            False,
+            [["fields"], ["pin", slot0, later], ["open_orders", later]],
+        )
+    # Moments on a slot boundary that the division misses by an ulp.
+    _call(
+        case,
+        "slots of 1/7 h, the earliest start on a slot boundary",
+        ctx,
+        _with(WASHER, time_windows=None, earliest_start_datetime=_pyd(tz, (2024, 6, 15, 11, 0, 0))),
+        1 / 7,
+        96,
+        0,
+        None,
+        False,
+        False,
+        [["allowed", slot0, 0, 96, 0]],
+    )
+    _call(
+        case,
+        "slots of 1/11 h, the deadline on a slot boundary",
+        ctx,
+        _with(WASHER, time_windows=None, deadline_datetime=_pyd(tz, (2024, 6, 15, 14, 0, 0))),
+        1 / 11,
+        132,
+        0,
+        None,
+        False,
+        False,
+        [["allowed", slot0, 0, 132, 0]],
+    )
     # Empty sequences of windows.
     _call(
         case,
