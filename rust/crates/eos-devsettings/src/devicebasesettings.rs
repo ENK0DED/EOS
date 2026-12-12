@@ -95,5 +95,12 @@ pub fn devices_base_settings_builder(name: &str) -> ModelBuilder {
 /// `devicebasesettings.py:DevicesBaseSettings`.
 #[must_use]
 pub fn devices_base_settings() -> std::sync::Arc<eos_pydantic::schema::ModelClass> {
+    static CLASS: std::sync::OnceLock<std::sync::Arc<eos_pydantic::schema::ModelClass>> =
+        std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_devices_base_settings))
+}
+
+/// Declares the class of [`devices_base_settings`], once per process.
+fn build_devices_base_settings() -> std::sync::Arc<eos_pydantic::schema::ModelClass> {
     devices_base_settings_builder("DevicesBaseSettings").build()
 }

@@ -835,6 +835,23 @@ def _validate_case() -> Case:
         [("rates nan", {"charge_rates": [math.nan, 0.5]})],
         ("python",),
     )
+    # Instances of the nested models, as an in-process caller builds them.
+    _calls(
+        case,
+        "BatteriesCommonSettings",
+        [
+            (
+                "instances",
+                {
+                    "profile_adjustment": BatteryProfileAdjustment(nominal_capacity_wh=9000),
+                    "capacity_estimation": BatteryCapacityEstimationSettings(
+                        power_key="battery1-power-w", positive_power="charging"
+                    ),
+                },
+            )
+        ],
+        ("python", "strict"),
+    )
     return case
 
 

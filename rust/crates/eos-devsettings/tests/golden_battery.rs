@@ -20,12 +20,15 @@ use eos_devsettings::batteryresolution::{
     resolve_battery_power_curves, resolve_full_charge, resolve_nominal_capacity_wh,
     resolve_soc_range,
 };
-use eos_devsettings::batterysettings::{BatteryDevice, batteries_common_settings};
+use eos_devsettings::batterysettings::{
+    BatteryDevice, batteries_common_settings, battery_capacity_estimation_settings,
+    battery_profile_adjustment,
+};
 use eos_devsettings::profile::{BatteryProfile, BatteryProfileStore, Curve, ProfileError};
 use eos_models::storage::StorageParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::Value;
 
 // ---------------------------------------------------------------------------
@@ -268,25 +271,13 @@ fn settings_class() -> &'static Arc<ModelClass> {
 }
 
 /// The class of a model field of the settings.
-fn nested(name: &str) -> Arc<ModelClass> {
-    let field = settings_class().field(name).expect("a field");
-    let mut annotation = &field.annotation;
-    loop {
-        match annotation {
-            Type::Model(class) => return Arc::clone(class),
-            Type::Optional(inner) => annotation = inner,
-            _ => panic!("no model field {name}"),
-        }
-    }
-}
-
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::default();
         registry.add(&[
-            &nested("profile_adjustment"),
-            &nested("capacity_estimation"),
+            &battery_profile_adjustment(),
+            &battery_capacity_estimation_settings(),
         ]);
         registry.add_waiting(
             settings_class(),

@@ -71,6 +71,12 @@ pub fn measurement_keys(model: &ModelInstance) -> Vec<String> {
 /// `homeappliancesettings.py:HomeApplianceCommonSettings`.
 #[must_use]
 pub fn home_appliance_common_settings() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_home_appliance_common_settings))
+}
+
+/// Declares the class of [`home_appliance_common_settings`], once per process.
+fn build_home_appliance_common_settings() -> Arc<ModelClass> {
     let schedule_mode = consumer_schedule_mode();
     let deadline_policy = consumer_deadline_policy();
     devices_base_settings_builder("HomeApplianceCommonSettings")

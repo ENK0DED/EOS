@@ -10,6 +10,12 @@ use crate::common::{settings_base, str_dict, x_scope};
 /// `gridsettings.py:GridConnectionSettings`.
 #[must_use]
 pub fn grid_connection_settings() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_grid_connection_settings))
+}
+
+/// Declares the class of [`grid_connection_settings`], once per process.
+fn build_grid_connection_settings() -> Arc<ModelClass> {
     let extra = |description: &str, examples: Value| {
         str_dict(vec![
             ("x-scope", x_scope()),

@@ -126,6 +126,12 @@ pub fn validate_soc_value_steps(value: &Value) -> Result<Value, FnError> {
 /// `ConsumerScheduleMode(StrEnum)`: how often a home appliance runs within the horizon.
 #[must_use]
 pub fn consumer_schedule_mode() -> Arc<EnumClass> {
+    static CLASS: std::sync::OnceLock<Arc<EnumClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_consumer_schedule_mode))
+}
+
+/// Declares the enum of [`consumer_schedule_mode`], once per process.
+fn build_consumer_schedule_mode() -> Arc<EnumClass> {
     EnumClass::new(
         "ConsumerScheduleMode",
         EnumKind::StrEnum,
@@ -139,6 +145,12 @@ pub fn consumer_schedule_mode() -> Arc<EnumClass> {
 /// `ConsumerDeadlinePolicy(StrEnum)`: what happens when a deadline cannot be met.
 #[must_use]
 pub fn consumer_deadline_policy() -> Arc<EnumClass> {
+    static CLASS: std::sync::OnceLock<Arc<EnumClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_consumer_deadline_policy))
+}
+
+/// Declares the enum of [`consumer_deadline_policy`], once per process.
+fn build_consumer_deadline_policy() -> Arc<EnumClass> {
     EnumClass::new(
         "ConsumerDeadlinePolicy",
         EnumKind::StrEnum,

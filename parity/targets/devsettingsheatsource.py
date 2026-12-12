@@ -510,6 +510,50 @@ def _validate_case() -> Case:
         [("delivery inf", {"preset": "lg_12", "delivery_temperature_c": float("inf")})],
         ("python", "strict"),
     )
+    # Instances of the nested models, as an in-process caller builds them.
+    _calls(
+        case,
+        "HeatPumpConfiguration",
+        [
+            (
+                "instances",
+                {
+                    "preset": "aira_8",
+                    "electrical": HeatPumpElectricalSettings(),
+                    "defrost": HeatPumpDefrostSettings(),
+                    "heating_curve": WaterHeatingCurve(**CURVE),
+                },
+            ),
+            ("custom instance", {"custom_profile": HeatPumpProfile(**PROFILE)}),
+        ],
+        ("python", "strict"),
+    )
+    _calls(
+        case,
+        "HeatPumpProfile",
+        [
+            (
+                "point instances",
+                {
+                    **PROFILE,
+                    "cop_points": [HeatPumpCOPPoint(**point) for point in PROFILE["cop_points"]],
+                    "provenance": HeatPumpProvenance(**PROFILE["provenance"]),
+                },
+            )
+        ],
+        ("python", "strict"),
+    )
+    _calls(
+        case,
+        "HeatSourceSettings",
+        [
+            (
+                "configuration instance",
+                {**HEAT_PUMP, "heat_pump": HeatPumpConfiguration(preset="lg_12")},
+            )
+        ],
+        ("python", "strict"),
+    )
     _calls(
         case,
         "HeatSourceSettings",

@@ -14,6 +14,13 @@
 //! the measurements (`core/coreabc.py:get_measurement`) are a
 //! [`devicemeasurement::MeasurementSource`]. Fields that wait for other packages of the port
 //! (dates, time windows) are listed in `rust/PORTING.md` and at each declaration.
+//!
+//! Each model and enum is declared once per process: its constructor without arguments
+//! returns the same class on every call, and the classes that nest it use that one, so an
+//! instance made through one public function validates as a field of another (`eos-pydantic`
+//! takes an instance of a model field only of the same class). The constructors that take a
+//! store or a warning sink (`batteries_common_settings`, `inverter_common_settings`,
+//! `heat_source_settings`) declare a new class per call around the shared nested ones.
 
 pub mod batterymeasurement;
 pub mod batteryresolution;

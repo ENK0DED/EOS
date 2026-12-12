@@ -6,23 +6,17 @@ mod common;
 use std::sync::{Arc, OnceLock};
 
 use common::Registry;
-use eos_devsettings::devicesabc::validate_home_appliance_load_definition;
+use eos_devsettings::devicesabc::{
+    consumer_deadline_policy, consumer_schedule_mode, validate_home_appliance_load_definition,
+};
 use eos_devsettings::homeappliancesettings::home_appliance_common_settings;
 use eos_parity::{Case, Error, Report, Value as Golden};
-use eos_pydantic::schema::{ModelClass, Type};
-use eos_pydantic::value::{EnumClass, PyErrorValue};
+use eos_pydantic::schema::ModelClass;
+use eos_pydantic::value::PyErrorValue;
 
 fn settings_class() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(home_appliance_common_settings)
-}
-
-/// The enum class of a field.
-fn enum_of(name: &str) -> Arc<EnumClass> {
-    match &settings_class().field(name).expect("a field").annotation {
-        Type::Enum(class) => Arc::clone(class),
-        _ => panic!("no enum field {name}"),
-    }
 }
 
 fn registry() -> &'static Registry {
@@ -38,7 +32,7 @@ fn registry() -> &'static Registry {
                 "deadline_datetime",
             ],
         );
-        registry.add_enums(&[&enum_of("schedule_mode"), &enum_of("deadline_policy")]);
+        registry.add_enums(&[&consumer_schedule_mode(), &consumer_deadline_policy()]);
         registry
     })
 }

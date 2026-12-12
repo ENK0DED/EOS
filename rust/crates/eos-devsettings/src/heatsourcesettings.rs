@@ -83,6 +83,12 @@ fn factory_of(class: Arc<ModelClass>) -> impl Fn() -> Value + Send + Sync + 'sta
 /// `heatsourcesettings.py:HeatPumpConfiguration` with `validate_map_selection`.
 #[must_use]
 pub fn heat_pump_configuration() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_configuration))
+}
+
+/// Declares the class of [`heat_pump_configuration`], once per process.
+fn build_heat_pump_configuration() -> Arc<ModelClass> {
     let profile = heat_pump_profile();
     let defrost = heat_pump_defrost_settings();
     let electrical = heat_pump_electrical_settings();

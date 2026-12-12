@@ -30,6 +30,12 @@ pub const INVERTER_DEFAULT_PROFILE: &str = "generic-hybrid";
 /// `invertersettings.py:InverterProfileAdjustment`.
 #[must_use]
 pub fn inverter_profile_adjustment() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_inverter_profile_adjustment))
+}
+
+/// Declares the class of [`inverter_profile_adjustment`], once per process.
+fn build_inverter_profile_adjustment() -> Arc<ModelClass> {
     settings_base("InverterProfileAdjustment")
         .field("nominal_power_w", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Nominal AC power of the installed inverter [W]. Replaces the nominal power of the inverter profile. Required if the profile is generic and provides no nominal power. The effective value is available as 'effective_nominal_power_w'.")), ("examples", Value::List(vec![Value::None, Value::from(10000)]))])))
         .field("max_power_w", Type::optional(Type::Float), Field::default(Value::None).gt(0).allow_inf_nan(false).json_schema_extra(str_dict(vec![("description", Value::from("Maximum AC power of the installation [W], e.g. a configured output limit. Can only lower the (derated) nominal power. The effective value is available as 'effective_max_power_w'.")), ("examples", Value::List(vec![Value::None, Value::from(8000)]))])))

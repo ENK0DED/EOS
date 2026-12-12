@@ -12,11 +12,17 @@ use std::sync::{Arc, OnceLock};
 
 use common::Registry;
 use common::stubs::plain;
-use eos_devsettings::heatpump::{HEAT_PUMP_PRESET_IDS, HeatPumpPresets, startup_modelled};
-use eos_devsettings::heatsourcesettings::{HeatSourceError, heat_source_settings, resolve_profile};
+use eos_devsettings::heatpump::{
+    HEAT_PUMP_PRESET_IDS, HeatPumpPresets, heat_pump_capacity_point, heat_pump_cop_point,
+    heat_pump_defrost_settings, heat_pump_electrical_settings, heat_pump_operating_point,
+    heat_pump_profile, heat_pump_provenance, startup_modelled, water_heating_curve,
+};
+use eos_devsettings::heatsourcesettings::{
+    HeatSourceError, heat_pump_configuration, heat_source_settings, resolve_profile,
+};
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::{model_construct, model_validate};
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::{PyErrorValue, Value};
 
 thread_local! {
@@ -33,43 +39,30 @@ fn settings_class() -> &'static Arc<ModelClass> {
     })
 }
 
-/// The model class of a field: through `Optional` and `tuple[..., ...]`.
-fn nested(class: &Arc<ModelClass>, name: &str) -> Arc<ModelClass> {
-    let field = class.field(name).expect("a field");
-    let mut annotation = &field.annotation;
-    loop {
-        match annotation {
-            Type::Model(class) => return Arc::clone(class),
-            Type::Optional(inner) | Type::TupleOf(inner) => annotation = inner,
-            _ => panic!("no model field {name}"),
-        }
-    }
-}
-
 fn configuration_class() -> Arc<ModelClass> {
-    nested(settings_class(), "heat_pump")
+    heat_pump_configuration()
 }
 
 fn profile_class() -> Arc<ModelClass> {
-    nested(&configuration_class(), "custom_profile")
+    heat_pump_profile()
 }
 
+/// The classes of the public constructors: an instance of one validates as a field of
+/// another.
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
-        let configuration = configuration_class();
-        let profile = profile_class();
         let mut registry = Registry::default();
         registry.add(&[
-            &nested(&profile, "cop_points"),
-            &nested(&profile, "thermal_max_points"),
-            &nested(&profile, "operating_points"),
-            &nested(&profile, "provenance"),
-            &profile,
-            &nested(&configuration, "defrost"),
-            &nested(&configuration, "electrical"),
-            &nested(&configuration, "heating_curve"),
-            &configuration,
+            &heat_pump_cop_point(),
+            &heat_pump_capacity_point(),
+            &heat_pump_operating_point(),
+            &heat_pump_provenance(),
+            &heat_pump_profile(),
+            &heat_pump_defrost_settings(),
+            &heat_pump_electrical_settings(),
+            &water_heating_curve(),
+            &heat_pump_configuration(),
             settings_class(),
         ]);
         registry
@@ -218,7 +211,7 @@ fn resolve_profile_cases() -> Result<(), Error> {
 
 #[test]
 fn startup_modelled_cases() -> Result<(), Error> {
-    let electrical = nested(&configuration_class(), "electrical");
+    let electrical = heat_pump_electrical_settings();
     replay("devsettings/heatsource/startup_modelled", |call| {
         let value = model_validate(&electrical, &document(call), None).expect("valid settings");
         let Value::Model(model) = &value else {

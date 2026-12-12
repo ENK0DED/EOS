@@ -49,6 +49,12 @@ pub const BATTERY_DEFAULT_PROFILE: &str = "generic-lfp";
 /// `batterysettings.py:BatteryProfileAdjustment`.
 #[must_use]
 pub fn battery_profile_adjustment() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_battery_profile_adjustment))
+}
+
+/// Declares the class of [`battery_profile_adjustment`], once per process.
+fn build_battery_profile_adjustment() -> Arc<ModelClass> {
     settings_base("BatteryProfileAdjustment")
         .field("nominal_capacity_wh", Type::optional(Type::Int), Field::default(Value::None).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Nominal capacity of the installed battery [Wh]. Replaces the capacity of the battery profile. Required if the profile is generic and provides no capacity. The effective value is available as 'effective_nominal_capacity_wh'.")), ("examples", Value::List(vec![Value::None, Value::from(8000)]))])))
         .field("max_charge_power_w", Type::optional(Type::Float), Field::default(Value::None).gt(0).json_schema_extra(str_dict(vec![("description", Value::from("Maximum charging power of the installation, e.g. the inverter limit [W]. Can only lower the limits of the battery profile. The effective value is available as 'effective_max_charge_power_w'.")), ("examples", Value::List(vec![Value::None, Value::from(5000)]))])))
@@ -64,6 +70,12 @@ pub fn battery_profile_adjustment() -> Arc<ModelClass> {
 /// battery-terminal DC power channel is supported, not inverter AC.
 #[must_use]
 pub fn battery_capacity_estimation_settings() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_battery_capacity_estimation_settings))
+}
+
+/// Declares the class of [`battery_capacity_estimation_settings`], once per process.
+fn build_battery_capacity_estimation_settings() -> Arc<ModelClass> {
     settings_base("BatteryCapacityEstimationSettings")
         .field("power_key", Type::Str, Field::required().min_length(1))
         .field(

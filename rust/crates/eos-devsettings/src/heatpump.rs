@@ -135,6 +135,12 @@ fn point(value: &Value) -> Option<&ModelInstance> {
 /// `HeatPumpCOPPoint`.
 #[must_use]
 pub fn heat_pump_cop_point() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_cop_point))
+}
+
+/// Declares the class of [`heat_pump_cop_point`], once per process.
+fn build_heat_pump_cop_point() -> Arc<ModelClass> {
     heat_pump_model("HeatPumpCOPPoint")
         .field("outdoor_temperature_c", finite_number(), Field::required())
         .field("delivery_temperature_c", finite_number(), Field::required())
@@ -145,6 +151,12 @@ pub fn heat_pump_cop_point() -> Arc<ModelClass> {
 /// `HeatPumpCapacityPoint`.
 #[must_use]
 pub fn heat_pump_capacity_point() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_capacity_point))
+}
+
+/// Declares the class of [`heat_pump_capacity_point`], once per process.
+fn build_heat_pump_capacity_point() -> Arc<ModelClass> {
     heat_pump_model("HeatPumpCapacityPoint")
         .field("outdoor_temperature_c", finite_number(), Field::required())
         .field("delivery_temperature_c", finite_number(), Field::required())
@@ -155,6 +167,12 @@ pub fn heat_pump_capacity_point() -> Arc<ModelClass> {
 /// `HeatPumpOperatingPoint` with `require_named_source`.
 #[must_use]
 pub fn heat_pump_operating_point() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_operating_point))
+}
+
+/// Declares the class of [`heat_pump_operating_point`], once per process.
+fn build_heat_pump_operating_point() -> Arc<ModelClass> {
     heat_pump_model("HeatPumpOperatingPoint")
         .field("outdoor_temperature_c", finite_number(), Field::required())
         .field("delivery_temperature_c", finite_number(), Field::required())
@@ -184,6 +202,12 @@ pub fn heat_pump_operating_point() -> Arc<ModelClass> {
 /// `HeatPumpProvenance`.
 #[must_use]
 pub fn heat_pump_provenance() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_provenance))
+}
+
+/// Declares the class of [`heat_pump_provenance`], once per process.
+fn build_heat_pump_provenance() -> Arc<ModelClass> {
     heat_pump_model("HeatPumpProvenance")
         .field("source", identifier(), Field::required())
         .field(
@@ -330,6 +354,12 @@ fn validate_maps(model: &ModelInstance) -> Result<(), eos_pydantic::validate::Fn
 /// `HeatPumpProfile` with `validate_maps`.
 #[must_use]
 pub fn heat_pump_profile() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_profile))
+}
+
+/// Declares the class of [`heat_pump_profile`], once per process.
+fn build_heat_pump_profile() -> Arc<ModelClass> {
     let points = |class: &Arc<ModelClass>| Type::tuple_of(Type::Model(Arc::clone(class)));
     let cop_point = heat_pump_cop_point();
     let capacity_point = heat_pump_capacity_point();
@@ -404,6 +434,12 @@ pub fn heat_pump_profile() -> Arc<ModelClass> {
 /// `HeatPumpDefrostSettings` with `validate_frost_ramps`.
 #[must_use]
 pub fn heat_pump_defrost_settings() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_defrost_settings))
+}
+
+/// Declares the class of [`heat_pump_defrost_settings`], once per process.
+fn build_heat_pump_defrost_settings() -> Arc<ModelClass> {
     heat_pump_model("HeatPumpDefrostSettings")
         .field(
             "mode",
@@ -501,6 +537,12 @@ const ELECTRICAL_ADDITIONS: [&str; 4] = [
 /// `HeatPumpElectricalSettings` with `require_explicit_electrical_boundary`.
 #[must_use]
 pub fn heat_pump_electrical_settings() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_heat_pump_electrical_settings))
+}
+
+/// Declares the class of [`heat_pump_electrical_settings`], once per process.
+fn build_heat_pump_electrical_settings() -> Arc<ModelClass> {
     let nonnegative = || Field::default(Value::None).ge(0);
     heat_pump_model("HeatPumpElectricalSettings")
         .field(
@@ -556,6 +598,12 @@ pub fn startup_modelled(electrical: &ModelInstance) -> bool {
 /// `WaterHeatingCurve` with `require_ordered_curve`.
 #[must_use]
 pub fn water_heating_curve() -> Arc<ModelClass> {
+    static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
+    std::sync::Arc::clone(CLASS.get_or_init(build_water_heating_curve))
+}
+
+/// Declares the class of [`water_heating_curve`], once per process.
+fn build_water_heating_curve() -> Arc<ModelClass> {
     heat_pump_model("WaterHeatingCurve")
         .field(
             "design_outdoor_temperature_c",

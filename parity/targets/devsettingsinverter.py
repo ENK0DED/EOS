@@ -588,6 +588,13 @@ def _validate_case() -> Case:
         [("reference nan", {"dc_to_ac_efficiency_reference_load_fraction": math.nan})],
         ("python",),
     )
+    # An instance of the nested model, as an in-process caller builds it.
+    _calls(
+        case,
+        "InverterCommonSettings",
+        [("instance", {"profile_adjustment": InverterProfileAdjustment(max_power_w=4000.0)})],
+        ("python", "strict"),
+    )
     return case
 
 

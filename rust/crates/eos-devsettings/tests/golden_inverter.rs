@@ -17,14 +17,16 @@ use eos_devsettings::inverterresolution::{
     check_inverter_adjustment, curve_over_max_power, resolve_inverter_parameters,
     resolve_inverter_parameters_without_profile, resolve_nominal_power_w,
 };
-use eos_devsettings::invertersettings::{InverterDevice, inverter_common_settings};
+use eos_devsettings::invertersettings::{
+    InverterDevice, inverter_common_settings, inverter_profile_adjustment,
+};
 use eos_devsettings::profile::{
     Curve, CurveFactory, InverterProfile, InverterProfileStore, ProfileError,
 };
 use eos_models::inverter::InverterParams;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model::model_validate;
-use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::{ModelInstance, Value};
 
 // ---------------------------------------------------------------------------
@@ -186,19 +188,11 @@ fn settings_class() -> &'static Arc<ModelClass> {
 }
 
 /// The class of a model field of the settings.
-fn nested(name: &str) -> Arc<ModelClass> {
-    let field = settings_class().field(name).expect("a field");
-    match &field.annotation {
-        Type::Model(class) => Arc::clone(class),
-        _ => panic!("no model field {name}"),
-    }
-}
-
 fn registry() -> &'static Registry {
     static REGISTRY: OnceLock<Registry> = OnceLock::new();
     REGISTRY.get_or_init(|| {
         let mut registry = Registry::default();
-        registry.add(&[&nested("profile_adjustment"), settings_class()]);
+        registry.add(&[&inverter_profile_adjustment(), settings_class()]);
         registry
     })
 }
