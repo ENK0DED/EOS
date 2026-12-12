@@ -238,4 +238,17 @@ def record() -> list[Case]:
         if _buffer_dependent(data):
             label += ", depends on the buffer"
         tree.call(label, [["table", data]], "table", True)
+    # A str is opened as it is, a Path as its normalized text.
+    for source in [
+        "tables/1/",
+        "./missing//file",
+        "",
+        "a\x00b",
+        "tables",
+        "tables/1",
+        "//tables/1",
+    ]:
+        for as_path in [False, True]:
+            kind = "Path" if as_path else "str"
+            tree.call(f"{kind} {source!r}", [["tables/1", b"x"]], source, as_path)
     return [backend, values, tree]

@@ -309,10 +309,21 @@ impl Fs {
     /// The `OSError` of opening or reading, with the file name (`IsADirectoryError` for a
     /// folder, as `open` raises it).
     pub fn read_bytes(&self, path: &PyPath) -> PyResult<Vec<u8>> {
-        if Self::has_null(path) {
-            return Err(PyError::value("embedded null character"));
+        self.read_file(&path.raw)
+    }
+
+    /// `open(name, "rb").read()` of a file name as it is (`os.fsencode` of a str, which
+    /// `open` does not normalize: `"a/"` is a folder, `"./a//b"` keeps its slashes).
+    ///
+    /// # Errors
+    ///
+    /// The `OSError` of opening or reading, with the name as given; `ValueError: embedded
+    /// null byte` for a name with a NUL byte.
+    pub fn read_file(&self, name: &[u8]) -> PyResult<Vec<u8>> {
+        if name.contains(&0) {
+            return Err(PyError::value("embedded null byte"));
         }
-        fs::read(self.os_path(path)).map_err(|e| os_error(&e, &path.raw))
+        fs::read(OsStr::from_bytes(name)).map_err(|e| os_error(&e, name))
     }
 
     /// `Path.read_text(encoding="utf-8")`: the bytes decoded as one block (strict) and

@@ -1155,6 +1155,244 @@
     "type": "EOFError",
     "message": "Ran out of input"
    }
+  },
+  {
+   "label": "str 'tables/1/'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables/1/",
+    "as_path": false
+   },
+   "raises": {
+    "type": "NotADirectoryError",
+    "message": "[Errno 20] Not a directory: 'tables/1/'"
+   }
+  },
+  {
+   "label": "Path 'tables/1/'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables/1/",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, 'x'."
+   }
+  },
+  {
+   "label": "str './missing//file'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "./missing//file",
+    "as_path": false
+   },
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: './missing//file'"
+   }
+  },
+  {
+   "label": "Path './missing//file'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "./missing//file",
+    "as_path": true
+   },
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: 'missing/file'"
+   }
+  },
+  {
+   "label": "str ''",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "",
+    "as_path": false
+   },
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: ''"
+   }
+  },
+  {
+   "label": "Path ''",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "",
+    "as_path": true
+   },
+   "raises": {
+    "type": "IsADirectoryError",
+    "message": "[Errno 21] Is a directory: '.'"
+   }
+  },
+  {
+   "label": "str 'a\\x00b'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "a\u0000b",
+    "as_path": false
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null byte"
+   }
+  },
+  {
+   "label": "Path 'a\\x00b'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "a\u0000b",
+    "as_path": true
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "embedded null byte"
+   }
+  },
+  {
+   "label": "str 'tables'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables",
+    "as_path": false
+   },
+   "raises": {
+    "type": "IsADirectoryError",
+    "message": "[Errno 21] Is a directory: 'tables'"
+   }
+  },
+  {
+   "label": "Path 'tables'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables",
+    "as_path": true
+   },
+   "raises": {
+    "type": "IsADirectoryError",
+    "message": "[Errno 21] Is a directory: 'tables'"
+   }
+  },
+  {
+   "label": "str 'tables/1'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables/1",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, 'x'."
+   }
+  },
+  {
+   "label": "Path 'tables/1'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "tables/1",
+    "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "invalid load key, 'x'."
+   }
+  },
+  {
+   "label": "str '//tables/1'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "//tables/1",
+    "as_path": false
+   },
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: '//tables/1'"
+   }
+  },
+  {
+   "label": "Path '//tables/1'",
+   "args": {
+    "files": [
+     [
+      "tables/1",
+      {"$bytes": "eA=="}
+     ]
+    ],
+    "source": "//tables/1",
+    "as_path": true
+   },
+   "raises": {
+    "type": "FileNotFoundError",
+    "message": "[Errno 2] No such file or directory: '//tables/1'"
+   }
   }
  ]
 }

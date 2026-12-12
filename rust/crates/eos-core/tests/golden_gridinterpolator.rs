@@ -96,9 +96,15 @@ fn load_grid_interpolator_tree() -> Result<(), Error> {
     for call in &Case::load("core/gridinterpolator/load_grid_interpolator_tree")?.calls {
         let tree = tree_of(call.arg("files")?)?;
         let fs = Fs::new(&tree.root);
-        let path = PyPath::new(call.arg("source")?.as_str()?);
+        let source = call.arg("source")?.as_str()?;
+        let as_path = call.arg("as_path")?.as_bool()?;
         let outcome = in_folder(&tree.root, || {
-            gi::load_grid_interpolator_path(&fs, &path).map(|linear| {
+            let loaded = if as_path {
+                gi::load_grid_interpolator_path(&fs, &PyPath::new(source))
+            } else {
+                gi::load_grid_interpolator_str(&fs, source.as_bytes())
+            };
+            loaded.map(|linear| {
                 let lengths = linear
                     .grid()
                     .map(|axis| i64::try_from(axis.len()).unwrap_or(-1));

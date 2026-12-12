@@ -79,7 +79,7 @@ impl PyException for LoadError {
     }
 }
 
-/// `load_grid_interpolator(path)` of a path.
+/// `load_grid_interpolator(path)` of a `Path` (its normalized text).
 ///
 /// # Errors
 ///
@@ -93,5 +93,21 @@ pub fn load_grid_interpolator_path(
     path: &PyPath,
 ) -> Result<LinearGridInterpolator, LoadError> {
     let pickled = fs.read_bytes(path).map_err(LoadError::Os)?;
+    load_grid_interpolator_file(&pickled).map_err(LoadError::Table)
+}
+
+/// `load_grid_interpolator(source)` of a str (`os.fsencode(source)`), which `open` takes
+/// as it is: `"tables/1/"` is a folder (`NotADirectoryError` for a file), `"./a//b"` keeps
+/// its slashes in the message, `""` is no file (`FileNotFoundError`, where `Path("")` is
+/// `.`).
+///
+/// # Errors
+///
+/// As [`load_grid_interpolator_path`], with the name as given.
+pub fn load_grid_interpolator_str(
+    fs: &Fs,
+    source: &[u8],
+) -> Result<LinearGridInterpolator, LoadError> {
+    let pickled = fs.read_file(source).map_err(LoadError::Os)?;
     load_grid_interpolator_file(&pickled).map_err(LoadError::Table)
 }
