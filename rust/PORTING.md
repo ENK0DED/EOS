@@ -2475,7 +2475,9 @@ length of `2**63 - 64`, then `xyz.`: `MemoryError`). `read_line` asks no count.
 Everywhere else the outcome is that of `BytesIO`. Case
 `core/gridinterpolator/load_grid_interpolator_tree`: the label "depends on the buffer"
 marks the outcomes that change between buffers of 2, 4096, 65536 and 1048576 bytes (the
-replay checks the refusal), the others are compared ("frame 1: 4a010000002e framed 1").
+replay checks the refusal), the others are compared ("frame 1: 4a010000002e framed 1"); the
+labels ending in ", str" read the first three files and those that depend on the buffer by
+a path given as str, the same way.
 
 ### What the port does differently
 

@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "core/gridinterpolator/load_grid_interpolator_tree",
  "function": "parity.targets.coregrid:load_grid_interpolator_tree",
- "description": "load_grid_interpolator(path) of files: a copy of the bundled table; pickles whose first frame ends before, inside or after an opcode, which Python reads from a file without the gaps of a BytesIO when its buffer holds the frame (a label 'depends on the buffer' marks an outcome that changes with the buffer size: the port refuses it); paths as str and as Path.",
+ "description": "load_grid_interpolator(path) of files: a copy of the bundled table; pickles whose first frame ends before, inside or after an opcode, which Python reads from a file without the gaps of a BytesIO when its buffer holds the frame (a label 'depends on the buffer' marks an outcome that changes with the buffer size: the port refuses it), by a Path and, for the first three and those that depend on the buffer, by a str; paths as str and as Path.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -39,6 +39,9 @@
   "KMP_DUPLICATE_LIB_OK": "True",
   "KMP_INIT_AT_FORK": "FALSE"
  },
+ "shared": {
+  "s0": {"$bytes": "gASVFhQAAAAAAACM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhSgEAAAAu"}
+ },
  "calls": [
   {
    "label": "bundled table",
@@ -69,6 +72,23 @@
    }
   },
   {
+   "label": "frame 0: 4a010000002e framed 0, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAAAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 1: 4a010000002e framed 1",
    "args": {
     "files": [
@@ -79,6 +99,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 1: 4a010000002e framed 1, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAQAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -103,6 +140,23 @@
    }
   },
   {
+   "label": "frame 2: 4a010000002e framed 2, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 3: 4a010000002e framed 3, depends on the buffer",
    "args": {
     "files": [
@@ -120,6 +174,23 @@
    }
   },
   {
+   "label": "frame 3: 4a010000002e framed 3, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 4: 4a010000002e framed 4, depends on the buffer",
    "args": {
     "files": [
@@ -130,6 +201,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 4: 4a010000002e framed 4, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABKAQAAAC4="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -239,6 +327,23 @@
    }
   },
   {
+   "label": "frame 10: 4d01002e framed 2, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABNAQAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 11: 4d01002e framed 3",
    "args": {
     "files": [
@@ -341,6 +446,23 @@
    }
   },
   {
+   "label": "frame 16: 4700000000000000002e framed 2, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 17: 4700000000000000002e framed 3, depends on the buffer",
    "args": {
     "files": [
@@ -351,6 +473,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 17: 4700000000000000002e framed 3, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -375,6 +514,23 @@
    }
   },
   {
+   "label": "frame 18: 4700000000000000002e framed 4, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 19: 4700000000000000002e framed 5, depends on the buffer",
    "args": {
     "files": [
@@ -385,6 +541,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 19: 4700000000000000002e framed 5, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -409,6 +582,23 @@
    }
   },
   {
+   "label": "frame 20: 4700000000000000002e framed 6, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 21: 4700000000000000002e framed 7, depends on the buffer",
    "args": {
     "files": [
@@ -426,6 +616,23 @@
    }
   },
   {
+   "label": "frame 21: 4700000000000000002e framed 7, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 22: 4700000000000000002e framed 8, depends on the buffer",
    "args": {
     "files": [
@@ -436,6 +643,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 22: 4700000000000000002e framed 8, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCAAAAAAAAABHAAAAAAAAAAAu"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -545,6 +769,23 @@
    }
   },
   {
+   "label": "frame 28: 580200000061622e framed 2, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 29: 580200000061622e framed 3, depends on the buffer",
    "args": {
     "files": [
@@ -562,6 +803,23 @@
    }
   },
   {
+   "label": "frame 29: 580200000061622e framed 3, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 30: 580200000061622e framed 4, depends on the buffer",
    "args": {
     "files": [
@@ -572,6 +830,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 30: 580200000061622e framed 4, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -606,6 +881,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
+   "label": "frame 32: 580200000061622e framed 6, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBgAAAAAAAABYAgAAAGFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -715,6 +1007,23 @@
    }
   },
   {
+   "label": "frame 38: 636e6f70650a666f6f0a2e framed 2, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAgAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
    "label": "frame 39: 636e6f70650a666f6f0a2e framed 3, depends on the buffer",
    "args": {
     "files": [
@@ -725,6 +1034,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 39: 636e6f70650a666f6f0a2e framed 3, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -749,6 +1075,23 @@
    }
   },
   {
+   "label": "frame 40: 636e6f70650a666f6f0a2e framed 4, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
    "label": "frame 41: 636e6f70650a666f6f0a2e framed 5, depends on the buffer",
    "args": {
     "files": [
@@ -759,6 +1102,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 41: 636e6f70650a666f6f0a2e framed 5, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBQAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -800,6 +1160,23 @@
    }
   },
   {
+   "label": "frame 43: 636e6f70650a666f6f0a2e framed 7, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVBwAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
    "label": "frame 44: 636e6f70650a666f6f0a2e framed 8, depends on the buffer",
    "args": {
     "files": [
@@ -817,6 +1194,23 @@
    }
   },
   {
+   "label": "frame 44: 636e6f70650a666f6f0a2e framed 8, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCAAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
    "label": "frame 45: 636e6f70650a666f6f0a2e framed 9, depends on the buffer",
    "args": {
     "files": [
@@ -827,6 +1221,23 @@
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "Unexpected object nope.foo in grid interpolator."
+   }
+  },
+  {
+   "label": "frame 45: 636e6f70650a666f6f0a2e framed 9, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVCQAAAAAAAABjbm9wZQpmb28KLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "UnpicklingError",
@@ -1089,6 +1500,23 @@
    }
   },
   {
+   "label": "frame 60: 8c0261622e framed 3, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$bytes": "gASVAwAAAAAAAACMAmFiLg=="}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
+   },
+   "raises": {
+    "type": "UnpicklingError",
+    "message": "File does not hold a RegularGridInterpolator."
+   }
+  },
+  {
    "label": "frame 61: 8c0261622e framed 4",
    "args": {
     "files": [
@@ -1145,11 +1573,28 @@
     "files": [
      [
       "table",
-      {"$bytes": "gASVFhQAAAAAAACM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhjP9hYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWGM/2FhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYYz/YWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhYWFhSgEAAAAu"}
+      {"$shared": "s0"}
      ]
     ],
     "source": "table",
     "as_path": true
+   },
+   "raises": {
+    "type": "EOFError",
+    "message": "Ran out of input"
+   }
+  },
+  {
+   "label": "frame 64: 5146 bytes framed 5142, depends on the buffer, str",
+   "args": {
+    "files": [
+     [
+      "table",
+      {"$shared": "s0"}
+     ]
+    ],
+    "source": "table",
+    "as_path": false
    },
    "raises": {
     "type": "EOFError",

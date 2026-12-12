@@ -229,7 +229,8 @@ def record() -> list[Case]:
         "first frame ends before, inside or after an opcode, which Python reads from a file "
         "without the gaps of a BytesIO when its buffer holds the frame (a label 'depends on "
         "the buffer' marks an outcome that changes with the buffer size: the port refuses "
-        "it); paths as str and as Path.",
+        "it), by a Path and, for the first three and those that depend on the buffer, by a "
+        "str; paths as str and as Path.",
     )
     tree.call("bundled table", [["table", "bundled"]], "table", True)
     for index, data in enumerate(_frames()):
@@ -238,6 +239,9 @@ def record() -> list[Case]:
         if _buffer_dependent(data):
             label += ", depends on the buffer"
         tree.call(label, [["table", data]], "table", True)
+        # The same file by a path given as str, read the same way.
+        if index < 3 or _buffer_dependent(data):
+            tree.call(f"{label}, str", [["table", data]], "table", False)
     # A str is opened as it is, a Path as its normalized text.
     for source in [
         "tables/1/",
