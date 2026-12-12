@@ -441,7 +441,7 @@ const NO_SPACE: &str = "EOS_SETTINGS_NO_FILE_SPACE";
 fn setup_config_file_no_space() -> Result<(), Error> {
     if std::env::var_os(NO_SPACE).is_none() {
         let exe = std::env::current_exe().map_err(|e| io(&e))?;
-        let status = std::process::Command::new("sh")
+        let output = std::process::Command::new("sh")
             .arg("-c")
             .arg("ulimit -f 0 && trap '' XFSZ && exec \"$0\" \"$@\"")
             .arg(exe)
@@ -452,11 +452,16 @@ fn setup_config_file_no_space() -> Result<(), Error> {
                 "--test-threads=1",
             ])
             .env(NO_SPACE, "1")
-            .status()
+            // Through pipes, which the limit does not cover: the output of the parent can
+            // be a file.
+            .output()
             .map_err(|e| io(&e))?;
+        print!("{}", String::from_utf8_lossy(&output.stdout));
+        eprint!("{}", String::from_utf8_lossy(&output.stderr));
         assert!(
-            status.success(),
-            "the child under the file size limit: {status}"
+            output.status.success(),
+            "the child under the file size limit: {}",
+            output.status
         );
         return Ok(());
     }
