@@ -485,7 +485,7 @@ impl EnvSettingsSource {
                 )
                 .into());
             };
-            let mut parts = py_split(rest, delimiter, maxsplit);
+            let mut parts = py_split(rest, delimiter, usize::try_from(maxsplit).ok());
             let last_key = parts.pop().unwrap_or_default();
             let mut target: Option<Target> = Some(top.clone());
             for key in &parts {
@@ -769,21 +769,22 @@ pub fn replace_field_names_case_insensitively(field: &FieldInfo, values: Dict) -
     out
 }
 
-/// `text.split(sep, maxsplit)` of Python for a non-empty separator.
-#[must_use]
-pub fn py_split(text: &str, sep: &str, maxsplit: i64) -> Vec<String> {
+/// `text.split(sep, maxsplit)` of Python for the nested delimiter, which
+/// `explode_env_vars` only splits at when it is not empty; `maxsplit` `None` for no limit
+/// (a negative `maxsplit`).
+fn py_split(text: &str, sep: &str, maxsplit: Option<usize>) -> Vec<String> {
+    if sep.is_empty() {
+        // Not reached: Python raises `ValueError: empty separator`.
+        return vec![text.to_owned()];
+    }
     let mut parts = Vec::new();
     let mut rest = text;
-    let mut splits = 0i64;
-    while maxsplit < 0 || splits < maxsplit {
-        match rest.find(sep) {
-            Some(at) => {
-                parts.push(rest[..at].to_owned());
-                rest = &rest[at + sep.len()..];
-                splits += 1;
-            }
-            None => break,
-        }
+    while maxsplit.is_none_or(|limit| parts.len() < limit) {
+        let Some((part, after)) = rest.split_once(sep) else {
+            break;
+        };
+        parts.push(part.to_owned());
+        rest = after;
     }
     parts.push(rest.to_owned());
     parts
