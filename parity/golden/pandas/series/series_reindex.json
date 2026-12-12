@@ -48,11 +48,13 @@
   "s5": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAAAAFAAAAAAAAAA=="}},
   "s6": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAA="}},
   "s7": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
-  "s9": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAKAAAAAAAAABQAAAAAAAAA"}},
-  "s10": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
-  "s11": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "+/////////8AAAAAAAAAAAUAAAAAAAAACgAAAAAAAAAPAAAAAAAAABkAAAAAAAAA"}},
-  "s12": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AADTT88moRgAFOoVOCehGAAoAdygJ6EYADwYogkooRgAUC9ociihGA=="}}
+  "s8": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABA"}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s10": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AAAAAAAAAAAKAAAAAAAAABQAAAAAAAAA"}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhA"}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "+/////////8AAAAAAAAAAAUAAAAAAAAACgAAAAAAAAAPAAAAAAAAABkAAAAAAAAA"}},
+  "s13": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AADTT88moRgAFOoVOCehGAAoAdygJ6EYADwYogkooRgAUC9ociihGA=="}},
+  "s14": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAA"}}
  },
  "calls": [
   {
@@ -508,7 +510,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABA"}}
+    "values": {"$shared": "s8"}
    }
   },
   {
@@ -525,7 +527,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s9"}
     },
     "labels": {
      "class": "Index",
@@ -564,7 +566,7 @@
       "step": 1
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s9"}
     },
     "labels": [9223372036854775807],
     "fill_value": null,
@@ -594,10 +596,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s9"}
+      "values": {"$shared": "s10"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s10"}
+     "values": {"$shared": "s11"}
     },
     "labels": [-5, 0, 5, 10, 15, 25],
     "fill_value": null,
@@ -610,7 +612,7 @@
      "class": "Index",
      "name": null,
      "dtype": "int64",
-     "values": {"$shared": "s11"}
+     "values": {"$shared": "s12"}
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAABAAAAAAAAAAEAAAAAAAAAIQAAAAAAAAPh/"}}
@@ -626,10 +628,10 @@
       "class": "Index",
       "name": null,
       "dtype": "int64",
-      "values": {"$shared": "s9"}
+      "values": {"$shared": "s10"}
      },
      "dtype": "float64",
-     "values": {"$shared": "s10"}
+     "values": {"$shared": "s11"}
     },
     "labels": [-5, 0, 5, 10, 15, 25],
     "fill_value": null,
@@ -642,7 +644,7 @@
      "class": "Index",
      "name": null,
      "dtype": "int64",
-     "values": {"$shared": "s11"}
+     "values": {"$shared": "s12"}
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA+H8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAEAAAAAAAAAAQAAAAAAAAAhA"}}
@@ -661,7 +663,7 @@
       "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "BQAAAAAAAAABAAAAAAAAAA=="}}
      },
      "dtype": "float64",
-     "values": {"$shared": "s8"}
+     "values": {"$shared": "s9"}
     },
     "labels": [3],
     "fill_value": null,
@@ -694,14 +696,14 @@
       "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AADTT88moRgAKAHcoCehGABQL2hyKKEY"}}
      },
      "dtype": "float64",
-     "values": {"$shared": "s10"}
+     "values": {"$shared": "s11"}
     },
     "labels": {
      "class": "DatetimeIndex",
      "name": null,
      "freq": null,
      "dtype": "datetime64[ns]",
-     "values": {"$shared": "s12"}
+     "values": {"$shared": "s13"}
     },
     "fill_value": null,
     "method": null
@@ -714,10 +716,297 @@
      "name": null,
      "freq": null,
      "dtype": "datetime64[ns]",
-     "values": {"$shared": "s12"}
+     "values": {"$shared": "s13"}
     },
     "dtype": "float64",
     "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAABAAAAAAAAA+H8AAAAAAAAIQA=="}}
+   }
+  },
+  {
+   "label": "bfill of int labels to str labels ['a', 'b', 'f']",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s14"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    },
+    "labels": ["a", "b", "f"],
+    "fill_value": null,
+    "method": "bfill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'>' not supported between instances of 'str' and 'int'"
+   }
+  },
+  {
+   "label": "ffill of int labels to str labels ['a', 'b', 'f']",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s14"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    },
+    "labels": ["a", "b", "f"],
+    "fill_value": null,
+    "method": "ffill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'str' and 'int'"
+   }
+  },
+  {
+   "label": "bfill of int labels to str labels ['f', 'b', 'a']",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$shared": "s14"}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    },
+    "labels": ["f", "b", "a"],
+    "fill_value": null,
+    "method": "bfill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "bfill of str labels to int labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["a", "b", "c"]
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    },
+    "labels": [1, 2],
+    "fill_value": null,
+    "method": "bfill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'>' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "ffill of decreasing int labels to str labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "int64",
+      "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AwAAAAAAAAACAAAAAAAAAAEAAAAAAAAA"}}
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s8"}
+    },
+    "labels": ["a", "b"],
+    "fill_value": null,
+    "method": "ffill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'int' and 'str'"
+   }
+  },
+  {
+   "label": "ffill of float labels to str labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "Index",
+      "name": null,
+      "dtype": "float64",
+      "values": {"$shared": "s9"}
+     },
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}}
+    },
+    "labels": ["a"],
+    "fill_value": null,
+    "method": "ffill"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'<' not supported between instances of 'str' and 'float'"
+   }
+  },
+  {
+   "label": "str with the fill 0, reordered",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "labels": [1, 0],
+    "fill_value": 0,
+    "method": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value '0' for dtype 'str'. Value should be a string or missing value, got 'int' instead."
+   }
+  },
+  {
+   "label": "str with the fill 1.5",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "labels": [0, 5],
+    "fill_value": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "method": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value '1.5' for dtype 'str'. Value should be a string or missing value, got 'float' instead."
+   }
+  },
+  {
+   "label": "str with the fill True",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "labels": [0, 5],
+    "fill_value": true,
+    "method": null
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid value 'True' for dtype 'str'. Value should be a string or missing value, got 'bool' instead."
+   }
+  },
+  {
+   "label": "str with the fill 'z'",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "labels": [0, 5],
+    "fill_value": "z",
+    "method": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 10,
+     "step": 5
+    },
+    "dtype": "str",
+    "values": ["a", "z"]
+   }
+  },
+  {
+   "label": "str with the fill 0, same labels",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "labels": [0, 1],
+    "fill_value": 0,
+    "method": null
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "dtype": "str",
+    "values": ["a", "b"]
    }
   }
  ]

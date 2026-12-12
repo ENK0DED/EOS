@@ -113,6 +113,20 @@ impl Scalar {
         }
     }
 
+    /// Returns `type(value).__name__`.
+    #[must_use]
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::None => "NoneType",
+            Self::Bool(_) | Self::NpBool(_) => "bool",
+            Self::Int(_) => "int",
+            Self::Float(_) => "float",
+            Self::Str(_) => "str",
+            Self::NpInt64(_) => "int64",
+            Self::NpFloat64(_) => "float64",
+        }
+    }
+
     /// Returns Python's `repr` of the value, as `KeyError` shows a label.
     #[must_use]
     pub fn repr(&self) -> String {

@@ -469,6 +469,11 @@ def _record_selection() -> list[Case]:
     case.call("list of missing labels", labelled, [5, 6])
     case.call("list of str labels", text, ["c", "a"])
     case.call("list of missing str labels", text, ["x"])
+    named = series([1.0, 2.0], index=pd.RangeIndex(2, name="idx"))
+    case.call("list of missing labels of a named index", named, [7, 8])
+    case.call("list of a missing label twice, named index", named, [7, 7])
+    case.call("list of a missing label twice", series([1.0, 2.0]), [7, 7])
+    case.call("list of a label and a missing label twice", series([1.0, 2.0]), [0, 7, 7])
     cases.append(case)
 
     case = Case(
@@ -635,6 +640,37 @@ def _record_selection() -> list[Case]:
         series([1.0, 2.0, 3.0], index=_times(3)),
         {"class": "DatetimeIndex", "name": None, "freq": None, **_plain_times(_times(5, 450))},
     )
+    numbers = series([0.0, 1.0, 2.0], index=[1, 2, 3])
+    for labels, method in [
+        (["a", "b", "f"], "bfill"),
+        (["a", "b", "f"], "ffill"),
+        (["f", "b", "a"], "bfill"),
+    ]:
+        case.call(f"{method} of int labels to str labels {labels}", numbers, labels, method=method)
+    case.call(
+        "bfill of str labels to int labels",
+        series([0.0, 1.0, 2.0], index=["a", "b", "c"]),
+        [1, 2],
+        method="bfill",
+    )
+    case.call(
+        "ffill of decreasing int labels to str labels",
+        series([0.0, 1.0, 2.0], index=[3, 2, 1]),
+        ["a", "b"],
+        method="ffill",
+    )
+    case.call(
+        "ffill of float labels to str labels",
+        series([0.0, 1.0], index=[1.0, 2.0]),
+        ["a"],
+        method="ffill",
+    )
+    letters = series(["a", "b"])
+    case.call("str with the fill 0, reordered", letters, [1, 0], fill_value=0)
+    case.call("str with the fill 1.5", letters, [0, 5], fill_value=1.5)
+    case.call("str with the fill True", letters, [0, 5], fill_value=True)
+    case.call("str with the fill 'z'", letters, [0, 5], fill_value="z")
+    case.call("str with the fill 0, same labels", letters, [0, 1], fill_value=0)
     cases.append(case)
     return cases
 

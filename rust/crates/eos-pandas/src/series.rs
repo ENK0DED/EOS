@@ -198,14 +198,21 @@ fn labels_repr(labels: &[Scalar]) -> String {
 
 /// Returns `repr(Index)` of a short Index of ints or strings, as the `KeyError` of
 /// `loc` shows it; `None` for other labels.
-fn index_repr(labels: &[Scalar], dtype: &str) -> Option<String> {
+fn index_repr(labels: &[Scalar], dtype: &str, name: &Scalar) -> Option<String> {
     if labels
         .iter()
         .any(|l| !matches!(l, Scalar::Int(_) | Scalar::NpInt64(_) | Scalar::Str(_)))
     {
         return None;
     }
-    Some(format!("Index({}, dtype='{dtype}')", labels_repr(labels)))
+    let name = match name {
+        Scalar::None => String::new(),
+        name => format!(", name={}", name.repr()),
+    };
+    Some(format!(
+        "Index({}, dtype='{dtype}'{name})",
+        labels_repr(labels)
+    ))
 }
 
 impl Series {
@@ -370,18 +377,24 @@ impl Series {
     pub fn loc_list(&self, labels: &[Scalar], labels_dtype: Dtype) -> Result<Self, Error> {
         let mut positions = Vec::new();
         let mut missing: Vec<Scalar> = Vec::new();
+        let mut misses = 0_usize;
         for label in labels {
             let found = self.index.positions(label);
-            if found.is_empty() && !missing.iter().any(|m| m.table_eq(label)) {
-                missing.push(label.clone());
+            if found.is_empty() {
+                misses = misses.saturating_add(1);
+                if !missing.iter().any(|m| m.table_eq(label)) {
+                    missing.push(label.clone());
+                }
             }
             positions.extend(found);
         }
         if !missing.is_empty() {
-            if missing.len() == labels.len() && !labels.is_empty() {
-                let repr = index_repr(labels, &labels_dtype.name()).ok_or_else(|| {
-                    Error::NotPorted("the repr of an Index of these labels".to_owned())
-                })?;
+            // `_raise_if_missing`: the requested labels as `reindex` names them, with the
+            // name of the index; every miss counts, repeated or not.
+            if misses == labels.len() {
+                let repr = index_repr(labels, &labels_dtype.name(), &self.index.name).ok_or_else(
+                    || Error::NotPorted("the repr of an Index of these labels".to_owned()),
+                )?;
                 return Err(Error::key(&str_repr(&format!(
                     "None of [{repr}] are in the [index]"
                 ))));
@@ -479,12 +492,30 @@ impl Series {
             };
             let own = self.index.column();
             let theirs = target.column();
+            refuse_mixed_fill(
+                &own,
+                &theirs,
+                method,
+                increasing && target.is_monotonic_increasing(),
+            )?;
             for (j, slot) in indexer.iter_mut().enumerate() {
                 if slot.is_some() {
                     continue;
                 }
                 *slot = fill_position(&own, &theirs, j, method, increasing);
             }
+        }
+        if let (Column::Str(_), Some(value)) = (&self.values, fill)
+            && !value.is_na()
+            && !matches!(value, Scalar::Str(_))
+        {
+            // `StringArray._validate_scalar` of the fill of `take`.
+            return Err(Error::Type(format!(
+                "Invalid value '{}' for dtype 'str'. Value should be a string or missing \
+                 value, got '{}' instead.",
+                value.repr(),
+                value.type_name()
+            )));
         }
         Ok(Self {
             values: self.values.take_or_fill(&indexer, fill),
@@ -1004,6 +1035,58 @@ pub enum FillMethod {
     Forward,
     /// `method="bfill"` (`"backfill"`).
     Backward,
+}
+
+/// Returns the kind of labels a fill method compares, the Python type of its elements:
+/// `Some("int")`, `Some("float")`, `Some("str")`, `None` for other labels.
+fn element_type(labels: &Column) -> Option<&'static str> {
+    match labels {
+        Column::Int64(_) => Some("int"),
+        Column::Float64(_) => Some("float"),
+        Column::Str(_) => Some("str"),
+        _ => None,
+    }
+}
+
+/// Refuses a fill method between numbers and strings with the `TypeError` of the
+/// comparison pandas makes: of the target with the index where both increase
+/// (`libalgos.backfill` compares with `>`, `pad` with `<`), else of the index with the
+/// target in `searchsorted` (`<`).
+///
+/// # Errors
+///
+/// `TypeError("'>' not supported between instances of 'str' and 'int'")`;
+/// [`Error::NotPorted`] for labels that are neither int64, float64 nor str.
+fn refuse_mixed_fill(
+    own: &Column,
+    theirs: &Column,
+    method: FillMethod,
+    both_increasing: bool,
+) -> Result<(), Error> {
+    if theirs.is_empty() || own.is_empty() {
+        return Ok(());
+    }
+    let (Some(o), Some(t)) = (element_type(own), element_type(theirs)) else {
+        if own.dtype() == theirs.dtype() {
+            return Ok(());
+        }
+        return Err(Error::NotPorted(format!(
+            "a fill method between {} and {} labels",
+            own.dtype().name(),
+            theirs.dtype().name()
+        )));
+    };
+    if (o == "str") == (t == "str") {
+        return Ok(());
+    }
+    let (op, first, second) = match (both_increasing, method) {
+        (true, FillMethod::Backward) => ('>', t, o),
+        (true, FillMethod::Forward) => ('<', t, o),
+        (false, _) => ('<', o, t),
+    };
+    Err(Error::Type(format!(
+        "'{op}' not supported between instances of '{first}' and '{second}'"
+    )))
 }
 
 /// Returns the position that a fill method takes for the missing label `theirs[j]`

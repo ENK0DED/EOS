@@ -45,7 +45,8 @@
   "s2": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AQAAAAAAAAACAAAAAAAAAAEAAAAAAAAAAwAAAAAAAAA="}},
   "s3": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D8AAAAAAAAAQAAAAAAAAAhAAAAAAAAAEEA="}},
   "s4": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "mpmZmZmZuT+amZmZmZnJPzMzMzMzM9M/"}},
-  "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}}
+  "s5": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRA"}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
  },
  "calls": [
   {
@@ -348,7 +349,7 @@
      "step": 1
     },
     "dtype": "float64",
-    "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}}
+    "values": {"$shared": "s6"}
    }
   },
   {
@@ -477,6 +478,98 @@
    "raises": {
     "type": "KeyError",
     "message": "\"None of [Index(['x'], dtype='str')] are in the [index]\""
+   }
+  },
+  {
+   "label": "list of missing labels of a named index",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": "idx",
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "key": [7, 8]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"None of [Index([7, 8], dtype='int64', name='idx')] are in the [index]\""
+   }
+  },
+  {
+   "label": "list of a missing label twice, named index",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": "idx",
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "key": [7, 7]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"None of [Index([7, 7], dtype='int64', name='idx')] are in the [index]\""
+   }
+  },
+  {
+   "label": "list of a missing label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "key": [7, 7]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "\"None of [Index([7, 7], dtype='int64')] are in the [index]\""
+   }
+  },
+  {
+   "label": "list of a label and a missing label twice",
+   "args": {
+    "series": {
+     "class": "Series",
+     "name": null,
+     "index": {
+      "class": "RangeIndex",
+      "name": null,
+      "start": 0,
+      "stop": 2,
+      "step": 1
+     },
+     "dtype": "float64",
+     "values": {"$shared": "s6"}
+    },
+    "key": [0, 7, 7]
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'[7] not in index'"
    }
   }
  ]

@@ -2583,7 +2583,10 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
 - **loc**: a missing label raises `KeyError` with `str` of the key (`5`, `'z'`), a list
   with some missing `KeyError("'[5] not in index'")`, with none
   `KeyError("\"None of [Index([5, 6], dtype='int64')] are in the [index]\"")` (the repr
-  of the message, as `str(KeyError)` shows). A repeated label gives a Series. `series_loc`.
+  of the message, as `str(KeyError)` shows). "None of" counts every miss, a repeated one
+  too (`[7, 7]` shows `Index([7, 7], ...)`), and the Index carries the name of the index
+  (`name='idx'`); "not in index" lists each missing label once. A repeated label gives a
+  Series. `series_loc` ("list of a missing label twice, named index").
 - **iloc**: `IndexError("single positional indexer is out-of-bounds")`, for a list
   `"positional indexers are out-of-bounds"`; a slice of a `RangeIndex` is the slice of
   Python's `range` (`range(5)[4:2]` is `RangeIndex(4, 2)`). `series_iloc`.
@@ -2597,7 +2600,15 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   `ValueError("cannot reindex on an axis with duplicate labels")`; `ffill`/`bfill` need a
   monotonic index (`ValueError("index must be monotonic increasing or decreasing")`) and
   over a **decreasing** index follow its order (`bfill` takes the next smaller label).
-  `series_reindex` ("bfill of an unsorted index").
+  Between numbers and strings a fill method raises the `TypeError` of the comparison
+  pandas makes: where index and labels increase, of the label with the index
+  (`'>' not supported between instances of 'str' and 'int'` for `bfill`, `'<'` for
+  `ffill`), else of the index with the label (`'<' ... 'int' and 'str'`). A str Series
+  whose take fills raises `TypeError("Invalid value '0' for dtype 'str'. Value should be a
+  string or missing value, got 'int' instead.")` for a fill that is not a string or
+  missing (`np.int64` is `'int64'`), also when every label is found but the order
+  changes. `series_reindex` ("bfill of an unsorted index", "... labels to str labels
+  ...", "str with the fill ...").
 - **Arithmetic** between Series aligns on `Index.join(how="outer", sort=True)`
   (`setops::join_outer`); comparisons need equal labels. An empty side gives the other,
   sorted. Increasing labels of two `Index` give their merge with the name of the left
