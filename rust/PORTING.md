@@ -6654,7 +6654,9 @@ and `functional_validators.py` that shape the core schema, and pydantic-core's
 and `parity/targets/pydanticschemaedges.py` (the declarations of the first independent
 review and of its fix round, `parity/golden/pydanticschema/edges`) and
 `parity/targets/pydanticschemadeclarations.py` (the declarations `eos-pydantic` part 2
-added, `parity/golden/pydanticschema/declarations`). A result is compared
+added, `parity/golden/pydanticschema/declarations`) and
+`parity/targets/pydanticschemafieldinfo.py` (a `Field(...)` inside `Annotated` and union
+members decided by identity, `parity/golden/pydanticschema/fieldinfo`). A result is compared
 as the text `json.dumps` writes, with the texts of the `PydanticJsonSchemaWarning`s of
 the call; an error is compared by its class (`PyException::class_name`) and its text
 (`Display`, which is `str()` of the Python error), with the warnings emitted before it.
@@ -6793,11 +6795,18 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `typing` does: different values are different members; two `annotated_types` objects
   with equal values (`Ge(1)` and `Ge(1.0)`, compared with `try_py_eq`) merge, as in
   Python (comparing the values as declared fails declarations "merged_bounds
-  validation"); `StringConstraints` compare by value. A `Field(ge=1)` inside `Annotated`
-  compares by identity in Python, so two of the same items are equal only if one object
-  is reused: such a pair is `Unsupported` (WAITING: `eos-pydantic` gives a `FieldInfo` an
-  identity handle), as is one validator function of one name in two `Arc`s
-  (`a_union_of_members_that_may_be_equal_in_python_is_not_ported`). Then `nullable` as
+  validation"); `StringConstraints` and `Discriminator` compare by value. A
+  `Field(ge=1)` inside `Annotated` has no `__eq__`, so it compares by identity
+  (`FieldInfo::is_same`): one object used twice is one member, two equal calls are two
+  (fieldinfo "union_one_object", "union_two_objects", the counts of "union_members":
+  taking either way fails "union_members"). A validator compares its function by
+  identity, an `Arc` standing for one Python function object, as in `eos-pydantic`'s
+  `same_annotation` (fieldinfo "union_one_function", "union_two_functions": two `Arc`s
+  of the name `_same` are two members). Two general metadata items of equal values
+  (`Meta::General`, pydantic's `_PydanticGeneralMetadata`, which compares by identity and
+  which Python never writes on its own) are `Unsupported`, as nothing states whether they
+  are one object (`a_union_of_members_that_may_be_equal_in_python_is_not_ported`). Then
+  `nullable` as
   `anyOf` with `null`, nested `anyOf` flattened, choices deduplicated by
   `_make_json_hashable`, keeping the place of the first and the value of the last
   (`ge=1` and `ge=1.0` give `minimum: 1.0`; keeping the first value fails
@@ -6917,17 +6926,34 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `Field(...)` before the metadata of a top-level `Annotated`, so
   `x: Annotated[int, WrapValidator(f)] = Field(ge=1)` writes `minimum`, while inside
   `Annotated[int, WrapValidator(f), Ge(1)]` the order is the written one and the bound
-  stays the raw `ge` of an after validator (edges "Ordered"). A `Field(...)` inside a
-  top-level `Annotated` (`Meta::FieldInfo`) is merged into the field as
-  `FieldInfo._construct` merges it: its metadata at its place, its discriminator the
-  field's unless the assigned `Field(...)` gives one (declarations "AnnotatedField":
-  dropping the merge fails "AnnotatedField validation"); deeper inside a type it is
-  expanded in place, as `StringConstraints` is (declarations "field_in_list",
-  "string_constraints", "discriminator_in_list"). WAITING: `Meta::field_info` keeps only
-  the metadata and the discriminator, not the default, alias and description of that
-  `Field(...)`, and `Field::all_metadata` gives the metadata of one `Field` in the order
-  of the builder calls, where pydantic has the order of the keywords `Field` passes on;
-  the declarations avoid both. A model field and a field of
+  stays the raw `ge` of an after validator (edges "Ordered"). The metadata of one
+  `Field(...)` comes in pydantic's order of the keywords (`Field::all_metadata`), whatever
+  the order of the builder calls.
+- **A `Field(...)` inside `Annotated`** (`Meta::FieldInfo`, one object): in the top-level
+  `Annotated` of a model field, `FieldInfo._construct` merges it into the field;
+  `eos-pydantic` does that when the class is built (`ModelField::field`), so its
+  default, alias, title, description, examples, deprecated, `json_schema_extra` and
+  discriminator are the field's, each later one replacing the earlier, and its metadata
+  follow the field's at its place (fieldinfo "Top", declarations "AnnotatedField":
+  leaving out its metadata fails "AnnotatedField validation"). Below the top level (a
+  list item, a dict value, a member of an `Optional` or a union, around a model) and in
+  a type adapter, `_apply_single_annotation` and `_apply_single_annotation_json_schema`
+  apply it at its place: its metadata, its discriminator, then its title, description,
+  deprecated, examples and `json_schema_extra` as updates of the schema they made
+  (fieldinfo "Below", "top", "listed", "model", "two", "after_and_field": without the
+  updates "Below validation" fails; without its metadata or its discriminator
+  declarations "field_in_list" and "discriminator_in_list" fail); `_annotated_schema`
+  then puts the default of each such `Field(...)` around the schema in order, so the
+  last one shows (fieldinfo "Below" `defaults`, "default", "default_then_field": without
+  them "Below validation" and "default_then_field validation" fail, in reverse order
+  "Below validation"). pydantic warns there with `UnsupportedFieldAttributeWarning` that
+  a default, alias or `deprecated` has no effect, yet writes the default and
+  `deprecated: true`; the warning is not a JSON Schema warning, and the port does not
+  give it. A dict value drops its title, as for any value (fieldinfo "Below" `d`). A
+  `Field(...)` whose metadata holds another (no Python declaration writes one) is applied
+  the same way, one unit of depth per level
+  (`a_field_info_nested_200_deep_in_another_is_not_ported`).
+- **Fields and type adapters**: a model field and a field of
   FastAPI (`TypeAdapter(Annotated[field_info.annotation, field_info])`) take the metadata
   of the field first; `type_adapter_json_schema` of an annotation and a field is
   `TypeAdapter(Annotated[annotation, *field.metadata, Field(...)])` and keeps the written
@@ -6982,13 +7008,10 @@ missing frozenset, the panics on `max_length` on `bytes`, on lengths and `multip
 on a union and on a length on a schema that does not take it natively (the
 declarations now cover them), the `annotated_types` and `FieldInfo` items that could not
 be told apart, and the metadata of a top-level `Annotated` applied before the assigned
-`Field(...)`. Kept, each with its mark in the code:
-- WAITING `FieldInfo` identity: two `Annotated` members whose `Field(...)` have the same
-  items are undecided (`meta_eq` in `core.rs`); Python decides by identity.
-- WAITING `Field` inside `Annotated`: `Meta::field_info` keeps only its metadata and
-  discriminator (default, alias, description lost; `field_metadata` in `core.rs`).
-- WAITING order of the metadata of one `Field`: the order of the builder calls
-  (`Field::all_metadata`), not pydantic's keyword order (`field_metadata`).
+`Field(...)`. Gone with the `FieldInfo` object of `eos-pydantic`: the three WAITING marks
+(two `Field(...)` of the same items undecided in a union, a `Field(...)` inside
+`Annotated` that kept only its metadata and discriminator, the builder order of one
+`Field`'s metadata), and the refusal of one validator name in two `Arc`s. Kept:
 - S3: the text of a plain validator in `PydanticInvalidForJsonSchema` assumes
   `'no-info'` and the declared name (EOS has no plain or wrap validator).
 - S7: `Registry::model_with_recursive_serializers` for return types that name their own
@@ -7023,7 +7046,8 @@ be told apart, and the metadata of a top-level `Annotated` applied before the as
   - `core.rs`: a constraint on a schema with a reference (pydantic makes a new
     reference from the repr of the metadata); a lax-or-strict choice of a discriminated
     union; a value of a discriminator that leads to two choices that are not references;
-    a union of two `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
+    a union of two `Annotated` members whose general metadata have equal values (see
+    "Unions"); a cycle of field
     serializer return types through two or more classes; a discriminator on `None`
     alone, which pydantic-core refuses with `SchemaError` "One or more union choices
     required" (`a_discriminator_on_none_alone_is_not_ported`); a definition without a
