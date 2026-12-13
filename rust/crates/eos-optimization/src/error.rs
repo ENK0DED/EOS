@@ -99,3 +99,21 @@ impl From<eos_models::Error> for Error {
 
 /// Result of the crate.
 pub type Result<T> = std::result::Result<T, Error>;
+
+impl From<eos_coremodel::error::PyError> for Error {
+    fn from(error: eos_coremodel::error::PyError) -> Self {
+        Self::of(&error)
+    }
+}
+
+impl From<eos_pydantic::model::Error> for Error {
+    fn from(error: eos_pydantic::model::Error) -> Self {
+        Self::of(&eos_coremodel::error::PyError::from(error))
+    }
+}
+
+impl From<eos_appliance::appliancescheduling::Error> for Error {
+    fn from(error: eos_appliance::appliancescheduling::Error) -> Self {
+        Self::of(&error)
+    }
+}

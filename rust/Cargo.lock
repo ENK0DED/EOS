@@ -408,13 +408,21 @@ dependencies = [
 name = "eos-optimization"
 version = "0.0.0"
 dependencies = [
+ "eos-appliance",
+ "eos-coremodel",
+ "eos-emplan",
  "eos-kernel",
  "eos-models",
  "eos-numeric",
  "eos-objective",
  "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
  "eos-search",
+ "eos-thermal",
  "eos-time",
+ "num-bigint",
+ "num-traits",
 ]
 
 [[package]]

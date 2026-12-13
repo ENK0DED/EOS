@@ -14,6 +14,10 @@ pub mod devicesabc;
 pub mod error;
 pub mod forecast;
 pub mod grid;
+pub mod planner;
 pub mod pyops;
+pub mod solution;
+pub mod solutionmodel;
+pub mod task;
 
 pub use error::{Error, Result};

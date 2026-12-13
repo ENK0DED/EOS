@@ -656,5 +656,11 @@ TARGETS = {
             "parity.targets.optimizationgrid",
             "the time grid and forecast series of optimization.request.grid and forecast",
         ),
+        Target(
+            "optimization_planner",
+            "optimization/planner",
+            "parity.targets.optimizationplanner",
+            "run_planning of optimization.planner with every representation of solution.py",
+        ),
     )
 }
