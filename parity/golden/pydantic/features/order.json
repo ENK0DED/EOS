@@ -1,0 +1,2872 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/order",
+ "function": "parity.targets.pydanticfeatures:order",
+ "description": "a < b, a <= b, a > b and a >= b of numbers, str, bytes, tuples, lists, sets, enums, UUID and Path, and the TypeError or other exception where Python raises.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "1 < 2.5",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "4004000000000000", "repr": "2.5"},
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "1 <= 2.5",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "4004000000000000", "repr": "2.5"},
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "1 > 2.5",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "4004000000000000", "repr": "2.5"},
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1 >= 2.5",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "4004000000000000", "repr": "2.5"},
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "True < 0.5",
+   "args": {
+    "a": true,
+    "b": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "True <= 0.5",
+   "args": {
+    "a": true,
+    "b": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "True > 0.5",
+   "args": {
+    "a": true,
+    "b": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "True >= 0.5",
+   "args": {
+    "a": true,
+    "b": {"$f64": "3fe0000000000000", "repr": "0.5"},
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "1180591620717411303424 < 1e+21",
+   "args": {
+    "a": ["int", "1180591620717411303424"],
+    "b": {"$f64": "444b1ae4d6e2ef50", "repr": "1e+21"},
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1180591620717411303424 <= 1e+21",
+   "args": {
+    "a": ["int", "1180591620717411303424"],
+    "b": {"$f64": "444b1ae4d6e2ef50", "repr": "1e+21"},
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1180591620717411303424 > 1e+21",
+   "args": {
+    "a": ["int", "1180591620717411303424"],
+    "b": {"$f64": "444b1ae4d6e2ef50", "repr": "1e+21"},
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "1180591620717411303424 >= 1e+21",
+   "args": {
+    "a": ["int", "1180591620717411303424"],
+    "b": {"$f64": "444b1ae4d6e2ef50", "repr": "1e+21"},
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 < inf",
+   "args": {
+    "a": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "b": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 <= inf",
+   "args": {
+    "a": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "b": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 > inf",
+   "args": {
+    "a": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "b": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000 >= inf",
+   "args": {
+    "a": ["int", "10000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"],
+    "b": {"$f64": "7ff0000000000000", "repr": "inf"},
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "nan < 1",
+   "args": {
+    "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "b": 1,
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "nan <= 1",
+   "args": {
+    "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "b": 1,
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "nan > 1",
+   "args": {
+    "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "b": 1,
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "nan >= 1",
+   "args": {
+    "a": {"$f64": "7ff8000000000000", "repr": "nan"},
+    "b": 1,
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1 < 1.0",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1 <= 1.0",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "1 > 1.0",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "1 >= 1.0",
+   "args": {
+    "a": 1,
+    "b": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'a' < 'b'",
+   "args": {
+    "a": "a",
+    "b": "b",
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'a' <= 'b'",
+   "args": {
+    "a": "a",
+    "b": "b",
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'a' > 'b'",
+   "args": {
+    "a": "a",
+    "b": "b",
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'a' >= 'b'",
+   "args": {
+    "a": "a",
+    "b": "b",
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'ab' < 'a'",
+   "args": {
+    "a": "ab",
+    "b": "a",
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'ab' <= 'a'",
+   "args": {
+    "a": "ab",
+    "b": "a",
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'ab' > 'a'",
+   "args": {
+    "a": "ab",
+    "b": "a",
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'ab' >= 'a'",
+   "args": {
+    "a": "ab",
+    "b": "a",
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'\u00e9' < 'z'",
+   "args": {
+    "a": "\u00e9",
+    "b": "z",
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'\u00e9' <= 'z'",
+   "args": {
+    "a": "\u00e9",
+    "b": "z",
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'\u00e9' > 'z'",
+   "args": {
+    "a": "\u00e9",
+    "b": "z",
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'\u00e9' >= 'z'",
+   "args": {
+    "a": "\u00e9",
+    "b": "z",
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'' < '\\x00'",
+   "args": {
+    "a": "",
+    "b": "\u0000",
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'' <= '\\x00'",
+   "args": {
+    "a": "",
+    "b": "\u0000",
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'' > '\\x00'",
+   "args": {
+    "a": "",
+    "b": "\u0000",
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "'' >= '\\x00'",
+   "args": {
+    "a": "",
+    "b": "\u0000",
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Color.RED: 'red'> < 's'",
+   "args": {
+    "a": ["enum", "Color", "RED"],
+    "b": "s",
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Color.RED: 'red'> <= 's'",
+   "args": {
+    "a": ["enum", "Color", "RED"],
+    "b": "s",
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Color.RED: 'red'> > 's'",
+   "args": {
+    "a": ["enum", "Color", "RED"],
+    "b": "s",
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Color.RED: 'red'> >= 's'",
+   "args": {
+    "a": ["enum", "Color", "RED"],
+    "b": "s",
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Mode.AUTO: 'auto'> < 'auto'",
+   "args": {
+    "a": ["enum", "Mode", "AUTO"],
+    "b": "auto",
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Mode.AUTO: 'auto'> <= 'auto'",
+   "args": {
+    "a": ["enum", "Mode", "AUTO"],
+    "b": "auto",
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Mode.AUTO: 'auto'> > 'auto'",
+   "args": {
+    "a": ["enum", "Mode", "AUTO"],
+    "b": "auto",
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Mode.AUTO: 'auto'> >= 'auto'",
+   "args": {
+    "a": ["enum", "Mode", "AUTO"],
+    "b": "auto",
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Priority.LOW: 1> < 2",
+   "args": {
+    "a": ["enum", "Priority", "LOW"],
+    "b": 2,
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Priority.LOW: 1> <= 2",
+   "args": {
+    "a": ["enum", "Priority", "LOW"],
+    "b": 2,
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "<Priority.LOW: 1> > 2",
+   "args": {
+    "a": ["enum", "Priority", "LOW"],
+    "b": 2,
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Priority.LOW: 1> >= 2",
+   "args": {
+    "a": ["enum", "Priority", "LOW"],
+    "b": 2,
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "<Level.LOW: 1> < <Level.HIGH: 2>",
+   "args": {
+    "a": ["enum", "Level", "LOW"],
+    "b": ["enum", "Level", "HIGH"],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Level' and 'Level'"]
+   }
+  },
+  {
+   "label": "<Level.LOW: 1> <= <Level.HIGH: 2>",
+   "args": {
+    "a": ["enum", "Level", "LOW"],
+    "b": ["enum", "Level", "HIGH"],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Level' and 'Level'"]
+   }
+  },
+  {
+   "label": "<Level.LOW: 1> > <Level.HIGH: 2>",
+   "args": {
+    "a": ["enum", "Level", "LOW"],
+    "b": ["enum", "Level", "HIGH"],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Level' and 'Level'"]
+   }
+  },
+  {
+   "label": "<Level.LOW: 1> >= <Level.HIGH: 2>",
+   "args": {
+    "a": ["enum", "Level", "LOW"],
+    "b": ["enum", "Level", "HIGH"],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Level' and 'Level'"]
+   }
+  },
+  {
+   "label": "<Extreme.INF: inf> < 1",
+   "args": {
+    "a": ["enum", "Extreme", "INF"],
+    "b": 1,
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Extreme' and 'int'"]
+   }
+  },
+  {
+   "label": "<Extreme.INF: inf> <= 1",
+   "args": {
+    "a": ["enum", "Extreme", "INF"],
+    "b": 1,
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Extreme' and 'int'"]
+   }
+  },
+  {
+   "label": "<Extreme.INF: inf> > 1",
+   "args": {
+    "a": ["enum", "Extreme", "INF"],
+    "b": 1,
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Extreme' and 'int'"]
+   }
+  },
+  {
+   "label": "<Extreme.INF: inf> >= 1",
+   "args": {
+    "a": ["enum", "Extreme", "INF"],
+    "b": 1,
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Extreme' and 'int'"]
+   }
+  },
+  {
+   "label": "b'a' < b'b'",
+   "args": {
+    "a": {"$bytes": "YQ=="},
+    "b": {"$bytes": "Yg=="},
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'a' <= b'b'",
+   "args": {
+    "a": {"$bytes": "YQ=="},
+    "b": {"$bytes": "Yg=="},
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'a' > b'b'",
+   "args": {
+    "a": {"$bytes": "YQ=="},
+    "b": {"$bytes": "Yg=="},
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'a' >= b'b'",
+   "args": {
+    "a": {"$bytes": "YQ=="},
+    "b": {"$bytes": "Yg=="},
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'ab' < b'a'",
+   "args": {
+    "a": {"$bytes": "YWI="},
+    "b": {"$bytes": "YQ=="},
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'ab' <= b'a'",
+   "args": {
+    "a": {"$bytes": "YWI="},
+    "b": {"$bytes": "YQ=="},
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'ab' > b'a'",
+   "args": {
+    "a": {"$bytes": "YWI="},
+    "b": {"$bytes": "YQ=="},
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'ab' >= b'a'",
+   "args": {
+    "a": {"$bytes": "YWI="},
+    "b": {"$bytes": "YQ=="},
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'' < b'\\x00'",
+   "args": {
+    "a": {"$bytes": ""},
+    "b": {"$bytes": "AA=="},
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'' <= b'\\x00'",
+   "args": {
+    "a": {"$bytes": ""},
+    "b": {"$bytes": "AA=="},
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'' > b'\\x00'",
+   "args": {
+    "a": {"$bytes": ""},
+    "b": {"$bytes": "AA=="},
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'' >= b'\\x00'",
+   "args": {
+    "a": {"$bytes": ""},
+    "b": {"$bytes": "AA=="},
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'\\xff' < b'a'",
+   "args": {
+    "a": {"$bytes": "/w=="},
+    "b": {"$bytes": "YQ=="},
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'\\xff' <= b'a'",
+   "args": {
+    "a": {"$bytes": "/w=="},
+    "b": {"$bytes": "YQ=="},
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "b'\\xff' > b'a'",
+   "args": {
+    "a": {"$bytes": "/w=="},
+    "b": {"$bytes": "YQ=="},
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "b'\\xff' >= b'a'",
+   "args": {
+    "a": {"$bytes": "/w=="},
+    "b": {"$bytes": "YQ=="},
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "'a' < b'a'",
+   "args": {
+    "a": "a",
+    "b": {"$bytes": "YQ=="},
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'str' and 'bytes'"]
+   }
+  },
+  {
+   "label": "'a' <= b'a'",
+   "args": {
+    "a": "a",
+    "b": {"$bytes": "YQ=="},
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'str' and 'bytes'"]
+   }
+  },
+  {
+   "label": "'a' > b'a'",
+   "args": {
+    "a": "a",
+    "b": {"$bytes": "YQ=="},
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'str' and 'bytes'"]
+   }
+  },
+  {
+   "label": "'a' >= b'a'",
+   "args": {
+    "a": "a",
+    "b": {"$bytes": "YQ=="},
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'str' and 'bytes'"]
+   }
+  },
+  {
+   "label": "(1, 2) < (1, 3)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1, 3],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1, 2) <= (1, 3)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1, 3],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1, 2) > (1, 3)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1, 3],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) >= (1, 3)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1, 3],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) < (1,)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) <= (1,)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) > (1,)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1],
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1, 2) >= (1,)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": ["tuple", 1],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1,) < (1, 'a')",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["tuple", 1, "a"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1,) <= (1, 'a')",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["tuple", 1, "a"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1,) > (1, 'a')",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["tuple", 1, "a"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1,) >= (1, 'a')",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["tuple", 1, "a"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 'a') < (1, 2)",
+   "args": {
+    "a": ["tuple", 1, "a"],
+    "b": ["tuple", 1, 2],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "(1, 'a') <= (1, 2)",
+   "args": {
+    "a": ["tuple", 1, "a"],
+    "b": ["tuple", 1, 2],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "(1, 'a') > (1, 2)",
+   "args": {
+    "a": ["tuple", 1, "a"],
+    "b": ["tuple", 1, 2],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "(1, 'a') >= (1, 2)",
+   "args": {
+    "a": ["tuple", 1, "a"],
+    "b": ["tuple", 1, 2],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "() < ()",
+   "args": {
+    "a": ["tuple"],
+    "b": ["tuple"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "() <= ()",
+   "args": {
+    "a": ["tuple"],
+    "b": ["tuple"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "() > ()",
+   "args": {
+    "a": ["tuple"],
+    "b": ["tuple"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "() >= ()",
+   "args": {
+    "a": ["tuple"],
+    "b": ["tuple"],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1, 2) < (1, 2.0)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": [
+     "tuple",
+     1,
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) <= (1, 2.0)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": [
+     "tuple",
+     1,
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(1, 2) > (1, 2.0)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": [
+     "tuple",
+     1,
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1, 2) >= (1, 2.0)",
+   "args": {
+    "a": ["tuple", 1, 2],
+    "b": [
+     "tuple",
+     1,
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "(nan,) < (nan,)",
+   "args": {
+    "a": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "b": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(nan,) <= (nan,)",
+   "args": {
+    "a": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "b": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(nan,) > (nan,)",
+   "args": {
+    "a": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "b": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(nan,) >= (nan,)",
+   "args": {
+    "a": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "b": [
+     "tuple",
+     {"$f64": "7ff8000000000000", "repr": "nan"}
+    ],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "('a', [1]) < ('a', [2])",
+   "args": {
+    "a": [
+     "tuple",
+     "a",
+     ["list", 1]
+    ],
+    "b": [
+     "tuple",
+     "a",
+     ["list", 2]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "('a', [1]) <= ('a', [2])",
+   "args": {
+    "a": [
+     "tuple",
+     "a",
+     ["list", 1]
+    ],
+    "b": [
+     "tuple",
+     "a",
+     ["list", 2]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "('a', [1]) > ('a', [2])",
+   "args": {
+    "a": [
+     "tuple",
+     "a",
+     ["list", 1]
+    ],
+    "b": [
+     "tuple",
+     "a",
+     ["list", 2]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "('a', [1]) >= ('a', [2])",
+   "args": {
+    "a": [
+     "tuple",
+     "a",
+     ["list", 1]
+    ],
+    "b": [
+     "tuple",
+     "a",
+     ["list", 2]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "(1,) < [1]",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["list", 1],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'tuple' and 'list'"]
+   }
+  },
+  {
+   "label": "(1,) <= [1]",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["list", 1],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'tuple' and 'list'"]
+   }
+  },
+  {
+   "label": "(1,) > [1]",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["list", 1],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'tuple' and 'list'"]
+   }
+  },
+  {
+   "label": "(1,) >= [1]",
+   "args": {
+    "a": ["tuple", 1],
+    "b": ["list", 1],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'tuple' and 'list'"]
+   }
+  },
+  {
+   "label": "[1, 2] < [1, 3]",
+   "args": {
+    "a": ["list", 1, 2],
+    "b": ["list", 1, 3],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[1, 2] <= [1, 3]",
+   "args": {
+    "a": ["list", 1, 2],
+    "b": ["list", 1, 3],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[1, 2] > [1, 3]",
+   "args": {
+    "a": ["list", 1, 2],
+    "b": ["list", 1, 3],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[1, 2] >= [1, 3]",
+   "args": {
+    "a": ["list", 1, 2],
+    "b": ["list", 1, 3],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[2] < [1, 5]",
+   "args": {
+    "a": ["list", 2],
+    "b": ["list", 1, 5],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[2] <= [1, 5]",
+   "args": {
+    "a": ["list", 2],
+    "b": ["list", 1, 5],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[2] > [1, 5]",
+   "args": {
+    "a": ["list", 2],
+    "b": ["list", 1, 5],
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[2] >= [1, 5]",
+   "args": {
+    "a": ["list", 2],
+    "b": ["list", 1, 5],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[] < [0]",
+   "args": {
+    "a": ["list"],
+    "b": ["list", 0],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[] <= [0]",
+   "args": {
+    "a": ["list"],
+    "b": ["list", 0],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[] > [0]",
+   "args": {
+    "a": ["list"],
+    "b": ["list", 0],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[] >= [0]",
+   "args": {
+    "a": ["list"],
+    "b": ["list", 0],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[1, None] < [1, None]",
+   "args": {
+    "a": ["list", 1, null],
+    "b": ["list", 1, null],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[1, None] <= [1, None]",
+   "args": {
+    "a": ["list", 1, null],
+    "b": ["list", 1, null],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[1, None] > [1, None]",
+   "args": {
+    "a": ["list", 1, null],
+    "b": ["list", 1, null],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[1, None] >= [1, None]",
+   "args": {
+    "a": ["list", 1, null],
+    "b": ["list", 1, null],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[None] < [1]",
+   "args": {
+    "a": ["list", null],
+    "b": ["list", 1],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'NoneType' and 'int'"]
+   }
+  },
+  {
+   "label": "[None] <= [1]",
+   "args": {
+    "a": ["list", null],
+    "b": ["list", 1],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'NoneType' and 'int'"]
+   }
+  },
+  {
+   "label": "[None] > [1]",
+   "args": {
+    "a": ["list", null],
+    "b": ["list", 1],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'NoneType' and 'int'"]
+   }
+  },
+  {
+   "label": "[None] >= [1]",
+   "args": {
+    "a": ["list", null],
+    "b": ["list", 1],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'NoneType' and 'int'"]
+   }
+  },
+  {
+   "label": "[{1}] < [{1, 2}]",
+   "args": {
+    "a": [
+     "list",
+     ["set", 1]
+    ],
+    "b": [
+     "list",
+     ["set", 1, 2]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[{1}] <= [{1, 2}]",
+   "args": {
+    "a": [
+     "list",
+     ["set", 1]
+    ],
+    "b": [
+     "list",
+     ["set", 1, 2]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "[{1}] > [{1, 2}]",
+   "args": {
+    "a": [
+     "list",
+     ["set", 1]
+    ],
+    "b": [
+     "list",
+     ["set", 1, 2]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[{1}] >= [{1, 2}]",
+   "args": {
+    "a": [
+     "list",
+     ["set", 1]
+    ],
+    "b": [
+     "list",
+     ["set", 1, 2]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "[Celsius(1.0)] < [Celsius(2.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "[Celsius(1.0)] <= [Celsius(2.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "[Celsius(1.0)] > [Celsius(2.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "[Celsius(1.0)] >= [Celsius(2.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "4000000000000000", "repr": "2.0"}
+     ]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "[Celsius(nan)] < [Celsius(1.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["ValueError", "NaN degrees"]
+   }
+  },
+  {
+   "label": "[Celsius(nan)] <= [Celsius(1.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["ValueError", "NaN degrees"]
+   }
+  },
+  {
+   "label": "[Celsius(nan)] > [Celsius(1.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["ValueError", "NaN degrees"]
+   }
+  },
+  {
+   "label": "[Celsius(nan)] >= [Celsius(1.0)]",
+   "args": {
+    "a": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    "b": [
+     "list",
+     [
+      "celsius",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    ],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["ValueError", "NaN degrees"]
+   }
+  },
+  {
+   "label": "{1, 2} < {1, 2, 3}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2, 3],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1, 2} <= {1, 2, 3}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2, 3],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1, 2} > {1, 2, 3}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2, 3],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1, 2} >= {1, 2, 3}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2, 3],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1} < {2}",
+   "args": {
+    "a": ["set", 1],
+    "b": ["set", 2],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1} <= {2}",
+   "args": {
+    "a": ["set", 1],
+    "b": ["set", 2],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1} > {2}",
+   "args": {
+    "a": ["set", 1],
+    "b": ["set", 2],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1} >= {2}",
+   "args": {
+    "a": ["set", 1],
+    "b": ["set", 2],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1, 2} < {1, 2}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1, 2} <= {1, 2}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1, 2} > {1, 2}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1, 2} >= {1, 2}",
+   "args": {
+    "a": ["set", 1, 2],
+    "b": ["set", 1, 2],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1} < frozenset({1, 2})",
+   "args": {
+    "a": ["set", 1],
+    "b": ["frozenset", 1, 2],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1} <= frozenset({1, 2})",
+   "args": {
+    "a": ["set", 1],
+    "b": ["frozenset", 1, 2],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1} > frozenset({1, 2})",
+   "args": {
+    "a": ["set", 1],
+    "b": ["frozenset", 1, 2],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "{1} >= frozenset({1, 2})",
+   "args": {
+    "a": ["set", 1],
+    "b": ["frozenset", 1, 2],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "frozenset({1, 2}) < {1}",
+   "args": {
+    "a": ["frozenset", 1, 2],
+    "b": ["set", 1],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "frozenset({1, 2}) <= {1}",
+   "args": {
+    "a": ["frozenset", 1, 2],
+    "b": ["set", 1],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "frozenset({1, 2}) > {1}",
+   "args": {
+    "a": ["frozenset", 1, 2],
+    "b": ["set", 1],
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "frozenset({1, 2}) >= {1}",
+   "args": {
+    "a": ["frozenset", 1, 2],
+    "b": ["set", 1],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "{1} < [1]",
+   "args": {
+    "a": ["set", 1],
+    "b": ["list", 1],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'set' and 'list'"]
+   }
+  },
+  {
+   "label": "{1} <= [1]",
+   "args": {
+    "a": ["set", 1],
+    "b": ["list", 1],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'set' and 'list'"]
+   }
+  },
+  {
+   "label": "{1} > [1]",
+   "args": {
+    "a": ["set", 1],
+    "b": ["list", 1],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'set' and 'list'"]
+   }
+  },
+  {
+   "label": "{1} >= [1]",
+   "args": {
+    "a": ["set", 1],
+    "b": ["list", 1],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'set' and 'list'"]
+   }
+  },
+  {
+   "label": "set() < set()",
+   "args": {
+    "a": ["set"],
+    "b": ["set"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "set() <= set()",
+   "args": {
+    "a": ["set"],
+    "b": ["set"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "set() > set()",
+   "args": {
+    "a": ["set"],
+    "b": ["set"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "set() >= set()",
+   "args": {
+    "a": ["set"],
+    "b": ["set"],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "None < None",
+   "args": {
+    "a": null,
+    "b": null,
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'NoneType' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "None <= None",
+   "args": {
+    "a": null,
+    "b": null,
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'NoneType' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "None > None",
+   "args": {
+    "a": null,
+    "b": null,
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'NoneType' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "None >= None",
+   "args": {
+    "a": null,
+    "b": null,
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'NoneType' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "{'a': 1} < {'a': 1}",
+   "args": {
+    "a": {
+     "a": 1
+    },
+    "b": {
+     "a": 1
+    },
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'dict' and 'dict'"]
+   }
+  },
+  {
+   "label": "{'a': 1} <= {'a': 1}",
+   "args": {
+    "a": {
+     "a": 1
+    },
+    "b": {
+     "a": 1
+    },
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'dict' and 'dict'"]
+   }
+  },
+  {
+   "label": "{'a': 1} > {'a': 1}",
+   "args": {
+    "a": {
+     "a": 1
+    },
+    "b": {
+     "a": 1
+    },
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'dict' and 'dict'"]
+   }
+  },
+  {
+   "label": "{'a': 1} >= {'a': 1}",
+   "args": {
+    "a": {
+     "a": 1
+    },
+    "b": {
+     "a": 1
+    },
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'dict' and 'dict'"]
+   }
+  },
+  {
+   "label": "1 < 'a'",
+   "args": {
+    "a": 1,
+    "b": "a",
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'int' and 'str'"]
+   }
+  },
+  {
+   "label": "1 <= 'a'",
+   "args": {
+    "a": 1,
+    "b": "a",
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'int' and 'str'"]
+   }
+  },
+  {
+   "label": "1 > 'a'",
+   "args": {
+    "a": 1,
+    "b": "a",
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'int' and 'str'"]
+   }
+  },
+  {
+   "label": "1 >= 'a'",
+   "args": {
+    "a": 1,
+    "b": "a",
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'int' and 'str'"]
+   }
+  },
+  {
+   "label": "'a' < 1",
+   "args": {
+    "a": "a",
+    "b": 1,
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "'a' <= 1",
+   "args": {
+    "a": "a",
+    "b": 1,
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "'a' > 1",
+   "args": {
+    "a": "a",
+    "b": 1,
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "'a' >= 1",
+   "args": {
+    "a": "a",
+    "b": 1,
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'str' and 'int'"]
+   }
+  },
+  {
+   "label": "1 < None",
+   "args": {
+    "a": 1,
+    "b": null,
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'int' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "1 <= None",
+   "args": {
+    "a": 1,
+    "b": null,
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'int' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "1 > None",
+   "args": {
+    "a": 1,
+    "b": null,
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'int' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "1 >= None",
+   "args": {
+    "a": 1,
+    "b": null,
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'int' and 'NoneType'"]
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') < UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') <= UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') > UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') >= UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000002') < UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000002') <= UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000002') > UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000002') >= UUID('00000000-0000-0000-0000-000000000002')",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "b": ["uuid", "00000000-0000-0000-0000-000000000002"],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') < 'a'",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": "a",
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'UUID' and 'str'"]
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') <= 'a'",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": "a",
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'UUID' and 'str'"]
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') > 'a'",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": "a",
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'UUID' and 'str'"]
+   }
+  },
+  {
+   "label": "UUID('00000000-0000-0000-0000-000000000001') >= 'a'",
+   "args": {
+    "a": ["uuid", "00000000-0000-0000-0000-000000000001"],
+    "b": "a",
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'UUID' and 'str'"]
+   }
+  },
+  {
+   "label": "PosixPath('a/b') < PosixPath('a/c')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a/c"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a/b') <= PosixPath('a/c')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a/c"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a/b') > PosixPath('a/c')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a/c"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('a/b') >= PosixPath('a/c')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a/c"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('a/b') < PosixPath('a-b')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a-b"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a/b') <= PosixPath('a-b')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a-b"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a/b') > PosixPath('a-b')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a-b"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('a/b') >= PosixPath('a-b')",
+   "args": {
+    "a": ["path", "PosixPath", "a/b"],
+    "b": ["path", "PosixPath", "a-b"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('a') < PosixPath('a/b')",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": ["path", "PosixPath", "a/b"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a') <= PosixPath('a/b')",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": ["path", "PosixPath", "a/b"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a') > PosixPath('a/b')",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": ["path", "PosixPath", "a/b"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('a') >= PosixPath('a/b')",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": ["path", "PosixPath", "a/b"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('/x') < PosixPath('x')",
+   "args": {
+    "a": ["path", "PosixPath", "/x"],
+    "b": ["path", "PosixPath", "x"],
+    "op": "<"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('/x') <= PosixPath('x')",
+   "args": {
+    "a": ["path", "PosixPath", "/x"],
+    "b": ["path", "PosixPath", "x"],
+    "op": "<="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('/x') > PosixPath('x')",
+   "args": {
+    "a": ["path", "PosixPath", "/x"],
+    "b": ["path", "PosixPath", "x"],
+    "op": ">"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('/x') >= PosixPath('x')",
+   "args": {
+    "a": ["path", "PosixPath", "/x"],
+    "b": ["path", "PosixPath", "x"],
+    "op": ">="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('b') < PurePosixPath('a')",
+   "args": {
+    "a": ["path", "PosixPath", "b"],
+    "b": ["path", "PurePosixPath", "a"],
+    "op": "<"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('b') <= PurePosixPath('a')",
+   "args": {
+    "a": ["path", "PosixPath", "b"],
+    "b": ["path", "PurePosixPath", "a"],
+    "op": "<="
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "PosixPath('b') > PurePosixPath('a')",
+   "args": {
+    "a": ["path", "PosixPath", "b"],
+    "b": ["path", "PurePosixPath", "a"],
+    "op": ">"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('b') >= PurePosixPath('a')",
+   "args": {
+    "a": ["path", "PosixPath", "b"],
+    "b": ["path", "PurePosixPath", "a"],
+    "op": ">="
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "PosixPath('a') < 'a'",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": "a",
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'PosixPath' and 'str'"]
+   }
+  },
+  {
+   "label": "PosixPath('a') <= 'a'",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": "a",
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'PosixPath' and 'str'"]
+   }
+  },
+  {
+   "label": "PosixPath('a') > 'a'",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": "a",
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'PosixPath' and 'str'"]
+   }
+  },
+  {
+   "label": "PosixPath('a') >= 'a'",
+   "args": {
+    "a": ["path", "PosixPath", "a"],
+    "b": "a",
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'PosixPath' and 'str'"]
+   }
+  },
+  {
+   "label": "Celsius(1.0) < Celsius(2.0)",
+   "args": {
+    "a": [
+     "celsius",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "b": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": "<"
+   },
+   "result": {
+    "raised": ["TypeError", "'<' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "Celsius(1.0) <= Celsius(2.0)",
+   "args": {
+    "a": [
+     "celsius",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "b": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": "<="
+   },
+   "result": {
+    "raised": ["TypeError", "'<=' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "Celsius(1.0) > Celsius(2.0)",
+   "args": {
+    "a": [
+     "celsius",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "b": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": ">"
+   },
+   "result": {
+    "raised": ["TypeError", "'>' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  },
+  {
+   "label": "Celsius(1.0) >= Celsius(2.0)",
+   "args": {
+    "a": [
+     "celsius",
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "b": [
+     "celsius",
+     {"$f64": "4000000000000000", "repr": "2.0"}
+    ],
+    "op": ">="
+   },
+   "result": {
+    "raised": ["TypeError", "'>=' not supported between instances of 'Celsius' and 'Celsius'"]
+   }
+  }
+ ]
+}

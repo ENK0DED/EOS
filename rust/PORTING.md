@@ -4747,6 +4747,20 @@ that was made to the port, and the first call that then failed.
   'pathlib._local.Path'>` (Python 3.13 keeps the classes of `pathlib` in
   `pathlib._local`); exceptions of pydantic are in `pydantic_core._pydantic_core` and
   `pydantic.errors`. Cases `pydantic/features/class_repr` and `class_attributes`.
+- **Order comparisons** (`value::try_py_compare`, `CompareOp`, `py_compare`,
+  `ExtObject::try_order`): `a < b`, `<=`, `>`, `>=` as Python evaluates them: numbers with
+  numbers (an int and a float exactly), strs with strs (a member of a str enum is a str,
+  of an int enum an int), bytes with bytes, tuples with tuples and lists with lists by the
+  first items that are not equal and then by the lengths, sets and frozensets by inclusion
+  (the sizes first), UUIDs by their ints and paths by their parts split at `/`. Any other
+  pair raises `TypeError` "'<' not supported between instances of 'int' and 'str'" with
+  the types of the first pair that does not order (an item inside a list), and what an
+  `==` of items raises comes out as it is. `py_compare` gives `Less`, `Greater` or `Equal`
+  from the operators (`None` where none holds: NaN, sets of which neither holds the
+  other). The validators of `_validators.py` compare by it: a `TypeError` becomes
+  "Unable to apply constraint". Cases `pydantic/features/order` (every pair with each
+  operator; the test `py_compare_follows_the_operators` derives `py_compare` from them)
+  and `order/validate` (bounds of tuples, bytes, lists and frozensets).
 - **`RecursionError` of `repr`, `str` and `==`** (`Value::try_repr`, `try_str`,
   `try_py_eq`; `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,
   `PyObject_RichCompare` and the call of a builtin against its C recursion limit, and at

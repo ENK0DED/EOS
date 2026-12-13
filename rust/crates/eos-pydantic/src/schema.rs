@@ -2611,9 +2611,17 @@ fn unable_to_apply(key: &str, value: &Value) -> FnError {
             class: "TypeError".into(),
             message: format!("Unable to apply constraint '{key}' to supplied value {text}"),
         }),
-        Err(error) if error.class == "ValueError" => FnError::Value(error.message),
-        Err(error) if error.class == "AssertionError" => FnError::Assertion(error.message),
-        Err(error) => FnError::Other(error),
+        Err(error) => raised_in_validator(error),
+    }
+}
+
+/// An exception raised in a function validator: a `ValueError` as a `value_error`, an
+/// `AssertionError` as an `assertion_error`, any other as it is.
+fn raised_in_validator(error: PyErrorValue) -> FnError {
+    match error.class.as_str() {
+        "ValueError" => FnError::Value(error.message),
+        "AssertionError" => FnError::Assertion(error.message),
+        _ => FnError::Other(error),
     }
 }
 
@@ -2687,43 +2695,46 @@ fn python_constraint(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyEr
     reason = "one arm per validator of _validators.py"
 )]
 fn python_constraint_checked(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValue> {
-    use crate::value::{Unorderable, py_compare};
+    use crate::value::{CompareOp, try_py_compare};
     let after = |name: &str, func: ValidatorFn, schema: CoreSchema| CoreSchema::After {
         func,
         name: name.into(),
         inner: Box::new(schema),
     };
-    let numeric = |type_name: &'static str,
-                   key: &'static str,
-                   bound: &Value,
-                   holds: fn(std::cmp::Ordering) -> bool| {
+    // `if not (x > gt): raise PydanticKnownError(...)` inside `try`, which turns a
+    // `TypeError` into its own; another exception leaves the validator as it is.
+    let numeric = |type_name: &'static str, key: &'static str, bound: &Value, op: CompareOp| {
         let bound = bound.clone();
-        let func: ValidatorFn = Arc::new(move |value: &Value, _| match py_compare(value, &bound) {
-            Ok(Some(ordering)) if holds(ordering) => Ok(value.clone()),
-            Ok(_) => known_error(type_name, key, &bound, value),
-            Err(Unorderable) => Err(unable_to_apply(key, value)),
-        });
+        let func: ValidatorFn =
+            Arc::new(
+                move |value: &Value, _| match try_py_compare(value, &bound, op) {
+                    Ok(true) => Ok(value.clone()),
+                    Ok(false) => known_error(type_name, key, &bound, value),
+                    Err(error) if error.class == "TypeError" => Err(unable_to_apply(key, value)),
+                    Err(error) => Err(raised_in_validator(error)),
+                },
+            );
         func
     };
     Ok(match meta {
         Meta::Gt(v) => after(
             "greater_than_validator",
-            numeric("greater_than", "gt", v, |o| o.is_gt()),
+            numeric("greater_than", "gt", v, CompareOp::Gt),
             schema,
         ),
         Meta::Ge(v) => after(
             "greater_than_or_equal_validator",
-            numeric("greater_than_equal", "ge", v, |o| o.is_ge()),
+            numeric("greater_than_equal", "ge", v, CompareOp::Ge),
             schema,
         ),
         Meta::Lt(v) => after(
             "less_than_validator",
-            numeric("less_than", "lt", v, |o| o.is_lt()),
+            numeric("less_than", "lt", v, CompareOp::Lt),
             schema,
         ),
         Meta::Le(v) => after(
             "less_than_or_equal_validator",
-            numeric("less_than_equal", "le", v, |o| o.is_le()),
+            numeric("less_than_equal", "le", v, CompareOp::Le),
             schema,
         ),
         Meta::MultipleOf(v) => {

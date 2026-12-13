@@ -397,6 +397,13 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
     fn class_repr(&self) -> String {
         format!("<class '{}'>", self.type_name())
     }
+    /// How `object` orders with `other` (`<`, `==`, `>`), or the exception the comparison
+    /// raises; `None` where the classes define no order between them (Python raises
+    /// `TypeError`), the default.
+    fn try_order(&self, other: &dyn ExtObject) -> Option<Result<Ordering, PyErrorValue>> {
+        let _ = other;
+        None
+    }
 }
 
 /// A value of an extension type.
@@ -890,24 +897,163 @@ fn compare_numbers(a: &Number<'_>, b: &Number<'_>) -> Option<Ordering> {
     }
 }
 
-/// Two values that Python does not order (`<` raises `TypeError`).
+/// Two values that Python does not order (`<` raises `TypeError`), or whose comparison
+/// raises another exception.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unorderable;
 
-/// Returns `a < b`, `a == b`, `a > b` of Python as an ordering: numbers with numbers, strings
-/// with strings; `Ok(None)` for NaN, `Err(Unorderable)` where Python raises `TypeError`.
+/// Returns `a < b`, `a == b`, `a > b` of Python as an ordering, from [`try_py_compare`]:
+/// `Less` where `a < b`, `Greater` where `a > b`, `Equal` where `a <= b` holds besides,
+/// `Ok(None)` where none holds (NaN, sets of which neither holds the other).
 ///
 /// # Errors
 ///
-/// Values Python does not order.
+/// Values Python does not order, and a comparison that raises.
 pub fn py_compare(a: &Value, b: &Value) -> Result<Option<Ordering>, Unorderable> {
+    let holds = |op| try_py_compare(a, b, op).map_err(|_| Unorderable);
+    Ok(if holds(CompareOp::Lt)? {
+        Some(Ordering::Less)
+    } else if holds(CompareOp::Gt)? {
+        Some(Ordering::Greater)
+    } else if holds(CompareOp::Le)? {
+        Some(Ordering::Equal)
+    } else {
+        None
+    })
+}
+
+/// An operator of Python's order comparisons.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CompareOp {
+    /// `<`.
+    Lt,
+    /// `<=`.
+    Le,
+    /// `>`.
+    Gt,
+    /// `>=`.
+    Ge,
+}
+
+impl CompareOp {
+    /// The operator as Python writes it (`<=`).
+    #[must_use]
+    pub fn symbol(self) -> &'static str {
+        match self {
+            Self::Lt => "<",
+            Self::Le => "<=",
+            Self::Gt => ">",
+            Self::Ge => ">=",
+        }
+    }
+
+    /// Whether the operator holds for an ordering; never for `None` (NaN).
+    #[must_use]
+    pub fn holds(self, ordering: Option<Ordering>) -> bool {
+        ordering.is_some_and(|ordering| match self {
+            Self::Lt => ordering.is_lt(),
+            Self::Le => ordering.is_le(),
+            Self::Gt => ordering.is_gt(),
+            Self::Ge => ordering.is_ge(),
+        })
+    }
+}
+
+/// Returns `a <op> b` of Python, called at the top of a script, or the exception it raises:
+/// numbers with numbers, strs (and members of str enums) with strs, bytes with bytes,
+/// tuples with tuples and lists with lists by their first items that are not equal (then by
+/// their lengths), sets and frozensets by inclusion, extension objects by
+/// [`ExtObject::try_order`].
+///
+/// # Errors
+///
+/// `TypeError` "'<' not supported between instances of 'int' and 'str'" for the first pair
+/// of values Python does not order, what an `==` of items raises (an extension object),
+/// and the `RecursionError` of values nested past Python's limit.
+pub fn try_py_compare(a: &Value, b: &Value, op: CompareOp) -> Result<bool, PyErrorValue> {
+    let _forget = ForgetHashes::new();
+    rich_order(a, b, op)
+}
+
+/// `PyObject_RichCompare(a, b, op)` for an order: one comparison CPython counts.
+fn rich_order(a: &Value, b: &Value, op: CompareOp) -> Result<bool, PyErrorValue> {
+    let _entered = enter(" in comparison")?;
     if let (Some(x), Some(y)) = (as_number(a), as_number(b)) {
-        return Ok(compare_numbers(&x, &y));
+        return Ok(op.holds(compare_numbers(&x, &y)));
     }
-    match (a.as_str_like(), b.as_str_like()) {
-        (Some(x), Some(y)) => Ok(Some(x.cmp(y))),
-        _ => Err(Unorderable),
+    if let (Some(x), Some(y)) = (a.as_str_like(), b.as_str_like()) {
+        // UTF-8 orders as the code points do.
+        return Ok(op.holds(Some(x.cmp(y))));
     }
+    match (a, b) {
+        (Value::Bytes(x), Value::Bytes(y)) => Ok(op.holds(Some(x.cmp(y)))),
+        (Value::List(x), Value::List(y)) | (Value::Tuple(x), Value::Tuple(y)) => {
+            deep(|| sequence_order(x, y, op))
+        }
+        (Value::Set(x) | Value::FrozenSet(x), Value::Set(y) | Value::FrozenSet(y)) => {
+            deep(|| set_order(x, y, op))
+        }
+        (Value::Ext(x), Value::Ext(y)) => match x.0.try_order(y.0.as_ref()) {
+            Some(ordering) => Ok(op.holds(Some(ordering?))),
+            None => Err(not_supported(a, b, op)),
+        },
+        _ => Err(not_supported(a, b, op)),
+    }
+}
+
+/// The `TypeError` of an order comparison neither class defines.
+fn not_supported(a: &Value, b: &Value, op: CompareOp) -> PyErrorValue {
+    PyErrorValue {
+        class: "TypeError".into(),
+        message: format!(
+            "'{}' not supported between instances of '{}' and '{}'",
+            op.symbol(),
+            a.type_name(),
+            b.type_name()
+        ),
+    }
+}
+
+/// `list_richcompare` and `tuplerichcompare`: the first items that are not equal decide,
+/// else the lengths.
+fn sequence_order(x: &[Value], y: &[Value], op: CompareOp) -> Result<bool, PyErrorValue> {
+    for (left, right) in x.iter().zip(y) {
+        if !item_eq(left, right)? {
+            return rich_order(left, right, op);
+        }
+    }
+    Ok(op.holds(Some(x.len().cmp(&y.len()))))
+}
+
+/// `set_richcompare`: `<` and `>` a proper subset and superset, `<=` and `>=` a subset and
+/// superset, the sizes compared first.
+fn set_order(x: &[Value], y: &[Value], op: CompareOp) -> Result<bool, PyErrorValue> {
+    match op {
+        CompareOp::Lt if x.len() >= y.len() => Ok(false),
+        CompareOp::Gt if x.len() <= y.len() => Ok(false),
+        CompareOp::Lt | CompareOp::Le => is_subset(x, y),
+        CompareOp::Gt | CompareOp::Ge => is_subset(y, x),
+    }
+}
+
+/// `set_issubset`: every item of `x` is in `y`.
+fn is_subset(x: &[Value], y: &[Value]) -> Result<bool, PyErrorValue> {
+    if x.len() > y.len() {
+        return Ok(false);
+    }
+    for item in x {
+        let mut found = false;
+        for other in y {
+            if lookup_eq(item, other)? {
+                found = true;
+                break;
+            }
+        }
+        if !found {
+            return Ok(false);
+        }
+    }
+    Ok(true)
 }
 
 /// Returns `a == b` of Python for two values (see the module docs for identity); a

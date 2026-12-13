@@ -1,0 +1,1314 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/order/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "Bounds of tuples, bytes, lists and frozensets that the validators of _validators.py check: met, not met, and not comparable.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "OrderedBounds python pair=(1, 3)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=(1, 3), data=None, items=None, tags=None)"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": ["list", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":[1,3],\"data\":null,\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict pair=(1, 3)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=(1, 3), data=None, items=None, tags=None)"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": ["list", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":[1,3],\"data\":null,\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python pair=(1, 2)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 2]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be greater than (1, 2)",
+       "input": ["tuple", 1, 2],
+       "ctx": {
+        "gt": "(1, 2)"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\npair\n  Input should be greater than (1, 2) [type=greater_than, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"pair\"],\"msg\":\"Input should be greater than (1, 2)\",\"input\":[1,2],\"ctx\":{\"gt\":\"(1, 2)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict pair=(1, 2)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 2]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be greater than (1, 2)",
+       "input": ["tuple", 1, 2],
+       "ctx": {
+        "gt": "(1, 2)"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\npair\n  Input should be greater than (1, 2) [type=greater_than, input_value=(1, 2), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"pair\"],\"msg\":\"Input should be greater than (1, 2)\",\"input\":[1,2],\"ctx\":{\"gt\":\"(1, 2)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python pair=(1, 2, 0)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 2, 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=(1, 2, 0), data=None, items=None, tags=None)"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": ["tuple", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": ["tuple", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": ["list", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":[1,2,0],\"data\":null,\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict pair=(1, 2, 0)",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "pair": ["tuple", 1, 2, 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=(1, 2, 0), data=None, items=None, tags=None)"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": ["tuple", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": ["tuple", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": ["list", 1, 2, 0],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":[1,2,0],\"data\":null,\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python data=b'c'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "data": {"$bytes": "Yw=="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=b'c', items=None, tags=None)"
+     },
+     "fields_set": ["data"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      },
+      ["data"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": "c",
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":\"c\",\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict data=b'c'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "data": {"$bytes": "Yw=="}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=b'c', items=None, tags=None)"
+     },
+     "fields_set": ["data"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      },
+      ["data"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": "c",
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":\"c\",\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python data=b'a'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "data": {"$bytes": "YQ=="}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "data"],
+       "msg": "Input should be greater than or equal to b'b'",
+       "input": {"$bytes": "YQ=="},
+       "ctx": {
+        "ge": "b'b'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ndata\n  Input should be greater than or equal to b'b' [type=greater_than_equal, input_value=b'a', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"data\"],\"msg\":\"Input should be greater than or equal to b'b'\",\"input\":\"a\",\"ctx\":{\"ge\":\"b'b'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict data=b'a'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "data": {"$bytes": "YQ=="}
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "data"],
+       "msg": "Input should be greater than or equal to b'b'",
+       "input": {"$bytes": "YQ=="},
+       "ctx": {
+        "ge": "b'b'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ndata\n  Input should be greater than or equal to b'b' [type=greater_than_equal, input_value=b'a', input_type=bytes]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"data\"],\"msg\":\"Input should be greater than or equal to b'b'\",\"input\":\"a\",\"ctx\":{\"ge\":\"b'b'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python items=[1]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=[1], tags=None)"
+     },
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":[1],\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict items=[1]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=[1], tags=None)"
+     },
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": ["list", 1],
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":[1],\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python items=[1, 'b']",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1, "b"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be less than [1, 'a']",
+       "input": ["list", 1, "b"],
+       "ctx": {
+        "lt": "[1, 'a']"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\nitems\n  Input should be less than [1, 'a'] [type=less_than, input_value=[1, 'b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"items\"],\"msg\":\"Input should be less than [1, 'a']\",\"input\":[1,\"b\"],\"ctx\":{\"lt\":\"[1, 'a']\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict items=[1, 'b']",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1, "b"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be less than [1, 'a']",
+       "input": ["list", 1, "b"],
+       "ctx": {
+        "lt": "[1, 'a']"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\nitems\n  Input should be less than [1, 'a'] [type=less_than, input_value=[1, 'b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"items\"],\"msg\":\"Input should be less than [1, 'a']\",\"input\":[1,\"b\"],\"ctx\":{\"lt\":\"[1, 'a']\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python items=[None]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", null]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unable to apply constraint 'lt' to supplied value [None]"
+   }
+  },
+  {
+   "label": "OrderedBounds strict items=[None]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", null]
+    },
+    "kind": "strict"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unable to apply constraint 'lt' to supplied value [None]"
+   }
+  },
+  {
+   "label": "OrderedBounds python items=[1, 'a', 0]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1, "a", 0]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be less than [1, 'a']",
+       "input": ["list", 1, "a", 0],
+       "ctx": {
+        "lt": "[1, 'a']"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\nitems\n  Input should be less than [1, 'a'] [type=less_than, input_value=[1, 'a', 0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"items\"],\"msg\":\"Input should be less than [1, 'a']\",\"input\":[1,\"a\",0],\"ctx\":{\"lt\":\"[1, 'a']\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict items=[1, 'a', 0]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": ["list", 1, "a", 0]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be less than [1, 'a']",
+       "input": ["list", 1, "a", 0],
+       "ctx": {
+        "lt": "[1, 'a']"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\nitems\n  Input should be less than [1, 'a'] [type=less_than, input_value=[1, 'a', 0], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"items\"],\"msg\":\"Input should be less than [1, 'a']\",\"input\":[1,\"a\",0],\"ctx\":{\"lt\":\"[1, 'a']\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python items=[0.5, None]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": [
+      "list",
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=[0.5, None], tags=None)"
+     },
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":[0.5,null],\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict items=[0.5, None]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "items": [
+      "list",
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=[0.5, None], tags=None)"
+     },
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": [
+        "list",
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        null
+       ],
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":[0.5,null],\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python tags={1}",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "tags": ["frozenset", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=None, tags=frozenset({1}))"
+     },
+     "fields_set": ["tags"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      },
+      ["tags"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":null,\"tags\":[1]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict tags={1}",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "tags": ["frozenset", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=None, tags=frozenset({1}))"
+     },
+     "fields_set": ["tags"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      },
+      ["tags"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":null,\"tags\":[1]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds python tags={1, 3}",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "tags": ["frozenset", 1, 3]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "tags"],
+       "msg": "Input should be less than or equal to frozenset({1, 2})",
+       "input": ["frozenset", 1, 3],
+       "ctx": {
+        "le": "frozenset({1, 2})"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ntags\n  Input should be less than or equal to frozenset({1, 2}) [type=less_than_equal, input_value=frozenset({1, 3}), input_type=frozenset]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"tags\"],\"msg\":\"Input should be less than or equal to frozenset({1, 2})\",\"input\":[1,3],\"ctx\":{\"le\":\"frozenset({1, 2})\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds strict tags={1, 3}",
+   "args": {
+    "model": "OrderedBounds",
+    "data": {
+     "tags": ["frozenset", 1, 3]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "tags"],
+       "msg": "Input should be less than or equal to frozenset({1, 2})",
+       "input": ["frozenset", 1, 3],
+       "ctx": {
+        "le": "frozenset({1, 2})"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ntags\n  Input should be less than or equal to frozenset({1, 2}) [type=less_than_equal, input_value=frozenset({1, 3}), input_type=frozenset]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"tags\"],\"msg\":\"Input should be less than or equal to frozenset({1, 2})\",\"input\":[1,3],\"ctx\":{\"le\":\"frozenset({1, 2})\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json pair=[1, 3]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"pair\": [1, 3]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=(1, 3), data=None, items=None, tags=None)"
+     },
+     "fields_set": ["pair"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      },
+      ["pair"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": ["tuple", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": ["list", 1, 3],
+       "data": null,
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":[1,3],\"data\":null,\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json pair=[1, 2]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"pair\": [1, 2]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "pair"],
+       "msg": "Input should be greater than (1, 2)",
+       "input": ["list", 1, 2],
+       "ctx": {
+        "gt": "(1, 2)"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\npair\n  Input should be greater than (1, 2) [type=greater_than, input_value=[1, 2], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"pair\"],\"msg\":\"Input should be greater than (1, 2)\",\"input\":[1,2],\"ctx\":{\"gt\":\"(1, 2)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json data='c'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"data\": \"c\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=b'c', items=None, tags=None)"
+     },
+     "fields_set": ["data"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      },
+      ["data"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": {"$bytes": "Yw=="},
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": "c",
+       "items": null,
+       "tags": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":\"c\",\"items\":null,\"tags\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json data='a'",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"data\": \"a\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "data"],
+       "msg": "Input should be greater than or equal to b'b'",
+       "input": "a",
+       "ctx": {
+        "ge": "b'b'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ndata\n  Input should be greater than or equal to b'b' [type=greater_than_equal, input_value='a', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"data\"],\"msg\":\"Input should be greater than or equal to b'b'\",\"input\":\"a\",\"ctx\":{\"ge\":\"b'b'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json items=[1, 'b']",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"items\": [1, \"b\"]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "items"],
+       "msg": "Input should be less than [1, 'a']",
+       "input": ["list", 1, "b"],
+       "ctx": {
+        "lt": "[1, 'a']"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\nitems\n  Input should be less than [1, 'a'] [type=less_than, input_value=[1, 'b'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"items\"],\"msg\":\"Input should be less than [1, 'a']\",\"input\":[1,\"b\"],\"ctx\":{\"lt\":\"[1, 'a']\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json items=[null]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"items\": [null]}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Unable to apply constraint 'lt' to supplied value [None]"
+   }
+  },
+  {
+   "label": "OrderedBounds json tags=[1, 1]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"tags\": [1, 1]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OrderedBounds(pair=None, data=None, items=None, tags=frozenset({1}))"
+     },
+     "fields_set": ["tags"],
+     "value": [
+      "model",
+      "OrderedBounds",
+      {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      },
+      ["tags"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["frozenset", 1]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "pair": null,
+       "data": null,
+       "items": null,
+       "tags": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"pair\":null,\"data\":null,\"items\":null,\"tags\":[1]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "OrderedBounds json tags=[3]",
+   "args": {
+    "model": "OrderedBounds",
+    "data": "{\"tags\": [3]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "OrderedBounds",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "tags"],
+       "msg": "Input should be less than or equal to frozenset({1, 2})",
+       "input": ["list", 3],
+       "ctx": {
+        "le": "frozenset({1, 2})"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for OrderedBounds\ntags\n  Input should be less than or equal to frozenset({1, 2}) [type=less_than_equal, input_value=[3], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"tags\"],\"msg\":\"Input should be less than or equal to frozenset({1, 2})\",\"input\":[3],\"ctx\":{\"le\":\"frozenset({1, 2})\"},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  }
+ ]
+}

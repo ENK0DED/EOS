@@ -18,7 +18,8 @@ use eos_pydantic::schema::{
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
-    Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set,
+    CompareOp, Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, py_eq, py_set,
+    try_py_compare,
 };
 use num_bigint::BigInt;
 
@@ -848,6 +849,51 @@ fn registry() -> &'static Registry {
                     Type::optional(annotation),
                     Field::default(Value::None),
                 )
+            },
+        )
+        .build();
+        // Bounds that only `_validators.py` checks, by Python's order comparisons.
+        let bounded = |inner: Type, field: Field| {
+            Type::optional(Type::Annotated(
+                Box::new(inner),
+                vec![Meta::field_info(&field)],
+            ))
+        };
+        let ordered_bounds = [
+            (
+                "pair",
+                bounded(
+                    Type::TupleOf(Box::new(Type::Int)),
+                    Field::required().gt(Value::Tuple(vec![1.into(), 2.into()])),
+                ),
+            ),
+            (
+                "data",
+                bounded(
+                    Type::Bytes,
+                    Field::required().ge(Value::Bytes(b"b".to_vec())),
+                ),
+            ),
+            (
+                "items",
+                bounded(
+                    Type::list(Type::Any),
+                    Field::required().lt(Value::List(vec![1.into(), "a".into()])),
+                ),
+            ),
+            (
+                "tags",
+                bounded(
+                    Type::frozenset(Type::Int),
+                    Field::required().le(Value::FrozenSet(vec![1.into(), 2.into()])),
+                ),
+            ),
+        ]
+        .into_iter()
+        .fold(
+            ModelBuilder::new("OrderedBounds"),
+            |builder, (name, annotation)| {
+                builder.field(name, annotation, Field::default(Value::None))
             },
         )
         .build();
@@ -2184,6 +2230,7 @@ fn registry() -> &'static Registry {
             &by_name_holder,
             &metadata_order,
             &annotated_reprs,
+            &ordered_bounds,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2615,6 +2662,67 @@ fn annotated_reprs() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn order_comparisons() -> Result<(), Error> {
+    let registry = registry();
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/order")?.calls {
+        let op = match common::str_arg(call, "op")? {
+            "<" => CompareOp::Lt,
+            "<=" => CompareOp::Le,
+            ">" => CompareOp::Gt,
+            ">=" => CompareOp::Ge,
+            other => panic!("no operator {other}"),
+        };
+        let left = common::decode(call.arg("a")?, registry);
+        let right = common::decode(call.arg("b")?, registry);
+        let outcome = try_py_compare(&left, &right, op).map(Golden::Bool);
+        report.add(call.compare_result(common::attempt_py(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `py_compare` against the four operators recorded for each pair: `Less` where `<` holds,
+/// `Greater` where `>` does, `Equal` where `<=` does besides, else `None`; an error where
+/// any of them raises.
+#[test]
+fn py_compare_follows_the_operators() -> Result<(), Error> {
+    let registry = registry();
+    let calls = eos_parity::Case::load("pydantic/features/order")?.calls;
+    for pair in calls.chunks(4) {
+        let mut holds = Vec::new();
+        for call in pair {
+            let outcome = call.result().expect("a recorded result");
+            holds.push(match outcome.get("ok") {
+                Ok(ok) => Some(ok.as_bool()?),
+                Err(_) => None,
+            });
+        }
+        let expected = match holds[..] {
+            [Some(lt), Some(_), Some(_), Some(_)] if lt => Ok(Some(std::cmp::Ordering::Less)),
+            [Some(_), Some(_), Some(gt), Some(_)] if gt => Ok(Some(std::cmp::Ordering::Greater)),
+            [Some(_), Some(le), Some(_), Some(_)] if le => Ok(Some(std::cmp::Ordering::Equal)),
+            [Some(_), Some(_), Some(_), Some(_)] => Ok(None),
+            _ => Err(eos_pydantic::value::Unorderable),
+        };
+        let left = common::decode(pair[0].arg("a")?, registry);
+        let right = common::decode(pair[0].arg("b")?, registry);
+        assert_eq!(
+            eos_pydantic::value::py_compare(&left, &right),
+            expected,
+            "{}",
+            pair[0].label
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn bounds_checked_by_order_comparisons() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/order/validate", registry())
 }
 
 #[test]

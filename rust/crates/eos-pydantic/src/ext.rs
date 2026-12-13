@@ -4,6 +4,7 @@
 //! `uuid.UUID` with pydantic-core's own validator (`validators/uuid.rs`).
 
 use std::any::Any;
+use std::cmp::Ordering;
 use std::sync::Arc;
 
 use num_bigint::BigInt;
@@ -14,7 +15,7 @@ use crate::schema::{ExtType, Type};
 use crate::validate::{
     CoreSchema, CustomValidator, Exactness, FnError, Input, State, StrConstraints,
 };
-use crate::value::{ExtObject, ExtValue, Int, Value, py_hash};
+use crate::value::{ExtObject, ExtValue, Int, PyErrorValue, Value, py_hash};
 
 // --------------------------------------------------------------------------------------
 // pathlib
@@ -100,6 +101,12 @@ impl ExtObject for PathObject {
             .as_any()
             .downcast_ref::<Self>()
             .is_some_and(|other| other.text == self.text)
+    }
+
+    /// `PurePath.__lt__`: the parts of the texts split at `/`, of the same flavour.
+    fn try_order(&self, other: &dyn ExtObject) -> Option<Result<Ordering, PyErrorValue>> {
+        let other = other.as_any().downcast_ref::<Self>()?;
+        Some(Ok(self.text.split('/').cmp(other.text.split('/'))))
     }
 
     fn is_instance_of(&self, class: &str) -> bool {
@@ -215,6 +222,12 @@ impl ExtObject for UuidObject {
             .as_any()
             .downcast_ref::<Self>()
             .is_some_and(|other| other.0 == self.0)
+    }
+
+    /// `UUID.__lt__`: the ints.
+    fn try_order(&self, other: &dyn ExtObject) -> Option<Result<Ordering, PyErrorValue>> {
+        let other = other.as_any().downcast_ref::<Self>()?;
+        Some(Ok(self.0.as_u128().cmp(&other.0.as_u128())))
     }
 
     fn is_instance_of(&self, class: &str) -> bool {

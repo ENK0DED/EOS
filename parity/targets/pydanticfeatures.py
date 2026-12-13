@@ -16,6 +16,7 @@ import datetime
 import enum
 import json
 import math
+import operator
 import subprocess
 import sys
 import typing
@@ -1674,6 +1675,18 @@ MODELS.update({cls.__name__: cls for cls in (Temperatures, TemperatureInner, Unt
 MODELS.update({cls.__name__: cls for cls in (KeysNull, KeysConstants, KeysStrings)})
 
 
+class OrderedBounds(BaseModel):
+    """Bounds that only ``_validators.py`` checks, by Python's ``<``, ``<=``, ``>``, ``>=``."""
+
+    pair: Optional[Annotated[tuple[int, ...], Field(gt=(1, 2))]] = None
+    data: Optional[Annotated[bytes, Field(ge=b"b")]] = None
+    items: Optional[Annotated[list[Any], Field(lt=[1, "a"])]] = None
+    tags: Optional[Annotated[frozenset[int], Field(le=frozenset({1, 2}))]] = None
+
+
+MODELS["OrderedBounds"] = OrderedBounds
+
+
 class Holder:
     """A plain class holding a model, for ``__qualname__``."""
 
@@ -2037,6 +2050,20 @@ def class_attributes(model: str) -> dict[str, Any]:
 
 # The annotations of another package whose class ``class_repr`` writes.
 _EXT_CLASSES: dict[str, type] = {"UUID": UUID, "Path": Path}
+
+
+_ORDER_OPS: dict[str, Callable[[Any, Any], Any]] = {
+    "<": operator.lt,
+    "<=": operator.le,
+    ">": operator.gt,
+    ">=": operator.ge,
+}
+
+
+def order(a: Any, b: Any, op: str) -> dict[str, Any]:
+    """Return ``{"ok": a <op> b}`` of the decoded values, or what the comparison raises."""
+    left, right = decode(a, ENUMS, MODELS), decode(b, ENUMS, MODELS)
+    return attempt(lambda: _ORDER_OPS[op](left, right))
 
 
 def class_repr(value: Any, annotation: Optional[str]) -> str:
@@ -3489,6 +3516,58 @@ def record() -> list[Case]:
     for name in _EXT_CLASSES:
         class_reprs.call(name, None, name)
     cases.append(class_reprs)
+    orders = Case(
+        "pydantic/features/order",
+        order,
+        "a < b, a <= b, a > b and a >= b of numbers, str, bytes, tuples, lists, sets, enums, "
+        "UUID and Path, and the TypeError or other exception where Python raises.",
+    )
+    # Two NaN objects where both sides hold one: the recorder passes the objects as they
+    # are, and a tuple compares an object equal to itself.
+    nan = math.nan
+    ordered_pairs: list[tuple[Any, Any]] = [
+        (1, 2.5), (True, 0.5), (2**70, 1e21), (10**400, math.inf), (nan, 1), (1, 1.0),
+        ("a", "b"), ("ab", "a"), ("é", "z"), ("", "\x00"), (Color.RED, "s"), (Mode.AUTO, "auto"),
+        (Priority.LOW, 2), (Level.LOW, Level.HIGH), (Extreme.INF, 1),
+        (b"a", b"b"), (b"ab", b"a"), (b"", b"\x00"), (b"\xff", b"a"), ("a", b"a"),
+        ((1, 2), (1, 3)), ((1, 2), (1,)), ((1,), (1, "a")), ((1, "a"), (1, 2)), ((), ()),
+        ((1, 2), (1, 2.0)), ((float("nan"),), (float("nan"),)), (("a", [1]), ("a", [2])), ((1,), [1]),
+        ([1, 2], [1, 3]), ([2], [1, 5]), ([], [0]), ([1, None], [1, None]), ([None], [1]),
+        ([{1}], [{1, 2}]), ([Celsius(1.0)], [Celsius(2.0)]), ([Celsius(nan)], [Celsius(1.0)]),
+        ({1, 2}, {1, 2, 3}), ({1}, {2}), ({1, 2}, {2, 1}), ({1}, frozenset({1, 2})),
+        (frozenset({1, 2}), {1}), ({1}, [1]), (set(), set()),
+        (None, None), ({"a": 1}, {"a": 1}), (1, "a"), ("a", 1), (1, None),
+        (UUID(int=1), UUID(int=2)), (UUID(int=2), UUID(int=2)), (UUID(int=1), "a"),
+        (Path("a/b"), Path("a/c")), (Path("a/b"), Path("a-b")), (Path("a"), Path("a/b")), (Path("/x"), Path("x")),
+        (Path("b"), PurePosixPath("a")), (Path("a"), "a"), (Celsius(1.0), Celsius(2.0)),
+    ]  # fmt: skip
+    for left, right in ordered_pairs:
+        for op in _ORDER_OPS:
+            orders.call(f"{left!r} {op} {right!r}", encode(left), encode(right), op)
+    cases.append(orders)
+    bounds = Case(
+        "pydantic/features/order/validate",
+        validate,
+        "Bounds of tuples, bytes, lists and frozensets that the validators of _validators.py "
+        "check: met, not met, and not comparable.",
+    )
+    bound_inputs: list[tuple[str, Any]] = [
+        ("pair=(1, 3)", {"pair": (1, 3)}), ("pair=(1, 2)", {"pair": (1, 2)}),
+        ("pair=(1, 2, 0)", {"pair": (1, 2, 0)}), ("data=b'c'", {"data": b"c"}),
+        ("data=b'a'", {"data": b"a"}), ("items=[1]", {"items": [1]}),
+        ("items=[1, 'b']", {"items": [1, "b"]}), ("items=[None]", {"items": [None]}),
+        ("items=[1, 'a', 0]", {"items": [1, "a", 0]}), ("items=[0.5, None]", {"items": [0.5, None]}),
+        ("tags={1}", {"tags": frozenset({1})}), ("tags={1, 3}", {"tags": frozenset({1, 3})}),
+    ]  # fmt: skip
+    _calls(bounds, "OrderedBounds", bound_inputs, ("python", "strict"))
+    json_inputs: list[tuple[str, Any]] = [
+        ("pair=[1, 3]", {"pair": [1, 3]}), ("pair=[1, 2]", {"pair": [1, 2]}),
+        ("data='c'", {"data": "c"}), ("data='a'", {"data": "a"}),
+        ("items=[1, 'b']", {"items": [1, "b"]}), ("items=[null]", {"items": [None]}),
+        ("tags=[1, 1]", {"tags": [1, 1]}), ("tags=[3]", {"tags": [3]}),
+    ]  # fmt: skip
+    _calls(bounds, "OrderedBounds", [(label, json.dumps(v)) for label, v in json_inputs], ("json",))
+    cases.append(bounds)
     annotated = Case(
         "pydantic/features/annotated_reprs",
         annotated_reprs,
