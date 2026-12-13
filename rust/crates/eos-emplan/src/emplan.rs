@@ -16,6 +16,7 @@
 //! - [`plan`]: the unions `ResourceStatus` and `EnergyManagementInstruction` and
 //!   `EnergyManagementPlan` with its methods.
 //! - [`ids`]: the random source of the instruction ids (`uuid.uuid4()`), an input.
+//! - [`pystr`]: `str()` of Python for the `resource_id` of an instruction id.
 
 pub mod ddbc;
 pub mod enums;
@@ -26,6 +27,7 @@ pub mod ombc;
 pub mod pebc;
 pub mod plan;
 pub mod ppbc;
+pub mod pystr;
 pub mod values;
 
 use std::sync::Arc;

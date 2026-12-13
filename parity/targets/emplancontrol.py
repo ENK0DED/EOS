@@ -11,9 +11,13 @@ options (of the full inputs); ``describe`` the class as pydantic holds it. ``ins
 caller that the validator changes.
 """
 
+import copy
 import re
 import uuid
 from typing import Any
+
+import pendulum
+from pydantic import ValidationError
 
 from akkudoktoreos.core import emplan
 from parity.case import Case
@@ -26,6 +30,8 @@ from parity.emplanmodels import (
     describe_case,
     dump_case,
     encode,
+    error_outcome,
+    outcome,
     validate,
     validate_case,
     validate_input_after,
@@ -664,6 +670,113 @@ def _real_uuid_case() -> Case:
     return case
 
 
+def _without_inputs(error: dict[str, Any]) -> list[Any]:
+    """The line errors of an ``error_outcome`` without their ``input``."""
+    return [
+        "list",
+        *(
+            {key: value for key, value in line.items() if key != "input"}
+            for line in error["errors"][1:]
+        ),
+    ]
+
+
+def resource_id_steps(ctx: dict[str, Any], steps: list[list[Any]]) -> dict[str, Any]:
+    """Steps on instructions in one process, so the UUID counter runs on from step to step.
+
+    A step is ``["validate", model, data]`` (``model_validate``), ``["validate", model,
+    data, [sign, exponent, before]]`` (with ``resource_id`` set to ``sign * 10**exponent``,
+    or to ``[that int, *before]`` where ``before`` is a list: the codec writes no int of
+    more than 4300 digits) or ``["setattr", model, data, name, value]`` (``setattr`` on
+    the instance validated from ``data``). Step ``i`` gives the entry ``"i ok"`` (the
+    outcome), ``"i raised"`` (``[class, message]``) or ``"i error"`` (the ``error_outcome``)
+    with ``"i lines"``, its line errors without their input: Python's error holds the input
+    after ``accept_resource_id`` popped ``resource_id`` from it.
+    """
+    out: dict[str, Any] = {}
+    with _call(ctx):
+        for index, step in enumerate(steps):
+            data = _decode(step[2])
+            if step[0] == "validate" and len(step) > 3:
+                sign, exponent, before = step[3]
+                big = sign * 10**exponent
+                data["resource_id"] = big if before is None else [big, *_decode(before)]
+            try:
+                instance = MODELS[step[1]].model_validate(data)
+                if step[0] == "setattr":
+                    setattr(instance, step[3], _decode(step[4]))
+                out[f"{index} ok"] = outcome(instance)
+            except ValidationError as error:
+                out[f"{index} error"] = error_outcome(error)
+                out[f"{index} lines"] = copy.deepcopy(_without_inputs(out[f"{index} error"]))
+            except (AttributeError, RecursionError, TypeError, ValueError) as error:
+                out[f"{index} raised"] = [type(error).__name__, str(error)]
+    return out
+
+
+def _resource_id_case() -> Case:
+    case = Case(
+        f"{FOLDER}/instruction/resource_id_steps",
+        resource_id_steps,
+        "str() of the resource_id that accept_resource_id formats before it asks for a UUID: "
+        "the ValueError of an int beyond 4300 digits and of a date-time with an offset of "
+        "+24:00 (and none in the repr inside a container), the repr of containers and other "
+        "values; then a valid instruction, whose id shows the UUIDs asked for.",
+    )
+    base = {"execution_time": T0, "operation_mode_id": "heat", "operation_mode_factor": 0.5}
+    plan = emplan.EnergyManagementPlan.model_validate(
+        {"id": "p", "generated_at": "2024-01-01T12:00:00+24:00", "instructions": []}
+    )
+    day_after = plan.generated_at
+    power = emplan.PowerValue(
+        commodity_quantity=emplan.CommodityQuantity.ELECTRIC_POWER_L1, value=1
+    )
+    deep: Any = "x"
+    for _ in range(50):
+        deep = {"a": deep}
+    for label, resource_id in (
+        ("date-time +24:00", day_after),
+        ("date-time +24:00 in a list", [day_after]),
+        ("date-time", pendulum.datetime(2024, 10, 27, 2, 30, tz="Europe/Berlin")),
+        ("duration", pendulum.duration(hours=1, seconds=1.5)),
+        (
+            "containers",
+            {"a": [1, (2,), {3}, frozenset({4}), set(), frozenset(), (), [], {}], (1, 2): "b"},
+        ),
+        ("scalars in a list", ["it's", 'say "x"', "\n\t\u00e9", b"x'", 1.5, 1e16, None, True]),
+        ("non-finite floats", [float("nan"), float("inf"), -float("inf")]),
+        ("objects in a tuple", (emplan.CommodityQuantity.ELECTRIC_POWER_L1, day_after, power)),
+        ("model", power),
+        ("enum", emplan.CommodityQuantity.ELECTRIC_POWER_L1),
+        ("50 dicts", deep),
+    ):
+        case.call(
+            label,
+            UTC_CTX,
+            [
+                ["validate", "OMBCInstruction", encode({**base, "resource_id": resource_id})],
+                ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
+            ],
+        )
+    for label, big in (
+        ("int of 4300 digits", [1, 4299, None]),
+        ("int of 4301 digits", [1, 4300, None]),
+        ("negative int of 4300 digits", [-1, 4299, None]),
+        ("negative int of 4301 digits", [-1, 4300, None]),
+        ("int of 4301 digits in a list", [1, 4300, encode([1])]),
+        ("int of 4301 digits before a date-time +24:00", [1, 4300, encode([day_after])]),
+    ):
+        case.call(
+            label,
+            UTC_CTX,
+            [
+                ["validate", "OMBCInstruction", encode(base), big],
+                ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
+            ],
+        )
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of BaseInstruction and the five control types."""
     with _bundled_zone_data(), _frozen_clock(), counted_uuids():
@@ -678,5 +791,6 @@ def record() -> list[Case]:
             )
         )
         cases += [_base_case(), _duration_case(), _input_after_case(), _real_uuid_case()]
+        cases.append(_resource_id_case())
         cases += describe_case(FOLDER, ["BaseInstruction", *INPUTS], [])
         return cases

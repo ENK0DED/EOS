@@ -13,12 +13,12 @@ use eos_coremodel::pydantic::pydantic_base_model;
 use eos_pydantic::model::Error as ModelError;
 use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::{FnError, Info};
-use eos_pydantic::value::{EnumKind, ModelInstance, PyErrorValue, Value};
+use eos_pydantic::value::{Dict, EnumKind, ModelInstance, PyErrorValue, Value, py_eq};
 use eos_pydantic_time::objects;
 use eos_time::duration::{DurClass, Duration};
 use eos_time::timedelta::Num;
 
-use super::{date_time, described, ids, none, pebc, required};
+use super::{date_time, described, ids, none, pebc, pystr, required};
 
 /// The docstring of the property `resource_id`, which pydantic takes as the description of
 /// the computed field.
@@ -184,23 +184,65 @@ fn pop_error(input: &Value) -> FnError {
 }
 
 /// `BaseInstruction.accept_resource_id`: takes `resource_id` out of the input and, where
-/// it is true and `id` is not, sets `id` to `f"{resource_id}@{uuid.uuid4()}"`.
+/// it is true and `id` is not, sets `id` to `f"{resource_id}@{uuid.uuid4()}"`. The
+/// f-string formats `resource_id` before `uuid4()` is called: a `ValueError` of
+/// [`pystr::python_str`] becomes a `value_error` without asking for a UUID, its
+/// `RecursionError` propagates.
 ///
 /// Python changes the dict of the caller in place (`model_validate(data)` leaves `data`
-/// without `resource_id`); the port validates a copy and leaves the input as it was.
+/// without `resource_id`); the port validates a copy and leaves the input as it was. The
+/// copy leaves `resource_id` out and only borrows it, so its depth does not matter here.
 fn accept_resource_id(input: &Value, _info: &Info) -> Result<Value, FnError> {
     let Value::Dict(dict) = input else {
         return Err(pop_error(input));
     };
-    let mut values = dict.clone();
-    let resource_id = values
-        .remove(&Value::from("resource_id"))
-        .unwrap_or(Value::None);
-    if truthy(&resource_id) && !values.get_str("id").is_some_and(truthy) {
-        let id = format!("{}@{}", resource_id.str(), ids::uuid4());
+    let key = Value::from("resource_id");
+    let (mut values, resource_id) = without_key(dict, &key);
+    let resource_id = resource_id.unwrap_or(&Value::None);
+    if truthy(resource_id) && !values.get_str("id").is_some_and(truthy) {
+        let text = pystr::python_str(resource_id, pystr::Limits::default()).map_err(|error| {
+            if error.class == "ValueError" {
+                FnError::Value(error.message)
+            } else {
+                FnError::Other(PyErrorValue {
+                    class: error.class.to_owned(),
+                    message: error.message,
+                })
+            }
+        })?;
+        let id = format!("{text}@{}", ids::uuid4());
         values.insert(Value::from("id"), Value::from(id));
     }
     Ok(Value::Dict(values))
+}
+
+/// A copy of `dict` without `key`, and the value of `key`, which is borrowed: a value that
+/// holds other values is not cloned.
+fn without_key<'a>(dict: &'a Dict, key: &Value) -> (Dict, Option<&'a Value>) {
+    let found = dict.get(key);
+    match found {
+        Some(
+            Value::List(_)
+            | Value::Tuple(_)
+            | Value::Dict(_)
+            | Value::Set(_)
+            | Value::FrozenSet(_)
+            | Value::Model(_),
+        ) => {
+            let mut copy = Dict::new();
+            for (existing, value) in dict.iter() {
+                if !py_eq(existing, key) {
+                    copy.insert(existing.clone(), value.clone());
+                }
+            }
+            (copy, found)
+        }
+        _ => {
+            let mut copy = dict.clone();
+            copy.remove(key);
+            (copy, found)
+        }
+    }
 }
 
 /// The computed field `resource_id`: `self.id.rsplit("@", 1)[0] if self.id else ""`.

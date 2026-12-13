@@ -12,7 +12,7 @@ use eos_emplan::emplan::{ddbc, frbc, ombc, pebc, plan, ppbc, values};
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::schema::{Field, ModelClass};
-use eos_pydantic::value::{Dict, Value};
+use eos_pydantic::value::{Dict, Value, py_set};
 use eos_pydantic_time::objects;
 
 /// The model classes the inputs hold, in the order of the module.
@@ -319,11 +319,9 @@ fn plan_method() -> Result<(), Error> {
     Ok(())
 }
 
-/// Deep inputs end in an error or a value on a thread with a stack of 2 MiB, not in an
+/// Inputs deeper than the stack of a thread of 2 MiB end the replay with an error, not an
 /// overflow of the stack: nested JSON arrays as an instruction of a plan and as the
-/// `resource_id` of an instruction (the JSON parser refuses them), and a nested list of
-/// 2,000 levels as a `resource_id` given as Python value, whose `str()` makes the id.
-/// (`eos-pydantic` drops a `Value` recursively, so a test cannot build a much deeper one.)
+/// `resource_id` of an instruction (the JSON parser refuses them).
 #[test]
 fn deep_inputs_do_not_end_the_process() {
     let worker = std::thread::Builder::new()
@@ -343,22 +341,104 @@ fn deep_inputs_do_not_end_the_process() {
             let json_result = eos_emplan::emplan::ids::with_counted_uuids(|| {
                 model::model_validate_json(ombc::ombc_instruction(), &instruction_text, None)
             });
-            let mut nested = Value::from("x");
-            for _ in 0..2_000 {
-                nested = Value::List(vec![nested]);
-            }
-            let input = Value::Dict(Dict::from_str_pairs(vec![
-                ("resource_id".to_owned(), nested),
-                ("execution_time".to_owned(), Value::from("2024-06-15T00:00:00Z")),
-                ("operation_mode_id".to_owned(), Value::from("heat")),
-                ("operation_mode_factor".to_owned(), Value::Float(0.5)),
-            ]));
-            let python_result = eos_emplan::emplan::ids::with_counted_uuids(|| {
-                model::model_validate(ombc::ombc_instruction(), &input, None)
-            });
-            (plan_result.is_err(), json_result.is_err(), python_result.is_ok())
+            (plan_result.is_err(), json_result.is_err())
         })
         .expect("a thread");
     let outcome = worker.join().expect("no overflow of the stack");
-    assert_eq!(outcome, (true, true, true));
+    assert_eq!(outcome, (true, true));
+}
+
+/// Drops a value without recursion: `eos-pydantic` drops a `Value` recursively.
+fn dismantle(value: Value) {
+    let mut stack = vec![value];
+    while let Some(value) = stack.pop() {
+        match value {
+            Value::List(items) | Value::Tuple(items) => stack.extend(items),
+            Value::Set(items) | Value::FrozenSet(items) => stack.extend(items),
+            Value::Dict(dict) => {
+                for (key, item) in dict.into_pairs() {
+                    stack.push(key);
+                    stack.push(item);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// `OMBCInstruction.model_validate` with `resource_id` nested `depth` times by `wrap`, on a
+/// thread with a stack of `mib` MiB: the length of the id, or the class and message of the
+/// exception.
+fn deep_resource_id(
+    depth: usize,
+    wrap: fn(Value) -> Value,
+    mib: usize,
+) -> Result<usize, (String, String)> {
+    let worker = std::thread::Builder::new()
+        .stack_size(mib * 1024 * 1024)
+        .spawn(move || {
+            let mut nested = Value::from("x");
+            for _ in 0..depth {
+                nested = wrap(nested);
+            }
+            let input = Value::Dict(Dict::from_str_pairs(vec![
+                ("resource_id".to_owned(), nested),
+                (
+                    "execution_time".to_owned(),
+                    Value::from("2024-06-15T00:00:00Z"),
+                ),
+                ("operation_mode_id".to_owned(), Value::from("heat")),
+                ("operation_mode_factor".to_owned(), Value::Float(0.5)),
+            ]));
+            let result = eos_emplan::emplan::ids::with_counted_uuids(|| {
+                model::model_validate(ombc::ombc_instruction(), &input, None)
+            });
+            dismantle(input);
+            match result {
+                Ok(Value::Model(instance)) => match instance.get("id") {
+                    Some(Value::Str(id)) => Ok(id.chars().count()),
+                    other => panic!("an id: {other:?}"),
+                },
+                Ok(other) => panic!("an instance: {other:?}"),
+                Err(model::Error::Raised(error)) => Err((error.class, error.message)),
+                Err(error) => panic!("no ValidationError: {error}"),
+            }
+        })
+        .expect("a thread");
+    worker.join().expect("no overflow of the stack")
+}
+
+fn dict(value: Value) -> Value {
+    Value::Dict(Dict::from_str_pairs(vec![("a".to_owned(), value)]))
+}
+
+fn frozenset(value: Value) -> Value {
+    Value::FrozenSet(py_set(vec![value]))
+}
+
+/// A `resource_id` of 4,000 dicts on a thread of 2 MiB, as Python writes it. (The port
+/// writes it without recursion, but `eos-pydantic` clones the input of a before validator
+/// recursively (`Input::to_value`) and drops a `Value` recursively: 5,000 dicts overflow
+/// the stack of 2 MiB there.)
+#[test]
+fn deep_resource_id_does_not_end_the_process() {
+    assert_eq!(deep_resource_id(4_000, dict, 2), Ok(7 * 4_000 + 3 + 37));
+}
+
+/// `str()` of a deep `resource_id` raises Python's `RecursionError` where CPython 3.13.13
+/// does, measured in `OMBCInstruction.model_validate`: 9,994 dicts are written, 9,995 are
+/// not; 4,997 frozensets, which count twice, are written, 4,998 are not. Python's id of
+/// 6,000 dicts has 42,040 characters. On a thread of 64 MiB, for the recursive clone and
+/// drop of the input in `eos-pydantic`.
+#[test]
+fn deep_resource_id_raises_recursion_error_where_python_does() {
+    let recursion = Err((
+        "RecursionError".to_owned(),
+        "maximum recursion depth exceeded while getting the repr of an object".to_owned(),
+    ));
+    assert_eq!(deep_resource_id(6_000, dict, 64), Ok(42_040));
+    assert_eq!(deep_resource_id(9_994, dict, 64), Ok(7 * 9_994 + 3 + 37));
+    assert_eq!(deep_resource_id(9_995, dict, 64), recursion);
+    assert!(deep_resource_id(4_997, frozenset, 64).is_ok());
+    assert_eq!(deep_resource_id(4_998, frozenset, 64), recursion);
 }

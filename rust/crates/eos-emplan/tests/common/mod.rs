@@ -18,7 +18,7 @@ use eos_parity::{Call, Case, Error, Map, Mismatch, Report, Value as Golden, comp
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{Config, Default, Extra, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
-use eos_pydantic::value::{EnumClass, Value, py_set};
+use eos_pydantic::value::{Dict, EnumClass, Value, py_set};
 use eos_pydantic_time::objects;
 use eos_pydantic_time::serialize as pt_serialize;
 use eos_time::context::with_context;
@@ -30,20 +30,59 @@ pub use pt::{NoRustForm, encode};
 /// the values of their field: in Python the instance holds what the field validator
 /// returned, whose JSON text is `to_iso8601_string()` (`PT0.500S`, not `PT0.5S`).
 ///
-/// A `frozenset` at the top (an input of `accept_resource_id`), which `pt::decode` has no
-/// form of, is decoded here.
+/// A `frozenset` (an input of `accept_resource_id`), which `pt::decode` has no form of, is
+/// decoded here, with the containers that hold it.
 pub fn decode(golden: &Golden, registry: &pt::Registry) -> Result<Value, NoRustForm> {
-    if let Golden::List(items) = golden
-        && let Some((Golden::Str(tag), items)) = items.split_first()
-        && tag == "frozenset"
-    {
-        let items = items
-            .iter()
-            .map(|item| pt::decode(item, registry))
-            .collect::<Result<Vec<_>, _>>()?;
-        return Ok(Value::FrozenSet(py_set(items)));
+    if !holds_frozenset(golden) {
+        return pt::decode(golden, registry).map(mark_field_durations);
     }
-    pt::decode(golden, registry).map(mark_field_durations)
+    let all = |items: &[Golden]| {
+        items
+            .iter()
+            .map(|item| decode(item, registry))
+            .collect::<Result<Vec<_>, _>>()
+    };
+    Ok(match golden {
+        Golden::Map(map) => {
+            let mut dict = Dict::new();
+            for (key, item) in map.iter() {
+                dict.insert(Value::from(key.as_str()), decode(item, registry)?);
+            }
+            Value::Dict(dict)
+        }
+        Golden::List(items) => match items.split_first() {
+            Some((Golden::Str(tag), items)) => match tag.as_str() {
+                "frozenset" => Value::FrozenSet(py_set(all(items)?)),
+                "set" => Value::Set(py_set(all(items)?)),
+                "list" => Value::List(all(items)?),
+                "tuple" => Value::Tuple(all(items)?),
+                "dict" => {
+                    let mut dict = Dict::new();
+                    for pair in items {
+                        let pair = all(pair.as_list().expect("a key and a value"))?;
+                        let [key, item]: [Value; 2] = pair.try_into().expect("a key and a value");
+                        dict.insert(key, item);
+                    }
+                    Value::Dict(dict)
+                }
+                _ => return pt::decode(golden, registry).map(mark_field_durations),
+            },
+            _ => return pt::decode(golden, registry).map(mark_field_durations),
+        },
+        _ => return pt::decode(golden, registry).map(mark_field_durations),
+    })
+}
+
+/// Whether a `frozenset` is in `golden`.
+fn holds_frozenset(golden: &Golden) -> bool {
+    match golden {
+        Golden::List(items) => {
+            matches!(items.first(), Some(Golden::Str(tag)) if tag == "frozenset")
+                || items.iter().any(holds_frozenset)
+        }
+        Golden::Map(map) => map.iter().any(|(_, item)| holds_frozenset(item)),
+        _ => false,
+    }
 }
 
 fn mark_field_durations(value: Value) -> Value {

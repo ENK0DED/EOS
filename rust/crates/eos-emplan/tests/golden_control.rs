@@ -12,8 +12,9 @@ use eos_emplan::emplan::{ddbc, frbc, instruction, ombc, pebc, ppbc, values};
 use eos_parity::{Call, Case, Error, Report, Value as Golden, compare_identical};
 use eos_pydantic::model;
 use eos_pydantic::schema::ModelClass;
-use eos_pydantic::value::Value;
+use eos_pydantic::value::{Int, Value};
 use eos_time::context::with_context;
+use num_bigint::BigInt;
 
 /// The classes of the control types in the order of the module, after `BaseInstruction`.
 fn classes() -> [&'static Arc<ModelClass>; 48] {
@@ -458,6 +459,105 @@ fn real_uuid() -> Result<(), Error> {
             ("resource_id", common::encode(&resource_id)),
             ("uuid4", Golden::Bool(is_uuid4(tail))),
         ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// The entries of one step of `resource_id_steps`, in the process of its call.
+fn resource_id_step(index: usize, step: &Golden) -> Result<Vec<(String, Golden)>, Error> {
+    let step = step.as_list()?;
+    let class = registry().model(step[1].as_str()?);
+    let mut data = common::decode(&step[2], &registry().0).expect("a Rust form");
+    let big = if step[0].as_str()? == "validate" {
+        step.get(3)
+    } else {
+        None
+    };
+    if let (Some(big), Value::Dict(dict)) = (big, &mut data) {
+        let big = big.as_list()?;
+        let exponent = u32::try_from(big[1].as_i64()?).expect("an exponent");
+        let int = Value::Int(Int::from_big(
+            BigInt::from(big[0].as_i64()?) * BigInt::from(10).pow(exponent),
+        ));
+        let resource_id = if big[2].is_null() {
+            int
+        } else {
+            let Value::List(mut before) =
+                common::decode(&big[2], &registry().0).expect("a Rust form")
+            else {
+                panic!("a list");
+            };
+            before.insert(0, int);
+            Value::List(before)
+        };
+        dict.insert(Value::from("resource_id"), resource_id);
+    }
+    let mut result = model::model_validate(class, &data, None);
+    if step[0].as_str()? == "setattr"
+        && let Ok(instance) = &mut result
+    {
+        let value = common::decode(&step[4], &registry().0).expect("a Rust form");
+        if let Err(error) = model::setattr(instance, step[3].as_str()?, value) {
+            result = Err(error);
+        }
+    }
+    Ok(match common::validation_outcome(result) {
+        Ok(Golden::Map(outcome)) => match (outcome.get("ok"), outcome.get("error")) {
+            (Some(ok), _) => vec![(format!("{index} ok"), ok.clone())],
+            (_, Some(error)) => vec![
+                (format!("{index} error"), error.clone()),
+                (format!("{index} lines"), without_inputs(error)?),
+            ],
+            _ => unreachable!("an outcome is ok or error"),
+        },
+        Ok(other) => panic!("no outcome: {other:?}"),
+        Err(raised) => vec![(
+            format!("{index} raised"),
+            Golden::List(vec![
+                Golden::from(raised.class),
+                Golden::from(raised.message),
+            ]),
+        )],
+    })
+}
+
+/// The line errors of an `error_outcome` without their `input`.
+fn without_inputs(error: &Golden) -> Result<Golden, Error> {
+    let lines = error.as_map()?.get("errors").expect("errors").as_list()?;
+    let mut out = vec![lines[0].clone()];
+    for line in &lines[1..] {
+        out.push(Golden::map(
+            line.as_map()?
+                .iter()
+                .filter(|(key, _)| key.as_str() != "input")
+                .map(|(key, value)| (key.clone(), value.clone())),
+        ));
+    }
+    Ok(Golden::List(out))
+}
+
+#[test]
+fn resource_id_steps() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("emplan/control/instruction/resource_id_steps")?.calls {
+        let steps = call.arg("steps")?.as_list()?;
+        let entries = common::in_process(call, || {
+            let mut entries = Vec::new();
+            for (index, step) in steps.iter().enumerate() {
+                entries.extend(resource_id_step(index, step)?);
+            }
+            Ok::<_, Error>(entries)
+        })??;
+        for (key, value) in entries {
+            if key.ends_with(" error") {
+                // The input of Python's error is the dict without `resource_id`; its line
+                // errors without the input are compared in `"i lines"`.
+                call.skip_result_entry(&key, common::INPUT_CHANGED);
+            } else {
+                report.add(call.compare_result_entry(&key, value));
+            }
+        }
     }
     report.finish();
     Ok(())
