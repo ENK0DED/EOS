@@ -198,17 +198,33 @@ pub fn probe(
     pins: Option<eos_http::parity::Pins>,
     interval: impl Fn() -> i64 + Send + Sync + 'static,
 ) -> crate::worker::Probe {
+    let live = times.clone();
+    probe_with_completion(times, started, version, pins, interval, move || {
+        live.snapshot().1
+    })
+}
+
+/// Keep the current slot live, but report a completed run only when its
+/// documents can be read. Clients use this timestamp to invalidate old plans.
+pub(crate) fn probe_with_completion(
+    times: eos_ems::RunTimes,
+    started: String,
+    version: String,
+    pins: Option<eos_http::parity::Pins>,
+    interval: impl Fn() -> i64 + Send + Sync + 'static,
+    completed: impl Fn() -> Option<DateTime> + Send + Sync + 'static,
+) -> crate::worker::Probe {
     std::sync::Arc::new(move || {
         let reply = || {
-            times
+            let last = completed();
+            let (start, _) = times
                 .first_slot(interval())
                 .map_err(|_| Raised::other("RuntimeError", "Cannot initialize the EMS slot"))?;
-            let (start, last) = times.snapshot();
             health(
                 std::process::id(),
                 &started,
                 &version,
-                start.as_ref(),
+                Some(&start),
                 last.as_ref(),
             )
         };

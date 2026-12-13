@@ -179,3 +179,100 @@ impl Services for Run<'_> {
         self.connections.notifications.submit(url, event)
     }
 }
+
+/// Collected on the worker for one operation. An EMS run can change computed
+/// settings without advancing the configuration generation. Its completion
+/// notification must wait until the HTTP readers see the corresponding plan.
+#[derive(Default)]
+pub(crate) struct RunChanges {
+    pub adapter_settings: bool,
+    pub published: bool,
+    pub notification: Option<(String, serde_json::Value)>,
+}
+
+impl RunChanges {
+    pub(crate) fn track<'a>(
+        &'a mut self,
+        prediction: &'a mut Prediction,
+        connections: &'a mut Connections,
+    ) -> impl Services + 'a {
+        ManagedRun {
+            run: Run {
+                prediction,
+                connections,
+            },
+            changes: self,
+        }
+    }
+}
+
+struct ManagedRun<'a> {
+    run: Run<'a>,
+    changes: &'a mut RunChanges,
+}
+
+impl Services for ManagedRun<'_> {
+    fn update_prediction_with_config(
+        &mut self,
+        config: &ConfigEos,
+        start: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        force_update: bool,
+    ) -> Result<()> {
+        self.run.update_prediction_with_config(
+            config,
+            start,
+            measurement,
+            force_enable,
+            force_update,
+        )
+    }
+
+    fn raw_series_with_config(
+        &mut self,
+        config: &ConfigEos,
+        key: &str,
+    ) -> Result<Option<RawSeries>> {
+        self.run.raw_series_with_config(config, key)
+    }
+
+    fn adapter_mut(
+        &mut self,
+        config: &mut ConfigEos,
+        stage: Stage,
+        start: &DateTime,
+        observation: &DateTime,
+        measurement: &mut Measurement,
+        force_enable: bool,
+        published: Option<&Published>,
+    ) -> Result<()> {
+        // Dispatch follows a successful publication even if delivery fails.
+        // Clocks and solution IDs can repeat, notably during offline replay.
+        // Home Assistant can assign meter keys directly, without a settings
+        // generation change. A provider-only forecast pass needs no refresh.
+        self.changes.adapter_settings |= stage == Stage::DataAcquisition
+            && (force_enable
+                || !self
+                    .run
+                    .connections
+                    .adapter
+                    .enabled_providers(config)
+                    .is_empty());
+        self.changes.published |= stage == Stage::ControlDispatch && published.is_some();
+        self.run.adapter_mut(
+            config,
+            stage,
+            start,
+            observation,
+            measurement,
+            force_enable,
+            published,
+        )
+    }
+
+    fn notify(&mut self, url: &str, event: &serde_json::Value) -> Result<()> {
+        self.changes.notification = Some((url.to_owned(), event.clone()));
+        Ok(())
+    }
+}

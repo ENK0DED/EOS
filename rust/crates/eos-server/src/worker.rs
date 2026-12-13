@@ -2,8 +2,7 @@
 //!
 //! The configuration, measurement and prediction objects share thread-local
 //! state, including SQLite connections. Keep them on one blocking thread.
-//! The HTTP event loop owns only a bounded queue and stays responsive while
-//! an update waits for a provider or the planner runs.
+//! The HTTP event loop holds a bounded queue and probes for published GETs.
 
 use std::io;
 use std::path::Path;
@@ -19,13 +18,19 @@ use eos_http::request::Request;
 use eos_http::{dashboard, docs, eosredirect, eosroutes};
 use tokio::sync::{mpsc, oneshot};
 
-/// Render the latest health inputs at probe time without queuing a worker job.
+/// Read a published response without queuing a worker job.
 pub type Probe = Arc<dyn Fn() -> HandlerResult + Send + Sync>;
 
 /// The stateful operations between the documentation and redirect routes.
 pub trait Service {
     /// Give the HTTP event loop access to the timestamps of the running service.
     fn health(&self) -> Probe;
+
+    /// Additional GETs that can be answered without borrowing live services.
+    /// The owner supplies these once, after initialization.
+    fn probes(&self) -> Vec<(&'static str, Probe)> {
+        Vec::new()
+    }
 
     /// Dispatch an operation. The request has the path parameters of the
     /// matched row and the body of operations that read one.
@@ -41,14 +46,14 @@ type Job<S> = Box<dyn FnOnce(&mut S) + Send>;
 /// A handle to the shared service. Clones access the same owner.
 pub struct Worker<S> {
     queue: mpsc::Sender<Job<S>>,
-    health: Probe,
+    probes: Arc<[(&'static str, Probe)]>,
 }
 
 impl<S> Clone for Worker<S> {
     fn clone(&self) -> Self {
         Self {
             queue: self.queue.clone(),
-            health: self.health.clone(),
+            probes: self.probes.clone(),
         }
     }
 }
@@ -85,8 +90,9 @@ impl<S: Service + 'static> Worker<S> {
                         return;
                     }
                 };
-                let health = service.health();
-                if ready.send(Ok(health)).is_err() {
+                let mut probes = service.probes();
+                probes.push(("fastapi_health_get", service.health()));
+                if ready.send(Ok(probes)).is_err() {
                     return;
                 }
                 let mut serve = || {
@@ -100,10 +106,13 @@ impl<S: Service + 'static> Worker<S> {
                     serve();
                 }
             })?;
-        let health = started
+        let probes = started
             .await
             .map_err(|_| io::Error::other("EOS service initialization failed"))??;
-        Ok(Self { queue, health })
+        Ok(Self {
+            queue,
+            probes: probes.into(),
+        })
     }
 
     /// Wait asynchronously for queue space. Once accepted, an operation runs
@@ -150,14 +159,20 @@ impl<S: Service + 'static> Worker<S> {
         }
         for row in eosroutes::ROUTES {
             let worker = self.clone();
+            let probe = self
+                .probes
+                .iter()
+                .find(|(name, _)| row.0 == "GET" && *name == row.2)
+                .map(|(_, probe)| probe.clone());
             let handler = Handler::asynchronous(move |request| {
                 let worker = worker.clone();
+                let probe = probe.clone();
                 async move {
-                    if row.2 == "fastapi_health_get" {
+                    if let Some(probe) = probe {
                         if worker.queue.is_closed() {
                             return Err(HttpException::new(503, "EOS service stopped").into());
                         }
-                        return (worker.health)();
+                        return probe();
                     }
                     worker.call(move |state| state.handle(row, request)).await?
                 }

@@ -123,7 +123,7 @@ fn health_uses_the_probe_clock_and_the_current_run_start() {
     let during = read();
     assert_eq!(
         during["energy-management"]["start_datetime"],
-        timestamp(Some(&start)).unwrap()
+        with_context(pins.context(), || timestamp(Some(&start))).unwrap()
     );
     assert_eq!(
         during["energy-management"]["last_run_datetime"],

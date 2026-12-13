@@ -3,7 +3,7 @@ use crate::lifecycle::{Exit, Settings};
 use crate::{
     admin, configrest,
     installation::{Installation, integer, text},
-    services::{Connections, Notifications, Run},
+    services::{Connections, Notifications, RunChanges},
     worker::{Probe, Service},
 };
 use eos_adapter::{Adapter, HomeAssistant};
@@ -32,6 +32,8 @@ use eos_time::datetime::DateTime;
 use std::{io, sync::Arc};
 use tokio::sync::watch;
 
+mod publication;
+
 struct Localhost;
 impl HostLookup for Localhost {
     fn gethostbyname(&self, name: &str) -> Result<String, PyErrorValue> {
@@ -56,6 +58,7 @@ pub(crate) struct Application {
     pub(crate) pins: Option<Pins>,
     pub(crate) log: Arc<Logger>,
     settings: watch::Sender<Settings>,
+    published: watch::Sender<publication::Snapshot>,
     stop: watch::Sender<Option<Exit>>,
     started: String,
     profiles: Arc<Profiles>,
@@ -179,13 +182,14 @@ impl Application {
             },
         };
         settings.send_replace(Settings::read(&config, offline));
-        Ok(Self {
+        let mut app = Self {
             started,
             config,
             data,
             ems,
             connections,
             settings,
+            published: watch::Sender::new(publication::Snapshot::default()),
             stop,
             pins,
             log,
@@ -193,7 +197,9 @@ impl Application {
             profiles,
             legacy: Legacy::default(),
             resources: ResourceRegistry::default(),
-        })
+        };
+        app.publish(true, true, None);
+        Ok(app)
     }
 
     fn control(&mut self, restart: bool) -> HandlerResult {
@@ -220,7 +226,12 @@ impl Application {
         ]))))
     }
 
-    fn dispatch(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
+    fn dispatch(
+        &mut self,
+        row: &'static RouteRow,
+        request: Request,
+        changes: &mut RunChanges,
+    ) -> HandlerResult {
         let path = row.1;
         if path.starts_with("/v1/admin/") {
             return match row.2 {
@@ -279,6 +290,7 @@ impl Application {
         {
             let mut runtime = Forecast {
                 ems,
+                changes,
                 connections: &mut self.connections,
                 database: &self.data.database,
             };
@@ -295,10 +307,7 @@ impl Application {
                 },
             );
         }
-        let mut run = Run {
-            prediction,
-            connections: &mut self.connections,
-        };
+        let mut run = changes.track(prediction, &mut self.connections);
         let result = eos_emsrest::handle(
             row,
             request,
@@ -323,11 +332,8 @@ impl Application {
         result
     }
 
-    pub(crate) fn scheduled_run(&mut self) -> eos_ems::Result<()> {
-        let mut run = Run {
-            prediction: &mut self.data.prediction,
-            connections: &mut self.connections,
-        };
+    pub(crate) fn scheduled_run(&mut self, changes: &mut RunChanges) -> eos_ems::Result<()> {
+        let mut run = changes.track(&mut self.data.prediction, &mut self.connections);
         let mut services = eos_emsrest::with_legacy(&mut run, &mut self.legacy);
         self.ems
             .run_mut(
@@ -340,12 +346,44 @@ impl Application {
             .inspect_err(|_| self.log.ems_error(self.ems.stage().as_str()))
     }
 
-    pub(crate) fn finish(&mut self, generation: u64) -> io::Result<()> {
+    pub(crate) fn finish(
+        &mut self,
+        generation: u64,
+        changes: RunChanges,
+        response: Option<(&RouteRow, &HandlerResult)>,
+    ) -> io::Result<()> {
+        let settings_changed = self.config.settings_generation() != generation;
+        let result = self.refresh(settings_changed);
+        // Computed settings also depend on device profiles, adapter readings
+        // and solution columns. Even a failed run may have acquired readings.
+        let config_response = response.is_some_and(|(row, reply)| {
+            reply.is_ok()
+                && row.0 != "GET"
+                && (row.1.starts_with("/v1/config") || row.1.starts_with("/v1/profile/"))
+        });
+        self.publish(
+            settings_changed || changes.adapter_settings || changes.published || config_response,
+            changes.published,
+            response,
+        );
+        if let Some((url, event)) = changes.notification
+            && self.connections.notifications.submit(&url, &event).is_err()
+        {
+            use eos_http::log::{Level, LogRecord};
+            self.connections.log.log(LogRecord::loguru(
+                Level::Warning,
+                "Optimization notification queue unavailable",
+            ));
+        }
+        result
+    }
+
+    fn refresh(&mut self, settings_changed: bool) -> io::Result<()> {
         if !self.ems.log.is_empty() {
             self.log.ems_diagnostics(&self.ems.log);
             self.ems.log.clear();
         }
-        if self.config.settings_generation() != generation {
+        if settings_changed {
             self.log.refresh(&self.config).map_err(io_error)?;
             self.settings
                 .send_replace(Settings::read(&self.config, self.pins.is_some()));
@@ -358,20 +396,27 @@ impl Application {
 impl Service for Application {
     fn health(&self) -> Probe {
         let settings = self.settings.subscribe();
-        admin::probe(
+        let published = self.published.subscribe();
+        admin::probe_with_completion(
             self.ems.run_times(),
             self.started.clone(),
             crate::startup::EOS_VERSION.into(),
             self.pins.clone(),
             move || settings.borrow().slot_seconds,
+            move || published.borrow().completed.clone(),
         )
+    }
+    fn probes(&self) -> Vec<(&'static str, Probe)> {
+        self.published.borrow().probes(&self.published)
     }
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
             let generation = self.config.settings_generation();
-            let reply = self.dispatch(row, request);
-            self.finish(generation).map_err(internal)?;
+            let mut changes = RunChanges::default();
+            let reply = self.dispatch(row, request, &mut changes);
+            self.finish(generation, changes, Some((row, &reply)))
+                .map_err(internal)?;
             reply
         })
     }
@@ -379,6 +424,7 @@ impl Service for Application {
 
 struct Forecast<'a> {
     ems: &'a mut EnergyManagement,
+    changes: &'a mut RunChanges,
     connections: &'a mut Connections,
     database: &'a eos_data::store::DatabaseStore,
 }
@@ -403,10 +449,7 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
             force_update,
             ..Default::default()
         };
-        let mut run = Run {
-            prediction: p,
-            connections: self.connections,
-        };
+        let mut run = self.changes.track(p, self.connections);
         self.ems
             .run_mut(c, m, &mut run, &options)
             .map(drop)
@@ -450,7 +493,7 @@ fn first_forecast_uses_the_interval_configured_after_startup() {
         app.config
             .set_nested_value("optimization/interval_sec", &Value::from(900))
             .unwrap();
-        app.finish(generation).unwrap();
+        app.finish(generation, RunChanges::default(), None).unwrap();
         let slot = app.ems.ensure_start_datetime(&app.config).unwrap();
         assert_eq!(
             slot.int_timestamp().unwrap(),
@@ -458,3 +501,6 @@ fn first_forecast_uses_the_interval_configured_after_startup() {
         );
     });
 }
+
+#[cfg(test)]
+mod tests;

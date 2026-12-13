@@ -11774,9 +11774,21 @@ redirects.
 ## The Wattwerk server worker
 
 `eos_server::worker` constructs the state shared by the handlers and maintenance
-jobs on one blocking thread. The API routes enqueue work there. Documentation
-and dashboard files remain available on the event loop. Health probes read the
-latest run timestamps without waiting for ongoing work. The first read by health
+jobs on one blocking thread. Writes, parameterized reads and store access stay
+on its queue. Documentation and dashboard files remain on the event loop.
+
+The worker publishes the masked configuration, measurement and prediction key
+lists, plan, thermal plans, solution and OHMRAKEL42 details together. Their GETs
+read the last complete responses during planning and forecast retrieval. Each
+read copies only the selected HTTP response. Separate requests can straddle a
+publication. Computed configuration fields such as Home Assistant entity IDs
+refresh at publication (startup, settings or profile changes, adapter acquisition
+or a new plan). The completion webhook is queued after publication, so a client
+following it can read the new plan. The blocked-provider test in
+`eos-server/src/runtime/tests.rs` uses the imports from `e/configured`.
+
+Health reports the live slot and the completion time of the published plan.
+Before the first completion the latter still means now. The first read by health
 or a forecast import sets the slot using the interval configured at that moment.
 In `e/configured` the first PUT changes it to 900 seconds before importing
 forecasts. Rounding at application startup would move them back 15 minutes.

@@ -92,6 +92,7 @@ impl Application {
             .unwrap_or_default();
         eos_time::context::with_context(context, || {
             let generation = self.config.settings_generation();
+            let mut changes = crate::services::RunChanges::default();
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
                 Operation::Save => self.data.stores().save().map_err(failed),
@@ -101,9 +102,9 @@ impl Application {
                 }
                 Operation::Persist => self.data.stores().save_database().map_err(failed),
                 Operation::Compact => self.data.stores().compact().map_err(failed),
-                Operation::Schedule => self.scheduled_run().map_err(failed),
+                Operation::Schedule => self.scheduled_run(&mut changes).map_err(failed),
             };
-            self.finish(generation).map_err(failed)?;
+            self.finish(generation, changes, None).map_err(failed)?;
             result
         })
     }
