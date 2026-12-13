@@ -692,5 +692,11 @@ TARGETS = {
             "parity.targets.pricefeed",
             "Electricity price providers and revisions",
         ),
+        Target(
+            "residualload",
+            "residualload",
+            "parity.targets.residualload",
+            "Residual-load data, calendar, trained forecasts, calibration and provider",
+        ),
     )
 }

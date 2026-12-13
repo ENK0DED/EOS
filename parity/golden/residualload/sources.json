@@ -1,0 +1,1373 @@
+{
+ "format": "eos-golden/3",
+ "case": "residualload/sources",
+ "function": "parity.targets.residualload:sources",
+ "description": "Hourly chunks in wire order, NaT as null, weather by lead and column, retry waits.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "captured",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1794783600000,135.65],[1794787200000,124.99],[1794790800000,119.78],[1794794400000,114.1],[1794798000000,115.56],[1794801600000,129.69],[1794805200000,174.35],[1794808800000,214.16],[1794812400000,225.86],[1794816000000,220.53],[1794819600000,210.29],[1794823200000,201.33],[1794826800000,194.74],[1794830400000,186.86],[1794834000000,200.1],[1794837600000,210.86],[1794841200000,231.25],[1794844800000,256.84],[1794848400000,268.29],[1794852000000,266.62],[1794855600000,235.81],[1794859200000,215.08],[1794862800000,211.59],[1794866400000,203.34],[1794870000000,208.56],[1794873600000,208.7],[1794877200000,204.21],[1794880800000,197.01],[1794884400000,196.88],[1794888000000,204.0],[1794891600000,237.3],[1794895200000,254.59],[1794898800000,263.56],[1794902400000,260.39],[1794906000000,249.53],[1794909600000,227.0],[1794913200000,214.27],[1794916800000,206.0],[1794920400000,199.58],[1794924000000,197.52],[1794927600000,208.75],[1794931200000,227.47],[1794934800000,215.19],[1794938400000,202.29],[1794942000000,200.27],[1794945600000,183.56],[1794949200000,168.68],[1794952800000,142.62],[1794956400000,111.36],[1794960000000,103.51],[1794963600000,92.02],[1794967200000,90.07],[1794970800000,80.64],[1794974400000,99.25],[1794978000000,116.2],[1794981600000,143.78],[1794985200000,150.24],[1794988800000,138.2],[1794992400000,129.9],[1794996000000,117.21],[1794999600000,121.07],[1795003200000,119.73],[1795006800000,129.89],[1795010400000,170.31],[1795014000000,193.66],[1795017600000,210.83],[1795021200000,212.43],[1795024800000,210.42],[1795028400000,204.92],[1795032000000,197.4],[1795035600000,190.06],[1795039200000,176.86]]}\"}]"
+   },
+   "result": [
+    [
+     [1794783600000000000, 1794787200000000000, 1794790800000000000, 1794794400000000000, 1794798000000000000, 1794801600000000000, 1794805200000000000, 1794808800000000000, 1794812400000000000, 1794816000000000000, 1794819600000000000, 1794823200000000000, 1794826800000000000, 1794830400000000000, 1794834000000000000, 1794837600000000000, 1794841200000000000, 1794844800000000000, 1794848400000000000, 1794852000000000000, 1794855600000000000, 1794859200000000000, 1794862800000000000, 1794866400000000000, 1794870000000000000, 1794873600000000000, 1794877200000000000, 1794880800000000000, 1794884400000000000, 1794888000000000000, 1794891600000000000, 1794895200000000000, 1794898800000000000, 1794902400000000000, 1794906000000000000, 1794909600000000000, 1794913200000000000, 1794916800000000000, 1794920400000000000, 1794924000000000000, 1794927600000000000, 1794931200000000000, 1794934800000000000, 1794938400000000000, 1794942000000000000, 1794945600000000000, 1794949200000000000, 1794952800000000000, 1794956400000000000, 1794960000000000000, 1794963600000000000, 1794967200000000000, 1794970800000000000, 1794974400000000000, 1794978000000000000, 1794981600000000000, 1794985200000000000, 1794988800000000000, 1794992400000000000, 1794996000000000000, 1794999600000000000, 1795003200000000000, 1795006800000000000, 1795010400000000000, 1795014000000000000, 1795017600000000000, 1795021200000000000, 1795024800000000000, 1795028400000000000, 1795032000000000000, 1795035600000000000, 1795039200000000000],
+     [
+      {"$f64": "4060f4cccccccccd", "repr": "135.65"},
+      {"$f64": "405f3f5c28f5c28f", "repr": "124.99"},
+      {"$f64": "405df1eb851eb852", "repr": "119.78"},
+      {"$f64": "405c866666666666", "repr": "114.1"},
+      {"$f64": "405ce3d70a3d70a4", "repr": "115.56"},
+      {"$f64": "406036147ae147ae", "repr": "129.69"},
+      {"$f64": "4065cb3333333333", "repr": "174.35"},
+      {"$f64": "406ac51eb851eb85", "repr": "214.16"},
+      {"$f64": "406c3b851eb851ec", "repr": "225.86"},
+      {"$f64": "406b90f5c28f5c29", "repr": "220.53"},
+      {"$f64": "406a4947ae147ae1", "repr": "210.29"},
+      {"$f64": "40692a8f5c28f5c3", "repr": "201.33"},
+      {"$f64": "406857ae147ae148", "repr": "194.74"},
+      {"$f64": "40675b851eb851ec", "repr": "186.86"},
+      {"$f64": "4069033333333333", "repr": "200.1"},
+      {"$f64": "406a5b851eb851ec", "repr": "210.86"},
+      {"$f64": "406ce80000000000", "repr": "231.25"},
+      {"$f64": "40700d70a3d70a3d", "repr": "256.84"},
+      {"$f64": "4070c4a3d70a3d71", "repr": "268.29"},
+      {"$f64": "4070a9eb851eb852", "repr": "266.62"},
+      {"$f64": "406d79eb851eb852", "repr": "235.81"},
+      {"$f64": "406ae28f5c28f5c3", "repr": "215.08"},
+      {"$f64": "406a72e147ae147b", "repr": "211.59"},
+      {"$f64": "40696ae147ae147b", "repr": "203.34"},
+      {"$f64": "406a11eb851eb852", "repr": "208.56"},
+      {"$f64": "406a166666666666", "repr": "208.7"},
+      {"$f64": "406986b851eb851f", "repr": "204.21"},
+      {"$f64": "4068a051eb851eb8", "repr": "197.01"},
+      {"$f64": "40689c28f5c28f5c", "repr": "196.88"},
+      {"$f64": "4069800000000000", "repr": "204.0"},
+      {"$f64": "406da9999999999a", "repr": "237.3"},
+      {"$f64": "406fd2e147ae147b", "repr": "254.59"},
+      {"$f64": "407078f5c28f5c29", "repr": "263.56"},
+      {"$f64": "4070463d70a3d70a", "repr": "260.39"},
+      {"$f64": "406f30f5c28f5c29", "repr": "249.53"},
+      {"$f64": "406c600000000000", "repr": "227.0"},
+      {"$f64": "406ac8a3d70a3d71", "repr": "214.27"},
+      {"$f64": "4069c00000000000", "repr": "206.0"},
+      {"$f64": "4068f28f5c28f5c3", "repr": "199.58"},
+      {"$f64": "4068b0a3d70a3d71", "repr": "197.52"},
+      {"$f64": "406a180000000000", "repr": "208.75"},
+      {"$f64": "406c6f0a3d70a3d7", "repr": "227.47"},
+      {"$f64": "406ae6147ae147ae", "repr": "215.19"},
+      {"$f64": "40694947ae147ae1", "repr": "202.29"},
+      {"$f64": "406908a3d70a3d71", "repr": "200.27"},
+      {"$f64": "4066f1eb851eb852", "repr": "183.56"},
+      {"$f64": "406515c28f5c28f6", "repr": "168.68"},
+      {"$f64": "4061d3d70a3d70a4", "repr": "142.62"},
+      {"$f64": "405bd70a3d70a3d7", "repr": "111.36"},
+      {"$f64": "4059e0a3d70a3d71", "repr": "103.51"},
+      {"$f64": "40570147ae147ae1", "repr": "92.02"},
+      {"$f64": "4056847ae147ae14", "repr": "90.07"},
+      {"$f64": "405428f5c28f5c29", "repr": "80.64"},
+      {"$f64": "4058d00000000000", "repr": "99.25"},
+      {"$f64": "405d0ccccccccccd", "repr": "116.2"},
+      {"$f64": "4061f8f5c28f5c29", "repr": "143.78"},
+      {"$f64": "4062c7ae147ae148", "repr": "150.24"},
+      {"$f64": "4061466666666666", "repr": "138.2"},
+      {"$f64": "40603ccccccccccd", "repr": "129.9"},
+      {"$f64": "405d4d70a3d70a3d", "repr": "117.21"},
+      {"$f64": "405e447ae147ae14", "repr": "121.07"},
+      {"$f64": "405deeb851eb851f", "repr": "119.73"},
+      {"$f64": "40603c7ae147ae14", "repr": "129.89"},
+      {"$f64": "406549eb851eb852", "repr": "170.31"},
+      {"$f64": "4068351eb851eb85", "repr": "193.66"},
+      {"$f64": "406a5a8f5c28f5c3", "repr": "210.83"},
+      {"$f64": "406a8dc28f5c28f6", "repr": "212.43"},
+      {"$f64": "406a4d70a3d70a3d", "repr": "210.42"},
+      {"$f64": "40699d70a3d70a3d", "repr": "204.92"},
+      {"$f64": "4068accccccccccd", "repr": "197.4"},
+      {"$f64": "4067c1eb851eb852", "repr": "190.06"},
+      {"$f64": "40661b851eb851ec", "repr": "176.86"}
+     ]
+    ],
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "mixed",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600001,1794783600000,1793919600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794783600000,3],[null,6],[1794787200000,5]]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600001.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794790800000,null],[1794783600000,-1.25],[null,1.5]]}\"}]"
+   },
+   "result": [
+    [
+     [1794783600000000000, 1794787200000000000, 1794790800000000000, null],
+     [
+      {"$f64": "bff4000000000000", "repr": "-1.25"},
+      {"$f64": "4014000000000000", "repr": "5.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "3ff8000000000000", "repr": "1.5"}
+     ]
+    ],
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600001.json"],
+    []
+   ]
+  },
+  {
+   "label": "empty",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[]}\"}]"
+   },
+   "result": [
+    [
+     [],
+     []
+    ],
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "no index",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
+   },
+   "result": [
+    "KeyError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "empty chunk",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[]}\"}]"
+   },
+   "result": [
+    [
+     [],
+     []
+    ],
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "missing series",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
+   },
+   "result": [
+    "KeyError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "wrong index type",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":null}\"}]"
+   },
+   "result": [
+    "TypeError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "short rows",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794783600000]]}\"}]"
+   },
+   "result": [
+    "ValueError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "ragged rows",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794783600000,2],[1794787200000]]}\"}]"
+   },
+   "result": [
+    [
+     [1794783600000000000, 1794787200000000000],
+     [
+      {"$f64": "4000000000000000", "repr": "2.0"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ],
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "wide rows",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794783600000,2,1]]}\"}]"
+   },
+   "result": [
+    "ValueError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "invalid value",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"timestamps\\\":[1794783600000]}\"}, {\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{\\\"series\\\":[[1794783600000,\\\"bad\\\"]]}\"}]"
+   },
+   "result": [
+    "ValueError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/4169_DE-LU_hour_1794783600000.json"],
+    []
+   ]
+  },
+  {
+   "label": "malformed",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[\"}]"
+   },
+   "result": [
+    "JSONDecodeError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "rate limited",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 429, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
+   },
+   "result": [
+    "RateLimited",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "server error",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"status\": 503, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
+   },
+   "result": [
+    "HTTPError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    []
+   ]
+  },
+  {
+   "label": "connection",
+   "args": {
+    "kind": "smard",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json\", \"error\": \"connection\"}]"
+   },
+   "result": [
+    "ConnectionError",
+    ["GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json", "GET https://www.smard.de/app/chart_data/4169/DE-LU/index_hour.json"],
+    [2, 4, 6]
+   ]
+  },
+  {
+   "label": "weather",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[30,0.0],\\\"wind_speed_10m_previous_day3\\\":[31,0.0],\\\"shortwave_radiation_previous_day3\\\":[32,0.0],\\\"temperature_2m_previous_day3\\\":[33,null],\\\"cloud_cover_previous_day3\\\":[34,0.0],\\\"wind_speed_100m_previous_day4\\\":[40,0.0],\\\"wind_speed_10m_previous_day4\\\":[41,0.0],\\\"shortwave_radiation_previous_day4\\\":[42,0.0],\\\"temperature_2m_previous_day4\\\":[43,null],\\\"cloud_cover_previous_day4\\\":[44,0.0],\\\"wind_speed_100m_previous_day5\\\":[50,0.0],\\\"wind_speed_10m_previous_day5\\\":[51,0.0],\\\"shortwave_radiation_previous_day5\\\":[52,0.0],\\\"temperature_2m_previous_day5\\\":[53,null],\\\"cloud_cover_previous_day5\\\":[54,0.0],\\\"wind_speed_100m_previous_day6\\\":[60,0.0],\\\"wind_speed_10m_previous_day6\\\":[61,0.0],\\\"shortwave_radiation_previous_day6\\\":[62,0.0],\\\"temperature_2m_previous_day6\\\":[63,null],\\\"cloud_cover_previous_day6\\\":[64,0.0]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[130,0.14285714285714285],\\\"wind_speed_10m_previous_day3\\\":[131,0.14285714285714285],\\\"shortwave_radiation_previous_day3\\\":[132,0.14285714285714285],\\\"temperature_2m_previous_day3\\\":[133,null],\\\"cloud_cover_previous_day3\\\":[134,0.14285714285714285],\\\"wind_speed_100m_previous_day4\\\":[140,0.14285714285714285],\\\"wind_speed_10m_previous_day4\\\":[141,0.14285714285714285],\\\"shortwave_radiation_previous_day4\\\":[142,0.14285714285714285],\\\"temperature_2m_previous_day4\\\":[143,null],\\\"cloud_cover_previous_day4\\\":[144,0.14285714285714285],\\\"wind_speed_100m_previous_day5\\\":[150,0.14285714285714285],\\\"wind_speed_10m_previous_day5\\\":[151,0.14285714285714285],\\\"shortwave_radiation_previous_day5\\\":[152,0.14285714285714285],\\\"temperature_2m_previous_day5\\\":[153,null],\\\"cloud_cover_previous_day5\\\":[154,0.14285714285714285],\\\"wind_speed_100m_previous_day6\\\":[160,0.14285714285714285],\\\"wind_speed_10m_previous_day6\\\":[161,0.14285714285714285],\\\"shortwave_radiation_previous_day6\\\":[162,0.14285714285714285],\\\"temperature_2m_previous_day6\\\":[163,null],\\\"cloud_cover_previous_day6\\\":[164,0.14285714285714285]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[230,0.2857142857142857],\\\"wind_speed_10m_previous_day3\\\":[231,0.2857142857142857],\\\"shortwave_radiation_previous_day3\\\":[232,0.2857142857142857],\\\"temperature_2m_previous_day3\\\":[233,null],\\\"cloud_cover_previous_day3\\\":[234,0.2857142857142857],\\\"wind_speed_100m_previous_day4\\\":[240,0.2857142857142857],\\\"wind_speed_10m_previous_day4\\\":[241,0.2857142857142857],\\\"shortwave_radiation_previous_day4\\\":[242,0.2857142857142857],\\\"temperature_2m_previous_day4\\\":[243,null],\\\"cloud_cover_previous_day4\\\":[244,0.2857142857142857],\\\"wind_speed_100m_previous_day5\\\":[250,0.2857142857142857],\\\"wind_speed_10m_previous_day5\\\":[251,0.2857142857142857],\\\"shortwave_radiation_previous_day5\\\":[252,0.2857142857142857],\\\"temperature_2m_previous_day5\\\":[253,null],\\\"cloud_cover_previous_day5\\\":[254,0.2857142857142857],\\\"wind_speed_100m_previous_day6\\\":[260,0.2857142857142857],\\\"wind_speed_10m_previous_day6\\\":[261,0.2857142857142857],\\\"shortwave_radiation_previous_day6\\\":[262,0.2857142857142857],\\\"temperature_2m_previous_day6\\\":[263,null],\\\"cloud_cover_previous_day6\\\":[264,0.2857142857142857]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[330,0.42857142857142855],\\\"wind_speed_10m_previous_day3\\\":[331,0.42857142857142855],\\\"shortwave_radiation_previous_day3\\\":[332,0.42857142857142855],\\\"temperature_2m_previous_day3\\\":[333,null],\\\"cloud_cover_previous_day3\\\":[334,0.42857142857142855],\\\"wind_speed_100m_previous_day4\\\":[340,0.42857142857142855],\\\"wind_speed_10m_previous_day4\\\":[341,0.42857142857142855],\\\"shortwave_radiation_previous_day4\\\":[342,0.42857142857142855],\\\"temperature_2m_previous_day4\\\":[343,null],\\\"cloud_cover_previous_day4\\\":[344,0.42857142857142855],\\\"wind_speed_100m_previous_day5\\\":[350,0.42857142857142855],\\\"wind_speed_10m_previous_day5\\\":[351,0.42857142857142855],\\\"shortwave_radiation_previous_day5\\\":[352,0.42857142857142855],\\\"temperature_2m_previous_day5\\\":[353,null],\\\"cloud_cover_previous_day5\\\":[354,0.42857142857142855],\\\"wind_speed_100m_previous_day6\\\":[360,0.42857142857142855],\\\"wind_speed_10m_previous_day6\\\":[361,0.42857142857142855],\\\"shortwave_radiation_previous_day6\\\":[362,0.42857142857142855],\\\"temperature_2m_previous_day6\\\":[363,null],\\\"cloud_cover_previous_day6\\\":[364,0.42857142857142855]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[430,0.5714285714285714],\\\"wind_speed_10m_previous_day3\\\":[431,0.5714285714285714],\\\"shortwave_radiation_previous_day3\\\":[432,0.5714285714285714],\\\"temperature_2m_previous_day3\\\":[433,null],\\\"cloud_cover_previous_day3\\\":[434,0.5714285714285714],\\\"wind_speed_100m_previous_day4\\\":[440,0.5714285714285714],\\\"wind_speed_10m_previous_day4\\\":[441,0.5714285714285714],\\\"shortwave_radiation_previous_day4\\\":[442,0.5714285714285714],\\\"temperature_2m_previous_day4\\\":[443,null],\\\"cloud_cover_previous_day4\\\":[444,0.5714285714285714],\\\"wind_speed_100m_previous_day5\\\":[450,0.5714285714285714],\\\"wind_speed_10m_previous_day5\\\":[451,0.5714285714285714],\\\"shortwave_radiation_previous_day5\\\":[452,0.5714285714285714],\\\"temperature_2m_previous_day5\\\":[453,null],\\\"cloud_cover_previous_day5\\\":[454,0.5714285714285714],\\\"wind_speed_100m_previous_day6\\\":[460,0.5714285714285714],\\\"wind_speed_10m_previous_day6\\\":[461,0.5714285714285714],\\\"shortwave_radiation_previous_day6\\\":[462,0.5714285714285714],\\\"temperature_2m_previous_day6\\\":[463,null],\\\"cloud_cover_previous_day6\\\":[464,0.5714285714285714]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[530,0.7142857142857143],\\\"wind_speed_10m_previous_day3\\\":[531,0.7142857142857143],\\\"shortwave_radiation_previous_day3\\\":[532,0.7142857142857143],\\\"temperature_2m_previous_day3\\\":[533,null],\\\"cloud_cover_previous_day3\\\":[534,0.7142857142857143],\\\"wind_speed_100m_previous_day4\\\":[540,0.7142857142857143],\\\"wind_speed_10m_previous_day4\\\":[541,0.7142857142857143],\\\"shortwave_radiation_previous_day4\\\":[542,0.7142857142857143],\\\"temperature_2m_previous_day4\\\":[543,null],\\\"cloud_cover_previous_day4\\\":[544,0.7142857142857143],\\\"wind_speed_100m_previous_day5\\\":[550,0.7142857142857143],\\\"wind_speed_10m_previous_day5\\\":[551,0.7142857142857143],\\\"shortwave_radiation_previous_day5\\\":[552,0.7142857142857143],\\\"temperature_2m_previous_day5\\\":[553,null],\\\"cloud_cover_previous_day5\\\":[554,0.7142857142857143],\\\"wind_speed_100m_previous_day6\\\":[560,0.7142857142857143],\\\"wind_speed_10m_previous_day6\\\":[561,0.7142857142857143],\\\"shortwave_radiation_previous_day6\\\":[562,0.7142857142857143],\\\"temperature_2m_previous_day6\\\":[563,null],\\\"cloud_cover_previous_day6\\\":[564,0.7142857142857143]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[630,0.8571428571428571],\\\"wind_speed_10m_previous_day3\\\":[631,0.8571428571428571],\\\"shortwave_radiation_previous_day3\\\":[632,0.8571428571428571],\\\"temperature_2m_previous_day3\\\":[633,null],\\\"cloud_cover_previous_day3\\\":[634,0.8571428571428571],\\\"wind_speed_100m_previous_day4\\\":[640,0.8571428571428571],\\\"wind_speed_10m_previous_day4\\\":[641,0.8571428571428571],\\\"shortwave_radiation_previous_day4\\\":[642,0.8571428571428571],\\\"temperature_2m_previous_day4\\\":[643,null],\\\"cloud_cover_previous_day4\\\":[644,0.8571428571428571],\\\"wind_speed_100m_previous_day5\\\":[650,0.8571428571428571],\\\"wind_speed_10m_previous_day5\\\":[651,0.8571428571428571],\\\"shortwave_radiation_previous_day5\\\":[652,0.8571428571428571],\\\"temperature_2m_previous_day5\\\":[653,null],\\\"cloud_cover_previous_day5\\\":[654,0.8571428571428571],\\\"wind_speed_100m_previous_day6\\\":[660,0.8571428571428571],\\\"wind_speed_10m_previous_day6\\\":[661,0.8571428571428571],\\\"shortwave_radiation_previous_day6\\\":[662,0.8571428571428571],\\\"temperature_2m_previous_day6\\\":[663,null],\\\"cloud_cover_previous_day6\\\":[664,0.8571428571428571]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[730,1.0],\\\"wind_speed_10m_previous_day3\\\":[731,1.0],\\\"shortwave_radiation_previous_day3\\\":[732,1.0],\\\"temperature_2m_previous_day3\\\":[733,null],\\\"cloud_cover_previous_day3\\\":[734,1.0],\\\"wind_speed_100m_previous_day4\\\":[740,1.0],\\\"wind_speed_10m_previous_day4\\\":[741,1.0],\\\"shortwave_radiation_previous_day4\\\":[742,1.0],\\\"temperature_2m_previous_day4\\\":[743,null],\\\"cloud_cover_previous_day4\\\":[744,1.0],\\\"wind_speed_100m_previous_day5\\\":[750,1.0],\\\"wind_speed_10m_previous_day5\\\":[751,1.0],\\\"shortwave_radiation_previous_day5\\\":[752,1.0],\\\"temperature_2m_previous_day5\\\":[753,null],\\\"cloud_cover_previous_day5\\\":[754,1.0],\\\"wind_speed_100m_previous_day6\\\":[760,1.0],\\\"wind_speed_10m_previous_day6\\\":[761,1.0],\\\"shortwave_radiation_previous_day6\\\":[762,1.0],\\\"temperature_2m_previous_day6\\\":[763,null],\\\"cloud_cover_previous_day6\\\":[764,1.0]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[830,1.1428571428571428],\\\"wind_speed_10m_previous_day3\\\":[831,1.1428571428571428],\\\"shortwave_radiation_previous_day3\\\":[832,1.1428571428571428],\\\"temperature_2m_previous_day3\\\":[833,null],\\\"cloud_cover_previous_day3\\\":[834,1.1428571428571428],\\\"wind_speed_100m_previous_day4\\\":[840,1.1428571428571428],\\\"wind_speed_10m_previous_day4\\\":[841,1.1428571428571428],\\\"shortwave_radiation_previous_day4\\\":[842,1.1428571428571428],\\\"temperature_2m_previous_day4\\\":[843,null],\\\"cloud_cover_previous_day4\\\":[844,1.1428571428571428],\\\"wind_speed_100m_previous_day5\\\":[850,1.1428571428571428],\\\"wind_speed_10m_previous_day5\\\":[851,1.1428571428571428],\\\"shortwave_radiation_previous_day5\\\":[852,1.1428571428571428],\\\"temperature_2m_previous_day5\\\":[853,null],\\\"cloud_cover_previous_day5\\\":[854,1.1428571428571428],\\\"wind_speed_100m_previous_day6\\\":[860,1.1428571428571428],\\\"wind_speed_10m_previous_day6\\\":[861,1.1428571428571428],\\\"shortwave_radiation_previous_day6\\\":[862,1.1428571428571428],\\\"temperature_2m_previous_day6\\\":[863,null],\\\"cloud_cover_previous_day6\\\":[864,1.1428571428571428]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[930,1.2857142857142858],\\\"wind_speed_10m_previous_day3\\\":[931,1.2857142857142858],\\\"shortwave_radiation_previous_day3\\\":[932,1.2857142857142858],\\\"temperature_2m_previous_day3\\\":[933,null],\\\"cloud_cover_previous_day3\\\":[934,1.2857142857142858],\\\"wind_speed_100m_previous_day4\\\":[940,1.2857142857142858],\\\"wind_speed_10m_previous_day4\\\":[941,1.2857142857142858],\\\"shortwave_radiation_previous_day4\\\":[942,1.2857142857142858],\\\"temperature_2m_previous_day4\\\":[943,null],\\\"cloud_cover_previous_day4\\\":[944,1.2857142857142858],\\\"wind_speed_100m_previous_day5\\\":[950,1.2857142857142858],\\\"wind_speed_10m_previous_day5\\\":[951,1.2857142857142858],\\\"shortwave_radiation_previous_day5\\\":[952,1.2857142857142858],\\\"temperature_2m_previous_day5\\\":[953,null],\\\"cloud_cover_previous_day5\\\":[954,1.2857142857142858],\\\"wind_speed_100m_previous_day6\\\":[960,1.2857142857142858],\\\"wind_speed_10m_previous_day6\\\":[961,1.2857142857142858],\\\"shortwave_radiation_previous_day6\\\":[962,1.2857142857142858],\\\"temperature_2m_previous_day6\\\":[963,null],\\\"cloud_cover_previous_day6\\\":[964,1.2857142857142858]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[1030,1.4285714285714286],\\\"wind_speed_10m_previous_day3\\\":[1031,1.4285714285714286],\\\"shortwave_radiation_previous_day3\\\":[1032,1.4285714285714286],\\\"temperature_2m_previous_day3\\\":[1033,null],\\\"cloud_cover_previous_day3\\\":[1034,1.4285714285714286],\\\"wind_speed_100m_previous_day4\\\":[1040,1.4285714285714286],\\\"wind_speed_10m_previous_day4\\\":[1041,1.4285714285714286],\\\"shortwave_radiation_previous_day4\\\":[1042,1.4285714285714286],\\\"temperature_2m_previous_day4\\\":[1043,null],\\\"cloud_cover_previous_day4\\\":[1044,1.4285714285714286],\\\"wind_speed_100m_previous_day5\\\":[1050,1.4285714285714286],\\\"wind_speed_10m_previous_day5\\\":[1051,1.4285714285714286],\\\"shortwave_radiation_previous_day5\\\":[1052,1.4285714285714286],\\\"temperature_2m_previous_day5\\\":[1053,null],\\\"cloud_cover_previous_day5\\\":[1054,1.4285714285714286],\\\"wind_speed_100m_previous_day6\\\":[1060,1.4285714285714286],\\\"wind_speed_10m_previous_day6\\\":[1061,1.4285714285714286],\\\"shortwave_radiation_previous_day6\\\":[1062,1.4285714285714286],\\\"temperature_2m_previous_day6\\\":[1063,null],\\\"cloud_cover_previous_day6\\\":[1064,1.4285714285714286]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-11-16T00:00\\\",\\\"2026-11-16T02:00\\\"],\\\"wind_speed_100m_previous_day3\\\":[1130,1.5714285714285714],\\\"wind_speed_10m_previous_day3\\\":[1131,1.5714285714285714],\\\"shortwave_radiation_previous_day3\\\":[1132,1.5714285714285714],\\\"temperature_2m_previous_day3\\\":[1133,null],\\\"cloud_cover_previous_day3\\\":[1134,1.5714285714285714],\\\"wind_speed_100m_previous_day4\\\":[1140,1.5714285714285714],\\\"wind_speed_10m_previous_day4\\\":[1141,1.5714285714285714],\\\"shortwave_radiation_previous_day4\\\":[1142,1.5714285714285714],\\\"temperature_2m_previous_day4\\\":[1143,null],\\\"cloud_cover_previous_day4\\\":[1144,1.5714285714285714],\\\"wind_speed_100m_previous_day5\\\":[1150,1.5714285714285714],\\\"wind_speed_10m_previous_day5\\\":[1151,1.5714285714285714],\\\"shortwave_radiation_previous_day5\\\":[1152,1.5714285714285714],\\\"temperature_2m_previous_day5\\\":[1153,null],\\\"cloud_cover_previous_day5\\\":[1154,1.5714285714285714],\\\"wind_speed_100m_previous_day6\\\":[1160,1.5714285714285714],\\\"wind_speed_10m_previous_day6\\\":[1161,1.5714285714285714],\\\"shortwave_radiation_previous_day6\\\":[1162,1.5714285714285714],\\\"temperature_2m_previous_day6\\\":[1163,null],\\\"cloud_cover_previous_day6\\\":[1164,1.5714285714285714]}}]\"}]"
+   },
+   "result": [
+    [
+     [
+      [1794787200000000000, 1794794400000000000],
+      [
+       [
+        {"$f64": "403e000000000000", "repr": "30.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "403f000000000000", "repr": "31.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4040000000000000", "repr": "32.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4040800000000000", "repr": "33.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4041000000000000", "repr": "34.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4060400000000000", "repr": "130.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4060600000000000", "repr": "131.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4060800000000000", "repr": "132.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4060a00000000000", "repr": "133.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4060c00000000000", "repr": "134.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "406cc00000000000", "repr": "230.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406ce00000000000", "repr": "231.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406d000000000000", "repr": "232.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406d200000000000", "repr": "233.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "406d400000000000", "repr": "234.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4074a00000000000", "repr": "330.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4074b00000000000", "repr": "331.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4074c00000000000", "repr": "332.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4074d00000000000", "repr": "333.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4074e00000000000", "repr": "334.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "407ae00000000000", "repr": "430.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407af00000000000", "repr": "431.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407b000000000000", "repr": "432.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407b100000000000", "repr": "433.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "407b200000000000", "repr": "434.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "4080900000000000", "repr": "530.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080980000000000", "repr": "531.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080a00000000000", "repr": "532.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080a80000000000", "repr": "533.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4080b00000000000", "repr": "534.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4083b00000000000", "repr": "630.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4083b80000000000", "repr": "631.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4083c00000000000", "repr": "632.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4083c80000000000", "repr": "633.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4083d00000000000", "repr": "634.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4086d00000000000", "repr": "730.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4086d80000000000", "repr": "731.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4086e00000000000", "repr": "732.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4086e80000000000", "repr": "733.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4086f00000000000", "repr": "734.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4089f00000000000", "repr": "830.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "4089f80000000000", "repr": "831.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a000000000000", "repr": "832.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a080000000000", "repr": "833.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408a100000000000", "repr": "834.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408d100000000000", "repr": "930.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d180000000000", "repr": "931.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d200000000000", "repr": "932.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d280000000000", "repr": "933.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408d300000000000", "repr": "934.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "4090180000000000", "repr": "1030.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "40901c0000000000", "repr": "1031.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090200000000000", "repr": "1032.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090240000000000", "repr": "1033.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4090280000000000", "repr": "1034.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4091a80000000000", "repr": "1130.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091ac0000000000", "repr": "1131.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091b00000000000", "repr": "1132.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091b40000000000", "repr": "1133.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4091b80000000000", "repr": "1134.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ]
+      ]
+     ],
+     [
+      [1794787200000000000, 1794794400000000000],
+      [
+       [
+        {"$f64": "4044000000000000", "repr": "40.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4044800000000000", "repr": "41.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4045000000000000", "repr": "42.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4045800000000000", "repr": "43.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4046000000000000", "repr": "44.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4061800000000000", "repr": "140.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4061a00000000000", "repr": "141.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4061c00000000000", "repr": "142.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4061e00000000000", "repr": "143.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4062000000000000", "repr": "144.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "406e000000000000", "repr": "240.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406e200000000000", "repr": "241.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406e400000000000", "repr": "242.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406e600000000000", "repr": "243.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "406e800000000000", "repr": "244.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4075400000000000", "repr": "340.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4075500000000000", "repr": "341.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4075600000000000", "repr": "342.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4075700000000000", "repr": "343.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4075800000000000", "repr": "344.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "407b800000000000", "repr": "440.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407b900000000000", "repr": "441.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407ba00000000000", "repr": "442.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407bb00000000000", "repr": "443.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "407bc00000000000", "repr": "444.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "4080e00000000000", "repr": "540.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080e80000000000", "repr": "541.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080f00000000000", "repr": "542.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4080f80000000000", "repr": "543.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4081000000000000", "repr": "544.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4084000000000000", "repr": "640.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084080000000000", "repr": "641.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084100000000000", "repr": "642.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084180000000000", "repr": "643.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4084200000000000", "repr": "644.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4087200000000000", "repr": "740.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087280000000000", "repr": "741.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087300000000000", "repr": "742.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087380000000000", "repr": "743.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4087400000000000", "repr": "744.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "408a400000000000", "repr": "840.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a480000000000", "repr": "841.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a500000000000", "repr": "842.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a580000000000", "repr": "843.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408a600000000000", "repr": "844.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408d600000000000", "repr": "940.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d680000000000", "repr": "941.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d700000000000", "repr": "942.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408d780000000000", "repr": "943.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408d800000000000", "repr": "944.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "4090400000000000", "repr": "1040.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090440000000000", "repr": "1041.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090480000000000", "repr": "1042.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "40904c0000000000", "repr": "1043.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4090500000000000", "repr": "1044.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4091d00000000000", "repr": "1140.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091d40000000000", "repr": "1141.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091d80000000000", "repr": "1142.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091dc0000000000", "repr": "1143.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4091e00000000000", "repr": "1144.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ]
+      ]
+     ],
+     [
+      [1794787200000000000, 1794794400000000000],
+      [
+       [
+        {"$f64": "4049000000000000", "repr": "50.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4049800000000000", "repr": "51.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "404a000000000000", "repr": "52.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "404a800000000000", "repr": "53.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "404b000000000000", "repr": "54.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4062c00000000000", "repr": "150.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4062e00000000000", "repr": "151.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4063000000000000", "repr": "152.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4063200000000000", "repr": "153.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4063400000000000", "repr": "154.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "406f400000000000", "repr": "250.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406f600000000000", "repr": "251.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406f800000000000", "repr": "252.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "406fa00000000000", "repr": "253.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "406fc00000000000", "repr": "254.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4075e00000000000", "repr": "350.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4075f00000000000", "repr": "351.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4076000000000000", "repr": "352.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4076100000000000", "repr": "353.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4076200000000000", "repr": "354.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "407c200000000000", "repr": "450.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407c300000000000", "repr": "451.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407c400000000000", "repr": "452.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407c500000000000", "repr": "453.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "407c600000000000", "repr": "454.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "4081300000000000", "repr": "550.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081380000000000", "repr": "551.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081400000000000", "repr": "552.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081480000000000", "repr": "553.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4081500000000000", "repr": "554.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4084500000000000", "repr": "650.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084580000000000", "repr": "651.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084600000000000", "repr": "652.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084680000000000", "repr": "653.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4084700000000000", "repr": "654.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4087700000000000", "repr": "750.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087780000000000", "repr": "751.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087800000000000", "repr": "752.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087880000000000", "repr": "753.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4087900000000000", "repr": "754.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "408a900000000000", "repr": "850.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408a980000000000", "repr": "851.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408aa00000000000", "repr": "852.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408aa80000000000", "repr": "853.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408ab00000000000", "repr": "854.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408db00000000000", "repr": "950.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408db80000000000", "repr": "951.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408dc00000000000", "repr": "952.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408dc80000000000", "repr": "953.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408dd00000000000", "repr": "954.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "4090680000000000", "repr": "1050.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "40906c0000000000", "repr": "1051.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090700000000000", "repr": "1052.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090740000000000", "repr": "1053.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4090780000000000", "repr": "1054.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4091f80000000000", "repr": "1150.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4091fc0000000000", "repr": "1151.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4092000000000000", "repr": "1152.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4092040000000000", "repr": "1153.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4092080000000000", "repr": "1154.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ]
+      ]
+     ],
+     [
+      [1794787200000000000, 1794794400000000000],
+      [
+       [
+        {"$f64": "404e000000000000", "repr": "60.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "404e800000000000", "repr": "61.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "404f000000000000", "repr": "62.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "404f800000000000", "repr": "63.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4050000000000000", "repr": "64.0"},
+        {"$f64": "0000000000000000", "repr": "0.0"}
+       ],
+       [
+        {"$f64": "4064000000000000", "repr": "160.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4064200000000000", "repr": "161.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4064400000000000", "repr": "162.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4064600000000000", "repr": "163.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4064800000000000", "repr": "164.0"},
+        {"$f64": "3fc2492492492492", "repr": "0.14285714285714285"}
+       ],
+       [
+        {"$f64": "4070400000000000", "repr": "260.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4070500000000000", "repr": "261.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4070600000000000", "repr": "262.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4070700000000000", "repr": "263.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4070800000000000", "repr": "264.0"},
+        {"$f64": "3fd2492492492492", "repr": "0.2857142857142857"}
+       ],
+       [
+        {"$f64": "4076800000000000", "repr": "360.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4076900000000000", "repr": "361.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4076a00000000000", "repr": "362.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "4076b00000000000", "repr": "363.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4076c00000000000", "repr": "364.0"},
+        {"$f64": "3fdb6db6db6db6db", "repr": "0.42857142857142855"}
+       ],
+       [
+        {"$f64": "407cc00000000000", "repr": "460.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407cd00000000000", "repr": "461.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407ce00000000000", "repr": "462.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "407cf00000000000", "repr": "463.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "407d000000000000", "repr": "464.0"},
+        {"$f64": "3fe2492492492492", "repr": "0.5714285714285714"}
+       ],
+       [
+        {"$f64": "4081800000000000", "repr": "560.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081880000000000", "repr": "561.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081900000000000", "repr": "562.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4081980000000000", "repr": "563.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4081a00000000000", "repr": "564.0"},
+        {"$f64": "3fe6db6db6db6db7", "repr": "0.7142857142857143"}
+       ],
+       [
+        {"$f64": "4084a00000000000", "repr": "660.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084a80000000000", "repr": "661.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084b00000000000", "repr": "662.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4084b80000000000", "repr": "663.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4084c00000000000", "repr": "664.0"},
+        {"$f64": "3feb6db6db6db6db", "repr": "0.8571428571428571"}
+       ],
+       [
+        {"$f64": "4087c00000000000", "repr": "760.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087c80000000000", "repr": "761.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087d00000000000", "repr": "762.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "4087d80000000000", "repr": "763.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4087e00000000000", "repr": "764.0"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       [
+        {"$f64": "408ae00000000000", "repr": "860.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408ae80000000000", "repr": "861.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408af00000000000", "repr": "862.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408af80000000000", "repr": "863.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408b000000000000", "repr": "864.0"},
+        {"$f64": "3ff2492492492492", "repr": "1.1428571428571428"}
+       ],
+       [
+        {"$f64": "408e000000000000", "repr": "960.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408e080000000000", "repr": "961.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408e100000000000", "repr": "962.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "408e180000000000", "repr": "963.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "408e200000000000", "repr": "964.0"},
+        {"$f64": "3ff4924924924925", "repr": "1.2857142857142858"}
+       ],
+       [
+        {"$f64": "4090900000000000", "repr": "1060.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090940000000000", "repr": "1061.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4090980000000000", "repr": "1062.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "40909c0000000000", "repr": "1063.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4090a00000000000", "repr": "1064.0"},
+        {"$f64": "3ff6db6db6db6db7", "repr": "1.4285714285714286"}
+       ],
+       [
+        {"$f64": "4092200000000000", "repr": "1160.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4092240000000000", "repr": "1161.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "4092280000000000", "repr": "1162.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ],
+       [
+        {"$f64": "40922c0000000000", "repr": "1163.0"},
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ],
+       [
+        {"$f64": "4092300000000000", "repr": "1164.0"},
+        {"$f64": "3ff9249249249249", "repr": "1.5714285714285714"}
+       ]
+      ]
+     ]
+    ],
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  },
+  {
+   "label": "empty weather",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[]\"}]"
+   },
+   "result": [
+    "ValueError",
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  },
+  {
+   "label": "one",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"{}\"}]"
+   },
+   "result": [
+    "ValueError",
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  },
+  {
+   "label": "missing hourly",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[{},{},{},{},{},{},{},{},{},{},{},{}]\"}]"
+   },
+   "result": [
+    "KeyError",
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  },
+  {
+   "label": "missing time",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}},{\\\"hourly\\\":{\\\"wind\\\":[2]}}]\"}]"
+   },
+   "result": [
+    "KeyError",
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  },
+  {
+   "label": "incomplete fields",
+   "args": {
+    "kind": "weather",
+    "fixtures": "[{\"method\": \"GET\", \"url\": \"https://previous-runs-api.open-meteo.com/v1/forecast\", \"status\": 200, \"headers\": [[\"content-type\", \"application/json\"]], \"body\": \"[{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}},{\\\"hourly\\\":{\\\"time\\\":[\\\"2026-10-12T00:00\\\"]}}]\"}]"
+   },
+   "result": [
+    "KeyError",
+    ["GET https://previous-runs-api.open-meteo.com/v1/forecast?latitude=54.5%2C52.4%2C53.1%2C52.1%2C54.0%2C54.6%2C48.1%2C49.8%2C48.8%2C51.75%2C52.5%2C51.45&longitude=9.05%2C9.7%2C13.8%2C11.6%2C6.5%2C12.65%2C11.6%2C9.95%2C9.2%2C14.3%2C13.4%2C7.0&start_date=2026-11-16&end_date=2026-11-16&hourly=wind_speed_100m_previous_day3%2Cwind_speed_10m_previous_day3%2Cshortwave_radiation_previous_day3%2Ctemperature_2m_previous_day3%2Ccloud_cover_previous_day3%2Cwind_speed_100m_previous_day4%2Cwind_speed_10m_previous_day4%2Cshortwave_radiation_previous_day4%2Ctemperature_2m_previous_day4%2Ccloud_cover_previous_day4%2Cwind_speed_100m_previous_day5%2Cwind_speed_10m_previous_day5%2Cshortwave_radiation_previous_day5%2Ctemperature_2m_previous_day5%2Ccloud_cover_previous_day5%2Cwind_speed_100m_previous_day6%2Cwind_speed_10m_previous_day6%2Cshortwave_radiation_previous_day6%2Ctemperature_2m_previous_day6%2Ccloud_cover_previous_day6&models=ecmwf_ifs025&timezone=UTC"],
+    []
+   ]
+  }
+ ]
+}

@@ -498,7 +498,11 @@ fn matrix(rows: usize, columns: &[&[f64]]) -> Result<NdArray<f64>> {
 
 /// The features of Stage A: the weather columns, then `hour`, `dow`, `holiday`,
 /// `doy_sin`, `doy_cos`, then `level`.
-fn stage_a_matrix(weather: &Frame, cal: &Calendar, level: &[f64]) -> Result<NdArray<f64>> {
+pub(crate) fn stage_a_matrix(
+    weather: &Frame,
+    cal: &Calendar,
+    level: &[f64],
+) -> Result<NdArray<f64>> {
     #[allow(clippy::cast_precision_loss)]
     let hour: Vec<f64> = cal.hour.iter().map(|&h| h as f64).collect();
     #[allow(clippy::cast_precision_loss)]

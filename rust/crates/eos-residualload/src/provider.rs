@@ -182,19 +182,29 @@ pub fn request_forecast(
 
 /// UTC hourly means of nonmissing slots with the maximum observed count, in ct/kWh.
 pub fn known_hourly_ct(raw: &Series) -> Series {
-    let mut bins: BTreeMap<i64, Vec<f64>> = BTreeMap::new();
+    // Series indexes are sorted. Drop missing slots before resampling, as
+    // pandas uses a different summation order for groups containing NaNs.
+    let mut hours = Vec::new();
+    let mut codes = Vec::new();
+    let mut slots = Vec::new();
     for (&t, &v) in raw.index.iter().zip(&raw.values) {
         if !v.is_nan() {
-            bins.entry(floor_div(t, HOUR).saturating_mul(HOUR))
-                .or_default()
-                .push(v)
+            let hour = floor_div(t, HOUR).saturating_mul(HOUR);
+            if hours.last() != Some(&hour) {
+                hours.push(hour);
+            }
+            codes.push(hours.len() - 1);
+            slots.push(v);
         }
     }
-    let per_hour = bins.values().map(Vec::len).max().unwrap_or(1);
-    let (index, values) = bins
+    let (means, counts) = crate::npx::group_mean_sorted(&slots, &codes, hours.len());
+    let per_hour = counts.iter().copied().max().unwrap_or(1);
+    let (index, values) = hours
         .into_iter()
-        .filter(|(_, v)| v.len() == per_hour)
-        .map(|(t, v)| (t, crate::npx::mean(&v) * 1e5))
+        .zip(means)
+        .zip(counts)
+        .filter(|(_, count)| *count == per_hour)
+        .map(|((t, v), _)| (t, v * 1e5))
         .unzip();
     Series::new(index, values)
 }
@@ -306,6 +316,7 @@ fn base_update(
     let res = resolution_seconds(&raw.index);
     let step = res * US_PER_SECOND;
     let end = datetime_utc(last)?;
+    // WAITING (eos-data): resampling includes the next stored record in its grid.
     let until = sequence
         .db_next_timestamp(DbTimestamp::from_datetime(&end)?)?
         .map_or(last, DbTimestamp::instant);
@@ -423,10 +434,30 @@ pub fn uncertainty(out: &ForecastOutcome) -> Json {
             })
             .collect::<serde_json::Map<_, _>>()
     });
-    json!({"provider":PROVIDER_ID,"unit":"ct/kWh","issued_at":iso_utc(context::now_us().saturating_mul(1000)),"model_day":fc.day.iso(),"model_month":out.model_month.year_month(),"quantile_levels":QUANTILES,"hours_utc":fc.point.index.iter().copied().map(iso_utc).collect::<Vec<_>>(),"point":fc.point.values.iter().map(rounded).collect::<Vec<_>>(),"quantiles":quantiles,"reason":out.uncertainty_reason,"model_basis":BASIS_VERSION,"calibration":out.calibration,"revision":out.revision})
+    json!({
+        "provider": PROVIDER_ID,
+        "unit": "ct/kWh",
+        "issued_at": iso_utc(context::now_us().saturating_mul(1000)),
+        "model_day": fc.day.iso(),
+        "model_month": out.model_month.year_month(),
+        "quantile_levels": QUANTILES,
+        "hours_utc": fc.point.index.iter().copied().map(iso_utc).collect::<Vec<_>>(),
+        "point": fc.point.values.iter().map(rounded).collect::<Vec<_>>(),
+        "quantiles": quantiles,
+        "reason": out.uncertainty_reason,
+        "model_basis": BASIS_VERSION,
+        "calibration": out.calibration,
+        "revision": out.revision
+    })
 }
 
 fn apply_model(
+    forecast: impl FnOnce(
+        &mut ResidualLoadEngine,
+        Day,
+        &Series,
+        Day,
+    ) -> crate::Result<(Option<ForecastOutcome>, String)>,
     sequence: &mut DataSequence,
     inputs: &mut ResidualLoadInputs<'_, '_>,
 ) -> Result<Option<String>> {
@@ -455,9 +486,7 @@ fn apply_model(
         return Ok(Some("no complete published price day".into()));
     };
     let today = Day(datetime_in(context::now_us(), p.timezone)?.n.ordinal());
-    let (out, reason) = inputs
-        .engine
-        .forecast(known_day.plus_days(-1), &known, today)
+    let (out, reason) = forecast(inputs.engine, known_day.plus_days(-1), &known, today)
         .map_err(|e| DataError::new(e.class, e.message))?;
     let Some(out) = out else {
         return Ok(Some(reason));
@@ -491,6 +520,10 @@ pub fn update(
         let _ = std::fs::remove_file(path);
     }
     base_update(sequence, inputs.prices, inputs.energy_charts, transport)?;
-    Ok(apply_model(sequence, inputs)
+    Ok(apply_model(ResidualLoadEngine::forecast, sequence, inputs)
         .unwrap_or_else(|e| Some(format!("{}: {}", e.class, e.py_str()))))
 }
+
+#[cfg(test)]
+#[path = "../tests/replay/mod.rs"]
+mod replay;
