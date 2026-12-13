@@ -515,6 +515,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-measurementrest"
+version = "0.0.0"
+dependencies = [
+ "eos-config",
+ "eos-coremodel",
+ "eos-data",
+ "eos-devsettings",
+ "eos-ems",
+ "eos-http",
+ "eos-measurement",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+ "serde_json",
+]
+
+[[package]]
 name = "eos-models"
 version = "0.0.0"
 dependencies = [

@@ -11932,3 +11932,24 @@ from UTF-8 JSON. Individual reads, PV responses and Node-RED JSON use the feed
 size limits. Configuration permits up to 1,024 mapped entities across fields
 and paths of 64 components. Diagnostics retain 256 messages of 4,096 characters
 per stage. No library-level callback, logger or traceback parity is intended.
+
+## Measurement REST (`eos-measurementrest`)
+
+The measurement routes in `server/eos.py` and `server/rest/measurement.py`
+share the worker's measurement sequence, settings and EMS start time. Call
+`create` on startup and `refresh` after settings changes to combine legacy
+meters, channels and computed device keys without replacing stored history.
+Only undated imports need the lazy EMS start. Battery estimation writes
+`capacity_estimate` on request and leaves `capacity_wh` and samples alone.
+Saving the configuration persists the estimate.
+
+The REST replays cover defaults and wire formats in group a, validation in b
+and stateful writes, reads, deletes, household energy and battery capacity in d.
+The extra s in the unknown-key detail for GET series matches Python.
+
+### Outside the parity bar
+
+Series input supports common float, int64, bool, string and object columns.
+Other pandas dtypes are refused. List and series imports are limited to two
+million cells and 256 MiB of repeated key bytes. Dataframes are limited to
+4,096 columns to bound column discovery work. The eos-data limits also apply.

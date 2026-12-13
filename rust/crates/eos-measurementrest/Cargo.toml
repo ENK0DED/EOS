@@ -1,0 +1,27 @@
+[package]
+name = "eos-measurementrest"
+description = "Measurement REST operations for live EOS settings and data"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-config.workspace = true
+eos-coremodel.workspace = true
+eos-data.workspace = true
+eos-devsettings.workspace = true
+eos-ems.workspace = true
+eos-http.workspace = true
+eos-measurement.workspace = true
+eos-pydantic.workspace = true
+eos-pydantic-time.workspace = true
+eos-time.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
