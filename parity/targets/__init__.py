@@ -733,5 +733,17 @@ TARGETS = {
             "parity.targets.httpresponses",
             "FastAPI's serialization, the response classes and the handlers of server/rest/error.py",
         ),
+        Target(
+            "http_retention",
+            "http/retention",
+            "parity.targets.retention",
+            "server/retentionmanager.py: registration, intervals, ticks, jobs, shutdown, run loop",
+        ),
+        Target(
+            "http_control",
+            "http/control",
+            "parity.targets.httpcontrol",
+            "the control routes of the REST cases (parity/rest/harness.py, _add_control)",
+        ),
     )
 }

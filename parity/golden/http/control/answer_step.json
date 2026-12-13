@@ -1,0 +1,268 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/control/answer_step",
+ "function": "parity.targets.httpcontrol:answer",
+ "description": "POST /__parity/step: every enabled job once in the order of registration, supervise_eosdash and jobs with interval None skipped, failed jobs named '<name>: failed' and logged; a hook that raises as unexpected exception; no retention manager answers no jobs.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "eyJyYW4iOlsiZmlyc3QiLCJzZWNvbmQiLCJmYWlsaW5nOiBmYWlsZWQiLCJob29rZWQ6IGZhaWxlZCIsImxhc3QiXX0="},
+  "s1": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvX19wYXJpdHkvc3RlcCJ9"}
+ },
+ "calls": [
+  {
+   "label": "no retention manager",
+   "args": {
+    "jobs": null,
+    "requests": [
+     [
+      "POST",
+      "/__parity/step",
+      [],
+      ""
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      200,
+      [
+       ["content-length", "10"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJyYW4iOltdfQ=="},
+      null
+     ]
+    ],
+    "clock": [],
+    "log": [],
+    "events": []
+   }
+  },
+  {
+   "label": "no jobs",
+   "args": {
+    "jobs": [],
+    "requests": [
+     [
+      "POST",
+      "/__parity/step",
+      [],
+      ""
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      200,
+      [
+       ["content-length", "10"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJyYW4iOltdfQ=="},
+      null
+     ]
+    ],
+    "clock": [],
+    "log": [],
+    "events": []
+   }
+  },
+  {
+   "label": "jobs",
+   "args": {
+    "jobs": [
+     [
+      "supervise_eosdash",
+      "ok",
+      {"$f64": "4014000000000000", "repr": "5.0"}
+     ],
+     ["first", "ok", 60],
+     ["disabled", "ok", null],
+     [
+      "second",
+      "async-ok",
+      {"$f64": "4072c00000000000", "repr": "300.0"}
+     ],
+     ["failing", "fail", 10],
+     ["hooked", "fail-hook", 0],
+     ["last", "ok", 3600]
+    ],
+    "requests": [
+     [
+      "POST",
+      "/__parity/step",
+      [],
+      ""
+     ],
+     [
+      "POST",
+      "/__parity/step",
+      [],
+      ""
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      200,
+      [
+       ["content-length", "68"],
+       ["content-type", "application/json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ],
+     [
+      200,
+      [
+       ["content-length", "68"],
+       ["content-type", "application/json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ]
+    ],
+    "clock": [],
+    "log": [
+     ["DEBUG", "RetentionManager: starting job 'first'", null],
+     ["DEBUG", "RetentionManager: job 'first' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'second'", null],
+     ["DEBUG", "RetentionManager: job 'second' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'failing'", null],
+     ["ERROR", "RetentionManager: job 'failing' raised an exception: job failed", "ValueError"],
+     ["DEBUG", "RetentionManager: starting job 'hooked'", null],
+     ["ERROR", "RetentionManager: job 'hooked' raised an exception: job failed", "ValueError"],
+     ["DEBUG", "RetentionManager: starting job 'last'", null],
+     ["DEBUG", "RetentionManager: job 'last' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'first'", null],
+     ["DEBUG", "RetentionManager: job 'first' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'second'", null],
+     ["DEBUG", "RetentionManager: job 'second' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'failing'", null],
+     ["ERROR", "RetentionManager: job 'failing' raised an exception: job failed", "ValueError"],
+     ["DEBUG", "RetentionManager: starting job 'hooked'", null],
+     ["ERROR", "RetentionManager: job 'hooked' raised an exception: job failed", "ValueError"],
+     ["DEBUG", "RetentionManager: starting job 'last'", null],
+     ["DEBUG", "RetentionManager: job 'last' completed in 0.000s", null]
+    ],
+    "events": ["run first", "run second", "run failing", "run hooked", "hook hooked ValueError('job failed')", "run last", "run first", "run second", "run failing", "run hooked", "hook hooked ValueError('job failed')", "run last"]
+   }
+  },
+  {
+   "label": "hook raises",
+   "args": {
+    "jobs": [
+     ["before", "ok", 1],
+     ["broken", "fail-hook-raises", 1],
+     ["after", "ok", 1]
+    ],
+    "requests": [
+     [
+      "POST",
+      "/__parity/step",
+      [],
+      ""
+     ],
+     [
+      "POST",
+      "/__parity/step",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{}"
+     ],
+     [
+      "GET",
+      "/__parity/step",
+      [],
+      ""
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      500,
+      [
+       ["content-length", "156"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s1"},
+      "KeyError"
+     ],
+     [
+      500,
+      [
+       ["content-length", "156"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s1"},
+      "KeyError"
+     ],
+     [
+      405,
+      [
+       ["allow", "POST"],
+       ["content-length", "31"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJkZXRhaWwiOiJNZXRob2QgTm90IEFsbG93ZWQifQ=="},
+      null
+     ]
+    ],
+    "clock": [],
+    "log": [
+     ["DEBUG", "RetentionManager: starting job 'before'", null],
+     ["DEBUG", "RetentionManager: job 'before' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'broken'", null],
+     ["ERROR", "RetentionManager: job 'broken' raised an exception: job failed", "ValueError"],
+     ["ERROR", "'hook'", "KeyError"],
+     ["DEBUG", "RetentionManager: starting job 'before'", null],
+     ["DEBUG", "RetentionManager: job 'before' completed in 0.000s", null],
+     ["DEBUG", "RetentionManager: starting job 'broken'", null],
+     ["ERROR", "RetentionManager: job 'broken' raised an exception: job failed", "ValueError"],
+     ["ERROR", "'hook'", "KeyError"]
+    ],
+    "events": ["run before", "run broken", "run before", "run broken"]
+   }
+  }
+ ]
+}

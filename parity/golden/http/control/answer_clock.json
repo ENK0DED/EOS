@@ -1,0 +1,323 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/control/answer_clock",
+ "function": "parity.targets.httpcontrol:answer",
+ "description": "PUT /__parity/clock: an instant with offset moves the clock and is answered as compact JSON; other offsets, fractions, extra keys; a missing key, an instant without offset or not ISO 8601 as unexpected exceptions; bodies that are no dict[str, str] as validation errors.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9fX3Bhcml0eS9jbG9jayJ9"},
+  "s1": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL2ludGVybmFsLXNlcnZlci1lcnJvciIsInRpdGxlIjoiSW50ZXJuYWwgU2VydmVyIEVycm9yIiwic3RhdHVzIjo1MDAsImRldGFpbCI6IkFuIHVuZXhwZWN0ZWQgZXJyb3Igb2NjdXJyZWQuIiwiaW5zdGFuY2UiOiIvX19wYXJpdHkvY2xvY2sifQ=="}
+ },
+ "calls": [
+  {
+   "label": "instants",
+   "args": {
+    "jobs": null,
+    "requests": [
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"2026-09-16T09:20:30.500000+00:00\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{ \"now\" : \"2026-09-16T11:20:30+02:00\" }"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"2026-09-16T08:20:30Z\",\"other\":\"x\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"1969-12-31T23:59:59.999999+00:00\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"2026-09-16 08:20:30-05:30\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [],
+      "{\"now\":\"2026-09-16T08:20:30.123456+00:00\"}"
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      200,
+      [
+       ["content-length", "42"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJub3ciOiIyMDI2LTA5LTE2VDA5OjIwOjMwLjUwMDAwMCswMDowMCJ9"},
+      null
+     ],
+     [
+      200,
+      [
+       ["content-length", "35"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJub3ciOiIyMDI2LTA5LTE2VDExOjIwOjMwKzAyOjAwIn0="},
+      null
+     ],
+     [
+      200,
+      [
+       ["content-length", "30"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJub3ciOiIyMDI2LTA5LTE2VDA4OjIwOjMwWiJ9"},
+      null
+     ],
+     [
+      200,
+      [
+       ["content-length", "42"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJub3ciOiIxOTY5LTEyLTMxVDIzOjU5OjU5Ljk5OTk5OSswMDowMCJ9"},
+      null
+     ],
+     [
+      200,
+      [
+       ["content-length", "35"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJub3ciOiIyMDI2LTA5LTE2IDA4OjIwOjMwLTA1OjMwIn0="},
+      null
+     ],
+     [
+      422,
+      [
+       ["content-length", "138"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ]
+    ],
+    "clock": [1789550430500000, 1789550430000000, 1789546830000000, -1, 1789566630000000],
+    "log": [
+     ["ERROR", "1 validation error:\n  {'type': 'dict_type', 'loc': ('body',), 'msg': 'Input should be a valid dictionary', 'input': b'{\"now\":\"2026-09-16T08:20:30.123456+00:00\"}'}", "RequestValidationError"]
+    ],
+    "events": []
+   }
+  },
+  {
+   "label": "refused",
+   "args": {
+    "jobs": null,
+    "requests": [
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"later\":\"2026-09-16T09:20:30+00:00\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"2026-09-16T09:20:30\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":\"tomorrow\"}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{\"now\":5}"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "[\"2026-09-16T09:20:30+00:00\"]"
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      ""
+     ],
+     [
+      "PUT",
+      "/__parity/clock",
+      [
+       ["content-type", "application/json"]
+      ],
+      "{"
+     ],
+     [
+      "GET",
+      "/__parity/clock",
+      [],
+      ""
+     ]
+    ]
+   },
+   "result": {
+    "answers": [
+     [
+      500,
+      [
+       ["content-length", "157"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s1"},
+      "KeyError"
+     ],
+     [
+      500,
+      [
+       ["content-length", "157"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s1"},
+      "ValueError"
+     ],
+     [
+      500,
+      [
+       ["content-length", "157"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s1"},
+      "ValueError"
+     ],
+     [
+      422,
+      [
+       ["content-length", "138"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ],
+     [
+      422,
+      [
+       ["content-length", "138"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ],
+     [
+      422,
+      [
+       ["content-length", "138"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ],
+     [
+      422,
+      [
+       ["content-length", "138"],
+       ["content-type", "application/problem+json"]
+      ],
+      {"$shared": "s0"},
+      null
+     ],
+     [
+      405,
+      [
+       ["allow", "PUT"],
+       ["content-length", "31"],
+       ["content-type", "application/json"]
+      ],
+      {"$bytes": "eyJkZXRhaWwiOiJNZXRob2QgTm90IEFsbG93ZWQifQ=="},
+      null
+     ]
+    ],
+    "clock": [],
+    "log": [
+     ["ERROR", "'now'", "KeyError"],
+     ["ERROR", "the instant '2026-09-16T09:20:30' has no offset", "ValueError"],
+     ["ERROR", "Invalid isoformat string: 'tomorrow'", "ValueError"],
+     ["ERROR", "1 validation error:\n  {'type': 'string_type', 'loc': ('body', 'now'), 'msg': 'Input should be a valid string', 'input': 5}", "RequestValidationError"],
+     ["ERROR", "1 validation error:\n  {'type': 'dict_type', 'loc': ('body',), 'msg': 'Input should be a valid dictionary', 'input': ['2026-09-16T09:20:30+00:00']}", "RequestValidationError"],
+     ["ERROR", "1 validation error:\n  {'type': 'missing', 'loc': ('body',), 'msg': 'Field required', 'input': None}", "RequestValidationError"],
+     ["ERROR", "1 validation error:\n  {'type': 'json_invalid', 'loc': ('body', 1), 'msg': 'JSON decode error', 'input': {}, 'ctx': {'error': 'Expecting property name enclosed in double quotes'}}", "RequestValidationError"]
+    ],
+    "events": []
+   }
+  }
+ ]
+}

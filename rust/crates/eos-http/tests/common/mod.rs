@@ -61,13 +61,18 @@ pub struct Server {
 impl Server {
     /// Start the stub application of `eos_http::parity` (control routes with `control`).
     pub fn start(control: bool) -> Self {
+        Self::start_with(control.then(|| eos_http::parity::Pins::new(0)))
+    }
+
+    /// Start the stub application with the control routes on `pins`, if given.
+    pub fn start_with(pins: Option<eos_http::parity::Pins>) -> Self {
         let log = Arc::new(MemoryLog::default());
         let host_ip: Arc<dyn Fn() -> String + Send + Sync> = Arc::new(|| "127.0.0.1".to_owned());
         let settings: SettingsSource =
             Arc::new(move || ServerSettings::defaults(Arc::clone(&host_ip)));
         let sink: Arc<dyn LogSink> = log.clone();
         let app = Arc::new(
-            eos_http::parity::stub_app(&settings, control, sink)
+            eos_http::parity::stub_app(&settings, pins.as_ref(), sink)
                 .unwrap_or_else(|error| panic!("{error}")),
         );
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap_or_else(|e| panic!("{e}"));

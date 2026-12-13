@@ -5,13 +5,15 @@
 //!
 //! Usage: `eos-http-parity --port <port> [--host <address>]` with the variables of the
 //! set-up contract (`parity/README.md`, "REST cases"). With `EOS_PARITY_NOW` set the
-//! host address is `127.0.0.1`, as the pinned reference finds it without a network.
+//! host address is `127.0.0.1`, as the pinned reference finds it without a network, and
+//! `EOS_DIR`, `EOS_CONFIG_DIR` and the instant must be valid (else exit status 2).
 
 use std::process::ExitCode;
 use std::sync::Arc;
 
 use eos_http::eosredirect::{self, ServerSettings, SettingsSource};
 use eos_http::log::StderrLog;
+use eos_http::parity::{Pins, SetUp};
 use eos_http::wire::{self, ServerConfig};
 
 /// anyio's default thread limiter: 40 threads for `run_in_threadpool`.
@@ -44,15 +46,22 @@ fn main() -> ExitCode {
     let Some(port) = port else {
         return usage("the following arguments are required: --port");
     };
-    let pinned = std::env::var_os("EOS_PARITY_NOW").is_some();
+    let set_up = match SetUp::from_vars(|name| std::env::var(name).ok()) {
+        Ok(set_up) => set_up,
+        Err(error) => return usage(&error.0),
+    };
+    let pinned = set_up.is_some();
     let host_ip: Arc<dyn Fn() -> String + Send + Sync> = if pinned {
         Arc::new(|| "127.0.0.1".to_owned())
     } else {
         Arc::new(eosredirect::get_host_ip)
     };
     let settings: SettingsSource = Arc::new(move || ServerSettings::defaults(Arc::clone(&host_ip)));
-    let control = std::env::var("EOS_PARITY_CONTROL").as_deref() == Ok("1");
-    let app = match eos_http::parity::stub_app(&settings, control, Arc::new(StderrLog)) {
+    let pins = set_up
+        .as_ref()
+        .filter(|set_up| set_up.control)
+        .map(|set_up| Pins::new(set_up.now_us));
+    let app = match eos_http::parity::stub_app(&settings, pins.as_ref(), Arc::new(StderrLog)) {
         Ok(app) => Arc::new(app),
         Err(error) => {
             eprintln!("eos-http-parity: {}", error.0);

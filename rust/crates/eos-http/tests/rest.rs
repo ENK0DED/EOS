@@ -1,13 +1,20 @@
-//! The REST case `a/docs` against the parity application in process: every request
+//! REST cases against the parity application on a port: every request of `a/docs`
 //! that the framework answers alone matches the recorded answer (status, the headers
-//! except the transport headers, the body). The requests that need a handler of EOS
-//! answer the 500 of their stub and are listed in `NEEDS_HANDLER`.
+//! except the transport headers, the body); the requests that need a handler of EOS
+//! answer the 500 of their stub and are listed in `NEEDS_HANDLER`. The control requests
+//! of `e/sequence` and `c/first_step` match as well.
 
 mod common;
 
 use std::io::{Read, Write};
 use std::net::TcpStream;
+use std::sync::Arc;
 use std::time::Duration;
+
+use eos_http::log::{LogSink, MemoryLog};
+use eos_http::parity::Pins;
+use eos_http::retention::{JobFn, PyNum, RetentionManager};
+use eos_pydantic::value::Value;
 
 /// The requests of `a/docs` that need the handler of an operation.
 const NEEDS_HANDLER: &[&str] = &["unknown algorithm", "unknown algorithm in capitals"];
@@ -81,17 +88,25 @@ fn send(addr: std::net::SocketAddr, raw: &[u8], head_request: bool) -> Answer {
     }
 }
 
-#[test]
-fn a_docs_matches_without_the_handlers() {
-    let case = common::json(&common::parity_rest().join("golden/a/docs.json"));
-    let server = common::Server::start(false);
+/// Replays the exchanges of the REST case `name` that `only` selects on `server`: the
+/// labels of those sent and of those that differ.
+fn replay(
+    name: &str,
+    server: &common::Server,
+    only: impl Fn(&serde_json::Value) -> bool,
+) -> (Vec<String>, Vec<String>) {
+    let case = common::json(&common::parity_rest().join(format!("golden/{name}.json")));
+    let mut sent = Vec::new();
     let mut differing = Vec::new();
     for exchange in case["exchanges"]
         .as_array()
         .unwrap_or_else(|| panic!("exchanges"))
     {
-        let label = exchange["label"].as_str().unwrap_or_default().to_owned();
         let request = &exchange["request"];
+        if !only(request) {
+            continue;
+        }
+        let label = exchange["label"].as_str().unwrap_or_default().to_owned();
         let method = request["method"].as_str().unwrap_or_default();
         let mut raw = format!(
             "{method} {} HTTP/1.1\r\n",
@@ -143,11 +158,77 @@ fn a_docs_matches_without_the_handlers() {
             && wanted == answered
             && body == answer.body;
         if !same {
-            differing.push(label);
+            differing.push(label.clone());
         }
+        sent.push(label);
     }
+    (sent, differing)
+}
+
+fn is_control(request: &serde_json::Value, route: &str) -> bool {
+    request["target"].as_str() == Some(&format!("/__parity/{route}"))
+}
+
+#[test]
+fn a_docs_matches_without_the_handlers() {
+    let server = common::Server::start(false);
+    let (_, differing) = replay("a/docs", &server, |_| true);
     assert_eq!(
         differing, NEEDS_HANDLER,
         "the requests of a/docs that differ"
     );
+}
+
+/// The clock requests of `e/sequence` move the clock and answer as recorded; the
+/// others need the handlers of EOS.
+#[test]
+fn e_sequence_clock_requests_match() {
+    let pins = Pins::new(0);
+    let server = common::Server::start_with(Some(pins.clone()));
+    let (sent, differing) = replay("e/sequence", &server, |request| {
+        is_control(request, "clock")
+    });
+    assert_eq!(
+        sent,
+        ["one hour later", "two hours later", "three hours later"]
+    );
+    assert!(differing.is_empty(), "differing: {differing:?}");
+    // 2026-09-16T11:20:30.500000+00:00
+    assert_eq!(pins.now_us(), 1_789_557_630_500_000);
+}
+
+/// The step requests of `c/first_step` answer as recorded with stand-ins of the jobs the
+/// lifespan of EOS registers (`server/eos.py`), all enabled as in the case's
+/// configuration. The jobs themselves need EOS.
+#[test]
+fn c_first_step_step_requests_match_with_stand_in_jobs() {
+    let pins = Pins::new(0);
+    let log: Arc<dyn LogSink> = Arc::new(MemoryLog::default());
+    let getter = Arc::new(|_key: &str| Ok(Value::Float(60.0)));
+    let manager = RetentionManager::new(getter, PyNum::Int(10), Arc::new(|| 0.0), log);
+    for name in [
+        "supervise_eosdash",
+        "autosave_config",
+        "cache_clear",
+        "save_eos_database",
+        "compact_eos_database",
+        "manage_energy",
+    ] {
+        manager
+            .register(
+                name,
+                JobFn::Sync(Arc::new(|| Ok(()))),
+                name,
+                PyNum::Float(300.0),
+                None,
+            )
+            .unwrap_or_else(|error| panic!("{}", error.error.str()));
+    }
+    pins.set_retention_manager(manager);
+    let server = common::Server::start_with(Some(pins));
+    let (sent, differing) = replay("c/first_step", &server, |request| {
+        is_control(request, "step")
+    });
+    assert_eq!(sent, ["first step", "second step"]);
+    assert!(differing.is_empty(), "differing: {differing:?}");
 }

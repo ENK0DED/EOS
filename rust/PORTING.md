@@ -11499,6 +11499,47 @@ Routes of the reference with a response model (`route.response_model`):
 | `POST /v1/optimize` | `ConfigOptimizationResponse` |
 | `POST /optimize` | `HourlyOptimizationResponse` |
 
+### Rules of the retention manager
+
+`server/retentionmanager.py` in full (`eos_http::retention`). The clock
+(`time.monotonic`), the configuration getter, the sleeps of the tick loop and the log are
+inputs; jobs run as tokio tasks (`async def` on the event loop, `def` on the blocking
+pool, a panic answered as the exception `PanicException`). Proof: the golden case
+`http/retention/scenario` (`parity/targets/retention.py`, 10 scenarios) replayed by
+`tests/retention.rs`; every call matches.
+
+| Rule | Proof (call of `http/retention/scenario`) |
+|---|---|
+| `register` logs `registered job '<name>' (config: <attr>)` at INFO; a name registered twice raises `ValueError: RetentionManager: job '<name>' is already registered`; a getter that raises `KeyError` or `IndexError` for the key logs a warning and registers, any other exception raises `ValueError: ... is not accessible via config_getter: <exc>`. | `registration` |
+| `interval()`: the getter's exception logs the warning `config key '<attr>' failed with <repr(exc)>, using fallback <fallback>s`; `None` disables the job; a falsy value (`0`, `0.0`, `""`, `False`) is the fallback as given (an `int` stays an `int` in the text); else `float(value)`. | `registration`, `ticks` |
+| `tick()` starts each job that is not running and is due (`monotonic() - last_run_at >= interval`, `last_run_at` 0.0 before the first run; a disabled job never) as a task, after the debug line `<n> job(s) due this tick`; nothing is logged when none is due. | `ticks`, `running job skipped and shutdown timeout` |
+| `_run_job`: debug `starting job`, then `completed in {:.3f}s` or the exception logged at ERROR with its class, `last_error = str(exc)`, then the `on_exception` hook (sync in the thread pool, async awaited); an exception of the hook propagates out of the job. `last_duration`, `last_run_at`, `run_count` are set in any case. | `failures`, `slow job` |
+| The summary of a job: `name`, `interval_attr`, `interval_s` (`interval()` again), `last_run_at`, `last_duration_s` (`round(.., 4)`), `last_error`, `run_count`, `is_running`. | `ticks`, `failures` |
+| `shutdown()`: returns at once without running tasks; else logs how many it waits for, waits up to `shutdown_timeout`, then logs the error with the names of the jobs still running (not cancelled) or `all tasks finished, shutdown complete`, and forgets the tasks. | `running job skipped and shutdown timeout` |
+| `run(tick_interval, activation_condition, check_interval)`: without a condition the loop starts at once; with one it sleeps `check_interval` until the condition is true, logging the wait. A condition that raises on its first call ends the run with `UnboundLocalError: cannot access local variable 'ready' where it is not associated with a value` (a bug of the reference, kept); one that raises later logs the error and keeps waiting. Cancelled while waiting: no shutdown; cancelled in the tick loop: `tick loop cancelled, shutting down...`, `shutdown()`, cancelled again. | `run without condition`, `run with condition`, `run condition raises first`, `run condition raises later`, `run cancelled while waiting` |
+
+### Rules of the set-up contract and the control routes
+
+The variables of `parity/README.md` ("REST cases") and the routes of
+`parity/rest/harness.py` (`_add_control`), in `eos_http::parity`. The switch is
+`EOS_PARITY_NOW`: without it `SetUp::from_vars` is `None` and nothing of the contract
+applies; with it `EOS_DIR`, `EOS_CONFIG_DIR` and the instant must be valid (else the
+binary ends with status 2), `EOS_PARITY_FIXTURES` is read, and only `EOS_PARITY_CONTROL=1`
+adds the control routes, in front of every other route. `Pins` holds the frozen clock
+and the retention manager the lifespan registers (`set_retention_manager`). Proof: the
+golden cases `http/control/answer_clock` and `http/control/answer_step`
+(`parity/targets/httpcontrol.py`, the harness's own routes on a small FastAPI application
+with the handlers of `error.py`) replayed by `tests/control.rs`, and the control
+requests of the REST cases `e/sequence` and `c/first_step` in `tests/rest.rs`.
+
+| Rule | Proof |
+|---|---|
+| `PUT /__parity/clock` (`async`, body `dict[str, str]`, response model `dict[str, str]`) moves the clock to `instant_us(body["now"])` and answers `{"now": <the value>}` as compact JSON, whatever the spacing and extra keys of the request. | `answer_clock` (`instants`), `rest::e_sequence_clock_requests_match` |
+| `instant_us`: `datetime.fromisoformat`, any offset (`Z`, `+02:00`, `-05:30`, a space as separator), microseconds since 1970 by floor division (`-1` for the last microsecond of 1969). | `answer_clock` (`instants`), `parity::tests` |
+| A body without `now` is the unexpected exception `KeyError: 'now'` (500); an instant without offset `ValueError: the instant '...' has no offset`, one that is not ISO 8601 `ValueError: Invalid isoformat string: '...'` (500); a value that is no string, a body that is no object, an empty or broken body, a body without content type (bytes) the 422 of the validation; `GET` the 405 with `allow: PUT`. | `answer_clock` (`refused`, `instants`) |
+| `POST /__parity/step` (`async`, response model `dict[str, list[str]]`) runs each job once in the order of registration with `_run_job`, skipping `supervise_eosdash` and jobs whose interval is `None` (a falsy setting runs with its fallback); answers `{"ran": [...]}`, a failed job as `"<name>: failed"`; with no retention manager `{"ran": []}`. A hook that raises ends the step as that unexpected exception (500), the jobs after it not run. A body is ignored. | `answer_step`, `rest::c_first_step_step_requests_match_with_stand_in_jobs` |
+| Fixtures: a JSON list of `{"method", "url", "status", "headers", "body"}` or `{"method", "url", "error"}`, as `Fixture.from_json` reads them. | `parity::tests::fixtures_of_the_set_up` |
+
 ### Deliberate changes and the case that catches them
 
 Each change was made in the source, `cargo test -p eos-http` run, and the file restored.
@@ -11526,6 +11567,14 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | `ERROR_TITLE` replaced before `STATUS_CODE` | `responses::error_page` (`status name in the title`) |
 | An instance of a subclass dumped with its own fields | `responses::content_with_response_model` (`subclass`) |
 | `location` before `content-length` | `responses::response_classes`, `wire::wire_probes_answer_as_the_reference` |
+| A falsy `int` interval not replaced by the fallback | `retention::retention_manager_scenarios` (`registration`) |
+| The warning `failed: <exc>` instead of `failed with <exc>` | `retention::retention_manager_scenarios` (`registration`) |
+| `completed in {:.2f}s` | `control::step_route` (`jobs`), `retention::retention_manager_scenarios` |
+| A condition raising on its first call ends with `RuntimeError` instead of `UnboundLocalError` | `retention::retention_manager_scenarios` (`run condition raises first`) |
+| The step runs `supervise_eosdash` | `control::step_route` (`jobs`) |
+| The step runs jobs whose interval is `None` | `control::step_route` (`jobs`) |
+| A failed job named `"<name>: error"` | `control::step_route` (`jobs`) |
+| An instant without offset accepted | `parity::tests::instants_of_the_set_up`, `control::clock_route` (`refused`) |
 
 ### Left out
 
@@ -11549,6 +11598,18 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
   model of EOS has a field with a serialization alias inside a list or dict.
 - Date and time values in `jsonable_encoder` (`isoformat`): `// DATE FIELDS WAITING`
   for eos-pydantic-time; no case records one.
+- The other pins of the contract (the clock of every module, the ids, no network with
+  the fixtures as answers, no configuration from outside the root, the stand-in of a
+  restart) belong to the crates of the handlers and the lifespan; `eos-http` reads the
+  variables and holds the clock and the retention manager (`Pins`). A handler reads the
+  frozen clock with `Pins::context()` (WAITING for eos-time: a clock the control moves for
+  every thread at once).
+- The tick of the retention manager starts a `def` job on the blocking pool while the
+  loop goes on, as the reference runs it in a thread; the order of the log lines of such
+  a job and of the jobs started after it in the same tick is that of the threads, in the
+  reference as in the port, so no scenario records one. The names of the jobs still
+  running at a shutdown timeout come from a `set` in the reference (an order that varies
+  for more than one); the scenario has one.
 - The endpoint context of `str(RequestValidationError)` and `str(ResponseValidationError)`:
   `Endpoint: <METHOD> <path>` where the reference names the file, line and function of
   the Python handler (the cases cut it off).
