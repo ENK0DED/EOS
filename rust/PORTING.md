@@ -10926,3 +10926,126 @@ mixed timestamp text shapes are unsupported. To bound expansion the port limits
 series and meter grids to two million slots, interval means to 100 million
 seconds, import frames and household inputs to two million cells, output frames
 and multi-meter grids to ten million cells and regular input files to 128 MiB.
+
+## The configuration (`eos-config`)
+
+`config/config.py` (`GeneralSettings`, `SettingsEOS`, `SettingsEOSDefaults`, `ConfigEOS`)
+and `config/configmigrate.py` in full, with `devices/devices.py:DevicesCommonSettings`,
+which no base crate has. `core/emsettings.py` comes from `eos-commonsettings`. The
+classes compose the section models of `eos-commonsettings`, `eos-providersettings` and
+`eos-devsettings`. The sources and their priority, the discovery of the configuration file
+and the data folder, and the JSON loader come from `eos-settings` (`eosconfig`).
+
+Recorded by `parity/targets/configeos.py` (golden `parity/golden/config`), replayed by
+`crates/eos-config/tests/golden_config.rs`:
+
+| Case | Calls | What |
+|---|---|---|
+| `config/eos/config_session` | 33 | Sessions in a temporary folder: defaults, `EOS_DIR`/`EOS_CONFIG_DIR`/platform folder, environment, command line, init values, every file of `tests/testdata` as an old file, unreadable files (invalid JSON, empty, BOM, list, number, list of pairs), a current file with an invalid value (stops), an old file with an invalid value (starts), an old file that cannot be migrated (blocks planning and saving), backups and revert, former planning paths, devices set at runtime. Each step observes the state, `to_config_json`, `_settings_data`, the file, the folder, the dump. |
+| `config/eos/nested_value` | 168 | `get_nested_value` of 77 paths and `set_nested_value` of 91 values, as `GET` and `PUT /v1/config/{path}` use them: valid, coerced, invalid, read-only, unknown, former paths, devices. Each set is read back with the runtime settings. |
+| `config/eos/environment` | 36 | Starts with environment variables: nested names, lists, JSON sections, case, unknown and invalid values. |
+| `config/migrate/migrate_file_data` | 27 | Each file of `tests/testdata`, and made-up data at the edges. |
+| `config/migrate/remove_empty` | 6 | Nested empty values. |
+
+`rest_config_answers` replays the REST case `parity/rest/golden/a/config.json` through the
+calls the handlers make: `GET /v1/config` (the default dump), the backups, a read, a
+write, a merge, the save, the reset and the revert to a backup that does not exist (an
+error: the server's 500). `deep_values.rs` runs JSON as deep as `json.loads` reads (990
+levels) through the file, the runtime settings and the migration, and 100 000 levels
+through the helpers that do not validate, on a 2 MiB stack.
+
+**How the server holds it.** Python's singleton and its class variables (`_runtime_settings`,
+`_source_settings`, `_config_file_load_error`, `_planning_block`, `_settings_generation`,
+the file path) are one value, `ConfigEos`, which the caller owns. The server keeps it
+behind a lock (`RwLock<ConfigEos>`): reads (`to_json_data`, `get_nested_value`,
+`planning_block`, `list_backups`) take `&self`, every change takes `&mut self` and runs
+the setup again where Python does. While a method runs, the models read the configuration
+through `eos_commonsettings::runtime::scoped`. The inputs Python reads from the process
+(`os.environ`, the working folder, `platformdirs`, the version, the package root, the
+parsed command line) are `config::Inputs`; the clock, the backup timestamp and `mkdtemp`
+are `config::Host`.
+
+The REST handlers call:
+
+- `GET /v1/config`: `config.to_json_data()`, then the server's `redact`.
+- `GET /v1/config/{path}`: `config.value_json_data(&config.get_nested_value(path)?)`.
+- `PUT /v1/config/{path}`: `config.set_nested_value(path, &value)`, or
+  `merge_settings_from_dict` for a dict with masked values; then `to_json_data()`.
+- `PUT /v1/config`: `SettingsEOS` validated by the server, then
+  `config.merge_settings_from_dict(&update)`.
+- `PUT /v1/config/file`: `config.planning_block()` (409 when `Some`), then
+  `config.to_config_file()`.
+- `POST /v1/config/reset`: `config.reset_settings()`.
+- `PUT /v1/config/revert`: `config.revert_settings(id)`.
+- `GET /v1/config/backup`: `config.list_backups()`.
+- Import of a file and the migration results: `configmigrate::migrate_config_file`,
+  `migrate_file_data` and `migrate_config_data` (`Migration`: mapped, automatic, skipped
+  paths).
+- The server's logging setup: `config.assign("logging", "console_level", "INFO")`
+  (`config_eos.logging.console_level = ...`).
+
+### Waiting for other crates
+
+- `eos-cache`, `eos-database`, thermal part 2: `CacheCommonSettings`,
+  `DatabaseCommonSettings` and `ThermalCommonSettings` are stand-ins in `waiting.rs`
+  with the fields, defaults and validators the configuration needs. `classes::Sections`
+  takes each as a class, so the join is one line per crate.
+- `eos-timewindow-model` and the pandas dates: the base crates leave out the time-window
+  and date fields (`eos_providersettings::DATE_FIELDS_WAITING`; `time_windows`,
+  `cycle_time_windows`, `reserve_soc_time_windows` and the date-times of
+  `eos-devsettings`; `capacity_estimate`). The replays compare without them and without
+  empty dicts (`WAITING_FIELDS` in the test). Until they come, a configuration file with
+  such a field loses it when the port saves the file. No line of this crate changes when
+  they come.
+- `eos-pydantic exclude_defaults`: the only field serializer of the configuration is
+  `duration` of the time windows (`configabc.py`), so this waits with them.
+
+### Differences in the crates this one builds on
+
+- `eos-devsettings` and `eos-providersettings` build their settings models on
+  `PydanticBaseModel` without the base `SettingsBaseModel`, so an `isinstance` check
+  cannot be ported by the classes. `config::is_settings_model` takes every model with a
+  `_uuid` below the sections: in Python these are all `SettingsBaseModel`s except the time
+  windows. Input: `set_nested_value("devices/batteries", {"bat1": {...}})`, then
+  `set_nested_value("devices/batteries/bat1/min_soc_percentage", 15)`. Python keeps the
+  whole `bat1` model in the runtime settings; checking by the base name kept only
+  `{"min_soc_percentage": 15}`, and the saved file lost `battery_profile`.
+- `eos_coremodel::pydantic::set_nested_value` gives a `ValidationError` as text, without
+  `errors()`. The REST handler's `_config_update_error` needs the `loc` and `msg` of each
+  error. The class and the message are the same as Python's.
+- `eos_devsettings::formersettings` keeps the former field names of the profile
+  adjustment (`FORMER_FIELDS`) and `former_groups` private. `configmigrate` declares the
+  two tables of the Python source again.
+- `SettingsEOSDefaults` and `ConfigEOS` get a `_uuid`: `eos-coremodel` hashes a model
+  through it (Python: `id(self)` and `hash("config_eos")`). Only the private store of
+  `set_nested_value` uses the hash.
+
+### Not ported
+
+- The log records of the configuration (`logger.*`, `_log_device_profile_problems`,
+  `validate_optimization_horizons`, which only logs and is called by the optimization
+  request).
+- A configuration file that is no UTF-8 (Python keeps lone surrogates): the typed error.
+- The CLI parser: its result is `Inputs::cli`.
+- `ConfigEOS.__eq__` and the singleton itself (see above), `package_root_path` and
+  `documentation_mode` (inputs).
+
+### Reference behaviour worth knowing
+
+- An old file with an invalid value starts EOS: the migration skips the field. A file of
+  the current version with an invalid value stops it with the `ValidationError`. A file
+  that is invalid JSON, empty or starts with a BOM starts EOS with the defaults and is
+  never overwritten by the automatic save (`load_error`). A number does the same and also
+  blocks planning (its migration fails). A list, also of pairs, is migrated as
+  `dict(list)`.
+- The server's logging setup sets `logging.console_level` to `INFO` by assignment. The
+  next merge, reset or update runs the setup again, and `GET /v1/config` then answers
+  `null` (REST case `a/config`, exchanges 3 and 4).
+- `migrate_config_file` writes with `indent=4` in the order of the keys, `to_config_file`
+  sorted: a migrated file changes its key order at the first save.
+- The device groups of a former file are converted in set order, which depends on
+  `PYTHONHASHSEED`. The port follows seed 0.
+- `list_backups` follows the order of the directory listing. The recorder sorts it.
+- The battery computed fields read the profile store through the global `get_config()`:
+  without it, the dump of a configuration with batteries raises `Config access before
+  init.`. The recorder sets it as the server does.
