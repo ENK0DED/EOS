@@ -337,11 +337,25 @@ fn as_unit_zero_divisor_is_not_ported() {
 
 /// A unit that makes a whole list of formats ("M8[s],M8[ms]") gives numpy a structured
 /// dtype, on which pandas' `get_unit_from_dtype` crashes the process (segfault): no
-/// recorded case, a typed refusal. A list with an item that is not recognized is
-/// numpy's `ValueError`, recorded in `timestamp_method` and `timedelta_method`.
+/// recorded case, a typed refusal, also where `_commastring` drops the byte order `=`
+/// of an item numpy refuses alone (`=float64`). A list with an item that is not
+/// recognized, or that `np.dtype` refuses, is numpy's error, recorded in
+/// `timestamp_method` and `timedelta_method`. Not ported either: a repeat count, which
+/// `_commastring` reads with `ast.literal_eval` (a `SyntaxError` for the bare comma of
+/// `",,"`), and an item that is itself a comma-separated string (`<<4f`).
 #[test]
 fn as_unit_structured_dtype_is_not_ported() {
-    for (prefix, unit) in [("M8", "s],M8[ms"), ("m8", "s],m8[ms"), ("M8", "s], <M8[ms")] {
+    for (prefix, unit) in [
+        ("M8", "s],M8[ms"),
+        ("m8", "s],m8[ms"),
+        ("M8", "s], <M8[ms"),
+        ("M8", "s],=float64,M8[ms"),
+        ("M8", "s],=a,M8[ms"),
+        ("M8", "s],,M8[ms"),
+        ("M8", "s],>,M8[ms"),
+        ("M8", "s],2i8,M8[ms"),
+        ("M8", "s],<<4f,M8[ms"),
+    ] {
         let error = eos_pandas_time::unit::dtype_unit(prefix, unit).unwrap_err();
         assert_eq!(error.class, "NotImplementedError", "{prefix} {unit}");
     }

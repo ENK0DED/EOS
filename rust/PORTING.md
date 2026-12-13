@@ -3589,7 +3589,21 @@ below.
   from M or Y units is not supported.")`, a lossy cast without `round_ok` raises `Cannot
   losslessly convert units`, the order of the overflow and resolution checks is pandas'.
   A zero divisor kills numpy with SIGFPE; the port returns `NotImplementedError`
-  [`as_unit_zero_divisor_is_not_ported`].
+  [`as_unit_zero_divisor_is_not_ported`]. A unit with a comma outside the brackets makes
+  `M8[{unit}]` a list of formats (`unit.rs`: `_check_for_commastring`, `_commastring`
+  with its errors 'format number N of "..." is not recognized' and "inconsistent
+  byte-order specification < and >"); numpy converts the items in order
+  (`_convert_from_list`, `_convert_from_str`: the type characters, kind and size such as
+  `f16` and `U536870911`, the names of `np.sctypeDict` of numpy 2.4.6, datetime
+  metadata, the removed aliases) and raises the error of the first it refuses
+  [timestamp_method `0 unit ['s],bogus[ms', True]`, `0 unit ['s],M8[xyz', True]`, `0 unit
+  ['s],int0,M8[ms', True]`, `0 unit ['s],M8abc,M8[ms', True]`]. Where it refuses none it
+  makes a structured dtype, on which pandas' `get_unit_from_dtype` crashes the process:
+  `NotImplementedError` [`as_unit_structured_dtype_is_not_ported`: `"s],M8[ms"`, and
+  `"s],=float64,M8[ms"`, whose `=` `_commastring` drops]. Also refused: an item with a
+  repeat count, which `_commastring` reads with `ast.literal_eval` (`SyntaxError` for
+  the bare comma of `"s],,M8[ms"`, a subarray for `2i8`), and an item that is itself a
+  comma-separated string (`<<4f`).
 - Years outside 1..9999 with a `ZoneInfo` (or pendulum `Timezone`): the zone calls
   `toordinal()`, which builds `datetime(self._year, ...)` and raises
   `NotImplementedError("toordinal not yet supported on Timestamps which are outside the
@@ -4233,7 +4247,8 @@ does.
   `BM`) are ported.
 - dateutil `tzlocal` and `tzfile` zones, `Timestamp.replace`, a `datetime.timedelta` as
   `nonexistent` (a `Timedelta` is ported), a float times a non-tick offset,
-  `NaT.asm8`/`to_numpy`/`resolution`: `NotImplementedError`.
+  `NaT.asm8`/`to_numpy`/`resolution`, a unit that numpy reads as a structured dtype, a
+  repeat count or a nested comma-separated item in such a unit: `NotImplementedError`.
 - Neither item above is reached from `src/akkudoktoreos` (by `grep`, checked at each
   match). The frequencies are `"1h"`, `"h"`, `"15min"`, `f"{n}min"` and
   `f"{n}s"`, in `date_range`, `floor`, `ceil`, `resample("1h")`

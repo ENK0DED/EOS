@@ -773,6 +773,13 @@ AS_UNITS = [
     # (segfault), so it is not recorded.
     *("s],", "s/1],", "],", "s],i8", "s] , ", "s],M8[ms],", "s],M8[ms] ", "s],?"),
     *("s],[s]", "s], ,", "s]\u3000,", "s]\x1c,"),
+    # numpy converts the items of a list in order and raises for the first it refuses.
+    *("s],M8[xyz", "s],bogus[ms", "s],<>M8[ms", "s],|<M8[ms", "s],int0,M8[ms"),
+    *("s],<int0,M8[ms", "s],a,M8[xyz", "s],a5,M8[xyz", "s],U536870912,M8[ms"),
+    *("s],U536870911,M8[xyz", "s],f10,M8[ms", "s],f16,M8[xyz", "s],i08,M8[xyz"),
+    *("s],i8x,M8[ms", "s],M8abc,M8[ms", "s],O4,M8[xyz", "s],Mx,M8[ms", "s],?1,M8[ms"),
+    *("s],float64,M8[xyz", "s],datetime64[xyz", "s],timedelta64,M8[xyz", "s],e,M8[xyz"),
+    *("s],S2147483648,M8[ms", "s],M,M8[xyz", "s],x,M8[ms", "s],M8[ms]  ,M8[xyz"),
 ]
 
 

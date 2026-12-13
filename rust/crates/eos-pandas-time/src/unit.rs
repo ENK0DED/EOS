@@ -359,13 +359,21 @@ fn has_comma_outside_brackets(text: &str) -> bool {
     false
 }
 
-/// `_commastring(astr)` of `numpy/_core/_internal.py` up to its first error: the
-/// `ValueError` 'format number N of "astr" is not recognized' where an item is not
-/// followed by a separator, `Ok(())` where every item is recognized.
-fn commastring(astr: &str) -> PdResult<()> {
+/// `_commastring(astr)` of `numpy/_core/_internal.py`: the items of a comma-separated
+/// dtype string, each the dtype text with its byte order (`'<'`, `'='` and `'|'` dropped:
+/// little-endian is native here), and whether it is a list (a separator was read).
+///
+/// # Errors
+///
+/// Its `ValueError`s 'format number N of "astr" is not recognized' where an item is not
+/// followed by a separator, and "inconsistent byte-order specification ..." for an item
+/// with two byte orders; `NotImplementedError` for an item with a repeat count, which
+/// `_commastring` reads with `ast.literal_eval` (and a `DeprecationWarning` for one in
+/// parentheses).
+fn commastring(astr: &str) -> PdResult<(Vec<String>, bool)> {
     let space = crate::todatetime::PY_SPACE;
     let format_re = regex::Regex::new(
-        r"^[<>|=]?( *[(]?[ ,0-9]*[)]? *)[<>|=]?[A-Za-z0-9.?]*(?:\[[a-zA-Z0-9,.]+\])?",
+        r"^(?P<order1>[<>|=]?)(?P<repeats> *[(]?[ ,0-9]*[)]? *)(?P<order2>[<>|=]?)(?P<dtype>[A-Za-z0-9.?]*(?:\[[a-zA-Z0-9,.]+\])?)",
     )
     .map_err(|e| PdError::not_implemented(format!("format_re: {e}")))?;
     let sep_re = regex::Regex::new(&format!("^{space}*,{space}*"))
@@ -374,24 +382,257 @@ fn commastring(astr: &str) -> PdResult<()> {
         .map_err(|e| PdError::not_implemented(format!("space_re: {e}")))?;
     let not_recognized =
         |n: usize| PdError::value(format!("format number {n} of \"{astr}\" is not recognized"));
+    // `_convorder`: `'='` is the native order, little-endian here.
+    let convorder = |order: &str| {
+        if order == "=" {
+            "<".to_owned()
+        } else {
+            order.to_owned()
+        }
+    };
+    let mut items = Vec::new();
+    let mut is_list = false;
     let mut start = 0;
-    let mut items = 0;
     while start < astr.len() {
         // The pattern can match the empty string, so it always matches.
-        start += format_re.find(&astr[start..]).map_or(0, |m| m.end());
+        let Some(caps) = format_re.captures(&astr[start..]) else {
+            return Err(not_recognized(items.len() + 1));
+        };
+        let group = |name: &str| caps.name(name).map_or("", |m| m.as_str());
+        let (order1, repeats, order2, dtype) = (
+            group("order1"),
+            group("repeats"),
+            group("order2"),
+            group("dtype"),
+        );
+        start += caps.get(0).map_or(0, |m| m.end());
         if start < astr.len() {
             if space_re.is_match(&astr[start..]) {
                 start = astr.len();
             } else {
                 let sep = sep_re
                     .find(&astr[start..])
-                    .ok_or_else(|| not_recognized(items + 1))?;
+                    .ok_or_else(|| not_recognized(items.len() + 1))?;
                 start += sep.end();
+                is_list = true;
             }
         }
-        items += 1;
+        let order = if order2.is_empty() {
+            order1.to_owned()
+        } else if order1.is_empty() {
+            order2.to_owned()
+        } else {
+            let (o1, o2) = (convorder(order1), convorder(order2));
+            if o1 != o2 {
+                return Err(PdError::value(format!(
+                    "inconsistent byte-order specification {o1} and {o2}"
+                )));
+            }
+            o1
+        };
+        let order = if matches!(order.as_str(), "|" | "=" | "<") {
+            ""
+        } else {
+            order.as_str()
+        };
+        if !repeats.is_empty() {
+            return Err(PdError::not_implemented(format!(
+                "the repeat count {repeats:?} of a comma-separated dtype (\"{astr}\") is not ported"
+            )));
+        }
+        items.push(format!("{order}{dtype}"));
     }
-    Ok(())
+    Ok((items, is_list))
+}
+
+/// The keys of `np.sctypeDict` (numpy 2.4.6 on x86-64 Linux) that are strings.
+const TYPE_DICT: &[&str] = &[
+    "a",
+    "bool",
+    "bool_",
+    "byte",
+    "bytes",
+    "bytes_",
+    "cdouble",
+    "clongdouble",
+    "complex",
+    "complex128",
+    "complex256",
+    "complex64",
+    "csingle",
+    "datetime64",
+    "double",
+    "float",
+    "float128",
+    "float16",
+    "float32",
+    "float64",
+    "half",
+    "int",
+    "int16",
+    "int32",
+    "int64",
+    "int8",
+    "int_",
+    "intc",
+    "intp",
+    "long",
+    "longdouble",
+    "longlong",
+    "object",
+    "object_",
+    "short",
+    "single",
+    "str",
+    "str_",
+    "timedelta64",
+    "ubyte",
+    "uint",
+    "uint16",
+    "uint32",
+    "uint64",
+    "uint8",
+    "uintc",
+    "uintp",
+    "ulong",
+    "ulonglong",
+    "unicode",
+    "ushort",
+    "void",
+];
+
+/// The type characters `PyArray_DescrFromType` takes (numpy 2.4.6).
+const TYPE_CHARS: &str = "?BDFGHILMNOPQSTUVbcdefghilmnpq";
+
+/// The aliases numpy 2.0 removed, which `_convert_from_str` names in its error.
+const REMOVED_ALIASES: &[&str] = &[
+    "int0", "uint0", "void0", "object0", "str0", "bytes0", "bool8",
+];
+
+/// `PyArray_TypestrConvert(itemsize, kind)` on x86-64 Linux (with `float128`) for the
+/// kinds other than `S`, `a`, `U` and `V`: whether it gives a type.
+fn typestr_converts(itemsize: i64, kind: u8) -> bool {
+    match kind {
+        b'b' => itemsize == 1,
+        b'i' | b'u' => matches!(itemsize, 1 | 2 | 4 | 8),
+        b'f' => matches!(itemsize, 2 | 4 | 8 | 16),
+        b'c' => matches!(itemsize, 8 | 16 | 32),
+        b'O' => matches!(itemsize, 4 | 8),
+        b'M' | b'm' => itemsize == 8,
+        _ => false,
+    }
+}
+
+/// `_check_for_commastring`: a digit first (or after a byte order), `()` first (or after
+/// a byte order), or a comma outside square brackets.
+fn is_commastring(text: &str) -> bool {
+    let b = text.as_bytes();
+    let byteorder = |c: u8| matches!(c, b'<' | b'>' | b'=' | b'|');
+    b.first().is_some_and(u8::is_ascii_digit)
+        || (b.len() > 1 && byteorder(b[0]) && b[1].is_ascii_digit())
+        || b.starts_with(b"()")
+        || (b.len() > 3 && byteorder(b[0]) && b[1..].starts_with(b"()"))
+        || has_comma_outside_brackets(text)
+}
+
+/// The length of the prefix `is_datetime_typestr` finds: `M8` and `m8`, `datetime64`,
+/// `timedelta64`.
+fn datetime_typestr_prefix(text: &str) -> Option<usize> {
+    if text.starts_with("M8") || text.starts_with("m8") {
+        Some(2)
+    } else if text.starts_with("datetime64") {
+        Some(10)
+    } else if text.starts_with("timedelta64") {
+        Some(11)
+    } else {
+        None
+    }
+}
+
+/// `np.dtype(text)` of one item of a comma-separated dtype string (`_convert_from_str`):
+/// whether numpy makes a dtype of it.
+///
+/// # Errors
+///
+/// `TypeError` "data type '...' not understood", the `TypeError` of a removed alias and
+/// those of datetime metadata (after the `DeprecationWarning` of the alias `a`);
+/// `NotImplementedError` for an item that is itself a comma-separated string.
+fn check_dtype_str(obj: &str) -> PdResult<()> {
+    let fail = || {
+        PdError::type_error(format!(
+            "data type {} not understood",
+            eos_time::pystr::repr(obj)
+        ))
+    };
+    let deprecated_a = || {
+        crate::warn::warn(
+            "DeprecationWarning",
+            "Data type alias 'a' was deprecated in NumPy 2.0. Use the 'S' alias instead.",
+        );
+    };
+    if obj.is_empty() {
+        return Err(fail());
+    }
+    if is_commastring(obj) {
+        return Err(PdError::not_implemented(format!(
+            "the dtype string {obj:?} inside a comma-separated dtype is not ported"
+        )));
+    }
+    let typ = obj.strip_prefix(['<', '>', '=', '|']).unwrap_or(obj);
+    if typ.is_empty() {
+        return Err(fail());
+    }
+    if let Some(prefix) = datetime_typestr_prefix(typ) {
+        metastr_unit(&typ[prefix..])?;
+        return Ok(());
+    }
+    let b = typ.as_bytes();
+    let found = if let [only] = b {
+        TYPE_CHARS.as_bytes().contains(only)
+    } else {
+        // `strtol(type + 1, &typeend, 10)`: an item holds no white space or sign.
+        let digits = b[1..].iter().take_while(|c| c.is_ascii_digit()).count();
+        let value = b[1..=digits]
+            .iter()
+            .try_fold(0_i64, |v, &d| {
+                v.checked_mul(10)?.checked_add(i64::from(d - b'0'))
+            })
+            .unwrap_or(i64::MAX);
+        if value > i64::from(i32::MAX) {
+            return Err(fail());
+        }
+        if digits > 0 && 1 + digits == b.len() {
+            match b[0] {
+                b'S' | b'V' => return Ok(()),
+                b'a' => {
+                    deprecated_a();
+                    return Ok(());
+                }
+                b'U' if value > i64::from(i32::MAX / 4) => return Err(fail()),
+                b'U' => return Ok(()),
+                kind => value != 0 && typestr_converts(value, kind),
+            }
+        } else {
+            false
+        }
+    };
+    if found {
+        return Ok(());
+    }
+    // The lookup of the whole text in `typeDict`.
+    if TYPE_DICT.contains(&obj) {
+        if typ == "a" {
+            deprecated_a();
+        }
+        return Ok(());
+    }
+    if REMOVED_ALIASES.contains(&typ) {
+        return Err(PdError::type_error(format!(
+            "Alias {} was removed in NumPy 2.0. Use a name without a digit at the end.",
+            eos_time::pystr::repr(obj)
+        )));
+    }
+    Err(fail())
 }
 
 /// `get_unit_from_dtype(np.dtype(f"{prefix}[{unit}]"))` for the prefix `M8` or `m8`.
@@ -401,13 +642,27 @@ fn commastring(astr: &str) -> PdResult<()> {
 ///
 /// # Errors
 ///
-/// The `ValueError` of `_commastring`, `NotImplementedError` where every item of such
-/// a list is recognized (numpy makes a structured dtype, on which pandas' unit lookup
-/// reads outside the metadata and crashes), then the errors of [`datetime64_unit`].
+/// The errors of `_commastring`, then those of `np.dtype` of each item in order
+/// (`_convert_from_list`), `NotImplementedError` where numpy makes the structured dtype
+/// (on which pandas' unit lookup reads outside the metadata and crashes); else the
+/// errors of [`datetime64_unit`].
 pub fn dtype_unit(prefix: &str, unit: &str) -> PdResult<NpyUnit> {
     let astr = format!("{prefix}[{unit}]");
     if has_comma_outside_brackets(&astr) {
-        commastring(&astr)?;
+        let (items, is_list) = commastring(&astr)?;
+        if !is_list {
+            return Err(PdError::not_implemented(format!(
+                "the comma-separated dtype \"{astr}\" of one item is not ported"
+            )));
+        }
+        // `_convert_from_list` leaves out an empty last item.
+        let n = items.len() - usize::from(items.last().is_some_and(String::is_empty));
+        if n == 0 {
+            return Err(PdError::value("Expected at least one field name"));
+        }
+        for item in &items[..n] {
+            check_dtype_str(item)?;
+        }
         return Err(PdError::not_implemented(format!(
             "numpy reads \"{astr}\" as a structured dtype, on which pandas crashes"
         )));
@@ -425,7 +680,19 @@ pub fn dtype_unit(prefix: &str, unit: &str) -> PdResult<NpyUnit> {
 /// unit in metadata string ...", its `ValueError`s of the divisor, and
 /// `NotImplementedError` for a zero divisor, on which numpy crashes.
 pub fn datetime64_unit(unit: &str) -> PdResult<NpyUnit> {
-    let metastr = format!("[{unit}]");
+    metastr_unit(&format!("[{unit}]"))
+}
+
+/// `parse_datetime_metadata_from_metastr(metastr)`: the empty string is generic, else
+/// `[...]` as [`datetime64_unit`] reads it.
+///
+/// # Errors
+///
+/// As [`datetime64_unit`].
+fn metastr_unit(metastr: &str) -> PdResult<NpyUnit> {
+    if metastr.is_empty() {
+        return Ok(NpyUnit::Generic);
+    }
     // numpy formats the string with `%s`, which stops at a NUL.
     let shown = metastr.split('\0').next().unwrap_or_default().to_owned();
     let b = metastr.as_bytes();
@@ -438,6 +705,10 @@ pub fn datetime64_unit(unit: &str) -> PdResult<NpyUnit> {
     };
     if b.len() < 3 {
         return Err(bad(0));
+    }
+    // `*substr++ != '['` has moved past the first character.
+    if b[0] != b'[' {
+        return Err(bad(1));
     }
     let mut end = 1;
     while end < b.len() && b[end] != b']' {

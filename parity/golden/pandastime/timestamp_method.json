@@ -104806,6 +104806,1046 @@
    }
   },
   {
+   "label": "0 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "0 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "0 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "0 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "0 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "0 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "0 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "0 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "0 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "0 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "0 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30.123456789",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
    "label": "3 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -110485,6 +111525,1098 @@
    "raises": {
     "type": "ValueError",
     "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "3 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "3 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "3 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "3 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "3 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "3 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "3 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "3 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "3 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "3 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-06-15T10:20:30",
+     "kwargs": {},
+     "as_unit": "s"
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
    }
   },
   {
@@ -116966,6 +119098,1150 @@
    }
   },
   {
+   "label": "6 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "6 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "6 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "6 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "6 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "6 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "6 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "6 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "6 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "6 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "6 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2024-10-27T00:30:00Z",
+     "kwargs": {
+      "tz": "Europe/Berlin"
+     }
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
    "label": "13 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -122147,6 +125423,1046 @@
    "raises": {
     "type": "ValueError",
     "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "13 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "13 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "13 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "13 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "13 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "13 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "13 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "13 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "13 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "13 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "1677-09-21T00:12:43.145224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
    }
   },
   {
@@ -127334,6 +131650,1046 @@
    }
   },
   {
+   "label": "14 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "14 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "14 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "14 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "14 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "14 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "14 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "14 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "14 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "14 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "14 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "2262-04-11T23:47:16.854775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
    "label": "15 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -132087,6 +137443,1046 @@
     },
     "method": "as_unit",
     "args": ["s]\u001c,", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "Unknown datetime string format, unable to parse: -290308-12-21T19:59:05.224193"
+   }
+  },
+  {
+   "label": "15 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "-290308-12-21T19:59:05.224193",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
    },
    "raises": {
     "type": "DateParseError",
@@ -137806,6 +144202,1254 @@
    }
   },
   {
+   "label": "16 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
+   "label": "16 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "294247-01-10T04:00:54.775807",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "DateParseError",
+    "message": "month must be in 1..12: 294247-01-10T04:00:54.775807",
+    "cause": {
+     "type": "ValueError",
+     "message": "month must be in 1..12"
+    }
+   }
+  },
+  {
    "label": "17 unit ['Y', True]",
    "args": {
     "ctx": {
@@ -143187,6 +150831,1046 @@
    "raises": {
     "type": "ValueError",
     "message": "format number 2 of \"M8[s]\u001c,]\" is not recognized"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],bogus[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],bogus[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],bogus[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'bogus[ms]' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],<>M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "17 unit ['s],<>M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<>M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification < and >"
+   }
+  },
+  {
+   "label": "17 unit ['s],|<M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", true]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "17 unit ['s],|<M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],|<M8[ms", false]
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "inconsistent byte-order specification | and <"
+   }
+  },
+  {
+   "label": "17 unit ['s],int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "17 unit ['s],int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "17 unit ['s],<int0,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "17 unit ['s],<int0,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],<int0,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Alias 'int0' was removed in NumPy 2.0. Use a name without a digit at the end."
+   }
+  },
+  {
+   "label": "17 unit ['s],a,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],a,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],a5,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],a5,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],a5,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],U536870912,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],U536870912,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870912,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'U536870912' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],U536870911,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],U536870911,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],U536870911,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],f10,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],f10,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f10,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'f10' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],f16,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],f16,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],f16,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],i08,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],i08,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i08,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],i8x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],i8x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],i8x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'i8x' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8abc,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8abc,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8abc,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime metadata string \"abc\" at position 1"
+   }
+  },
+  {
+   "label": "17 unit ['s],O4,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],O4,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],O4,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],Mx,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],Mx,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],Mx,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'Mx' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],?1,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],?1,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],?1,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type '?1' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],float64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],float64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],float64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],datetime64[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],datetime64[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],datetime64[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],timedelta64,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],timedelta64,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],timedelta64,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],e,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],e,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],e,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],S2147483648,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],S2147483648,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],S2147483648,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'S2147483648' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],M,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],M,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],x,M8[ms', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],x,M8[ms', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],x,M8[ms", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "data type 'x' not understood"
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms]  ,M8[xyz', True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", true]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
+   }
+  },
+  {
+   "label": "17 unit ['s],M8[ms]  ,M8[xyz', False]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "ts": {
+     "kind": "Timestamp",
+     "input": "0001-01-01",
+     "kwargs": {}
+    },
+    "method": "as_unit",
+    "args": ["s],M8[ms]  ,M8[xyz", false]
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Invalid datetime unit in metadata string \"[xyz]\""
    }
   },
   {
