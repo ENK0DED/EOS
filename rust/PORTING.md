@@ -11846,3 +11846,21 @@ overrides, all solution views, plan history and failed requests. The published
 task retains appliance runs. The full borrowed settings are available to
 `before_publish`. Worker scheduling, actual transports and traceback formatting
 are outside this package.
+
+## Optimization compatibility (eos-legacy)
+
+The server keeps one `Legacy` beside the EMS. Use `optimize_hourly` for
+request-local devices and `before_publish` on every configured run while
+appliance settings are still available. GENETIC follows the configured run.
+GENETIC0 follows the latest successful run of either kind. Each PDF stays
+with its own last success. These snapshots are in memory as in Python.
+`f/optimize` and `e/compatibility` test the Pydantic JSON and PDF bytes.
+Hourly controls start at civil midnight. The simulation starts at the
+requested hour. Quarter-hour prices preserve the bill by weighting imports.
+
+HTTP, scheduling and device acquisition belong to the server and EMS.
+Responses use ordered dictionaries instead of recreating response-only
+Pydantic classes. Request validation uses the workspace models. Hourly
+planning is bounded to 1,024 hours, 256 charge rates per planned storage,
+1,024 appliance windows and 4,096 bytes per ID. The optimizer's 38,400-slot
+bound applies to compatibility forecast overrides and display arrays.

@@ -19,7 +19,7 @@ use eos_time::datetime::DateTime;
 use legacysolution::{configured, genetic0, hourly_snapshot, response};
 pub use optimizecompat::Compatibility;
 use optimizecompat::{hourly_start, hourly_task};
-use optimizecompatmodels::{CONTROLS, aliases};
+use optimizecompatmodels::{CONTROLS, RESULTS, aliases};
 pub use optimizecompatmodels::{configured_request, hourly_request};
 use optimizereport::optimization_report;
 
@@ -54,6 +54,9 @@ impl Legacy {
             },
         )?;
         let mut post = response(&outcome, start.n.hour as usize, outside)?;
+        if let Some(Value::Dict(result)) = post.get_mut(&"result".into()) {
+            aliases(result, &RESULTS);
+        }
         let report = optimization_report(&outcome, true)?;
         self.genetic0 = Some(hourly_snapshot(body, post.clone(), start.n.hour as usize));
         self.hourly_pdf = Some(report);
@@ -71,7 +74,13 @@ impl Legacy {
         if compatibility.is_some() {
             Compatibility::check(&outcome.task)?;
         }
-        let genetic = configured(outcome, compatibility);
+        let genetic = configured(outcome, compatibility).and_then(|value| {
+            if compatibility.is_some() {
+                eos_pydantic::serialize::model_dump_json(&value, &Default::default(), None)
+                    .map_err(|error| Error::new("PydanticSerializationError", error.message))?;
+            }
+            Ok(value)
+        });
         if compatibility.is_some()
             && let Err(error) = &genetic
         {

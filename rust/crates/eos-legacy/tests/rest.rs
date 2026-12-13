@@ -40,27 +40,6 @@ fn date(iso: &str) -> DateTime {
 fn wire(v: &Value) -> Json {
     serde_json::from_str(&eos_coremodel::pyjson::dumps(v, &Default::default()).unwrap()).unwrap()
 }
-fn compare(path: &str, actual: &Json, expected: &Json) {
-    match (actual, expected) {
-        (Json::Object(l), Json::Object(r)) => {
-            assert_eq!(
-                l.keys().collect::<Vec<_>>(),
-                r.keys().collect::<Vec<_>>(),
-                "{path}"
-            );
-            for (key, value) in l {
-                compare(&format!("{path}/{key}"), value, &r[key]);
-            }
-        }
-        (Json::Array(l), Json::Array(r)) => {
-            assert_eq!(l.len(), r.len(), "{path}");
-            for (i, (v, w)) in l.iter().zip(r).enumerate() {
-                compare(&format!("{path}/{i}"), v, w);
-            }
-        }
-        _ => assert_eq!(actual, expected, "{path}"),
-    }
-}
 fn request(x: &Json) -> &str {
     x["request"]["body"]["text"].as_str().unwrap()
 }
@@ -68,11 +47,9 @@ fn response(x: &Json) -> &str {
     x["response"]["body"]["text"].as_str().unwrap()
 }
 fn check(actual: &Value, x: &Json) {
-    compare(
-        x["label"].as_str().unwrap(),
-        &wire(actual),
-        &serde_json::from_str(response(x)).unwrap(),
-    )
+    let encoded =
+        eos_pydantic::serialize::model_dump_json(actual, &Default::default(), None).unwrap();
+    assert_eq!(encoded, response(x), "{}", x["label"]);
 }
 fn hourly(input: &str) -> Value {
     model_validate_json(hourly_request(), input, None).unwrap()
@@ -302,4 +279,284 @@ impl PredictionSource for Empty {
     fn key_to_raw_series(&mut self, _: &str) -> eos_optimization::Result<Option<RawSeries>> {
         Ok(None)
     }
+}
+
+fn local_body(hours: usize) -> Json {
+    json!({"ems":{"preis_euro_pro_wh_akku":0.0001,"einspeiseverguetung_euro_pro_wh":0.00007,
+ "gesamtlast":(0..hours).map(|i|1000+i).collect::<Vec<_>>(),
+ "pv_prognose_wh":vec![3000;hours],
+ "strompreis_euro_pro_wh":vec![0.0002;hours]},"pv_akku":null,"inverter":null,"eauto":null})
+}
+#[test]
+fn no_inverter_dst_gap_and_display_inputs() {
+    let mut input = local_body(6);
+    input["pv_akku"] = json!({"device_id":"bat","capacity_wh":4000,"max_discharge_power_w":0});
+    input["ems"]["gesamtlast"][1] = json!("NaN");
+    input["temperature_forecast"] = json!([22.0]);
+    input["start_solution"] = json!([1]);
+    let mut state = Legacy::default();
+    let body = hourly(&input.to_string());
+    for (now, first) in [
+        ("2027-03-28T01:00:00+01:00", 3),
+        ("2027-03-28T09:00:00+02:00", 3),
+        ("2026-10-25T09:00:00+01:00", 2),
+    ] {
+        let reply = wire(&state.optimize_hourly(&body, &date(now), Some(2)).unwrap());
+        let old = wire(state.genetic0().unwrap().unwrap());
+        assert_eq!(
+            reply["result"]["Netzbezug_Wh_pro_Stunde"][0],
+            1000.0 + f64::from(first)
+        );
+        assert_eq!(old["missing_forecast_slots"], json!({"total_load":[1]}));
+        assert_eq!(old["start_hour"], first);
+        let p = &old["parameters"];
+        assert_eq!(p["ems"]["gesamtlast"][1], 0.0);
+        assert_eq!(p["ems"]["pv_forecast_wh"][1], 3000.0);
+        assert!(p["temperature_forecast"].is_null() && p["start_solution"].is_null());
+        assert!(p["pv_akku"].get("max_discharge_power_w").is_none());
+    }
+}
+#[test]
+fn appliance_windows_and_truncation() {
+    let mut state = Legacy::default();
+    let now = date("2026-07-01T09:00:00+02:00");
+    for (window, hours, expected, energy) in [
+        ("10:00", 4, 34, vec![0.0, 0.0]),
+        ("22:00", 4, 22, vec![500.0, 500.0]),
+        ("10:00", 2, 0, vec![]),
+    ] {
+        let mut input = local_body(24);
+        input["dishwasher"] = json!({"device_id":"washer","duration_h":3,"consumption_wh":1500,
+        "time_windows":{"windows":[{"start_time":window,"duration":format!("{hours} hours")}]}
+        });
+        let reply = state.optimize_hourly(&hourly(&input.to_string()), &now, Some(22));
+        if hours == 2 {
+            assert_eq!(
+                reply.unwrap_err().message,
+                "washer: no hourly start fits its time windows."
+            );
+            continue;
+        }
+        let reply = wire(&reply.unwrap());
+        assert_eq!(reply["washingstart"], expected);
+        assert_eq!(reply["result"]["Home_appliance_wh_per_hour"], json!(energy));
+        let p = &wire(state.genetic0().unwrap().unwrap())["parameters"]["dishwasher"];
+        assert_eq!(
+            p["time_windows"]["windows"][0]["start_time"],
+            format!("{window}:00.000000")
+        );
+    }
+}
+
+#[test]
+fn invalid_inputs_and_zero_power_readback() {
+    let now = date("2026-07-01T09:00:00+02:00");
+    let mut state = Legacy::default();
+    let mut input = local_body(4);
+    input["ems"]["gesamtlast"] = json!([1]);
+    let error = model_validate_json(hourly_request(), &input.to_string(), None).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("Input lists have different lengths")
+    );
+    assert!(
+        state
+            .optimize_hourly(&hourly(&local_body(4).to_string()), &now, Some(4))
+            .unwrap_err()
+            .message
+            .contains("start_hour 4")
+    );
+    for (overrides, expected) in [
+        (
+            json!({"charge_rates":[0,1.1]}),
+            "car: charge rates must be finite factors in [0, 1].",
+        ),
+        (
+            json!({"min_soc_percentage":60,"max_soc_percentage":50}),
+            "car: minimum SoC exceeds maximum SoC.",
+        ),
+    ] {
+        let mut input = local_body(4);
+        input["eauto"] = json!({"device_id":"car","capacity_wh":4000});
+        input["eauto"]
+            .as_object_mut()
+            .unwrap()
+            .extend(overrides.as_object().unwrap().clone());
+        assert_eq!(
+            state
+                .optimize_hourly(&hourly(&input.to_string()), &now, Some(1))
+                .unwrap_err()
+                .message,
+            expected
+        );
+    }
+    let mut input = local_body(4);
+    input["pv_akku"] = json!({"device_id":"bat","capacity_wh":4000,"max_charge_power_w":0});
+    state
+        .optimize_hourly(&hourly(&input.to_string()), &now, Some(1))
+        .unwrap();
+    assert_eq!(
+        state.genetic0().unwrap_err().message,
+        "parameters.pv_battery.max_charge_power_w: Input should be greater than 0."
+    );
+    assert!(state.hourly_pdf().is_some());
+    input["inverter"] = json!({"device_id":"inv","max_power_wh":1000,"battery_id":"unknown"});
+    assert!(
+        state
+            .optimize_hourly(&hourly(&input.to_string()), &now, Some(1))
+            .unwrap_err()
+            .message
+            .contains("battery_id must match")
+    );
+}
+
+fn simulated(
+    start: &DateTime,
+    now: &DateTime,
+    interval: i64,
+    load: &[f64],
+    prices: &[f64],
+) -> PlanningOutcome<'static> {
+    let grid = build_time_grid(
+        &GridSizes {
+            interval_seconds: interval,
+            horizon_hours: 1,
+            tail_horizon_hours: 0,
+            prediction_hours: Some(24),
+        },
+        start,
+        now,
+    )
+    .unwrap();
+    let zeros = vec![0.0; load.len()];
+    let forecasts =
+        eos_optimization::grid::slice_forecasts(&grid, &zeros, load, prices, &zeros).unwrap();
+    let mut inverter = eos_models::inverter::InverterParams::new(5000.0);
+    inverter.battery_index = None;
+    let devices = eos_optimization::requestdevices::ElectricDevices {
+        inverters: vec![inverter],
+        inverter_ids: vec!["solar".into()],
+        ..Default::default()
+    };
+    let task = planning_task(
+        grid,
+        forecasts,
+        devices,
+        vec![],
+        vec![],
+        &Default::default(),
+    )
+    .unwrap();
+    run_planning(
+        task,
+        PlanningRun {
+            previous: None,
+            changed_devices: &[],
+            plan_ttl_seconds: 1800,
+            clock: None,
+        },
+    )
+    .unwrap()
+}
+
+#[test]
+fn civil_prefix_preserves_elapsed_energy() {
+    for (when, load, price) in [
+        (
+            "2026-03-29T04:00:00+02:00",
+            vec![1., 2., 0., 3., 4.],
+            vec![1., 2., 0., 3., 4.],
+        ),
+        (
+            "2026-10-25T04:00:00+01:00",
+            vec![1., 2., 7., 5., 6.],
+            vec![1., 2., 3.5, 5., 6.],
+        ),
+    ] {
+        let start = date(when);
+        let mut state = Legacy::default();
+        let series = if when.starts_with("2026-03") {
+            vec![1., 2., 3., 4.]
+        } else {
+            vec![1., 2., 3., 4., 5., 6.]
+        };
+        let outcome = simulated(&start, &start, 3600, &series, &series);
+        state.before_publish(&outcome, None).unwrap();
+        let old = wire(state.genetic0().unwrap().unwrap());
+        assert_eq!(old["parameters"]["ems"]["total_load"], json!(load));
+        assert_eq!(
+            old["parameters"]["ems"]["electricity_price_per_wh"],
+            json!(price)
+        );
+    }
+}
+#[test]
+fn partial_quarter_hours_and_forecast_gaps() {
+    let start = date("2026-07-01T00:15:00+02:00");
+    let now = date("2026-07-01T00:22:30+02:00");
+    let prices = [0.0, 1.0, 2.0, 3.0, 4.0, 5.0, f64::NAN];
+    let mut state = Legacy::default();
+    let request = json!({
+        "forecasts": {"temperature_forecast": [null, 10, 20, 30, 40, null, 60]},
+        "start_solution_datetime": "2026-06-30T22:15:00+02:00",
+    });
+    let body = model_validate_json(configured_request(), &request.to_string(), None).unwrap();
+    let (_, compat) = Compatibility::from_model(&body).unwrap();
+    let mut outcome = simulated(
+        &start,
+        &now,
+        900,
+        &[f64::NAN, 200., 200., 300., 400., 500., 600.],
+        &prices,
+    );
+    state.before_publish(&outcome, Some(&compat)).unwrap();
+    let quarters = wire(state.genetic().unwrap().unwrap());
+    assert_eq!(quarters["first_slot_fraction"], 0.5);
+    assert_eq!(
+        quarters["parameters"]["temperature_forecast"],
+        json!([null, 10., 20., 30., 40., null])
+    );
+    assert_eq!(
+        quarters["missing_forecast_slots"],
+        json!({"total_load":[0]})
+    );
+    let hours = wire(state.genetic0().unwrap().unwrap());
+    assert_eq!(hours["result"]["load_wh_per_hour"], json!([600., 400.]));
+    assert_eq!(hours["result"]["costs_per_hour"], json!([1400., 1600.]));
+    assert_eq!(
+        hours["result"]["electricity_price"],
+        json!([1400.0 / 600.0, 4.0])
+    );
+    assert_eq!(
+        hours["parameters"]["temperature_forecast"],
+        json!([20., 40.])
+    );
+    assert_eq!(
+        hours["parameters"]["ems"]["total_load"],
+        json!([700., 900.])
+    );
+    assert_eq!(hours["missing_forecast_slots"], json!({"total_load":[0]}));
+    let idle = simulated(&start, &now, 900, &[0.; 7], &prices);
+    state.before_publish(&idle, None).unwrap();
+    assert_eq!(
+        wire(state.genetic0().unwrap().unwrap())["result"]["electricity_price"],
+        json!([2.2, 4.0])
+    );
+    outcome.plan.vehicle_charge =
+        eos_numeric::NdArray::from_vec(&[1, 4], vec![0., 1., 1., 1.]).unwrap();
+    outcome.task.vehicle_ids.push("ev".into());
+    // Model a quarter-hour change with the same inverter and a flexible EV.
+    let mut vehicle = eos_models::storage::StorageParams::new(5000.0);
+    vehicle.is_vehicle = true;
+    let mut args = (*outcome.task.problem).clone();
+    args.vehicles.push(vehicle);
+    outcome.task.problem = eos_kernel::PlanningProblem::new(args).unwrap();
+    outcome.result.final_soc_wh.push(1000.);
+    state.before_publish(&outcome, None).unwrap();
+    assert!(state.genetic().unwrap().is_some());
+    assert_eq!(
+        state.genetic0().unwrap_err().message,
+        "GENETIC0 cannot express a control change within an hour."
+    );
 }

@@ -10,11 +10,12 @@ use eos_optimization::{
     Error,
     task::{ApplianceInput, PlanningTask},
 };
+use eos_time::datetimeutil::time_serialize;
 use eos_timewindow::configabc::{DayOfWeek, TimeWindow};
 
 fn window(w: &TimeWindow) -> Result<Dict> {
     Ok(object([
-        ("start_time", w.start_time.isoformat()?.into()),
+        ("start_time", time_serialize(Some(&w.start_time))?.into()),
         (
             "duration",
             TimeWindow::serialize_duration(&w.duration)
@@ -23,7 +24,12 @@ fn window(w: &TimeWindow) -> Result<Dict> {
         ),
         (
             "end_time",
-            optional(w.end_time.as_ref().map(|t| t.isoformat()).transpose()?),
+            optional(
+                w.end_time
+                    .as_ref()
+                    .map(|t| time_serialize(Some(t)))
+                    .transpose()?,
+            ),
         ),
         (
             "day_of_week",

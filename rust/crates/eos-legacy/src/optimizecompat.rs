@@ -8,6 +8,7 @@ use eos_devsettings::homeappliancesettings::home_appliance_common_settings;
 use eos_kernel::{PlanningProblem, PlanningProblemArgs};
 use eos_models::{appliance::ApplianceParams, inverter::InverterParams, storage::StorageParams};
 use eos_objective::objective::{ObjectiveSettings, TerminalValueSettings, VehicleTarget};
+use eos_optimization::forecast::MAX_FORECAST_SLOTS;
 use eos_optimization::grid::{GridSizes, add_hours, build_time_grid, slice_forecasts};
 use eos_optimization::planner::{APPLIANCE_COUNT_INVALID, APPLIANCE_NOT_PLANNED};
 use eos_optimization::request::RuntimeForecasts;
@@ -24,13 +25,18 @@ use eos_timewindow_model::configabc::SequenceFields;
 pub(crate) fn invalid() -> Error {
     Error::value("Expected validated optimization request.")
 }
-pub(crate) fn number(m: &ModelInstance, key: &str) -> Result<f64> {
+fn number(m: &ModelInstance, key: &str) -> Result<f64> {
     float_of(field(m, key)).ok_or_else(invalid)
 }
 pub(crate) fn numbers(value: &Value) -> Result<Vec<f64>> {
     let Value::List(items) = value else {
         return Err(invalid());
     };
+    if items.len() > MAX_FORECAST_SLOTS {
+        return Err(Error::value(
+            "Optimization series exceeds the supported forecast grid.",
+        ));
+    }
     items
         .iter()
         .map(|v| float_of(v).ok_or_else(invalid))
@@ -71,7 +77,9 @@ impl Compatibility {
                 .insert(key.str(), float_of(value).ok_or_else(invalid)?);
         }
         let temperatures = match field(f, "temperature_forecast") {
-            Value::List(items) => Some(items.iter().map(float_of).collect()),
+            Value::List(items) if items.len() <= MAX_FORECAST_SLOTS => {
+                Some(items.iter().map(float_of).collect())
+            }
             _ => None,
         };
         Ok((inputs, Self { temperatures }))
@@ -294,7 +302,11 @@ pub(crate) fn hourly_task(
         ["pv_battery", "ev", "inverter", "dishwasher"].map(|k| instance(field(m, k)));
     let mut ids = std::collections::HashSet::new();
     for d in [battery, ev, inverter, dishwasher].into_iter().flatten() {
-        if !ids.insert(field(d, "device_id").str()) {
+        let id = field(d, "device_id").str();
+        if id.len() > 4096 {
+            return Err(Error::value("Device ID exceeds 4096 bytes."));
+        }
+        if !ids.insert(id) {
             return Err(Error::value("Device IDs in the request must be unique."));
         }
     }
@@ -307,6 +319,14 @@ pub(crate) fn hourly_task(
         return Err(Error::value(
             "The request inverter battery_id must match the request battery device_id.",
         ));
+    }
+    // Display-only inputs are kept with the snapshot, including the unused genome.
+    for key in ["temperature_forecast", "start_solution"] {
+        if matches!(field(m, key), Value::List(v) if v.len() > MAX_FORECAST_SLOTS) {
+            return Err(Error::value(
+                "Hourly display series exceeds the supported forecast grid.",
+            ));
+        }
     }
     let supplied = instance(field(m, "ems")).ok_or_else(invalid)?;
     let first = i64::from(start.n.hour);
@@ -428,4 +448,149 @@ pub(crate) fn hourly_task(
         },
         outside,
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::Legacy;
+    use eos_appliance::appliancescheduling::plan_appliance;
+    use eos_optimization::{
+        planner::{PlanningRun, run_planning},
+        request::planning_task,
+        requestdevices::ElectricDevices,
+        task::PlanningWarning,
+    };
+    use eos_time::datetimeutil::{Formatted, Input, to_datetime};
+
+    #[test]
+    fn configured_appliance_and_warning_policy() -> Result<()> {
+        let Formatted::Value(start) = to_datetime(
+            &Input::Str("2026-09-16T00:00:00+02:00".into()),
+            &Input::Bool(false),
+            &Input::Str("Europe/Berlin".into()),
+            false,
+            false,
+        )?
+        else {
+            panic!()
+        };
+        let grid = build_time_grid(
+            &GridSizes {
+                prediction_hours: Some(24),
+                interval_seconds: 3600,
+                horizon_hours: 4,
+                tail_horizon_hours: 0,
+            },
+            &start,
+            &start,
+        )?;
+        let forecasts = slice_forecasts(
+            &grid,
+            &[0.; 4],
+            &[50.; 4],
+            &[0.001, 0.001, 0.0001, 0.0005],
+            &[0.; 4],
+        )?;
+        let mut inverter = InverterParams::new(5000.);
+        inverter.battery_index = None;
+        let washer = Dishwasher {
+            id: "washer".into(),
+            consumption: Int::from(400_i64),
+            duration: 1,
+            windows: None,
+        };
+        let times = ApplianceTimes::new(
+            &washer as &dyn ApplianceSettings,
+            1.,
+            4,
+            Int::zero(),
+            None,
+            false,
+            false,
+        )?;
+        let mut devices = ElectricDevices {
+            inverters: vec![inverter],
+            inverter_ids: vec!["inv".into()],
+            ..Default::default()
+        };
+        devices.add_appliance(
+            "washer".into(),
+            plan_appliance(times, &start, 0, false, false)?,
+        );
+        let task = planning_task(
+            grid,
+            forecasts,
+            devices,
+            vec![],
+            vec![],
+            &Default::default(),
+        )?;
+        let mut outcome = run_planning(
+            task,
+            PlanningRun {
+                previous: None,
+                changed_devices: &[],
+                plan_ttl_seconds: 1800,
+                clock: None,
+            },
+        )?;
+        let mut state = Legacy::default();
+        let compat = Compatibility::default();
+        state.before_publish(&outcome, Some(&compat))?;
+        let snapshot = |value: &Value| {
+            serde_json::from_str::<serde_json::Value>(
+                &eos_pydantic::serialize::model_dump_json(value, &Default::default(), None)
+                    .unwrap(),
+            )
+            .unwrap()
+        };
+        let slots = snapshot(state.genetic()?.unwrap());
+        assert_eq!(
+            slots["appliance_starts"]["washer"],
+            serde_json::json!(["2026-09-16T02:00:00+02:00"])
+        );
+        assert_eq!(
+            slots["result"]["home_appliance_running"]["washer"],
+            serde_json::json!([false, false, true, false])
+        );
+        assert_eq!(
+            slots["result"]["home_appliance_energy_wh"]["washer"],
+            serde_json::json!([0., 0., 400., 0.])
+        );
+        let old = snapshot(state.genetic0()?.unwrap());
+        assert_eq!(old["washingstart"], 2);
+        assert_eq!(old["parameters"]["dishwasher"]["consumption_wh"], 400);
+        outcome.task.warnings.push(PlanningWarning::new(
+            "appliance_cycles_reduced",
+            "missed cycle",
+            vec!["washer".into()],
+        ));
+        assert_eq!(
+            state
+                .before_publish(&outcome, Some(&compat))
+                .unwrap_err()
+                .message,
+            "missed cycle"
+        );
+        assert_eq!(snapshot(state.genetic()?.unwrap()), slots);
+        outcome.task.appliance_pinned_end_slots[0] = 1;
+        state.before_publish(&outcome, Some(&compat))?;
+        let slots = snapshot(state.genetic()?.unwrap());
+        assert_eq!(slots["result"]["home_appliance_running"]["washer"][0], true);
+        outcome.task.warnings.push(PlanningWarning::new(
+            APPLIANCE_COUNT_INVALID,
+            "invalid count",
+            vec!["washer".into()],
+        ));
+        assert_eq!(
+            state
+                .before_publish(&outcome, Some(&compat))
+                .unwrap_err()
+                .message,
+            "invalid count"
+        );
+        assert_eq!(snapshot(state.genetic()?.unwrap()), slots);
+        Ok(())
+    }
 }

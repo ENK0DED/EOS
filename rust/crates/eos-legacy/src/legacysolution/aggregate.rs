@@ -1,7 +1,7 @@
 //! Civil-hour prefix and elapsed-hour series of `legacysolution.py:genetic0_solution`.
 use super::{dict, floats, get, object, optional, starts, take_dict};
 use crate::optimizecompat::{invalid, numbers};
-use crate::optimizecompatmodels::{CONTROLS, DEVICES, FORECASTS, RESULTS, aliases};
+use crate::optimizecompatmodels::{CONTROLS, FORECASTS, RESULTS, aliases};
 use eos_devsettings::common::{float_of, int_of};
 use eos_numeric::py;
 use eos_optimization::{
@@ -258,7 +258,7 @@ fn hourly_parameters(source: &Dict, o: &PlanningOutcome<'_>) -> Result<Dict> {
         );
         parameters.insert("dishwasher".into(), Value::Dict(d));
     }
-    aliases(&mut parameters, &DEVICES);
+
     Ok(parameters)
 }
 

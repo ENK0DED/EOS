@@ -32,7 +32,7 @@ fn dict(value: &Value) -> Result<&Dict> {
     }
 }
 fn take_dict(d: &mut Dict, k: &str) -> Result<Dict> {
-    match d.remove(&k.into()) {
+    match d.replace(&k.into(), Value::None) {
         Some(Value::Dict(inner)) => Ok(inner),
         _ => Err(invalid()),
     }
@@ -129,7 +129,7 @@ pub(crate) fn response(
             Ok(floats(row(values, 0)?))
         }
     };
-    let mut result = object([
+    let result = object([
         ("load_wh_per_hour", floats(&r.load_wh)),
         ("ev_soc_per_hour", soc(&r.vehicle_soc_pct)?),
         ("revenue_per_hour", floats(&r.revenue_eur)),
@@ -145,7 +145,7 @@ pub(crate) fn response(
         ("battery_soc_per_hour", soc(&r.soc_pct)?),
         ("electricity_price", floats(&r.import_price_per_wh)),
     ]);
-    aliases(&mut result, &RESULTS);
+
     Ok(object([
         ("ac_charge", floats(&padded(&plan.battery_grid_charge)?)),
         ("dc_charge", floats(&padded(&plan.battery_pv_charge)?)),
@@ -215,14 +215,21 @@ fn finish(
     missing: Dict,
     threshold: Option<f64>,
 ) -> Dict {
+    let configured = parameters.get_str("home_appliances").is_some();
     aliases(&mut parameters, &DEVICES);
     post.insert("parameters".into(), Value::Dict(parameters));
     if let Some(limit) = threshold {
         post.insert("peak_shaving_threshold_w".into(), limit.into())
     }
-    post.insert("start_hour".into(), (start as i64).into());
+
+    if !configured {
+        post.insert("start_hour".into(), (start as i64).into());
+    }
     if !missing.is_empty() {
         post.insert("missing_forecast_slots".into(), Value::Dict(missing))
+    }
+    if configured {
+        post.insert("start_hour".into(), (start as i64).into());
     }
     for k in ["extra_data", "fitness_history", "fixed_seed"] {
         post.insert(k.into(), Value::None)
@@ -231,15 +238,29 @@ fn finish(
 }
 
 pub(crate) fn hourly_snapshot(body: &Value, post: Dict, prefix: usize) -> Result<Value> {
-    let mut parameters = dict(&json_dump(body)?)?.clone();
+    let Value::Dict(mut submitted) = json_dump(body)? else {
+        return Err(invalid());
+    };
+    let mut parameters = object(
+        [
+            "ems",
+            "pv_battery",
+            "ev",
+            "inverter",
+            "dishwasher",
+            "temperature_forecast",
+            "start_solution",
+        ]
+        .map(|k| (k, submitted.remove(&k.into()).unwrap_or(Value::None))),
+    );
     let n = match get(&post, "ac_charge") {
         Value::List(v) => v.len(),
         _ => return Err(invalid()),
     };
-    if matches!(get(&parameters,"temperature_forecast"),Value::List(v) if v.len()!=n) {
+    if matches!(get(&parameters, "temperature_forecast"), Value::List(v) if v.len() != n) {
         parameters.insert("temperature_forecast".into(), Value::None)
     }
-    if matches!(get(&parameters,"start_solution"),Value::List(v) if v.len()<2) {
+    if matches!(get(&parameters, "start_solution"), Value::List(v) if v.len() < 2) {
         parameters.insert("start_solution".into(), Value::None)
     }
     for key in ["pv_battery", "ev"] {
@@ -352,6 +373,7 @@ pub(crate) fn configured(o: &PlanningOutcome<'_>, compat: Option<&Compatibility>
         "feed_in_tariff".into(),
         floats(&o.result.feed_in_tariff_per_wh),
     );
+    aliases(result, &RESULTS);
     aliases(result, &[("feed_in_tariff", "Feed_in_tariff")]);
     let mut parameters = parameters::configured_parameters(task, compat)?;
     let first = usize::try_from(grid.first).map_err(|_| invalid())?;
@@ -361,6 +383,20 @@ pub(crate) fn configured(o: &PlanningOutcome<'_>, compat: Option<&Compatibility>
         .first()
         .filter(|s| s.peak_shaving)
         .and(p.grid.import_limit_w);
+    if let Some(value) = limit {
+        if !value.is_finite() {
+            return Err(Error::new(
+                "ValidationError",
+                "peak_shaving_threshold_w: Input should be a finite number.",
+            ));
+        }
+        if value < 0.0 {
+            return Err(Error::new(
+                "ValidationError",
+                "peak_shaving_threshold_w: Input should be greater than or equal to 0.",
+            ));
+        }
+    }
     let mut payload = finish(post, parameters, grid.start.n.hour as usize, missing, limit);
     let export = if p.direct_marketing && !task.battery_ids.is_empty() {
         row(&o.plan.battery_export, 0)?
