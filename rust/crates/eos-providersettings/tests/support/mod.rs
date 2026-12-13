@@ -916,6 +916,136 @@ fn power_value(call: &Call) -> Result<Value, Error> {
     Ok(Value::Int(eos_pydantic::value::Int::from_big(power)))
 }
 
+/// A dict of str keys.
+pub fn str_dict(pairs: Vec<(&str, Value)>) -> Value {
+    Value::Dict(Dict::from_str_pairs(
+        pairs
+            .into_iter()
+            .map(|(key, value)| (key.to_owned(), value))
+            .collect(),
+    ))
+}
+
+/// `HouseholdSettings(topology="direct", inputs=[HouseholdInput(key="site", branch="main",
+/// role="site")])` with `value` assigned to `field` of the household (`topology`, `inputs`)
+/// or of its input, as the recorder's `_reused_households` and `unformatted` build it.
+///
+/// # Panics
+///
+/// If the household does not validate or an assignment raises (neither validates on
+/// assignment).
+pub fn household_with(field: &str, value: Value) -> Value {
+    let validate = |name: &str, data: &Value| {
+        model::model_validate(registry().model(name), data, None).expect("valid data")
+    };
+    let mut item = validate(
+        "HouseholdInput",
+        &str_dict(vec![
+            ("key", Value::from("site")),
+            ("branch", Value::from("main")),
+            ("role", Value::from("site")),
+        ]),
+    );
+    let mut household = validate(
+        "HouseholdSettings",
+        &str_dict(vec![
+            ("topology", Value::from("direct")),
+            ("inputs", Value::List(vec![item.clone()])),
+        ]),
+    );
+    if matches!(field, "topology" | "inputs") {
+        model::setattr(&mut household, field, value).expect("no validate_assignment");
+    } else {
+        model::setattr(&mut item, field, value).expect("no validate_assignment");
+        model::setattr(&mut household, "inputs", Value::List(vec![item]))
+            .expect("no validate_assignment");
+    }
+    household
+}
+
+/// `household` validated as `model` does it in `unformatted` of the recorder:
+/// `HouseholdSettings.model_validate(household)` or
+/// `MeasurementCommonSettings(household=household, load_emr_keys=["site"])`.
+pub fn validate_household(model_name: &str, household: Value) -> Result<Value, ModelError> {
+    let data = if model_name == "HouseholdSettings" {
+        household
+    } else {
+        str_dict(vec![
+            ("household", household),
+            ("load_emr_keys", Value::List(vec![Value::from("site")])),
+        ])
+    };
+    model::model_validate(registry().model(model_name), &data, None)
+}
+
+/// Replays `unformatted(model, field, exponent, tuples)`: `10**exponent` in `tuples`
+/// one-tuples, built here as there. A `KeyError` whose argument `repr` cannot write
+/// carries the exception of `repr` after `UNFORMATTED_ARGUMENT` (Python raises it from
+/// `str()` of the `KeyError`): its class and that exception are compared.
+pub fn replay_unformatted(name: &str) -> Result<(), Error> {
+    use eos_providersettings::measurement::household::UNFORMATTED_ARGUMENT;
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let exponent = u32::try_from(call.arg("exponent")?.as_i64()?).expect("an exponent");
+        let mut value = Value::Int(eos_pydantic::value::Int::from_big(
+            num_bigint::BigInt::from(10_u8).pow(exponent),
+        ));
+        for _ in 0..call.arg("tuples")?.as_i64()? {
+            value = Value::Tuple(vec![value]);
+        }
+        let household = household_with(str_arg(call, "field")?, value);
+        let outcome = match validate_household(str_arg(call, "model")?, household) {
+            Ok(_) => Golden::map([("ok", Golden::Bool(true))]),
+            Err(ModelError::Validation(error)) => Golden::map([(
+                "errors",
+                Golden::List(
+                    error
+                        .errors
+                        .iter()
+                        .map(|line| {
+                            Golden::List(vec![
+                                Golden::Str(line.kind.type_name.clone()),
+                                Golden::List(
+                                    line.loc
+                                        .iter()
+                                        .map(|part| Golden::Str(part.to_string()))
+                                        .collect(),
+                                ),
+                                Golden::Str(line.kind.message(error.input_type)),
+                            ])
+                        })
+                        .collect(),
+                ),
+            )]),
+            Err(ModelError::Raised(error)) => {
+                match error.message.strip_prefix(UNFORMATTED_ARGUMENT) {
+                    Some(failure) => {
+                        let (class, message) =
+                            failure.split_once(": ").expect("<class>: <message>");
+                        Golden::map([
+                            ("raised", Golden::Str(error.class.clone())),
+                            (
+                                "str_raises",
+                                Golden::List(vec![
+                                    Golden::Str(class.into()),
+                                    Golden::Str(message.into()),
+                                ]),
+                            ),
+                        ])
+                    }
+                    None => Golden::map([
+                        ("raised", Golden::Str(error.class.clone())),
+                        ("message", Golden::Str(error.message.clone())),
+                    ]),
+                }
+            }
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Replays `validate_power(model, field, exponent, sign)`: `{field: sign * 10**exponent}`.
 pub fn replay_validate_power(name: &str) -> Result<(), Error> {
     let mut report = Report::new();

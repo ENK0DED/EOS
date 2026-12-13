@@ -346,9 +346,17 @@ fn validate_channels(
         for item in py_iter(py_getattr(household, "inputs")?)? {
             let key = py_getattr(&item, "key")?;
             if !keys.iter().any(|known| py_eq(known, key)) {
+                // The `ValueError` of `repr` past 4300 digits is raised in the validator,
+                // so it becomes a `value_error` of its own; other exceptions propagate.
+                let shown = key.try_repr().map_err(|failure| {
+                    if failure.class == "ValueError" {
+                        FnError::Value(failure.message)
+                    } else {
+                        FnError::Other(failure)
+                    }
+                })?;
                 return Err(FnError::Value(format!(
-                    "Unknown household measurement key: {}",
-                    key.try_repr().map_err(FnError::Other)?
+                    "Unknown household measurement key: {shown}"
                 )));
             }
         }

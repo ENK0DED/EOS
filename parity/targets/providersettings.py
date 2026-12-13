@@ -346,6 +346,52 @@ def assign_power(model: str, field: str, exponent: int, sign: int) -> dict[str, 
     return outcome
 
 
+def _unformatted_value(exponent: int, tuples: int) -> Any:
+    """Return ``10**exponent`` in ``tuples`` one-tuples (``exponent`` 0: ``1``)."""
+    value: Any = 10**exponent
+    for _ in range(tuples):
+        value = (value,)
+    return value
+
+
+def unformatted(model: str, field: str, exponent: int, tuples: int) -> dict[str, Any]:
+    """Validate a household whose ``field`` was set to a value ``repr`` cannot write.
+
+    The value is ``10**exponent`` in ``tuples`` one-tuples, built here: ``repr`` raises
+    ``ValueError`` past 4300 digits and ``RecursionError`` for deep tuples, so neither
+    the label nor the golden form can hold it. ``model`` is ``HouseholdSettings``
+    (``model_validate`` of the household) or ``MeasurementCommonSettings`` (the household
+    with ``load_emr_keys=["site"]``). The outcome holds the type, location and message of
+    each line error, or the class of an exception and its ``str()``, or what ``str()``
+    raises (``str(KeyError(x))`` is ``repr(x)``).
+    """
+    item = HouseholdInput.model_validate(_SITE)
+    household = HouseholdSettings(topology="direct", inputs=[item])
+    value = _unformatted_value(exponent, tuples)
+    setattr(household if field == "topology" else item, field, value)
+    try:
+        if model == "HouseholdSettings":
+            HouseholdSettings.model_validate(household)
+        else:
+            MeasurementCommonSettings(household=household, load_emr_keys=["site"])
+    except ValidationError as error:
+        return {
+            "errors": [
+                [line["type"], [str(part) for part in line["loc"]], line["msg"]]
+                for line in error.errors(include_input=False, include_context=False)
+            ]
+        }
+    except Exception as error:  # noqa: BLE001 - the outcome is the exception
+        try:
+            return {"raised": type(error).__name__, "message": str(error)}
+        except Exception as failure:  # noqa: BLE001 - str() of the exception raises
+            return {
+                "raised": type(error).__name__,
+                "str_raises": [type(failure).__name__, str(failure)],
+            }
+    return {"ok": True}
+
+
 def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     """Return the overridden ``model_dump`` and ``model_dump_json`` of a validated model.
 
@@ -1932,6 +1978,26 @@ def _normalize_case() -> Case:
     return case
 
 
+def _unformatted_case() -> Case:
+    """Return the case of household values that ``repr`` cannot write.
+
+    ``10**4400``, the same in a one-tuple, and 1 in 10,000 one-tuples, as key, branch,
+    role and topology.
+    """
+    case = Case(
+        "providersettings/measurement/unformatted",
+        unformatted,
+        "Household fields set to values whose repr raises (past 4300 digits, nested past "
+        "the recursion limit); the class of an exception without a str() is kept.",
+    )
+    for model in ("HouseholdSettings", "MeasurementCommonSettings"):
+        for field in ("key", "branch", "role", "topology"):
+            for exponent, tuples in ((4400, 0), (4400, 1), (0, 10_000)):
+                label = f"{model} {field}=10**{exponent} in {tuples} tuples"
+                case.call(label, model, field, exponent, tuples)
+    return case
+
+
 def _power_cases() -> list[Case]:
     """``resolution_minutes`` set to ints of more than 4300 digits, by their exponent.
 
@@ -2068,6 +2134,7 @@ def record() -> list[Case]:
             _pv_field_values,
         ),
         *_power_cases(),
+        _unformatted_case(),
         _normalize_case(),
         *_step_cases(
             "prediction",

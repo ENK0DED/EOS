@@ -83,6 +83,11 @@ pub fn household_settings(input: &Arc<ModelClass>) -> Arc<ModelClass> {
     .build()
 }
 
+/// The start of the message of a `KeyError` whose argument `repr` cannot write: the class
+/// and message of the exception `repr` raised follow (`<class>: <message>`). Python keeps
+/// the `KeyError`; only `str()` of it, which is `repr` of the argument, raises.
+pub const UNFORMATTED_ARGUMENT: &str = "the argument cannot be formatted: ";
+
 /// A Python exception of the validators, which leaves the validation as it is.
 fn py_error(class: &str, message: String) -> FnError {
     FnError::Other(PyErrorValue {
@@ -311,10 +316,16 @@ fn validate_topology(instance: &Value) -> Result<(), FnError> {
     } else if py_eq(topology, &Value::from("hybrid_ac")) {
         &["grid", "inverter", "pv"]
     } else {
-        return Err(py_error(
-            "KeyError",
-            topology.try_repr().map_err(FnError::Other)?,
-        ));
+        // `str(KeyError(topology))` is `repr(topology)`, which can raise (past 4300 digits,
+        // nested past the recursion limit): the `KeyError` stays, with the exception of
+        // `repr` after `UNFORMATTED_ARGUMENT`.
+        let message = topology.try_repr().unwrap_or_else(|failure| {
+            format!(
+                "{UNFORMATTED_ARGUMENT}{}: {}",
+                failure.class, failure.message
+            )
+        });
+        return Err(py_error("KeyError", message));
     };
     let mut required = vec![if py_eq(topology, &Value::from("direct")) {
         "site"

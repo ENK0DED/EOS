@@ -41,3 +41,8 @@ fn record_attributes_of_the_stand_in_match_data_record() -> Result<(), Error> {
 fn record_attributes_once_config_and_ems_are_initialized() -> Result<(), Error> {
     support::replay_initialized_record_attributes("providersettings/initialized_record_attributes")
 }
+
+#[test]
+fn household_values_that_repr_cannot_write() -> Result<(), Error> {
+    support::replay_unformatted("providersettings/measurement/unformatted")
+}

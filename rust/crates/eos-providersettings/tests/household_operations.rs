@@ -8,57 +8,12 @@
 mod common;
 mod support;
 
-use eos_pydantic::model::{self, Error as ModelError};
-use eos_pydantic::value::{Dict, Value};
+use eos_providersettings::measurement::household::UNFORMATTED_ARGUMENT;
+use eos_pydantic::model::Error as ModelError;
+use eos_pydantic::value::Value;
 
 /// The stack of a thread the tests run the validation on: 2 MiB, Rust's default.
 const STACK: usize = 2 << 20;
-
-/// A dict of str keys.
-fn dict(pairs: Vec<(&str, Value)>) -> Value {
-    Value::Dict(Dict::from_str_pairs(
-        pairs
-            .into_iter()
-            .map(|(key, value)| (key.to_owned(), value))
-            .collect(),
-    ))
-}
-
-/// `model.model_validate(data)` of a class of the registry.
-fn validate(name: &str, data: &Value) -> Result<Value, ModelError> {
-    model::model_validate(support::registry().model(name), data, None)
-}
-
-/// `HouseholdSettings(topology="direct", inputs=[HouseholdInput(key="site", branch="main",
-/// role="site")])` with `value` assigned to `field` of the household (`topology`, `inputs`)
-/// or of its input.
-fn household_with(field: &str, value: Value) -> Value {
-    let mut item = validate(
-        "HouseholdInput",
-        &dict(vec![
-            ("key", Value::from("site")),
-            ("branch", Value::from("main")),
-            ("role", Value::from("site")),
-        ]),
-    )
-    .expect("a valid input");
-    let mut household = validate(
-        "HouseholdSettings",
-        &dict(vec![
-            ("topology", Value::from("direct")),
-            ("inputs", Value::List(vec![item.clone()])),
-        ]),
-    )
-    .expect("a valid household");
-    if matches!(field, "topology" | "inputs") {
-        model::setattr(&mut household, field, value).expect("no validate_assignment");
-    } else {
-        model::setattr(&mut item, field, value).expect("no validate_assignment");
-        model::setattr(&mut household, "inputs", Value::List(vec![item]))
-            .expect("no validate_assignment");
-    }
-    household
-}
 
 /// The outcome as the probes of the reference print it: `ok`, `ValidationError <first
 /// message>` or `<class> <message>`.
@@ -75,17 +30,16 @@ fn outcome(result: &Result<Value, ModelError>) -> String {
 
 /// `H` and `M` of the household with `value` assigned to `field`.
 fn outcomes(field: &str, value: Value) -> (String, String) {
-    let household = household_with(field, value);
-    let measurement = validate(
-        "MeasurementCommonSettings",
-        &dict(vec![
-            ("household", household.clone()),
-            ("load_emr_keys", Value::List(vec![Value::from("site")])),
-        ]),
-    );
+    let household = support::household_with(field, value);
     (
-        outcome(&validate("HouseholdSettings", &household)),
-        outcome(&measurement),
+        outcome(&support::validate_household(
+            "HouseholdSettings",
+            household.clone(),
+        )),
+        outcome(&support::validate_household(
+            "MeasurementCommonSettings",
+            household,
+        )),
     )
 }
 
@@ -111,10 +65,13 @@ fn on_small_stack(body: impl FnOnce() + Send + 'static) {
 const MISMATCH: &str = "ValidationError Value error, Inputs do not match the selected AC topology.";
 const REPR_DEPTH: &str =
     "RecursionError maximum recursion depth exceeded while getting the repr of an object";
+const REPR_DEPTH_ERROR: &str =
+    "RecursionError: maximum recursion depth exceeded while getting the repr of an object";
 
 /// Keys, branches, roles and topologies of 15,000 and 30,000 nested tuples are hashed
 /// without the stack of the thread: the reference accepts the key and the branch, finds no
-/// allowed role, and fails the lookup of the topology. `MeasurementCommonSettings` writes
+/// allowed role, and fails the lookup of the topology with a `KeyError` whose `str()`
+/// raises. `MeasurementCommonSettings` writes
 /// the unknown key with `repr`, which raises `RecursionError`.
 #[test]
 fn nested_tuples_as_household_values() {
@@ -135,10 +92,12 @@ fn nested_tuples_as_household_values() {
                 (MISMATCH.to_owned(), MISMATCH.to_owned()),
                 "role at {depth}"
             );
-            let (direct, measurement) = outcomes("topology", nested(depth));
-            assert!(direct.starts_with("KeyError") || direct.starts_with("RecursionError"));
-            assert!(
-                measurement.starts_with("KeyError") || measurement.starts_with("RecursionError")
+            // `KeyError(topology)`, whose `str()` (the `repr` of the tuple) raises.
+            let lookup = format!("KeyError {UNFORMATTED_ARGUMENT}{REPR_DEPTH_ERROR}");
+            assert_eq!(
+                outcomes("topology", nested(depth)),
+                (lookup.clone(), lookup),
+                "topology at {depth}"
             );
         }
     });
