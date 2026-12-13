@@ -1285,6 +1285,525 @@
    ]
   },
   {
+   "label": "fresh NaNs: every call misses, and no per-key lock stays behind",
+   "args": {
+    "ops": [
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 0
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 1
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 2
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 3
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 4
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 5
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 6
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 7
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 8
+       }
+      ],
+      {}
+     ],
+     [
+      "call",
+      "mem_echo",
+      [
+       {
+        "nan": 9
+       }
+      ],
+      {}
+     ],
+     ["locks", "mem_echo"],
+     ["clear"],
+     ["locks", "mem_echo"],
+     ["len"]
+    ]
+   },
+   "result": [
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 1,
+      "hit_count": 0,
+      "miss_count": 1,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 2,
+      "hit_count": 0,
+      "miss_count": 2,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 3,
+      "hit_count": 0,
+      "miss_count": 3,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 4,
+      "hit_count": 0,
+      "miss_count": 4,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 5,
+      "hit_count": 0,
+      "miss_count": 5,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 6,
+      "hit_count": 0,
+      "miss_count": 6,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 7,
+      "hit_count": 0,
+      "miss_count": 7,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 8,
+      "hit_count": 0,
+      "miss_count": 8,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 9,
+      "hit_count": 0,
+      "miss_count": 9,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": [
+      "echo",
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      [],
+      {}
+     ],
+     "body": [
+      [
+       "mem_echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     ],
+     "state": {
+      "len": 10,
+      "hit_count": 0,
+      "miss_count": 10,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": 0,
+     "body": [],
+     "state": {
+      "len": 10,
+      "hit_count": 0,
+      "miss_count": 10,
+      "last_event": 1,
+      "last_key": {
+       "tuple": [
+        ["function", "mem_echo"],
+        {"$f64": "7ff8000000000000", "repr": "nan"}
+       ]
+      },
+      "last_value": [
+       "echo",
+       {"$f64": "7ff8000000000000", "repr": "nan"},
+       [],
+       {}
+      ],
+      "generation": 0
+     },
+     "logs": []
+    },
+    {
+     "result": null,
+     "body": [],
+     "state": {
+      "len": 0,
+      "hit_count": 0,
+      "miss_count": 0,
+      "last_event": null,
+      "last_key": null,
+      "last_value": null,
+      "generation": 1
+     },
+     "logs": []
+    },
+    {
+     "result": 0,
+     "body": [],
+     "state": {
+      "len": 0,
+      "hit_count": 0,
+      "miss_count": 0,
+      "last_event": null,
+      "last_key": null,
+      "last_value": null,
+      "generation": 1
+     },
+     "logs": []
+    },
+    {
+     "result": 0,
+     "body": [],
+     "state": {
+      "len": 0,
+      "hit_count": 0,
+      "miss_count": 0,
+      "last_event": null,
+      "last_key": null,
+      "last_value": null,
+      "generation": 1
+     },
+     "logs": []
+    }
+   ]
+  },
+  {
    "label": "NaN: a new object misses, the same object hits",
    "args": {
     "ops": [

@@ -261,6 +261,12 @@ impl CachedFunction {
         &self.func
     }
 
+    /// `len(locks)` of cachebox's wrapper: the per-key locks it holds now.
+    #[must_use]
+    pub fn key_locks(&self) -> usize {
+        lock(&self.locks).0.len()
+    }
+
     /// The hits and misses of this function (`cache_info()`).
     #[must_use]
     pub fn cache_info(&self) -> (i64, i64) {
@@ -328,7 +334,11 @@ impl CachedFunction {
             let _held = key_lock.enter();
             let outcome = self.compute(registry, &key, hash, &key_lock, args, &kwargs, body);
             if key_lock.waiters() == 0 {
-                lock(&self.locks).remove(&key, hash)?;
+                // `locks.pop(key, None)` finds the key by identity: the entry of this
+                // lock, also for a key that equals nothing (a NaN).
+                lock(&self.locks)
+                    .0
+                    .retain(|(_, _, held)| !Arc::ptr_eq(held, &key_lock));
             }
             outcome?
         };

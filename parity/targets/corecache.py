@@ -184,9 +184,16 @@ def _object_number(obj: Any) -> int:
     return len(_OBJECTS) - 1
 
 
+def _wrapper_variable(func: Any, name: str) -> Any:
+    """A variable of the closure of cachebox's ``_wrapped`` (``locks``, ``hits``, ...)."""
+    return func.__closure__[func.__code__.co_freevars.index(name)].cell_contents
+
+
 def _memory_operation(op: list[Any]) -> Any:
     kind = op[0]
     store_cls = CacheEnergyManagementStore
+    if kind == "locks":
+        return len(_wrapper_variable(FUNCTIONS[op[1]], "locks"))
     if kind == "call":
         return _encode(FUNCTIONS[op[1]](*_decode(op[2]), **_decode(op[3])))
     if kind == "calls":
@@ -286,6 +293,16 @@ def _memory_case() -> Case:
             _call("mem_echo", 1, {"tuple": []}),
             _call("mem_echo", 1, "a", 1),
             ["keys"],
+        ],
+    )
+    case.call(
+        "fresh NaNs: every call misses, and no per-key lock stays behind",
+        [
+            *[_call("mem_echo", {"nan": n}) for n in range(10)],
+            ["locks", "mem_echo"],
+            ["clear"],
+            ["locks", "mem_echo"],
+            ["len"],
         ],
     )
     case.call(

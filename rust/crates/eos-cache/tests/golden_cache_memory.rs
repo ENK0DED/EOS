@@ -292,6 +292,9 @@ impl Script {
                 let value = self.decode(&op[2])?;
                 CacheEnergyManagementStore::setitem(&r, key, value).map(|()| Value::Null)
             }
+            "locks" => Ok(Value::Int(
+                i64::try_from(self.function(op[1].as_str()?)?.key_locks()).unwrap_or(-1),
+            )),
             "len" => Ok(Value::Int(
                 i64::try_from(CacheEnergyManagementStore::len(&r)).unwrap_or(-1),
             )),
@@ -378,6 +381,47 @@ fn float_nan_is_a_new_object_every_time() {
         (state.miss_count, state.hit_count, state.cache.len()),
         (2, 0, 2)
     );
+}
+
+/// `locks.pop(key, None)` of cachebox finds the key by identity; a `Value::Float` NaN
+/// equals nothing, so the port retires the lock it made itself. Ten fresh NaNs leave as
+/// many locks as the recorded script does (none), with real NaNs instead of the script's
+/// stand-ins.
+#[test]
+fn fresh_float_nans_leave_no_locks() -> Result<(), Error> {
+    let case = Case::load("core/cache/memory/run_memory_script")?;
+    let call = case
+        .calls
+        .iter()
+        .find(|c| c.label.starts_with("fresh NaNs"))
+        .ok_or_else(|| bad("no fresh NaN script"))?;
+    let locks: Vec<i64> = call
+        .result()
+        .ok_or_else(|| bad("no result"))?
+        .as_list()?
+        .iter()
+        .zip(call.arg("ops")?.as_list()?)
+        .filter(|(_, op)| {
+            op.as_list()
+                .ok()
+                .and_then(|o| o.first())
+                .and_then(|k| k.as_str().ok())
+                == Some("locks")
+        })
+        .map(|(outcome, _)| outcome.get("result")?.as_i64())
+        .collect::<Result<_, _>>()?;
+    let registry = Registry::new();
+    let decorated = cache_energy_management(&registry, "f").map_err(|e| bad(e.message))?;
+    for _ in 0..10 {
+        decorated
+            .call(&registry, &[Py::Float(f64::NAN)], &[], |_, _| Ok(Py::None))
+            .map_err(|e| bad(e.message))?;
+    }
+    let after_calls = i64::try_from(decorated.key_locks()).unwrap_or(-1);
+    CacheEnergyManagementStore::clear(&registry);
+    let after_clear = i64::try_from(decorated.key_locks()).unwrap_or(-1);
+    assert_eq!(vec![after_calls, after_clear], locks);
+    Ok(())
 }
 
 /// Threads that miss one key at once: the body runs once (`_cached_wrapper` of
