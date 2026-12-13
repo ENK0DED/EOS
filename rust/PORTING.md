@@ -11830,6 +11830,14 @@ the installed EOS data, and `WATTWERK_WEB_ROOT` selects the production build.
 An empty web root disables the dashboard. The development defaults use the
 reference package and the local web build.
 
+The initial retention tick takes elapsed seconds from Linux `/proc/uptime`.
+This includes pre-launch suspend time, unlike Python's monotonic clock. If
+procfs is unavailable, the first interval starts at process launch. Subsequent
+elapsed time comes from Rust's monotonic clock. Run the server as the configured
+`server.run_as_user` account. The process refuses a different account. The
+container wrapper handles changing user. The CLI accepts `--reload` for settings
+compatibility but the native executable has no Python source watcher.
+
 The registry and measurements share `eos_server::admin::Stores`. Loading
 starts with the cache, then measurements, then predictions. Saving reverses
 this order. The database save endpoint explicitly stores measurements first.

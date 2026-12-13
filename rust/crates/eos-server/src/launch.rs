@@ -140,9 +140,12 @@ async fn serve(args: CliArgs, offline: bool) -> io::Result<Exit> {
     {
         app.insert_front(parity::control_routes(pins).map_err(|e| fail(e.0))?);
     }
+    // The first tick compares system uptime with each configured interval.
+    // Once started, use the monotonic clock exclusively for elapsed time.
+    let uptime = std::fs::read_to_string("/proc/uptime").unwrap_or_default();
+    let offset = initial_seconds(&uptime);
     let origin = Instant::now();
-    // The manager's initial last_run is zero on Python's system monotonic clock.
-    let clock = Arc::new(move || 1e12 + origin.elapsed().as_secs_f64());
+    let clock = Arc::new(move || offset + origin.elapsed().as_secs_f64());
     let started = lifespan::startup(&life, clock, log, pins.as_ref())
         .await
         .map_err(|e| fail(e.str()))?;
@@ -182,4 +185,20 @@ fn check_account(user: &str) -> io::Result<()> {
     Err(fail(
         "Start Wattwerk under the configured server.run_as_user account",
     ))
+}
+
+fn initial_seconds(uptime: &str) -> f64 {
+    uptime
+        .split_whitespace()
+        .next()
+        .and_then(|v| v.parse::<f64>().ok())
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .unwrap_or_default()
+}
+
+#[test]
+fn first_tick_uses_system_uptime_and_ignores_idle_seconds() {
+    assert_eq!(initial_seconds("7.50 342.01\n"), 7.5);
+    assert_eq!(initial_seconds(""), 0.0);
+    assert_eq!(initial_seconds("NaN"), 0.0);
 }
