@@ -417,6 +417,12 @@ TARGETS = {
             "pydantic's JSON Schema of the declarations of eos-pydantic part 2",
         ),
         Target(
+            "pydantic_schema_fieldinfo",
+            "pydanticschema/fieldinfo",
+            "parity.targets.pydanticschemafieldinfo",
+            "pydantic's JSON Schema of a Field(...) inside Annotated, and of union members",
+        ),
+        Target(
             "pydantic_time",
             "pydantic/time",
             "parity.targets.pydantictime",

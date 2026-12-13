@@ -1,0 +1,88 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydanticschema/fieldinfo/model_json_schema",
+ "function": "parity.targets.pydanticschemafieldinfo:model_json_schema",
+ "description": "model_json_schema of each model in both modes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Top validation",
+   "args": {
+    "model": "Top",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"v\": {\"title\": \"V\", \"type\": \"integer\"}}, \"required\": [\"v\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"X\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"b\": {\"description\": \"B\", \"e\": 1, \"f\": 2, \"maximum\": 5, \"minimum\": 1, \"title\": \"A\", \"type\": \"integer\"}, \"c\": {\"description\": \"C2\", \"examples\": [0], \"minimum\": 0, \"title\": \"C1\", \"type\": \"integer\"}, \"dep\": {\"default\": 1, \"deprecated\": true, \"maximum\": 9, \"title\": \"Dep\", \"type\": \"integer\"}, \"m\": {\"$ref\": \"#/$defs/Inner\", \"description\": \"nested\"}}, \"required\": [\"b\", \"c\", \"m\"], \"title\": \"Top\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Top serialization",
+   "args": {
+    "model": "Top",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"v\": {\"title\": \"V\", \"type\": \"integer\"}}, \"required\": [\"v\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"X\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"b\": {\"description\": \"B\", \"e\": 1, \"f\": 2, \"maximum\": 5, \"minimum\": 1, \"title\": \"A\", \"type\": \"integer\"}, \"c\": {\"description\": \"C2\", \"examples\": [0], \"minimum\": 0, \"title\": \"C1\", \"type\": \"integer\"}, \"dep\": {\"default\": 1, \"deprecated\": true, \"maximum\": 9, \"title\": \"Dep\", \"type\": \"integer\"}, \"m\": {\"$ref\": \"#/$defs/Inner\", \"description\": \"nested\"}}, \"required\": [\"b\", \"c\", \"m\"], \"title\": \"Top\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Below validation",
+   "args": {
+    "model": "Below",
+    "mode": "validation"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"v\": {\"title\": \"V\", \"type\": \"integer\"}}, \"required\": [\"v\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"xs\": {\"items\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"title\": \"Xs\", \"type\": \"array\"}, \"d\": {\"additionalProperties\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"type\": \"integer\"}, \"title\": \"D\", \"type\": \"object\"}, \"o\": {\"anyOf\": [{\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"O\"}, \"u\": {\"anyOf\": [{\"title\": \"I\", \"type\": \"integer\"}, {\"title\": \"S\", \"type\": \"string\"}], \"title\": \"U\"}, \"ms\": {\"items\": {\"$ref\": \"#/$defs/Inner\", \"description\": \"nested\", \"title\": \"N\"}, \"title\": \"Ms\", \"type\": \"array\"}, \"dep\": {\"default\": [], \"items\": {\"deprecated\": true, \"type\": \"integer\"}, \"title\": \"Dep\", \"type\": \"array\"}, \"two\": {\"items\": {\"description\": \"W2\", \"maximum\": 3, \"minimum\": 1, \"title\": \"W\", \"type\": \"integer\"}, \"title\": \"Two\", \"type\": \"array\"}, \"defaults\": {\"default\": [], \"items\": {\"default\": 2, \"type\": \"integer\"}, \"title\": \"Defaults\", \"type\": \"array\"}}, \"required\": [\"xs\", \"d\", \"u\", \"ms\", \"two\"], \"title\": \"Below\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  },
+  {
+   "label": "Below serialization",
+   "args": {
+    "model": "Below",
+    "mode": "serialization"
+   },
+   "result": {
+    "schema": "{\"$defs\": {\"Inner\": {\"description\": \"An inner model.\", \"properties\": {\"v\": {\"title\": \"V\", \"type\": \"integer\"}}, \"required\": [\"v\"], \"title\": \"Inner\", \"type\": \"object\"}}, \"properties\": {\"xs\": {\"items\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, \"title\": \"Xs\", \"type\": \"array\"}, \"d\": {\"additionalProperties\": {\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"type\": \"integer\"}, \"title\": \"D\", \"type\": \"object\"}, \"o\": {\"anyOf\": [{\"default\": 3, \"description\": \"D\", \"examples\": [1], \"k\": 1, \"minimum\": 1, \"title\": \"T\", \"type\": \"integer\"}, {\"type\": \"null\"}], \"default\": null, \"title\": \"O\"}, \"u\": {\"anyOf\": [{\"title\": \"I\", \"type\": \"integer\"}, {\"title\": \"S\", \"type\": \"string\"}], \"title\": \"U\"}, \"ms\": {\"items\": {\"$ref\": \"#/$defs/Inner\", \"description\": \"nested\", \"title\": \"N\"}, \"title\": \"Ms\", \"type\": \"array\"}, \"dep\": {\"default\": [], \"items\": {\"deprecated\": true, \"type\": \"integer\"}, \"title\": \"Dep\", \"type\": \"array\"}, \"two\": {\"items\": {\"description\": \"W2\", \"maximum\": 3, \"minimum\": 1, \"title\": \"W\", \"type\": \"integer\"}, \"title\": \"Two\", \"type\": \"array\"}, \"defaults\": {\"default\": [], \"items\": {\"default\": 2, \"type\": \"integer\"}, \"title\": \"Defaults\", \"type\": \"array\"}}, \"required\": [\"xs\", \"d\", \"u\", \"ms\", \"two\"], \"title\": \"Below\", \"type\": \"object\"}",
+    "warnings": []
+   }
+  }
+ ]
+}
