@@ -64,6 +64,14 @@ impl eos_numeric::PyException for Raised {
     }
 }
 
+/// A `ValidationError` as a recorded raise compares it: its class and `str()`.
+pub fn raised_validation(error: &eos_pydantic::errors::ValidationError) -> Raised {
+    Raised {
+        class: "ValidationError",
+        message: error.to_string(),
+    }
+}
+
 fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
     let class = match error.class.as_str() {
         "ValueError" => "ValueError",

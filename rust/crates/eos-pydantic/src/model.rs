@@ -221,14 +221,24 @@ fn fn_error(error: crate::validate::FnError, input: &Value) -> ValError {
 
 /// `ModelValidator.validate`: an instance as it is, anything else through the fields.
 fn model_core(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Value> {
+    // An instance of the generic origin of a parametrized class (`Base` where `Base[Rec]` is
+    // expected) is revalidated whatever `revalidate_instances` says.
+    let of_origin = |model: &ModelInstance| {
+        !model.class.inherits(class)
+            && class
+                .generic_origin
+                .as_ref()
+                .is_some_and(|origin| model.class.inherits(origin))
+    };
     if let Input::Py(Value::Model(model)) = input
-        && model.class.inherits(class)
+        && (model.class.inherits(class) || of_origin(model))
     {
-        let revalidate = match class.config.revalidate_instances {
-            Revalidate::Never => false,
-            Revalidate::Always => true,
-            Revalidate::SubclassInstances => !Arc::ptr_eq(&model.class, class),
-        };
+        let revalidate = of_origin(model)
+            || match class.config.revalidate_instances {
+                Revalidate::Never => false,
+                Revalidate::Always => true,
+                Revalidate::SubclassInstances => !Arc::ptr_eq(&model.class, class),
+            };
         if !revalidate {
             return Ok(Value::Model(model.clone()));
         }
@@ -937,11 +947,32 @@ fn no_such_attribute(name: &str, value: &Value) -> ValError {
 ///
 /// # Errors
 ///
-/// What a default factory or a private attribute's factory raises.
+/// What a default factory or a private attribute's factory raises, and the `TypeError` of a
+/// root model's call without `root` or with another keyword.
 pub fn model_construct(
     class: &Arc<ModelClass>,
     values: Vec<(String, Value)>,
 ) -> Result<Value, PyErrorValue> {
+    // `RootModel.model_construct(cls, root, _fields_set=None)`: `root` is a required
+    // argument, also where the root has a default, and the only keyword it takes.
+    if class.root {
+        if let Some((name, _)) = values.iter().find(|(name, _)| name != "root") {
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: format!(
+                    "RootModel.model_construct() got an unexpected keyword argument '{name}'"
+                ),
+            });
+        }
+        if values.is_empty() {
+            return Err(PyErrorValue {
+                class: "TypeError".into(),
+                message: "RootModel.model_construct() missing 1 required positional argument: \
+                          'root'"
+                    .into(),
+            });
+        }
+    }
     let mut values = values;
     let mut take = |key: &str| {
         values

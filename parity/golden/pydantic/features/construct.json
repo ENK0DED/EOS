@@ -599,6 +599,107 @@
     "type": "OSError",
     "message": "no random source"
    }
+  },
+  {
+   "label": "Numbers {'root': [1, 'x']}",
+   "args": {
+    "model": "Numbers",
+    "values": {
+     "root": ["list", 1, "x"]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "Numbers(root=[1, 'x'])"
+    },
+    "fields_set": ["root"],
+    "value": [
+     "model",
+     "Numbers",
+     {
+      "root": ["list", 1, "x"]
+     },
+     ["root"],
+     null
+    ],
+    "dump": {
+     "ok": ["list", 1, "x"]
+    },
+    "dump_json_mode": {
+     "ok": ["list", 1, "x"]
+    },
+    "dump_json": {
+     "ok": "[1,\"x\"]"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "Numbers {}",
+   "args": {
+    "model": "Numbers",
+    "values": {}
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "RootModel.model_construct() missing 1 required positional argument: 'root'"
+   }
+  },
+  {
+   "label": "Series {'root': {'a': [1]}}",
+   "args": {
+    "model": "Series",
+    "values": {
+     "root": {
+      "a": ["list", 1]
+     }
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "Series(root={'a': [1]})"
+    },
+    "fields_set": ["root"],
+    "value": [
+     "model",
+     "Series",
+     {
+      "root": {
+       "a": ["list", 1]
+      }
+     },
+     ["root"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "a": ["list", 1]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "a": ["list", 1]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"a\":[1]}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "Numbers {'root': [1], 'x': 2}",
+   "args": {
+    "model": "Numbers",
+    "values": {
+     "root": ["list", 1],
+     "x": 2
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "RootModel.model_construct() got an unexpected keyword argument 'x'"
+   }
   }
  ]
 }

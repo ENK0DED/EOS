@@ -131,6 +131,49 @@
     }
    },
    "result": false
+  },
+  {
+   "label": "Numbers [1, 2] [1, 2]",
+   "args": {
+    "model": "Numbers",
+    "first": ["list", 1, 2],
+    "second": ["list", 1, 2]
+   },
+   "result": true
+  },
+  {
+   "label": "Numbers [1] [2]",
+   "args": {
+    "model": "Numbers",
+    "first": ["list", 1],
+    "second": ["list", 2]
+   },
+   "result": false
+  },
+  {
+   "label": "Numbers [1] ['1']",
+   "args": {
+    "model": "Numbers",
+    "first": ["list", 1],
+    "second": ["list", "1"]
+   },
+   "result": true
+  },
+  {
+   "label": "Series {'a': [1]} {'a': [1.0]}",
+   "args": {
+    "model": "Series",
+    "first": {
+     "a": ["list", 1]
+    },
+    "second": {
+     "a": [
+      "list",
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   },
+   "result": true
   }
  ]
 }

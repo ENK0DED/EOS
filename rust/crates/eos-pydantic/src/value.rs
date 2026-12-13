@@ -790,7 +790,11 @@ pub fn try_model_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErro
         Ok(true)
     }
     let empty: Vec<(String, Value)> = Vec::new();
-    if !Arc::ptr_eq(&x.class, &y.class) {
+    // `BaseModel.__eq__` compares the generic origin of a parametrized class.
+    let origin = |class: &Arc<crate::schema::ModelClass>| {
+        Arc::as_ptr(class.generic_origin.as_ref().unwrap_or(class))
+    };
+    if !std::ptr::eq(origin(&x.class), origin(&y.class)) {
         return Ok(false);
     }
     let private = match (&x.private, &y.private) {

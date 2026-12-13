@@ -4468,7 +4468,8 @@ validators after 50 and before 21 (on several fields and on `'*'`), model valida
 after 46 and before 7, `computed_field` 96, `field_serializer` 1; config `extra='forbid'`
 30, `'ignore'` 3, `frozen` 6, `populate_by_name` 6, `allow_inf_nan=False` 5,
 `use_enum_values` and `validate_assignment` (the mixin). Outside the scope: 114 fields of
-dates and durations, the 3 `BaseSettings` classes, 31 generic models, the mixin of
+dates and durations, the 3 `BaseSettings` classes, 31 generic models (since ported, see
+**Generic models** below), the mixin of
 `core/pydantic.py` with its overrides of `model_dump`, `__hash__` and others, and
 `RootModel` and pandas types of the date-indexed data.
 
@@ -4675,6 +4676,24 @@ that was made to the port, and the first call that then failed.
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares
   no property setter (`git grep -n '\.setter' src/akkudoktoreos`). Case `assign`
   (`AssignComputed`, `NeedsField`, `FrozenComputed`).
+- **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
+  `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
+  the variable is unbound, as its bound when it has one, and as the union of its
+  constraints; it always dumps by inference (pydantic builds `any_schema` for the
+  serializer), so an instance of a subclass of the bound dumps all its own fields. The
+  parametrized class `Base[Rec]` is declared as its own class with `generic_of(&base)`:
+  its name and qualname are "Base[Rec]", it is a subclass of `Base`, equality compares
+  the generic origin (`Base() == Base[Rec]()` is true, a subclass `X(Base[Rec])` is a
+  class of its own and not equal), and an instance of the origin given to a `Base[Rec]`
+  field is validated again whatever `revalidate_instances` says. Cases
+  `pydantic/features/generic/validate`, `generic/generic_class` and
+  `generic/equal_across` (`Windows`, `ValueWindows`, `Pair`, `GenericFields`).
+- **`RootModel`**: errors are located without `root`, the dumps return the root, and
+  `model_construct` takes `root` as a required argument, also where it has a default:
+  without it `TypeError` "RootModel.model_construct() missing 1 required positional
+  argument: 'root'", with another keyword "RootModel.model_construct() got an unexpected
+  keyword argument 'x'". Cases `pydantic/features/root/validate`, `construct` and `equal`
+  (`Numbers`, `Series`).
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`. `repr` and `str` fetch every computed field with `repr` before they write
   a field's repr (`BaseModel.__repr_args__` builds the computed list first), so a
@@ -4775,8 +4794,11 @@ that was made to the port, and the first call that then failed.
   `core/pydantic.py`, the config package and FastAPI: other work packages. They plug in
   through `ExtType`, `ExtObject` and `CustomValidator`, which `Path`, `UUID` and the
   stand-ins of the hooks prove.
-- Generic models (`TypeVar`), recursive models, `RootModel` beyond a root field,
-  `from_attributes`, `strict` per call except `model_validate(strict=True)`,
+- Defaults of type variables (PEP 696), generic models over several variables that
+  pydantic parametrizes on its own (`Base[int]` of a model that is generic over a
+  variable of its base): no `TypeVar` of EOS has a default or constraints, and every
+  generic class has one variable (`git grep -nE 'TypeVar\(|Generic\[' src/akkudoktoreos`).
+- Recursive models, `from_attributes`, `strict` per call except `model_validate(strict=True)`,
   `model_validate_json(strict=True)` and the adapter's, validation
   context, JSON schema generation, `__get_pydantic_json_schema__`: no date-free model of
   EOS in the scope needs them.

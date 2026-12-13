@@ -72,6 +72,54 @@ pub enum Type {
     Annotated(Box<Type>, Vec<Meta>),
     /// A type of another crate.
     Ext(Arc<dyn ExtType>),
+    /// A type variable of a generic class that the class leaves open (`T` of
+    /// `class Base(BaseModel, Generic[T])`).
+    TypeVar(Arc<TypeVar>),
+}
+
+/// `TypeVar(name, *constraints, bound=bound)` where a generic class leaves it open
+/// (`_unsubstituted_typevar_schema`): validated as its bound, as the union of its
+/// constraints, or as `Any`, and dumped by inference in each case.
+#[derive(Clone)]
+pub struct TypeVar {
+    /// The name (`__name__`).
+    pub name: String,
+    /// `bound=`.
+    pub bound: Option<Type>,
+    /// The constraints.
+    pub constraints: Vec<Type>,
+}
+
+impl TypeVar {
+    /// `TypeVar(name)`: validated as `Any`.
+    #[must_use]
+    pub fn unbound(name: &str) -> Type {
+        Type::TypeVar(Arc::new(Self {
+            name: name.to_owned(),
+            bound: None,
+            constraints: Vec::new(),
+        }))
+    }
+
+    /// `TypeVar(name, bound=bound)`: validated as `bound`.
+    #[must_use]
+    pub fn bound(name: &str, bound: Type) -> Type {
+        Type::TypeVar(Arc::new(Self {
+            name: name.to_owned(),
+            bound: Some(bound),
+            constraints: Vec::new(),
+        }))
+    }
+
+    /// `TypeVar(name, *constraints)`: validated as `Union[*constraints]`.
+    #[must_use]
+    pub fn constrained(name: &str, constraints: Vec<Type>) -> Type {
+        Type::TypeVar(Arc::new(Self {
+            name: name.to_owned(),
+            bound: None,
+            constraints,
+        }))
+    }
 }
 
 impl Type {
@@ -160,6 +208,7 @@ impl Type {
                     .join(", ")
             ),
             Self::Ext(ext) => ext.name().to_owned(),
+            Self::TypeVar(var) => var.name.clone(),
         }
     }
 }
@@ -931,6 +980,9 @@ pub struct ModelClass {
     pub field_serializers: Vec<FieldSerializer>,
     /// The private attributes and their default factories.
     pub private: Vec<(String, FactoryFn)>,
+    /// The generic class this class parametrizes (`Base` of `Base[Rec]`): `==` compares
+    /// instances by it, and validation revalidates an instance of it.
+    pub generic_origin: Option<Arc<ModelClass>>,
 }
 
 impl fmt::Debug for ModelClass {
@@ -974,6 +1026,7 @@ pub struct ModelBuilder {
     computed: Vec<ComputedField>,
     field_serializers: Vec<FieldSerializer>,
     private: Vec<(String, FactoryFn)>,
+    generic_origin: Option<Arc<ModelClass>>,
 }
 
 impl ModelBuilder {
@@ -994,6 +1047,7 @@ impl ModelBuilder {
             computed: Vec::new(),
             field_serializers: Vec::new(),
             private: Vec::new(),
+            generic_origin: None,
         }
     }
 
@@ -1012,6 +1066,17 @@ impl ModelBuilder {
     #[must_use]
     pub fn subclass_of(mut self, base: &Arc<ModelClass>) -> Self {
         self.bases.push(Arc::clone(base));
+        self
+    }
+
+    /// `Base[Rec]`, the parametrized class of the generic class `origin`: a subclass of it
+    /// (`isinstance`), equal to an instance of it with the same state, and revalidating an
+    /// instance of it where this class is expected. Name it as pydantic does
+    /// (`ModelBuilder::new("Base[Rec]")`) and declare its fields with the variables replaced.
+    #[must_use]
+    pub fn generic_of(mut self, origin: &Arc<ModelClass>) -> Self {
+        self.bases.push(Arc::clone(origin));
+        self.generic_origin = Some(Arc::clone(origin));
         self
     }
 
@@ -1264,6 +1329,7 @@ impl ModelBuilder {
             computed: self.computed,
             field_serializers: self.field_serializers,
             private: self.private,
+            generic_origin: self.generic_origin,
         }))
     }
 }
@@ -1320,6 +1386,11 @@ pub(crate) fn type_schema(annotation: &Type, config: &Config) -> Result<CoreSche
     let strict = config.strict;
     Ok(match annotation {
         Type::Any => CoreSchema::Any,
+        Type::TypeVar(var) => match (&var.bound, var.constraints.as_slice()) {
+            (Some(bound), _) => type_schema(bound, config)?,
+            (None, []) => CoreSchema::Any,
+            (None, constraints) => type_schema(&Type::Union(constraints.to_vec()), config)?,
+        },
         Type::None => CoreSchema::None,
         Type::Bool => CoreSchema::Bool { strict },
         Type::StrictBool => CoreSchema::Bool { strict: true },

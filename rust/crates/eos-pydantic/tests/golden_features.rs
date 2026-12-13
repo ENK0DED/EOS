@@ -13,7 +13,7 @@ use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
     Config, ExtType, Extra, Field, FieldValidatorFn, InfNan, JsonSchemaMode, Meta, ModelBuilder,
-    ModelClass, ModelValidatorFn, Revalidate, SerMode, Type,
+    ModelClass, ModelValidatorFn, Revalidate, SerMode, Type, TypeVar,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -502,6 +502,46 @@ fn registry() -> &'static Registry {
                 .expect("numbers")
             }
         };
+        let series = ModelBuilder::root(
+            "Series",
+            Type::dict(
+                Type::Str,
+                Type::Union(vec![
+                    Type::Str,
+                    Type::list(Type::optional(Type::Union(vec![
+                        Type::Float,
+                        Type::Int,
+                        Type::Str,
+                    ]))),
+                ]),
+            ),
+            Field::required(),
+        )
+        .field_validator(
+            &["root"],
+            "same_lengths",
+            after(|value, _| {
+                let Value::Dict(dict) = value else {
+                    return Ok(value.clone());
+                };
+                let mut lengths = dict
+                    .iter()
+                    .filter_map(|(_, item)| match item {
+                        Value::List(items) => Some(items.len()),
+                        _ => None,
+                    })
+                    .collect::<Vec<_>>();
+                lengths.sort_unstable();
+                lengths.dedup();
+                if lengths.len() > 1 {
+                    return Err(FnError::Value(
+                        "All lists in the dictionary must have the same length.".into(),
+                    ));
+                }
+                Ok(value.clone())
+            }),
+        )
+        .build();
         let has_root = ModelBuilder::new("HasRoot")
             .field(
                 "numbers",
@@ -886,6 +926,80 @@ fn registry() -> &'static Registry {
             Some(Value::Int(n)) => Value::Int(Int::from_big(n.to_big() * 2)),
             _ => Value::None,
         };
+        let window = ModelBuilder::new("Window")
+            .field("start", Type::Int, Field::default(0))
+            .build();
+        let value_window = ModelBuilder::new("ValueWindow")
+            .subclass_of(&window)
+            .field("start", Type::Int, Field::default(0))
+            .field(
+                "value",
+                Type::optional(Type::Float),
+                Field::default(Value::None),
+            )
+            .build();
+        let empty_list = || Value::List(Vec::new());
+        let windows = ModelBuilder::new("Windows")
+            .field(
+                "windows",
+                Type::list(TypeVar::bound("WindowT", Type::Model(Arc::clone(&window)))),
+                Field::factory("list", empty_list),
+            )
+            .build();
+        let windows_of_values = ModelBuilder::new("Windows[ValueWindow]")
+            .generic_of(&windows)
+            .field(
+                "windows",
+                Type::list(Type::Model(Arc::clone(&value_window))),
+                Field::factory("list", empty_list),
+            )
+            .build();
+        let value_windows = ModelBuilder::new("ValueWindows")
+            .subclass_of(&windows_of_values)
+            .field(
+                "windows",
+                Type::list(Type::Model(Arc::clone(&value_window))),
+                Field::factory("list", empty_list),
+            )
+            .build();
+        let pair = ModelBuilder::new("Pair")
+            .field(
+                "item",
+                TypeVar::unbound("AnyT"),
+                Field::default(Value::None),
+            )
+            .field(
+                "num",
+                Type::optional(TypeVar::constrained("NumT", vec![Type::Int, Type::Str])),
+                Field::default(Value::None),
+            )
+            .build();
+        let pair_of_int_str = ModelBuilder::new("Pair[int, str]")
+            .generic_of(&pair)
+            .field("item", Type::Int, Field::default(Value::None))
+            .field(
+                "num",
+                Type::optional(Type::Str),
+                Field::default(Value::None),
+            )
+            .build();
+        let generic_fields = ModelBuilder::new("GenericFields")
+            .field(
+                "plain",
+                Type::optional(Type::Model(Arc::clone(&windows))),
+                Field::default(Value::None),
+            )
+            .field(
+                "alias",
+                Type::optional(Type::Model(Arc::clone(&windows_of_values))),
+                Field::default(Value::None),
+            )
+            .field(
+                "sub",
+                Type::optional(Type::Model(Arc::clone(&value_windows))),
+                Field::default(Value::None),
+            )
+            .build();
         let no_random_source = || {
             Err(PyErrorValue {
                 class: "OSError".into(),
@@ -1663,6 +1777,15 @@ fn registry() -> &'static Registry {
             &frozen_computed,
             &factory_raises,
             &private_raises,
+            &series,
+            &window,
+            &value_window,
+            &windows,
+            &windows_of_values,
+            &value_windows,
+            &pair,
+            &pair_of_int_str,
+            &generic_fields,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,
@@ -1938,6 +2061,69 @@ fn date_error_templates() -> Result<(), Error> {
             errors,
         };
         report.add(call.compare_result(Golden::map([("error", common::error_outcome(&error))])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn root_models() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/root/validate", registry())
+}
+
+#[test]
+fn generic_models() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/generic/validate", registry())
+}
+
+#[test]
+fn generic_classes() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/generic/generic_class")?.calls {
+        let class = registry().model(common::str_arg(call, "model")?);
+        let fields = class
+            .fields
+            .iter()
+            .map(|field| (field.name.clone(), Golden::Str(field.annotation.text())))
+            .collect::<Vec<_>>();
+        report.add(call.compare_result(Golden::map([
+            ("name", Golden::Str(class.name.clone())),
+            ("qualname", Golden::Str(class.qualified_name().to_owned())),
+            ("fields", Golden::Map(fields.into_iter().collect())),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn generic_equality() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/generic/equal_across")?.calls {
+        let first = registry().model(common::str_arg(call, "first")?);
+        let second = registry().model(common::str_arg(call, "second")?);
+        let validated =
+            |class, data| model::model_validate(class, &common::decode(data, registry()), None);
+        let (one, other) = match (
+            validated(first, call.arg("first_data")?),
+            validated(second, call.arg("second_data")?),
+        ) {
+            (Ok(Value::Model(one)), Ok(Value::Model(other))) => (one, other),
+            (Err(model::Error::Validation(error)), _)
+            | (_, Err(model::Error::Validation(error))) => {
+                report.add(call.compare_raised(&common::raised_validation(&error)));
+                continue;
+            }
+            _ => panic!("models or a ValidationError"),
+        };
+        report.add(call.compare_result(Golden::map([
+            (
+                "equal",
+                Golden::Bool(eos_pydantic::value::model_eq(&one, &other)),
+            ),
+            ("first_is_second", Golden::Bool(one.class.inherits(second))),
+            ("second_is_first", Golden::Bool(other.class.inherits(first))),
+        ])));
     }
     report.finish();
     Ok(())

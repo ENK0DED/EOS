@@ -377,7 +377,8 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
         return Take::Inferred;
     };
     match (annotation, value) {
-        (Type::Any, _) => Take::Inferred,
+        // `_unsubstituted_typevar_schema` dumps a type variable by inference.
+        (Type::Any | Type::TypeVar(_), _) => Take::Inferred,
         (Type::Annotated(inner, _), _) => take(value, Some(inner), shared),
         (Type::Optional(_), Value::None) => Take::Typed(annotation),
         (Type::Optional(inner), _) => take(value, Some(inner), shared),
@@ -805,7 +806,7 @@ fn retries_lax(annotation: &Type) -> bool {
 fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
     let all = |items: &[Value], inner: &Type| items.iter().all(|item| serializes(item, inner, lax));
     match (annotation, value) {
-        (Type::Any, _)
+        (Type::Any | Type::TypeVar(_), _)
         | (Type::None, Value::None)
         | (Type::Bool | Type::StrictBool, Value::Bool(_))
         | (Type::Int, Value::Int(_))
@@ -1343,7 +1344,7 @@ fn json_key(
         // `None` with `inf_nan_mode="null"` and its `str` otherwise (`infer_json_key_known`).
         Value::Float(float)
             if !float.is_finite()
-                && matches!(annotation, None | Some(Type::Any))
+                && matches!(annotation, None | Some(Type::Any | Type::TypeVar(_)))
                 && inf_nan == InfNan::Null =>
         {
             "None".into()

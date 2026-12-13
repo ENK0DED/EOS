@@ -18,7 +18,7 @@ import json
 import math
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Any, Literal, Optional, Union
+from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
 from uuid import UUID
 
 from pydantic import (
@@ -55,6 +55,7 @@ from pydantic import (
 from pydantic_core import core_schema, to_jsonable_python
 
 from parity.case import Case
+from parity.targets.pydanticmodels import _type_text
 from parity.pydanticcodec import (
     attempt,
     decode,
@@ -448,6 +449,19 @@ class Outer(BaseModel):
 
 class Numbers(RootModel[list[int]]):
     """A ``RootModel``."""
+
+
+class Series(RootModel[dict[str, Union[str, list[Union[float, int, str, None]]]]]):
+    """A dict ``RootModel`` with a root validator: ``PydanticDateTimeData``."""
+
+    @field_validator("root", mode="after")
+    @classmethod
+    def same_lengths(cls, value: dict[str, Any]) -> dict[str, Any]:
+        """Refuse lists of different lengths."""
+        lengths = {len(item) for item in value.values() if isinstance(item, list)}
+        if len(lengths) > 1:
+            raise ValueError("All lists in the dictionary must have the same length.")
+        return value
 
 
 class HasRoot(BaseModel):
@@ -1253,7 +1267,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
@@ -1456,6 +1470,80 @@ CLASSES: dict[str, type[BaseModel]] = {
     "IntField": IntField, "Nested": Holder.Nested, "Undocumented": UNDOCUMENTED,
 }  # fmt: skip
 MODELS["Nested"] = Holder.Nested
+
+
+class Window(BaseModel):
+    """A record of a generic sequence: ``TimeWindow`` of ``config/configabc.py``."""
+
+    start: int = 0
+
+
+class ValueWindow(Window):
+    """A subclass of ``Window`` with a value: ``ValueTimeWindow``."""
+
+    value: Optional[float] = None
+
+
+WindowT = TypeVar("WindowT", bound=Window)
+AnyT = TypeVar("AnyT")
+NumT = TypeVar("NumT", int, str)
+
+
+class Windows(BaseModel, Generic[WindowT]):
+    """A sequence by a bound type variable: ``TimeWindowSequence``."""
+
+    windows: list[WindowT] = Field(default_factory=list)
+
+
+class ValueWindows(Windows[ValueWindow]):
+    """A subclass that fixes the variable: ``ValueTimeWindowSequence``."""
+
+
+class Pair(BaseModel, Generic[AnyT, NumT]):
+    """An unbound and a constrained type variable."""
+
+    item: AnyT = None  # type: ignore[assignment]
+    num: Optional[NumT] = None
+
+
+class GenericFields(BaseModel):
+    """Fields of the generic classes: the origin, the alias and the subclass."""
+
+    plain: Optional[Windows] = None
+    alias: Optional[Windows[ValueWindow]] = None
+    sub: Optional[ValueWindows] = None
+
+
+GENERIC_CLASSES: dict[str, type[BaseModel]] = {
+    "Windows": Windows, "Windows[ValueWindow]": Windows[ValueWindow], "ValueWindows": ValueWindows,
+    "Pair": Pair, "Pair[int, str]": Pair[int, str], "Window": Window, "ValueWindow": ValueWindow,
+    "GenericFields": GenericFields,
+}  # fmt: skip
+MODELS.update(GENERIC_CLASSES)
+
+
+def generic_class(model: str) -> dict[str, Any]:
+    """Return ``__name__``, ``__qualname__`` and the annotation of each field of ``model``."""
+    cls = GENERIC_CLASSES[model]
+    return {
+        "name": cls.__name__,
+        "qualname": cls.__qualname__,
+        "fields": {name: _type_text(info.annotation) for name, info in cls.model_fields.items()},
+    }
+
+
+def equal_across(first: str, first_data: Any, second: str, second_data: Any) -> dict[str, Any]:
+    """Validate ``first_data`` as ``first`` and ``second_data`` as ``second``.
+
+    Returns ``==`` of the two and ``isinstance`` of each in the other's class.
+    """
+    one = MODELS[first].model_validate(decode(first_data, ENUMS, MODELS))
+    other = MODELS[second].model_validate(decode(second_data, ENUMS, MODELS))
+    return {
+        "equal": one == other,
+        "first_is_second": isinstance(one, MODELS[second]),
+        "second_is_first": isinstance(other, MODELS[first]),
+    }
 
 
 def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
@@ -2653,6 +2741,92 @@ def record() -> list[Case]:
     ):  # fmt: skip
         reprs.call(f"{repr_model} {repr_label}", repr_model, encode(repr_input))
     cases.append(reprs)
+    root_case = Case(
+        "pydantic/features/root/validate",
+        validate,
+        "RootModel: the root validated, dumped as the dumps of the root, errors located "
+        "without 'root', a root validator, a root model as a field.",
+    )
+    for root_model, root_data in (
+        ("Numbers", [1, "2"]), ("Numbers", [1, "x"]), ("Numbers", "x"), ("Numbers", Numbers([3])),
+        ("Numbers", {"root": [1]}), ("Series", {"a": [1, None], "b": "x"}), ("Series", {"a": [1], "b": [1, 2]}),
+        ("Series", {"a": [None, "s", 2.5]}), ("Series", {"a": 1}), ("Series", []),
+        ("HasRoot", {}), ("HasRoot", {"numbers": [4, "5"]}), ("HasRoot", {"numbers": Numbers([6])}),
+        ("HasRoot", {"numbers": ["x"]}), ("HasRoot", {"numbers": {"root": [1]}}),
+    ):  # fmt: skip
+        _calls(root_case, root_model, [(repr(root_data), root_data)], ("python", "strict"))
+    for root_model, root_text in (("Numbers", "[1, 2]"), ("Numbers", '["1"]'), ("Series", '{"a": [1], "b": "x"}'),
+                                  ("HasRoot", '{"numbers": [7]}')):  # fmt: skip
+        _calls(root_case, root_model, [(root_text, root_text)], ("json", "json_strict"))
+    cases.append(root_case)
+    generics = Case(
+        "pydantic/features/generic/validate",
+        validate,
+        "Generic models: a bound type variable (validated as the bound, dumped by inference), "
+        "an unbound and a constrained one, the parametrized alias, a subclass that fixes the "
+        "variable, and fields of each that take instances of the others.",
+    )
+    window = {"start": 1, "value": 2.5}
+    for generic_model, generic_data in (
+        ("Windows", {"windows": [window]}), ("Windows", {"windows": [ValueWindow(start=1, value=2.5)]}),
+        ("Windows", {"windows": [{"start": "x"}]}), ("Windows", {"windows": [1]}),
+        ("Windows[ValueWindow]", {"windows": [window]}),
+        ("Windows[ValueWindow]", {"windows": [Window(start=1)]}),
+        ("Windows[ValueWindow]", {"windows": [{"value": "x"}]}),
+        ("ValueWindows", {"windows": [window]}), ("ValueWindows", {"windows": [Window(start=1)]}),
+        ("Pair", {"item": [1, "a"], "num": "x"}), ("Pair", {"num": 1}), ("Pair", {"num": 1.5}),
+        ("Pair", {"num": True}), ("Pair[int, str]", {"item": "3", "num": "x"}),
+        ("Pair[int, str]", {"item": "x", "num": 2}),
+        ("GenericFields", {"plain": Windows[ValueWindow](windows=[ValueWindow(start=2)])}),
+        ("GenericFields", {"plain": ValueWindows(windows=[ValueWindow(start=2)])}),
+        ("GenericFields", {"alias": Windows(windows=[Window(start=3)])}),
+        ("GenericFields", {"alias": Windows(windows=[])}),
+        ("GenericFields", {"alias": ValueWindows(windows=[])}),
+        ("GenericFields", {"sub": Windows[ValueWindow](windows=[])}),
+        ("GenericFields", {"sub": {"windows": [window]}}),
+        ("GenericFields", {"alias": {"windows": [{"start": "x"}]}}),
+    ):  # fmt: skip
+        _calls(generics, generic_model, [(repr(generic_data), generic_data)])
+    for generic_model, generic_text in (
+        ("Windows", '{"windows": [{"start": 1, "value": 2.5}]}'),
+        ("Windows[ValueWindow]", '{"windows": [{"start": 1, "value": 2.5}]}'),
+        ("Pair", '{"num": "x"}'),
+    ):  # fmt: skip
+        _calls(generics, generic_model, [(generic_text, generic_text)], ("json", "json_strict"))
+    cases.append(generics)
+    generic_classes = Case(
+        "pydantic/features/generic/generic_class",
+        generic_class,
+        "__name__, __qualname__ and the field annotations of the generic classes.",
+    )
+    for generic_name in GENERIC_CLASSES:
+        generic_classes.call(generic_name, generic_name)
+    cases.append(generic_classes)
+    generic_equal = Case(
+        "pydantic/features/generic/equal_across",
+        equal_across,
+        "== between instances of the origin, the parametrized alias and a subclass (pydantic "
+        "compares the origin of a parametrized class), and isinstance across them.",
+    )
+    for first_model, second_model in (
+        ("Windows", "Windows[ValueWindow]"), ("Windows[ValueWindow]", "ValueWindows"),
+        ("Windows", "ValueWindows"), ("Windows", "Windows"), ("Pair", "Pair[int, str]"),
+    ):  # fmt: skip
+        pair_data: list[tuple[dict[str, Any], dict[str, Any]]] = [({}, {})]
+        pair_data.append(
+            ({"num": 1}, {"num": 1})
+            if first_model.startswith("Pair")
+            else ({"windows": [window]}, {"windows": [window]})
+        )
+        for first_data, second_data in pair_data:
+            generic_equal.call(
+                f"{first_model} {first_data!r} == {second_model} {second_data!r}",
+                first_model,
+                encode(first_data),
+                second_model,
+                encode(second_data),
+            )
+    cases.append(generic_equal)
     factories = Case(
         "pydantic/features/factories/validate",
         validate,
@@ -3347,7 +3521,9 @@ def record() -> list[Case]:
                           ("NeedsField", {"required": 2**62}), ("NeedsField", {"required": -(2**63)})):  # fmt: skip
         constructed.call(f"{model} {values!r}", model, encode(values))
     for raising_model, raising_values in (("FactoryRaises", {}), ("FactoryRaises", {"x": 1}),
-                                          ("PrivateRaises", {})):  # fmt: skip
+                                          ("PrivateRaises", {}), ("Numbers", {"root": [1, "x"]}),
+                                          ("Numbers", {}), ("Series", {"root": {"a": [1]}}),
+                                          ("Numbers", {"root": [1], "x": 2})):  # fmt: skip
         constructed.call(
             f"{raising_model} {raising_values!r}", raising_model, encode(raising_values)
         )
@@ -3378,5 +3554,14 @@ def record() -> list[Case]:
                                  ("ExtraAllow", {"z": 1}, {"z": 2}), ("ExtraAllow", {"z": 1}, {"z": 1.0}),
                                  ("FloatField", {"x": float("nan")}, {"x": float("nan")})):  # fmt: skip
         equality.call(f"{model} {first!r} {second!r}", model, encode(first), encode(second))
+    root_pairs: list[tuple[str, Any, Any]] = [("Numbers", [1, 2], [1, 2]), ("Numbers", [1], [2]),
+                                              ("Numbers", [1], ["1"]), ("Series", {"a": [1]}, {"a": [1.0]})]  # fmt: skip
+    for root_model, root_first, root_second in root_pairs:
+        equality.call(
+            f"{root_model} {root_first!r} {root_second!r}",
+            root_model,
+            encode(root_first),
+            encode(root_second),
+        )
     cases.append(equality)
     return cases

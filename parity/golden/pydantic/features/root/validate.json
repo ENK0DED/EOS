@@ -1,0 +1,1523 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/root/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "RootModel: the root validated, dumped as the dumps of the root, errors located without 'root', a root validator, a root model as a field.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "Numbers python [1, '2']",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 1, "2"],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 1, 2]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers strict [1, '2']",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 1, "2"],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", 1],
+       "msg": "Input should be a valid integer",
+       "input": "2",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n1\n  Input should be a valid integer [type=int_type, input_value='2', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[1],\"msg\":\"Input should be a valid integer\",\"input\":\"2\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers python [1, 'x']",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 1, "x"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", 1],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for Numbers\n1\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[1],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers strict [1, 'x']",
+   "args": {
+    "model": "Numbers",
+    "data": ["list", 1, "x"],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", 1],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n1\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[1],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers python 'x'",
+   "args": {
+    "model": "Numbers",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers strict 'x'",
+   "args": {
+    "model": "Numbers",
+    "data": "x",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers python Numbers(root=[3])",
+   "args": {
+    "model": "Numbers",
+    "data": [
+     "model",
+     "Numbers",
+     {
+      "root": ["list", 3]
+     },
+     ["root"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[3])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 3]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 3]
+     },
+     "dump_json": {
+      "ok": "[3]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers strict Numbers(root=[3])",
+   "args": {
+    "model": "Numbers",
+    "data": [
+     "model",
+     "Numbers",
+     {
+      "root": ["list", 3]
+     },
+     ["root"],
+     null
+    ],
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[3])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 3]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 3]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 3]
+     },
+     "dump_json": {
+      "ok": "[3]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers python {'root': [1]}",
+   "args": {
+    "model": "Numbers",
+    "data": {
+     "root": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid list",
+       "input": {
+        "root": ["list", 1]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n  Input should be a valid list [type=list_type, input_value={'root': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":{\"root\":[1]},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers strict {'root': [1]}",
+   "args": {
+    "model": "Numbers",
+    "data": {
+     "root": ["list", 1]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid list",
+       "input": {
+        "root": ["list", 1]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n  Input should be a valid list [type=list_type, input_value={'root': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[],\"msg\":\"Input should be a valid list\",\"input\":{\"root\":[1]},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series python {'a': [1, None], 'b': 'x'}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": ["list", 1, null],
+     "b": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [1, None], 'b': 'x'})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": ["list", 1, null],
+        "b": "x"
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": ["list", 1, null],
+       "b": "x"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": ["list", 1, null],
+       "b": "x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[1,null],\"b\":\"x\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Series strict {'a': [1, None], 'b': 'x'}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": ["list", 1, null],
+     "b": "x"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [1, None], 'b': 'x'})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": ["list", 1, null],
+        "b": "x"
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": ["list", 1, null],
+       "b": "x"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": ["list", 1, null],
+       "b": "x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[1,null],\"b\":\"x\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Series python {'a': [1], 'b': [1, 2]}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": ["list", 1],
+     "b": ["list", 1, 2]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, All lists in the dictionary must have the same length.",
+       "input": {
+        "a": ["list", 1],
+        "b": ["list", 1, 2]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "All lists in the dictionary must have the same length."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Series\n  Value error, All lists in the dictionary must have the same length. [type=value_error, input_value={'a': [1], 'b': [1, 2]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, All lists in the dictionary must have the same length.\",\"input\":{\"a\":[1],\"b\":[1,2]},\"ctx\":{\"error\":\"All lists in the dictionary must have the same length.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series strict {'a': [1], 'b': [1, 2]}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": ["list", 1],
+     "b": ["list", 1, 2]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, All lists in the dictionary must have the same length.",
+       "input": {
+        "a": ["list", 1],
+        "b": ["list", 1, 2]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "All lists in the dictionary must have the same length."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for Series\n  Value error, All lists in the dictionary must have the same length. [type=value_error, input_value={'a': [1], 'b': [1, 2]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, All lists in the dictionary must have the same length.\",\"input\":{\"a\":[1],\"b\":[1,2]},\"ctx\":{\"error\":\"All lists in the dictionary must have the same length.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series python {'a': [None, 's', 2.5]}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": [
+      "list",
+      null,
+      "s",
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [None, 's', 2.5]})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": [
+         "list",
+         null,
+         "s",
+         {"$f64": "4004000000000000", "repr": "2.5"}
+        ]
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": [
+        "list",
+        null,
+        "s",
+        {"$f64": "4004000000000000", "repr": "2.5"}
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": [
+        "list",
+        null,
+        "s",
+        {"$f64": "4004000000000000", "repr": "2.5"}
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[null,\"s\",2.5]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Series strict {'a': [None, 's', 2.5]}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": [
+      "list",
+      null,
+      "s",
+      {"$f64": "4004000000000000", "repr": "2.5"}
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [None, 's', 2.5]})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": [
+         "list",
+         null,
+         "s",
+         {"$f64": "4004000000000000", "repr": "2.5"}
+        ]
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": [
+        "list",
+        null,
+        "s",
+        {"$f64": "4004000000000000", "repr": "2.5"}
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": [
+        "list",
+        null,
+        "s",
+        {"$f64": "4004000000000000", "repr": "2.5"}
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[null,\"s\",2.5]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Series python {'a': 1}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "a", "str"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "a", "list[nullable[union[float,int,str]]]"],
+       "msg": "Input should be a valid list",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for Series\na.str\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\na.list[nullable[union[float,int,str]]]\n  Input should be a valid list [type=list_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"a\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"list_type\",\"loc\":[\"a\",\"list[nullable[union[float,int,str]]]\"],\"msg\":\"Input should be a valid list\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series strict {'a': 1}",
+   "args": {
+    "model": "Series",
+    "data": {
+     "a": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "a", "str"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      },
+      {
+       "type": "list_type",
+       "loc": ["tuple", "a", "list[nullable[union[float,int,str]]]"],
+       "msg": "Input should be a valid list",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "2 validation errors for Series\na.str\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type\na.list[nullable[union[float,int,str]]]\n  Input should be a valid list [type=list_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"a\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"},{\"type\":\"list_type\",\"loc\":[\"a\",\"list[nullable[union[float,int,str]]]\"],\"msg\":\"Input should be a valid list\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series python []",
+   "args": {
+    "model": "Series",
+    "data": ["list"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for Series\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series strict []",
+   "args": {
+    "model": "Series",
+    "data": ["list"],
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "Series",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary",
+       "input": ["list"],
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for Series\n  Input should be a valid dictionary [type=dict_type, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary\",\"input\":[],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HasRoot python {}",
+   "args": {
+    "model": "HasRoot",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[1]))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 1]
+        },
+        ["root"],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 1]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[1]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot strict {}",
+   "args": {
+    "model": "HasRoot",
+    "data": {},
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[1]))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 1]
+        },
+        ["root"],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 1]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 1]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[1]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot python {'numbers': [4, '5']}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": ["list", 4, "5"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[4, 5]))"
+     },
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 4, 5]
+        },
+        ["root"],
+        null
+       ]
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 4, 5]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 4, 5]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[4,5]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot strict {'numbers': [4, '5']}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": ["list", 4, "5"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HasRoot",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 1],
+       "msg": "Input should be a valid integer",
+       "input": "5",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for HasRoot\nnumbers.1\n  Input should be a valid integer [type=int_type, input_value='5', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",1],\"msg\":\"Input should be a valid integer\",\"input\":\"5\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HasRoot python {'numbers': Numbers(root=[6])}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 6]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[6]))"
+     },
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 6]
+        },
+        ["root"],
+        null
+       ]
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 6]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 6]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[6]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot strict {'numbers': Numbers(root=[6])}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 6]
+      },
+      ["root"],
+      null
+     ]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[6]))"
+     },
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 6]
+        },
+        ["root"],
+        null
+       ]
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 6]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 6]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[6]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot python {'numbers': ['x']}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": ["list", "x"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HasRoot",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for HasRoot\nnumbers.0\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HasRoot strict {'numbers': ['x']}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": ["list", "x"]
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HasRoot",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "numbers", 0],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for HasRoot\nnumbers.0\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"numbers\",0],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HasRoot python {'numbers': {'root': [1]}}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": {
+      "root": ["list", 1]
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HasRoot",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid list",
+       "input": {
+        "root": ["list", 1]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for HasRoot\nnumbers\n  Input should be a valid list [type=list_type, input_value={'root': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid list\",\"input\":{\"root\":[1]},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HasRoot strict {'numbers': {'root': [1]}}",
+   "args": {
+    "model": "HasRoot",
+    "data": {
+     "numbers": {
+      "root": ["list", 1]
+     }
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HasRoot",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "numbers"],
+       "msg": "Input should be a valid list",
+       "input": {
+        "root": ["list", 1]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for HasRoot\nnumbers\n  Input should be a valid list [type=list_type, input_value={'root': [1]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"numbers\"],\"msg\":\"Input should be a valid list\",\"input\":{\"root\":[1]},\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers json [1, 2]",
+   "args": {
+    "model": "Numbers",
+    "data": "[1, 2]",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 1, 2]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers json_strict [1, 2]",
+   "args": {
+    "model": "Numbers",
+    "data": "[1, 2]",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[1, 2])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 1, 2]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1, 2]
+     },
+     "dump_json": {
+      "ok": "[1,2]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers json [\"1\"]",
+   "args": {
+    "model": "Numbers",
+    "data": "[\"1\"]",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Numbers(root=[1])"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Numbers",
+      {
+       "root": ["list", 1]
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": ["list", 1]
+     },
+     "dump_json_mode": {
+      "ok": ["list", 1]
+     },
+     "dump_json": {
+      "ok": "[1]"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Numbers json_strict [\"1\"]",
+   "args": {
+    "model": "Numbers",
+    "data": "[\"1\"]",
+    "kind": "json_strict"
+   },
+   "result": {
+    "error": {
+     "title": "Numbers",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", 0],
+       "msg": "Input should be a valid integer",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for Numbers\n0\n  Input should be a valid integer [type=int_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[0],\"msg\":\"Input should be a valid integer\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Series json {\"a\": [1], \"b\": \"x\"}",
+   "args": {
+    "model": "Series",
+    "data": "{\"a\": [1], \"b\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [1], 'b': 'x'})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": ["list", 1],
+        "b": "x"
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": ["list", 1],
+       "b": "x"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": ["list", 1],
+       "b": "x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[1],\"b\":\"x\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Series json_strict {\"a\": [1], \"b\": \"x\"}",
+   "args": {
+    "model": "Series",
+    "data": "{\"a\": [1], \"b\": \"x\"}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Series(root={'a': [1], 'b': 'x'})"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "Series",
+      {
+       "root": {
+        "a": ["list", 1],
+        "b": "x"
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "a": ["list", 1],
+       "b": "x"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "a": ["list", 1],
+       "b": "x"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"a\":[1],\"b\":\"x\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot json {\"numbers\": [7]}",
+   "args": {
+    "model": "HasRoot",
+    "data": "{\"numbers\": [7]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[7]))"
+     },
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 7]
+        },
+        ["root"],
+        null
+       ]
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 7]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 7]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[7]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "HasRoot json_strict {\"numbers\": [7]}",
+   "args": {
+    "model": "HasRoot",
+    "data": "{\"numbers\": [7]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HasRoot(numbers=Numbers(root=[7]))"
+     },
+     "fields_set": ["numbers"],
+     "value": [
+      "model",
+      "HasRoot",
+      {
+       "numbers": [
+        "model",
+        "Numbers",
+        {
+         "root": ["list", 7]
+        },
+        ["root"],
+        null
+       ]
+      },
+      ["numbers"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "numbers": ["list", 7]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "numbers": ["list", 7]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"numbers\":[7]}"
+     },
+     "private": null
+    }
+   }
+  }
+ ]
+}
