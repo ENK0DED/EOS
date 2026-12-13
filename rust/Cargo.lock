@@ -464,6 +464,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pricefeed"
+version = "0.0.0"
+dependencies = [
+ "eos-data",
+ "eos-holtwinters",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-pydantic-time",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-profile"
 version = "0.0.0"
 dependencies = [
