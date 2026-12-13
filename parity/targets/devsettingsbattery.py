@@ -1606,8 +1606,32 @@ def np_sort_unique(values: list[float]) -> dict[str, list[float]]:
     return {"sort": np.sort(array).tolist(), "unique": np.unique(array).tolist()}
 
 
+#: An input of 384 values that reaches the std::sort fallback of the quicksort (the pivot
+#: samples of each partition hold the largest remaining value), in 128ths, "-0" for -0.0.
+FALLBACK_SORT_INPUT_128THS = (
+    "128 128 128 128 120 120 120 -0 35 46 0 0 116 119 119 119 118 118 118 118 0 -0 "
+    "-0 41 116 0 -0 32 116 116 0 114 127 127 127 127 113 113 113 0 120 120 38 49 0 "
+    "-0 124 125 124 115 115 115 123 123 123 124 124 124 122 122 -0 35 46 0 0 -0 37 "
+    "48 0 -0 -0 39 50 117 117 113 120 114 114 114 121 125 125 125 -0 34 45 0 117 "
+    "116 116 116 0 -0 128 128 128 128 127 -0 40 51 0 -0 -0 116 0 0 -0 33 44 126 126 "
+    "126 126 120 121 121 121 37 48 0 -0 -0 39 50 0 124 124 124 124 0 123 123 123 "
+    "123 0 117 34 45 0 0 -0 36 47 113 113 113 113 49 0 -0 122 122 122 122 121 121 "
+    "121 121 115 115 115 115 117 117 118 118 118 117 0 -0 37 48 0 114 120 120 120 "
+    "120 114 114 41 114 114 119 127 127 128 128 128 128 127 127 119 119 119 114 114 "
+    "-0 -0 38 125 125 125 125 126 126 126 126 -0 42 0 0 -0 33 44 0 0 -0 35 46 124 "
+    "124 124 124 48 0 123 123 123 123 115 115 115 118 118 118 118 115 43 0 0 116 "
+    "116 116 117 117 122 122 122 122 121 121 121 121 117 117 -0 40 51 115 115 115 "
+    "42 0 0 -0 33 44 0 0 120 120 120 120 0 -0 37 48 0 127 128 128 128 127 127 116 "
+    "119 119 119 119 116 116 116 125 125 125 45 126 126 126 113 113 113 113 -0 38 "
+    "49 0 -0 -0 40 124 124 126 126 126 126 122 -0 33 44 115 0 -0 113 118 118 118 "
+    "118 113 113 0 -0 -0 122 123 123 123 123 41 114 114 114 114 43 0 0 127 127 127 "
+    "0 125 125 125 125 119 119 119 119 49 0 -0 -0 117 122 122 122 121 121 121 117 "
+    "117 117 44 0 0 -0 35 46 0 0 -0"
+)
+
+
 def _np_sort_inputs() -> list[tuple[str, list[float]]]:
-    """Return arrays with both zeros, of fixed seeded draws.
+    """Return arrays with both zeros, of fixed seeded draws, and one that reaches the fallback.
 
     Every length up to 70 (the sorting networks end at 64), then lengths that the vector
     partition splits, from pools of few and of many values.
@@ -1627,6 +1651,10 @@ def _np_sort_inputs() -> list[tuple[str, list[float]]]:
             rng.choice([0.0, -0.0]) if rng.random() < 0.3 else rng.random() for _ in range(length)
         ]
         inputs.append((f"random {length}", values))
+    fallback = [
+        -0.0 if part == "-0" else int(part) / 128 for part in FALLBACK_SORT_INPUT_128THS.split()
+    ]
+    inputs.append(("fallback 384", fallback))
     return inputs
 
 
