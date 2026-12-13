@@ -93,6 +93,13 @@ export const predictionKeys = {
   load: ["loadforecast_power_w", "loadakkudoktor_mean_power_w"],
   price: ["elecprice_marketprice_wh"],
   tariff: ["feed_in_tariff_wh"],
+  weather: ["weather_temp_air", "weather_total_clouds", "weather_ghi"],
+  fees: [
+    "elecfee_consumption_amt_wh",
+    "elecfee_consumption_percent_amt",
+    "elecfee_feedin_amt_wh",
+    "elecfee_feedin_percent_amt",
+  ],
 } as const;
 
 const kw = (wh: number | null, hours: number): number | null =>

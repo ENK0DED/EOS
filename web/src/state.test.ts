@@ -56,3 +56,30 @@ it("locks writes across pages while planning", async () => {
   expect(home.busy.value).toBeNull();
   home.dispose();
 });
+
+it("reports missing weather and fee data separately, accepting zero as a reading", async () => {
+  const { home } = setup();
+  const cfg = Schema.decodeUnknownSync(Config)({
+    weather: { provider: "WeatherImport" },
+    elecfee: { provider: "ElecFeeFixed" },
+  });
+  vi.mocked(api.config).mockReturnValue(Effect.succeed(cfg));
+  vi.mocked(api.predictionKeys).mockReturnValue(
+    Effect.succeed(["weather_temp_air", "elecfee_consumption_amt_wh"]),
+  );
+  const series = vi.spyOn(api, "prediction").mockImplementation((key) =>
+    Effect.succeed({
+      data: { "2026-09-16T08:00:00Z": key === "weather_temp_air" ? null : 0 },
+    }),
+  );
+  await home.refresh();
+  expect(home.missingProviders.value).toEqual(["WeatherImport"]);
+  series.mockImplementation((key) =>
+    Effect.succeed({
+      data: { "2026-09-16T08:00:00Z": key === "weather_temp_air" ? 0 : null },
+    }),
+  );
+  await home.refresh();
+  expect(home.missingProviders.value).toEqual(["ElecFeeFixed"]);
+  home.dispose();
+});

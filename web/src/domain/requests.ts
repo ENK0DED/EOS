@@ -58,6 +58,13 @@ export function requests(
       ...firstAvailable(predictionKeys.load),
       ...firstAvailable(predictionKeys.price),
       ...firstAvailable(predictionKeys.tariff),
+      // Check weather and fee availability separately from the price used by the optimizer.
+      ...(at(settings, "weather", "provider")
+        ? predictionKeys.weather.filter((key) => predicted.has(key))
+        : []),
+      ...(at(settings, "elecfee", "provider")
+        ? predictionKeys.fees.filter((key) => predicted.has(key))
+        : []),
     ],
   };
 }

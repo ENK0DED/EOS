@@ -94,6 +94,8 @@ export function createHome(t: (key: string) => string) {
       [cfg.load, predictionKeys.load],
       [cfg.elecprice, predictionKeys.price],
       [cfg.feedintariff, predictionKeys.tariff],
+      [cfg.weather, predictionKeys.weather],
+      [cfg.elecfee, predictionKeys.fees],
     ] as const;
     return streams.flatMap(([section, keys]) => {
       const provider = section?.provider;
