@@ -11025,6 +11025,10 @@ The REST handlers call:
 - The log records of the configuration (`logger.*`, `_log_device_profile_problems`,
   `validate_optimization_horizons`, which only logs and is called by the optimization
   request).
+- Configuration and backup reads accept regular files up to 16 MiB. Larger files and
+  special files such as pipes raise a typed error to bound memory and avoid blocking.
+  At startup this sets `load_error` and prevents autosave (`oversize_configuration_and_backup`).
+  Save and migration also refuse to write a configuration too large to reload.
 - A configuration file that is no UTF-8 (Python keeps lone surrogates): the typed error.
 - The CLI parser: its result is `Inputs::cli`.
 - `ConfigEOS.__eq__` and the singleton itself (see above), `package_root_path` and

@@ -1462,6 +1462,20 @@ pub fn settings_json_data(settings: &Value) -> Result<Value, Error> {
         .map_err(|e| raised(e.class, e.message))
 }
 
+/// Bound the bytes read before decoding a configuration or its backup. Even the
+/// unstripped example is under 16 KiB, leaving room for large device collections.
+pub const MAX_CONFIG_BYTES: u64 = 16 * 1024 * 1024;
+
+/// Apply the same limit on save so EOS can reload its own output.
+pub(crate) fn check_config_size(path: &str, size: u64) -> Result<(), Error> {
+    if size > MAX_CONFIG_BYTES {
+        return Err(value_error(format!(
+            "Configuration file exceeds {MAX_CONFIG_BYTES} bytes: {path}"
+        )));
+    }
+    Ok(())
+}
+
 /// Where the files of the configuration are: relative names count from `cwd`.
 #[derive(Debug, Clone)]
 pub struct Files {
@@ -1480,9 +1494,26 @@ impl Files {
     ///
     /// # Errors
     ///
-    /// The `OSError` of `open` and `read`, `UnicodeDecodeError`.
+    /// The `OSError` of `open` and `read`, `UnicodeDecodeError`, or a `ValueError` for
+    /// a stream or a file larger than [`MAX_CONFIG_BYTES`].
     pub fn read_text(&self, path: &str) -> Result<String, Error> {
-        let bytes = std::fs::read(self.on_disk(path)).map_err(|e| os_error(&e, path))?;
+        use std::io::Read;
+        let on_disk = self.on_disk(path);
+        let metadata = std::fs::metadata(&on_disk).map_err(|e| os_error(&e, path))?;
+        // Opening a pipe can block even before the first read. Keep the usual
+        // IsADirectoryError for a directory.
+        if !metadata.is_file() && !metadata.is_dir() {
+            return Err(value_error(format!(
+                "Expected a regular configuration file: {path}"
+            )));
+        }
+        check_config_size(path, metadata.len())?;
+        // A file can grow between stat and read. Never allocate from its reported size.
+        let mut bytes = Vec::new();
+        std::fs::File::open(on_disk)
+            .and_then(|file| file.take(MAX_CONFIG_BYTES + 1).read_to_end(&mut bytes))
+            .map_err(|e| os_error(&e, path))?;
+        check_config_size(path, bytes.len() as u64)?;
         let text = eos_settings::json::decode_utf8(&bytes).map_err(from_settings)?;
         Ok(eos_settings::json::universal_newlines(&text))
     }
@@ -1555,6 +1586,7 @@ impl Files {
     ) -> Result<(), Error> {
         use std::io::Write;
         use std::os::unix::fs::{OpenOptionsExt, PermissionsExt};
+        check_config_size(config_file, content.len() as u64)?;
         let on_disk = self.on_disk(config_file);
         let parent = on_disk
             .parent()

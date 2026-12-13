@@ -540,12 +540,17 @@ impl ConfigEos {
                 &backup,
                 &self.inputs.version,
             )? {
-                let source = eos_settings::json::JsonConfigSettingsSource::new(
-                    &self.classes.config_eos.model,
-                    &self.classes.config_eos.config,
-                    &eos_settings::json::JsonFiles::Files(vec![config_file.clone()]),
-                    &self.inputs.environ,
-                    &self.inputs.cwd,
+                // JsonConfigSettingsSource for the single, resolved file. Read it
+                // through the same bounded reader as migration and backup restore.
+                let class = &self.classes.config_eos;
+                let mut values = Dict::new();
+                eos_settings::json::dict_update(&mut values, self.files.read_json(&config_file)?)
+                    .map_err(from_settings)?;
+                let source = eos_settings::base::InitSettingsSource::new(
+                    &class.model,
+                    class.config.case_sensitive,
+                    &values,
+                    class.config.nested_model_default_partial_update,
                 )
                 .map_err(from_settings)?;
                 settings = source.call().map_err(from_settings)?.into_inner();
@@ -881,6 +886,7 @@ impl ConfigEos {
         }
         let config_json = self.to_config_json()?;
         let path = path.text;
+        crate::configmigrate::check_config_size(&path, config_json.len() as u64)?;
         if self.load_error.is_some() && self.files.exists(&path)? {
             let (folder, name) = match path.rfind('/') {
                 Some(at) => (&path[..=at], &path[at + 1..]),

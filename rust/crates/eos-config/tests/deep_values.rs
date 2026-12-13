@@ -87,6 +87,34 @@ fn configuration(world: &World, file: Option<&str>) -> eos_config::config::Confi
 }
 
 #[test]
+fn oversize_configuration_and_backup() {
+    let world = World::new("oversize");
+    let path = world.root.join("EOS.config.json");
+    let size = configmigrate::MAX_CONFIG_BYTES + 1;
+    // A sparse file exercises the metadata check without allocating the payload.
+    std::fs::File::create(&path).unwrap().set_len(size).unwrap();
+    let mut config = configuration(&world, None);
+    assert!(config.load_error().unwrap().contains("exceeds"));
+    config.autosave().unwrap();
+    assert_eq!(std::fs::metadata(&path).unwrap().len(), size);
+    std::fs::rename(&path, world.root.join("EOS.config.123")).unwrap();
+    assert!(
+        config
+            .revert_settings("123")
+            .unwrap_err()
+            .to_string()
+            .contains("exceeds")
+    );
+    assert!(
+        config
+            .list_backups()
+            .unwrap_err()
+            .to_string()
+            .contains("exceeds")
+    );
+}
+
+#[test]
 fn deep_configuration_file() {
     in_child("deep_configuration_file", || {
         // Deeper than `json.loads` reads: the reference starts with the defaults.
