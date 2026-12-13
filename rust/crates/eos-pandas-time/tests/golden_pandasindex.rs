@@ -11,7 +11,9 @@
 mod common;
 
 use common::*;
-use eos_pandas_time::index::{DatetimeIndex, Field, NumArray, TimedeltaIndex};
+use eos_pandas_time::index::{
+    DATETIME_BOOL_FIELDS, DatetimeIndex, Field, NumArray, TimedeltaIndex,
+};
 use eos_pandas_time::indexops::{self, IndexOutcome, Operand};
 use eos_pandas_time::range::{self, DateRange, Endpoint, Freq, Periods};
 use eos_pandas_time::scalar::{BinOp, Scalar, UnaryOp};
@@ -276,6 +278,10 @@ fn datetimes_method(d: &DatetimeIndex, method: &str, args: Arg) -> PdResult<Valu
                 "has_duplicates" => Ok(Value::Bool(d.has_duplicates())),
                 "argsort" => encode_positions(&d.argsort()?),
                 "normalize" => encode_dti(&d.normalize()?),
+                field if DATETIME_BOOL_FIELDS.contains(&field) => {
+                    let values = d.bool_field(field)?;
+                    Ok(Value::Array(Array::from_bool(&[values.len()], &values)))
+                }
                 field => encode_field(&d.field(field)?),
             }
         }

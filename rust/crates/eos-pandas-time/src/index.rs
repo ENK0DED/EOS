@@ -49,6 +49,47 @@ impl Field {
     }
 }
 
+/// The int32 fields of a `DatetimeIndex` ([`DatetimeIndex::field`]).
+pub const DATETIME_INT_FIELDS: &[&str] = &[
+    "year",
+    "month",
+    "day",
+    "hour",
+    "minute",
+    "second",
+    "microsecond",
+    "nanosecond",
+    "dayofweek",
+    "day_of_week",
+    "weekday",
+    "dayofyear",
+    "day_of_year",
+    "quarter",
+    "days_in_month",
+];
+
+/// The bool fields of a `DatetimeIndex` ([`DatetimeIndex::bool_field`]).
+pub const DATETIME_BOOL_FIELDS: &[&str] = &[
+    "is_month_start",
+    "is_month_end",
+    "is_quarter_start",
+    "is_quarter_end",
+    "is_year_start",
+    "is_year_end",
+    "is_leap_year",
+];
+
+/// The fields of a `TimedeltaIndex` ([`TimedeltaIndex::field`]).
+pub const TIMEDELTA_FIELDS: &[&str] = &["days", "seconds", "microseconds", "nanoseconds"];
+
+/// Python's `AttributeError` for a name the class lacks.
+fn no_attribute(class: &str, name: &str) -> PdError {
+    PdError::new(
+        "AttributeError",
+        format!("'{class}' object has no attribute '{name}'"),
+    )
+}
+
 /// A numeric array result: `int64`, or `float64` where pandas masks `NaT` with NaN.
 #[derive(Clone, Debug, PartialEq)]
 pub enum NumArray {
@@ -592,13 +633,26 @@ impl DatetimeIndex {
         })
     }
 
-    /// A field of the wall times: `year`, `month`, `day`, `hour`, `minute`, `second`,
-    /// `microsecond`, `nanosecond`, `dayofweek` (`weekday`), `dayofyear`.
+    /// An int32 field of the wall times, one of [`DATETIME_INT_FIELDS`]: `year`, `month`,
+    /// `day`, `hour`, `minute`, `second`, `microsecond`, `nanosecond`, `dayofweek`
+    /// (`day_of_week`, `weekday`), `dayofyear` (`day_of_year`), `quarter`,
+    /// `days_in_month`. The bool fields are [`bool_field`](Self::bool_field).
     ///
     /// # Errors
     ///
-    /// `NotImplementedError` for another field, the errors of the zone.
+    /// `AttributeError("'DatetimeIndex' object has no attribute '{name}'")` for another
+    /// name, whatever the values (the deprecated `daysinmonth` and the object arrays
+    /// `date`, `time` and `timetz` are not ported), `ValueError` for a bool field, the
+    /// errors of the zone, and `ValueError` for a `year` beyond int32.
     pub fn field(&self, name: &str) -> PdResult<Field> {
+        if DATETIME_BOOL_FIELDS.contains(&name) {
+            return Err(PdError::value(format!(
+                "{name} is a bool field: DatetimeIndex::bool_field"
+            )));
+        }
+        if !DATETIME_INT_FIELDS.contains(&name) {
+            return Err(no_attribute("DatetimeIndex", name));
+        }
         let local = self.local()?;
         let mut values = Vec::with_capacity(local.len());
         for &v in &local {
@@ -624,23 +678,55 @@ impl DatetimeIndex {
                 "second" => i64::from(d.sec),
                 "microsecond" => i64::from(d.us),
                 "nanosecond" => i64::from(d.ps / 1000),
+                "quarter" => i64::from((d.month - 1) / 3 + 1),
+                "days_in_month" => i64::from(crate::dts::days_in_month(d.year, d.month)),
                 "dayofweek" | "weekday" | "day_of_week" => {
                     let days = floor_div(v, self.reso.per_day());
                     modulo(days + 3, 7)
                 }
-                "dayofyear" | "day_of_year" => {
+                // `dayofyear` and `day_of_year`, the names checked above.
+                _ => {
                     let days = floor_div(v, self.reso.per_day());
                     let jan1 = crate::dts::ymd_to_days(d.year, 1, 1).unwrap_or(days);
                     days - jan1 + 1
                 }
-                other => {
-                    return Err(PdError::not_implemented(format!(
-                        "the field {other} of a DatetimeIndex is not ported"
-                    )));
-                }
             }));
         }
         Ok(Field::new(values, "int32"))
+    }
+
+    /// A bool field of the wall times, one of [`DATETIME_BOOL_FIELDS`]
+    /// (`get_start_end_field` without a business frequency, and `is_leap_year`): a numpy
+    /// bool array, false for `NaT`.
+    ///
+    /// # Errors
+    ///
+    /// `AttributeError` for another name, whatever the values, and the errors of the zone.
+    pub fn bool_field(&self, name: &str) -> PdResult<Vec<bool>> {
+        if !DATETIME_BOOL_FIELDS.contains(&name) {
+            return Err(no_attribute("DatetimeIndex", name));
+        }
+        let local = self.local()?;
+        Ok(local
+            .iter()
+            .map(|&v| {
+                if v == NAT {
+                    return false;
+                }
+                let d = Dts::from_value(v, self.reso);
+                let last = d.day == crate::dts::days_in_month(d.year, d.month);
+                match name {
+                    "is_month_start" => d.day == 1,
+                    "is_month_end" => last,
+                    "is_quarter_start" => d.day == 1 && d.month % 3 == 1,
+                    "is_quarter_end" => last && d.month % 3 == 0,
+                    "is_year_start" => d.day == 1 && d.month == 1,
+                    "is_year_end" => last && d.month == 12,
+                    // `is_leap_year`, the names checked above.
+                    _ => crate::dts::is_leapyear(d.year),
+                }
+            })
+            .collect())
     }
 
     /// `index + Timedelta` (`None`: `NaT`) and `index - Timedelta` (`negate`).
@@ -960,28 +1046,26 @@ impl TimedeltaIndex {
         })
     }
 
-    /// `days`, `seconds`, `microseconds`, `nanoseconds`.
+    /// A field, one of [`TIMEDELTA_FIELDS`]: `days` (int64), `seconds`, `microseconds`,
+    /// `nanoseconds` (int32).
     ///
     /// # Errors
     ///
-    /// `NotImplementedError` for another field.
+    /// `AttributeError("'TimedeltaIndex' object has no attribute '{name}'")` for another
+    /// name, whatever the values (`components`, a `DataFrame`, is not ported).
     pub fn field(&self, name: &str) -> PdResult<Field> {
+        if !TIMEDELTA_FIELDS.contains(&name) {
+            return Err(no_attribute("TimedeltaIndex", name));
+        }
         let mut values = Vec::with_capacity(self.values.len());
         for i in 0..self.values.len() {
-            values.push(match self.get(i)? {
-                None => None,
-                Some(td) => Some(match name {
-                    "days" => td.days(),
-                    "seconds" => td.seconds(),
-                    "microseconds" => td.microseconds(),
-                    "nanoseconds" => td.nanoseconds(),
-                    other => {
-                        return Err(PdError::not_implemented(format!(
-                            "the field {other} of a TimedeltaIndex is not ported"
-                        )));
-                    }
-                }),
-            });
+            values.push(self.get(i)?.map(|td| match name {
+                "days" => td.days(),
+                "seconds" => td.seconds(),
+                "microseconds" => td.microseconds(),
+                // `nanoseconds`, the names checked above.
+                _ => td.nanoseconds(),
+            }));
         }
         Ok(Field::new(
             values,

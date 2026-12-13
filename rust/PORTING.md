@@ -3788,7 +3788,19 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
   empty index [`big divisor t2 truediv 1e+20`].
 - Fields of the wall times are int32 (`days` of a `TimedeltaIndex` int64), float64 with
   NaN where a value is `NaT`; `year` beyond int32 raises "year … is out of range for the
-  int32 result" for the first such value [index_method `dti20 year`].
+  int32 result" for the first such value [index_method `dti20 year`]. The ported fields
+  are, of a `DatetimeIndex`, `year`, `month`, `day`, `hour`, `minute`, `second`,
+  `microsecond`, `nanosecond`, `dayofweek` (`day_of_week`, `weekday`), `dayofyear`
+  (`day_of_year`), `quarter`, `days_in_month` (`index::DATETIME_INT_FIELDS`) and the bool
+  arrays `is_month_start`, `is_month_end`, `is_quarter_start`, `is_quarter_end`,
+  `is_year_start`, `is_year_end`, `is_leap_year`, false for `NaT`
+  (`index::DATETIME_BOOL_FIELDS`, `get_start_end_field` without a business frequency,
+  the only kind the port has) [`field two dti quarter`]; of a `TimedeltaIndex` `days`,
+  `seconds`, `microseconds`, `nanoseconds` (`index::TIMEDELTA_FIELDS`). Any other name
+  raises Python's `AttributeError` before the values are looked at, also on an empty
+  index (`tests/index_fields.rs`); not ported are the deprecated `daysinmonth` (a
+  `Pandas4Warning`), `components` (a `DataFrame`), and the object arrays `time` and
+  `timetz`.
 - Rounding of an aware index rounds the wall times, then localizes them with the given
   `ambiguous` and `nonexistent` (`"infer"`, bools and arrays of bools, a `Timedelta`);
   `normalize` localizes with `"raise"` and raises "Cannot normalize Timestamp without

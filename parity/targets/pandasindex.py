@@ -346,7 +346,19 @@ DATETIME_FIELDS = [
     "microsecond",
     "nanosecond",
     "day_of_week",
+    "dayofweek",
+    "weekday",
     "day_of_year",
+    "dayofyear",
+    "quarter",
+    "days_in_month",
+    "is_month_start",
+    "is_month_end",
+    "is_quarter_start",
+    "is_quarter_end",
+    "is_year_start",
+    "is_year_end",
+    "is_leap_year",
 ]
 TIMEDELTA_FIELDS = ["days", "seconds", "microseconds", "nanoseconds"]
 # Frequencies of calendar length (``"ME"``) belong to the scalar target: ``to_offset``
@@ -490,6 +502,19 @@ def _index_method_case() -> Case:
         for freq in ROUND_FREQS:
             for method in ["floor", "ceil", "round"]:
                 case.call(f"tdi{i} {method} {freq}", CTX, index, method, [freq])
+    # The fields of an empty index, of one of `NaT` only and of two values. (A name the
+    # index lacks raises `AttributeError`, which the recorder takes for a mistake of the
+    # target: `tests/index_fields.rs` checks it.)
+    field_indexes = [
+        ("empty", _dti([], "ns"), _tdi([], "ns")),
+        ("nat", _dti([None], "s", BERLIN), _tdi([None], "s")),
+        ("two", _dti([1, 2], "s"), _tdi([1, 2], "s")),
+    ]
+    for label, dti, tdi in field_indexes:
+        for name in DATETIME_FIELDS:
+            case.call(f"field {label} dti {name}", CTX, dti, name, [])
+        for name in TIMEDELTA_FIELDS:
+            case.call(f"field {label} tdi {name}", CTX, tdi, name, [])
     # `normalize_i8_timestamps` takes one value at a time to its wall time and down to
     # midnight: the first value that fails either step is the one pandas reports.
     for k, values in enumerate(
