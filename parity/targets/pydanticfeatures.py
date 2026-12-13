@@ -22,7 +22,7 @@ import sys
 import typing
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
-from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
+from typing import Annotated, Any, ClassVar, Generic, Literal, Optional, TypeVar, Union
 
 import annotated_types
 from uuid import UUID
@@ -693,6 +693,31 @@ class PrivateComputed(BaseModel):
     def _y(self) -> int:
         """Return 1."""
         return 1
+
+
+class ClassVars(BaseModel):
+    """Class variables: assignment on an instance raises ``AttributeError`` before the rest."""
+
+    model_config = ConfigDict(validate_assignment=True)
+
+    config: ClassVar[str] = "settings"
+    _hidden: ClassVar[int] = 1
+    n: int = 0
+
+
+class ClassVarsFrozen(BaseModel):
+    """A class variable of a frozen model: its ``AttributeError`` comes before the frozen error."""
+
+    model_config = ConfigDict(frozen=True)
+
+    config: ClassVar[str] = "settings"
+    n: int = 0
+
+
+class ClassVarsChild(ClassVars):
+    """A subclass: the class variables of the base are its own."""
+
+    m: int = 0
 
 
 class AssignComputed(BaseModel):
@@ -1781,7 +1806,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, Series, FactoryRaises, SerializedDefaults, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, Series, FactoryRaises, SerializedDefaults, ClassVars, ClassVarsFrozen, ClassVarsChild, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
         AliasForms, AliasFormsAllow, AliasFormsByName, DeepAlias, ValidateByName, ValidateByBoth,
@@ -4433,6 +4458,13 @@ def record() -> list[Case]:
         ("PrivatesFrozen", {}, "_other", None),
         ("PrivatesFrozen", {}, "x", 2),
         ("PrivateComputed", {}, "_y", 2),
+        ("ClassVars", {}, "config", "other"),
+        ("ClassVars", {}, "_hidden", 2),
+        ("ClassVars", {}, "n", "3"),
+        ("ClassVarsFrozen", {}, "config", "other"),
+        ("ClassVarsFrozen", {}, "n", 1),
+        ("ClassVarsChild", {}, "config", "other"),
+        ("ClassVarsChild", {}, "m", "4"),
     ):
         assignment.call(
             f"{target} {attribute}={assigned!r}", target, start, attribute, encode(assigned)

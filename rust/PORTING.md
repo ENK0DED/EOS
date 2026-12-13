@@ -4866,6 +4866,16 @@ that was made to the port, and the first call that then failed.
   which apply as without the serializer. EOS's `TimeWindow.duration` (`PT0S`) is such a
   field. Case `dump`, `SerializedDefaults` (calls 268–279; leaving the field out fails
   call 268).
+- **`setattr` of a class variable** (`ModelBuilder::class_var`, `ModelClass::class_vars`,
+  `ModelClass::is_class_var`; added): `_setattr_handler` checks `__class_vars__` first,
+  so assigning a name annotated `ClassVar` on an instance raises `AttributeError` "'config'
+  is a ClassVar of `ClassVars` and cannot be set on an instance. If you want to set a value
+  on the class, use `ClassVars.config = value`." before the private, frozen and
+  validation checks, also for a name with a leading underscore and for the class
+  variables of a base class (`config` of the EOS settings models is one). The core
+  `validate_assignment` knows no class variables. Case `assign` (`ClassVars`,
+  `ClassVarsFrozen`, `ClassVarsChild`, calls 40–46; without the check call 40 fails,
+  without the bases' class variables call 45).
 - **`setattr` of a computed field**: a computed field is a property without a setter, so
   `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares

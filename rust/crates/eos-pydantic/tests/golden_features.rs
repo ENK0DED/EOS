@@ -1944,7 +1944,39 @@ fn registry() -> &'static Registry {
             .field("n", Type::Int, Field::default(1))
             .computed_field("_y", Type::Int, None, |_| Value::from(1))
             .build();
-        registry.add(&[&self_after_nan, &private_computed]);
+        let class_vars = ModelBuilder::new("ClassVars")
+            .config(Config {
+                validate_assignment: true,
+                ..Config::default()
+            })
+            .class_var("config")
+            .class_var("_hidden")
+            .field("n", Type::Int, Field::default(0))
+            .build();
+        let class_vars_frozen = ModelBuilder::new("ClassVarsFrozen")
+            .config(Config {
+                frozen: true,
+                ..Config::default()
+            })
+            .class_var("config")
+            .field("n", Type::Int, Field::default(0))
+            .build();
+        let class_vars_child = ModelBuilder::new("ClassVarsChild")
+            .subclass_of(&class_vars)
+            .config(Config {
+                validate_assignment: true,
+                ..Config::default()
+            })
+            .field("n", Type::Int, Field::default(0))
+            .field("m", Type::Int, Field::default(0))
+            .build();
+        registry.add(&[
+            &self_after_nan,
+            &private_computed,
+            &class_vars,
+            &class_vars_frozen,
+            &class_vars_child,
+        ]);
         for states in alias_config_states() {
             if let Ok(class) = alias_config_class(&states) {
                 registry.add(&[&class]);

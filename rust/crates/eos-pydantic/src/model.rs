@@ -1012,7 +1012,8 @@ pub fn validate_assignment(instance: &mut Value, name: &str, value: Value) -> Re
 /// # Errors
 ///
 /// The `ValidationError` of a frozen model or field or of an invalid value (with
-/// `validate_assignment`), `AttributeError` for a computed field (a property without a
+/// `validate_assignment`), `AttributeError` for a class variable
+/// ([`crate::schema::ModelBuilder::class_var`]) or a computed field (a property without a
 /// setter), or `ValueError` for an unknown field.
 pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Error> {
     // Released without recursion on the paths that do not store it, as is a value it
@@ -1035,9 +1036,20 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
             ],
         })
     };
-    // `_setattr_handler`: a name with a leading underscore is a private attribute if the
-    // class declares it, else a plain attribute of the object (`object.__setattr__`, in
-    // `__dict__` but no field), before the frozen and validation checks.
+    // `_setattr_handler`: a class variable raises first, also with a leading underscore.
+    if class.is_class_var(name) {
+        return Err(Error::Raised(PyErrorValue {
+            class: "AttributeError".into(),
+            message: format!(
+                "'{name}' is a ClassVar of `{class_name}` and cannot be set on an instance. \
+                 If you want to set a value on the class, use `{class_name}.{name} = value`.",
+                class_name = class.name
+            ),
+        }));
+    }
+    // A name with a leading underscore is a private attribute if the class declares it,
+    // else a plain attribute of the object (`object.__setattr__`, in `__dict__` but no
+    // field), before the frozen and validation checks.
     if name.starts_with('_') {
         if class.private.iter().any(|(n, _)| n == name) {
             let private = model.private.get_or_insert_with(Vec::new);

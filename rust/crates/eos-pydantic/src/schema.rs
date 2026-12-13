@@ -1591,6 +1591,9 @@ pub struct ModelClass {
     /// The generic class this class parametrizes (`Base` of `Base[Rec]`): `==` compares
     /// instances by it, and validation revalidates an instance of it.
     pub generic_origin: Option<Arc<ModelClass>>,
+    /// The names annotated `ClassVar` in the class body (`__class_vars__` without those of
+    /// the bases, see [`ModelClass::is_class_var`]).
+    pub class_vars: Vec<String>,
 }
 
 impl fmt::Debug for ModelClass {
@@ -1623,6 +1626,14 @@ impl ModelClass {
         )
     }
 
+    /// `name in cls.__class_vars__`: a class variable of the class or of a class it
+    /// derives from.
+    #[must_use]
+    pub fn is_class_var(&self, name: &str) -> bool {
+        self.class_vars.iter().any(|class_var| class_var == name)
+            || self.bases.iter().any(|base| base.is_class_var(name))
+    }
+
     /// Returns the field of the given name.
     #[must_use]
     pub fn field(&self, name: &str) -> Option<&ModelField> {
@@ -1646,6 +1657,7 @@ pub struct ModelBuilder {
     field_serializers: Vec<FieldSerializer>,
     private: Vec<(String, FactoryFn)>,
     generic_origin: Option<Arc<ModelClass>>,
+    class_vars: Vec<String>,
 }
 
 impl ModelBuilder {
@@ -1667,6 +1679,7 @@ impl ModelBuilder {
             field_serializers: Vec::new(),
             private: Vec::new(),
             generic_origin: None,
+            class_vars: Vec::new(),
         }
     }
 
@@ -1696,6 +1709,15 @@ impl ModelBuilder {
     pub fn generic_of(mut self, origin: &Arc<ModelClass>) -> Self {
         self.bases.push(Arc::clone(origin));
         self.generic_origin = Some(Arc::clone(origin));
+        self
+    }
+
+    /// `name: ClassVar[...] = ...` in the class body: no field, and `setattr` of the name on
+    /// an instance raises `AttributeError` before any other check. A subclass has the class
+    /// variables of its bases ([`ModelBuilder::subclass_of`]) without declaring them.
+    #[must_use]
+    pub fn class_var(mut self, name: &str) -> Self {
+        self.class_vars.push(name.to_owned());
         self
     }
 
@@ -2026,6 +2048,7 @@ impl ModelBuilder {
             field_serializers: self.field_serializers,
             private: self.private,
             generic_origin: self.generic_origin,
+            class_vars: self.class_vars,
         }))
     }
 }

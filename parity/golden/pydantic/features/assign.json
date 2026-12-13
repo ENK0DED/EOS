@@ -1912,6 +1912,201 @@
     "type": "AttributeError",
     "message": "property '_y' of 'PrivateComputed' object has no setter"
    }
+  },
+  {
+   "label": "ClassVars config='other'",
+   "args": {
+    "model": "ClassVars",
+    "data": {},
+    "field": "config",
+    "value": "other"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ClassVars` and cannot be set on an instance. If you want to set a value on the class, use `ClassVars.config = value`."
+   }
+  },
+  {
+   "label": "ClassVars _hidden=2",
+   "args": {
+    "model": "ClassVars",
+    "data": {},
+    "field": "_hidden",
+    "value": 2
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'_hidden' is a ClassVar of `ClassVars` and cannot be set on an instance. If you want to set a value on the class, use `ClassVars._hidden = value`."
+   }
+  },
+  {
+   "label": "ClassVars n='3'",
+   "args": {
+    "model": "ClassVars",
+    "data": {},
+    "field": "n",
+    "value": "3"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ClassVars(n=3)"
+     },
+     "fields_set": ["n"],
+     "value": [
+      "model",
+      "ClassVars",
+      {
+       "n": 3
+      },
+      ["n"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 3
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":3}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ClassVarsFrozen config='other'",
+   "args": {
+    "model": "ClassVarsFrozen",
+    "data": {},
+    "field": "config",
+    "value": "other"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ClassVarsFrozen` and cannot be set on an instance. If you want to set a value on the class, use `ClassVarsFrozen.config = value`."
+   }
+  },
+  {
+   "label": "ClassVarsFrozen n=1",
+   "args": {
+    "model": "ClassVarsFrozen",
+    "data": {},
+    "field": "n",
+    "value": 1
+   },
+   "result": {
+    "error": {
+     "title": "ClassVarsFrozen",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "frozen_instance",
+       "loc": ["tuple", "n"],
+       "msg": "Instance is frozen",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/frozen_instance"
+      }
+     ],
+     "str": "1 validation error for ClassVarsFrozen\nn\n  Instance is frozen [type=frozen_instance, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/frozen_instance",
+     "json": {
+      "ok": "[{\"type\":\"frozen_instance\",\"loc\":[\"n\"],\"msg\":\"Instance is frozen\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/frozen_instance\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "ClassVarsFrozen(n=0)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ClassVarsFrozen",
+      {
+       "n": 0
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 0
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "ClassVarsChild config='other'",
+   "args": {
+    "model": "ClassVarsChild",
+    "data": {},
+    "field": "config",
+    "value": "other"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'config' is a ClassVar of `ClassVarsChild` and cannot be set on an instance. If you want to set a value on the class, use `ClassVarsChild.config = value`."
+   }
+  },
+  {
+   "label": "ClassVarsChild m='4'",
+   "args": {
+    "model": "ClassVarsChild",
+    "data": {},
+    "field": "m",
+    "value": "4"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "ClassVarsChild(n=0, m=4)"
+     },
+     "fields_set": ["m"],
+     "value": [
+      "model",
+      "ClassVarsChild",
+      {
+       "n": 0,
+       "m": 4
+      },
+      ["m"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "n": 0,
+       "m": 4
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "n": 0,
+       "m": 4
+      }
+     },
+     "dump_json": {
+      "ok": "{\"n\":0,\"m\":4}"
+     },
+     "private": null
+    }
+   }
   }
  ]
 }
