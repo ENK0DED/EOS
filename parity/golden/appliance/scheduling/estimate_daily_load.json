@@ -1,0 +1,329 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/scheduling/estimate_daily_load",
+ "function": "parity.targets.appliancescheduling:estimate_daily_load",
+ "description": "estimate_daily_load of plans a caller supplies: an empty range of extreme bounds, a planned run without starts (IndexError), runs that keep their gap.",
+ "causes": true,
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "no plans, end -2**63",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 1,
+    "end_slot": -9223372036854775808,
+    "skip_planned_days": false
+   },
+   "result": []
+  },
+  {
+   "label": "no plans, start 2**63 - 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 9223372036854775807,
+    "end_slot": 0,
+    "skip_planned_days": true
+   },
+   "result": []
+  },
+  {
+   "label": "a planned run without starts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [
+     {
+      "settings": {
+       "device_id": "daily",
+       "schedule_mode": "DAILY",
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
+       "deadline_policy": "BEST_EFFORT",
+       "num_cycles": 2,
+       "min_cycle_gap_h": 0,
+       "time_windows": null,
+       "cycle_time_windows": null,
+       "load_profile_power_w": null,
+       "load_profile_interval_seconds": null,
+       "duration_h": 1,
+       "consumption_wh": 1000
+      },
+      "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "total_slots": 8,
+      "completed_cycles": 0,
+      "runs": [
+       [
+        0,
+        {
+         "kind": "date",
+         "class": "pendulum",
+         "fields": [2024, 1, 1]
+        },
+        [],
+        false
+       ]
+      ],
+      "min_gap_slots": 1,
+      "missing_runs": 0,
+      "strict_rule": false,
+      "open_orders": null
+     }
+    ],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 8,
+    "skip_planned_days": true
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "a planned run without starts, not skipped",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [
+     {
+      "settings": {
+       "device_id": "daily",
+       "schedule_mode": "DAILY",
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
+       "deadline_policy": "BEST_EFFORT",
+       "num_cycles": 2,
+       "min_cycle_gap_h": 0,
+       "time_windows": null,
+       "cycle_time_windows": null,
+       "load_profile_power_w": null,
+       "load_profile_interval_seconds": null,
+       "duration_h": 1,
+       "consumption_wh": 1000
+      },
+      "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "total_slots": 8,
+      "completed_cycles": 0,
+      "runs": [
+       [
+        0,
+        {
+         "kind": "date",
+         "class": "pendulum",
+         "fields": [2024, 1, 1]
+        },
+        [],
+        false
+       ]
+      ],
+      "min_gap_slots": 1,
+      "missing_runs": 0,
+      "strict_rule": false,
+      "open_orders": null
+     }
+    ],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 8,
+    "skip_planned_days": false
+   },
+   "result": [
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "two planned runs",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [
+     {
+      "settings": {
+       "device_id": "daily",
+       "schedule_mode": "DAILY",
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
+       "deadline_policy": "BEST_EFFORT",
+       "num_cycles": 2,
+       "min_cycle_gap_h": 0,
+       "time_windows": null,
+       "cycle_time_windows": null,
+       "load_profile_power_w": null,
+       "load_profile_interval_seconds": null,
+       "duration_h": 1,
+       "consumption_wh": 1000
+      },
+      "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "total_slots": 8,
+      "completed_cycles": 0,
+      "runs": [
+       [
+        0,
+        {
+         "kind": "date",
+         "class": "pendulum",
+         "fields": [2024, 1, 1]
+        },
+        [0, 1],
+        false
+       ],
+       [
+        1,
+        {
+         "kind": "date",
+         "class": "pendulum",
+         "fields": [2024, 1, 1]
+        },
+        [3],
+        false
+       ]
+      ],
+      "min_gap_slots": 2,
+      "missing_runs": 0,
+      "strict_rule": false,
+      "open_orders": null
+     }
+    ],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": 0,
+    "end_slot": 30,
+    "skip_planned_days": true
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "408f400000000000", "repr": "1000.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  }
+ ]
+}

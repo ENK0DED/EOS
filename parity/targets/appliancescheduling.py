@@ -26,6 +26,7 @@ from typing import Any, Optional
 import numpy as np
 
 from akkudoktoreos.config import configabc
+from akkudoktoreos.devices.appliancehistory import OpenOrders
 from akkudoktoreos.devices import appliancescheduling as sch
 from akkudoktoreos.devices.devicesabc import ConsumerDeadlinePolicy, ConsumerScheduleMode
 from akkudoktoreos.devices.settings.homeappliancesettings import HomeApplianceCommonSettings
@@ -370,6 +371,99 @@ def household(
             "whole": [float(v) for v in whole],
             "horizon": [float(v) for v in horizon],
         }
+
+    return dtu_target._call(ctx, run)
+
+
+def _run_of(desc: list[Any]) -> sch.ApplianceRun:
+    """The ``ApplianceRun`` of ``[cycle, date, allowed starts, deadline relaxed]``."""
+    cycle, date, starts, relaxed = desc
+    return sch.ApplianceRun(
+        int_of(cycle), decode(date), tuple(int_of(start) for start in starts), relaxed
+    )
+
+
+def _orders_of(desc: Optional[dict[str, Any]]) -> Optional[OpenOrders]:
+    """The ``OpenOrders`` of the dict that ``_orders`` writes."""
+    if desc is None:
+        return None
+    return OpenOrders(
+        int_of(desc["num_orders"]),
+        int_of(desc["left"]),
+        touched=int_of(desc["touched"]),
+        safe=desc["safe"],
+    )
+
+
+def fitting_order(runs: list[list[Any]], separation: Any, earliest: Any) -> Any:
+    """``_fitting_order(runs, separation, earliest)`` of the decoded runs."""
+    ordered = sch._fitting_order(
+        [_run_of(run) for run in runs], int_of(separation), int_of(earliest)
+    )
+    return [_run(run) for run in ordered]
+
+
+def choose_orders(
+    runs: list[list[Any]],
+    orders: dict[str, Any],
+    separation: Any,
+    planned: Any,
+    earliest: Any,
+) -> Any:
+    """``_choose_orders(runs, orders, separation, planned=..., earliest=...)``."""
+    chosen = sch._choose_orders(
+        [_run_of(run) for run in runs],
+        _orders_of(orders),
+        int_of(separation),
+        planned=int_of(planned),
+        earliest=int_of(earliest),
+    )
+    return [_run(run) for run in chosen]
+
+
+def estimate_daily_load(
+    ctx: dict[str, Any],
+    plans: list[dict[str, Any]],
+    slot0: Any,
+    start_slot: Any,
+    end_slot: Any,
+    skip_planned_days: bool,
+) -> Any:
+    """``estimate_daily_load`` of plans a caller supplies.
+
+    Each plan is an ``AppliancePlanInput`` of an ``ApplianceTimes`` of ``settings``,
+    ``slot_duration_h``, ``total_slots`` and ``completed_cycles``, with its ``runs``,
+    ``min_gap_slots``, ``missing_runs``, ``strict_rule`` and ``open_orders``.
+    """
+
+    def run() -> Any:
+        inputs = [
+            sch.AppliancePlanInput(
+                model=_times(
+                    _settings(plan["settings"]),
+                    plan["slot_duration_h"],
+                    plan["total_slots"],
+                    plan["completed_cycles"],
+                    None,
+                    False,
+                    False,
+                ),
+                runs=tuple(_run_of(item) for item in plan["runs"]),
+                min_gap_slots=int_of(plan["min_gap_slots"]),
+                missing_runs=int_of(plan["missing_runs"]),
+                strict_rule=plan["strict_rule"],
+                open_orders=_orders_of(plan["open_orders"]),
+            )
+            for plan in plans
+        ]
+        estimate = sch.estimate_daily_load(
+            inputs,
+            decode(slot0),
+            int_of(start_slot),
+            int_of(end_slot),
+            skip_planned_days=skip_planned_days,
+        )
+        return [float(v) for v in estimate]
 
     return dtu_target._call(ctx, run)
 
@@ -1476,6 +1570,167 @@ def _wide_household_case() -> Case:
     return case
 
 
+def _plan_desc(
+    settings: dict[str, Any],
+    runs: list[list[Any]],
+    min_gap_slots: Any,
+    slot_duration_h: float = 1.0,
+    total_slots: int = 8,
+    completed_cycles: int = 0,
+    open_orders: Optional[dict[str, Any]] = None,
+) -> dict[str, Any]:
+    return {
+        "settings": settings,
+        "slot_duration_h": slot_duration_h,
+        "total_slots": total_slots,
+        "completed_cycles": completed_cycles,
+        "runs": runs,
+        "min_gap_slots": min_gap_slots,
+        "missing_runs": 0,
+        "strict_rule": False,
+        "open_orders": open_orders,
+    }
+
+
+def _strict(num_orders: int, left: int, touched: int = 0) -> dict[str, Any]:
+    return {"num_orders": num_orders, "left": left, "touched": touched, "safe": None}
+
+
+def _exact(num_orders: int, left: int, safe: list[bool]) -> dict[str, Any]:
+    return {"num_orders": num_orders, "left": left, "touched": 0, "safe": safe}
+
+
+def _direct_cases() -> list[Case]:
+    """The planning helpers called directly, with runs a caller builds."""
+    fitting = Case(
+        "appliance/scheduling/fitting_order",
+        fitting_order,
+        "_fitting_order of runs a caller builds: in order, the reverse pair, by the last "
+        "start, none; a run without starts raises when the runs are sorted.",
+    )
+    for label, runs, separation, earliest in (
+        (
+            "in order",
+            [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]],
+            2,
+            0,
+        ),
+        (
+            "the reverse pair",
+            [[0, _date((2024, 1, 1)), [0, 6], False], [1, _date((2024, 1, 1)), [1], False]],
+            3,
+            0,
+        ),
+        (
+            "by the last start",
+            [
+                [0, _date((2024, 1, 1)), [0, 9], False],
+                [1, _date((2024, 1, 1)), [1, 4], False],
+                [2, _date((2024, 1, 1)), [2, 6], False],
+            ],
+            2,
+            0,
+        ),
+        (
+            "none fits",
+            [[0, _date((2024, 1, 1)), [0], False], [1, _date((2024, 1, 1)), [0], False]],
+            1,
+            0,
+        ),
+        ("no runs", [], 1, 0),
+        ("a run without starts", [[0, None, [], False]], 1, 0),
+        (
+            "a run without starts after one",
+            [[0, _date((2024, 1, 1)), [1], False], [1, _date((2024, 1, 1)), [], False]],
+            1,
+            0,
+        ),
+        (
+            "a separation of 2**64",
+            [[0, _date((2024, 1, 1)), [0], False], [1, _date((2024, 1, 1)), [5], False]],
+            py_int(2**64),
+            0,
+        ),
+        ("earliest 2**64", [[0, _date((2024, 1, 1)), [0], False]], 1, py_int(2**64)),
+    ):
+        fitting.call(label, runs, separation, earliest)
+    choose = Case(
+        "appliance/scheduling/choose_orders",
+        choose_orders,
+        "_choose_orders of runs a caller builds, by the strict and the exact rule: a run "
+        "without starts raises when it is sorted, an exact option that is not allowed is "
+        "skipped before it is sorted, and a negative cycle raises at its shift.",
+    )
+    pair = [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]]
+    for label, runs, orders, separation, planned in (
+        ("strict, both", pair, _strict(2, 2), 2, 0),
+        ("strict, one left", pair, _strict(2, 1), 2, 0),
+        ("strict, planned", pair, _strict(2, 2), 2, 1),
+        ("strict, a run without starts", [[0, None, [], False]], _strict(1, 1), 1, 0),
+        ("strict, cycle -1", [[-1, None, [1], False]], _strict(1, 1), 1, 0),
+        ("exact, both", pair, _exact(2, 2, [True] * 4), 2, 0),
+        ("exact, the later pair", pair, _exact(2, 1, [True, False, True, True]), 2, 0),
+        ("exact, a run without starts", [[0, None, [], False]], _exact(1, 1, [True, True]), 1, 0),
+        (
+            "exact, a run without starts, not allowed",
+            [[0, None, [], False]],
+            _exact(1, 1, [True, False]),
+            1,
+            0,
+        ),
+        ("exact, nothing left", [[0, None, [], False]], _exact(1, 0, [True, True]), 1, 0),
+        ("exact, cycle -1", [[-1, None, [1], False]], _exact(1, 1, [True, True]), 1, 0),
+    ):
+        choose.call(label, runs, orders, separation, planned, 0)
+    estimate = dtu_target._case(
+        "appliance/scheduling/estimate_daily_load",
+        estimate_daily_load,
+        "estimate_daily_load of plans a caller supplies: an empty range of extreme bounds, "
+        "a planned run without starts (IndexError), runs that keep their gap.",
+    )
+    ctx = _ctx("UTC")
+    zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
+    daily = _appliance_settings(
+        "daily", schedule_mode="DAILY", num_cycles=2, duration_h=1, consumption_wh=1000
+    )
+    estimate.call("no plans, end -2**63", ctx, [], zero, 1, -(2**63), False)
+    estimate.call("no plans, start 2**63 - 1", ctx, [], zero, 2**63 - 1, 0, True)
+    estimate.call(
+        "a planned run without starts",
+        ctx,
+        [_plan_desc(daily, [[0, _date((2024, 1, 1)), [], False]], 1)],
+        zero,
+        0,
+        8,
+        True,
+    )
+    estimate.call(
+        "a planned run without starts, not skipped",
+        ctx,
+        [_plan_desc(daily, [[0, _date((2024, 1, 1)), [], False]], 1)],
+        zero,
+        0,
+        8,
+        False,
+    )
+    estimate.call(
+        "two planned runs",
+        ctx,
+        [
+            _plan_desc(
+                daily,
+                [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [3], False]],
+                2,
+            )
+        ],
+        zero,
+        0,
+        30,
+        True,
+    )
+    return [fitting, choose, estimate]
+
+
 def _small_cases() -> list[Case]:
     known = Case("appliance/scheduling/constants", constants, "The module constants.")
     known.call("constants")
@@ -1644,6 +1899,7 @@ def record() -> list[Case]:
     with dtu_target._bundled_zone_data(), dtu_target._frozen_clock(), tw_target._quiet():
         return [
             *_small_cases(),
+            *_direct_cases(),
             *_times_cases(),
             _wide_case(),
             *_household_cases(),

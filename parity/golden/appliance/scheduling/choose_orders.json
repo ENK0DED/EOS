@@ -1,0 +1,464 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/scheduling/choose_orders",
+ "function": "parity.targets.appliancescheduling:choose_orders",
+ "description": "_choose_orders of runs a caller builds, by the strict and the exact rule: a run without starts raises when it is sorted, an exact option that is not allowed is skipped before it is sorted, and a negative cycle raises at its shift.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "strict, both",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 2,
+     "left": 2,
+     "touched": 0,
+     "safe": null
+    },
+    "separation": 2,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 1],
+     false
+    ],
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 3],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "strict, one left",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 2,
+     "left": 1,
+     "touched": 0,
+     "safe": null
+    },
+    "separation": 2,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 1],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "strict, planned",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 2,
+     "left": 2,
+     "touched": 0,
+     "safe": null
+    },
+    "separation": 2,
+    "planned": 1,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 1],
+     false
+    ],
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 3],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "strict, a run without starts",
+   "args": {
+    "runs": [
+     [
+      0,
+      null,
+      [],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 1,
+     "touched": 0,
+     "safe": null
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "strict, cycle -1",
+   "args": {
+    "runs": [
+     [
+      -1,
+      null,
+      [1],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 1,
+     "touched": 0,
+     "safe": null
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative shift count"
+   }
+  },
+  {
+   "label": "exact, both",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 2,
+     "left": 2,
+     "touched": 0,
+     "safe": [true, true, true, true]
+    },
+    "separation": 2,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 1],
+     false
+    ],
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 3],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "exact, the later pair",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 2,
+     "left": 1,
+     "touched": 0,
+     "safe": [true, false, true, true]
+    },
+    "separation": 2,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": [
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 3],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "exact, a run without starts",
+   "args": {
+    "runs": [
+     [
+      0,
+      null,
+      [],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 1,
+     "touched": 0,
+     "safe": [true, true]
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "exact, a run without starts, not allowed",
+   "args": {
+    "runs": [
+     [
+      0,
+      null,
+      [],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 1,
+     "touched": 0,
+     "safe": [true, false]
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": []
+  },
+  {
+   "label": "exact, nothing left",
+   "args": {
+    "runs": [
+     [
+      0,
+      null,
+      [],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 0,
+     "touched": 0,
+     "safe": [true, true]
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "result": []
+  },
+  {
+   "label": "exact, cycle -1",
+   "args": {
+    "runs": [
+     [
+      -1,
+      null,
+      [1],
+      false
+     ]
+    ],
+    "orders": {
+     "num_orders": 1,
+     "left": 1,
+     "touched": 0,
+     "safe": [true, true]
+    },
+    "separation": 1,
+    "planned": 0,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "negative shift count"
+   }
+  }
+ ]
+}

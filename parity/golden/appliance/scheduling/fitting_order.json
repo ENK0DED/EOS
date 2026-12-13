@@ -1,0 +1,364 @@
+{
+ "format": "eos-golden/3",
+ "case": "appliance/scheduling/fitting_order",
+ "function": "parity.targets.appliancescheduling:fitting_order",
+ "description": "_fitting_order of runs a caller builds: in order, the reverse pair, by the last start, none; a run without starts raises when the runs are sorted.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "in order",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 3],
+      false
+     ]
+    ],
+    "separation": 2,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 1],
+     false
+    ],
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 3],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "the reverse pair",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 6],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [1],
+      false
+     ]
+    ],
+    "separation": 3,
+    "earliest": 0
+   },
+   "result": [
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [1],
+     false
+    ],
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 6],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "by the last start",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 9],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [1, 4],
+      false
+     ],
+     [
+      2,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 6],
+      false
+     ]
+    ],
+    "separation": 2,
+    "earliest": 0
+   },
+   "result": [
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 9],
+     false
+    ],
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [1, 4],
+     false
+    ],
+    [
+     2,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 6],
+     false
+    ]
+   ]
+  },
+  {
+   "label": "none fits",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0],
+      false
+     ]
+    ],
+    "separation": 1,
+    "earliest": 0
+   },
+   "result": []
+  },
+  {
+   "label": "no runs",
+   "args": {
+    "runs": [],
+    "separation": 1,
+    "earliest": 0
+   },
+   "result": []
+  },
+  {
+   "label": "a run without starts",
+   "args": {
+    "runs": [
+     [
+      0,
+      null,
+      [],
+      false
+     ]
+    ],
+    "separation": 1,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "a run without starts after one",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [1],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [],
+      false
+     ]
+    ],
+    "separation": 1,
+    "earliest": 0
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "tuple index out of range"
+   }
+  },
+  {
+   "label": "a separation of 2**64",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [5],
+      false
+     ]
+    ],
+    "separation": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    },
+    "earliest": 0
+   },
+   "result": []
+  },
+  {
+   "label": "earliest 2**64",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0],
+      false
+     ]
+    ],
+    "separation": 1,
+    "earliest": {
+     "kind": "bigint",
+     "text": "18446744073709551616"
+    }
+   },
+   "result": []
+  }
+ ]
+}

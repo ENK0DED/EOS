@@ -16,15 +16,17 @@ use dates::{
 use eos_appliance::appliancehistory::OpenOrders;
 use eos_appliance::appliancescheduling::{
     AppliancePlanInput, ApplianceRun, ApplianceSettings, ApplianceTimes, DeadlinePolicy, Error,
-    STALE_RUN_FACTOR, START_GRACE_SECONDS, ScheduleMode, daily_run_has_no_room,
-    estimate_daily_load, plan_appliance, resample_power_to_slot_energy, windows_allow_run,
+    STALE_RUN_FACTOR, START_GRACE_SECONDS, ScheduleMode, choose_orders, daily_run_has_no_room,
+    estimate_daily_load, fitting_order, plan_appliance, resample_power_to_slot_energy,
+    windows_allow_run,
 };
 use eos_appliance::pynum::Int;
 use eos_parity::{Call, Case, Mismatch, Report, Value};
 use eos_time::context::with_context;
 use eos_time::datetime::{Date, DateClass, DateTime};
+use eos_time::error::{Kind, PyError};
 use eos_timewindow::configabc::{CycleTimeWindowSequence, TimeWindow, ValueTimeWindow};
-use ints::{int_of, int_value, mask_value, masks_value};
+use ints::{int_of, int_value, mask_of, mask_value, masks_value};
 
 type Replayed = Result<Value, Error>;
 
@@ -529,13 +531,11 @@ fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Replayed {
         )?;
         let mut first_starts = Vec::with_capacity(planned.runs.len());
         for run in &planned.runs {
-            // `run.allowed_starts[0]`: the runs are never empty.
+            // `run.allowed_starts[0]`, an `IndexError` of the tuple without starts.
             match run.allowed_starts.first() {
                 Some(&first) => first_starts.push(first),
                 None => {
-                    return Err(Error::DoesNotFit(
-                        "IndexError: tuple index out of range".to_owned(),
-                    ));
+                    return Err(PyError::new(Kind::IndexError, "tuple index out of range").into());
                 }
             }
         }
@@ -585,6 +585,100 @@ fn replay_household(name: &str) -> Result<(), eos_parity::Error> {
     })
 }
 
+// ---------------------------------------------------------------- direct calls
+
+/// The `ApplianceRun` of `[cycle, date, allowed starts, deadline relaxed]`.
+fn run_of(value: &Value) -> Result<ApplianceRun, eos_parity::Error> {
+    let [cycle, day, starts, relaxed] = value.as_list()? else {
+        return Err(dates::err("a run has four items"));
+    };
+    Ok(ApplianceRun {
+        cycle: cycle.as_i64()?,
+        date: optional(day, date)?,
+        allowed_starts: int_list(starts)?,
+        deadline_relaxed: relaxed.as_bool()?,
+    })
+}
+
+fn runs_of(value: &Value) -> Result<Vec<ApplianceRun>, eos_parity::Error> {
+    value.as_list()?.iter().map(run_of).collect()
+}
+
+/// The `OpenOrders` of the dict that the target's `_orders` writes.
+fn orders_of(value: &Value) -> Result<OpenOrders, eos_parity::Error> {
+    let safe = optional(value.get("safe")?, |v| {
+        v.as_list()?.iter().map(Value::as_bool).collect()
+    })?;
+    Ok(OpenOrders {
+        touched: mask_of(value.get("touched")?)?,
+        safe,
+        ..OpenOrders::new(
+            int_of(value.get("num_orders")?)?,
+            int_of(value.get("left")?)?,
+        )
+    })
+}
+
+fn run_list(runs: &[ApplianceRun]) -> Value {
+    Value::List(runs.iter().map(run).collect())
+}
+
+struct PlanDesc {
+    settings: TestSettings,
+    slot_duration_h: f64,
+    total_slots: i64,
+    completed_cycles: i64,
+    runs: Vec<ApplianceRun>,
+    min_gap_slots: Int,
+    missing_runs: Int,
+    strict_rule: bool,
+    open_orders: Option<OpenOrders>,
+}
+
+fn plan_desc(value: &Value) -> Result<PlanDesc, eos_parity::Error> {
+    Ok(PlanDesc {
+        settings: settings(value.get("settings")?)?,
+        slot_duration_h: value.get("slot_duration_h")?.as_f64()?,
+        total_slots: value.get("total_slots")?.as_i64()?,
+        completed_cycles: value.get("completed_cycles")?.as_i64()?,
+        runs: runs_of(value.get("runs")?)?,
+        min_gap_slots: int_of(value.get("min_gap_slots")?)?,
+        missing_runs: int_of(value.get("missing_runs")?)?,
+        strict_rule: value.get("strict_rule")?.as_bool()?,
+        open_orders: optional(value.get("open_orders")?, orders_of)?,
+    })
+}
+
+fn estimate(
+    plans: &[PlanDesc],
+    slot0: &DateTime,
+    start_slot: i64,
+    end_slot: i64,
+    skip_planned_days: bool,
+) -> Replayed {
+    let mut inputs = Vec::with_capacity(plans.len());
+    for plan in plans {
+        inputs.push(AppliancePlanInput {
+            model: ApplianceTimes::new(
+                &plan.settings,
+                plan.slot_duration_h,
+                plan.total_slots,
+                plan.completed_cycles,
+                None,
+                false,
+                false,
+            )?,
+            runs: plan.runs.clone(),
+            min_gap_slots: plan.min_gap_slots.clone(),
+            missing_runs: plan.missing_runs.clone(),
+            strict_rule: plan.strict_rule,
+            open_orders: plan.open_orders.clone(),
+        });
+    }
+    let load = estimate_daily_load(&inputs, slot0, start_slot, end_slot, skip_planned_days)?;
+    Ok(floats(&load))
+}
+
 // ---------------------------------------------------------------- tests
 
 #[test]
@@ -616,6 +710,56 @@ fn resample_power_to_slot_energy_matches_python() -> Result<(), eos_parity::Erro
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn fitting_order_matches_python() -> Result<(), eos_parity::Error> {
+    let mut report = Report::new();
+    for call in &Case::load("appliance/scheduling/fitting_order")?.calls {
+        let runs = runs_of(call.arg("runs")?)?;
+        let separation = int_of(call.arg("separation")?)?;
+        let earliest = int_of(call.arg("earliest")?)?;
+        let outcome = fitting_order(&runs, &separation, &earliest).map(|r| run_list(&r));
+        report.add(compare(call, outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn choose_orders_matches_python() -> Result<(), eos_parity::Error> {
+    let mut report = Report::new();
+    for call in &Case::load("appliance/scheduling/choose_orders")?.calls {
+        let runs = runs_of(call.arg("runs")?)?;
+        let orders = orders_of(call.arg("orders")?)?;
+        let separation = int_of(call.arg("separation")?)?;
+        let planned = mask_of(call.arg("planned")?)?;
+        let earliest = int_of(call.arg("earliest")?)?;
+        let outcome =
+            choose_orders(&runs, &orders, &separation, &planned, &earliest).map(|r| run_list(&r));
+        report.add(compare(call, outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn estimate_daily_load_matches_python() -> Result<(), eos_parity::Error> {
+    replay("appliance/scheduling/estimate_daily_load", |call| {
+        let plans = call
+            .arg("plans")?
+            .as_list()?
+            .iter()
+            .map(plan_desc)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(estimate(
+            &plans,
+            &datetime(call.arg("slot0")?)?,
+            call.arg("start_slot")?.as_i64()?,
+            call.arg("end_slot")?.as_i64()?,
+            call.arg("skip_planned_days")?.as_bool()?,
+        ))
+    })
 }
 
 #[test]

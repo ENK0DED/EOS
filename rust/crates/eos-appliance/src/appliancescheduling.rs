@@ -1270,15 +1270,42 @@ pub struct ApplianceRun {
     pub deadline_relaxed: bool,
 }
 
+/// The `IndexError` of `allowed_starts[0]` or `[-1]` of a run without starts (a tuple).
+fn no_start() -> PyError {
+    PyError::new(Kind::IndexError, "tuple index out of range")
+}
+
 impl ApplianceRun {
-    fn first(&self) -> i64 {
-        // Never empty: every run is made from at least one start.
-        self.allowed_starts.first().copied().unwrap_or(i64::MIN)
+    /// `allowed_starts[0]`. The runs of `plan_appliance` always have a start; a caller of
+    /// the public functions may build one without.
+    fn first(&self) -> Result<i64> {
+        self.allowed_starts
+            .first()
+            .copied()
+            .ok_or_else(|| no_start().into())
     }
 
-    fn last(&self) -> i64 {
-        self.allowed_starts.last().copied().unwrap_or(i64::MIN)
+    /// `allowed_starts[-1]`.
+    fn last(&self) -> Result<i64> {
+        self.allowed_starts
+            .last()
+            .copied()
+            .ok_or_else(|| no_start().into())
     }
+}
+
+/// `sorted(runs, key=key)`: Python evaluates the key of every run first, in order, then
+/// sorts stably.
+fn sorted_by<K: Ord>(
+    runs: &[ApplianceRun],
+    key: impl Fn(&ApplianceRun) -> Result<K>,
+) -> Result<Vec<ApplianceRun>> {
+    let mut keyed = runs
+        .iter()
+        .map(|run| Ok((key(run)?, run.clone())))
+        .collect::<Result<Vec<(K, ApplianceRun)>>>()?;
+    keyed.sort_by(|a, b| a.0.cmp(&b.0));
+    Ok(keyed.into_iter().map(|(_, run)| run).collect())
 }
 
 /// `AppliancePlanInput`: what the planning needs to know about one appliance.
@@ -1437,12 +1464,11 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
     // The plan places the runs in this order; cycle numbers identify windows, they do not
     // impose a temporal order.
     let separation = model.separation_slots()?;
-    let mut ordered = fitting_order(&runs, &separation, &Int::zero());
+    let mut ordered = fitting_order(&runs, &separation, &Int::zero())?;
     if ordered.is_empty() {
-        ordered = runs;
-        ordered.sort_by_key(start_order);
+        ordered = sorted_by(&runs, start_order)?;
     }
-    let planned = pin_relaxed_runs(&ordered, &separation);
+    let planned = pin_relaxed_runs(&ordered, &separation)?;
     Ok(AppliancePlanInput {
         model,
         runs: planned,
@@ -1512,13 +1538,12 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
     };
     let mut runs = chosen;
     by_date.sort_by_key(|(date, _)| date_key(date));
-    for (_, mut later) in by_date {
+    for (_, later) in by_date {
         missing = missing.add(&model.num_cycles.sub(&Int::from(later.len())));
-        later.sort_by_key(start_order);
-        for run in later {
+        for run in sorted_by(&later, start_order)? {
             let mut candidate = runs.clone();
             candidate.push(run);
-            let option = fitting_order(&candidate, &separation, &zero);
+            let option = fitting_order(&candidate, &separation, &zero)?;
             if option.is_empty() {
                 missing = missing.add(&Int::from(1_i64));
             } else {
@@ -1526,7 +1551,7 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
             }
         }
     }
-    let planned = pin_relaxed_runs(&runs, &separation);
+    let planned = pin_relaxed_runs(&runs, &separation)?;
     Ok(AppliancePlanInput {
         model,
         runs: planned,
@@ -1571,14 +1596,12 @@ pub fn choose_orders(
 ) -> Result<Vec<ApplianceRun>> {
     if orders.safe.is_none() {
         let mut chosen: Vec<ApplianceRun> = Vec::new();
-        let mut sorted = runs.to_vec();
-        sorted.sort_by_key(start_order);
-        for run in sorted {
+        for run in sorted_by(runs, start_order)? {
             let mut option = chosen.clone();
             option.push(run);
             let choice = planned.or(&cycle_sum(&option)?);
             if orders.allows(&choice)? {
-                let fitting = fitting_order(&option, separation, earliest);
+                let fitting = fitting_order(&option, separation, earliest)?;
                 if !fitting.is_empty() {
                     chosen = fitting;
                 }
@@ -1600,20 +1623,23 @@ pub fn choose_orders(
             if !orders.allows(&planned.or(&cycle_sum(&option)?))? {
                 continue;
             }
-            let ordered = fitting_order(&option, separation, earliest);
+            let ordered = fitting_order(&option, separation, earliest)?;
             if !ordered.is_empty() {
                 options.push(ordered);
             }
         }
         // `min(options, key=sorted last starts)`: the first of equal keys.
-        let key = |option: &Vec<ApplianceRun>| {
-            let mut last: Vec<i64> = option.iter().map(ApplianceRun::last).collect();
+        let key = |option: &Vec<ApplianceRun>| -> Result<Vec<i64>> {
+            let mut last = option
+                .iter()
+                .map(ApplianceRun::last)
+                .collect::<Result<Vec<i64>>>()?;
             last.sort_unstable();
-            last
+            Ok(last)
         };
         let mut best: Option<(Vec<i64>, Vec<ApplianceRun>)> = None;
         for option in options {
-            let k = key(&option);
+            let k = key(&option)?;
             if best.as_ref().is_none_or(|(b, _)| k < *b) {
                 best = Some((k, option));
             }
@@ -1639,30 +1665,35 @@ fn may_run_today<S: ApplianceSettings + ?Sized>(
 }
 
 /// `_start_order(run)`: by the earliest and the latest start, then by cycle.
-fn start_order(run: &ApplianceRun) -> (i64, i64, i64) {
-    (run.first(), run.last(), run.cycle)
+fn start_order(run: &ApplianceRun) -> Result<(i64, i64, i64)> {
+    Ok((run.first()?, run.last()?, run.cycle))
 }
 
 /// `_fitting_order(runs, separation, earliest)`: the earliest windows first, then the
 /// reverse pair or the earliest closing windows; empty if none fits.
-#[must_use]
-pub fn fitting_order(runs: &[ApplianceRun], separation: &Int, earliest: &Int) -> Vec<ApplianceRun> {
-    let mut ordered = runs.to_vec();
-    ordered.sort_by_key(start_order);
+///
+/// # Errors
+///
+/// `IndexError("tuple index out of range")` for a run without starts, when the runs are
+/// sorted.
+pub fn fitting_order(
+    runs: &[ApplianceRun],
+    separation: &Int,
+    earliest: &Int,
+) -> Result<Vec<ApplianceRun>> {
+    let ordered = sorted_by(runs, start_order)?;
     if fit_in_order(&ordered, separation, earliest) {
-        return ordered;
+        return Ok(ordered);
     }
     let alternative = if ordered.len() == 2 {
         ordered.iter().rev().cloned().collect()
     } else {
-        let mut by_last = ordered.clone();
-        by_last.sort_by_key(ApplianceRun::last);
-        by_last
+        sorted_by(&ordered, ApplianceRun::last)?
     };
     if alternative != ordered && fit_in_order(&alternative, separation, earliest) {
-        return alternative;
+        return Ok(alternative);
     }
-    Vec::new()
+    Ok(Vec::new())
 }
 
 /// `_fit_in_order(runs, separation, earliest)`: whether all runs fit one after the other,
@@ -1720,7 +1751,7 @@ pub fn daily_run_has_no_room<S: ApplianceSettings + ?Sized>(
 
 /// `_pin_relaxed_runs(runs, separation)`: the runs of a missed deadline reduced to the
 /// earliest joint placement.
-fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Vec<ApplianceRun> {
+fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Result<Vec<ApplianceRun>> {
     let mut result = Vec::with_capacity(runs.len());
     let mut previous: Option<i64> = None;
     for run in runs {
@@ -1735,7 +1766,10 @@ fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Vec<ApplianceRun
             Some(&first) if run.deadline_relaxed => vec![first],
             _ => run.allowed_starts.clone(),
         };
-        previous = Some(usable.first().copied().unwrap_or_else(|| run.first()));
+        previous = Some(match usable.first() {
+            Some(&first) => first,
+            None => run.first()?,
+        });
         result.push(ApplianceRun {
             cycle: run.cycle,
             date: run.date,
@@ -1743,7 +1777,7 @@ fn pin_relaxed_runs(runs: &[ApplianceRun], separation: &Int) -> Vec<ApplianceRun
             deadline_relaxed: run.deadline_relaxed,
         });
     }
-    result
+    Ok(result)
 }
 
 /// `estimate[a:b] += values[:c]` of numpy, with Python's slices.
@@ -1846,7 +1880,11 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                     .iter()
                     .copied()
                     .find(|&s| Int::from(s) >= earliest);
-                earliest = Int::from(start.unwrap_or_else(|| run.first())).add(&item.min_gap_slots);
+                let start = match start {
+                    Some(start) => start,
+                    None => run.first()?,
+                };
+                earliest = Int::from(start).add(&item.min_gap_slots);
                 let same = |d: &Option<Date>| match (d, &run.date) {
                     (None, None) => true,
                     (Some(a), Some(b)) => same_date(a, b),
@@ -1870,12 +1908,12 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                 .find(|(d, _)| d.as_ref().is_some_and(|d| same_date(d, date)))
                 .map_or_else(Int::zero, |(_, e)| e.clone());
             let mut earliest = first_start.clone().max(planned_after);
+            // `cycle_slots[c][0]`: each list holds the slot it was made for.
             let first_of = |cycle: i64| {
                 cycle_slots
                     .iter()
                     .find(|(c, _)| *c == cycle)
                     .and_then(|(_, s)| s.first().copied())
-                    .unwrap_or(i64::MIN)
             };
             let mut order: Vec<i64> = cycle_slots.iter().map(|(c, _)| *c).collect();
             order.sort_by_key(|&c| first_of(c));
@@ -1916,20 +1954,18 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
                 )?;
                 order = chosen.iter().map(|run| run.cycle).collect();
             } else if cycle_slots.len() > 1 {
+                // `order` holds the cycles of `cycle_slots`.
                 let candidates: Vec<ApplianceRun> = order
                     .iter()
-                    .map(|&c| ApplianceRun {
-                        cycle: c,
+                    .filter_map(|&c| cycle_slots.iter().find(|(cycle, _)| *cycle == c))
+                    .map(|(c, s)| ApplianceRun {
+                        cycle: *c,
                         date: Some(*date),
-                        allowed_starts: cycle_slots
-                            .iter()
-                            .find(|(cycle, _)| *cycle == c)
-                            .map(|(_, s)| s.clone())
-                            .unwrap_or_default(),
+                        allowed_starts: s.clone(),
                         deadline_relaxed: false,
                     })
                     .collect();
-                let fitting = fitting_order(&candidates, &gap_slots, &earliest);
+                let fitting = fitting_order(&candidates, &gap_slots, &earliest)?;
                 if !fitting.is_empty() {
                     order = fitting.iter().map(|run| run.cycle).collect();
                 }
