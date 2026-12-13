@@ -4935,12 +4935,19 @@ that was made to the port, and the first call that then failed.
   pydantic parametrizes on its own (`Base[int]` of a model that is generic over a
   variable of its base): no `TypeVar` of EOS has a default or constraints, and every
   generic class has one variable (`git grep -nE 'TypeVar\(|Generic\[' src/akkudoktoreos`).
-- Recursive models, `from_attributes`, `strict` per call except `model_validate(strict=True)`,
-  `model_validate_json(strict=True)` and the adapter's, validation
-  context, JSON schema generation, `__get_pydantic_json_schema__`: no date-free model of
-  EOS in the scope needs them.
+- Recursive models (forward and self references), `from_attributes`, `strict` per call
+  except `model_validate(strict=True)`, `model_validate_json(strict=True)` and the
+  adapter's, validation context, JSON schema generation, `__get_pydantic_json_schema__`:
+  EOS uses none of them. Outside `server/dash/`, `git grep -nE
+  'from_attributes|info\.context|model_rebuild|update_forward_refs' src/akkudoktoreos`
+  finds nothing, no call of `model_validate*` or `validate_python/json/strings` passes
+  `strict=` or `context=` (the hits of `context=` are `cache_in_file(key_context=...)` and
+  `errors(include_context=False)`, which the port has), and of the 504 classes of
+  `src/akkudoktoreos` none reaches itself through the annotations of its fields (an `ast`
+  scan of every class body, the strings of `Literal[...]` left out).
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
-  what Python returns, but warns of nothing.
+  what Python returns, but warns of nothing. The one dump of EOS that sets `warnings`
+  turns them off (`server/eos.py`, `dump_json(response, by_alias=True, warnings=False)`).
 - The recursion count of models, enum members and extension values in `repr` and `==`:
   CPython runs their Python `__repr__` and `__eq__` in frames of their own, which count
   against `sys.getrecursionlimit()` (1,000) and the C limit; the port counts one level
@@ -4971,6 +4978,16 @@ that was made to the port, and the first call that then failed.
   converts some extension values as numbers. Here such a bound raises "Unable to apply
   constraint". EOS declares one `multiple_of`, `multiple_of=900` on an int
   (`thermal/thermalsettings.py:257`; `git grep -n multiple_of src/akkudoktoreos`).
-- `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in.
+- `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in: `git grep -nE
+  'ser_json_bytes|class \w+\(.*float.*\)' src/akkudoktoreos` finds neither.
+- `to_lower` and `to_upper` of `StringConstraints` (`git grep -nE 'to_lower|to_upper'
+  src/akkudoktoreos` finds nothing; the one `StringConstraints` of EOS,
+  `devices/heatpump.py:26`, sets `strict`, `min_length` and `strip_whitespace`).
+- Whether a validator function takes `info`, its `__qualname__` beyond the declared name
+  and whether it is a method: pydantic writes them only into the function dict of a
+  `PydanticInvalidForJsonSchema`, which only a plain validator raises. EOS declares no
+  plain or wrap validator (`git grep -nE 'PlainValidator|WrapValidator|mode=.plain|mode=.wrap'
+  src/akkudoktoreos` finds nothing); its field validators are before and after
+  validators.
 - Dict keys of JSON input with types other than str, int, float, bool, enums and
   literals.
