@@ -7,6 +7,7 @@ use common::{
     compare_validation, decode_pairs, encode, error_outcome, instance_outcome, registry, value,
 };
 use eos_coremodel::pydantic::{DumpArgs, model_dump, model_dump_json};
+use eos_coremodel::pyjson;
 use eos_heatpump::heatpump::classes;
 use eos_heatpump::heatpump::{FromInstance, HeatPumpElectricalSettings};
 use eos_parity::{Case, Error, Report, Value as Golden};
@@ -75,14 +76,28 @@ fn validate_repeated() -> Result<(), Error> {
         let item = value(call.arg("item")?);
         let count = usize::try_from(call.arg("count")?.as_i64()?).expect("a count");
         let field = str_arg(call, "field")?;
-        let items = Value::List(vec![item; count]);
+        let kind = str_arg(call, "kind")?;
+        let items = if kind == "strict" {
+            Value::Tuple(vec![item; count])
+        } else {
+            Value::List(vec![item; count])
+        };
         match data.iter_mut().find(|(name, _)| name == field) {
             Some(entry) => entry.1 = items,
             None => data.push((field.to_owned(), items)),
         }
-        let strict = (str_arg(call, "kind")? == "strict").then_some(true);
         let data = Value::Dict(eos_pydantic::value::Dict::from_str_pairs(data));
-        let outcome = match model::model_validate(class, &data, strict) {
+        let result = match kind {
+            "default" => model::model_validate(class, &data, None),
+            "lax" => model::model_validate(class, &data, Some(false)),
+            "strict" => model::model_validate(class, &data, Some(true)),
+            _ => {
+                let text = pyjson::dumps(&data, &pyjson::DumpsOptions::default())
+                    .expect("the profile is JSON");
+                model::model_validate_json(class, &text, None)
+            }
+        };
+        let outcome = match result {
             Ok(_) => Golden::Str("ok".to_owned()),
             Err(model::Error::Validation(error)) => {
                 let Value::List(lines) = error.errors() else {

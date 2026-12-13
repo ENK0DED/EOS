@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "heatpump/models/validate_repeated",
  "function": "parity.targets.heatpumpmodels:validate_repeated",
- "description": "HeatPumpProfile with 2048 and 2049 points in each list: max_length before the model validator, and the duplicate check of 2048 equal points.",
+ "description": "HeatPumpProfile with 0, 1, 2048 and 2049 points in each list, without strict, lax, strict (tuples) and from JSON: min_length and max_length before the model validator, and the duplicate check of 2048 equal points.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -41,7 +41,351 @@
  },
  "calls": [
   {
-   "label": "cop_points 2048 python",
+   "label": "cop_points 0 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 0,
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Heat pump profile requires cop_points or operating_points [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 0 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 0,
+    "kind": "lax"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Heat pump profile requires cop_points or operating_points [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 0 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 0,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Heat pump profile requires cop_points or operating_points [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 0 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 0,
+    "kind": "json"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Heat pump profile requires cop_points or operating_points [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 1 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 1,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "cop_points 1 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 1,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "cop_points 1 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 1,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "cop_points 1 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 1,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "cop_points 2048 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -75,7 +419,54 @@
      "cop": {"$f64": "4004000000000000", "repr": "2.5"}
     },
     "count": 2048,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 2048 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 2048,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
@@ -95,6 +486,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 2048,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 2048 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -122,24 +560,20 @@
      "cop": {"$f64": "4004000000000000", "repr": "2.5"}
     },
     "count": 2048,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "2 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
+      "value_error",
+      ["tuple"]
      ]
     ]
    }
   },
   {
-   "label": "cop_points 2049 python",
+   "label": "cop_points 2049 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -173,7 +607,54 @@
      "cop": {"$f64": "4004000000000000", "repr": "2.5"}
     },
     "count": 2049,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\ncop_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "cop_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 2049 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 2049,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\ncop_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
@@ -193,6 +674,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "cop_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+    },
+    "count": 2049,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\ncop_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=({'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "cop_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "cop_points 2049 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -220,24 +748,364 @@
      "cop": {"$f64": "4004000000000000", "repr": "2.5"}
     },
     "count": 2049,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "2 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\ncop_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
     "lines": [
      [
-      "tuple_type",
+      "too_long",
       ["tuple", "cop_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 0 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
      ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 0,
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+    "lines": [
      [
-      "tuple_type",
+      "too_short",
       ["tuple", "thermal_max_points"]
      ]
     ]
    }
   },
   {
-   "label": "thermal_max_points 2048 python",
+   "label": "thermal_max_points 0 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 0,
+    "kind": "lax"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+    "lines": [
+     [
+      "too_short",
+      ["tuple", "thermal_max_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 0 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 0,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=(), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+    "lines": [
+     [
+      "too_short",
+      ["tuple", "thermal_max_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 0 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 0,
+    "kind": "json"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at least 1 item after validation, not 0 [type=too_short, input_value=[], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+    "lines": [
+     [
+      "too_short",
+      ["tuple", "thermal_max_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 1 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 1,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_max_points 1 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 1,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_max_points 1 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 1,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_max_points 1 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 1,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_max_points 2048 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -271,7 +1139,54 @@
      "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
     },
     "count": 2048,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 2048 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 2048,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
@@ -291,6 +1206,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 2048,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 2048 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -318,24 +1280,20 @@
      "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
     },
     "count": 2048,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "2 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat... 'quality': 'measured'}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
+      "value_error",
+      ["tuple"]
      ]
     ]
    }
   },
   {
-   "label": "thermal_max_points 2049 python",
+   "label": "thermal_max_points 2049 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -369,7 +1327,54 @@
      "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
     },
     "count": 2049,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "thermal_max_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 2049 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 2049,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
@@ -389,6 +1394,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_max_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+    },
+    "count": 2049,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=({'outdoor_temperature_c'...ermal_power_w': 5000.0}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "thermal_max_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_max_points 2049 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -416,24 +1468,332 @@
      "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
     },
     "count": 2049,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "2 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\nthermal_max_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
+      "too_long",
       ["tuple", "thermal_max_points"]
      ]
     ]
    }
   },
   {
-   "label": "thermal_min_points 2048 python",
+   "label": "thermal_min_points 0 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 0,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 0 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 0,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 0 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 0,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 0 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 0,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 1 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 1,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 1 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 1,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 1 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 1,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 1 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 1,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "thermal_min_points 2048 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -467,7 +1827,54 @@
      "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
     },
     "count": 2048,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...rmal_power_w': 2000.0}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_min_points 2048 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 2048,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...rmal_power_w': 2000.0}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
@@ -487,6 +1894,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 2048,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...rmal_power_w': 2000.0})}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_min_points 2048 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -514,28 +1968,20 @@
      "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
     },
     "count": 2048,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "3 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_min_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Performance maps must not contain duplicate coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...rmal_power_w': 2000.0}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_min_points"]
+      "value_error",
+      ["tuple"]
      ]
     ]
    }
   },
   {
-   "label": "thermal_min_points 2049 python",
+   "label": "thermal_min_points 2049 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -569,7 +2015,54 @@
      "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
     },
     "count": 2049,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_min_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "thermal_min_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_min_points 2049 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 2049,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\nthermal_min_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
@@ -589,6 +2082,53 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "thermal_min_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
+    },
+    "count": 2049,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\nthermal_min_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=({'outdoor_temperature_c'...ermal_power_w': 2000.0}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "thermal_min_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "thermal_min_points 2049 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -616,28 +2156,356 @@
      "thermal_power_w": {"$f64": "409f400000000000", "repr": "2000.0"}
     },
     "count": 2049,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "3 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_min_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\nthermal_min_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'...ermal_power_w': 2000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
-     ],
-     [
-      "tuple_type",
+      "too_long",
       ["tuple", "thermal_min_points"]
      ]
     ]
    }
   },
   {
-   "label": "operating_points 2048 python",
+   "label": "operating_points 0 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 0,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 0 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 0,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 0 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 0,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 0 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 0,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 1 default",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 1,
+    "kind": "default"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 1 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 1,
+    "kind": "lax"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 1 strict",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 1,
+    "kind": "strict"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 1 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 1,
+    "kind": "json"
+   },
+   "result": "ok"
+  },
+  {
+   "label": "operating_points 2048 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -674,7 +2542,57 @@
      "source": "datasheet"
     },
     "count": 2048,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Operating maps must not contain duplicate heat-load coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...'source': 'datasheet'}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "operating_points 2048 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 2048,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\n  Value error, Operating maps must not contain duplicate heat-load coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...'source': 'datasheet'}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
@@ -694,6 +2612,56 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 2048,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Operating maps must not contain duplicate heat-load coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...'source': 'datasheet'})}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+    "lines": [
+     [
+      "value_error",
+      ["tuple"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "operating_points 2048 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -724,28 +2692,20 @@
      "source": "datasheet"
     },
     "count": 2048,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "3 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\noperating_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'... 'source': 'datasheet'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\n  Value error, Operating maps must not contain duplicate heat-load coordinates [type=value_error, input_value={'profile_id': 'p', 'heat...'source': 'datasheet'}]}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "operating_points"]
+      "value_error",
+      ["tuple"]
      ]
     ]
    }
   },
   {
-   "label": "operating_points 2049 python",
+   "label": "operating_points 2049 default",
    "args": {
     "model": "HeatPumpProfile",
     "data": {
@@ -782,7 +2742,57 @@
      "source": "datasheet"
     },
     "count": 2049,
-    "kind": "python"
+    "kind": "default"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\noperating_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'... 'source': 'datasheet'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "operating_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "operating_points 2049 lax",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "list",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 2049,
+    "kind": "lax"
    },
    "result": {
     "str": "1 validation error for HeatPumpProfile\noperating_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'... 'source': 'datasheet'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
@@ -802,6 +2812,56 @@
      "profile_id": "p",
      "heat_pump_type": "air_to_water",
      "cop_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "cop": {"$f64": "4004000000000000", "repr": "2.5"}
+      }
+     ],
+     "thermal_max_points": [
+      "tuple",
+      {
+       "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
+       "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+       "thermal_power_w": {"$f64": "40b3880000000000", "repr": "5000.0"}
+      }
+     ],
+     "provenance": {
+      "source": "datasheet",
+      "quality": "measured"
+     }
+    },
+    "field": "operating_points",
+    "item": {
+     "outdoor_temperature_c": {"$f64": "401c000000000000", "repr": "7.0"},
+     "delivery_temperature_c": {"$f64": "4041800000000000", "repr": "35.0"},
+     "thermal_power_w": {"$f64": "40a7700000000000", "repr": "3000.0"},
+     "electric_power_w": {"$f64": "4085e00000000000", "repr": "700.0"},
+     "point_id": "a",
+     "source": "datasheet"
+    },
+    "count": 2049,
+    "kind": "strict"
+   },
+   "result": {
+    "str": "1 validation error for HeatPumpProfile\noperating_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=({'outdoor_temperature_c'... 'source': 'datasheet'}), input_type=tuple]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+    "lines": [
+     [
+      "too_long",
+      ["tuple", "operating_points"]
+     ]
+    ]
+   }
+  },
+  {
+   "label": "operating_points 2049 json",
+   "args": {
+    "model": "HeatPumpProfile",
+    "data": {
+     "profile_id": "p",
+     "heat_pump_type": "air_to_water",
+     "cop_points": [
       "list",
       {
        "outdoor_temperature_c": {"$f64": "c01c000000000000", "repr": "-7.0"},
@@ -832,21 +2892,13 @@
      "source": "datasheet"
     },
     "count": 2049,
-    "kind": "strict"
+    "kind": "json"
    },
    "result": {
-    "str": "3 validation errors for HeatPumpProfile\ncop_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...e_c': 35.0, 'cop': 2.5}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\nthermal_max_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'...ermal_power_w': 5000.0}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type\noperating_points\n  Input should be a valid tuple [type=tuple_type, input_value=[{'outdoor_temperature_c'... 'source': 'datasheet'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/tuple_type",
+    "str": "1 validation error for HeatPumpProfile\noperating_points\n  Tuple should have at most 2048 items after validation, not 2049 [type=too_long, input_value=[{'outdoor_temperature_c'... 'source': 'datasheet'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
     "lines": [
      [
-      "tuple_type",
-      ["tuple", "cop_points"]
-     ],
-     [
-      "tuple_type",
-      ["tuple", "thermal_max_points"]
-     ],
-     [
-      "tuple_type",
+      "too_long",
       ["tuple", "operating_points"]
      ]
     ]

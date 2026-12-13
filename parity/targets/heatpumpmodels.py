@@ -137,13 +137,22 @@ def validate_each(models: list[str], datas: list[Any]) -> list[str]:
 def validate_repeated(model: str, data: Any, field: str, item: Any, count: int, kind: str) -> Any:
     """Validate ``data`` with ``count`` copies of ``item`` in the list ``field``.
 
-    The outcome is ``"ok"`` or the error as ``str`` with the type and location of each
-    line (the input of a length error is the whole list, which the case leaves out).
+    ``kind`` is ``default`` (``model_validate`` without ``strict``), ``lax``
+    (``strict=False``), ``strict`` (``strict=True``, the copies in a tuple) or ``json``
+    (``model_validate_json`` of ``json.dumps`` of the value). The outcome is ``"ok"`` or the
+    error as ``str`` with the type and location of each line.
     """
     value = decode(data, {}, MODELS)
-    value[field] = [decode(item, {}, MODELS)] * count
+    items = [decode(item, {}, MODELS)] * count
+    value[field] = tuple(items) if kind == "strict" else items
+    cls = MODELS[model]
     try:
-        MODELS[model].model_validate(value, strict=kind == "strict")
+        if kind == "json":
+            cls.model_validate_json(json.dumps(value))
+        elif kind == "default":
+            cls.model_validate(value)
+        else:
+            cls.model_validate(value, strict=kind == "strict")
     except ValidationError as error:
         return {
             "str": str(error),
@@ -811,24 +820,34 @@ def _repeated_case() -> Case:
     case = Case(
         "heatpump/models/validate_repeated",
         validate_repeated,
-        "HeatPumpProfile with 2048 and 2049 points in each list: max_length before the model "
+        "HeatPumpProfile with 0, 1, 2048 and 2049 points in each list, without strict, lax, "
+        "strict (tuples) and from JSON: min_length and max_length before the model "
         "validator, and the duplicate check of 2048 equal points.",
     )
     low = {**CAPACITY, "thermal_power_w": 2000.0}
+
+    def tuples(value: Any) -> Any:
+        """Return ``value`` with every list a tuple, for strict mode."""
+        if isinstance(value, dict):
+            return {name: tuples(item) for name, item in value.items()}
+        if isinstance(value, list):
+            return tuple(tuples(item) for item in value)
+        return value
+
     for field, item in [
         ("cop_points", COP),
         ("thermal_max_points", CAPACITY),
         ("thermal_min_points", low),
         ("operating_points", OPERATING),
     ]:
-        for count in (2048, 2049):
-            for kind in ("python", "strict"):
+        for count in (0, 1, 2048, 2049):
+            for kind in ("default", "lax", "strict", "json"):
                 case.call(
                     f"{field} {count} {kind}",
                     "HeatPumpProfile",
-                    encode(PROFILE),
+                    encode(tuples(PROFILE) if kind == "strict" else PROFILE),
                     field,
-                    encode(item),
+                    encode(tuples(item) if kind == "strict" else item),
                     count,
                     kind,
                 )
