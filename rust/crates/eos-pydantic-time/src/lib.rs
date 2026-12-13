@@ -43,8 +43,10 @@ use crate::value::exception;
 /// The serializer of an annotation: its `__name__` and function.
 type SerializerFn = fn(&Value, SerMode) -> Result<Value, PyErrorValue>;
 
-/// An annotation of this crate: its name, core schema and serializer.
+/// An annotation of this crate: the `__module__` and `__qualname__` of its class, its core
+/// schema and serializer.
 struct Annotation {
+    module: &'static str,
     name: &'static str,
     schema: fn() -> CoreSchema,
     serializer: Option<(&'static str, SerializerFn)>,
@@ -53,6 +55,11 @@ struct Annotation {
 impl ExtType for Annotation {
     fn name(&self) -> &str {
         self.name
+    }
+
+    /// `repr(cls)`: `<class 'module.qualname'>` (`pydantic/time/annotation_class_repr`).
+    fn class_repr(&self) -> String {
+        format!("<class '{}.{}'>", self.module, self.name)
     }
 
     fn core_schema(&self) -> CoreSchema {
@@ -65,8 +72,13 @@ impl ExtType for Annotation {
     }
 }
 
-fn annotation(name: &'static str, schema: fn() -> CoreSchema) -> Type {
+/// The module of the classes of `pydantic_extra_types.pendulum_dt`, which
+/// `utils/datetimeutil.py` exports as its own `DateTime`, `Duration` and `Date`.
+const PENDULUM_DT: &str = "pydantic_extra_types.pendulum_dt";
+
+fn annotation(module: &'static str, name: &'static str, schema: fn() -> CoreSchema) -> Type {
     Type::Ext(Arc::new(Annotation {
+        module,
         name,
         schema,
         serializer: None,
@@ -90,7 +102,7 @@ fn no_attribute(value: &Value, name: &str) -> PyErrorValue {
 /// `DateTime` of `utils/datetimeutil.py` (`pendulum_dt.DateTime`).
 #[must_use]
 pub fn pendulum_datetime() -> Type {
-    annotation("DateTime", pendulum::datetime_schema)
+    annotation(PENDULUM_DT, "DateTime", pendulum::datetime_schema)
 }
 
 /// `Duration` of `utils/datetimeutil.py` (`pendulum_dt.Duration`), with its serializer
@@ -99,6 +111,7 @@ pub fn pendulum_datetime() -> Type {
 #[must_use]
 pub fn pendulum_duration() -> Type {
     Type::Ext(Arc::new(Annotation {
+        module: PENDULUM_DT,
         name: "Duration",
         schema: pendulum::duration_schema,
         serializer: Some(("<lambda>", serialize_duration)),
@@ -132,13 +145,13 @@ fn serialize_duration(value: &Value, mode: SerMode) -> Result<Value, PyErrorValu
 /// `Date` of `utils/datetimeutil.py` (`pendulum_dt.Date`).
 #[must_use]
 pub fn pendulum_date() -> Type {
-    annotation("Date", pendulum::date_schema)
+    annotation(PENDULUM_DT, "Date", pendulum::date_schema)
 }
 
 /// `datetime.datetime`.
 #[must_use]
 pub fn datetime() -> Type {
-    annotation("datetime", || {
+    annotation("datetime", "datetime", || {
         CoreSchema::Custom(Arc::new(core::DateTimeValidator { aware: false }))
     })
 }
@@ -146,7 +159,7 @@ pub fn datetime() -> Type {
 /// `pydantic.AwareDatetime`.
 #[must_use]
 pub fn aware_datetime() -> Type {
-    annotation("AwareDatetime", || {
+    annotation("pydantic.types", "AwareDatetime", || {
         CoreSchema::Custom(Arc::new(core::DateTimeValidator { aware: true }))
     })
 }
@@ -237,6 +250,7 @@ fn holds_member(value: &Value) -> bool {
 #[must_use]
 pub fn time() -> Type {
     Type::Ext(Arc::new(Annotation {
+        module: "akkudoktoreos.utils.datetimeutil",
         name: "Time",
         schema: || CoreSchema::After {
             func: Arc::new(validate_time),
