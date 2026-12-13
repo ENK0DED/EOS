@@ -904,6 +904,24 @@ fn registry() -> &'static Registry {
                 _ => vec![Value::Float(0.0), Value::Float(0.5)],
             }))
         });
+        let transition_shaped = ModelBuilder::new("TransitionShaped")
+            .field("from_", Type::Str, Field::required().alias("from"))
+            .field(
+                "transition_costs",
+                Type::optional(Type::Float),
+                Field::default(Value::None),
+            )
+            .field(
+                "transition_duration",
+                Type::optional(Type::Int),
+                Field::default(Value::None),
+            )
+            .build();
+        let aliased_computed = ModelBuilder::new("AliasedComputed")
+            .field("x", Type::Int, Field::default(1).alias("X"))
+            .computed_field("y", Type::Int, None, |_| Value::from(2))
+            .computed_alias("Y")
+            .build();
         let sampled_rates = ModelBuilder::new("SampledRates")
             .field(
                 "rates",
@@ -2274,6 +2292,8 @@ fn registry() -> &'static Registry {
             &annotated_reprs,
             &ordered_bounds,
             &sampled_rates,
+            &transition_shaped,
+            &aliased_computed,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2785,6 +2805,11 @@ fn core_validate_assignment() -> Result<(), Error> {
 #[test]
 fn dump_options() -> Result<(), Error> {
     common::replay_dump("pydantic/features/dump", registry())
+}
+
+#[test]
+fn aliased_dumps() -> Result<(), Error> {
+    common::replay_aliased_dumps("pydantic/features/aliased_dumps", registry())
 }
 
 #[test]

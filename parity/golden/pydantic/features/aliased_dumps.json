@@ -1,0 +1,2043 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/aliased_dumps",
+ "function": "parity.targets.pydanticfeatures:aliased_dumps",
+ "description": "to_jsonable_python (by_alias=True by default) and TypeAdapter dumps of models with aliased fields and an aliased computed field, under each dump option.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TransitionShaped {'from': 'a'} {}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {}
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': False}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from_": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from_": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': True, 'warnings': False}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": true,
+     "warnings": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': True, 'exclude_none': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a"
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'exclude_none': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a"
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "a"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "a"
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"a\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': True, 'include': ['set', 'from_']}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": true,
+     "include": ["set", "from_"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "jsonable_nested": {
+     "ok": {}
+    },
+    "python": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'by_alias': True, 'exclude': ['set', 'y']}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "by_alias": true,
+     "exclude": ["set", "y"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'exclude_unset': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "a"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "a"
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"a\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'exclude_defaults': True, 'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a"
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'a'} {'round_trip': True, 'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "a"
+    },
+    "options": {
+     "round_trip": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "a",
+        "transition_costs": null,
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "a",
+      "transition_costs": null,
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"a\",\"transition_costs\":null,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {}
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': False}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from_": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': True, 'warnings': False}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": true,
+     "warnings": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': True, 'exclude_none': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'exclude_none': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"b\",\"transition_costs\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': True, 'include': ['set', 'from_']}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": true,
+     "include": ["set", "from_"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b"
+     }
+    },
+    "jsonable_nested": {
+     "ok": {}
+    },
+    "python": {
+     "ok": {
+      "from": "b"
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b"
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\"}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'by_alias': True, 'exclude': ['set', 'y']}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "by_alias": true,
+     "exclude": ["set", "y"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'exclude_unset': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from_": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": {
+     "ok": "{\"from_\":\"b\",\"transition_costs\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'exclude_defaults': True, 'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5}"
+    }
+   }
+  },
+  {
+   "label": "TransitionShaped {'from': 'b', 'transition_costs': 1.5} {'round_trip': True, 'by_alias': True}",
+   "args": {
+    "model": "TransitionShaped",
+    "data": {
+     "from": "b",
+     "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "options": {
+     "round_trip": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "from": "b",
+        "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+        "transition_duration": null
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "from": "b",
+      "transition_costs": {"$f64": "3ff8000000000000", "repr": "1.5"},
+      "transition_duration": null
+     }
+    },
+    "json": {
+     "ok": "{\"from\":\"b\",\"transition_costs\":1.5,\"transition_duration\":null}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {}
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': False}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "x": 3,
+        "y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': True, 'warnings': False}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": true,
+     "warnings": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': True, 'exclude_none': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'exclude_none': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': True, 'include': ['set', 'from_']}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": true,
+     "include": ["set", "from_"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {}
+    },
+    "jsonable_nested": {
+     "ok": {}
+    },
+    "python": {
+     "ok": {}
+    },
+    "json_mode": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'by_alias': True, 'exclude': ['set', 'y']}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "by_alias": true,
+     "exclude": ["set", "y"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'exclude_unset': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 3,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":3,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'exclude_defaults': True, 'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {'X': 3} {'round_trip': True, 'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {
+     "X": 3
+    },
+    "options": {
+     "round_trip": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 3
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 3
+     }
+    },
+    "json": {
+     "ok": "{\"X\":3}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":1,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":1,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': False}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "x": 1,
+        "y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":1,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': True, 'warnings': False}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": true,
+     "warnings": false
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":1,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': True, 'exclude_none': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"X\":1,\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'exclude_none': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "x": 1,
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"x\":1,\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': True, 'include': ['set', 'from_']}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": true,
+     "include": ["set", "from_"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {}
+    },
+    "jsonable_nested": {
+     "ok": {}
+    },
+    "python": {
+     "ok": {}
+    },
+    "json_mode": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'by_alias': True, 'exclude': ['set', 'y']}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "by_alias": true,
+     "exclude": ["set", "y"]
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "json": {
+     "ok": "{\"X\":1}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'exclude_unset': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'exclude_defaults': True, 'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1,
+      "Y": 2
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1,
+        "Y": 2
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "Y": 2
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "Y": 2
+     }
+    },
+    "json": {
+     "ok": "{\"Y\":2}"
+    }
+   }
+  },
+  {
+   "label": "AliasedComputed {} {'round_trip': True, 'by_alias': True}",
+   "args": {
+    "model": "AliasedComputed",
+    "data": {},
+    "options": {
+     "round_trip": true,
+     "by_alias": true
+    }
+   },
+   "result": {
+    "jsonable": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "jsonable_nested": {
+     "ok": {
+      "k": [
+       "list",
+       {
+        "X": 1
+       }
+      ]
+     }
+    },
+    "python": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "json_mode": {
+     "ok": {
+      "X": 1
+     }
+    },
+    "json": {
+     "ok": "{\"X\":1}"
+    }
+   }
+  }
+ ]
+}

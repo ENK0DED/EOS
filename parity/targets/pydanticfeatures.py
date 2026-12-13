@@ -1733,6 +1733,56 @@ MODELS["OrderedBounds"] = OrderedBounds
 MODELS["SampledRates"] = SampledRates
 
 
+class TransitionShaped(BaseModel):
+    """A field aliased ``from`` with optional fields, as ``Transition`` of the plan models."""
+
+    from_: str = Field(..., alias="from")
+    transition_costs: Optional[float] = None
+    transition_duration: Optional[int] = None
+
+
+class AliasedComputed(BaseModel):
+    """A field aliased ``X`` and a computed field aliased ``Y``."""
+
+    x: int = Field(1, alias="X")
+
+    @computed_field(alias="Y")  # type: ignore[prop-decorator]
+    @property
+    def y(self) -> int:
+        """Return 2."""
+        return 2
+
+
+MODELS.update({cls.__name__: cls for cls in (TransitionShaped, AliasedComputed)})
+
+# The keywords `to_jsonable_python` takes of the dump options.
+_JSONABLE_KEYWORDS = ("include", "exclude", "by_alias", "exclude_none", "round_trip")
+
+
+def aliased_dumps(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
+    """Return ``to_jsonable_python`` and the adapter dumps of the model validated from ``data``.
+
+    ``to_jsonable_python`` gets the options it takes, also nested in a dict; the adapter
+    dumps get them all.
+    """
+    cls = MODELS[model]
+    instance = cls.model_validate(decode(data, ENUMS, MODELS))
+    keywords = {key: decode(value, ENUMS, MODELS) for key, value in options.items()}
+    jsonable_keywords = {key: v for key, v in keywords.items() if key in _JSONABLE_KEYWORDS}
+    adapter: Any = TypeAdapter(cls)
+    return {
+        "jsonable": attempt(lambda: encode(to_jsonable_python(instance, **jsonable_keywords))),
+        "jsonable_nested": attempt(
+            lambda: encode(to_jsonable_python({"k": [instance]}, **jsonable_keywords))
+        ),
+        "python": attempt(lambda: encode(adapter.dump_python(instance, **keywords))),
+        "json_mode": attempt(
+            lambda: encode(adapter.dump_python(instance, mode="json", **keywords))
+        ),
+        "json": attempt(lambda: adapter.dump_json(instance, **keywords).decode()),
+    }
+
+
 class Holder:
     """A plain class holding a model, for ``__qualname__``."""
 
@@ -3568,6 +3618,30 @@ def record() -> list[Case]:
     for name in _EXT_CLASSES:
         class_reprs.call(name, None, name)
     cases.append(class_reprs)
+    aliased = Case(
+        "pydantic/features/aliased_dumps",
+        aliased_dumps,
+        "to_jsonable_python (by_alias=True by default) and TypeAdapter dumps of models with "
+        "aliased fields and an aliased computed field, under each dump option.",
+    )
+    alias_options: list[dict[str, Any]] = [
+        {}, {"by_alias": True}, {"by_alias": False}, {"by_alias": True, "warnings": False},
+        {"by_alias": True, "exclude_none": True}, {"exclude_none": True},
+        {"by_alias": True, "include": encode({"from_"})}, {"by_alias": True, "exclude": encode({"y"})},
+        {"exclude_unset": True}, {"exclude_defaults": True, "by_alias": True},
+        {"round_trip": True, "by_alias": True},
+    ]  # fmt: skip
+    for aliased_model, aliased_data in (("TransitionShaped", {"from": "a"}),
+                        ("TransitionShaped", {"from": "b", "transition_costs": 1.5}),
+                        ("AliasedComputed", {"X": 3}), ("AliasedComputed", {})):  # fmt: skip
+        for alias_option in alias_options:
+            aliased.call(
+                f"{aliased_model} {aliased_data!r} {alias_option!r}",
+                aliased_model,
+                encode(aliased_data),
+                alias_option,
+            )
+    cases.append(aliased)
     iterables = Case(
         "pydantic/features/iterable/validate",
         validate,

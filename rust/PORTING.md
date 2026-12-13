@@ -4568,6 +4568,16 @@ positive; case `pydantic/features/constrained`); `build` panics with it, for dec
 that are known to be valid. `adapter::TypeAdapter` (`try_new`, `validate_python`,
 `validate_json`, `title`) validates a bare annotation as `TypeAdapter(annotation)` does,
 and `serialize::to_jsonable_python` dumps any value as `pydantic_core.to_jsonable_python`.
+`to_jsonable_python` has the defaults of the function, `by_alias=True` among them: a field
+`from_: str = Field(..., alias="from")` (`core/emplan.py`, `Transition`) is dumped as
+`"from"`, also inside a dict or list, as the cache keys of `prediction/predictionabc.py`
+dump settings. `to_jsonable_python_with` takes `DumpOptions` (`include`, `exclude`,
+`by_alias`, `exclude_none`, `round_trip`, `serialize_unknown` are the options the Python
+function has). `TypeAdapter::dump_python` and `dump_json` keep the adapter's defaults
+(`by_alias=None`, the field names); `dump_python_with` and `dump_json_with` take
+`DumpOptions` as `adapter.dump_python(value, by_alias=..., include=..., ...)` does
+(`server/eos.py` dumps its response with `by_alias=True, warnings=False`). Case
+`pydantic/features/aliased_dumps`.
 
 **What a validator closure may do.** A validator is a Rust closure
 `Fn(&Value, &Info) -> Result<Value, FnError>` (`WrapFn` gets a `Handler` as well), the

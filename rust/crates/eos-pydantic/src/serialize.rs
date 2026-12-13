@@ -130,22 +130,44 @@ pub fn model_dump_json_mode(
 }
 
 /// `pydantic_core.to_jsonable_python(value)`: [`model_dump_json_mode`] of any value, with
-/// the defaults of the function (`inf_nan_mode="constants"`: an inferred float that is not
-/// finite stays as it is).
+/// the defaults of the function: `by_alias=True` (the fields and computed fields of models
+/// under their serialization aliases), `inf_nan_mode="constants"` (an inferred float that
+/// is not finite stays as it is).
 ///
 /// # Errors
 ///
 /// Bytes that are not UTF-8; a value of an unknown type; "Maximum serialization depth
 /// exceeded"; what a function of a model raises.
 pub fn to_jsonable_python(value: &Value) -> Result<Value, SerializationError> {
-    let options = DumpOptions::default();
+    to_jsonable_python_with(
+        value,
+        &DumpOptions {
+            by_alias: true,
+            ..DumpOptions::default()
+        },
+    )
+}
+
+/// `pydantic_core.to_jsonable_python(value, include=..., exclude=..., by_alias=...,
+/// exclude_none=..., round_trip=..., serialize_unknown=...)`: the options as given, so
+/// `by_alias` is `false` unless set ([`to_jsonable_python`] has the function's default
+/// `true`). The function takes no `exclude_unset`, `exclude_defaults` and
+/// `exclude_computed_fields`; set, they apply as in a dump.
+///
+/// # Errors
+///
+/// As [`to_jsonable_python`].
+pub fn to_jsonable_python_with(
+    value: &Value,
+    options: &DumpOptions,
+) -> Result<Value, SerializationError> {
     let (slot, shared) = top(value);
     let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Constants));
     let json = to_json(
         value,
-        None,
-        None,
-        &options,
+        options.include.as_ref(),
+        options.exclude.as_ref(),
+        options,
         FloatMode::PythonJson,
         slot.as_ref(),
         guard,
@@ -182,19 +204,20 @@ pub(crate) fn adapter_dump_python(
     value: &Value,
     annotation: &Type,
     mode: SerMode,
+    options: &DumpOptions,
 ) -> Result<Value, SerializationError> {
-    let options = DumpOptions::default();
+    let (include, exclude) = (options.include.as_ref(), options.exclude.as_ref());
     let (_, shared) = top(value);
     let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
     match mode {
-        SerMode::Python => to_python(value, None, None, &options, Some(annotation), guard),
+        SerMode::Python => to_python(value, include, exclude, options, Some(annotation), guard),
         SerMode::Json => {
             let value = typed_floats(value, annotation, FloatMode::PythonJson)?;
             let json = to_json(
                 &value,
-                None,
-                None,
-                &options,
+                include,
+                exclude,
+                options,
                 FloatMode::PythonJson,
                 Some(annotation),
                 guard,
@@ -209,16 +232,16 @@ pub(crate) fn adapter_dump_json(
     value: &Value,
     annotation: &Type,
     indent: Option<usize>,
+    options: &DumpOptions,
 ) -> Result<String, SerializationError> {
-    let options = DumpOptions::default();
     let (_, shared) = top(value);
     let guard = Guard::new(&shared, top_inf_nan(value, InfNan::Null));
     let value = typed_floats(value, annotation, FloatMode::Serde)?;
     let json = to_json(
         &value,
-        None,
-        None,
-        &options,
+        options.include.as_ref(),
+        options.exclude.as_ref(),
+        options,
         FloatMode::Serde,
         Some(annotation),
         guard,

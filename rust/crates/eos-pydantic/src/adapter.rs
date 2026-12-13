@@ -8,7 +8,7 @@
 use crate::errors::InputType;
 use crate::model::{Error, ValidateOptions, into_error, parse_json};
 use crate::schema::{Config, SerMode, Type, type_schema};
-use crate::serialize::SerializationError;
+use crate::serialize::{DumpOptions, SerializationError};
 use crate::validate::{CoreSchema, Input, State, validate};
 use crate::value::{PyErrorValue, Value};
 
@@ -59,7 +59,25 @@ impl TypeAdapter {
     ///
     /// What the serializer raises, as `model_dump` raises it.
     pub fn dump_python(&self, value: &Value, mode: SerMode) -> Result<Value, SerializationError> {
-        crate::serialize::adapter_dump_python(value, &self.annotation, mode)
+        self.dump_python_with(value, mode, &DumpOptions::default())
+    }
+
+    /// `adapter.dump_python(value, mode=..., include=..., exclude=..., by_alias=...,
+    /// exclude_unset=..., exclude_defaults=..., exclude_none=..., round_trip=...)`.
+    /// `DumpOptions::default()` is Python's defaults (`by_alias=None` writes the field
+    /// names, as no model config of the port sets `serialize_by_alias`); `warnings` changes
+    /// no result, the port warns of nothing.
+    ///
+    /// # Errors
+    ///
+    /// What the serializer raises, as `model_dump` raises it.
+    pub fn dump_python_with(
+        &self,
+        value: &Value,
+        mode: SerMode,
+        options: &DumpOptions,
+    ) -> Result<Value, SerializationError> {
+        crate::serialize::adapter_dump_python(value, &self.annotation, mode, options)
     }
 
     /// `adapter.dump_json(value, indent=indent)`, as text.
@@ -72,7 +90,23 @@ impl TypeAdapter {
         value: &Value,
         indent: Option<usize>,
     ) -> Result<String, SerializationError> {
-        crate::serialize::adapter_dump_json(value, &self.annotation, indent)
+        self.dump_json_with(value, indent, &DumpOptions::default())
+    }
+
+    /// `adapter.dump_json(value, indent=indent, by_alias=..., ...)` with the options of
+    /// [`TypeAdapter::dump_python_with`] (`server/eos.py` dumps its response with
+    /// `by_alias=True, warnings=False`).
+    ///
+    /// # Errors
+    ///
+    /// What the serializer raises, as `model_dump_json` raises it.
+    pub fn dump_json_with(
+        &self,
+        value: &Value,
+        indent: Option<usize>,
+        options: &DumpOptions,
+    ) -> Result<String, SerializationError> {
+        crate::serialize::adapter_dump_json(value, &self.annotation, indent, options)
     }
 
     /// The title of the adapter's `ValidationError`.

@@ -15,7 +15,7 @@ use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::errors::{ErrorsOptions, ValidationError};
 use eos_pydantic::ext::{PathObject, UuidObject};
 use eos_pydantic::model::{self, Error as ModelError, ValidateOptions};
-use eos_pydantic::schema::{Extra, ModelClass};
+use eos_pydantic::schema::{Extra, ModelClass, SerMode, Type};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, EnumClass, Int, ModelInstance, Value, py_set};
 use num_bigint::BigInt;
@@ -532,6 +532,122 @@ pub fn replay_assign_with(
     Ok(())
 }
 
+/// The dump options of a recorded options map over `base`, with `mode == "json"` and the
+/// indent. `warnings` changes no result of the port.
+///
+/// # Errors
+///
+/// An option of the wrong kind.
+pub fn dump_options(
+    recorded: &Golden,
+    base: DumpOptions,
+    registry: &Registry,
+) -> Result<(DumpOptions, bool, Option<usize>), Error> {
+    let mut options = base;
+    let mut json_mode = false;
+    let mut indent = None;
+    for (key, value) in recorded.as_map()? {
+        match key.as_str() {
+            "mode" => json_mode = value.as_str()? == "json",
+            "indent" => indent = Some(usize::try_from(value.as_i64()?).expect("an indent")),
+            "include" => options.include = Some(decode(value, registry)),
+            "exclude" => options.exclude = Some(decode(value, registry)),
+            "by_alias" => options.by_alias = value.as_bool()?,
+            "exclude_unset" => options.exclude_unset = value.as_bool()?,
+            "exclude_defaults" => options.exclude_defaults = value.as_bool()?,
+            "exclude_none" => options.exclude_none = value.as_bool()?,
+            "round_trip" => options.round_trip = value.as_bool()?,
+            "exclude_computed_fields" => options.exclude_computed_fields = value.as_bool()?,
+            "warnings" => {}
+            other => panic!("unknown option {other}"),
+        }
+    }
+    Ok((options, json_mode, indent))
+}
+
+/// Replays a case of `aliased_dumps(model, data, options)`: `to_jsonable_python` with the
+/// options it takes (its own default `by_alias=True`), of the instance and of
+/// `{"k": [instance]}`, and the dumps of a `TypeAdapter` of the model with all options.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_aliased_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
+    const JSONABLE: [&str; 5] = [
+        "include",
+        "exclude",
+        "by_alias",
+        "exclude_none",
+        "round_trip",
+    ];
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let instance = validated(class, call.arg("data")?, registry);
+        let recorded = call.arg("options")?;
+        let (options, _, _) = dump_options(recorded, DumpOptions::default(), registry)?;
+        let jsonable_only = Golden::map(
+            recorded
+                .as_map()?
+                .iter()
+                .filter(|(key, _)| JSONABLE.contains(&key.as_str()))
+                .map(|(key, value)| (key.clone(), value.clone())),
+        );
+        let jsonable_base = DumpOptions {
+            by_alias: true,
+            ..DumpOptions::default()
+        };
+        let (jsonable_options, _, _) = dump_options(&jsonable_only, jsonable_base, registry)?;
+        let jsonable = |value: &Value| {
+            attempt(
+                if jsonable_only.as_map().is_ok_and(|map| map.is_empty()) {
+                    serialize::to_jsonable_python(value)
+                } else {
+                    serialize::to_jsonable_python_with(value, &jsonable_options)
+                }
+                .map(|v| encode(&v)),
+            )
+        };
+        let nested = Value::Dict(Dict::from_str_pairs(vec![(
+            "k".to_owned(),
+            Value::List(vec![instance.clone()]),
+        )]));
+        let adapter = TypeAdapter::new(&Type::Model(Arc::clone(class)));
+        report.add(
+            call.compare_result(Golden::map([
+                ("jsonable", jsonable(&instance)),
+                ("jsonable_nested", jsonable(&nested)),
+                (
+                    "python",
+                    attempt(
+                        adapter
+                            .dump_python_with(&instance, SerMode::Python, &options)
+                            .map(|v| encode(&v)),
+                    ),
+                ),
+                (
+                    "json_mode",
+                    attempt(
+                        adapter
+                            .dump_python_with(&instance, SerMode::Json, &options)
+                            .map(|v| encode(&v)),
+                    ),
+                ),
+                (
+                    "json",
+                    attempt(
+                        adapter
+                            .dump_json_with(&instance, None, &options)
+                            .map(Golden::Str),
+                    ),
+                ),
+            ])),
+        );
+    }
+    report.finish();
+    Ok(())
+}
+
 /// Replays a case of `dump(model, data, options)`.
 ///
 /// # Errors
@@ -542,24 +658,8 @@ pub fn replay_dump(name: &str, registry: &Registry) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
         let instance = validated(class, call.arg("data")?, registry);
-        let mut options = DumpOptions::default();
-        let mut json_mode = false;
-        let mut indent = None;
-        for (key, value) in call.arg("options")?.as_map()? {
-            match key.as_str() {
-                "mode" => json_mode = value.as_str()? == "json",
-                "indent" => indent = Some(usize::try_from(value.as_i64()?).expect("an indent")),
-                "include" => options.include = Some(decode(value, registry)),
-                "exclude" => options.exclude = Some(decode(value, registry)),
-                "by_alias" => options.by_alias = value.as_bool()?,
-                "exclude_unset" => options.exclude_unset = value.as_bool()?,
-                "exclude_defaults" => options.exclude_defaults = value.as_bool()?,
-                "exclude_none" => options.exclude_none = value.as_bool()?,
-                "round_trip" => options.round_trip = value.as_bool()?,
-                "exclude_computed_fields" => options.exclude_computed_fields = value.as_bool()?,
-                other => panic!("unknown option {other}"),
-            }
-        }
+        let (options, json_mode, indent) =
+            dump_options(call.arg("options")?, DumpOptions::default(), registry)?;
         let python = if json_mode {
             serialize::model_dump_json_mode(&instance, &options)
         } else {
