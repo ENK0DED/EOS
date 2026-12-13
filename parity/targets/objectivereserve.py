@@ -427,7 +427,7 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
         deadline.call(f"mixed, detect {detect}", ctx, mixed, now, 14.0, detect)
     deadline.call("no sample", ctx, [], now, 14.0, 95.0)
     # math.isfinite converts an int to a float: from 2**1024 on it raises, before the date.
-    for label, value, hours in (
+    for label, value, sample_hours in (
         ("int 2**70", 2**70, 1.0),
         ("int -2**70", -(2**70), 1.0),
         ("int 2**63", 2**63, 1.0),
@@ -435,7 +435,7 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
         ("int 2**1100 after now", 2**1100, 70.0),
         ("int -2**1100 after now", -(2**1100), 70.0),
     ):
-        deadline.call(label, ctx, [[at(0.5), 0.5], [at(hours), py_int(value)]], now, 1, 95.0)
+        deadline.call(label, ctx, [[at(0.5), 0.5], [at(sample_hours), py_int(value)]], now, 1, 95.0)
     deadline.call("same instants, full", ctx, same_instants, now, 7, 98.5)
     deadline.call("same instants, none full", ctx, same_instants, now, 7, 99.9)
     deadline.call(
@@ -538,13 +538,13 @@ def _full_charge_cases(rng: np.random.Generator) -> list[Case]:
     valid.call("none", ctx, [], now)
     valid.call("naive and aware", ctx, [[_dt((2024, 6, 14, 1, 0, 0)), 1.0], [at(1.0), 0.5]], now)
     # A naive time is read in the zone of the process (TZ), not in pendulum's local zone.
-    for label, value, hours in (
+    for label, value, sample_hours in (
         ("int 2**70", 2**70, 1.0),
         ("int 2**63 + 1", 2**63 + 1, 1.0),
         ("int 2**1100 after now", 2**1100, 70.0),
         ("int -2**1100", -(2**1100), 1.0),
     ):
-        valid.call(label, ctx, [[at(0.5), 0.5], [at(hours), py_int(value)]], now)
+        valid.call(label, ctx, [[at(0.5), 0.5], [at(sample_hours), py_int(value)]], now)
     for zone in ("Europe/Berlin", "America/New_York"):
         valid.call(
             f"naive, process zone {zone}",

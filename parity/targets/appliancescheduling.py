@@ -21,7 +21,7 @@ run in progress pinned, ``plan_appliance``, ``daily_run_has_no_room``,
 """
 
 import datetime
-from typing import Any, Optional
+from typing import Any, Optional, Sequence
 
 import numpy as np
 
@@ -422,9 +422,12 @@ def choose_orders(
     earliest: Any,
 ) -> Any:
     """``_choose_orders(runs, orders, separation, planned=..., earliest=...)``."""
+    open_orders = _orders_of(orders)
+    if open_orders is None:
+        raise ValueError("_choose_orders needs open orders")
     chosen = sch._choose_orders(
         [_run_of(run) for run in runs],
-        _orders_of(orders),
+        open_orders,
         int_of(separation),
         planned=int_of(planned),
         earliest=int_of(earliest),
@@ -1616,7 +1619,7 @@ def _review_cases() -> list[Case]:
     ctx = _ctx("UTC")
     zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
 
-    def daily(windows: list[tuple[int, int, float, int]], **fields: Any) -> dict[str, Any]:
+    def daily(windows: Sequence[tuple[int, int, float, int]], **fields: Any) -> dict[str, Any]:
         """A daily 1 h, 1000 Wh run with one cycle window per (hour, minute, hours, cycle)."""
         return _appliance_settings(
             "review",
@@ -1718,8 +1721,8 @@ def _review_cases() -> list[Case]:
         [
             _appliance(
                 daily(
-                    [(2, 0, 1, 0), (0, 0, 1, 1), (3, 0, 1, 1), (1, 0, 1, 2), (4, 0, 1, 2)]
-                    + [(6, 0, 1, 3)],
+                    [(2, 0, 1.0, 0), (0, 0, 1.0, 1), (3, 0, 1.0, 1), (1, 0, 1.0, 2)]
+                    + [(4, 0, 1.0, 2), (6, 0, 1.0, 3)],
                     min_cycle_gap_h=3,
                 )
             )
@@ -1835,7 +1838,7 @@ def _direct_cases() -> list[Case]:
         "skipped before it is sorted, and a negative cycle raises at its shift.",
     )
     pair = [[0, _date((2024, 1, 1)), [0, 1], False], [1, _date((2024, 1, 1)), [2, 3], False]]
-    for label, runs, orders, separation, planned in (
+    for label, choose_runs, orders, separation, planned in (
         ("strict, both", pair, _strict(2, 2), 2, 0),
         ("strict, one left", pair, _strict(2, 1), 2, 0),
         ("strict, planned", pair, _strict(2, 2), 2, 1),
@@ -1854,7 +1857,7 @@ def _direct_cases() -> list[Case]:
         ("exact, nothing left", [[0, None, [], False]], _exact(1, 0, [True, True]), 1, 0),
         ("exact, cycle -1", [[-1, None, [1], False]], _exact(1, 1, [True, True]), 1, 0),
     ):
-        choose.call(label, runs, orders, separation, planned, 0)
+        choose.call(label, choose_runs, orders, separation, planned, 0)
     estimate = dtu_target._case(
         "appliance/scheduling/estimate_daily_load",
         estimate_daily_load,
