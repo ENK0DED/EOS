@@ -1787,6 +1787,30 @@ fn registry() -> &'static Registry {
                 Field::try_factory("_no_random_source", no_random_source),
             )
             .build();
+        // `exclude_defaults` keeps every field that has a field serializer.
+        let serialized_defaults = ModelBuilder::new("SerializedDefaults")
+            .field("start", Type::Str, Field::default("08:00"))
+            .field("duration", Type::Int, Field::default(0))
+            .field(
+                "late",
+                Type::Int,
+                Field::try_factory("_no_random_source", no_random_source),
+            )
+            .field("plain", Type::Int, Field::default(0))
+            .field(
+                "nothing",
+                Type::optional(Type::Int),
+                Field::default(Value::None).alias("Nothing"),
+            )
+            .field_serializer(&["duration"], "duration_text", |_, value| {
+                Value::Str(format!("PT{}S", value.str()))
+            })
+            .serializer_return_type(Type::Str)
+            .field_serializer(&["late"], "late_text", |_, value| Value::Str(value.str()))
+            .serializer_return_type(Type::Str)
+            .field_serializer(&["nothing"], "keep_nothing", |_, value| value.clone())
+            .serializer_return_type(Type::optional(Type::Int))
+            .build();
         let raises = |class: &'static str| {
             move || -> Result<Value, PyErrorValue> {
                 Err(PyErrorValue {
@@ -2702,6 +2726,7 @@ fn registry() -> &'static Registry {
             &assign_computed,
             &frozen_computed,
             &factory_raises,
+            &serialized_defaults,
             &private_raises,
             &series,
             &window,

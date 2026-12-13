@@ -11093,6 +11093,319 @@
      "ok": "{}"
     }
    }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "duration": "PT0S",
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"duration\":\"PT0S\",\"late\":\"1\",\"nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True, 'mode': 'json'}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "duration": "PT0S",
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"duration\":\"PT0S\",\"late\":\"1\",\"nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True, 'by_alias': True, 'exclude_computed_fields': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true,
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "duration": "PT0S",
+      "late": "1",
+      "Nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"duration\":\"PT0S\",\"late\":\"1\",\"Nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True, 'exclude_unset': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "late": "1"
+     }
+    },
+    "json": {
+     "ok": "{\"late\":\"1\"}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True, 'exclude_none': True, 'mode': 'json'}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude_none": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "duration": "PT0S",
+      "late": "1"
+     }
+    },
+    "json": {
+     "ok": "{\"duration\":\"PT0S\",\"late\":\"1\"}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1} {'exclude_defaults': True, 'exclude': ['set', 'duration']}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude": ["set", "duration"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"late\":\"1\",\"nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "duration": "PT5S",
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"duration\":\"PT5S\",\"late\":\"1\",\"nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True, 'mode': 'json'}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "duration": "PT5S",
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"duration\":\"PT5S\",\"late\":\"1\",\"nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True, 'by_alias': True, 'exclude_computed_fields': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "by_alias": true,
+     "exclude_computed_fields": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "duration": "PT5S",
+      "late": "1",
+      "Nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"duration\":\"PT5S\",\"late\":\"1\",\"Nothing\":null}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True, 'exclude_unset': True}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "duration": "PT5S",
+      "late": "1"
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"duration\":\"PT5S\",\"late\":\"1\"}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True, 'exclude_none': True, 'mode': 'json'}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude_none": true,
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "duration": "PT5S",
+      "late": "1"
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"duration\":\"PT5S\",\"late\":\"1\"}"
+    }
+   }
+  },
+  {
+   "label": "SerializedDefaults {'late': 1, 'duration': 5, 'start': '09:00'} {'exclude_defaults': True, 'exclude': ['set', 'duration']}",
+   "args": {
+    "model": "SerializedDefaults",
+    "data": {
+     "late": 1,
+     "duration": 5,
+     "start": "09:00"
+    },
+    "options": {
+     "exclude_defaults": true,
+     "exclude": ["set", "duration"]
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "09:00",
+      "late": "1",
+      "nothing": null
+     }
+    },
+    "json": {
+     "ok": "{\"start\":\"09:00\",\"late\":\"1\",\"nothing\":null}"
+    }
+   }
   }
  ]
 }

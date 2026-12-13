@@ -1004,6 +1004,37 @@ class FactoryRaises(BaseModel):
     x: int = Field(default_factory=_no_random_source)
 
 
+class SerializedDefaults(BaseModel):
+    """Field serializers on fields with defaults, as EOS's ``TimeWindow.duration``.
+
+    pydantic sets a field serializer as the ``serialization`` of the ``with_default`` schema,
+    so the field's serializer is the function serializer, whose ``get_default`` is ``None``:
+    ``exclude_defaults`` keeps the field and does not call its factory. ``plain`` has no
+    serializer and is left out.
+    """
+
+    start: str = "08:00"
+    duration: int = 0
+    late: int = Field(default_factory=_no_random_source)
+    plain: int = 0
+    nothing: Optional[int] = Field(default=None, alias="Nothing")
+
+    @field_serializer("duration")
+    def duration_text(self, value: int) -> str:
+        """Dump the seconds as an ISO duration."""
+        return f"PT{value}S"
+
+    @field_serializer("late")
+    def late_text(self, value: int) -> str:
+        """Dump the value as a string."""
+        return str(value)
+
+    @field_serializer("nothing")
+    def keep_nothing(self, value: Optional[int]) -> Optional[int]:
+        """Return the value."""
+        return value
+
+
 class PrivateRaises(BaseModel):
     """A private attribute whose factory raises (``init_private_attributes``)."""
 
@@ -1750,7 +1781,7 @@ MODELS: dict[str, type[BaseModel]] = {
         PathField, IntBounds, FloatBounds, StrConstraints, ListBounds, SetDictBounds, LiteralStr,
         LiteralMixed, LiteralInt, EnumFields, EnumValues, Cat, Dog, UnionScalars,
         UnionModels, TaggedItems, ScoreA, ScoreB, ScoreFirst, ScoreOther, ScoredUnions, Tagged, Containers, AnyContainers, EnumKinds, Inner, Outer, Numbers, HasRoot, Defaults, Aliases,
-        BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
+        BeforeModelEnum, Series, FactoryRaises, SerializedDefaults, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
         AliasForms, AliasFormsAllow, AliasFormsByName, DeepAlias, ValidateByName, ValidateByBoth,
@@ -5027,6 +5058,19 @@ def record() -> list[Case]:
     for option in ({}, {"exclude_defaults": True}, {"exclude_defaults": True, "mode": "json"},
                    {"exclude_defaults": True, "exclude": encode({"x"})}):  # fmt: skip
         dumps.call(f"FactoryRaises {option!r}", "FactoryRaises", {"x": 1}, option)
+    # A field with a field serializer is never left out by `exclude_defaults`.
+    for serialized_input in ({"late": 1}, {"late": 1, "duration": 5, "start": "09:00"}):
+        for option in ({"exclude_defaults": True}, {"exclude_defaults": True, "mode": "json"},
+                       {"exclude_defaults": True, "by_alias": True, "exclude_computed_fields": True},
+                       {"exclude_defaults": True, "exclude_unset": True},
+                       {"exclude_defaults": True, "exclude_none": True, "mode": "json"},
+                       {"exclude_defaults": True, "exclude": _names("duration")}):  # fmt: skip
+            dumps.call(
+                f"SerializedDefaults {serialized_input!r} {option!r}",
+                "SerializedDefaults",
+                serialized_input,
+                option,
+            )
     cases.append(dumps)
 
     entries = Case(

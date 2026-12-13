@@ -4857,7 +4857,15 @@ that was made to the port, and the first call that then failed.
   default by `try_py_eq`: a comparison that raises ends the dump with its exception
   (`ValueError` in both modes of `model_dump`, "Error serializing to JSON: ValueError: "
   in `model_dump_json`). Case `pydantic/features/exclude_defaults_dump` (the exception
-  taken as unequal fails call 2).
+  taken as unequal fails call 2). A field with a field serializer is never left out by
+  `exclude_defaults` and its factory is not called: pydantic sets the field serializer
+  as the `serialization` of the `with_default` schema, so the field's serializer is the
+  function serializer, and only `WithDefaultSerializer` has a default for
+  `exclude_default` (`fields.rs`, `with_default.rs`). This holds in every mode and beside
+  `by_alias`, `exclude_computed_fields`, `exclude_unset`, `exclude_none` and `exclude`,
+  which apply as without the serializer. EOS's `TimeWindow.duration` (`PT0S`) is such a
+  field. Case `dump`, `SerializedDefaults` (calls 268–279; leaving the field out fails
+  call 268).
 - **`setattr` of a computed field**: a computed field is a property without a setter, so
   `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares

@@ -1084,7 +1084,14 @@ fn model_entries(
                 }
             }
         }
-        if options.exclude_defaults {
+        let field_serializer = class
+            .field_serializers
+            .iter()
+            .find(|s| s.fields.iter().any(|f| f == key || f == "*"));
+        // pydantic sets a field serializer as the `serialization` of the `with_default`
+        // schema: the field's serializer is then the function serializer, whose
+        // `get_default` is `None`, so `exclude_default` keeps the field and calls no factory.
+        if options.exclude_defaults && field_serializer.is_none() {
             let default = match &field.field.default {
                 Default::Required => None,
                 Default::Value(default) => Some(default.clone()),
@@ -1115,11 +1122,7 @@ fn model_entries(
         } else {
             key.clone()
         };
-        let (value, annotation) = match class
-            .field_serializers
-            .iter()
-            .find(|s| s.fields.iter().any(|f| f == key || f == "*"))
-        {
+        let (value, annotation) = match field_serializer {
             Some(serializer) => match (serializer.func)(model, value) {
                 Ok(dumped) => (dumped, serializer.return_type.clone()),
                 // `FunctionPlainSerializer` raises what the function raised inside a
