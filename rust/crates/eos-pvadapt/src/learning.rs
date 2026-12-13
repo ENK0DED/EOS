@@ -163,13 +163,12 @@ pub fn measurements(store: &mut Store, c: &Config, cutoff: Us, days: i64) -> Res
         }
     }
     for row in result.values_mut() {
-        row.actual = row
-            .readings
-            .values()
-            .map(|r| r.power)
-            .sum::<f64>()
-            .is_finite()
-            .then(|| row.readings.values().map(|r| r.power).sum());
+        let actual = c
+            .learning
+            .iter()
+            .map(|p| row.readings[&p.key].power)
+            .sum::<f64>();
+        row.actual = actual.is_finite().then_some(actual);
         if !c.references.is_empty() {
             row.reference = row.truth(&c.references, cutoff)
         }
@@ -278,7 +277,17 @@ pub fn models(store: &mut Store, c: &Config, sig: &str, issue: &Stamp) -> Result
         } else {
             "unrestricted"
         };
-        gains[&p.key] = json!({"gain":model.gain,"shape":model.shape,"days":model.trained_days,"curtailed":p.sensitive,"curtailment_key":p.flag,"learning_guard_key":p.guard,"learning_guard_max":p.maximum,"eligibility_policy":policy,"eligible_intervals":observed.values().filter(|r|r.readings[&p.key].eligible).count()});
+        gains[&p.key] = json!({
+            "gain": model.gain,
+            "shape": model.shape,
+            "days": model.trained_days,
+            "curtailed": p.sensitive,
+            "curtailment_key": p.flag,
+            "learning_guard_key": p.guard,
+            "learning_guard_max": p.maximum,
+            "eligibility_policy": policy,
+            "eligible_intervals": observed.values().filter(|r|r.readings[&p.key].eligible).count()
+        });
     }
     let mut samples = store.training(sig, issue.us, c.days)?;
     samples.retain(|s| observed.get(&s.time).is_some_and(|r| r.reference.is_some()));
@@ -304,7 +313,17 @@ pub fn models(store: &mut Store, c: &Config, sig: &str, issue: &Stamp) -> Result
         .map(|(name, _)| name.as_str());
     let selection =
         select_corrections(&rows, &observed, &c.groups, issue, reference, c.validation)?;
-    let model = json!({"signature":sig,"day":day,"fitted_at":issue.isoformat(),"after_delay":ready,"fit_parameters":params,"gains":gains,"coefficients":trend.coefficients,"training_counts":trend.training_counts,"selection":selection});
+    let model = json!({
+        "signature": sig,
+        "day": day,
+        "fitted_at": issue.isoformat(),
+        "after_delay": ready,
+        "fit_parameters": params,
+        "gains": gains,
+        "coefficients": trend.coefficients,
+        "training_counts": trend.training_counts,
+        "selection": selection
+    });
     store.metadata("daily_models", Some(&model))?;
     store.prune(issue.us, c.retention)?;
     Ok(model)
@@ -477,6 +496,15 @@ pub fn responses(
             },
         )
     }
-    let result = json!({"identity":identity,"fitted_at":issue.isoformat(),"solar":solar,"weather":weather,"selection":selection,"validation_source":"issued_candidates","response_version":RESPONSE_VERSION,"message":"Empirical angular response, not a measured horizon; new candidates remain shadowed until validated."});
+    let result = json!({
+        "identity": identity,
+        "fitted_at": issue.isoformat(),
+        "solar": solar,
+        "weather": weather,
+        "selection": selection,
+        "validation_source": "issued_candidates",
+        "response_version": RESPONSE_VERSION,
+        "message": "Empirical angular response, not a measured horizon; new candidates remain shadowed until validated."
+    });
     store.metadata("response_models", Some(&result))
 }

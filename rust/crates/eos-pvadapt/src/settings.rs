@@ -80,7 +80,11 @@ impl Learning {
             key,
             sensitive,
             reference,
-            group: optional(p, "correction_group"),
+            group: if total {
+                Some("plant".into())
+            } else {
+                optional(p, "correction_group")
+            },
             flag,
             guard,
             maximum: p[format!("{prefix}learning_guard_max")].as_f64(),
@@ -140,6 +144,7 @@ pub struct Config {
     pub(crate) capacity: f64,
     pub(crate) estimated: bool,
     pub(crate) adaptive: Value,
+    pub(crate) sample_keys: BTreeSet<String>,
     signature_fields: Vec<(String, Py)>,
     signature_tail: Vec<(String, Py)>,
 }
@@ -172,6 +177,16 @@ impl Config {
             ));
         }
         let total = optional(&a, "total_measurement_key");
+        // A plant meter changes which channels train the model, but every
+        // configured plane and guard still participates in ingestion.
+        let mut sample_keys: BTreeSet<_> = [
+            "total_measurement_key",
+            "total_curtailment_key",
+            "total_learning_guard_key",
+        ]
+        .into_iter()
+        .filter_map(|k| optional(&a, k))
+        .collect();
         let mut keys = Vec::new();
         let mut physical = Vec::new();
         let mut learning = Vec::new();
@@ -181,6 +196,11 @@ impl Config {
         let channels = object(channels)?;
         for (i, p) in planes.iter().enumerate() {
             let row = json_value(p)?;
+            sample_keys.extend(
+                ["measurement_key", "curtailment_key", "learning_guard_key"]
+                    .into_iter()
+                    .filter_map(|k| optional(&row, k)),
+            );
             let key = optional(&row, "measurement_key");
             if key.is_none() && total.is_none() {
                 return Err(Error::value(
@@ -377,6 +397,7 @@ impl Config {
             capacity,
             estimated,
             adaptive: a,
+            sample_keys,
             signature_fields,
             signature_tail,
         })

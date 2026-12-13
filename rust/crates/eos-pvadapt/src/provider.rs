@@ -57,7 +57,19 @@ pub fn record_class() -> RecordClass {
         None,
         &[],
         |mut b| {
-            for k in FIELDS {
+            for (k, description) in [
+                (FIELDS[1], "Total DC power (W)."),
+                (FIELDS[0], "Total AC power (W)."),
+            ] {
+                let extra =
+                    crate::settings::dict([("description".into(), Py::Str(description.into()))]);
+                b = b.field(
+                    k,
+                    Type::optional(Type::Float),
+                    Field::default(Py::None).json_schema_extra(extra),
+                );
+            }
+            for &k in &FIELDS[2..] {
                 b = b.field(k, Type::optional(Type::Float), Field::default(Py::None))
             }
             b
@@ -108,13 +120,7 @@ fn usable(sequence: &mut DataSequence, start: Us) -> Result<bool> {
 fn sync(store: &mut Store, c: &Config, samples: &[Sample], issue: Us) -> Result<()> {
     let mut batch = Vec::new();
     for r in samples {
-        if !(issue - 3 * HOUR..=issue).contains(&r.time)
-            || !c.learning.iter().any(|p| {
-                r.key == p.key
-                    || p.flag.as_ref() == Some(&r.key)
-                    || p.guard.as_ref() == Some(&r.key)
-            })
-        {
+        if !(issue - 3 * HOUR..=issue).contains(&r.time) || !c.sample_keys.contains(&r.key) {
             continue;
         }
         let mut sample = r.clone();
@@ -443,13 +449,23 @@ impl Run<'_> {
             let mut groups = json!({});
             for (name, keys) in &c.groups {
                 let indices = c.indices(keys);
-                groups[name] = json!({"calibrated":total(base,&indices,i),"local":total(local,&indices,i),"trend":total(trend,&indices,i),"selected":total(&short.chosen,&indices,i)});
+                groups[name] = json!({
+                    "calibrated": total(base,&indices,i),
+                    "local": total(local,&indices,i),
+                    "trend": total(trend,&indices,i),
+                    "selected": total(&short.chosen,&indices,i)
+                });
             }
             let mut planes = json!({});
             let mut plane_raw = json!({});
             for (j, k) in c.keys.iter().enumerate() {
                 plane_raw[k] = json!(self.physical.raw[j].ac[i]);
-                planes[k] = json!({"calibrated":base[j].ac[i],"solar":long.solar[j].ac[i],"weather":long.weather[j].ac[i],"sky":self.clear[j].ac[i]});
+                planes[k] = json!({
+                    "calibrated": base[j].ac[i],
+                    "solar": long.solar[j].ac[i],
+                    "weather": long.weather[j].ac[i],
+                    "sky": self.clear[j].ac[i]
+                });
             }
             if let Some(k) = &c.total {
                 planes[k] = json!({"calibrated":calibrated,"solar":solar,"weather":weather,"sky":total(&self.clear,&all,i)})
@@ -471,8 +487,35 @@ impl Run<'_> {
                 }
                 features["feature_available_at"] = json!(row.available_at.map(|t| isoformat(t, 0)));
             }
-            snapshots.short.push((time,json!({"plant_raw_w":raw,"plant_calibrated_w":calibrated,"plant_local_w":total(local,&all,i),"plant_adaptive_w":power,"reference_raw_w":total(&self.physical.raw,&refs,i),"reference_calibrated_w":total(&self.base,&refs,i),"reference_local_w":total(local,&refs,i),"reference_adaptive_w":reference,"reference_sky_w":total(&self.clear,&refs,i),"plane_raw":plane_raw,"plant_solar_w":solar,"plant_weather_w":weather,"algorithm_version":2,"groups":groups,"features":features})));
-            snapshots.long.push((time,json!({"planes":planes,"members":members,"weather_digest":digest,"response_version":response::RESPONSE_VERSION})));
+            snapshots.short.push((
+                time,
+                json!({
+                    "plant_raw_w": raw,
+                    "plant_calibrated_w": calibrated,
+                    "plant_local_w": total(local,&all,i),
+                    "plant_adaptive_w": power,
+                    "reference_raw_w": total(&self.physical.raw,&refs,i),
+                    "reference_calibrated_w": total(&self.base,&refs,i),
+                    "reference_local_w": total(local,&refs,i),
+                    "reference_adaptive_w": reference,
+                    "reference_sky_w": total(&self.clear,&refs,i),
+                    "plane_raw": plane_raw,
+                    "plant_solar_w": solar,
+                    "plant_weather_w": weather,
+                    "algorithm_version": 2,
+                    "groups": groups,
+                    "features": features
+                }),
+            ));
+            snapshots.long.push((
+                time,
+                json!({
+                    "planes": planes,
+                    "members": members,
+                    "weather_digest": digest,
+                    "response_version": response::RESPONSE_VERSION
+                }),
+            ));
             let round = |x| py::round_digits(x, 1);
             let values = [
                 round(power),

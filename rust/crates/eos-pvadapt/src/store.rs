@@ -113,7 +113,13 @@ impl Store {
             path.map_or(b":memory:" as &[u8], |p| p.as_os_str().as_encoded_bytes()),
         )?;
         db.execute("PRAGMA trusted_schema=OFF", &[])?;
-        let schema=db.execute("SELECT substr(sql,1,1024) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY rowid LIMIT 10",&[])?;
+        let schema = db.execute(
+            "SELECT substr(sql,1,1024)
+             FROM sqlite_schema
+             WHERE name NOT LIKE 'sqlite_%'
+             ORDER BY rowid LIMIT 10",
+            &[],
+        )?;
         if schema.is_empty() {
             db.transaction(|db| {
                 for sql in SCHEMA {
@@ -169,9 +175,12 @@ impl Store {
 
     /// Storage diagnostics.
     pub fn storage_status(&mut self) -> Result<Value> {
-        Ok(
-            json!({"backend":if self.persistent {"SQLite"}else{"NoDB"},"persistent":self.persistent,"namespace":"pvakkuadapt","records":self.counts()?}),
-        )
+        Ok(json!({
+            "backend": if self.persistent { "SQLite" } else { "NoDB" },
+            "persistent": self.persistent,
+            "namespace": "pvakkuadapt",
+            "records": self.counts()?
+        }))
     }
 
     /// Atomically replace or read named model and diagnostic data.
@@ -203,7 +212,11 @@ impl Store {
         }
         self.atomic(|s|{
             for r in samples {
-                s.execute("INSERT INTO samples VALUES(?,?,NULLIF(?,''),?,?) ON CONFLICT(key,time_ms) DO UPDATE SET value=excluded.value,quality=excluded.quality,available_ms=excluded.available_ms WHERE value IS NOT excluded.value OR quality<>excluded.quality",
+                s.execute("INSERT INTO samples VALUES(?,?,NULLIF(?,''),?,?)
+                     ON CONFLICT(key,time_ms)
+                     DO UPDATE
+                     SET value=excluded.value,quality=excluded.quality,available_ms=excluded.available_ms
+                     WHERE value IS NOT excluded.value OR quality<>excluded.quality",
                     &[&r.key,&ms(r.time).to_string(),&param(r.value),&r.quality,&received.to_string()])?;
             }
             Ok(samples.len())
@@ -212,7 +225,16 @@ impl Store {
 
     /// Measurements through the cutoff in source order.
     pub fn samples(&mut self, key: &str, start: Us, cutoff: Us) -> Result<Vec<Stored>> {
-        let rows=self.execute("SELECT time_ms,available_ms,value,substr(quality,1,32) FROM samples WHERE key=?1 AND time_ms>=?2 AND time_ms<=?3 AND available_ms<=?3 ORDER BY time_ms LIMIT 3000001",&[key,&ms(start).to_string(),&ms(cutoff).to_string()])?;
+        let rows = self.execute(
+            "SELECT time_ms,available_ms,value,substr(quality,1,32)
+             FROM samples
+             WHERE key=?1
+             AND time_ms>=?2
+             AND time_ms<=?3
+             AND available_ms<=?3
+             ORDER BY time_ms LIMIT 3000001",
+            &[key, &ms(start).to_string(), &ms(cutoff).to_string()],
+        )?;
         if rows.len() > 3_000_000 {
             return Err(Error::port("Too many PV samples"));
         }
@@ -240,23 +262,72 @@ impl Store {
         zone: &Zone,
     ) -> Result<()> {
         let issued = ms(issue);
-        self.atomic(|s|{
-            for (time,data) in rows {
-                let target=ms(*time);
-                if target<issued {continue}
-                let mut data=data.clone();
-                data.as_object_mut().ok_or_else(malformed)?.insert("signature".into(),json!(signature));
-                let payload=data.to_string();
-                let t=target.to_string();let i=issued.to_string();
-                s.execute("INSERT OR REPLACE INTO latest VALUES(?,?,?)",&[&t,&i,&payload])?;
-                s.execute("INSERT INTO baselines VALUES(?,?,?,?) ON CONFLICT(signature,target_ms) DO UPDATE SET issue_ms=excluded.issue_ms,payload=excluded.payload WHERE excluded.issue_ms<CAST(? AS INTEGER)",&[signature,&t,&i,&payload,&ms(zone.normalize(*time)?).to_string()])?;
-                let lead=(target-issued) as f64/60000.;
-                if lead<120. {
-                    let bucket=stage(lead);
-                    let distance=(lead-bucket as f64+7.5).abs();
-                    s.execute("DELETE FROM forecasts WHERE signature=? AND target_ms=? AND stage=? AND abs(lead_minutes-stage+7.5)>CAST(? AS REAL)",&[signature,&t,&bucket.to_string(),&distance.to_string()])?;
+        self.atomic(|s| {
+            for (time, data) in rows {
+                let target = ms(*time);
+                if target < issued {
+                    continue;
+                }
+                let mut data = data.clone();
+                data.as_object_mut()
+                    .ok_or_else(malformed)?
+                    .insert("signature".into(), json!(signature));
+                let payload = data.to_string();
+                if payload.len() > 262144 {
+                    return Err(Error::port("PV snapshot exceeds 256 KiB"));
+                }
+                let t = target.to_string();
+                let i = issued.to_string();
+                s.execute(
+                    "INSERT OR REPLACE INTO latest VALUES(?,?,?)",
+                    &[&t, &i, &payload],
+                )?;
+                s.execute(
+                    "INSERT INTO baselines VALUES(?,?,?,?)
+                     ON CONFLICT(signature,target_ms)
+                     DO UPDATE
+                     SET issue_ms=excluded.issue_ms,payload=excluded.payload
+                     WHERE excluded.issue_ms<CAST(? AS INTEGER)",
+                    &[
+                        signature,
+                        &t,
+                        &i,
+                        &payload,
+                        &ms(zone.normalize(*time)?).to_string(),
+                    ],
+                )?;
+                let lead = (target - issued) as f64 / 60000.;
+                if lead < 120. {
+                    let bucket = stage(lead);
+                    let distance = (lead - bucket as f64 + 7.5).abs();
+                    s.execute(
+                        "DELETE
+                         FROM forecasts
+                         WHERE signature=?
+                         AND target_ms=?
+                         AND stage=?
+                         AND abs(lead_minutes-stage+7.5)>CAST(? AS REAL)",
+                        &[signature, &t, &bucket.to_string(), &distance.to_string()],
+                    )?;
                     // A losing issue does not consume an autoincrement ID.
-                    s.execute("INSERT INTO forecasts(signature,issue_ms,target_ms,stage,lead_minutes,payload,updated_ms) SELECT ?1,?2,?3,?4,?5,?6,?2 WHERE NOT EXISTS (SELECT 1 FROM forecasts WHERE signature=?1 AND target_ms=?3 AND stage=?4)",&[signature,&i,&t,&bucket.to_string(),&lead.to_string(),&payload])?;
+                    s.execute(
+                        "INSERT INTO forecasts(signature,issue_ms,target_ms,stage,
+                         lead_minutes,payload,updated_ms)
+                         SELECT ?1,?2,?3,?4,?5,?6,?2
+                         WHERE NOT EXISTS (SELECT 1
+                         FROM forecasts
+                         WHERE signature=?1
+                         AND target_ms=?3
+                         AND stage=?4)",
+                        &[
+                            signature,
+                            &i,
+                            &t,
+                            &bucket.to_string(),
+                            &lead.to_string(),
+                            &payload,
+                        ],
+                    )?;
                 }
             }
             Ok(())
@@ -295,13 +366,17 @@ impl Store {
                 let obj = data.as_object_mut().ok_or_else(malformed)?;
                 obj.entry("response_version").or_insert(json!(1));
                 obj.insert("issued_ms".into(), json!(issued));
+                let payload = data.to_string();
+                if payload.len() > 262144 {
+                    return Err(Error::port("PV snapshot exceeds 256 KiB"));
+                }
                 s.execute(
                     "INSERT OR IGNORE INTO longforecasts VALUES(?,?,?,?)",
                     &[
                         signature,
                         &target.to_string(),
                         &ms(floor(issue, HOUR)).to_string(),
-                        &data.to_string(),
+                        &payload,
                     ],
                 )?;
             }
@@ -312,19 +387,35 @@ impl Store {
     /// Attach initial observations independently for the plant and reference.
     pub fn resolve(&mut self, signature: &str, observed: &Observations, now: Us) -> Result<()> {
         let updated = ms(now);
-        self.atomic(|s|{
-            for (&time,r) in observed {
-                if ms(time)+900000>updated {continue}
-                let Some(available)=r.available.map(ms).filter(|a|*a<=updated) else {continue};
-                let actual=param(r.actual);
-                let reference=param(r.reference);
-                if actual.is_empty() && reference.is_empty(){continue}
-                s.execute("UPDATE forecasts SET
-                  actual_w=CASE WHEN reference_actual_w IS NULL AND ?2<>'' THEN NULLIF(?1,'') ELSE COALESCE(actual_w,NULLIF(?1,'')) END,
-                  available_ms=CASE WHEN reference_actual_w IS NULL AND ?2<>'' THEN ?3 ELSE available_ms END,
-                  reference_actual_w=COALESCE(reference_actual_w,NULLIF(?2,'')),updated_ms=?4
-                  WHERE signature=?5 AND target_ms=?6 AND ((actual_w IS NULL AND ?1<>'') OR (reference_actual_w IS NULL AND ?2<>''))",
-                  &[&actual,&reference,&available.to_string(),&updated.to_string(),signature,&ms(time).to_string()])?;
+        self.atomic(|s| {
+            for (&time, r) in observed {
+                if ms(time) + 900000 > updated {
+                    continue;
+                }
+                let Some(available) = r.available.map(ms).filter(|a| *a <= updated) else {
+                    continue;
+                };
+                let actual = param(r.actual);
+                let reference = param(r.reference);
+                if actual.is_empty() && reference.is_empty() {
+                    continue;
+                }
+                // The first complete reference fixes the training label and
+                // replaces any preliminary whole-plant value from an earlier run.
+                s.execute(
+                    "UPDATE forecasts SET
+                     actual_w=CASE WHEN reference_actual_w IS NULL AND ?2<>''
+                                   THEN NULLIF(?1,'') ELSE COALESCE(actual_w,NULLIF(?1,'')) END,
+                     available_ms=CASE WHEN reference_actual_w IS NULL AND ?2<>''
+                                       THEN ?3 ELSE available_ms END,
+                     reference_actual_w=COALESCE(reference_actual_w,NULLIF(?2,'')),updated_ms=?4
+                     WHERE signature=?5 AND target_ms=?6
+                     AND ((actual_w IS NULL AND ?1<>'') OR (reference_actual_w IS NULL AND ?2<>''))",
+                    &[
+                        &actual, &reference, &available.to_string(), &updated.to_string(),
+                        signature, &ms(time).to_string(),
+                    ],
+                )?;
             }
             Ok(())
         })
@@ -340,6 +431,7 @@ impl Store {
         mut visit: impl FnMut(Value) -> Result<()>,
     ) -> Result<()> {
         let mut offset = 0;
+        let mut bytes = 0usize;
         while offset < limit {
             let count = (limit - offset).min(128);
             let mut args = params.to_vec();
@@ -351,10 +443,16 @@ impl Store {
                 let [target, issued, data, extra @ ..] = row.as_slice() else {
                     return Err(malformed());
                 };
+                bytes += text(data)?.len();
+                if bytes > 64 * 1024 * 1024 {
+                    return Err(Error::port("PV read exceeds 64 MiB"));
+                }
                 let mut item = payload(data)?;
                 item["target_ms"] = json!(integer(target)?);
                 item["issue_ms"] = json!(integer(issued)?);
-                if let [lead, id, actual, reference, available, updated] = extra {
+                if let [actual] = extra {
+                    item["actual_w"] = json!(number(actual)?);
+                } else if let [lead, id, actual, reference, available, updated] = extra {
                     item["lead_minutes"] = json!(number(lead)?);
                     item["id"] = json!(integer(id)?);
                     item["actual_w"] = json!(number(actual)?);
@@ -384,9 +482,47 @@ impl Store {
         end: Us,
         mut visit: impl FnMut(Value) -> Result<()>,
     ) -> Result<()> {
-        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM longforecasts WHERE signature=? AND target_ms>=? AND target_ms<? ORDER BY target_ms,issue_ms",&[signature,&ms(start).to_string(),&ms(end).to_string()],200_000,|mut row|{
-            row["signature"]=json!(signature);row["payload"]=Value::Null;visit(row)
-        })
+        let mut after = (ms(start), i64::MIN);
+        let mut count = 0usize;
+        loop {
+            let rows = self.execute(
+                "SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END
+                 FROM longforecasts WHERE signature=? AND (target_ms,issue_ms)>(?,?)
+                 AND target_ms<? ORDER BY target_ms,issue_ms LIMIT 128",
+                &[
+                    signature,
+                    &after.0.to_string(),
+                    &after.1.to_string(),
+                    &ms(end).to_string(),
+                ],
+            )?;
+            for row in &rows {
+                let [target, issued, data] = row.as_slice() else {
+                    return Err(malformed());
+                };
+                let key = (integer(target)?, integer(issued)?);
+                count += 1;
+                if key <= after || count > 200_000 {
+                    return Err(malformed());
+                }
+                after = key;
+                let mut item = payload(data)?;
+                item["signature"] = json!(signature);
+                item["target_ms"] = json!(key.0);
+                item["issue_ms"] = json!(key.1);
+                item["payload"] = Value::Null;
+                if item["members"]
+                    .as_object()
+                    .is_some_and(|m| m.len() > 32 || m.keys().any(|k| k.len() > 128))
+                {
+                    return Err(malformed());
+                }
+                visit(item)?;
+            }
+            if rows.len() < 128 {
+                return Ok(());
+            }
+        }
     }
 
     /// Frozen physical baselines by UTC target.
@@ -397,28 +533,63 @@ impl Store {
         end: Us,
     ) -> Result<BTreeMap<Us, Value>> {
         let mut result = BTreeMap::new();
-        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM baselines WHERE signature=? AND target_ms>=? AND target_ms<? AND issue_ms<=target_ms ORDER BY target_ms",&[signature,&ms(start).to_string(),&ms(end).to_string()],40000,|mut row|{
-            let time=instant(row["target_ms"].as_i64().ok_or_else(malformed)?)?;
-            let obj=row.as_object_mut().ok_or_else(malformed)?;
-            obj.remove("target_ms");obj.remove("issue_ms");
-            result.insert(time,row);Ok(())
-        })?;
+        self.scan(
+            "SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END
+             FROM baselines
+             WHERE signature=?
+             AND target_ms>=?
+             AND target_ms<?
+             AND issue_ms<=target_ms
+             ORDER BY target_ms",
+            &[signature, &ms(start).to_string(), &ms(end).to_string()],
+            40000,
+            |mut row| {
+                let time = instant(row["target_ms"].as_i64().ok_or_else(malformed)?)?;
+                let obj = row.as_object_mut().ok_or_else(malformed)?;
+                obj.remove("target_ms");
+                obj.remove("issue_ms");
+                result.insert(time, row);
+                Ok(())
+            },
+        )?;
         Ok(result)
     }
 
     /// Public current curve.
     pub fn latest(&mut self, start_ms: i64) -> Result<Vec<Value>> {
         let mut out = Vec::new();
-        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM latest WHERE target_ms>=? ORDER BY target_ms",&[&start_ms.to_string()],1600,|row|{out.push(row);Ok(())})?;
+        self.scan(
+            "SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END
+             FROM latest
+             WHERE target_ms>=?
+             ORDER BY target_ms",
+            &[&start_ms.to_string()],
+            1600,
+            |row| {
+                out.push(row);
+                Ok(())
+            },
+        )?;
         Ok(out)
     }
 
     fn forecasts(&mut self, filter: &str, args: &[&str], limit: usize) -> Result<Vec<Value>> {
         let mut out = Vec::new();
-        self.scan(&format!("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END,lead_minutes,id,actual_w,reference_actual_w,available_ms,updated_ms FROM forecasts WHERE signature=? {filter}"),args,limit,|mut row|{
-            row["payload"]=Value::Null;
-            out.push(row);Ok(())
-        })?;
+        self.scan(
+            &format!(
+                "SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END,
+                 lead_minutes,id,actual_w,reference_actual_w,available_ms,updated_ms
+                 FROM forecasts
+                 WHERE signature=? {filter}"
+            ),
+            args,
+            limit,
+            |mut row| {
+                row["payload"] = Value::Null;
+                out.push(row);
+                Ok(())
+            },
+        )?;
         Ok(out)
     }
 
@@ -431,16 +602,91 @@ impl Store {
         limit: usize,
         since_ms: i64,
     ) -> Result<Vec<Value>> {
-        self.forecasts("AND target_ms>=? AND target_ms<? AND updated_ms>=? AND (actual_w IS NOT NULL OR reference_actual_w IS NOT NULL) ORDER BY updated_ms,id",&[sig,&start_ms.to_string(),&end_ms.to_string(),&since_ms.to_string()],limit.min(40000))
+        self.forecasts(
+            "AND target_ms>=?
+             AND target_ms<?
+             AND updated_ms>=?
+             AND (actual_w IS NOT NULL OR reference_actual_w IS NOT NULL)
+             ORDER BY updated_ms,id",
+            &[
+                sig,
+                &start_ms.to_string(),
+                &end_ms.to_string(),
+                &since_ms.to_string(),
+            ],
+            limit.min(40000),
+        )
     }
 
     /// Complete short validation window.
     pub fn validation_rows(&mut self, sig: &str, start: Us, end: Us) -> Result<Vec<Value>> {
-        self.forecasts(
+        let mut rows = self.forecasts(
             "AND target_ms>=? AND target_ms<? ORDER BY target_ms,issue_ms",
             &[sig, &ms(start).to_string(), &ms(end).to_string()],
             40000,
-        )
+        )?;
+        for row in &mut rows {
+            let map = row.as_object_mut().ok_or_else(malformed)?;
+            for k in [
+                "id",
+                "actual_w",
+                "reference_actual_w",
+                "available_ms",
+                "updated_ms",
+            ] {
+                map.remove(k);
+            }
+        }
+        Ok(rows)
+    }
+
+    /// The scalar fields needed for diagnostics, independent of export pagination.
+    pub fn metric_rows(&mut self, sig: &str, start: Us, end: Us) -> Result<Vec<Value>> {
+        let rows = self.execute(
+            "SELECT target_ms,lead_minutes,actual_w,reference_actual_w,
+             COALESCE(json_extract(payload,'$.algorithm_version'),1),
+             json_extract(payload,'$.plant_raw_w'),json_extract(payload,'$.plant_calibrated_w'),
+             json_extract(payload,'$.plant_local_w'),json_extract(payload,'$.plant_adaptive_w'),
+             json_extract(payload,'$.reference_raw_w'),json_extract(payload,'$.reference_calibrated_w'),
+             json_extract(payload,'$.reference_local_w'),json_extract(payload,'$.reference_adaptive_w')
+             FROM forecasts WHERE signature=? AND target_ms>=? AND target_ms<?
+             AND (actual_w IS NOT NULL OR reference_actual_w IS NOT NULL)
+             ORDER BY target_ms,issue_ms LIMIT 40001",
+            &[sig, &ms(start).to_string(), &ms(end).to_string()],
+        )?;
+        if rows.len() > 40000 {
+            return Err(Error::port("Excessive PV metric window"));
+        }
+        rows.iter()
+            .map(|row| {
+                let [target, lead, actual, reference, version, powers @ ..] = row.as_slice() else {
+                    return Err(malformed());
+                };
+                let mut item = json!({
+                    "target_ms": integer(target)?,
+                    "lead_minutes": number(lead)?,
+                    "actual_w": number(actual)?,
+                    "reference_actual_w": number(reference)?,
+                    "algorithm_version": integer(version)?
+                });
+                for (key, col) in [
+                    "plant_raw_w",
+                    "plant_calibrated_w",
+                    "plant_local_w",
+                    "plant_adaptive_w",
+                    "reference_raw_w",
+                    "reference_calibrated_w",
+                    "reference_local_w",
+                    "reference_adaptive_w",
+                ]
+                .iter()
+                .zip(powers)
+                {
+                    item[*key] = json!(number(col)?);
+                }
+                Ok(item)
+            })
+            .collect()
     }
 
     /// Extract issued training features and independently available labels.
@@ -448,7 +694,11 @@ impl Store {
         let end = ms(cutoff);
         let rows = self.forecasts(
             "AND issue_ms>=? AND available_ms<=? ORDER BY issue_ms,target_ms",
-            &[sig, &(end - days * 86400000).to_string(), &end.to_string()],
+            &[
+                sig,
+                &(end.saturating_sub(days.saturating_mul(86400000))).to_string(),
+                &end.to_string(),
+            ],
             40000,
         )?;
         let mut samples = Vec::new();
@@ -489,7 +739,15 @@ impl Store {
         zone: &Zone,
     ) -> Result<Vec<Value>> {
         let mut days = BTreeMap::new();
-        self.scan("SELECT b.target_ms,b.issue_ms,CASE WHEN length(b.payload)<=262144 THEN b.payload END,0.0,0,(SELECT MAX(actual_w) FROM forecasts f WHERE f.signature=b.signature AND f.target_ms=b.target_ms),NULL,NULL,0 FROM baselines b WHERE signature=? AND target_ms>=? AND target_ms<? ORDER BY target_ms",&[sig,&ms(start).to_string(),&ms(end).to_string()],40000,|r|{
+        self.scan("SELECT b.target_ms,b.issue_ms,CASE WHEN length(b.payload)<=262144 THEN b.payload END,(SELECT MAX(actual_w)
+             FROM forecasts f
+             WHERE f.signature=b.signature
+             AND f.target_ms=b.target_ms)
+             FROM baselines b
+             WHERE signature=?
+             AND target_ms>=?
+             AND target_ms<?
+             ORDER BY target_ms",&[sig, &ms(start).to_string(), &ms(end).to_string()],40000,|r|{
             let time=instant(r["target_ms"].as_i64().ok_or_else(malformed)?)?;
             days.entry(zone.normalize(time)?).or_insert_with(Vec::new).push(r);
             Ok(())
@@ -505,7 +763,13 @@ impl Store {
                 && part
                     .iter()
                     .all(|r| r["issue_ms"].as_i64().is_some_and(|t| t < ms(left)));
-            let mut value = json!({"day":zone.date_text(left),"complete":complete,"slots":part.len(),"expected_slots":expected,"observed_slots":observed});
+            let mut value = json!({
+                "day": zone.date_text(left),
+                "complete": complete,
+                "slots": part.len(),
+                "expected_slots": expected,
+                "observed_slots": observed
+            });
             for method in ["actual", "raw", "calibrated", "local", "adaptive"] {
                 let key = if method == "actual" {
                     "actual_w".to_owned()

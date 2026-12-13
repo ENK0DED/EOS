@@ -170,7 +170,15 @@ pub fn select_corrections(
                     best = i
                 }
             }
-            per_lead[lead.to_string()] = json!({"method":(["calibrated","local","trend"][best]),"days":days,"samples":samples,"validated":enough,"mae_w":{"calibrated":mae[0],"local":mae[1],"trend":mae[2]}});
+            per_lead[lead.to_string()] = json!({
+                "method": (["calibrated","local","trend"][best]),
+                "days": days,
+                "samples": samples,
+                "validated": enough,
+                "mae_w": {"calibrated":mae[0],
+                "local": mae[1],
+                "trend": mae[2]}
+            });
         }
         selected[group] = per_lead;
     }

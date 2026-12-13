@@ -30,8 +30,15 @@ pub fn metrics(rows: &[Value]) -> Vec<Value> {
                     })
                     .collect::<Vec<_>>();
                 let n = errors.len() as f64;
-                metrics.push(json!({"horizon_minutes":lead,"scope":prefix,"method":method,"n":errors.len(),"mae_w":errors.iter().map(|v|v.abs()).sum::<f64>()/n,
-                    "rmse_w":(errors.iter().map(|v|v*v).sum::<f64>()/n).sqrt(),"bias_w":errors.iter().sum::<f64>()/n}))
+                metrics.push(json!({
+                    "horizon_minutes": lead,
+                    "scope": prefix,
+                    "method": method,
+                    "n": errors.len(),
+                    "mae_w": errors.iter().map(|v|v.abs()).sum::<f64>()/n,
+                    "rmse_w": (errors.iter().map(|v|v*v).sum::<f64>()/n).sqrt(),
+                    "bias_w": errors.iter().sum::<f64>()/n
+                }))
             }
         }
     }
@@ -48,13 +55,7 @@ pub fn diagnostics(
     observed: &Observations,
     night: bool,
 ) -> Result<Value> {
-    let rows = store.comparisons(
-        sig,
-        milliseconds(issue.us - c.diagnostic_days * DAY),
-        milliseconds(issue.us),
-        40000,
-        i64::MIN,
-    )?;
+    let rows = store.metric_rows(sig, issue.us - c.diagnostic_days * DAY, issue.us)?;
     let age = observed
         .iter()
         .rev()
@@ -110,13 +111,39 @@ pub fn diagnostics(
         issue.us,
         &c.zone,
     )?;
-    let result = json!({"signature":sig,"updated_at":issue.isoformat(),"observed_ms":milliseconds(issue.us),"state":state,"state_code":code,"message":message,
-        "model_fitted_at":models["fitted_at"],"training_days":days,"minimum_training_days":c.min_days,"trained_leads":trained,"training_counts":models["training_counts"],
-        "reference_age_minutes":age,"references":c.references,"gains":models["gains"],"coefficients":models["coefficients"],"metrics":metrics(&rows),"metrics_window_days":c.diagnostic_days,
-        "completed_comparisons":rows.len(),"metrics_target_from_ms":targets.clone().min(),"metrics_target_until_ms":targets.max(),"correction_mode":c.mode,
-        "correction_groups":c.groups,"selection":models["selection"],"storage":store.storage_status()?,"long_response":store.metadata("response_models",None)?,
-        "algorithm_version":2,"metrics_algorithm_versions":versions,"training_delay_minutes":c.delay,"daily_metrics":daily,"estimated_parameters":c.estimated,
-        "nominal_total_peakpower_kw":c.adaptive["nominal_total_peakpower_kw"],
-        "notes":"Reference errors exclude hybrid curtailment. Whole-plant errors include delivered production and curtailment. Configured guard thresholds express site assumptions, not detected curtailment. Increasing data does not guarantee monotonically decreasing error."});
+    let result = json!({
+        "signature": sig,
+        "updated_at": issue.isoformat(),
+        "observed_ms": milliseconds(issue.us),
+        "state": state,
+        "state_code": code,
+        "message": message,
+        "model_fitted_at": models["fitted_at"],
+        "training_days": days,
+        "minimum_training_days": c.min_days,
+        "trained_leads": trained,
+        "training_counts": models["training_counts"],
+        "reference_age_minutes": age,
+        "references": c.references,
+        "gains": models["gains"],
+        "coefficients": models["coefficients"],
+        "metrics": metrics(&rows),
+        "metrics_window_days": c.diagnostic_days,
+        "completed_comparisons": rows.len(),
+        "metrics_target_from_ms": targets.clone().min(),
+        "metrics_target_until_ms": targets.max(),
+        "correction_mode": c.mode,
+        "correction_groups": c.groups,
+        "selection": models["selection"],
+        "storage": store.storage_status()?,
+        "long_response": store.metadata("response_models",None)?,
+        "algorithm_version": 2,
+        "metrics_algorithm_versions": versions,
+        "training_delay_minutes": c.delay,
+        "daily_metrics": daily,
+        "estimated_parameters": c.estimated,
+        "nominal_total_peakpower_kw": c.adaptive["nominal_total_peakpower_kw"],
+        "notes": "Reference errors exclude hybrid curtailment. Whole-plant errors include delivered production and curtailment. Configured guard thresholds express site assumptions, not detected curtailment. Increasing data does not guarantee monotonically decreasing error."
+    });
     store.metadata("status", Some(&result))
 }

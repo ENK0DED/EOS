@@ -31,6 +31,31 @@ pub const VARIABLES: [&str; 6] = [
     "direct_normal_irradiance",
 ];
 
+// Bound containers before the ordered JSON decoder builds Python dictionaries.
+// Real replies have three levels (root, weather section, column).
+fn check_answer(body: &[u8]) -> Result<()> {
+    if body.len() > 4 * 1024 * 1024 {
+        return Err(Error::port("Open-Meteo answer exceeds 4 MiB"));
+    }
+    let root: Value = serde_json::from_slice(body).map_err(|e| Error::value(e.to_string()))?;
+    let mut pending = vec![(&root, 0)];
+    while let Some((v, depth)) = pending.pop() {
+        match v {
+            Value::Object(m) if depth < 8 && m.len() <= 256 => {
+                pending.extend(m.values().map(|x| (x, depth + 1)));
+            }
+            Value::Array(a) if depth < 8 && a.len() <= 2048 => {
+                pending.extend(a.iter().map(|x| (x, depth + 1)));
+            }
+            Value::Object(_) | Value::Array(_) => {
+                return Err(Error::port("Excessive weather dimensions"));
+            }
+            _ => {}
+        }
+    }
+    Ok(())
+}
+
 /// Request interval-end data with the adaptive provider's two historical days.
 pub fn request(c: &Config, hours: i64, transport: &dyn Transport) -> Result<Py> {
     let days = c.adaptive["forecast_days"].as_i64().unwrap_or_else(|| {
@@ -61,12 +86,7 @@ pub fn request(c: &Config, hours: i64, transport: &dyn Transport) -> Result<Py> 
     for _ in 0..3 {
         if let Ok(response) = get(transport, "https://api.open-meteo.com/v1/forecast", &args) {
             if response.ok() {
-                if response.content.len() > 4 * 1024 * 1024 {
-                    return Err(Error::port("Open-Meteo answer exceeds 4 MiB"));
-                }
-                // Restrict depth before constructing the ordered Python JSON values.
-                serde_json::from_slice::<serde_json::Value>(&response.content)
-                    .map_err(|e| Error::value(e.to_string()))?;
+                check_answer(&response.content)?;
                 return response.json().map_err(|e| Error::value(e.to_string()));
             }
             if !matches!(response.status_code, 429 | 500 | 502 | 503 | 504) {
@@ -164,7 +184,19 @@ impl Input {
             ("units".into(), units.clone()),
         ]))?;
         let elevation = data.get_str("elevation").map(numeric);
-        store.archive_weather(received,&hash,&json!({"digest":hash,"received_at":isoformat(received,0),"source_issue_at":null,"timestamp_semantics":"interval_end","minutely_15":json_value(&subset)?,"units":json_value(&units)?,"elevation":elevation}))?;
+        store.archive_weather(
+            received,
+            &hash,
+            &json!({
+                "digest": hash,
+                "received_at": isoformat(received,0),
+                "source_issue_at": null,
+                "timestamp_semantics": "interval_end",
+                "minutely_15": json_value(&subset)?,
+                "units": json_value(&units)?,
+                "elevation": elevation
+            }),
+        )?;
         let altitude = elevation.unwrap_or(200.);
         if !(-500.0..=10000.).contains(&altitude) {
             return Err(Error::port("Invalid weather elevation"));
@@ -417,4 +449,18 @@ pub struct Physical {
     pub elevation: Vec<f64>,
     /// Regional weight.
     pub weight: Vec<f64>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn refuse_oversized_and_malformed_replies_before_ordered_decoding() {
+        assert!(check_answer(b"{").is_err());
+        assert!(check_answer(&[b'['; 1000]).is_err());
+        assert!(check_answer(&vec![b' '; 4 * 1024 * 1024 + 1]).is_err());
+        assert!(check_answer(json!({"time": vec![0; 2049]}).to_string().as_bytes()).is_err());
+        assert!(check_answer(b"[[[[[[[[[]]]]]]]]]").is_err());
+    }
 }

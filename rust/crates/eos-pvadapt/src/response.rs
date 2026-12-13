@@ -419,7 +419,14 @@ pub fn select_responses(pairs: &[Pair], validation: Validation) -> Value {
         }
         let days = daily.len();
         let enough = days >= validation.days && samples >= validation.samples;
-        let mut value = json!({"method":"calibrated","days":days,"samples":samples,"validated":enough,"mae_w":{},"daily_energy_error_kwh":{}});
+        let mut value = json!({
+            "method": "calibrated",
+            "days": days,
+            "samples": samples,
+            "validated": enough,
+            "mae_w": {},
+            "daily_energy_error_kwh": {}
+        });
         if days > 0 {
             let mae = [0, 1, 2]
                 .map(|i| daily.values().map(|(abs, _, n)| abs[i] / n).sum::<f64>() / days as f64);
