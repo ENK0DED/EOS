@@ -233,14 +233,6 @@ fn duration_text(seconds: f64) -> Result<Duration> {
     duration_of(Input::Str(format!("{} seconds", float_repr(seconds))))
 }
 
-/// `int(x)` of a float (towards zero).
-fn int_of(x: f64) -> Result<i64> {
-    let value = Int::trunc_f64(x)?;
-    value
-        .to_i64()
-        .ok_or_else(|| not_ported("an int beyond 64 bits"))
-}
-
 /// The most cycles whose lists and dicts the port keeps (`open_orders` keeps a list of the
 /// windows of each cycle, `plan_appliance` a dict entry of start slots): the reference
 /// keeps at least 64 bytes for each, so beyond `MEMORY_BOUND / 64` cycles it ends on the
@@ -387,8 +379,10 @@ pub fn resample_power_to_slot_energy(
     }
     let count = i64::try_from(power_w.len()).unwrap_or(i64::MAX);
     let total_seconds = float(count) * input_interval_seconds;
-    let n_slots = int_of((total_seconds / slot_interval_seconds - 1e-9).ceil())?;
-    let mut out = zeros(&Int::from(n_slots.max(0)))?;
+    // `int(np.ceil(...))`: a Python int of any size, which `np.zeros` checks.
+    let n_slots = Int::ceil_f64(total_seconds / slot_interval_seconds - 1e-9)?;
+    let mut out = zeros(&n_slots.max(Int::zero()))?;
+    let one = Int::from(1_i64);
     for (i, &power) in power_w.iter().enumerate() {
         if power == 0.0 {
             continue;
@@ -396,17 +390,23 @@ pub fn resample_power_to_slot_energy(
         let i = i64::try_from(i).unwrap_or(i64::MAX);
         let seg_start = float(i) * input_interval_seconds;
         let seg_end = seg_start + input_interval_seconds;
-        let first = int_of(py::floor_div(seg_start, slot_interval_seconds).unwrap_or(f64::NAN))?;
-        let last =
-            int_of(py::floor_div(seg_end - 1e-9, slot_interval_seconds).unwrap_or(f64::NAN))?;
-        for j in first..=last {
-            let slot_start = float(j) * slot_interval_seconds;
+        let floor_div = |a: f64| {
+            py::floor_div(a, slot_interval_seconds)
+                .map_err(|e| PyError::new(Kind::ZeroDivisionError, e.to_string()))
+        };
+        let first = Int::trunc_f64(floor_div(seg_start)?)?;
+        let last = Int::trunc_f64(floor_div(seg_end - 1e-9)?)?;
+        // `range(first, last + 1)`: from 0 to about `n_slots`, which `np.zeros` allocated.
+        let mut j = first;
+        while j <= last {
+            let slot_start = j.to_f64()? * slot_interval_seconds;
             let slot_end = slot_start + slot_interval_seconds;
             let overlap = py::min(seg_end, slot_end) - py::max(seg_start, slot_start);
             if overlap > 0.0 {
-                let at = position(&Int::from(j), out.len())?;
+                let at = position(&j, out.len())?;
                 out[at] += power * overlap / 3600.0;
             }
+            j = j.add(&one);
         }
     }
     Ok(out)

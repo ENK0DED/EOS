@@ -1491,6 +1491,21 @@ def _wide_case() -> Case:
     )
     _call(
         case,
+        "profile interval 2**76 s",
+        ctx,
+        _appliance_settings(
+            "long", load_profile_power_w=[1.0], load_profile_interval_seconds=py_int(2**76)
+        ),
+        1.0,
+        8,
+        0,
+        None,
+        False,
+        False,
+        [["fields"]],
+    )
+    _call(
+        case,
         "consumption 2**63 Wh",
         ctx,
         _appliance_settings("big", consumption_wh=py_int(2**63)),
@@ -1748,6 +1763,12 @@ def _small_cases() -> list[Case]:
     resample.call("one value", [1500.0], 10800.0, 3600.0)
     resample.call("zeros", [0.0, -0.0], 900.0, 900.0)
     resample.call("tiny interval", [1.0], 1e-12, 900.0)
+    resample.call("an interval of 1e20 s", [1.0], 1e20, 1.0)
+    resample.call("an interval and a slot of 1e-30 s", [1.0], 1e-30, 1e-30)
+    resample.call("2**63 slots", [1.0], float(2**63), 1.0)
+    resample.call("2**62 slots", [1.0], float(2**62), 1.0)
+    resample.call("an infinite total", [1.0, 1.0], 1.7e308, 1.0)
+    resample.call("slots beyond the floats", [1.0], 1e300, 1e-300)
     for label, power, interval, slot in (
         ("empty", [], 900.0, 900.0),
         ("negative power", [-1.0], 900.0, 900.0),

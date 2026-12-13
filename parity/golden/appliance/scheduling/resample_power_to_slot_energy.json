@@ -5874,6 +5874,90 @@
    "result": []
   },
   {
+   "label": "an interval of 1e20 s",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "4415af1d78b58c40", "repr": "1e+20"},
+    "slot_interval_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  },
+  {
+   "label": "an interval and a slot of 1e-30 s",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "39b4484bfeebc2a0", "repr": "1e-30"},
+    "slot_interval_seconds": {"$f64": "39b4484bfeebc2a0", "repr": "1e-30"}
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "2**63 slots",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "43e0000000000000", "repr": "9.223372036854776e+18"},
+    "slot_interval_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  },
+  {
+   "label": "2**62 slots",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "43d0000000000000", "repr": "4.611686018427388e+18"},
+    "slot_interval_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "an infinite total",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "7fee42d130773b76", "repr": "1.7e+308"},
+    "slot_interval_seconds": {"$f64": "3ff0000000000000", "repr": "1.0"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
+   "label": "slots beyond the floats",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "7e37e43c8800759c", "repr": "1e+300"},
+    "slot_interval_seconds": {"$f64": "01a56e1fc2f8f359", "repr": "1e-300"}
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot convert float infinity to integer"
+   }
+  },
+  {
    "label": "empty",
    "args": {
     "power_w": [],
