@@ -1646,6 +1646,33 @@ class EnumBounds(BaseModel):
     le_int_enum: Optional[float] = Field(None, le=Priority.HIGH)
 
 
+class IntTagOne(BaseModel):
+    """A choice with the integer tag 1."""
+
+    kind: Literal[1]
+    v: int
+
+
+class IntTagTwo(BaseModel):
+    """A choice with the integer tag 2."""
+
+    kind: Literal[2]
+    v: int
+
+
+class IntTags(BaseModel):
+    """Integer tags of a discriminated union, and int enums given an int beyond ``i64``.
+
+    The location of an error in a choice is the tag of the input, a tag that the lookup
+    cannot convert is ``union_tag_invalid``, and an overflowing string is shown as the
+    int it was converted to.
+    """
+
+    x: Annotated[Union[IntTagOne, IntTagTwo], Field(None, discriminator="kind")]
+    level: Optional[Priority] = None
+    rank: Optional[Rank] = None
+
+
 class AnnotatedFieldInfo(BaseModel):
     """``Field(...)`` in the top-level ``Annotated`` of a field.
 
@@ -1685,7 +1712,7 @@ MODELS: dict[str, type[BaseModel]] = {
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
         MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo, GroupedAfterValidator,
-        TaggedAfterMetadata, EnumBounds, RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
+        TaggedAfterMetadata, EnumBounds, IntTagOne, IntTagTwo, IntTags, RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
         PrivateAssertionError, PrivateOverride,
     )
 }  # fmt: skip
@@ -4176,6 +4203,36 @@ def record() -> list[Case]:
         [(label, json.dumps(v)) for label, v in enum_bound_inputs],
         ("json",),
     )
+    tags: list[tuple[str, Any]] = [
+        ("1", 1), ("2", 2), ("1.0", 1.0), ("2.0", 2.0), ("1.5", 1.5), ("True", True),
+        ("'1'", "1"), ("2**80", 2**80), ("-2**80", -(2**80)), ("2**63", 2**63), ("3", 3),
+        ("None", None),
+    ]  # fmt: skip
+    overflows: list[tuple[str, Any]] = [
+        ("'9223372036854775808'", "9223372036854775808"), ("2**63", 2**63),
+        ("'-9223372036854775809'", "-9223372036854775809"), ("10**30", 10**30),
+        ("'1'", "1"), ("' 2 '", " 2 "), ("'1.0'", "1.0"), ("'2**80'", str(2**80)),
+    ]  # fmt: skip
+    int_tag_inputs: list[tuple[str, Any]] = [
+        *((f"x=kind {label}", {"x": {"kind": tag}}) for label, tag in tags),
+        *((f"x=kind {label} v=1", {"x": {"kind": tag, "v": 1}}) for label, tag in tags),
+        *((f"x=kind {label} v='a'", {"x": {"kind": tag, "v": "a"}}) for label, tag in tags),
+        *((f"{field}={label}", {field: value}) for field in ("level", "rank")
+          for label, value in overflows),
+    ]  # fmt: skip
+    _calls(metadata, "IntTags", int_tag_inputs, ("python", "strict"))
+    _calls(
+        metadata,
+        "IntTags",
+        [(label, json.dumps(v)) for label, v in int_tag_inputs],
+        ("json", "json_strict"),
+    )
+    enum_tag_inputs: list[tuple[str, Any]] = [
+        (f"x=kind {member!r} v={v!r}", {"x": {"kind": member, "v": v}})
+        for member in (Priority.LOW, Rank.HIGH)
+        for v in (1, "a")
+    ]
+    _calls(metadata, "IntTags", enum_tag_inputs, ("python", "strict"))
     root_inputs: list[tuple[str, Any]] = [("1", 1), ("2", 2), ("'x'", "x")]
     for root_model in ("RootBefore", "RootRepr", "RootPrivate", "RootPrivateRaises"):
         _calls(metadata, root_model, root_inputs, ("python", "strict"))

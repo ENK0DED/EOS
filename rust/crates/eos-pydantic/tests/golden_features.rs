@@ -1047,6 +1047,38 @@ fn registry() -> &'static Registry {
                 Field::default(Value::None).le(member(&priority, "HIGH")),
             )
             .build();
+        let int_tag = |name: &str, tag: i64| {
+            ModelBuilder::new(name)
+                .field(
+                    "kind",
+                    Type::Literal(vec![Value::from(tag)]),
+                    Field::required(),
+                )
+                .field("v", Type::Int, Field::required())
+                .build()
+        };
+        let int_tag_one = int_tag("IntTagOne", 1);
+        let int_tag_two = int_tag("IntTagTwo", 2);
+        let int_tags = ModelBuilder::new("IntTags")
+            .field(
+                "x",
+                union(vec![
+                    Type::Model(Arc::clone(&int_tag_one)),
+                    Type::Model(Arc::clone(&int_tag_two)),
+                ]),
+                Field::default(Value::None).discriminator("kind"),
+            )
+            .field(
+                "level",
+                Type::optional(Type::Enum(Arc::clone(&priority))),
+                Field::default(Value::None),
+            )
+            .field(
+                "rank",
+                Type::optional(Type::Enum(Arc::clone(&rank))),
+                Field::default(Value::None),
+            )
+            .build();
         let annotated_field_info = ModelBuilder::new("AnnotatedFieldInfo")
             .field(
                 "x",
@@ -2645,6 +2677,9 @@ fn registry() -> &'static Registry {
             &grouped_after_validator,
             &tagged_after_metadata,
             &enum_bounds,
+            &int_tag_one,
+            &int_tag_two,
+            &int_tags,
             &root_before,
             &root_repr,
             &root_private,

@@ -38,6 +38,8 @@ impl LocItem {
             Value::Str(text) => Self::Str(text.clone()),
             Value::Int(Int::Small(small)) => Self::Int(*small),
             Value::Bool(b) => Self::Int(i64::from(*b)),
+            // `extract::<i64>()` takes a member of an int enum as its int.
+            Value::Enum(member) if member.class.kind.is_int() => Self::from_value(member.value()),
             other => match other.as_str_like() {
                 Some(text) => Self::Str(text.to_owned()),
                 None => Self::Str(other.repr()),

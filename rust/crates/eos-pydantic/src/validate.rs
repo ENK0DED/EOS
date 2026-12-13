@@ -1556,13 +1556,17 @@ fn validate_enum(
             .map(|(member, _)| Value::Enum(member.clone()))
     };
     // `LiteralLookup::validate_int`: an input that is no int is not found; an int beyond
-    // `i64` raises `int_parsing_size`.
+    // `i64` raises `int_parsing_size` of the converted int (`EitherInt::into_i64`), so the
+    // string "9223372036854775808" shows as the int.
     let lookup_int = |strict: bool| -> ValResult<Option<Value>> {
-        let Ok((int, _)) = validate_int(input, strict) else {
+        let Ok((converted, _)) = validate_int(input, strict) else {
             return Ok(None);
         };
-        let Some(int) = int.as_i64() else {
-            return Err(error("int_parsing_size", input));
+        let Some(int) = converted.as_i64() else {
+            return Err(ValError::new(
+                ErrorKind::simple("int_parsing_size"),
+                Value::Int(converted),
+            ));
         };
         Ok(members
             .iter()
@@ -1746,10 +1750,13 @@ fn validate_tagged(
         ));
     };
     let tags: Vec<Value> = choices.iter().map(|(tag, _)| tag.clone()).collect();
-    if let Some(found) = literal_lookup(&tags, Input::Py(&tag))?
-        && let Some((tag, schema)) = choices.iter().find(|(t, _)| py_eq(t, &found))
+    // `find_call_validator`: a lookup that fails (an int beyond `i64`) finds no choice, and
+    // the location of an error in the choice is the tag of the input (`1.0`, not `1`).
+    if let Ok(Some(found)) = literal_lookup(&tags, Input::Py(&tag))
+        && let Some((_, schema)) = choices.iter().find(|(t, _)| py_eq(t, &found))
     {
-        return validate(schema, input, state).map_err(|e| e.with_outer(&LocItem::from_value(tag)));
+        return validate(schema, input, state)
+            .map_err(|e| e.with_outer(&LocItem::from_value(&tag)));
     }
     let expected_tags = tags.iter().map(Value::repr).collect::<Vec<_>>().join(", ");
     Err(ValError::new(

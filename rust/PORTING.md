@@ -4760,7 +4760,12 @@ that was made to the port, and the first call that then failed.
 - **Literal and enum lookup** (`LiteralLookup`): bools, ints and strs looked up apart, an
   int beyond i64 raising `int_parsing_size` where the literal holds ints, `use_enum_values`,
   `StrEnum` against `str, Enum` and plain enums. Cases `literal_enum/validate`,
-  `enum/validate`.
+  `enum/validate`. The `int_parsing_size` of an int enum shows the converted int, also
+  for the string `"9223372036854775808"` (`input_type=int`). A discriminated union whose
+  lookup raises (a tag of `2**80` against `Literal[1]`) reports `union_tag_invalid`, and
+  the location of an error inside a choice is the tag of the input as `LocItem` takes it
+  (`1.0` gives `'1.0'`, `True` and `Priority.LOW` give `1`), not the declared tag
+  (`find_call_validator`). Case `metadata/validate` model `IntTags`.
 - **Unions**: smart mode (exact match first, then strict, then lax, the model with the
   most fields set winning), a discriminator, `dict_type` for a JSON input that is not an
   object. Case `pydantic/features/union/validate`.
