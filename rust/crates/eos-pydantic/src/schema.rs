@@ -459,15 +459,15 @@ impl FieldInfo {
         {
             parts.push("alias_priority=2".to_owned());
         }
-        if let Some(form) = &field.validation_alias_form {
-            if !matches!(form, ValidationAlias::Name(name) if field.alias.as_ref() == Some(name)) {
-                parts.push(format!("validation_alias={}", form.repr()));
-            }
+        if let Some(form) = &field.validation_alias_form
+            && !matches!(form, ValidationAlias::Name(name) if field.alias.as_ref() == Some(name))
+        {
+            parts.push(format!("validation_alias={}", form.repr()));
         }
-        if let Some(alias) = &field.serialization_alias {
-            if field.alias.as_ref() != Some(alias) {
-                parts.push(format!("serialization_alias={}", text(alias)));
-            }
+        if let Some(alias) = &field.serialization_alias
+            && field.alias.as_ref() != Some(alias)
+        {
+            parts.push(format!("serialization_alias={}", text(alias)));
         }
         if let Some(title) = &field.title {
             parts.push(format!("title={}", text(title)));
@@ -3958,12 +3958,9 @@ impl Tagging<'_> {
 }
 
 /// Whether two choices of a tagged union are equal (`existing_choice != choice` compares
-/// the core schemas): the same class for models, else the same validator name.
+/// the core schemas): equal schemas, functions and classes by identity, not by name.
 fn same_choice(a: &CoreSchema, b: &CoreSchema) -> bool {
-    match (a, b) {
-        (CoreSchema::Model(x), CoreSchema::Model(y)) => Arc::ptr_eq(x, y),
-        _ => a.name() == b.name(),
-    }
+    crate::validate::same_schema(a, b)
 }
 
 /// The `TypeError` of a choice that cannot be discriminated, named by its schema type.

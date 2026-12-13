@@ -555,6 +555,236 @@ fn expected_repr(values: &[Value]) -> String {
     }
 }
 
+/// `a == b` of two core schemas as pydantic compares their dicts: the same keys with equal
+/// values, a function, a class and a validator of another crate by identity.
+pub(crate) fn same_schema(a: &CoreSchema, b: &CoreSchema) -> bool {
+    fn same_lengths(x: Lengths, y: Lengths) -> bool {
+        x.min_length == y.min_length && x.max_length == y.max_length
+    }
+    fn same_values(x: &[Value], y: &[Value]) -> bool {
+        x.len() == y.len() && x.iter().zip(y).all(|(p, q)| py_eq(p, q))
+    }
+    fn same_all(x: &[CoreSchema], y: &[CoreSchema]) -> bool {
+        x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same_schema(p, q))
+    }
+    let same_fn =
+        |x: &ValidatorFn, y: &ValidatorFn| std::ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y));
+    match (a, b) {
+        (CoreSchema::Any, CoreSchema::Any) | (CoreSchema::None, CoreSchema::None) => true,
+        (CoreSchema::Bool { strict: x }, CoreSchema::Bool { strict: y }) => x == y,
+        (
+            CoreSchema::Int {
+                strict: s,
+                bounds: x,
+            },
+            CoreSchema::Int {
+                strict: t,
+                bounds: y,
+            },
+        ) => {
+            s == t
+                && x.multiple_of == y.multiple_of
+                && x.le == y.le
+                && x.lt == y.lt
+                && x.ge == y.ge
+                && x.gt == y.gt
+        }
+        (
+            CoreSchema::Float {
+                strict: s,
+                allow_inf_nan: i,
+                bounds: x,
+            },
+            CoreSchema::Float {
+                strict: t,
+                allow_inf_nan: j,
+                bounds: y,
+            },
+        ) => {
+            s == t
+                && i == j
+                && x.multiple_of == y.multiple_of
+                && x.le == y.le
+                && x.lt == y.lt
+                && x.ge == y.ge
+                && x.gt == y.gt
+        }
+        (
+            CoreSchema::Str {
+                strict: s,
+                constraints: x,
+            },
+            CoreSchema::Str {
+                strict: t,
+                constraints: y,
+            },
+        ) => {
+            s == t
+                && x.min_length == y.min_length
+                && x.max_length == y.max_length
+                && x.pattern.as_ref().map(|(text, _)| text)
+                    == y.pattern.as_ref().map(|(text, _)| text)
+                && x.strip_whitespace == y.strip_whitespace
+        }
+        (
+            CoreSchema::Bytes {
+                strict: s,
+                lengths: x,
+            },
+            CoreSchema::Bytes {
+                strict: t,
+                lengths: y,
+            },
+        ) => s == t && same_lengths(*x, *y),
+        (CoreSchema::Literal(x), CoreSchema::Literal(y)) => same_values(x, y),
+        (
+            CoreSchema::Enum {
+                class: x,
+                strict: s,
+            },
+            CoreSchema::Enum {
+                class: y,
+                strict: t,
+            },
+        ) => Arc::ptr_eq(x, y) && s == t,
+        (CoreSchema::Nullable(x), CoreSchema::Nullable(y)) => same_schema(x, y),
+        (
+            CoreSchema::Union {
+                choices: x,
+                custom_error: e,
+                strict: s,
+            },
+            CoreSchema::Union {
+                choices: y,
+                custom_error: f,
+                strict: t,
+            },
+        ) => same_all(x, y) && e == f && s == t,
+        (
+            CoreSchema::Tagged {
+                discriminator: d,
+                choices: x,
+            },
+            CoreSchema::Tagged {
+                discriminator: e,
+                choices: y,
+            },
+        ) => {
+            d == e
+                && x.len() == y.len()
+                && x.iter()
+                    .zip(y)
+                    .all(|((p, q), (r, t))| py_eq(p, r) && same_schema(q, t))
+        }
+        (
+            CoreSchema::List {
+                item: x,
+                lengths: l,
+                strict: s,
+            },
+            CoreSchema::List {
+                item: y,
+                lengths: m,
+                strict: t,
+            },
+        ) => same_schema(x, y) && same_lengths(*l, *m) && s == t,
+        (
+            CoreSchema::Tuple {
+                items: x,
+                variadic: v,
+                lengths: l,
+                strict: s,
+            },
+            CoreSchema::Tuple {
+                items: y,
+                variadic: w,
+                lengths: m,
+                strict: t,
+            },
+        ) => same_all(x, y) && v == w && same_lengths(*l, *m) && s == t,
+        (
+            CoreSchema::Set {
+                item: x,
+                lengths: l,
+                strict: s,
+                frozen: f,
+            },
+            CoreSchema::Set {
+                item: y,
+                lengths: m,
+                strict: t,
+                frozen: g,
+            },
+        ) => same_schema(x, y) && same_lengths(*l, *m) && s == t && f == g,
+        (
+            CoreSchema::Dict {
+                key: k,
+                value: x,
+                lengths: l,
+                strict: s,
+            },
+            CoreSchema::Dict {
+                key: j,
+                value: y,
+                lengths: m,
+                strict: t,
+            },
+        ) => same_schema(k, j) && same_schema(x, y) && same_lengths(*l, *m) && s == t,
+        (CoreSchema::Model(x), CoreSchema::Model(y)) => Arc::ptr_eq(x, y),
+        (
+            CoreSchema::Before {
+                func: f, inner: x, ..
+            },
+            CoreSchema::Before {
+                func: g, inner: y, ..
+            },
+        )
+        | (
+            CoreSchema::After {
+                func: f, inner: x, ..
+            },
+            CoreSchema::After {
+                func: g, inner: y, ..
+            },
+        ) => same_fn(f, g) && same_schema(x, y),
+        (
+            CoreSchema::Wrap {
+                func: f, inner: x, ..
+            },
+            CoreSchema::Wrap {
+                func: g, inner: y, ..
+            },
+        ) => std::ptr::addr_eq(Arc::as_ptr(f), Arc::as_ptr(g)) && same_schema(x, y),
+        (CoreSchema::Plain { func: f, .. }, CoreSchema::Plain { func: g, .. }) => same_fn(f, g),
+        (CoreSchema::Chain(x), CoreSchema::Chain(y)) => same_all(x, y),
+        (
+            CoreSchema::LaxOrStrict {
+                lax: x,
+                strict_schema: p,
+                strict: s,
+            },
+            CoreSchema::LaxOrStrict {
+                lax: y,
+                strict_schema: q,
+                strict: t,
+            },
+        ) => same_schema(x, y) && same_schema(p, q) && s == t,
+        (
+            CoreSchema::JsonOrPython { json: x, python: p },
+            CoreSchema::JsonOrPython { json: y, python: q },
+        ) => same_schema(x, y) && same_schema(p, q),
+        (
+            CoreSchema::IsInstance { class: x, check: f },
+            CoreSchema::IsInstance { class: y, check: g },
+        ) => x == y && std::ptr::fn_addr_eq(*f, *g),
+        (CoreSchema::Custom(x), CoreSchema::Custom(y)) => {
+            std::ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y))
+        }
+        (CoreSchema::Refused(x), CoreSchema::Refused(y)) => same_schema(&x.schema, &y.schema),
+        _ => false,
+    }
+}
+
 impl CoreSchema {
     /// The `type` of pydantic's core schema (`'function-after'`), as the errors of
     /// `apply_known_metadata` name it.

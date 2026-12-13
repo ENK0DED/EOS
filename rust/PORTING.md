@@ -4775,7 +4775,10 @@ that was made to the port, and the first call that then failed.
 - **Discriminated unions** as `_ApplyInferenceDiscriminator` builds them: the choices of
   nested unions in order, a schema that is no union (a single model) as a union of one,
   `None` making it nullable, the tags of a choice from its tag field (a `Literal`, `None`,
-  a union of them, through an after validator); a tag of two choices is a `TypeError`, a
+  a union of them, through an after validator); a tag of two choices is a `TypeError`
+  where their core schemas differ as pydantic compares the dicts (functions, classes and
+  extension validators by identity, not by name: two after validators both named `f`
+  differ, one function twice does not; the calls "DiscA f | ..."), a
   variant that is no model a `TypeError` naming its schema type (`'list'` with the hint,
   `'int'`), a tag field without `Literal`, a missing one, one with a before, wrap or
   plain validator and different aliases a `PydanticUserError` with its link. Where the

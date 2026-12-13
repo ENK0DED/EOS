@@ -5662,6 +5662,1101 @@
      }
     ]
    }
+  },
+  {
+   "label": "DiscA f | DiscA other f",
+   "args": {
+    "declaration": "DiscA f | DiscA other f",
+    "inputs": [
+     "list",
+     {
+      "kind": "a"
+     },
+     {
+      "kind": "a",
+      "n": "2"
+     },
+     {
+      "kind": "c",
+      "n": 1
+     },
+     {
+      "kind": "cc"
+     },
+     {
+      "tag": "d"
+     },
+     {
+      "kind": "d"
+     },
+     {
+      "tag": "e"
+     },
+     {
+      "tag": "f"
+     },
+     {},
+     {
+      "kind": "x"
+     },
+     null,
+     1,
+     [
+      "list",
+      {
+       "kind": "a"
+      }
+     ],
+     {
+      "kind": "u"
+     },
+     {
+      "kind": "v"
+     },
+     {
+      "kind": "b"
+     },
+     {
+      "kind": "t"
+     }
+    ],
+    "texts": ["{\"x\": {\"kind\": \"a\"}}", "{\"x\": {\"kind\": \"a\", \"n\": \"2\"}}", "{\"x\": {\"kind\": \"c\", \"n\": 1}}", "{\"x\": {\"kind\": \"cc\"}}", "{\"x\": {\"tag\": \"d\"}}", "{\"x\": {\"kind\": \"d\"}}", "{\"x\": {\"tag\": \"e\"}}", "{\"x\": {\"tag\": \"f\"}}", "{\"x\": {}}", "{\"x\": {\"kind\": \"x\"}}", "{\"x\": null}", "{\"x\": 1}", "{\"x\": [{\"kind\": \"a\"}]}", "{\"x\": {\"kind\": \"u\"}}", "{\"x\": {\"kind\": \"v\"}}", "{\"x\": {\"kind\": \"b\"}}", "{\"x\": {\"kind\": \"t\"}}"]
+   },
+   "result": {
+    "declaration": ["TypeError", "Value 'a' for discriminator 'kind' mapped to multiple choices"]
+   }
+  },
+  {
+   "label": "DiscA f | DiscA f",
+   "args": {
+    "declaration": "DiscA f | DiscA f",
+    "inputs": [
+     "list",
+     {
+      "kind": "a"
+     },
+     {
+      "kind": "a",
+      "n": "2"
+     },
+     {
+      "kind": "c",
+      "n": 1
+     },
+     {
+      "kind": "cc"
+     },
+     {
+      "tag": "d"
+     },
+     {
+      "kind": "d"
+     },
+     {
+      "tag": "e"
+     },
+     {
+      "tag": "f"
+     },
+     {},
+     {
+      "kind": "x"
+     },
+     null,
+     1,
+     [
+      "list",
+      {
+       "kind": "a"
+      }
+     ],
+     {
+      "kind": "u"
+     },
+     {
+      "kind": "v"
+     },
+     {
+      "kind": "b"
+     },
+     {
+      "kind": "t"
+     }
+    ],
+    "texts": ["{\"x\": {\"kind\": \"a\"}}", "{\"x\": {\"kind\": \"a\", \"n\": \"2\"}}", "{\"x\": {\"kind\": \"c\", \"n\": 1}}", "{\"x\": {\"kind\": \"cc\"}}", "{\"x\": {\"tag\": \"d\"}}", "{\"x\": {\"kind\": \"d\"}}", "{\"x\": {\"tag\": \"e\"}}", "{\"x\": {\"tag\": \"f\"}}", "{\"x\": {}}", "{\"x\": {\"kind\": \"x\"}}", "{\"x\": null}", "{\"x\": 1}", "{\"x\": [{\"kind\": \"a\"}]}", "{\"x\": {\"kind\": \"u\"}}", "{\"x\": {\"kind\": \"v\"}}", "{\"x\": {\"kind\": \"b\"}}", "{\"x\": {\"kind\": \"t\"}}"]
+   },
+   "result": {
+    "results": [
+     {
+      "python": {
+       "ok": [
+        "model",
+        "DiscA",
+        {
+         "kind": "a",
+         "n": 0
+        },
+        ["kind"],
+        null
+       ]
+      },
+      "json": {
+       "ok": [
+        "model",
+        "DiscA",
+        {
+         "kind": "a",
+         "n": 0
+        },
+        ["kind"],
+        null
+       ]
+      }
+     },
+     {
+      "python": {
+       "ok": [
+        "model",
+        "DiscA",
+        {
+         "kind": "a",
+         "n": 2
+        },
+        ["kind", "n"],
+        null
+       ]
+      },
+      "json": {
+       "ok": [
+        "model",
+        "DiscA",
+        {
+         "kind": "a",
+         "n": 2
+        },
+        ["kind", "n"],
+        null
+       ]
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'c' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "c",
+           "n": 1
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "c",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'c' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'c', 'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'c' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"c\",\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"c\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'c' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "c",
+           "n": 1
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "c",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'c' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'c', 'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'c' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"c\",\"n\":1},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"c\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "cc"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "cc",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'cc'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"cc\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cc\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "cc"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "cc",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'cc'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'cc' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"cc\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"cc\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "d"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'd'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"d\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "d"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'd'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"d\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'd' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "d"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "d",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'd' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'd'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'd' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"d\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"d\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'd' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "d"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "d",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'd' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'd'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'd' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"d\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"d\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "e"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'e'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"e\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "e"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'e'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"e\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "f"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'f'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"f\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {
+           "tag": "f"
+          },
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={'tag': 'f'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{\"tag\":\"f\"},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {},
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_not_found",
+          "loc": ["tuple", "x"],
+          "msg": "Unable to extract tag using discriminator 'kind'",
+          "input": {},
+          "ctx": {
+           "discriminator": "'kind'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_not_found"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Unable to extract tag using discriminator 'kind' [type=union_tag_not_found, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_not_found",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_not_found\",\"loc\":[\"x\"],\"msg\":\"Unable to extract tag using discriminator 'kind'\",\"input\":{},\"ctx\":{\"discriminator\":\"'kind'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_not_found\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'x' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "x"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "x",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'x' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'x' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"x\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'x' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "x"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "x",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'x' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'x' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"x\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"x\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "model_attributes_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": null,
+          "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+        "json": {
+         "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "dict_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be an object",
+          "input": null,
+          "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be an object [type=dict_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "json": {
+         "ok": "[{\"type\":\"dict_type\",\"loc\":[\"x\"],\"msg\":\"Input should be an object\",\"input\":null,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "model_attributes_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": 1,
+          "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+        "json": {
+         "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "dict_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be an object",
+          "input": 1,
+          "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be an object [type=dict_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "json": {
+         "ok": "[{\"type\":\"dict_type\",\"loc\":[\"x\"],\"msg\":\"Input should be an object\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "model_attributes_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be a valid dictionary or object to extract fields from",
+          "input": [
+           "list",
+           {
+            "kind": "a"
+           }
+          ],
+          "url": "https://errors.pydantic.dev/2.14/v/model_attributes_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be a valid dictionary or object to extract fields from [type=model_attributes_type, input_value=[{'kind': 'a'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_attributes_type",
+        "json": {
+         "ok": "[{\"type\":\"model_attributes_type\",\"loc\":[\"x\"],\"msg\":\"Input should be a valid dictionary or object to extract fields from\",\"input\":[{\"kind\":\"a\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/model_attributes_type\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "dict_type",
+          "loc": ["tuple", "x"],
+          "msg": "Input should be an object",
+          "input": [
+           "list",
+           {
+            "kind": "a"
+           }
+          ],
+          "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input should be an object [type=dict_type, input_value=[{'kind': 'a'}], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+        "json": {
+         "ok": "[{\"type\":\"dict_type\",\"loc\":[\"x\"],\"msg\":\"Input should be an object\",\"input\":[{\"kind\":\"a\"}],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'u' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "u"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "u",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'u' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'u'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'u' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"u\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"u\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'u' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "u"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "u",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'u' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'u'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'u' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"u\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"u\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'v' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "v"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "v",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'v' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'v'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'v' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"v\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"v\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'v' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "v"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "v",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'v' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'v'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'v' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"v\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"v\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'b' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "b"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "b",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'b' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'b' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"b\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"b\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 'b' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "b"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "b",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 'b' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 'b'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 'b' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"b\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"b\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     },
+     {
+      "python": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 't' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "t"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "t",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 't' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 't'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 't' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"t\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"t\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      },
+      "json": {
+       "error": {
+        "title": "Tagged",
+        "count": 1,
+        "errors": [
+         "list",
+         {
+          "type": "union_tag_invalid",
+          "loc": ["tuple", "x"],
+          "msg": "Input tag 't' found using 'kind' does not match any of the expected tags: 'a'",
+          "input": {
+           "kind": "t"
+          },
+          "ctx": {
+           "discriminator": "'kind'",
+           "tag": "t",
+           "expected_tags": "'a'"
+          },
+          "url": "https://errors.pydantic.dev/2.14/v/union_tag_invalid"
+         }
+        ],
+        "str": "1 validation error for Tagged\nx\n  Input tag 't' found using 'kind' does not match any of the expected tags: 'a' [type=union_tag_invalid, input_value={'kind': 't'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/union_tag_invalid",
+        "json": {
+         "ok": "[{\"type\":\"union_tag_invalid\",\"loc\":[\"x\"],\"msg\":\"Input tag 't' found using 'kind' does not match any of the expected tags: 'a'\",\"input\":{\"kind\":\"t\"},\"ctx\":{\"discriminator\":\"'kind'\",\"tag\":\"t\",\"expected_tags\":\"'a'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/union_tag_invalid\"}]"
+        }
+       }
+      }
+     }
+    ]
+   }
+  },
+  {
+   "label": "DiscA f | DiscA f f",
+   "args": {
+    "declaration": "DiscA f | DiscA f f",
+    "inputs": [
+     "list",
+     {
+      "kind": "a"
+     },
+     {
+      "kind": "a",
+      "n": "2"
+     },
+     {
+      "kind": "c",
+      "n": 1
+     },
+     {
+      "kind": "cc"
+     },
+     {
+      "tag": "d"
+     },
+     {
+      "kind": "d"
+     },
+     {
+      "tag": "e"
+     },
+     {
+      "tag": "f"
+     },
+     {},
+     {
+      "kind": "x"
+     },
+     null,
+     1,
+     [
+      "list",
+      {
+       "kind": "a"
+      }
+     ],
+     {
+      "kind": "u"
+     },
+     {
+      "kind": "v"
+     },
+     {
+      "kind": "b"
+     },
+     {
+      "kind": "t"
+     }
+    ],
+    "texts": ["{\"x\": {\"kind\": \"a\"}}", "{\"x\": {\"kind\": \"a\", \"n\": \"2\"}}", "{\"x\": {\"kind\": \"c\", \"n\": 1}}", "{\"x\": {\"kind\": \"cc\"}}", "{\"x\": {\"tag\": \"d\"}}", "{\"x\": {\"kind\": \"d\"}}", "{\"x\": {\"tag\": \"e\"}}", "{\"x\": {\"tag\": \"f\"}}", "{\"x\": {}}", "{\"x\": {\"kind\": \"x\"}}", "{\"x\": null}", "{\"x\": 1}", "{\"x\": [{\"kind\": \"a\"}]}", "{\"x\": {\"kind\": \"u\"}}", "{\"x\": {\"kind\": \"v\"}}", "{\"x\": {\"kind\": \"b\"}}", "{\"x\": {\"kind\": \"t\"}}"]
+   },
+   "result": {
+    "declaration": ["TypeError", "Value 'a' for discriminator 'kind' mapped to multiple choices"]
+   }
+  },
+  {
+   "label": "DiscA | DiscA f",
+   "args": {
+    "declaration": "DiscA | DiscA f",
+    "inputs": [
+     "list",
+     {
+      "kind": "a"
+     },
+     {
+      "kind": "a",
+      "n": "2"
+     },
+     {
+      "kind": "c",
+      "n": 1
+     },
+     {
+      "kind": "cc"
+     },
+     {
+      "tag": "d"
+     },
+     {
+      "kind": "d"
+     },
+     {
+      "tag": "e"
+     },
+     {
+      "tag": "f"
+     },
+     {},
+     {
+      "kind": "x"
+     },
+     null,
+     1,
+     [
+      "list",
+      {
+       "kind": "a"
+      }
+     ],
+     {
+      "kind": "u"
+     },
+     {
+      "kind": "v"
+     },
+     {
+      "kind": "b"
+     },
+     {
+      "kind": "t"
+     }
+    ],
+    "texts": ["{\"x\": {\"kind\": \"a\"}}", "{\"x\": {\"kind\": \"a\", \"n\": \"2\"}}", "{\"x\": {\"kind\": \"c\", \"n\": 1}}", "{\"x\": {\"kind\": \"cc\"}}", "{\"x\": {\"tag\": \"d\"}}", "{\"x\": {\"kind\": \"d\"}}", "{\"x\": {\"tag\": \"e\"}}", "{\"x\": {\"tag\": \"f\"}}", "{\"x\": {}}", "{\"x\": {\"kind\": \"x\"}}", "{\"x\": null}", "{\"x\": 1}", "{\"x\": [{\"kind\": \"a\"}]}", "{\"x\": {\"kind\": \"u\"}}", "{\"x\": {\"kind\": \"v\"}}", "{\"x\": {\"kind\": \"b\"}}", "{\"x\": {\"kind\": \"t\"}}"]
+   },
+   "result": {
+    "declaration": ["TypeError", "Value 'a' for discriminator 'kind' mapped to multiple choices"]
+   }
   }
  ]
 }

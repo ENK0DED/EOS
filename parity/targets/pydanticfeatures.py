@@ -2768,6 +2768,19 @@ def _tagged(annotation: Any) -> Any:
     return Annotated[annotation, Field(discriminator="kind")]
 
 
+def _validator_named_f(keep: bool) -> Callable[[Any], Any]:
+    """Return a function named ``f`` that returns its input, or ``None`` where not ``keep``."""
+
+    def f(value: Any) -> Any:
+        return value if keep else None
+
+    return f
+
+
+_F_KEEP = _validator_named_f(True)
+_F_DROP = _validator_named_f(False)
+
+
 DISCRIMINATED: dict[str, Any] = {
     "DiscA | DiscA2": lambda: _tagged(Union[DiscA, DiscA2]),
     "DiscA": lambda: _tagged(DiscA),
@@ -2782,6 +2795,19 @@ DISCRIMINATED: dict[str, Any] = {
     "DiscA | DiscUnionLiteral": lambda: _tagged(Union[DiscA, DiscUnionLiteral]),
     "DiscA | DiscBefore": lambda: _tagged(Union[DiscA, DiscBefore]),
     "DiscA | DiscAfter": lambda: _tagged(Union[DiscA, DiscAfter]),
+    "DiscA f | DiscA other f": lambda: _tagged(
+        Union[Annotated[DiscA, AfterValidator(_F_KEEP)], Annotated[DiscA, AfterValidator(_F_DROP)]]
+    ),
+    "DiscA f | DiscA f": lambda: _tagged(
+        Union[Annotated[DiscA, AfterValidator(_F_KEEP)], Annotated[DiscA, AfterValidator(_F_KEEP)]]
+    ),
+    "DiscA f | DiscA f f": lambda: _tagged(
+        Union[
+            Annotated[DiscA, AfterValidator(_F_KEEP)],
+            Annotated[DiscA, AfterValidator(_F_KEEP), AfterValidator(_F_KEEP)],
+        ]
+    ),
+    "DiscA | DiscA f": lambda: _tagged(Union[DiscA, Annotated[DiscA, AfterValidator(_F_KEEP)]]),
 }
 
 

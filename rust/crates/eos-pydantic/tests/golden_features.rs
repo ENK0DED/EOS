@@ -3487,6 +3487,33 @@ fn discriminated_annotation(name: &str) -> Type {
         other => panic!("no choice {other}"),
     };
     let union = |classes: &[&str]| Type::Union(classes.iter().map(|&class| model(class)).collect());
+    // `_validator_named_f`: two functions named `f`, one shared `DiscA`.
+    let named_f = |keep: bool| -> Meta {
+        let f: eos_pydantic::validate::ValidatorFn = if keep {
+            Arc::new(|value: &Value, _: &Info| Ok(value.clone()))
+        } else {
+            Arc::new(|_: &Value, _: &Info| Ok(Value::None))
+        };
+        Meta::After(f, "f".into())
+    };
+    let disc_a = model("DiscA");
+    let with = |metadata: Vec<Meta>| Type::Annotated(Box::new(disc_a.clone()), metadata);
+    let keep = named_f(true);
+    match name {
+        "DiscA f | DiscA other f" => {
+            return Type::Union(vec![with(vec![keep]), with(vec![named_f(false)])]);
+        }
+        // `typing.Union` keeps one of two equal members.
+        "DiscA f | DiscA f" => return with(vec![keep]),
+        "DiscA f | DiscA f f" => {
+            return Type::Union(vec![
+                with(vec![keep.clone()]),
+                with(vec![keep.clone(), keep]),
+            ]);
+        }
+        "DiscA | DiscA f" => return Type::Union(vec![disc_a.clone(), with(vec![keep])]),
+        _ => {}
+    }
     match name {
         "DiscA" => model("DiscA"),
         "list[DiscA | DiscC]" => Type::list(union(&["DiscA", "DiscC"])),
