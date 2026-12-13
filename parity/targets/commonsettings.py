@@ -903,6 +903,32 @@ LEGACY_INPUTS: list[tuple[str, Any]] = [
         },
     ),
     ("penalty int enum", {"penalty": PortNumber.PORT}),
+    *(
+        (f"penalty bytes {value!r}", {"penalty": value})
+        for value in [
+            b"3.25",
+            b"x",
+            b"\x00",
+            b"",
+            b" \t3.25\n\x0b\x0c\r",
+            b"\x1c3.25",
+            b"3.25\x00",
+            b"1_0.2_5e1_0",
+            b"1__0",
+            b"_1",
+            b"1_",
+            b"-iNfInItY",
+            b"+inf",
+            b"nan",
+            b"-NaN",
+            b"1e400",
+            b"0x10",
+            b"\xd9\xa3",
+            b"\xc2\xa03.25",
+            b"3.25\xff",
+            b"\x7f",
+        ]
+    ),
 ]
 
 

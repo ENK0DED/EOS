@@ -33862,6 +33862,1218 @@
    }
   },
   {
+   "label": "legacy penalty bytes b'3.25'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "My4yNQ=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 3.25}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":3.25},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'x'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "eA=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'x'",
+       "input": {
+        "penalty": {"$bytes": "eA=="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'x'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'x' [type=value_error, input_value={'penalty': b'x'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'x'\",\"input\":{\"penalty\":\"x\"},\"ctx\":{\"error\":\"could not convert string to float: b'x'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'\\x00'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "AA=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'\\x00'",
+       "input": {
+        "penalty": {"$bytes": "AA=="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'\\x00'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'\\x00' [type=value_error, input_value={'penalty': b'\\x00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'\\\\x00'\",\"input\":{\"penalty\":\"\\u0000\"},\"ctx\":{\"error\":\"could not convert string to float: b'\\\\x00'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b''",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": ""}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b''",
+       "input": {
+        "penalty": {"$bytes": ""}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b''"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'' [type=value_error, input_value={'penalty': b''}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b''\",\"input\":{\"penalty\":\"\"},\"ctx\":{\"error\":\"could not convert string to float: b''\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b' \\t3.25\\n\\x0b\\x0c\\r'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "IAkzLjI1CgsMDQ=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 3.25}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":3.25},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'\\x1c3.25'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "HDMuMjU="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'\\x1c3.25'",
+       "input": {
+        "penalty": {"$bytes": "HDMuMjU="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'\\x1c3.25'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'\\x1c3.25' [type=value_error, input_value={'penalty': b'\\x1c3.25'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'\\\\x1c3.25'\",\"input\":{\"penalty\":\"\\u001c3.25\"},\"ctx\":{\"error\":\"could not convert string to float: b'\\\\x1c3.25'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'3.25\\x00'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "My4yNQA="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'3.25\\x00'",
+       "input": {
+        "penalty": {"$bytes": "My4yNQA="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'3.25\\x00'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'3.25\\x00' [type=value_error, input_value={'penalty': b'3.25\\x00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'3.25\\\\x00'\",\"input\":{\"penalty\":\"3.25\\u0000\"},\"ctx\":{\"error\":\"could not convert string to float: b'3.25\\\\x00'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'1_0.2_5e1_0'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "MV8wLjJfNWUxXzA="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 102500000000.0}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4237dd79e1000000", "repr": "102500000000.0"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4237dd79e1000000", "repr": "102500000000.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "4237dd79e1000000", "repr": "102500000000.0"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":102500000000.0},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'1__0'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "MV9fMA=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'1__0'",
+       "input": {
+        "penalty": {"$bytes": "MV9fMA=="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'1__0'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'1__0' [type=value_error, input_value={'penalty': b'1__0'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'1__0'\",\"input\":{\"penalty\":\"1__0\"},\"ctx\":{\"error\":\"could not convert string to float: b'1__0'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'_1'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "XzE="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'_1'",
+       "input": {
+        "penalty": {"$bytes": "XzE="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'_1'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'_1' [type=value_error, input_value={'penalty': b'_1'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'_1'\",\"input\":{\"penalty\":\"_1\"},\"ctx\":{\"error\":\"could not convert string to float: b'_1'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'1_'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "MV8="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'1_'",
+       "input": {
+        "penalty": {"$bytes": "MV8="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'1_'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'1_' [type=value_error, input_value={'penalty': b'1_'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'1_'\",\"input\":{\"penalty\":\"1_\"},\"ctx\":{\"error\":\"could not convert string to float: b'1_'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'-iNfInItY'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "LWlOZkluSXRZ"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': -inf}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff0000000000000", "repr": "-inf"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff0000000000000", "repr": "-inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff0000000000000", "repr": "-inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":null},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'+inf'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "K2luZg=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': inf}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":null},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'nan'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "bmFu"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': nan}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":null},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'-NaN'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "LU5hTg=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': nan}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff8000000000000", "repr": "nan"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff8000000000000", "repr": "nan"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "fff8000000000000", "repr": "nan"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":null},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'1e400'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "MWU0MDA="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=0, terminal_value_mode='FIXED', terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': inf}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      ["interval_sec", "penalties", "tail_horizon_hours", "terminal_value_mode"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 0,
+       "terminal_value_mode": "FIXED",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":0,\"terminal_value_mode\":\"FIXED\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":null},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'0x10'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "MHgxMA=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'0x10'",
+       "input": {
+        "penalty": {"$bytes": "MHgxMA=="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'0x10'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'0x10' [type=value_error, input_value={'penalty': b'0x10'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'0x10'\",\"input\":{\"penalty\":\"0x10\"},\"ctx\":{\"error\":\"could not convert string to float: b'0x10'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'\\xd9\\xa3'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "2aM="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'\\xd9\\xa3'",
+       "input": {
+        "penalty": {"$bytes": "2aM="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'\\xd9\\xa3'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'\\xd9\\xa3' [type=value_error, input_value={'penalty': b'\\xd9\\xa3'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'\\\\xd9\\\\xa3'\",\"input\":{\"penalty\":\"\u0663\"},\"ctx\":{\"error\":\"could not convert string to float: b'\\\\xd9\\\\xa3'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'\\xc2\\xa03.25'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "wqAzLjI1"}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'\\xc2\\xa03.25'",
+       "input": {
+        "penalty": {"$bytes": "wqAzLjI1"}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'\\xc2\\xa03.25'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'\\xc2\\xa03.25' [type=value_error, input_value={'penalty': b'\\xc2\\xa03.25'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'\\\\xc2\\\\xa03.25'\",\"input\":{\"penalty\":\"\u00a03.25\"},\"ctx\":{\"error\":\"could not convert string to float: b'\\\\xc2\\\\xa03.25'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'3.25\\xff'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "My4yNf8="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'3.25\\xff'",
+       "input": {
+        "penalty": {"$bytes": "My4yNf8="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'3.25\\xff'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'3.25\\xff' [type=value_error, input_value={'penalty': b'3.25\\xff'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "raised": ["ValueError", "Error serializing ValidationError to JSON: invalid utf-8 sequence of 1 bytes from index 4"]
+     }
+    }
+   }
+  },
+  {
+   "label": "legacy penalty bytes b'\\x7f'",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {
+     "penalty": {"$bytes": "fw=="}
+    },
+    "kind": "python",
+    "context": null
+   },
+   "result": {
+    "error": {
+     "title": "OptimizationCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, could not convert string to float: b'\\x7f'",
+       "input": {
+        "penalty": {"$bytes": "fw=="}
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "could not convert string to float: b'\\x7f'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for OptimizationCommonSettings\n  Value error, could not convert string to float: b'\\x7f' [type=value_error, input_value={'penalty': b'\\x7f'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, could not convert string to float: b'\\\\x7f'\",\"input\":{\"penalty\":\"\u007f\"},\"ctx\":{\"error\":\"could not convert string to float: b'\\\\x7f'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "legacy ignored before",
    "args": {
     "model": "OptimizationCommonSettings",

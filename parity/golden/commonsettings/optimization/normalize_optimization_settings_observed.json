@@ -3178,6 +3178,664 @@
    }
   },
   {
+   "label": "penalty bytes b'3.25' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNQ=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'3.25' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNQ=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'x' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "eA=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'x'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'x' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "eA=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'x'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x00' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "AA=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x00'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x00' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "AA=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x00'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": ""}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b''"]
+   }
+  },
+  {
+   "label": "penalty bytes b'' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": ""}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b''"]
+   }
+  },
+  {
+   "label": "penalty bytes b' \\t3.25\\n\\x0b\\x0c\\r' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "IAkzLjI1CgsMDQ=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b' \\t3.25\\n\\x0b\\x0c\\r' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "IAkzLjI1CgsMDQ=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "400a000000000000", "repr": "3.25"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x1c3.25' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "HDMuMjU="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x1c3.25'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x1c3.25' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "HDMuMjU="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x1c3.25'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'3.25\\x00' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNQA="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'3.25\\x00'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'3.25\\x00' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNQA="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'3.25\\x00'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'1_0.2_5e1_0' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV8wLjJfNWUxXzA="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4237dd79e1000000", "repr": "102500000000.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'1_0.2_5e1_0' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV8wLjJfNWUxXzA="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "4237dd79e1000000", "repr": "102500000000.0"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'1__0' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV9fMA=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'1__0'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'1__0' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV9fMA=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'1__0'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'_1' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "XzE="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'_1'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'_1' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "XzE="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'_1'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'1_' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV8="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'1_'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'1_' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MV8="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'1_'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'-iNfInItY' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "LWlOZkluSXRZ"}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'-iNfInItY' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "LWlOZkluSXRZ"}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "fff0000000000000", "repr": "-inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'+inf' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "K2luZg=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'+inf' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "K2luZg=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'nan' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "bmFu"}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'nan' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "bmFu"}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'-NaN' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "LU5hTg=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "fff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'-NaN' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "LU5hTg=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "fff8000000000000", "repr": "nan"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'1e400' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MWU0MDA="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'1e400' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MWU0MDA="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "ok": {
+     "penalties": {
+      "ev_soc_miss": {"$f64": "7ff0000000000000", "repr": "inf"}
+     },
+     "interval_sec": 3600,
+     "tail_horizon_hours": 0,
+     "terminal_value_mode": "FIXED"
+    }
+   }
+  },
+  {
+   "label": "penalty bytes b'0x10' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MHgxMA=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'0x10'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'0x10' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "MHgxMA=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'0x10'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\xd9\\xa3' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "2aM="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\xd9\\xa3'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\xd9\\xa3' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "2aM="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\xd9\\xa3'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\xc2\\xa03.25' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "wqAzLjI1"}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\xc2\\xa03.25'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\xc2\\xa03.25' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "wqAzLjI1"}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\xc2\\xa03.25'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'3.25\\xff' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNf8="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'3.25\\xff'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'3.25\\xff' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "My4yNf8="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'3.25\\xff'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x7f' migration True",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "fw=="}
+    },
+    "migration": true,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x7f'"]
+   }
+  },
+  {
+   "label": "penalty bytes b'\\x7f' migration False",
+   "args": {
+    "value": {
+     "penalty": {"$bytes": "fw=="}
+    },
+    "migration": false,
+    "context": null
+   },
+   "result": {
+    "raised": ["ValueError", "could not convert string to float: b'\\x7f'"]
+   }
+  },
+  {
    "label": "ignored before",
    "args": {
     "value": {

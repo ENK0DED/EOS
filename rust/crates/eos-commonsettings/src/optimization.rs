@@ -25,8 +25,8 @@ use eos_pydantic::model::{self, Error, ValidateOptions};
 use eos_pydantic::schema::{Field, Meta, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::FnError;
 use eos_pydantic::value::{
-    Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, int_of_whole_float,
-    try_py_eq,
+    Dict, EnumClass, EnumKind, Int, ModelInstance, PyErrorValue, Value, bytes_repr,
+    int_of_whole_float, try_py_eq,
 };
 use eos_time::pystr;
 use num_bigint::BigInt;
@@ -356,8 +356,8 @@ pub fn former_planning_values(section: &str, former: &Value) -> Result<Dict, Err
 ///
 /// # Errors
 ///
-/// The `ValueError` of a str that is no number, the `OverflowError` of an int beyond the
-/// floats, the `TypeError` of another type, the typed error `Unported` for bytes and
+/// The `ValueError` of a str or bytes that is no number, the `OverflowError` of an int
+/// beyond the floats, the `TypeError` of another type, the typed error `Unported` for
 /// objects of an extension type.
 fn py_float(value: &Value) -> Result<f64, Error> {
     let not_a_number = || {
@@ -386,12 +386,32 @@ fn py_float(value: &Value) -> Result<f64, Error> {
             Value::Int(int) => int_to_f64(int),
             _ => Err(not_a_number()),
         },
-        Value::Bytes(_) | Value::Ext(_) => Err(unported(format!(
+        Value::Bytes(bytes) => float_of_bytes(bytes),
+        Value::Ext(_) => Err(unported(format!(
             "float() of a {} object",
             value.type_name()
         ))),
         _ => Err(not_a_number()),
     }
+}
+
+/// `float(bytes)`: `PyFloat_FromString` on the bytes, which knows ASCII only: C-locale
+/// white space around the number, single underscores between digits, `inf`, `infinity`
+/// and `nan` in any case with a sign; a NUL or a byte beyond ASCII is junk. The parse is
+/// the one of a str (`pystr::float`) on the bytes with each byte beyond ASCII replaced by
+/// `?` (junk to both parsers: a str would read the decimal digits and white space of
+/// Unicode in UTF-8); the message shows the `repr` of all bytes.
+fn float_of_bytes(bytes: &[u8]) -> Result<f64, Error> {
+    let text: String = bytes
+        .iter()
+        .map(|&b| if b.is_ascii() { char::from(b) } else { '?' })
+        .collect();
+    pystr::float(&text).map_err(|_| {
+        raised(
+            "ValueError",
+            format!("could not convert string to float: {}", bytes_repr(bytes)),
+        )
+    })
 }
 
 /// `float(int)`.
