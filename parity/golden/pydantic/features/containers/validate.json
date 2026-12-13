@@ -9227,6 +9227,141 @@
    }
   },
   {
+   "label": "AnyContainers python anyset=[frozenset(), frozenset({1}), frozenset({'a', 'b'}), frozenset({frozenset({2}), 3}), (frozenset({1}),), 'q', 7, frozenset({None, 2.5, -1})]",
+   "args": {
+    "model": "AnyContainers",
+    "data": {
+     "anyset": [
+      "list",
+      ["frozenset"],
+      ["frozenset", 1],
+      ["frozenset", "a", "b"],
+      [
+       "frozenset",
+       ["frozenset", 2],
+       3
+      ],
+      [
+       "tuple",
+       ["frozenset", 1]
+      ],
+      "q",
+      7,
+      [
+       "frozenset",
+       null,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       -1
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AnyContainers(anyset={frozenset({'a', 'b'}), 'q', frozenset({frozenset({2}), 3}), 7, (frozenset({1}),), frozenset({1}), frozenset(), frozenset({None, 2.5, -1})}, anylist=[], anytuple=())"
+     },
+     "fields_set": ["anyset"],
+     "value": [
+      "model",
+      "AnyContainers",
+      {
+       "anyset": [
+        "set",
+        ["frozenset", "a", "b"],
+        "q",
+        [
+         "frozenset",
+         ["frozenset", 2],
+         3
+        ],
+        7,
+        [
+         "tuple",
+         ["frozenset", 1]
+        ],
+        ["frozenset", 1],
+        ["frozenset"],
+        [
+         "frozenset",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      },
+      ["anyset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "anyset": [
+        "set",
+        ["frozenset", "a", "b"],
+        "q",
+        [
+         "frozenset",
+         ["frozenset", 2],
+         3
+        ],
+        7,
+        [
+         "tuple",
+         ["frozenset", 1]
+        ],
+        ["frozenset", 1],
+        ["frozenset"],
+        [
+         "frozenset",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["tuple"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "anyset": [
+        "list",
+        ["list", "a", "b"],
+        "q",
+        [
+         "list",
+         ["list", 2],
+         3
+        ],
+        7,
+        [
+         "list",
+         ["list", 1]
+        ],
+        ["list", 1],
+        ["list"],
+        [
+         "list",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "anylist": ["list"],
+       "anytuple": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"anyset\":[[\"a\",\"b\"],\"q\",[[2],3],7,[[1]],[1],[],[null,2.5,-1]],\"anylist\":[],\"anytuple\":[]}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "BareContainers python bare_frozenset=['b', 'a', 'c', 'x', '\u00e9', '\u0436', '\ud83d\ude00', '']",
    "args": {
     "model": "BareContainers",
@@ -9757,6 +9892,159 @@
      },
      "dump_json": {
       "ok": "{\"frozen\":[],\"bounded\":[1],\"floats\":[],\"bare_frozenset\":[null,[1,\"a\"],\"zz\",3.5,true,[\"a\",1]],\"bare_set\":[],\"bare_list\":[],\"bare_dict\":{},\"bare_tuple\":[],\"maybe\":null}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "BareContainers python bare_frozenset=[frozenset(), frozenset({1}), frozenset({'a', 'b'}), frozenset({frozenset({2}), 3}), (frozenset({1}),), 'q', 7, frozenset({None, 2.5, -1})]",
+   "args": {
+    "model": "BareContainers",
+    "data": {
+     "bare_frozenset": [
+      "list",
+      ["frozenset"],
+      ["frozenset", 1],
+      ["frozenset", "a", "b"],
+      [
+       "frozenset",
+       ["frozenset", 2],
+       3
+      ],
+      [
+       "tuple",
+       ["frozenset", 1]
+      ],
+      "q",
+      7,
+      [
+       "frozenset",
+       null,
+       {"$f64": "4004000000000000", "repr": "2.5"},
+       -1
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "BareContainers(frozen=frozenset(), bounded=frozenset({1}), floats=frozenset(), bare_frozenset=frozenset({frozenset({'a', 'b'}), 'q', frozenset({frozenset({2}), 3}), 7, (frozenset({1}),), frozenset({1}), frozenset(), frozenset({None, 2.5, -1})}), bare_set=set(), bare_list=[], bare_dict={}, bare_tuple=(), maybe=None)"
+     },
+     "fields_set": ["bare_frozenset"],
+     "value": [
+      "model",
+      "BareContainers",
+      {
+       "frozen": ["frozenset"],
+       "bounded": ["frozenset", 1],
+       "floats": ["frozenset"],
+       "bare_frozenset": [
+        "frozenset",
+        ["frozenset", "a", "b"],
+        "q",
+        [
+         "frozenset",
+         ["frozenset", 2],
+         3
+        ],
+        7,
+        [
+         "tuple",
+         ["frozenset", 1]
+        ],
+        ["frozenset", 1],
+        ["frozenset"],
+        [
+         "frozenset",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "bare_set": ["set"],
+       "bare_list": ["list"],
+       "bare_dict": {},
+       "bare_tuple": ["tuple"],
+       "maybe": null
+      },
+      ["bare_frozenset"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "frozen": ["frozenset"],
+       "bounded": ["frozenset", 1],
+       "floats": ["frozenset"],
+       "bare_frozenset": [
+        "frozenset",
+        ["frozenset", "a", "b"],
+        "q",
+        [
+         "frozenset",
+         ["frozenset", 2],
+         3
+        ],
+        7,
+        [
+         "tuple",
+         ["frozenset", 1]
+        ],
+        ["frozenset", 1],
+        ["frozenset"],
+        [
+         "frozenset",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "bare_set": ["set"],
+       "bare_list": ["list"],
+       "bare_dict": {},
+       "bare_tuple": ["tuple"],
+       "maybe": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "frozen": ["list"],
+       "bounded": ["list", 1],
+       "floats": ["list"],
+       "bare_frozenset": [
+        "list",
+        ["list", "a", "b"],
+        "q",
+        [
+         "list",
+         ["list", 2],
+         3
+        ],
+        7,
+        [
+         "list",
+         ["list", 1]
+        ],
+        ["list", 1],
+        ["list"],
+        [
+         "list",
+         null,
+         {"$f64": "4004000000000000", "repr": "2.5"},
+         -1
+        ]
+       ],
+       "bare_set": ["list"],
+       "bare_list": ["list"],
+       "bare_dict": {},
+       "bare_tuple": ["list"],
+       "maybe": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"frozen\":[],\"bounded\":[1],\"floats\":[],\"bare_frozenset\":[[\"a\",\"b\"],\"q\",[[2],3],7,[[1]],[1],[],[null,2.5,-1]],\"bare_set\":[],\"bare_list\":[],\"bare_dict\":{},\"bare_tuple\":[],\"maybe\":null}"
      },
      "private": null
     }

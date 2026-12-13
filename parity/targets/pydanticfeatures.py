@@ -2823,13 +2823,16 @@ def record() -> list[Case]:
     )
     # The order of a set follows ``hash``: of a str and of bytes under PYTHONHASHSEED=0
     # (one, two and four bytes a character, past one SipHash block, the empty string),
-    # of a plain enum member its name, of a str or int enum member its value.
+    # of a plain enum member its name, of a str or int enum member its value, of a
+    # frozenset its items (``frozenset_hash``).
     hashed: list[Any] = [
         ["b", "a", "c", "x", "é", "ж", "😀", ""], ["a" * 9, "a" * 16, "a" * 300, "ab", "ba"],
         ["é", "ü", "ß", "àb", "ÿ", "café", "naïve", "é" * 9, "\x80", "ñ"],
         ["ж", "€", "日本", "ж" * 5, "😀", "a😀", "\U0010ffff", "Ω"],
         [b"x", b"", b"\xff", "x", b"a" * 20], [*Level, *Color, *Priority, *Mode, "a", "b", 1, 2],
         [(1, "a"), ("a", 1), "zz", 3.5, None, True],
+        [frozenset(), frozenset({1}), frozenset({"a", "b"}), frozenset({frozenset({2}), 3}),
+         (frozenset({1}),), "q", 7, frozenset({-1, 2.5, None})],
     ]  # fmt: skip
     _calls(
         containers,

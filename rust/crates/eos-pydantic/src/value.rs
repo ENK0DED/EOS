@@ -1154,14 +1154,33 @@ pub fn py_hash(value: &Value) -> Option<i64> {
         Value::Float(float) => Some(float_hash(*float)),
         Value::Str(text) => Some(str_hash(text)),
         Value::Bytes(bytes) => Some(bytes_hash(bytes)),
-        Value::Tuple(items) => tuple_hash(items),
+        Value::Tuple(items) => deep(|| tuple_hash(items)),
         Value::Enum(member) if member.class.kind == EnumKind::Plain => {
             Some(str_hash(member.name()))
         }
         Value::Enum(member) => py_hash(member.value()),
+        Value::FrozenSet(items) => deep(|| frozenset_hash(items)),
         Value::Ext(ext) => ext.0.py_hash(),
         _ => None,
     }
+}
+
+/// `frozenset_hash` of `Objects/setobject.c`: the shuffled hashes of the items, combined
+/// by xor so that their order does not matter, then the size and a final dispersion. The
+/// empty slots of the table drop out, and a frozenset has no deleted slots.
+fn frozenset_hash(items: &[Value]) -> Option<i64> {
+    let shuffle = |hash: u64| ((hash ^ 89_869_747) ^ (hash << 16)).wrapping_mul(3_644_798_167);
+    let mut hash = 0u64;
+    for item in items {
+        hash ^= shuffle(py_hash(item)?.cast_unsigned());
+    }
+    hash ^= (items.len() as u64 + 1).wrapping_mul(1_927_868_237);
+    hash ^= (hash >> 11) ^ (hash >> 25);
+    hash = hash.wrapping_mul(69_069).wrapping_add(907_133_923);
+    if hash == u64::MAX {
+        hash = 590_923_713;
+    }
+    Some(hash.cast_signed())
 }
 
 /// One SipHash round (`HALF_ROUND` twice in `Python/pyhash.c`).

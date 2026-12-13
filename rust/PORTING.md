@@ -4703,15 +4703,16 @@ that was made to the port, and the first call that then failed.
   module constant and a function's return type); bare `dict` it does
   (`prediction/pvforecastvrm.py:23`). Case `pydantic/features/containers/validate`
   (`BareContainers`) and `pydantic/features/describe`.
-- **`hash` of a str, bytes and enum members** (`py_hash`, `str_hash`, `bytes_hash`), which
-  decides the order of a set: SipHash-1-3 with the key of `PYTHONHASHSEED=0`, the seed the
+- **`hash` of a str, bytes, enum members and frozensets** (`py_hash`, `str_hash`,
+  `bytes_hash`), which decides the order of a set: SipHash-1-3 with the key of `PYTHONHASHSEED=0`, the seed the
   recorder pins, over the internal form of the str (one byte per character up to U+00FF,
   two up to U+FFFF, four above) or over the bytes; `Enum.__hash__` hashes the name of a
-  plain member, and a str or int enum hashes its value. Under another seed, or Python's
+  plain member, and a str or int enum hashes its value. A frozenset hashes as
+  `frozenset_hash` does: the xor of the shuffled hashes of its items, then its size. Under another seed, or Python's
   default random seed, the order of a set of strings changes from run to run, so a caller
   that compares with Python must run Python with `PYTHONHASHSEED=0`. Case
   `pydantic/features/containers/validate` (`anyset` and `bare_frozenset` calls with strs of
-  each width, bytes and enum members).
+  each width, bytes, enum members and frozensets).
 - **`Dict`**: the keys are found by their hash ([`py_hash`]) and Python's `==`, as
   CPython's `dict` compares only keys of the same hash; a key whose hash the crate does
   not compute (a frozen model, an extension value without `ExtObject::py_hash`) is
@@ -4892,9 +4893,9 @@ that was made to the port, and the first call that then failed.
   'populate_by_name=False|validate_by_alias' src/akkudoktoreos` finds nothing).
 - An `AliasPath` item on an extension value (`PathItem.py_get_item` calls its
   `__getitem__`): the port finds no value there. EOS declares no `AliasPath`.
-- The order of a set of values whose hash the crate does not compute (frozensets, frozen
-  models, extension values without `ExtObject::py_hash`): such items keep the order they
-  were added in, after the hashed ones.
+- The order of a set of values whose hash the crate does not compute (frozen models,
+  extension values without `ExtObject::py_hash`): such items keep the order they were
+  added in, after the hashed ones.
 - What Python decides by identity: a value that holds itself, and `[nan] == [nan]`, true
   in Python for the same object and false here (the targets use distinct NaN objects).
   A `Value` has no identity: the same Python object at two places is two values here, and
