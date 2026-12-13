@@ -194,6 +194,20 @@ def _record_groupby() -> list[Case]:
     case.call("str column, by an int column, size", days, "n", "size")
     case.call("by a Series, size", frames[0][1], series([3, 1, 3, 1], name="hour"), "size")
     case.call("by an array, size", frames[0][1], np.array([2, 2, 1, 1]), "size")
+    # A column label that is also the index name is ambiguous; the index name alone
+    # groups by the index; an Index keeps its dtype, a Series of object strings is
+    # inferred to str.
+    x_twice = pd.DataFrame({"x": [2, 1]}, index=pd.Index([1, 1], name="x"))
+    case.call("a label that is a column and the index name, size", encode(x_twice), "x", "size")
+    named_index = pd.DataFrame({"v": [2, 1, 2]}, index=pd.Index(["b", "a", "b"], name="k"))
+    case.call("the index name as the label, size", encode(named_index), "k", "size")
+    case.call("a missing label, size", encode(named_index), "z", "size")
+    objects = pd.DataFrame({"x": [1, 1]}, index=pd.Index(["a", "a"], dtype=object, name="key"))
+    case.call("an object index of strings, by level 0, size", encode(objects), None, "size")
+    explicit = encode(pd.Index(["b", "a"], dtype=object, name="g"))
+    case.call("by an object Index of strings, size", encode(objects), explicit, "size")
+    strings = encode(pd.Series(["b", "a"], dtype=object, name="g", index=objects.index))
+    case.call("by an object Series of strings, size", encode(objects), strings, "size")
     big = 2**53
     ints = encode(pd.DataFrame({"k": pd.Series([big + 1, big, big], dtype=object), "v": [1, 2, 3]}))
     case.call("object ints past 2**53, by the column, size", ints, "k", "size")

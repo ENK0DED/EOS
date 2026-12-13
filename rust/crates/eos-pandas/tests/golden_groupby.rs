@@ -3,7 +3,7 @@
 
 mod common;
 
-use common::{frame, frame_value, is_series, of_series, replay, scalar, series};
+use common::{frame, frame_value, index, is_index, is_series, of_series, replay, scalar, series};
 use eos_pandas::groupby::{
     Aggregation, Grouper, aggregate, aggregate_frame, cumcount, named_aggregate, size_frame,
     transform_mean,
@@ -19,6 +19,9 @@ fn keys(value: &Value) -> Result<Grouper, Error> {
     }
     if matches!(value, Value::Null) {
         return Ok(Grouper::Level);
+    }
+    if is_index(value) {
+        return Ok(Grouper::Index(index(value)?));
     }
     let array = value.as_array()?;
     let column = match array.dtype() {
@@ -63,11 +66,7 @@ fn groupby_frame() -> Result<(), Error> {
         let keys_value = call.arg("keys")?;
         let grouper = match keys_value {
             // A column label: pandas groups by that column.
-            Value::Str(_) => Grouper::Series(
-                target
-                    .column(&scalar(keys_value)?)
-                    .map_err(|e| Error::Value(e.to_string()))?,
-            ),
+            Value::Str(_) => Grouper::Column(scalar(keys_value)?),
             other => keys(other)?,
         };
         let how = how(call.arg("how")?.as_str()?)?;
@@ -82,12 +81,7 @@ fn groupby_frame() -> Result<(), Error> {
 fn groupby_named() -> Result<(), Error> {
     replay("pandas/groupby/groupby_named", |call| {
         let target = frame(call.arg("frame")?)?;
-        let key = scalar(call.arg("key")?)?;
-        let grouper = Grouper::Series(
-            target
-                .column(&key)
-                .map_err(|e| Error::Value(e.to_string()))?,
-        );
+        let grouper = Grouper::Column(scalar(call.arg("key")?)?);
         let mut named = Vec::new();
         for (name, spec) in call.arg("aggregations")?.as_map()?.iter() {
             let [column, function] = spec.as_list()? else {

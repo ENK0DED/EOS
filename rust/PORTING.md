@@ -2818,6 +2818,17 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   keys dropped; `size()` keeps the name of the Series, the `size()` of a frame
   (`groupby::size_frame`, also by a column label) is unnamed. `groupby_aggregate` ("zeros of
   both signs", "rough float64 by hour", "named keys, size"), `groupby_transform`.
+- **Groupers** (`groupby::Grouper`): a column label (`Grouper::Column`) raises
+  `ValueError("'x' is both an index level and a column label, which is ambiguous.")`
+  if it is also the index name, groups by the index if it is only the index name, else
+  by that column, `KeyError` if neither. The keys of `level=0` and of an Index
+  (`Grouper::Index`) keep the dtype of the index (an object Index of strings stays
+  object); those of an array or a Series are inferred (`Index._with_infer`: object
+  strings give `str`). An aggregation of a frame by a column label leaves that column
+  out in pandas and is not ported (`aggregate_frame` refuses `Grouper::Column`;
+  `size_frame` and `named_aggregate` take it). `groupby_frame` ("a label that is a
+  column and the index name, size", "an object index of strings, by level 0, size", "by
+  an object Index of strings, size", "by an object Series of strings, size").
 - **rolling quantile** keeps the window in a skip list (inserted after equal values,
   removed as the first equal one) and interpolates `vlow + (vhigh - vlow) * frac`. **`q =
   0` and `q = 1` are `roll_min` and `roll_max`**, a monotonic deque in which the last of

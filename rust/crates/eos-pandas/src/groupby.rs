@@ -14,9 +14,17 @@ use crate::series::{Series, infer_column};
 /// What a groupby groups by (`Grouping`, `_convert_grouper`).
 #[derive(Clone, Debug, PartialEq)]
 pub enum Grouper {
-    /// An array, a list or an Index of keys: one per value, in their order. The scalar
-    /// is the name of the result index (an Index's name, else `None`).
+    /// An array or a list of keys: one per value, in their order. The scalar is the name
+    /// of the result index (`None` for an array). Object keys of strings give a `str`
+    /// index (`Index._with_infer`).
     Array(Column, Scalar),
+    /// An Index of keys: one per value, in their order; the result index keeps its dtype
+    /// (an object Index of strings stays object) and takes its name.
+    Index(Index),
+    /// A column label of the grouped frame (`frame.groupby("x")`): `ValueError` if it is
+    /// also the name of the index, else the values of that column, as a Series of keys
+    /// on the same index. Of a Series, the label groups by the index if it is its name.
+    Column(Scalar),
     /// A Series of keys: aligned on the labels of the grouped object (`reindex` unless
     /// the indexes are equal), so a label it lacks is a missing key and int64 keys become
     /// float64. The result index takes its name.
@@ -25,17 +33,45 @@ pub enum Grouper {
     Level,
 }
 
-/// Returns the keys of `grouper` for an object of `index`, and the name of the result
-/// index.
-fn resolve(grouper: &Grouper, index: &Index) -> Result<(Column, Scalar), Error> {
+/// The keys of a grouper resolved for the grouped object.
+struct Keys {
+    /// One key per row.
+    values: Column,
+    /// The name of the result index.
+    name: Scalar,
+    /// Whether the uniques of object keys are inferred (`Index._with_infer` of an
+    /// array); the uniques of an Index keep its dtype.
+    infer: bool,
+}
+
+/// Returns the keys of `grouper` for an object of `index`, the columns of `frame` for a
+/// [`Grouper::Column`] of a frame.
+fn resolve(grouper: &Grouper, index: &Index, frame: Option<&DataFrame>) -> Result<Keys, Error> {
+    let same_length = |n: usize| {
+        if n == index.len() {
+            Ok(())
+        } else {
+            Err(Error::Value(
+                "Grouper and axis must be same length".to_owned(),
+            ))
+        }
+    };
     match grouper {
         Grouper::Array(keys, name) => {
-            if keys.len() != index.len() {
-                return Err(Error::Value(
-                    "Grouper and axis must be same length".to_owned(),
-                ));
-            }
-            Ok((keys.clone(), name.clone()))
+            same_length(keys.len())?;
+            Ok(Keys {
+                values: keys.clone(),
+                name: name.clone(),
+                infer: true,
+            })
+        }
+        Grouper::Index(keys) => {
+            same_length(keys.len())?;
+            Ok(Keys {
+                values: keys.column(),
+                name: keys.name.clone(),
+                infer: false,
+            })
         }
         Grouper::Series(keys) => {
             let values = if keys.index.equals(index) {
@@ -43,10 +79,42 @@ fn resolve(grouper: &Grouper, index: &Index) -> Result<(Column, Scalar), Error> 
             } else {
                 keys.reindex(index, false, None, None)?.values
             };
-            Ok((values, keys.name.clone()))
+            Ok(Keys {
+                values,
+                name: keys.name.clone(),
+                infer: true,
+            })
         }
-        Grouper::Level => Ok((index.column(), index.name.clone())),
+        Grouper::Level => Ok(Keys {
+            values: index.column(),
+            name: index.name.clone(),
+            infer: false,
+        }),
+        Grouper::Column(label) => {
+            let level = !matches!(label, Scalar::None) && index.name.py_eq(label);
+            let column = frame.filter(|f| !f.columns().positions(label).is_empty());
+            match (column, level) {
+                (Some(_), true) => Err(ambiguous(label)),
+                (Some(frame), false) => {
+                    resolve(&Grouper::Series(frame.column(label)?), index, None)
+                }
+                (None, true) => resolve(&Grouper::Level, index, None),
+                (None, false) => Err(Error::key(&label.repr())),
+            }
+        }
     }
+}
+
+/// Returns pandas' `ValueError` of a label that is a column and the name of the index
+/// (`_check_label_or_level_ambiguity`), the label written with `str()`.
+pub(crate) fn ambiguous(label: &Scalar) -> Error {
+    let shown = match label {
+        Scalar::Str(text) => text.clone(),
+        other => other.repr(),
+    };
+    Error::Value(format!(
+        "'{shown}' is both an index level and a column label, which is ambiguous."
+    ))
 }
 
 /// The groups of a Series: one code per value, the keys in their sorted order.
@@ -65,6 +133,11 @@ pub struct Groups {
 ///
 /// [`Error::NotPorted`] for keys that do not compare.
 pub fn group(keys: &Column, name: Scalar) -> Result<Groups, Error> {
+    group_keys(keys, name, true)
+}
+
+/// Returns the groups of `keys`, the uniques of object keys inferred if `infer`.
+fn group_keys(keys: &Column, name: Scalar, infer: bool) -> Result<Groups, Error> {
     let n = keys.len();
     let mut uniques: Vec<usize> = Vec::new();
     let mut first_code: Vec<Option<usize>> = Vec::with_capacity(n);
@@ -108,7 +181,7 @@ pub fn group(keys: &Column, name: Scalar) -> Result<Groups, Error> {
     let sorted: Vec<usize> = order.iter().map(|&(_, position)| position).collect();
     // `Index._with_infer` of the uniques: object keys of strings give a `str` index.
     let uniques = match keys.take_in_range(&sorted) {
-        Column::Object(values) => infer_column(values),
+        Column::Object(values) if infer => infer_column(values),
         other => other,
     };
     Ok(Groups {
@@ -307,8 +380,8 @@ fn size_of_groups(codes: &[Option<usize>], groups: usize) -> Vec<i64> {
 /// `ValueError("Grouper and axis must be same length")` for an array of another length;
 /// [`Error::NotPorted`] for other dtypes and keys that do not compare.
 pub fn aggregate(series: &Series, grouper: &Grouper, how: Aggregation) -> Result<Series, Error> {
-    let (keys, keys_name) = resolve(grouper, &series.index)?;
-    let groups = group(&keys, keys_name)?;
+    let keys = resolve(grouper, &series.index, None)?;
+    let groups = group_keys(&keys.values, keys.name, keys.infer)?;
     let values = aggregate_column(&series.values, &groups, how, Layout::of_series(series))?;
     // pandas 3 names `size()` like the Series, too.
     Ok(Series {
@@ -321,15 +394,16 @@ pub fn aggregate(series: &Series, grouper: &Grouper, how: Aggregation) -> Result
 
 /// Returns `frame.groupby(grouper).size()`: an int64 Series of the rows of each group,
 /// missing keys left out, indexed by the sorted keys with the name of the grouper (a
-/// column grouped by passes as [`Grouper::Series`] of that column), and unnamed: pandas
-/// names only the `size()` of a Series.
+/// column label as [`Grouper::Column`]), and unnamed: pandas names only the `size()` of
+/// a Series.
 ///
 /// # Errors
 ///
 /// See [`aggregate`].
 pub fn size_frame(frame: &DataFrame, grouper: &Grouper) -> Result<Series, Error> {
-    let (keys, keys_name) = resolve(grouper, frame.index())?;
-    let groups = group(&keys, keys_name)?;
+    let keys = resolve(grouper, frame.index(), Some(frame))?;
+    let groups = group_keys(&keys.values, keys.name, keys.infer)?;
+    let keys = keys.values;
     let layout = Layout {
         nan: false,
         stride: 1,
@@ -503,8 +577,14 @@ pub fn aggregate_frame(
             "size() of a frame groupby is a Series: call size_frame".to_owned(),
         ));
     }
-    let (keys, keys_name) = resolve(grouper, frame.index())?;
-    let groups = group(&keys, keys_name)?;
+    if matches!(grouper, Grouper::Column(_)) {
+        return Err(Error::NotPorted(
+            "an aggregation of a frame by a column label (pandas leaves that column out)"
+                .to_owned(),
+        ));
+    }
+    let keys = resolve(grouper, frame.index(), Some(frame))?;
+    let groups = group_keys(&keys.values, keys.name, keys.infer)?;
     let columns = frame.data();
     // The layout of each block, and of each column the layout of its block.
     let layouts: Vec<Layout> = frame
@@ -594,7 +674,7 @@ pub fn named_aggregate(
     grouper: &Grouper,
     aggregations: &[(Scalar, Scalar, Aggregation)],
 ) -> Result<DataFrame, Error> {
-    let (keys, keys_name) = resolve(grouper, frame.index())?;
+    let keys = resolve(grouper, frame.index(), Some(frame))?;
     if aggregations.is_empty() {
         return Err(Error::Type(
             "Must provide 'func' or tuples of '(column, aggfunc).".to_owned(),
@@ -639,7 +719,7 @@ pub fn named_aggregate(
             shown.join(", ")
         ))));
     }
-    let groups = group(&keys, keys_name)?;
+    let groups = group_keys(&keys.values, keys.name, keys.infer)?;
     let mut data = Vec::with_capacity(aggregations.len());
     for (series, (_, _, how)) in columns.iter().zip(aggregations) {
         // pandas aggregates the column as a Series (`agg_dict_like`): a view of its block.
@@ -735,8 +815,8 @@ pub fn cumcount(index: &Index, keys: &[Column]) -> Result<Series, Error> {
 /// See [`aggregate`].
 pub fn transform_mean(series: &Series, grouper: &Grouper) -> Result<Series, Error> {
     let means = aggregate(series, grouper, Aggregation::Mean)?;
-    let (keys, _) = resolve(grouper, &series.index)?;
-    let groups = group(&keys, Scalar::None)?;
+    let keys = resolve(grouper, &series.index, None)?;
+    let groups = group_keys(&keys.values, Scalar::None, keys.infer)?;
     let Column::Float64(m) = &means.values else {
         return Err(Error::NotPorted("transform of other dtypes".to_owned()));
     };

@@ -470,11 +470,7 @@ impl DataFrame {
         let values = match found.as_slice() {
             [] if index_level => self.index.column(),
             [] => return Err(Error::key(&by.repr())),
-            _ if index_level => {
-                return Err(Error::Value(format!(
-                    "'{shown}' is both an index level and a column label, which is ambiguous."
-                )));
-            }
+            _ if index_level => return Err(crate::groupby::ambiguous(by)),
             [c] => self
                 .data
                 .get(*c)

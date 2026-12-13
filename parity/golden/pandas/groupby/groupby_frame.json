@@ -60,7 +60,9 @@
   "s17": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "CgAAAAAAAAALAAAAAAAAAAwAAAAAAAAADQAAAAAAAAAOAAAAAAAAAA=="}},
   "s18": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAhAAAAAAAAAEEAAAAAAAAAUQA=="}},
   "s19": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAAACAAAAAAAAAAMAAAAAAAAABAAAAAAAAAAFAAAAAAAAAA=="}},
-  "s20": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}}
+  "s20": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAACAAAAAAAAAA=="}},
+  "s21": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAABAAAAAAAAAA=="}},
+  "s22": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAABAAAAAAAAAA=="}}
  },
  "calls": [
   {
@@ -2392,6 +2394,282 @@
    }
   },
   {
+   "label": "a label that is a column and the index name, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "x",
+      "dtype": "int64",
+      "values": {"$shared": "s21"}
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s22"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": "x",
+    "how": "size"
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'x' is both an index level and a column label, which is ambiguous."
+   }
+  },
+  {
+   "label": "the index name as the label, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "k",
+      "dtype": "str",
+      "values": ["b", "a", "b"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["v"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s5"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": "k",
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": "k",
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s7"}
+   }
+  },
+  {
+   "label": "a missing label, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "k",
+      "dtype": "str",
+      "values": ["b", "a", "b"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["v"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s5"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": "z",
+    "how": "size"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'z'"
+   }
+  },
+  {
+   "label": "an object index of strings, by level 0, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "key",
+      "dtype": "object",
+      "values": ["a", "a"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": null,
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": "key",
+     "dtype": "object",
+     "values": ["a"]
+    },
+    "dtype": "int64",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+   }
+  },
+  {
+   "label": "by an object Index of strings, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "key",
+      "dtype": "object",
+      "values": ["a", "a"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": {
+     "class": "Index",
+     "name": "g",
+     "dtype": "object",
+     "values": ["b", "a"]
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": "g",
+     "dtype": "object",
+     "values": ["a", "b"]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s21"}
+   }
+  },
+  {
+   "label": "by an object Series of strings, size",
+   "args": {
+    "frame": {
+     "class": "DataFrame",
+     "index": {
+      "class": "Index",
+      "name": "key",
+      "dtype": "object",
+      "values": ["a", "a"]
+     },
+     "columns": {
+      "class": "Index",
+      "name": null,
+      "dtype": "str",
+      "values": ["x"]
+     },
+     "data": [
+      {
+       "dtype": "int64",
+       "values": {"$shared": "s21"}
+      }
+     ],
+     "blocks": [
+      {
+       "columns": [0],
+       "strides": [0, 1]
+      }
+     ]
+    },
+    "keys": {
+     "class": "Series",
+     "name": "g",
+     "index": {
+      "class": "Index",
+      "name": "key",
+      "dtype": "object",
+      "values": ["a", "a"]
+     },
+     "dtype": "object",
+     "values": ["b", "a"]
+    },
+    "how": "size"
+   },
+   "result": {
+    "class": "Series",
+    "name": null,
+    "index": {
+     "class": "Index",
+     "name": "g",
+     "dtype": "str",
+     "values": ["a", "b"]
+    },
+    "dtype": "int64",
+    "values": {"$shared": "s21"}
+   }
+  },
+  {
    "label": "object ints past 2**53, by the column, size",
    "args": {
     "frame": {
@@ -2443,7 +2721,7 @@
      "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AAAAAAAAIAABAAAAAAAgAA=="}}
     },
     "dtype": "int64",
-    "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AgAAAAAAAAABAAAAAAAAAA=="}}
+    "values": {"$shared": "s22"}
    }
   },
   {
