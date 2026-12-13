@@ -7,6 +7,8 @@
 pub mod backend;
 pub mod compression;
 pub mod error;
+pub mod lmdb;
+pub mod lmdbdb;
 pub mod pickle;
 pub mod records;
 pub mod sqlite3;

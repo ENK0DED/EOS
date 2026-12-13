@@ -10709,3 +10709,49 @@ folder of their own on both sides, with the paths in results and messages shown 
 - A `TEXT` column that is not UTF-8, a key or value that is not a blob (files the
   reference does not write) are refused (`NotImplementedError`); Python raises
   `OperationalError` or returns `str`.
+
+**LMDB (`src/lmdb.rs`, `src/lmdbdb.rs`).** `lmdb.rs` is the part of py-lmdb 3.0.0 (its C
+extension) the backend uses, over LMDB built from the sources `lmdb-rkv-sys` bundles;
+`lmdbdb.rs` is `LMDBDatabase`. Golden cases: `parity/targets/databaselmdb.py`
+(`database/lmdb/...`), scripts in temporary folders as for SQLite. With
+`writemap=True` LMDB makes `data.mdb` as large as the map (10 GiB, sparse): a script
+records its size and its pages up to the last page the two meta pages name
+(`mm_last_pg`, byte 136), never the rest of the map.
+- **Version.** py-lmdb opens new environments with LMDB 0.9.36; no crate of the local
+  registry bundles it. `lmdb-rkv-sys` bundles 0.9.24 of the same stable branch (data
+  format 1, lock format 1); `lmdb-master-sys` bundles the master branch (0.9.70, lock
+  format 2). Every recorded page of every script equals Python's, the main database,
+  named databases, overflow values, deletes and compacted copies included; no byte
+  differs. A hand check had Python hold an environment open while a process of the
+  port opened it, read Python's records and metadata and wrote a record that Python
+  then read: the lock files work across the two. The build script of `lmdb-rkv-sys`
+  asks pkg-config for a system `liblmdb` first; `lmdb_version_of_the_library` fails if
+  the library is not 0.9.24.
+- **The main database** is opened right after `mdb_env_open`, as py-lmdb opens it
+  (`mdb_dbi_open(txn, NULL)`): that gives LMDB its key compare function. Without it the
+  second write into the main database dereferences NULL. The main database also holds
+  one record per named database (its name, the 48 bytes of its `MDB_db`): the default
+  namespace iterates them, as in Python.
+- **The bounds.** `cursor.set_range` of a sentinel raises `TypeError: a bytes-like
+  object is required, not '_DatabaseTimestampUnbound'`; `key >= sentinel` goes to the
+  sentinel's reflected method (`Timestamp::bytes_op`). `count_records` tests its
+  bounds for truth: `b""` is no bound there, but is one in `iterate_records`, where
+  `set_range(b"")` is `first()`. The namespace `""` raises `BadValsizeError` from
+  `mdb_dbi_open`; `namespace or self.default_namespace` of the stats can never meet it.
+- **Errors** are py-lmdb's: the class of the result code (`BadValsizeError`,
+  `InvalidError`, `ReadonlyError` for `EACCES`, `Error` for the others) and
+  `"{what}: {mdb_strerror(rc)}"`, with the path as `what` for `mdb_env_open`. py-lmdb
+  refuses to open files that are open in this process (`(st_dev, st_ino)` of
+  `data.mdb` and `lock.mdb`); the port keeps the same set. Files of data version 3
+  (LMDB 1.0, which py-lmdb opens with its second engine) are refused.
+- **`compact`** is ported with its folder steps: `shutil.rmtree` (without recursion),
+  `Path.mkdir(exist_ok=False)` and `shutil.move` by `os.rename`. Where the rename
+  fails, Python copies with `copytree`, whose `os.makedirs` raises `FileExistsError`
+  for a file in the way ("compaction with folders and files in the way": the
+  restoration then moves that file in place of the environment, which stays closed).
+  The port raises the same and refuses the copy itself (a move across file systems).
+  The logged-and-ignored errors are ignored. `open()` afterwards resets the default
+  namespace to `None`, as in Python.
+- `LMDBDatabase` is a `SingletonMixin` singleton, as `SQLiteDatabase` is
+  (`WAITING (eos-cache)`). Python's `threading.Lock` of the backend is not ported: the
+  port is synchronous and `&mut self` serializes the calls.

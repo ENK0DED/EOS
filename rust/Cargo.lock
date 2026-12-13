@@ -153,6 +153,7 @@ dependencies = [
  "eos-time",
  "libsqlite3-sys",
  "libz-sys",
+ "lmdb-rkv-sys",
  "num-bigint",
  "num-traits",
 ]
@@ -566,6 +567,17 @@ dependencies = [
  "cc",
  "pkg-config",
  "vcpkg",
+]
+
+[[package]]
+name = "lmdb-rkv-sys"
+version = "0.11.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "61b9ce6b3be08acefa3003c57b7565377432a89ec24476bbe72e11d101f852fe"
+dependencies = [
+ "cc",
+ "libc",
+ "pkg-config",
 ]
 
 [[package]]
