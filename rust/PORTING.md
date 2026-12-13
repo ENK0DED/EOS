@@ -7839,13 +7839,15 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   profile and overflows the stack in the dev profile). The text of such a key is not
   needed: the `repr` of a tuple, set, list, dict or model never reads as a secret name.
   Models as keys (frozen pydantic models) have no golden form: their levels are measured
-  with Python, not recorded. `repr(model)` walks what `BaseModel.__repr_args__` yields:
-  the entries of `__dict__` that are fields with `repr`, then the extra, so the value of
-  a `Field(repr=False)` field is never read (`{M(i=10**4300): "ok"}` is returned, the
-  int kept; `fields_left_out_of_the_repr`, walking every field raises the `ValueError`
-  of the 4300 digits). Computed fields, which it yields last by calling their property,
-  are not walked; a model key with a computed field of `repr=True` can differ where its
-  value's `repr` raises.
+  with Python, not recorded, and tested in Rust (`model_key_at_the_repr_bound`: a frozen
+  `M(i=2)` below 9988 tuples is read, below 9989 raises `... while calling a Python
+  object`; its fields one level deeper fails it). `repr(model)` walks what
+  `BaseModel.__repr_args__` yields: the entries of `__dict__` that are fields with
+  `repr`, then the extra, so the value of a `Field(repr=False)` field is never read
+  (`{M(i=10**4300): "ok"}` is returned, the int kept; `fields_left_out_of_the_repr`,
+  walking every field raises the `ValueError` of the 4300 digits). Computed fields,
+  which it yields last by calling their property, are not walked; a model key with a
+  computed field of `repr=True` can differ where its value's `repr` raises.
 - Extension objects in keys (dates, times, durations, zones, paths, UUIDs, directly or
   inside a tuple key): their `str` and `repr` run C levels and Python frames of their
   own that differ by class and by value, measured with CPython 3.13 at module scope from

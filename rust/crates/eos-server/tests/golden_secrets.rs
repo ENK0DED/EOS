@@ -705,3 +705,36 @@ fn extension_keys_near_the_limits() {
         }
     });
 }
+
+/// A frozen `M(i=2)` at the bottom of a key of 9988 nested tuples is read; of 9989 it
+/// raises where `repr(model)` calls its fields' `repr` (measured with Python at the
+/// server's depth), six levels below the model.
+#[test]
+fn model_key_at_the_repr_bound() {
+    on_small_stack(|| {
+        for function in [secrets::redact as Walk, secrets::strip_masked] {
+            for (depth, expected) in [
+                (9988, None),
+                (
+                    9989,
+                    Some("maximum recursion depth exceeded while calling a Python object"),
+                ),
+            ] {
+                let mut dict = Dict::new();
+                let key = deep(
+                    depth,
+                    "",
+                    "t",
+                    &Value::None,
+                    frozen_model(2, Value::None, true),
+                );
+                dict.insert(key, "item".into());
+                let got = outcome(function, Value::Dict(dict));
+                match expected {
+                    None => assert!(got.is_ok(), "{depth}: {got:?}"),
+                    Some(message) => assert_eq!(got, recursion(message), "{depth}"),
+                }
+            }
+        }
+    });
+}
