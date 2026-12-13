@@ -239,6 +239,26 @@ fn round_params<'a>(
     Ok((offsets::to_offset(&freq)?, p[1], p[2]))
 }
 
+/// The position of `index[key]` for an int key of an index of `len` values: from the end
+/// for a negative key, numpy's `IndexError` outside.
+fn position(method: &str, key: Option<&Arg>, len: usize) -> PdResult<usize> {
+    let key = match required(method, key, "key")? {
+        Arg::Int(k) => *k,
+        _ => return Err(PdError::not_implemented("a key other than an int")),
+    };
+    let size = i64::try_from(len).map_err(|_| PdError::not_implemented("a huge index"))?;
+    let at = if key < 0 { key + size } else { key };
+    usize::try_from(at)
+        .ok()
+        .filter(|&i| i < len)
+        .ok_or_else(|| {
+            PdError::new(
+                "IndexError",
+                format!("index {key} is out of bounds for axis 0 with size {len}"),
+            )
+        })
+}
+
 /// The methods of a `DatetimeIndex`, each argument bound as Python binds it (see
 /// [`bind`]); the fields and properties take none.
 fn datetimes_method(d: &DatetimeIndex, method: &str, args: Arg) -> PdResult<Value> {
@@ -250,6 +270,10 @@ fn datetimes_method(d: &DatetimeIndex, method: &str, args: Arg) -> PdResult<Valu
         return encode_dti(&d.round_to(&freq, mode, &ambiguous, &nonexistent)?);
     }
     match method {
+        "__getitem__" => {
+            let p = params(&["key"])?;
+            Ok(encode_ts(d.get(position(method, p[0], d.len())?)?.as_ref()))
+        }
         "sort_values" => encode_dti(&d.sort_values(ascending(method, &args, &kwargs)?)),
         // `as_unit(unit)`: the index passes `round_ok=True` on.
         "as_unit" => {
@@ -299,6 +323,10 @@ fn timedeltas_method(t: &TimedeltaIndex, method: &str, args: Arg) -> PdResult<Va
         return Ok(encode_tdi(&t.round_to(&freq, mode)?));
     }
     match method {
+        "__getitem__" => {
+            let p = params(&["key"])?;
+            Ok(encode_td(t.get(position(method, p[0], t.len())?)?.as_ref()))
+        }
         "sort_values" => Ok(encode_tdi(
             &t.sort_values(ascending(method, &args, &kwargs)?),
         )),
@@ -698,6 +726,19 @@ fn zone_object(zone: Option<&Zone>) -> PdResult<Value> {
     ]))
 }
 
+/// `index.tz is index[0].tzinfo`: `None is None` holds, a zone and `None` differ, and
+/// two zone objects are one where [`tz::Tz::is`] says so.
+fn same_zone(index_tz: Option<&Zone>, element_tz: Option<&Zone>) -> PdResult<bool> {
+    match (index_tz, element_tz) {
+        (None, None) => Ok(true),
+        (Some(Zone::Py(a)), Some(Zone::Py(b))) => Ok(a.is(b)),
+        (Some(Zone::DateutilOffset(_)), Some(Zone::DateutilOffset(_))) => Err(
+            PdError::not_implemented("the identity of two dateutil offsets"),
+        ),
+        _ => Ok(false),
+    }
+}
+
 fn zone_index(
     how: &str,
     tz: &TzArg,
@@ -762,15 +803,15 @@ fn zone_objects() -> Result<(), Error> {
             .and_then(|tz| zone_index(&how, &tz, index, values))
             .and_then(|index| {
                 let first = index.get(0)?;
-                // pandas boxes each element with the index's own zone object.
+                let element_tz = first.as_ref().and_then(|t| t.tz());
                 Ok(map(vec![
                     ("index", encode_dti(&index)?),
                     ("index_tz", zone_object(index.tz())?),
+                    ("element_tz", zone_object(element_tz)?),
                     (
-                        "element_tz",
-                        zone_object(first.as_ref().and_then(|t| t.tz()))?,
+                        "same_object",
+                        Value::Bool(same_zone(index.tz(), element_tz)?),
                     ),
-                    ("same_object", Value::Bool(true)),
                 ]))
             }))
     })

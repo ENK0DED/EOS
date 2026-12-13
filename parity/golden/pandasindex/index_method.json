@@ -927,6 +927,110 @@
    }
   },
   {
+   "label": "dti0 getitem -10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-10]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -10 is out of bounds for axis 0 with size 9"
+   }
+  },
+  {
+   "label": "dti0 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1709250315123456789,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 2, 29, 23, 45, 15, 123456, 789],
+    "weekday": 3,
+    "repr": "Timestamp('2024-02-29 23:45:15.123456789')",
+    "str": "2024-02-29 23:45:15.123456789",
+    "isoformat": "2024-02-29T23:45:15.123456789",
+    "timestamp": {"$f64": "41d97845c2c7e6b8", "repr": "1709250315.123457"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti0 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711843200000000000,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 3, 31, 0, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 00:00:00')",
+    "str": "2024-03-31 00:00:00",
+    "isoformat": "2024-03-31T00:00:00",
+    "timestamp": {"$f64": "41d98229e0000000", "repr": "1711843200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti0 getitem 9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s0"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [9]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 9 is out of bounds for axis 0 with size 9"
+   }
+  },
+  {
    "label": "dti0 as_unit s",
    "args": {
     "ctx": {
@@ -3107,6 +3211,110 @@
     "unit": "s",
     "tz": null,
     "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "dti1 getitem -6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-6]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -6 is out of bounds for axis 0 with size 5"
+   }
+  },
+  {
+   "label": "dti1 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067199,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [2023, 12, 31, 23, 59, 59, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2023-12-31 23:59:59')",
+    "str": "2023-12-31 23:59:59",
+    "isoformat": "2023-12-31T23:59:59",
+    "timestamp": {"$f64": "41d964801fc00000", "repr": "1704067199.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti1 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704164645,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 1, 2, 3, 4, 5, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('2024-01-02 03:04:05')",
+    "str": "2024-01-02 03:04:05",
+    "isoformat": "2024-01-02T03:04:05",
+    "timestamp": {"$f64": "41d964df49400000", "repr": "1704164645.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti1 getitem 5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s15"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 5 is out of bounds for axis 0 with size 5"
    }
   },
   {
@@ -5422,6 +5630,120 @@
      "key": "Europe/Berlin"
     },
     "dtype": "datetime64[ns, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "dti2 getitem -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s28"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-7]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -7 is out of bounds for axis 0 with size 6"
+   }
+  },
+  {
+   "label": "dti2 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s28"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti2 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s28"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711839600000000000,
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 3, 31, 0, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 00:00:00+0100', tz='Europe/Berlin')",
+    "str": "2024-03-31 00:00:00+01:00",
+    "isoformat": "2024-03-31T00:00:00+01:00",
+    "timestamp": {"$f64": "41d982265c000000", "repr": "1711839600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti2 getitem 6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s28"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [6]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 6 is out of bounds for axis 0 with size 6"
    }
   },
   {
@@ -8043,6 +8365,140 @@
    }
   },
   {
+   "label": "dti3 getitem -10",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-10]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -10 is out of bounds for axis 0 with size 9"
+   }
+  },
+  {
+   "label": "dti3 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729992600000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 1,
+    "fields": [2024, 10, 27, 2, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 02:30:00+0100', tz='Europe/Berlin')",
+    "str": "2024-10-27 02:30:00+01:00",
+    "isoformat": "2024-10-27T02:30:00+01:00",
+    "timestamp": {"$f64": "41d9c765e6000000", "repr": "1729992600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 3600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti3 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729985400000000,
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 10, 27, 1, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 01:30:00+0200', tz='Europe/Berlin')",
+    "str": "2024-10-27 01:30:00+02:00",
+    "isoformat": "2024-10-27T01:30:00+02:00",
+    "timestamp": {"$f64": "41d9c75ede000000", "repr": "1729985400.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti3 getitem 9",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s38"},
+     "unit": "us",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [9]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 9 is out of bounds for axis 0 with size 9"
+   }
+  },
+  {
    "label": "dti3 as_unit s",
    "args": {
     "ctx": {
@@ -10478,6 +10934,140 @@
      "key": "UTC"
     },
     "dtype": "datetime64[ms, UTC]"
+   }
+  },
+  {
+   "label": "dti4 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s45"},
+     "unit": "ms",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti4 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s45"},
+     "unit": "ms",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1718446830123,
+    "unit": "ms",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "UTC"
+    },
+    "fold": 0,
+    "fields": [2024, 6, 15, 10, 20, 30, 123000, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-06-15 10:20:30.123000+0000', tz='UTC')",
+    "str": "2024-06-15 10:20:30.123000+00:00",
+    "isoformat": "2024-06-15T10:20:30.123000+00:00",
+    "timestamp": {"$f64": "41d99b5abb87df3b", "repr": "1718446830.123"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti4 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s45"},
+     "unit": "ms",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1718454930123,
+    "unit": "ms",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "UTC"
+    },
+    "fold": 0,
+    "fields": [2024, 6, 15, 12, 35, 30, 123000, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-06-15 12:35:30.123000+0000', tz='UTC')",
+    "str": "2024-06-15 12:35:30.123000+00:00",
+    "isoformat": "2024-06-15T12:35:30.123000+00:00",
+    "timestamp": {"$f64": "41d99b62a487df3b", "repr": "1718454930.123"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti4 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s45"},
+     "unit": "ms",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "UTC"
+     }
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {
@@ -13117,6 +13707,120 @@
    }
   },
   {
+   "label": "dti5 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s60"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti5 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s60"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti5 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s60"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": -7200,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "America/New_York"
+    },
+    "fold": 0,
+    "fields": [1969, 12, 31, 17, 0, 0, 0, 0],
+    "weekday": 2,
+    "repr": "Timestamp('1969-12-31 17:00:00-0500', tz='America/New_York')",
+    "str": "1969-12-31 17:00:00-05:00",
+    "isoformat": "1969-12-31T17:00:00-05:00",
+    "timestamp": {"$f64": "c0bc200000000000", "repr": "-7200.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": -1,
+     "seconds": 68400,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti5 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s60"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "America/New_York"
+     }
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
    "label": "dti5 as_unit s",
    "args": {
     "ctx": {
@@ -15753,6 +16457,140 @@
    }
   },
   {
+   "label": "dti6 getitem -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s73"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-7]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -7 is out of bounds for axis 0 with size 6"
+   }
+  },
+  {
+   "label": "dti6 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s73"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1712418000000000000,
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 4, 7, 2, 10, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-04-07 02:10:00+1030', tz='Australia/Lord_Howe')",
+    "str": "2024-04-07 02:10:00+10:30",
+    "isoformat": "2024-04-07T02:10:00+10:30",
+    "timestamp": {"$f64": "41d9845b34000000", "repr": "1712418000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 37800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti6 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s73"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1712412000000000000,
+    "unit": "ns",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Australia/Lord_Howe"
+    },
+    "fold": 0,
+    "fields": [2024, 4, 7, 1, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-04-07 01:00:00+1100', tz='Australia/Lord_Howe')",
+    "str": "2024-04-07 01:00:00+11:00",
+    "isoformat": "2024-04-07T01:00:00+11:00",
+    "timestamp": {"$f64": "41d9845558000000", "repr": "1712412000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 39600,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti6 getitem 6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s73"},
+     "unit": "ns",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Australia/Lord_Howe"
+     }
+    },
+    "method": "__getitem__",
+    "args": [6]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 6 is out of bounds for axis 0 with size 6"
+   }
+  },
+  {
    "label": "dti6 as_unit s",
    "args": {
     "ctx": {
@@ -18261,6 +19099,148 @@
      "utc_singleton": false
     },
     "dtype": "datetime64[ns, UTC+05:30]"
+   }
+  },
+  {
+   "label": "dti7 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s87"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 19800000000,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti7 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s87"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 19800000000,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704207600000000000,
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 19800000000,
+     "name": "UTC+05:30",
+     "utc_singleton": false
+    },
+    "fold": 0,
+    "fields": [2024, 1, 2, 20, 30, 0, 0, 0],
+    "weekday": 1,
+    "repr": "Timestamp('2024-01-02 20:30:00+0530', tz='UTC+05:30')",
+    "str": "2024-01-02 20:30:00+05:30",
+    "isoformat": "2024-01-02T20:30:00+05:30",
+    "timestamp": {"$f64": "41d965093c000000", "repr": "1704207600.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti7 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s87"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 19800000000,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704132000000000000,
+    "unit": "ns",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 19800000000,
+     "name": "UTC+05:30",
+     "utc_singleton": false
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 23, 30, 0, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 23:30:00+0530', tz='UTC+05:30')",
+    "str": "2024-01-01 23:30:00+05:30",
+    "isoformat": "2024-01-01T23:30:00+05:30",
+    "timestamp": {"$f64": "41d964bf68000000", "repr": "1704132000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 19800,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti7 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s87"},
+     "unit": "ns",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 19800000000,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {
@@ -20947,6 +21927,48 @@
    }
   },
   {
+   "label": "dti8 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "dti8 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
    "label": "dti8 as_unit s",
    "args": {
     "ctx": {
@@ -23259,6 +24281,54 @@
      "key": "Europe/Berlin"
     },
     "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "dti9 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "dti9 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
    }
   },
   {
@@ -25796,6 +26866,99 @@
    }
   },
   {
+   "label": "dti10 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s98"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti10 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s98"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti10 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s98"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 253402300799,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [9999, 12, 31, 23, 59, 59, 0, 0],
+    "weekday": 4,
+    "repr": "Timestamp('9999-12-31 23:59:59')",
+    "str": "9999-12-31 23:59:59",
+    "isoformat": "9999-12-31T23:59:59",
+    "timestamp": {"$f64": "424d7ffa20bf8000", "repr": "253402300799.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti10 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s98"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
    "label": "dti10 as_unit s",
    "args": {
     "ctx": {
@@ -27996,6 +29159,110 @@
    }
   },
   {
+   "label": "dti11 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "dti11 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 0,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00')",
+    "str": "1970-01-01 00:00:00",
+    "isoformat": "1970-01-01T00:00:00",
+    "timestamp": {"$f64": "0000000000000000", "repr": "0.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti11 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 9223372036854775807,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [2262, 4, 11, 23, 47, 16, 854775, 807],
+    "weekday": 4,
+    "repr": "Timestamp('2262-04-11 23:47:16.854775807')",
+    "str": "2262-04-11 23:47:16.854775807",
+    "isoformat": "2262-04-11T23:47:16.854775807",
+    "timestamp": {"$f64": "42012e0be826d695", "repr": "9223372036.854776"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti11 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
    "label": "dti11 as_unit s",
    "args": {
     "ctx": {
@@ -30066,6 +31333,110 @@
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
+   }
+  },
+  {
+   "label": "dti12 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s121"},
+     "unit": "us",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "dti12 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s121"},
+     "unit": "us",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1717200000000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 6, 1, 0, 0, 0, 0, 0],
+    "weekday": 5,
+    "repr": "Timestamp('2024-06-01 00:00:00')",
+    "str": "2024-06-01 00:00:00",
+    "isoformat": "2024-06-01T00:00:00",
+    "timestamp": {"$f64": "41d9969920000000", "repr": "1717200000.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti12 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s121"},
+     "unit": "us",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200000000,
+    "unit": "us",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 00:00:00')",
+    "str": "2024-01-01 00:00:00",
+    "isoformat": "2024-01-01T00:00:00",
+    "timestamp": {"$f64": "41d9648020000000", "repr": "1704067200.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti12 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s121"},
+     "unit": "us",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
    }
   },
   {
@@ -32261,6 +33632,110 @@
     "unit": "ms",
     "tz": null,
     "dtype": "datetime64[ms]"
+   }
+  },
+  {
+   "label": "dti13 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s133"},
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "dti13 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s133"},
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 5,
+    "unit": "ms",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 5000, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00.005000')",
+    "str": "1970-01-01 00:00:00.005000",
+    "isoformat": "1970-01-01T00:00:00.005000",
+    "timestamp": {"$f64": "3f747ae147ae147b", "repr": "0.005"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti13 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s133"},
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 5,
+    "unit": "ms",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 5000, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00.005000')",
+    "str": "1970-01-01 00:00:00.005000",
+    "isoformat": "1970-01-01T00:00:00.005000",
+    "timestamp": {"$f64": "3f747ae147ae147b", "repr": "0.005"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti13 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s133"},
+     "unit": "ms",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
    }
   },
   {
@@ -34576,6 +36051,120 @@
      "key": "Europe/Berlin"
     },
     "dtype": "datetime64[s, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "dti14 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s141"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti14 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s141"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti14 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s141"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1719792000,
+    "unit": "s",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "fold": 0,
+    "fields": [2024, 7, 1, 2, 0, 0, 0, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-07-01 02:00:00+0200', tz='Europe/Berlin')",
+    "str": "2024-07-01 02:00:00+02:00",
+    "isoformat": "2024-07-01T02:00:00+02:00",
+    "timestamp": {"$f64": "41d9a07c60000000", "repr": "1719792000.0"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 7200,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti14 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s141"},
+     "unit": "s",
+     "tz": {
+      "type": "ZoneInfo",
+      "key": "Europe/Berlin"
+     }
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {
@@ -37113,6 +38702,88 @@
    }
   },
   {
+   "label": "dti15 getitem -3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s147"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -3 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
+   "label": "dti15 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s147"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti15 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s147"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti15 getitem 2",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s147"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [2]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 2 is out of bounds for axis 0 with size 2"
+   }
+  },
+  {
    "label": "dti15 as_unit s",
    "args": {
     "ctx": {
@@ -39305,6 +40976,110 @@
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
+   }
+  },
+  {
+   "label": "dti16 getitem -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-7]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -7 is out of bounds for axis 0 with size 6"
+   }
+  },
+  {
+   "label": "dti16 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729998000000000000,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 10, 27, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 03:00:00')",
+    "str": "2024-10-27 03:00:00",
+    "isoformat": "2024-10-27T03:00:00",
+    "timestamp": {"$f64": "41d9c76b2c000000", "repr": "1729998000.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti16 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1729992600000000000,
+    "unit": "ns",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 10, 27, 1, 30, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-10-27 01:30:00')",
+    "str": "2024-10-27 01:30:00",
+    "isoformat": "2024-10-27T01:30:00",
+    "timestamp": {"$f64": "41d9c765e6000000", "repr": "1729992600.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti16 getitem 6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s149"},
+     "unit": "ns",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [6]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 6 is out of bounds for axis 0 with size 6"
    }
   },
   {
@@ -41506,6 +43281,110 @@
     "unit": "s",
     "tz": null,
     "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "dti17 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti17 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711854000,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 3, 31, 3, 0, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 03:00:00')",
+    "str": "2024-03-31 03:00:00",
+    "isoformat": "2024-03-31T03:00:00",
+    "timestamp": {"$f64": "41d982346c000000", "repr": "1711854000.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti17 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1711849500,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [2024, 3, 31, 1, 45, 0, 0, 0],
+    "weekday": 6,
+    "repr": "Timestamp('2024-03-31 01:45:00')",
+    "str": "2024-03-31 01:45:00",
+    "isoformat": "2024-03-31T01:45:00",
+    "timestamp": {"$f64": "41d9823007000000", "repr": "1711849500.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti17 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s158"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {
@@ -43846,6 +45725,148 @@
      "utc_singleton": true
     },
     "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "dti18 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "dti18 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067202500000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 2, 500000, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 00:00:02.500000+0000', tz='UTC')",
+    "str": "2024-01-01 00:00:02.500000+00:00",
+    "isoformat": "2024-01-01T00:00:02.500000+00:00",
+    "timestamp": {"$f64": "41d9648020a00000", "repr": "1704067202.5"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti18 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 1704067200500000,
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "fold": 0,
+    "fields": [2024, 1, 1, 0, 0, 0, 500000, 0],
+    "weekday": 0,
+    "repr": "Timestamp('2024-01-01 00:00:00.500000+0000', tz='UTC')",
+    "str": "2024-01-01 00:00:00.500000+00:00",
+    "isoformat": "2024-01-01T00:00:00.500000+00:00",
+    "timestamp": {"$f64": "41d9648020200000", "repr": "1704067200.5"},
+    "utcoffset": {
+     "kind": "duration",
+     "class": "timedelta",
+     "days": 0,
+     "seconds": 0,
+     "microseconds": 0
+    }
+   }
+  },
+  {
+   "label": "dti18 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s167"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": null
+     }
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
    }
   },
   {
@@ -46532,6 +48553,99 @@
    }
   },
   {
+   "label": "dti19 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "dti19 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "dti19 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 3,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 3, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:03')",
+    "str": "1970-01-01 00:00:03",
+    "isoformat": "1970-01-01T00:00:03",
+    "timestamp": {"$f64": "4008000000000000", "repr": "3.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti19 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s174"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
    "label": "dti19 as_unit s",
    "args": {
     "ctx": {
@@ -48741,6 +50855,110 @@
     "unit": "s",
     "tz": null,
     "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "dti20 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s180"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "dti20 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s180"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": 0,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [1970, 1, 1, 0, 0, 0, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('1970-01-01 00:00:00')",
+    "str": "1970-01-01 00:00:00",
+    "isoformat": "1970-01-01T00:00:00",
+    "timestamp": {"$f64": "0000000000000000", "repr": "0.0"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti20 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s180"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timestamp",
+    "value": -100000000000000000,
+    "unit": "s",
+    "tz": null,
+    "fold": 0,
+    "fields": [-3168871881, 4, 27, 14, 13, 20, 0, 0],
+    "weekday": 3,
+    "repr": "Timestamp('-3168871881-04-27 14:13:20')",
+    "str": "-3168871881-04-27 14:13:20",
+    "isoformat": "-3168871881-04-27T14:13:20",
+    "timestamp": {"$f64": "c376345785d8a000", "repr": "-1e+17"},
+    "utcoffset": null
+   }
+  },
+  {
+   "label": "dti20 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s180"},
+     "unit": "s",
+     "tz": null
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
    }
   },
   {
@@ -68562,6 +70780,108 @@
    }
   },
   {
+   "label": "tdi0 getitem -8",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s200"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [-8]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -8 is out of bounds for axis 0 with size 7"
+   }
+  },
+  {
+   "label": "tdi0 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s200"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 34560000000000000,
+    "unit": "ns",
+    "components": [400, 0, 0, 0, 0, 0, 0],
+    "days": 400,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('400 days 00:00:00')",
+    "str": "400 days 00:00:00",
+    "isoformat": "P400DT0H0M0S",
+    "total_seconds": {"$f64": "41807ac000000000", "repr": "34560000.0"},
+    "ns": 34560000000000000
+   }
+  },
+  {
+   "label": "tdi0 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s200"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "ns",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "tdi0 getitem 7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s200"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [7]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 7 is out of bounds for axis 0 with size 7"
+   }
+  },
+  {
    "label": "tdi0 as_unit s",
    "args": {
     "ctx": {
@@ -69783,6 +72103,108 @@
     "values": {"$nd": {"dtype": "<i8", "shape": [6], "b64": "EA4AAAAAAAAQDgAAAAAAADsAAAAAAAAAAAAAAAAAAADg4////////wAAAAAAAACA"}},
     "unit": "s",
     "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi1 getitem -7",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s207"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-7]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -7 is out of bounds for axis 0 with size 6"
+   }
+  },
+  {
+   "label": "tdi1 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s207"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 59,
+    "unit": "s",
+    "components": [0, 0, 0, 59, 0, 0, 0],
+    "days": 0,
+    "seconds": 59,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:59')",
+    "str": "0 days 00:00:59",
+    "isoformat": "P0DT0H0M59S",
+    "total_seconds": {"$f64": "404d800000000000", "repr": "59.0"},
+    "ns": 59000000000
+   }
+  },
+  {
+   "label": "tdi1 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s207"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 3600,
+    "unit": "s",
+    "components": [0, 1, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 3600,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 01:00:00')",
+    "str": "0 days 01:00:00",
+    "isoformat": "P0DT1H0M0S",
+    "total_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "ns": 3600000000000
+   }
+  },
+  {
+   "label": "tdi1 getitem 6",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s207"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [6]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 6 is out of bounds for axis 0 with size 6"
    }
   },
   {
@@ -71027,6 +73449,108 @@
    }
   },
   {
+   "label": "tdi2 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s213"},
+     "unit": "ms"
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "tdi2 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s213"},
+     "unit": "ms"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 999,
+    "unit": "ms",
+    "components": [0, 0, 0, 0, 999, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 999000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00.999000')",
+    "str": "0 days 00:00:00.999000",
+    "isoformat": "P0DT0H0M0.999S",
+    "total_seconds": {"$f64": "3feff7ced916872b", "repr": "0.999"},
+    "ns": 999000000
+   }
+  },
+  {
+   "label": "tdi2 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s213"},
+     "unit": "ms"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 1500,
+    "unit": "ms",
+    "components": [0, 0, 0, 1, 500, 0, 0],
+    "days": 0,
+    "seconds": 1,
+    "microseconds": 500000,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:01.500000')",
+    "str": "0 days 00:00:01.500000",
+    "isoformat": "P0DT0H0M1.5S",
+    "total_seconds": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "ns": 1500000000
+   }
+  },
+  {
+   "label": "tdi2 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s213"},
+     "unit": "ms"
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
    "label": "tdi2 as_unit s",
    "args": {
     "ctx": {
@@ -72265,6 +74789,96 @@
     "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "gIQeAAAAAAABAAAAAAAAAD850v//////AAAAAAAAAIA="}},
     "unit": "us",
     "dtype": "timedelta64[us]"
+   }
+  },
+  {
+   "label": "tdi3 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s220"},
+     "unit": "us"
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "tdi3 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s220"},
+     "unit": "us"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "tdi3 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s220"},
+     "unit": "us"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 1,
+    "unit": "us",
+    "components": [0, 0, 0, 0, 0, 1, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 1,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00.000001')",
+    "str": "0 days 00:00:00.000001",
+    "isoformat": "P0DT0H0M0.000001S",
+    "total_seconds": {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+    "ns": 1000
+   }
+  },
+  {
+   "label": "tdi3 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s220"},
+     "unit": "us"
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {
@@ -73509,6 +76123,46 @@
    }
   },
   {
+   "label": "tdi4 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -1 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
+   "label": "tdi4 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 0 is out of bounds for axis 0 with size 0"
+   }
+  },
+  {
    "label": "tdi4 as_unit s",
    "args": {
     "ctx": {
@@ -74750,6 +77404,108 @@
    }
   },
   {
+   "label": "tdi5 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "tdi5 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "ns",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "tdi5 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 9223372036854775807,
+    "unit": "ns",
+    "components": [106751, 23, 47, 16, 854, 775, 807],
+    "days": 106751,
+    "seconds": 85636,
+    "microseconds": 854775,
+    "nanoseconds": 807,
+    "repr": "Timedelta('106751 days 23:47:16.854775807')",
+    "str": "106751 days 23:47:16.854775807",
+    "isoformat": "P106751DT23H47M16.854775807S",
+    "total_seconds": {"$f64": "42012e0be826d695", "repr": "9223372036.854776"},
+    "ns": 9223372036854775807
+   }
+  },
+  {
+   "label": "tdi5 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s105"},
+     "unit": "ns"
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
    "label": "tdi5 as_unit s",
    "args": {
     "ctx": {
@@ -75920,6 +78676,84 @@
     "values": {"$shared": "s227"},
     "unit": "s",
     "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi6 getitem -4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s227"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -4 is out of bounds for axis 0 with size 3"
+   }
+  },
+  {
+   "label": "tdi6 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s227"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "tdi6 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s227"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "NaT"
+   }
+  },
+  {
+   "label": "tdi6 getitem 3",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s227"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [3]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 3 is out of bounds for axis 0 with size 3"
    }
   },
   {
@@ -77161,6 +79995,108 @@
     "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "jAoAAAAAAAAIBwAAAAAAAIQDAAAAAAAAAAAAAAAAAAA="}},
     "unit": "s",
     "dtype": "timedelta64[s]"
+   }
+  },
+  {
+   "label": "tdi7 getitem -5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s229"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-5]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index -5 is out of bounds for axis 0 with size 4"
+   }
+  },
+  {
+   "label": "tdi7 getitem -1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s229"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [-1]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 2700,
+    "unit": "s",
+    "components": [0, 0, 45, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 2700,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:45:00')",
+    "str": "0 days 00:45:00",
+    "isoformat": "P0DT0H45M0S",
+    "total_seconds": {"$f64": "40a5180000000000", "repr": "2700.0"},
+    "ns": 2700000000000
+   }
+  },
+  {
+   "label": "tdi7 getitem 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s229"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [0]
+   },
+   "result": {
+    "kind": "Timedelta",
+    "value": 0,
+    "unit": "s",
+    "components": [0, 0, 0, 0, 0, 0, 0],
+    "days": 0,
+    "seconds": 0,
+    "microseconds": 0,
+    "nanoseconds": 0,
+    "repr": "Timedelta('0 days 00:00:00')",
+    "str": "0 days 00:00:00",
+    "isoformat": "P0DT0H0M0S",
+    "total_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+    "ns": 0
+   }
+  },
+  {
+   "label": "tdi7 getitem 4",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "index": {
+     "kind": "TimedeltaIndex",
+     "values": {"$shared": "s229"},
+     "unit": "s"
+    },
+    "method": "__getitem__",
+    "args": [4]
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 4 is out of bounds for axis 0 with size 4"
    }
   },
   {

@@ -416,6 +416,8 @@ def _index_method_case() -> Case:
         case.call(
             f"dti{i} sort_values descending", CTX, index, "sort_values", [{"ascending": False}]
         )
+        for k in sorted({0, -1, len(index["values"]), -len(index["values"]) - 1}):
+            case.call(f"dti{i} getitem {k}", CTX, index, "__getitem__", [k])
         for unit in UNITS:
             case.call(f"dti{i} as_unit {unit}", CTX, index, "as_unit", [unit])
         for freq in ROUND_FREQS:
@@ -497,6 +499,8 @@ def _index_method_case() -> Case:
         case.call(
             f"tdi{i} sort_values descending", CTX, index, "sort_values", [{"ascending": False}]
         )
+        for k in sorted({0, -1, len(index["values"]), -len(index["values"]) - 1}):
+            case.call(f"tdi{i} getitem {k}", CTX, index, "__getitem__", [k])
         for unit in UNITS:
             case.call(f"tdi{i} as_unit {unit}", CTX, index, "as_unit", [unit])
         for freq in ROUND_FREQS:
