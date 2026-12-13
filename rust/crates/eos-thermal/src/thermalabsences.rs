@@ -323,12 +323,20 @@ fn absences_of(raw: &Value) -> Result<&Value> {
     }
 }
 
-/// The items of `for row in value` for a loaded JSON value.
-fn iterate(value: &Value) -> Result<Vec<Value>> {
+/// `[AbsenceRecord.model_validate(row) for row in value]` for a loaded JSON value: each
+/// item is built and validated in turn, and the first invalid one ends the loop, so a
+/// value of the wrong type (a long string, a dict) costs one item, not one per character
+/// or key.
+fn validate_rows(value: &Value) -> Result<Vec<Value>> {
+    let validate =
+        |row: &Value| model_validate(absence_record(), row, None).map_err(Error::from_model);
     match value {
-        Value::List(items) => Ok(items.clone()),
-        Value::Dict(dict) => Ok(dict.iter().map(|(key, _)| key.clone()).collect()),
-        Value::Str(text) => Ok(text.chars().map(|c| Value::Str(c.to_string())).collect()),
+        Value::List(items) => items.iter().map(validate).collect(),
+        Value::Dict(dict) => dict.iter().map(|(key, _)| validate(key)).collect(),
+        Value::Str(text) => text
+            .chars()
+            .map(|c| validate(&Value::Str(c.to_string())))
+            .collect(),
         other => Err(Error::Type(format!(
             "'{}' object is not iterable",
             other.type_name()
@@ -431,10 +439,7 @@ impl AbsenceStore {
     fn load(&self) -> Result<Vec<Value>> {
         let text = self.fs.read_text(&self.path)?;
         let raw = pyjson::loads(&text)?;
-        let rows = iterate(absences_of(&raw)?)?;
-        rows.iter()
-            .map(|row| model_validate(absence_record(), row, None).map_err(Error::from_model))
-            .collect()
+        validate_rows(absences_of(&raw)?)
     }
 
     /// `_write(rows, now)`: drop the entries that ended more than the retention before

@@ -349,3 +349,83 @@ fn absence_resolve() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// The variable that makes [`huge_string_under_a_memory_limit`] run its body: only in the
+/// child process that [`a_damaged_file_with_a_huge_string_is_moved_aside`] starts under
+/// an address-space limit.
+const UNDER_LIMIT: &str = "EOS_THERMAL_ABSENCES_UNDER_LIMIT";
+
+/// `{"absences": "<4,194,304 characters>"}`: Python validates the first character, refuses
+/// it, moves the file aside and starts empty. The port does the same without building a
+/// value per character (about 400 MB, beyond the 512 MiB limit of the child).
+#[test]
+fn a_damaged_file_with_a_huge_string_is_moved_aside() -> Result<(), Error> {
+    let exe = std::env::current_exe().map_err(setup)?;
+    let output = std::process::Command::new("sh")
+        .arg("-c")
+        .arg(
+            "ulimit -v 524288 && exec \"$0\" --exact huge_string_under_a_memory_limit \
+             --test-threads=1 --nocapture",
+        )
+        .arg(&exe)
+        .env(UNDER_LIMIT, "1")
+        .output()
+        .map_err(setup)?;
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    if !output.status.success() || !stdout.contains("1 passed") {
+        return Err(setup(format!(
+            "the child failed ({}): {stdout}{}",
+            output.status,
+            String::from_utf8_lossy(&output.stderr)
+        )));
+    }
+    Ok(())
+}
+
+/// The body of [`a_damaged_file_with_a_huge_string_is_moved_aside`].
+#[test]
+fn huge_string_under_a_memory_limit() -> Result<(), Error> {
+    if std::env::var_os(UNDER_LIMIT).is_none() {
+        return Ok(());
+    }
+    let root = new_root()?;
+    let path = root.join("absences.json");
+    let mut text = String::from("{\"absences\": \"");
+    text.extend(std::iter::repeat_n('a', 4_194_304));
+    text.push_str("\"}");
+    fs::write(&path, text).map_err(setup)?;
+    let logged = Arc::new(Mutex::new(Vec::<String>::new()));
+    let sink = Arc::clone(&logged);
+    let io = StoreIo {
+        uuid4: Box::new(|| [0; 16]),
+        log_error: Box::new(move |line| {
+            if let Ok(mut lines) = sink.lock() {
+                lines.push(line.to_owned());
+            }
+        }),
+    };
+    let context = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(0));
+    let entries = with_context(context, || -> Result<Vec<Value>, Error> {
+        let store = AbsenceStore::new(
+            Fs::current().map_err(setup)?,
+            path.as_os_str().as_bytes(),
+            "UTC",
+            7,
+            io,
+        )
+        .map_err(setup)?;
+        store.entries().map_err(setup)
+    })?;
+    let log = logged
+        .lock()
+        .map(|lines| lines.join("\n"))
+        .unwrap_or_default();
+    let moved = !path.exists() && root.join("absences.json.damaged-0").exists();
+    let _ = fs::remove_dir_all(&root);
+    if !entries.is_empty() || !moved || !log.contains("input_value='a', input_type=str") {
+        return Err(setup(format!(
+            "entries {entries:?}, moved {moved}, log {log}"
+        )));
+    }
+    Ok(())
+}
