@@ -357,8 +357,9 @@ impl eos_numeric::PyException for Raised {
 }
 
 /// The classes the validators of the crate let through.
-const CLASSES: [&str; 10] = [
+const CLASSES: [&str; 11] = [
     "ValueError",
+    "KeyError",
     "RuntimeError",
     "gaierror",
     "TypeError",

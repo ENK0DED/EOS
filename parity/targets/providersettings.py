@@ -1094,6 +1094,46 @@ _INTERVAL = _channel(
 )
 _SITE = {"key": "site", "branch": "main", "role": "site"}
 
+# Values assigned to a field of a valid household instance before it is validated again:
+# both models are plain ``BaseModel``s without ``validate_assignment``, so the validators of
+# ``model_validate(instance)`` see them as they are (unhashable, of another type, missing).
+_REUSED_ITEM_VALUES: list[tuple[str, list[Any]]] = [
+    ("key", [[], {}, 17, None, 1.5]),
+    ("branch", [[], {}, 17]),
+    ("role", [[], {}, 17, "ev"]),
+]
+_REUSED_HOUSEHOLD_VALUES: list[tuple[str, list[Any]]] = [
+    ("topology", ["other", [], {}, 17, EnergyChartsBiddingZones.DE_LU, "separate_ac"]),
+    ("inputs", [None, [{}], [3], "x", {"a": 1}, (), 5]),
+]
+
+
+def _reused_households() -> list[tuple[str, BaseModel]]:
+    """Return labelled valid household instances with one field assigned afterwards.
+
+    Also an instance holding a whole ``HouseholdInput`` as ``inputs`` (iterating a model
+    gives ``(name, value)`` tuples), and two inputs whose keys ``1`` and ``True`` are one
+    set member.
+    """
+    reused: list[tuple[str, BaseModel]] = []
+    for field, values in _REUSED_ITEM_VALUES + _REUSED_HOUSEHOLD_VALUES:
+        for value in values:
+            item = HouseholdInput(**_SITE)
+            household = HouseholdSettings(topology="direct", inputs=[item])
+            setattr(household if field in ("topology", "inputs") else item, field, value)
+            reused.append((f"reused {field}={value!r}", household))
+    item = HouseholdInput(**_SITE)
+    household = HouseholdSettings(topology="direct", inputs=[item])
+    household.inputs = item  # type: ignore[assignment]
+    reused.append(("reused inputs=HouseholdInput", household))
+    first = HouseholdInput(**_SITE)
+    second = HouseholdInput(key="ev", branch="b", role="ev")
+    household = HouseholdSettings(topology="direct", inputs=[first, second])
+    first.key, second.key = 1, True  # type: ignore[assignment]
+    reused.append(("reused keys 1 and True", household))
+    return reused
+
+
 MEASUREMENT_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
     HouseholdInput: [
         ("empty", {}),
@@ -1153,6 +1193,7 @@ MEASUREMENT_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
         ("topology", {"topology": "Direct", "inputs": [_SITE]}),
         ("extra", {"topology": "direct", "inputs": [_SITE], "x": 1}),
         ("input extra", {"topology": "direct", "inputs": [{**_SITE, "x": 1}]}),
+        *_reused_households(),
     ],
     MeasurementChannelSettings: [
         ("empty", {}),
@@ -1250,6 +1291,10 @@ MEASUREMENT_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
         ("gap text", {"emr_max_gap_seconds": "10"}),
         ("meter keys text", {"grid_export_emr_keys": "x"}),
         ("extra", {"x": 1}),
+        *[
+            (label, {"household": household, "load_emr_keys": ["site"]})
+            for label, household in _reused_households()
+        ],
     ],
     BatteryCapacityEstimationSettings: [
         ("empty", {}),

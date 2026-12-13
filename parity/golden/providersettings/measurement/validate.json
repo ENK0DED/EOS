@@ -2509,6 +2509,1311 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused key=[]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": ["list"],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key={}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": {},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key=17",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key=17, branch='main', role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": 17,
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": 17,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key=None",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": null,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key=None, branch='main', role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": null,
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": null,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": null,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":null,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key=1.5",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key=1.5, branch='main', role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":1.5,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch=[]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": ["list"],
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch={}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": {},
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch=17",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": 17,
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=17, role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": 17,
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": 17,
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": 17,
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":17,\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role=[]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": ["list"],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role={}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": {},
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role=17",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": 17,
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": 17,
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog..., role=17, polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":17,\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role='ev'",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "ev",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology='other'",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "other",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'other'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=[]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": ["list"],
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology={}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": {},
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=17",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": 17,
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "17"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": ["enum", "EnergyChartsBiddingZones", "DE_LU"],
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology='separate_ac'",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "separate_ac",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "separate_ac",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...le='site', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"separate_ac\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=None",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": null
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'NoneType' object is not iterable"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=[{}]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {}
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=[3]",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": ["list", 3]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs='x'",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": "x"
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs={'a': 1}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": {
+       "a": 1
+      }
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": ["tuple"]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": ["tuple"]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topology='direct', inputs=()), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=5",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": 5
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused inputs=HouseholdInput",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "model",
+       "HouseholdInput",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       },
+       ["branch", "key", "role"],
+       null
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'tuple' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused keys 1 and True",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": 1,
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ],
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": true,
+         "branch": "b",
+         "role": "ev",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Duplicate measurement key or physical branch in household balance.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": 1,
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": true,
+            "branch": "b",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Duplicate measurement key or physical branch in household balance."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Duplicate measurement key or physical branch in household balance. [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Duplicate measurement key or physical branch in household balance.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":1,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1},{\"key\":true,\"branch\":\"b\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Duplicate measurement key or physical branch in household balance.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "MeasurementChannelSettings python empty",
    "args": {
     "model": "MeasurementChannelSettings",
@@ -8704,6 +10009,1388 @@
      },
      "dump_json": {
       "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=[]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": ["list"],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key={}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": {},
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=17",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": 17,
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: 17",
+       "input": {
+        "household": [
+         "model",
+         "HouseholdSettings",
+         {
+          "topology": "direct",
+          "inputs": [
+           "list",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": 17,
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ]
+         },
+         ["inputs", "topology"],
+         null
+        ],
+        "load_emr_keys": ["list", "site"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: 17"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: 17 [type=value_error, input_value={'household': HouseholdSe...oad_emr_keys': ['site']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: 17\",\"input\":{\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":17,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"load_emr_keys\":[\"site\"]},\"ctx\":{\"error\":\"Unknown household measurement key: 17\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=None",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": null,
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: None",
+       "input": {
+        "household": [
+         "model",
+         "HouseholdSettings",
+         {
+          "topology": "direct",
+          "inputs": [
+           "list",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": null,
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ]
+         },
+         ["inputs", "topology"],
+         null
+        ],
+        "load_emr_keys": ["list", "site"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: None"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: None [type=value_error, input_value={'household': HouseholdSe...oad_emr_keys': ['site']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: None\",\"input\":{\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":null,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"load_emr_keys\":[\"site\"]},\"ctx\":{\"error\":\"Unknown household measurement key: None\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=1.5",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: 1.5",
+       "input": {
+        "household": [
+         "model",
+         "HouseholdSettings",
+         {
+          "topology": "direct",
+          "inputs": [
+           "list",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": {"$f64": "3ff8000000000000", "repr": "1.5"},
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ]
+         },
+         ["inputs", "topology"],
+         null
+        ],
+        "load_emr_keys": ["list", "site"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: 1.5"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: 1.5 [type=value_error, input_value={'household': HouseholdSe...oad_emr_keys': ['site']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: 1.5\",\"input\":{\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":1.5,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"load_emr_keys\":[\"site\"]},\"ctx\":{\"error\":\"Unknown household measurement key: 1.5\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch=[]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": ["list"],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch={}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": {},
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch=17",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": 17,
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={}, household=HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=17, role='site', polarity=1)]), energy_context_seconds=86400, load_emr_keys=['site'], grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['site'])"
+     },
+     "fields_set": ["household", "load_emr_keys"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": 17,
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["household", "load_emr_keys"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": 17,
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": 17,
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":17,\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":[\"site\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"site\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role=[]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": ["list"],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role={}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": {},
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role=17",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": 17,
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": 17,
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog..., role=17, polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":17,\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role='ev'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "ev",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology='other'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "other",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "'other'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=[]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": ["list"],
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'list'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology={}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": {},
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'dict'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=17",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": 17,
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "17"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": ["enum", "EnergyChartsBiddingZones", "DE_LU"],
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "<EnergyChartsBiddingZones.DE_LU: 'DE-LU'>"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology='separate_ac'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "separate_ac",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "separate_ac",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...le='site', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"separate_ac\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=None",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": null
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'NoneType' object is not iterable"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=[{}]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {}
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'dict' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=[3]",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": ["list", 3]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'int' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs='x'",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": "x"
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs={'a': 1}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": {
+        "a": 1
+       }
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'str' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": ["tuple"]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": ["tuple"]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topology='direct', inputs=()), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=5",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": 5
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'int' object is not iterable"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused inputs=HouseholdInput",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "'tuple' object has no attribute 'key'"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused keys 1 and True",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": 1,
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ],
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": true,
+          "branch": "b",
+          "role": "ev",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Duplicate measurement key or physical branch in household balance.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": 1,
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ],
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": true,
+            "branch": "b",
+            "role": "ev",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Duplicate measurement key or physical branch in household balance."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Duplicate measurement key or physical branch in household balance. [type=value_error, input_value=HouseholdSettings(topolog...role='ev', polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Duplicate measurement key or physical branch in household balance.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":1,\"branch\":\"main\",\"role\":\"site\",\"polarity\":1},{\"key\":true,\"branch\":\"b\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Duplicate measurement key or physical branch in household balance.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
    }

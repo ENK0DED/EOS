@@ -5,11 +5,11 @@ use std::sync::Arc;
 
 use eos_pydantic::schema::{Field, ModelClass, ModelValidatorFn, Type};
 use eos_pydantic::validate::FnError;
-use eos_pydantic::value::{Dict, ModelInstance, Value};
+use eos_pydantic::value::{Dict, ModelInstance, Value, py_eq};
 use eos_time::pystr;
 
 use crate::base::{schema_extra, settings_base_model, str_list};
-use crate::measurement::household::str_literal;
+use crate::measurement::household::{py_getattr, py_iter, str_literal};
 use crate::seams::RecordAttributes;
 
 /// `measurement.py:MeasurementChannelSettings`.
@@ -332,18 +332,24 @@ fn validate_channels(
             )));
         }
     }
-    if let Some(Value::Model(household)) = settings.get("household") {
-        let keys = keys(settings);
-        if let Some(Value::List(inputs)) = household.get("inputs") {
-            for item in inputs {
-                let Value::Model(item) = item else { continue };
-                let key = text(item, "key");
-                if !keys.iter().any(|known| known == key) {
-                    return Err(FnError::Value(format!(
-                        "Unknown household measurement key: {}",
-                        Value::from(key).repr()
-                    )));
-                }
+    // ```python
+    // if self.household is not None:
+    //     for item in self.household.inputs:
+    //         if item.key not in self.keys:
+    //             raise ValueError(f"Unknown household measurement key: {item.key!r}")
+    // ```
+    // With the values as they are: a household instance changed by assignment can hold
+    // inputs that are no models and keys of any type.
+    let household = settings.getattr("household").map_err(FnError::Other)?;
+    if !matches!(household, Value::None) {
+        let keys: Vec<Value> = keys(settings).into_iter().map(Value::Str).collect();
+        for item in py_iter(py_getattr(household, "inputs")?)? {
+            let key = py_getattr(&item, "key")?;
+            if !keys.iter().any(|known| py_eq(known, key)) {
+                return Err(FnError::Value(format!(
+                    "Unknown household measurement key: {}",
+                    key.try_repr().map_err(FnError::Other)?
+                )));
             }
         }
     }
