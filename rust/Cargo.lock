@@ -96,6 +96,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-cache"
+version = "0.0.0"
+dependencies = [
+ "eos-parity",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-commonsettings"
 version = "0.0.0"
 dependencies = [

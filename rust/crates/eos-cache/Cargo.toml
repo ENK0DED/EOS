@@ -1,0 +1,19 @@
+[package]
+name = "eos-cache"
+description = "The singleton registry (core/coreabc.py) and the caches (core/cache.py) of Akkudoktoreos-EOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# Exceptions, OSError texts, repr of str and float, date-times and durations.
+eos-time.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

@@ -1,0 +1,686 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/coreabc/singleton/run_singleton_script",
+ "function": "parity.targets.corecoreabc:run_singleton_script",
+ "description": "SingletonMixin: one instance per class, __init__ on every construction, the guard, reset_instance, arguments of a second construction, a subclass, a failing __init__ and object.__init__ with arguments.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "plain: twice the same object, reset, a new object",
+   "args": {
+    "ops": [
+     ["has", "Plain"],
+     [
+      "new",
+      "Plain",
+      []
+     ],
+     [
+      "new",
+      "Plain",
+      []
+     ],
+     ["has", "Plain"],
+     ["reset", "Plain"],
+     ["has", "Plain"],
+     ["reset", "Plain"],
+     [
+      "new",
+      "Plain",
+      []
+     ]
+    ]
+   },
+   "result": [
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": [
+      ["DEBUG", "Plain singleton instance has been reset."]
+     ]
+    },
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "plain: arguments reach object.__init__, the instance stays registered",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "Plain",
+      [1]
+     ],
+     ["has", "Plain"],
+     [
+      "new",
+      "Plain",
+      []
+     ],
+     [
+      "new",
+      "Plain",
+      [2]
+     ]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["TypeError", "object.__init__() takes exactly one argument (the instance to initialize)"],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "guarded: a second construction with other arguments",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "Guarded",
+      [1, 2]
+     ],
+     [
+      "new",
+      "Guarded",
+      [3]
+     ],
+     [
+      "new",
+      "Guarded",
+      []
+     ],
+     ["attributes", "Guarded"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": [1, 2]
+      }
+     },
+     "trace": [
+      [
+       "Guarded.__init__",
+       [1, 2]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": [1, 2]
+      }
+     },
+     "trace": [
+      [
+       "Guarded.__init__",
+       [3]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": [1, 2]
+      }
+     },
+     "trace": [
+      [
+       "Guarded.__init__",
+       []
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "_initialized": true,
+      "args": [1, 2]
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "subclass: an instance of its own",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "SubGuarded",
+      ["sub"]
+     ],
+     [
+      "new",
+      "Guarded",
+      ["base"]
+     ],
+     [
+      "new",
+      "SubGuarded",
+      []
+     ],
+     ["reset", "Guarded"],
+     ["has", "SubGuarded"],
+     [
+      "new",
+      "Guarded",
+      ["again"]
+     ],
+     [
+      "new",
+      "SubGuarded",
+      []
+     ]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": ["sub"]
+      }
+     },
+     "trace": [
+      [
+       "SubGuarded.__init__",
+       ["sub"]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1,
+      "attributes": {
+       "_initialized": true,
+       "args": ["base"]
+      }
+     },
+     "trace": [
+      [
+       "Guarded.__init__",
+       ["base"]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": ["sub"]
+      }
+     },
+     "trace": [
+      [
+       "SubGuarded.__init__",
+       []
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": [
+      ["DEBUG", "Guarded singleton instance has been reset."]
+     ]
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2,
+      "attributes": {
+       "_initialized": true,
+       "args": ["again"]
+      }
+     },
+     "trace": [
+      [
+       "Guarded.__init__",
+       ["again"]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "args": ["sub"]
+      }
+     },
+     "trace": [
+      [
+       "SubGuarded.__init__",
+       []
+      ]
+     ],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "unguarded: the body runs every time",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "Unguarded",
+      []
+     ],
+     [
+      "new",
+      "Unguarded",
+      []
+     ],
+     [
+      "new",
+      "Unguarded",
+      []
+     ],
+     ["reset", "Unguarded"],
+     [
+      "new",
+      "Unguarded",
+      []
+     ]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "body_runs": 1
+      }
+     },
+     "trace": [
+      ["Unguarded.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "body_runs": 2
+      }
+     },
+     "trace": [
+      ["Unguarded.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "body_runs": 3
+      }
+     },
+     "trace": [
+      ["Unguarded.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": [
+      ["DEBUG", "Unguarded singleton instance has been reset."]
+     ]
+    },
+    {
+     "result": {
+      "object": 1,
+      "attributes": {
+       "_initialized": true,
+       "body_runs": 1
+      }
+     },
+     "trace": [
+      ["Unguarded.__init__"]
+     ],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "storing: state set again after a failed super().__init__",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "Storing",
+      [1]
+     ],
+     ["attributes", "Storing"],
+     [
+      "new",
+      "Storing",
+      [2, 3]
+     ],
+     [
+      "new",
+      "Storing",
+      []
+     ],
+     [
+      "new",
+      "Storing",
+      [4]
+     ],
+     ["attributes", "Storing"]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["TypeError", "object.__init__() takes exactly one argument (the instance to initialize)"],
+     "trace": [
+      [
+       "Storing.__init__",
+       [1]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "store": [1]
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["TypeError", "object.__init__() takes exactly one argument (the instance to initialize)"],
+     "trace": [
+      [
+       "Storing.__init__",
+       [2, 3]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "store": []
+      }
+     },
+     "trace": [
+      [
+       "Storing.__init__",
+       []
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true,
+       "store": []
+      }
+     },
+     "trace": [
+      [
+       "Storing.__init__",
+       [4]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "_initialized": true,
+      "store": []
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "failing: registered, not initialized, initialized by the next construction",
+   "args": {
+    "ops": [
+     [
+      "new",
+      "Failing",
+      []
+     ],
+     ["has", "Failing"],
+     [
+      "new",
+      "Failing",
+      []
+     ],
+     ["fail", false],
+     [
+      "new",
+      "Failing",
+      []
+     ],
+     ["fail", true],
+     [
+      "new",
+      "Failing",
+      []
+     ],
+     ["reset", "Failing"],
+     [
+      "new",
+      "Failing",
+      []
+     ]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["ValueError", "Failing.__init__ failed"],
+     "trace": [
+      ["Failing.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "Failing.__init__ failed"],
+     "trace": [
+      ["Failing.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [
+      ["Failing.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0,
+      "attributes": {
+       "_initialized": true
+      }
+     },
+     "trace": [
+      ["Failing.__init__"]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": [
+      ["DEBUG", "Failing singleton instance has been reset."]
+     ]
+    },
+    {
+     "raises": ["ValueError", "Failing.__init__ failed"],
+     "trace": [
+      ["Failing.__init__"]
+     ],
+     "logs": []
+    }
+   ]
+  }
+ ]
+}

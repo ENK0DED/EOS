@@ -9898,3 +9898,72 @@ changed here):
   value and warns `PydanticSerializationUnexpectedValue` in Python; `eos_pydantic::serialize`
   writes the same value and warns nothing. `measurement/dump` holds that household; its
   dumps are compared, the warning is not recorded.
+## The singleton registry and the caches (`eos-cache`)
+
+`crates/eos-cache` ports `core/coreabc.py`, `core/cache.py` and `core/cachesettings.py`.
+The targets are `parity/targets/corecoreabc.py` (folder `core/coreabc`) and
+`parity/targets/corecache.py` (folder `core/cache`).
+
+### Design of the registry (for the crates that build on it)
+
+Python keeps its process state in module globals and class variables; the port keeps it
+in one value, `coreabc::Registry`, so that a test is a process of its own:
+
+- **`SingletonMixin`.** `Registry::singleton_new::<T>()` is `__new__`: under the lock it
+  returns the one `Arc<Instance<T>>` of the class `T` (a `T: Singleton`, keyed by its
+  `TypeId`: a subclass is another type and has its own instance) or makes a blank one
+  (`Singleton::blank`, what `object.__new__` gives). `Instance<T>` derefs to `T` and
+  carries the `_initialized` mark (`is_initialized`, `mark_initialized`).
+  `Instance::mixin_init(base)` is `SingletonMixin.__init__`: `base` (the `__init__` of
+  the next class of the MRO) runs only while the mark is not set. A class's own
+  `__init__` runs on every construction, as Python calls it every time: the class
+  writes its constructor as `singleton_new` followed by its body, guarded or not as in
+  the reference (`Database.__init__` is not guarded). `reset_instance::<T>()` drops the
+  entry and logs at DEBUG.
+- **The accessors.** `get_config`, `get_adapter`, `get_database`, `get_ems`,
+  `get_measurement`, `get_prediction` and `get_resource_registry` are
+  `Registry::get(Global::..., init)` and `Registry::get_config(ConfigInit)`; they return
+  a `Handle` (`Arc<dyn Any + Send + Sync>`), and `get_as::<T>` downcasts it. The crate
+  of a class registers its constructor (`Registry::register(Global, Factory)`, a
+  `Factory` is `Fn(&Registry) -> PyResult<Handle>`) and, for the configuration, its
+  singleton type (`register_config::<T>`), so that a call during `ConfigEOS()` finds
+  the instance in setup. No crate below depends on the crates above: they agree on the
+  type behind the handle. `ConfigEOS.documentation_mode()` and
+  `ConfigEOS._init_config_eos` are state of the registry (`set_documentation_mode`,
+  `init_config_eos`); `StartMixin.ems_start_datetime` calls a function the EMS crate
+  registers (`register_ems_start`).
+- **The current registry.** Free functions of the same names act on
+  `coreabc::current()`, the registry of the thread (`with_registry` sets it for a
+  closure); without one it is the registry of the process. Threads that share state
+  share an `Arc<Registry>`.
+- **Logging.** What the reference logs goes to the registry (`Registry::log`,
+  `take_logs`) as level and message; the cases record loguru's records the same way.
+
+### `coreabc.py`
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `SingletonMixin.__new__` | `Registry::singleton_new::<T>()` | One instance per class, also for a subclass of a singleton class (its own entry); a second construction returns the first object whatever its arguments. | `core/coreabc/singleton/run_singleton_script` "plain: ...", "subclass: an instance of its own" |
+| `SingletonMixin.__init__` | `Instance::mixin_init(base)` | Python calls `__init__` on every construction: a guarded `__init__` returns at once, an unguarded one (`Database.__init__`) runs its body every time. `_initialized` is set only after `super().__init__` returned. | "guarded: ...", "unguarded: the body runs every time" |
+| `object.__init__(*args)` | `object_init(has_arguments)` | Arguments that reach `object.__init__` raise `TypeError: object.__init__() takes exactly one argument (the instance to initialize)` after `__new__` registered the instance; it stays registered without `_initialized`, and the next construction initializes it. State set before `super().__init__` (`CacheFileStore._store`) is set again by every construction until one succeeds. | "plain: arguments reach object.__init__ ...", "storing: state set again after a failed super().__init__" |
+| an `__init__` that raises | the error of the constructor | The instance stays registered and uninitialized; a later construction runs `__init__` again. | "failing: registered, not initialized, ..." |
+| `reset_instance` | `Registry::reset_instance::<T>()` | Logs `DEBUG "<name> singleton instance has been reset."` only when there was an instance. | "plain: twice the same object, reset, a new object" |
+| `get_<x>(init=False)` | `Registry::get(global, false)` | `RuntimeError("<Name> access before init.")`: `Adapter`, `Config`, `Database`, `EMS`, `Measurement`, `Prediction`, `ResourceRegistry`; not in documentation mode, where the accessor creates the object. A constructor that raises leaves the global unset. | `core/coreabc/accessors/run_accessor_script` "before init, each accessor raises", "documentation mode creates without init", "a failing constructor leaves the global unset" |
+| `get_config(init={...})` | `ConfigInit::Dict` | An empty dict is false (`not init`); a dict replaces `ConfigEOS._init_config_eos` as a whole, before `ConfigEOS()` runs, also in documentation mode; once the configuration exists, a later dict changes nothing. | "config init dicts: ...", "config init dict without documentation mode" |
+| `get_config()` while `ConfigEOS()` runs | `register_config::<T>` | Returns the instance in setup once it has `_initialized`, else `RuntimeError("Config access before its settings are loaded.")`, whatever `init` is. A setup that raises after `_initialized` leaves the instance initialized and the global unset: the next `get_config(init=True)` returns it without running the setup again. | "the configuration in setup: before and after _initialized", "a constructor that fails during setup of the configuration" |
+| `singletons_init()` | `Registry::singletons_init` | Creates the missing globals in the order configuration, adapter, database, EMS, measurement, prediction, resource registry; a call from inside it returns at once; the first error stops it, the globals before it stay. | "singletons_init: the order and what exists", "singletons_init: a recursive call returns, a failure stops it" |
+| `StartMixin.ems_start_datetime` | `Registry::ems_start_datetime` | `get_ems()` without init first: `RuntimeError("EMS access before init.")`. | "mixins and ems_start_datetime" |
+
+Deliberate changes and the case that failed: an empty init dict taken as true; adapter and
+database swapped in `singletons_init`; `_initialized` set before `base` runs; documentation
+mode ignored; the init dict not stored; the configuration in setup returned before
+`_initialized`; no log line of `reset_instance` (each fails
+`core/coreabc/accessors/run_accessor_script` or `.../singleton/run_singleton_script`);
+the recursion guard of `singletons_init` dropped (the replay overflows its stack).
+
+Threads: `SingletonMixin._lock` guards the creation of an instance and its reset, as in
+Python; the accessors take no lock in Python, and two threads that create one global at
+once both run its constructor (each then stores its handle: the later one wins). The
+port keeps that. One thread per instance is a unit test (`threads_share_one_instance`).
+Not ported: `__init__` arguments other than the ones a crate's constructor takes (Rust
+types state the arguments; the `TypeError` of `object.__init__` is `object_init`).

@@ -1,0 +1,1405 @@
+{
+ "format": "eos-golden/3",
+ "case": "core/coreabc/accessors/run_accessor_script",
+ "function": "parity.targets.corecoreabc:run_accessor_script",
+ "description": "get_config, get_adapter, get_database, get_ems, get_measurement, get_prediction, get_resource_registry with their init arguments and errors, documentation mode, config_initialized, the configuration in setup, the mixins, ems_start_datetime and singletons_init, on stand-ins of the classes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "before init, each accessor raises",
+   "args": {
+    "ops": [
+     ["get", "adapter", false],
+     ["get", "config", false],
+     ["get", "database", false],
+     ["get", "ems", false],
+     ["get", "measurement", false],
+     ["get", "prediction", false],
+     ["get", "resource_registry", false],
+     ["get_default", "adapter"],
+     ["get_default", "config"],
+     ["get_default", "database"],
+     ["get_default", "ems"],
+     ["get_default", "measurement"],
+     ["get_default", "prediction"],
+     ["get_default", "resource_registry"],
+     ["config_initialized"]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["RuntimeError", "Adapter access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Config access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Database access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "EMS access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Measurement access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Prediction access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "ResourceRegistry access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Adapter access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Config access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Database access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "EMS access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Measurement access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Prediction access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "ResourceRegistry access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "init creates once, later calls without init return it",
+   "args": {
+    "ops": [
+     ["get", "adapter", true],
+     ["get", "adapter", false],
+     ["get", "adapter", true],
+     ["get", "config", true],
+     ["get", "config", false],
+     ["get", "config", true],
+     ["get", "database", true],
+     ["get", "database", false],
+     ["get", "database", true],
+     ["get", "ems", true],
+     ["get", "ems", false],
+     ["get", "ems", true],
+     ["get", "measurement", true],
+     ["get", "measurement", false],
+     ["get", "measurement", true],
+     ["get", "prediction", true],
+     ["get", "prediction", false],
+     ["get", "prediction", true],
+     ["get", "resource_registry", true],
+     ["get", "resource_registry", false],
+     ["get", "resource_registry", true],
+     ["config_initialized"]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInAdapter.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [
+      ["StandInDatabase.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [
+      ["StandInEms.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [
+      ["StandInMeasurement.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [
+      ["StandInPrediction.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [
+      ["StandInResourceRegistry.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "documentation mode creates without init",
+   "args": {
+    "ops": [
+     ["documentation_mode", true],
+     ["get", "adapter", false],
+     ["get", "config", false],
+     ["get", "database", false],
+     ["get", "ems", false],
+     ["get", "measurement", false],
+     ["get", "prediction", false],
+     ["get", "resource_registry", false],
+     ["documentation_mode", false],
+     ["config_initialized"]
+    ]
+   },
+   "result": [
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInAdapter.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [
+      ["StandInDatabase.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [
+      ["StandInEms.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [
+      ["StandInMeasurement.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [
+      ["StandInPrediction.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [
+      ["StandInResourceRegistry.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "config init dicts: an empty dict is false, a dict replaces _init_config_eos",
+   "args": {
+    "ops": [
+     [
+      "get",
+      "config",
+      {}
+     ],
+     ["init_config_eos"],
+     ["documentation_mode", true],
+     [
+      "plan",
+      "config",
+      [
+       ["init_config_eos"]
+      ]
+     ],
+     [
+      "get",
+      "config",
+      {
+       "with_env_settings": false,
+       "with_file_settings": true
+      }
+     ],
+     ["init_config_eos"],
+     [
+      "get",
+      "config",
+      {
+       "with_init_settings": false
+      }
+     ],
+     ["init_config_eos"]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["RuntimeError", "Config access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "with_init_settings": true,
+      "with_env_settings": true,
+      "with_dotenv_settings": true,
+      "with_file_settings": true,
+      "with_file_secret_settings": true
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInConfig.__init__", false],
+      [
+       "StandInConfig",
+       "init_config_eos",
+       {
+        "with_env_settings": false,
+        "with_file_settings": true
+       }
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "with_env_settings": false,
+      "with_file_settings": true
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "with_env_settings": false,
+      "with_file_settings": true
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "config init dict without documentation mode",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "config",
+      [
+       ["init_config_eos"]
+      ]
+     ],
+     [
+      "get",
+      "config",
+      {
+       "with_dotenv_settings": false
+      }
+     ],
+     ["init_config_eos"]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInConfig.__init__", false],
+      [
+       "StandInConfig",
+       "init_config_eos",
+       {
+        "with_dotenv_settings": false
+       }
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "with_dotenv_settings": false
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "the configuration in setup: before and after _initialized",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "config",
+      [
+       ["get", "config", true],
+       ["get", "config", false],
+       ["mark"],
+       ["get", "config", false],
+       ["get", "database", true]
+      ]
+     ],
+     [
+      "plan",
+      "database",
+      [
+       ["get", "config", false]
+      ]
+     ],
+     ["get", "config", true],
+     ["config_initialized"],
+     ["get", "database", false]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInConfig.__init__", false],
+      [
+       "StandInConfig",
+       "get",
+       "config",
+       ["RuntimeError", "Config access before its settings are loaded."]
+      ],
+      [
+       "StandInConfig",
+       "get",
+       "config",
+       ["RuntimeError", "Config access before its settings are loaded."]
+      ],
+      [
+       "StandInConfig",
+       "get",
+       "config",
+       ["object", 0]
+      ],
+      ["StandInDatabase.__init__", false],
+      [
+       "StandInDatabase",
+       "get",
+       "config",
+       ["object", 0]
+      ],
+      [
+       "StandInConfig",
+       "get",
+       "database",
+       ["object", 1]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "a failing constructor leaves the global unset",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "config",
+      [
+       ["raise"]
+      ]
+     ],
+     ["get", "config", true],
+     ["config_initialized"],
+     [
+      "plan",
+      "config",
+      []
+     ],
+     ["get", "config", true],
+     ["config_initialized"],
+     [
+      "plan",
+      "measurement",
+      [
+       ["raise"]
+      ]
+     ],
+     ["get", "measurement", true],
+     ["get", "measurement", false],
+     [
+      "plan",
+      "measurement",
+      []
+     ],
+     ["get", "measurement", true]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "StandInConfig failed"],
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "StandInMeasurement failed"],
+     "trace": [
+      ["StandInMeasurement.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Measurement access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInMeasurement.__init__", false]
+     ],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "a constructor that fails during setup of the configuration",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "config",
+      [
+       ["mark"],
+       ["raise"]
+      ]
+     ],
+     ["get", "config", true],
+     ["config_initialized"],
+     [
+      "plan",
+      "config",
+      []
+     ],
+     ["get", "config", true],
+     ["config_initialized"]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "StandInConfig failed"],
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": false,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInConfig.__init__", true]
+     ],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "accessors inside constructors",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "prediction",
+      [
+       ["get", "measurement", false],
+       ["get", "measurement", true],
+       ["get", "config", false]
+      ]
+     ],
+     [
+      "plan",
+      "measurement",
+      [
+       ["get", "prediction", false]
+      ]
+     ],
+     ["get", "prediction", true],
+     ["get", "measurement", false]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInPrediction.__init__", false],
+      [
+       "StandInPrediction",
+       "get",
+       "measurement",
+       ["RuntimeError", "Measurement access before init."]
+      ],
+      ["StandInMeasurement.__init__", false],
+      [
+       "StandInMeasurement",
+       "get",
+       "prediction",
+       ["RuntimeError", "Prediction access before init."]
+      ],
+      [
+       "StandInPrediction",
+       "get",
+       "measurement",
+       ["object", 0]
+      ],
+      [
+       "StandInPrediction",
+       "get",
+       "config",
+       ["RuntimeError", "Config access before init."]
+      ]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "mixins and ems_start_datetime",
+   "args": {
+    "ops": [
+     ["mixin", "config"],
+     ["mixin", "adapter"],
+     ["mixin", "measurement"],
+     ["mixin", "prediction"],
+     ["mixin", "ems"],
+     ["mixin", "database"],
+     ["ems_start_datetime"],
+     ["get", "adapter", true],
+     ["get", "config", true],
+     ["get", "database", true],
+     ["get", "ems", true],
+     ["get", "measurement", true],
+     ["get", "prediction", true],
+     ["get", "resource_registry", true],
+     ["mixin", "config"],
+     ["mixin", "adapter"],
+     ["mixin", "measurement"],
+     ["mixin", "prediction"],
+     ["mixin", "ems"],
+     ["mixin", "database"],
+     ["ems_start_datetime"]
+    ]
+   },
+   "result": [
+    {
+     "raises": ["RuntimeError", "Config access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Adapter access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Measurement access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Prediction access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "EMS access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Database access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "EMS access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInAdapter.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInConfig.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [
+      ["StandInDatabase.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [
+      ["StandInEms.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [
+      ["StandInMeasurement.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [
+      ["StandInPrediction.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [
+      ["StandInResourceRegistry.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": "2024-06-15T10:20:30.123456Z",
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "singletons_init: the order and what exists",
+   "args": {
+    "ops": [
+     ["get", "database", true],
+     ["get", "prediction", true],
+     ["singletons_init"],
+     ["config_initialized"],
+     ["singletons_init"],
+     ["get", "adapter", false],
+     ["get", "config", false],
+     ["get", "database", false],
+     ["get", "ems", false],
+     ["get", "measurement", false],
+     ["get", "prediction", false],
+     ["get", "resource_registry", false]
+    ]
+   },
+   "result": [
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [
+      ["StandInDatabase.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [
+      ["StandInPrediction.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [
+      ["StandInConfig.__init__", false],
+      ["StandInAdapter.__init__", false],
+      ["StandInEms.__init__", false],
+      ["StandInMeasurement.__init__", false],
+      ["StandInResourceRegistry.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": true,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  },
+  {
+   "label": "singletons_init: a recursive call returns, a failure stops it",
+   "args": {
+    "ops": [
+     [
+      "plan",
+      "config",
+      [
+       ["mark"]
+      ]
+     ],
+     [
+      "plan",
+      "adapter",
+      [
+       ["get", "ems", false],
+       ["singletons_init"]
+      ]
+     ],
+     [
+      "plan",
+      "database",
+      [
+       ["raise"]
+      ]
+     ],
+     ["singletons_init"],
+     ["get", "adapter", false],
+     ["get", "config", false],
+     ["get", "database", false],
+     ["get", "ems", false],
+     ["get", "measurement", false],
+     ["get", "prediction", false],
+     ["get", "resource_registry", false],
+     [
+      "plan",
+      "database",
+      []
+     ],
+     ["singletons_init"],
+     ["get", "adapter", false],
+     ["get", "config", false],
+     ["get", "database", false],
+     ["get", "ems", false],
+     ["get", "measurement", false],
+     ["get", "prediction", false],
+     ["get", "resource_registry", false]
+    ]
+   },
+   "result": [
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["ValueError", "StandInDatabase failed"],
+     "trace": [
+      ["StandInConfig.__init__", false],
+      ["StandInAdapter.__init__", false],
+      [
+       "StandInAdapter",
+       "get",
+       "ems",
+       ["RuntimeError", "EMS access before init."]
+      ],
+      ["StandInAdapter", "singletons_init"],
+      ["StandInDatabase.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Database access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "EMS access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Measurement access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "Prediction access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "raises": ["RuntimeError", "ResourceRegistry access before init."],
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": null,
+     "trace": [
+      ["StandInDatabase.__init__", false],
+      ["StandInEms.__init__", false],
+      ["StandInMeasurement.__init__", false],
+      ["StandInPrediction.__init__", false],
+      ["StandInResourceRegistry.__init__", false]
+     ],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 0
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 1
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 2
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 3
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 4
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 5
+     },
+     "trace": [],
+     "logs": []
+    },
+    {
+     "result": {
+      "object": 6
+     },
+     "trace": [],
+     "logs": []
+    }
+   ]
+  }
+ ]
+}

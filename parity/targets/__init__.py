@@ -246,6 +246,12 @@ TARGETS = {
             "akkudoktoreos.thermal.thermaldiagnostics: planning components and the dew point",
         ),
         Target(
+            "core_coreabc",
+            "core/coreabc",
+            "parity.targets.corecoreabc",
+            "akkudoktoreos.core.coreabc: singletons, accessors and mixins",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",
