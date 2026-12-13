@@ -407,6 +407,23 @@ def _method_case() -> Case:
         _at("2024-10-27T02:59:59.999999+02:00"),
     )
     call("int", UTC_CTX, "ties", "get_instructions_for_resource", 5)
+    # `_update_time_range` directly: on a plan without instructions it resets the bounds
+    # (valid_from to now, valid_until to None), a branch the public methods do not reach.
+    for plan in PLANS:
+        call("Berlin", BERLIN_CTX, plan, "_update_time_range")
+    bounded = {
+        **EMPTY,
+        "valid_from": "2024-06-15T00:00:00Z",
+        "valid_until": "2024-06-16T00:00:00Z",
+    }
+    for ctx, zone in ((UTC_CTX, "UTC"), (BERLIN_CTX, "Berlin")):
+        case.call(
+            f"empty with bounds _update_time_range {zone}",
+            ctx,
+            encode(bounded),
+            "_update_time_range",
+            [],
+        )
     return case
 
 

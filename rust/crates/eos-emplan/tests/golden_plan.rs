@@ -263,6 +263,7 @@ fn call_method(plan_value: &mut Value, method: &str, args: Vec<Value>) -> Result
     match method {
         "add_instruction" => plan::add_instruction(plan_value, arg()).map(|()| Value::None),
         "clear" => plan::clear(plan_value).map(|()| Value::None),
+        "_update_time_range" => plan::update_time_range(plan_value).map(|()| Value::None),
         "get_resources" => plan::get_resources(plan_value).map(Value::List),
         "get_active_instructions" => {
             let now = arg();

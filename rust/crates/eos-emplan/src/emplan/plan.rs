@@ -276,8 +276,14 @@ fn first_extreme(keys: &[f64], greatest: bool) -> Option<usize> {
 
 /// `EnergyManagementPlan._update_time_range`: `valid_from` is the earliest execution time,
 /// `valid_until` the latest end, `None` if an instruction is open-ended; an empty plan is
-/// valid from now.
-fn update_time_range(plan: &mut Value) -> PyResult<()> {
+/// valid from now, without end.
+///
+/// # Errors
+///
+/// `AttributeError` for an item that is no instruction, `ValueError` for a true value
+/// that iterates nothing, the `ValidationError` of an assignment, and the errors of
+/// `duration()` and of the date arithmetic.
+pub fn update_time_range(plan: &mut Value) -> PyResult<()> {
     if !instruction::truthy(&attribute(plan, "instructions")?) {
         assign(plan, "valid_from", objects::from_datetime(now_datetime()?))?;
         return assign(plan, "valid_until", Value::None);

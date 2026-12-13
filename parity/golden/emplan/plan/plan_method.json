@@ -40027,6 +40027,996 @@
      ]
     }
    }
+  },
+  {
+   "label": "day _update_time_range Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "id": "plan-2024-10-27",
+     "generated_at": "2024-10-26T23:55:00+02:00",
+     "valid_from": "2024-10-27T00:00:00+02:00",
+     "valid_until": "2024-10-27T23:00:00+01:00",
+     "comment": "Tagesplan",
+     "instructions": [
+      "list",
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-10-27T02:30:00+02:00",
+       "actuator_id": "inverter",
+       "operation_mode_id": "hold",
+       "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "heatpump",
+       "execution_time": "2024-10-27T01:00:00+02:00",
+       "operation_mode_id": "heat",
+       "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "type": "OMBCInstruction"
+      },
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-10-27T02:30:00+01:00",
+       "actuator_id": "inverter",
+       "operation_mode_id": "discharge",
+       "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "heatpump",
+       "execution_time": "2024-10-27T06:00:00+01:00",
+       "operation_mode_id": "idle",
+       "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "type": "OMBCInstruction"
+      },
+      {
+       "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
+       "execution_time": "2024-10-27T04:00:00+01:00",
+       "abnormal_condition": false,
+       "type": "DDBCInstruction",
+       "actuator_id": "heatpump",
+       "operation_mode_id": "boost",
+       "operation_mode_factor": 1
+      },
+      {
+       "id": "dishwasher@x",
+       "execution_time": "2024-10-27T03:00:00+01:00",
+       "abnormal_condition": false,
+       "type": "PPBCScheduleInstruction",
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "power_sequence_id": "seq-eco"
+      },
+      {
+       "id": "dishwasher@y",
+       "execution_time": "2024-10-27T05:00:00+01:00",
+       "abnormal_condition": true,
+       "type": "PPBCStartInterruptionInstruction",
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "power_sequence_id": "seq-eco"
+      },
+      {
+       "id": "dishwasher@z",
+       "execution_time": "2024-10-27T05:30:00+01:00",
+       "abnormal_condition": false,
+       "type": "PPBCEndInterruptionInstruction",
+       "power_profile_id": "dishwasher",
+       "sequence_container_id": "wash",
+       "power_sequence_id": "seq-eco"
+      },
+      {
+       "id": "battery1@00000000-0000-4000-8000-0000000000aa",
+       "execution_time": "2024-10-27T00:00:00+02:00",
+       "abnormal_condition": true,
+       "type": "PEBCInstruction",
+       "power_constraints_id": "pc-1",
+       "power_envelopes": [
+        "list",
+        {
+         "id": "env-l1",
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "power_envelope_elements": [
+          "list",
+          {
+           "duration": "PT15M",
+           "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+           "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+          },
+          {
+           "duration": "PT45M",
+           "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          }
+         ]
+        },
+        {
+         "id": "env-l2",
+         "commodity_quantity": "ELECTRIC.POWER.L2",
+         "power_envelope_elements": [
+          "list",
+          {
+           "duration": "P1D",
+           "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 10, 27, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 7200, "+02:00"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "hold",
+        "operation_mode_factor": {"$f64": "0000000000000000", "repr": "0.0"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000002",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "charge",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-000000000003",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 1, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction",
+        "operation_mode_id": "heat",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000004",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 2, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "discharge",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-000000000005",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 6, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction",
+        "operation_mode_id": "idle",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "DDBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-0000000000cc",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 4, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "DDBCInstruction",
+        "actuator_id": "heatpump",
+        "operation_mode_id": "boost",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["abnormal_condition", "actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "PPBCScheduleInstruction",
+       {
+        "id": "dishwasher@x",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 3, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "PPBCScheduleInstruction",
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "power_sequence_id": "seq-eco"
+       },
+       ["abnormal_condition", "execution_time", "id", "power_profile_id", "power_sequence_id", "sequence_container_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "PPBCStartInterruptionInstruction",
+       {
+        "id": "dishwasher@y",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 5, 0, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": true,
+        "type": "PPBCStartInterruptionInstruction",
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "power_sequence_id": "seq-eco"
+       },
+       ["abnormal_condition", "execution_time", "id", "power_profile_id", "power_sequence_id", "sequence_container_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "PPBCEndInterruptionInstruction",
+       {
+        "id": "dishwasher@z",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 5, 30, 0, 0],
+         0,
+         ["FixedTimezone", 3600, "+01:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "PPBCEndInterruptionInstruction",
+        "power_profile_id": "dishwasher",
+        "sequence_container_id": "wash",
+        "power_sequence_id": "seq-eco"
+       },
+       ["abnormal_condition", "execution_time", "id", "power_profile_id", "power_sequence_id", "sequence_container_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "PEBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-0000000000aa",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 0, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": true,
+        "type": "PEBCInstruction",
+        "power_constraints_id": "pc-1",
+        "power_envelopes": [
+         "list",
+         [
+          "model",
+          "PEBCPowerEnvelope",
+          {
+           "id": "env-l1",
+           "commodity_quantity": "ELECTRIC.POWER.L1",
+           "power_envelope_elements": [
+            "list",
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 0, 900, 0, 0, 0],
+              "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+              "lower_limit": {"$f64": "c0b0680000000000", "repr": "-4200.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ],
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 0, 2700, 0, 0, 0],
+              "upper_limit": {"$f64": "40a7710000000000", "repr": "3000.5"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ]
+           ]
+          },
+          ["commodity_quantity", "id", "power_envelope_elements"],
+          null
+         ],
+         [
+          "model",
+          "PEBCPowerEnvelope",
+          {
+           "id": "env-l2",
+           "commodity_quantity": "ELECTRIC.POWER.L2",
+           "power_envelope_elements": [
+            "list",
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 1, 0, 0, 0, 0],
+              "upper_limit": {"$f64": "3ff0000000000000", "repr": "1.0"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ]
+           ]
+          },
+          ["commodity_quantity", "id", "power_envelope_elements"],
+          null
+         ]
+        ]
+       },
+       ["abnormal_condition", "execution_time", "id", "power_constraints_id", "power_envelopes", "type"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "envelopes _update_time_range Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "id": "plan-envelopes",
+     "generated_at": "2024-10-26T12:00:00Z",
+     "instructions": [
+      "list",
+      {
+       "resource_id": "grid",
+       "execution_time": "2024-10-26T22:00:00Z",
+       "type": "PEBCInstruction",
+       "power_constraints_id": "pc-1",
+       "power_envelopes": [
+        "list",
+        {
+         "id": "env",
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "power_envelope_elements": [
+          "list",
+          {
+           "duration": "PT4H",
+           "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          },
+          {
+           "duration": "PT2H",
+           "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "resource_id": "grid2",
+       "execution_time": "2024-10-26T12:00:00+02:00",
+       "type": "PEBCInstruction",
+       "power_constraints_id": "pc-1",
+       "power_envelopes": [
+        "list",
+        {
+         "id": "env",
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "power_envelope_elements": [
+          "list",
+          {
+           "duration": "P1D",
+           "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "resource_id": "grid",
+       "execution_time": "2024-10-27T01:00:00Z",
+       "type": "PEBCInstruction",
+       "power_constraints_id": "pc-1",
+       "power_envelopes": [
+        "list",
+        {
+         "id": "env",
+         "commodity_quantity": "ELECTRIC.POWER.L1",
+         "power_envelope_elements": [
+          "list",
+          {
+           "duration": "PT30M",
+           "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+           "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 10, 26, 12, 0, 0, 0],
+      0,
+      ["FixedTimezone", 7200, "+02:00"]
+     ],
+     "valid_until": [
+      "datetime",
+      "pydantic",
+      [2024, 10, 27, 12, 0, 0, 0],
+      0,
+      ["FixedTimezone", 7200, "+02:00"]
+     ],
+     "instructions": [
+      "list",
+      [
+       "model",
+       "PEBCInstruction",
+       {
+        "id": "grid@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 26, 22, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "PEBCInstruction",
+        "power_constraints_id": "pc-1",
+        "power_envelopes": [
+         "list",
+         [
+          "model",
+          "PEBCPowerEnvelope",
+          {
+           "id": "env",
+           "commodity_quantity": "ELECTRIC.POWER.L1",
+           "power_envelope_elements": [
+            "list",
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 0, 14400, 0, 0, 0],
+              "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ],
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 0, 7200, 0, 0, 0],
+              "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ]
+           ]
+          },
+          ["commodity_quantity", "id", "power_envelope_elements"],
+          null
+         ]
+        ]
+       },
+       ["execution_time", "id", "power_constraints_id", "power_envelopes", "type"],
+       null
+      ],
+      [
+       "model",
+       "PEBCInstruction",
+       {
+        "id": "grid2@00000000-0000-4000-8000-000000000002",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 26, 12, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "PEBCInstruction",
+        "power_constraints_id": "pc-1",
+        "power_envelopes": [
+         "list",
+         [
+          "model",
+          "PEBCPowerEnvelope",
+          {
+           "id": "env",
+           "commodity_quantity": "ELECTRIC.POWER.L1",
+           "power_envelope_elements": [
+            "list",
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 1, 0, 0, 0, 0],
+              "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ]
+           ]
+          },
+          ["commodity_quantity", "id", "power_envelope_elements"],
+          null
+         ]
+        ]
+       },
+       ["execution_time", "id", "power_constraints_id", "power_envelopes", "type"],
+       null
+      ],
+      [
+       "model",
+       "PEBCInstruction",
+       {
+        "id": "grid@00000000-0000-4000-8000-000000000003",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 10, 27, 1, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "PEBCInstruction",
+        "power_constraints_id": "pc-1",
+        "power_envelopes": [
+         "list",
+         [
+          "model",
+          "PEBCPowerEnvelope",
+          {
+           "id": "env",
+           "commodity_quantity": "ELECTRIC.POWER.L1",
+           "power_envelope_elements": [
+            "list",
+            [
+             "model",
+             "PEBCPowerEnvelopeElement",
+             {
+              "duration": ["duration", "pydantic", 0, 1800, 0, 0, 0],
+              "upper_limit": {"$f64": "40b0680000000000", "repr": "4200.0"},
+              "lower_limit": {"$f64": "0000000000000000", "repr": "0.0"}
+             },
+             ["duration", "lower_limit", "upper_limit"],
+             null
+            ]
+           ]
+          },
+          ["commodity_quantity", "id", "power_envelope_elements"],
+          null
+         ]
+        ]
+       },
+       ["execution_time", "id", "power_constraints_id", "power_envelopes", "type"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "ties _update_time_range Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "id": "plan-ties",
+     "generated_at": "2024-06-15T00:00:00Z",
+     "instructions": [
+      "list",
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-06-15T12:00:00+02:00",
+       "actuator_id": "inverter",
+       "operation_mode_id": "a",
+       "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-06-15T10:00:00Z",
+       "actuator_id": "inverter",
+       "operation_mode_id": "b",
+       "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "heatpump",
+       "execution_time": "2024-06-15T12:00:00+02:00",
+       "operation_mode_id": "c",
+       "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "type": "OMBCInstruction"
+      },
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-06-15T08:00:00Z",
+       "actuator_id": "inverter",
+       "operation_mode_id": "d",
+       "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
+       "type": "FRBCInstruction"
+      },
+      {
+       "resource_id": "battery1",
+       "execution_time": "2024-06-15T08:00:00Z",
+       "actuator_id": "inverter",
+       "operation_mode_id": "e",
+       "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
+       "type": "FRBCInstruction",
+       "id": "battery1"
+      },
+      {
+       "resource_id": null,
+       "execution_time": "2024-06-15T07:00:00Z",
+       "actuator_id": "inverter",
+       "operation_mode_id": "f",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "type": "FRBCInstruction",
+       "id": null
+      }
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 7, 0, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": [
+      "list",
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000001",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "a",
+        "operation_mode_factor": {"$f64": "3fb999999999999a", "repr": "0.1"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000002",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 10, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "b",
+        "operation_mode_factor": {"$f64": "3fc999999999999a", "repr": "0.2"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "OMBCInstruction",
+       {
+        "id": "heatpump@00000000-0000-4000-8000-000000000003",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 12, 0, 0, 0],
+         0,
+         ["FixedTimezone", 7200, "+02:00"]
+        ],
+        "abnormal_condition": false,
+        "type": "OMBCInstruction",
+        "operation_mode_id": "c",
+        "operation_mode_factor": {"$f64": "3ff0000000000000", "repr": "1.0"}
+       },
+       ["execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1@00000000-0000-4000-8000-000000000004",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 8, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "d",
+        "operation_mode_factor": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": "battery1",
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 8, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "e",
+        "operation_mode_factor": {"$f64": "3fd999999999999a", "repr": "0.4"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ],
+      [
+       "model",
+       "FRBCInstruction",
+       {
+        "id": null,
+        "execution_time": [
+         "datetime",
+         "pydantic",
+         [2024, 6, 15, 7, 0, 0, 0],
+         0,
+         ["Timezone", "UTC"]
+        ],
+        "abnormal_condition": false,
+        "type": "FRBCInstruction",
+        "actuator_id": "inverter",
+        "operation_mode_id": "f",
+        "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "peak_shaving_threshold_w": null
+       },
+       ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+       null
+      ]
+     ]
+    }
+   }
+  },
+  {
+   "label": "empty _update_time_range Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "id": "plan-empty",
+     "generated_at": "2024-06-15T00:00:00Z",
+     "instructions": ["list"]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 20, 30, 123456],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "valid_until": null,
+     "instructions": ["list"]
+    }
+   }
+  },
+  {
+   "label": "empty with bounds _update_time_range UTC",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "plan-empty",
+     "generated_at": "2024-06-15T00:00:00Z",
+     "instructions": ["list"],
+     "valid_from": "2024-06-15T00:00:00Z",
+     "valid_until": "2024-06-16T00:00:00Z"
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 10, 20, 30, 123456],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "valid_until": null,
+     "instructions": ["list"]
+    }
+   }
+  },
+  {
+   "label": "empty with bounds _update_time_range Berlin",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456,
+     "tz": "Europe/Berlin"
+    },
+    "data": {
+     "id": "plan-empty",
+     "generated_at": "2024-06-15T00:00:00Z",
+     "instructions": ["list"],
+     "valid_from": "2024-06-15T00:00:00Z",
+     "valid_until": "2024-06-16T00:00:00Z"
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "result": null,
+    "state": {
+     "valid_from": [
+      "datetime",
+      "pydantic",
+      [2024, 6, 15, 12, 20, 30, 123456],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "valid_until": null,
+     "instructions": ["list"]
+    }
+   }
   }
  ]
 }
