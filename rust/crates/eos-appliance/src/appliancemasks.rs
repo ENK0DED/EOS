@@ -23,7 +23,7 @@ use eos_time::timedelta::Num;
 use eos_timewindow::configabc::{AsWindow, DayOfWeek, TimeWindow};
 
 use crate::Result;
-use crate::pynum::{Int, Mask};
+use crate::pynum::{Int, Mask, reserve};
 
 /// `SECOND`: microseconds of a second.
 pub const SECOND: i64 = 1_000_000;
@@ -323,7 +323,8 @@ impl OrderMasks {
             None => None,
             Some(windows) => Some(Self::openings(windows, day)?),
         };
-        let mut cycles = Vec::with_capacity(self.cycles.len());
+        let mut cycles = Vec::new();
+        reserve(&mut cycles, self.cycles.len(), "the openings of each cycle")?;
         for windows in &self.cycles {
             cycles.push(Self::openings(windows, day)?);
         }
@@ -333,20 +334,20 @@ impl OrderMasks {
     }
 
     /// `_mask(openings, start, run)`: the cycles whose windows let the run start.
-    fn mask(&self, openings: &DayOpenings, start: &Int, run: &Int) -> Mask {
+    fn mask(&self, openings: &DayOpenings, start: &Int, run: &Int) -> Result<Mask> {
         if let Some(shared) = &openings.shared
             && !allows(shared, start, run, false)
         {
-            return Mask::zero();
+            return Ok(Mask::zero());
         }
         let mut mask = Mask::zero();
         for (cycle, (intervals, windows)) in (0_u64..).zip(openings.cycles.iter().zip(&self.cycles))
         {
             if windows.is_empty() || allows(intervals, start, run, true) {
-                mask.set(cycle);
+                mask.set(cycle)?;
             }
         }
-        mask
+        Ok(mask)
     }
 
     /// `_stretches(first, step, count, run)`: the first index and the mask of each stretch
@@ -409,7 +410,8 @@ impl OrderMasks {
             }
         }
         let starts: Vec<Int> = indexes.into_iter().collect();
-        let mut masks = Vec::with_capacity(starts.len());
+        let mut masks = Vec::new();
+        reserve(&mut masks, starts.len(), "the masks of the starts")?;
         for index in &starts {
             let moment = origin.add(&index.mul(step));
             // `days[bisect_right(midnights, moment) - 1]`: before the first midnight the
@@ -419,7 +421,7 @@ impl OrderMasks {
                 Some(i) => &days[i],
                 None => &days[days.len() - 1],
             };
-            masks.push(self.mask(openings, &moment, run));
+            masks.push(self.mask(openings, &moment, run)?);
         }
         Ok((starts, masks))
     }
@@ -461,7 +463,7 @@ impl OrderMasks {
         let openings = self.day(&us(&day)?, &day)?;
         let begin = us(start)?;
         let run = Int::round_f64(seconds * 1e6)?;
-        Ok(self.mask(&openings, &begin, &run))
+        self.mask(&openings, &begin, &run)
     }
 
     /// `of_samples(midnight, now, step)`: the masks of the runs that started at `midnight`

@@ -20,7 +20,7 @@ use eos_time::pystr;
 
 #[cfg(doc)]
 use crate::pynum::list_of_shift;
-use crate::pynum::{Int, Mask};
+use crate::pynum::{Int, Mask, reserve};
 
 /// `MAX_EXACT_CYCLES`: above this many cycles of an appliance per day the strict rule
 /// applies.
@@ -144,8 +144,12 @@ pub fn safe_choices(
 ) -> Result<Vec<bool>, PyError> {
     // `size = 1 << num_orders`, then `[0] * size`.
     let size = crate::pynum::list_of_shift(&Int::from(num_orders))?;
+    // `[0] * size`: up to MEMORY_BOUND bytes, which this machine may not give.
     #[allow(clippy::cast_possible_truncation)]
-    let mut spare = vec![0_i64; size as usize];
+    let size_items = size as usize;
+    let mut spare = Vec::new();
+    reserve(&mut spare, size_items, "[0] * (1 << num_orders)")?;
+    spare.resize(size_items, 0_i64);
     // `[...] * min(unknown, num_orders)` in the first pass (`size` is at least 1, and
     // nothing before it in the pass raises): none for a count below 1, `OverflowError`
     // below `-2**63`.

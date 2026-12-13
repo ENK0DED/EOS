@@ -455,6 +455,55 @@ fn allocation(bytes: u128, what: impl FnOnce() -> String) -> Result<(), PyError>
     Ok(())
 }
 
+/// The typed `MemoryError` of a list or mask below [`MEMORY_BOUND`] bytes that this machine
+/// gives the port no memory for: whether the reference gets it depends on the memory of its
+/// machine too.
+pub(crate) fn no_memory(what: &str) -> PyError {
+    PyError::new(
+        Kind::MemoryError,
+        format!(
+            "{what}: this machine gives the port no memory for it (whether the reference gets \
+             it depends on the memory of its machine)"
+        ),
+    )
+}
+
+/// `items.push(item)`, or the typed `MemoryError` of [`no_memory`] where the allocator
+/// refuses the growth (the capacity grows as `push` grows it).
+///
+/// # Errors
+///
+/// As described.
+pub(crate) fn push<T>(items: &mut Vec<T>, item: T, what: &str) -> Result<(), PyError> {
+    items.try_reserve(1).map_err(|_| no_memory(what))?;
+    items.push(item);
+    Ok(())
+}
+
+/// Room for `additional` more items, or the typed `MemoryError` of [`no_memory`].
+///
+/// # Errors
+///
+/// As described.
+pub(crate) fn reserve<T>(items: &mut Vec<T>, additional: usize, what: &str) -> Result<(), PyError> {
+    items
+        .try_reserve_exact(additional)
+        .map_err(|_| no_memory(what))
+}
+
+/// A copy of `items` in memory the allocator may refuse, with the typed `MemoryError` of
+/// [`no_memory`].
+///
+/// # Errors
+///
+/// As described.
+pub(crate) fn copy<T: Clone>(items: &[T], what: &str) -> Result<Vec<T>, PyError> {
+    let mut kept = Vec::new();
+    reserve(&mut kept, items.len(), what)?;
+    kept.extend_from_slice(items);
+    Ok(kept)
+}
+
 /// Checks `[x] * n` of a list of one item: the `OverflowError` of a count beyond
 /// `Py_ssize_t` at either end (below `-2**63` too), CPython's `MemoryError` with empty text for more than `PY_SSIZE_T_MAX`
 /// bytes, and the check `allocation` of the 8 bytes of a reference per item. Returns the count,
@@ -547,9 +596,7 @@ impl Mask {
     fn one_at(n: u64) -> Result<Self, PyError> {
         let word = usize::try_from(n / 64).map_err(|_| PyError::new(Kind::MemoryError, ""))?;
         let mut words = Vec::new();
-        words
-            .try_reserve_exact(word + 1)
-            .map_err(|_| PyError::new(Kind::MemoryError, ""))?;
+        reserve(&mut words, word + 1, "an int of one bit")?;
         words.resize(word, 0);
         words.push(1 << (n % 64));
         Ok(Self { words })
@@ -595,9 +642,8 @@ impl Mask {
         #[allow(clippy::cast_possible_truncation)]
         let word = (bit / 64) as usize;
         if self.words.len() <= word {
-            self.words
-                .try_reserve(word + 1 - self.words.len())
-                .map_err(|_| PyError::new(Kind::MemoryError, ""))?;
+            let more = word + 1 - self.words.len();
+            reserve(&mut self.words, more, "the bits of an int")?;
             self.words.resize(word + 1, 0);
         }
         self.words[word] |= 1 << (bit % 64);
@@ -605,14 +651,17 @@ impl Mask {
     }
 
     /// Sets bit `n` (`x |= 1 << n` for a bit of a cycle the port holds the windows of).
-    pub(crate) fn set(&mut self, n: u64) {
+    pub(crate) fn set(&mut self, n: u64) -> Result<(), PyError> {
         // A bit of a cycle: below the length of a Vec, so the word index fits usize.
         #[allow(clippy::cast_possible_truncation)]
         let word = (n / 64) as usize;
         if self.words.len() <= word {
+            let more = word + 1 - self.words.len();
+            reserve(&mut self.words, more, "the bits of an int")?;
             self.words.resize(word + 1, 0);
         }
         self.words[word] |= 1 << (n % 64);
+        Ok(())
     }
 
     /// `x.bit_count()`.

@@ -27,7 +27,7 @@ use eos_timewindow::configabc::{TimeWindow, ValueTimeWindow};
 
 use crate::appliancehistory::{OpenOrders, exact_rule_applies, safe_choices, touched_orders};
 use crate::appliancemasks::{OrderMasks, check_day, check_moment, check_span, opens_on, shift};
-use crate::pynum::{Int, Mask};
+use crate::pynum::{Int, Mask, copy, push, reserve};
 
 /// `STALE_RUN_FACTOR`: a run in progress whose start is more than this many run durations
 /// ago is taken as a stale report.
@@ -727,7 +727,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
                     .into_iter()
                     .cloned()
                     .collect();
-                cycles.push(windows);
+                push(&mut cycles, windows, "the windows of each cycle")?;
                 cycle = cycle.add(&Int::from(1_i64));
             }
             let mut masks = OrderMasks::new(shared, &cycles, run_seconds)?;
@@ -1400,26 +1400,27 @@ type ByDate<T> = Vec<(Date, T)>;
 /// The start slots of each cycle, in the order of the first insertion of a cycle.
 type CycleSlots = Vec<(Int, Vec<i64>)>;
 
-fn entry<'v, T: Default>(map: &'v mut ByDate<T>, date: &Date) -> &'v mut T {
+fn entry<'v, T: Default>(map: &'v mut ByDate<T>, date: &Date) -> Result<&'v mut T> {
     let index = match map.iter().position(|(d, _)| same_date(d, date)) {
         Some(index) => index,
         None => {
-            map.push((*date, T::default()));
+            push(map, (*date, T::default()), "a dict by date")?;
             map.len() - 1
         }
     };
-    &mut map[index].1
+    Ok(&mut map[index].1)
 }
 
-fn cycle_entry<'m>(map: &'m mut CycleSlots, cycle: &Int) -> &'m mut Vec<i64> {
+/// `map.setdefault(cycle, []).append(slot)`.
+fn add_cycle_slot(map: &mut CycleSlots, cycle: &Int, slot: i64) -> Result<()> {
     let index = match map.iter().position(|(c, _)| c == cycle) {
         Some(index) => index,
         None => {
-            map.push((cycle.clone(), Vec::new()));
+            push(map, (cycle.clone(), Vec::new()), "the start slots by cycle")?;
             map.len() - 1
         }
     };
-    &mut map[index].1
+    Ok(push(&mut map[index].1, slot, "the start slots of a cycle")?)
 }
 
 /// `slot0.add(seconds=slot * slot_seconds).date()`.
@@ -1454,13 +1455,15 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
             return Err(too_many_cycles(&model.num_cycles));
         }
         let total = model.total_slots;
-        allowed_by_cycle.push(model.allowed_start_slots(
-            slot0,
-            &earliest_slot,
-            total,
-            Some(&cycle),
-        )?);
-        relaxed_by_cycle.push(model.deadline_relaxed);
+        let allowed = model.allowed_start_slots(slot0, &earliest_slot, total, Some(&cycle))?;
+        // Kept in memory the allocator may refuse; the list of the call is given back.
+        let kept = copy(&allowed, "the start slots of a cycle")?;
+        push(&mut allowed_by_cycle, kept, "the start slots of each cycle")?;
+        push(
+            &mut relaxed_by_cycle,
+            model.deadline_relaxed,
+            "the deadline of each cycle",
+        )?;
         cycle = cycle.add(&Int::from(1_i64));
     }
     if allow_missing {
@@ -1471,7 +1474,8 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
         for (cycle, allowed) in allowed_by_cycle.iter().enumerate() {
             let cycle = Int::from(cycle);
             if cycle >= completed {
-                groups.push((None, cycle, allowed.clone()));
+                let allowed = copy(allowed, "the start slots of a cycle")?;
+                push(&mut groups, (None, cycle, allowed), "the runs of the plan")?;
             }
         }
     } else {
@@ -1483,7 +1487,7 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
                 if same_date(&date, &first_date) && cycle < completed {
                     continue;
                 }
-                cycle_entry(entry(&mut by_date, &date), &cycle).push(slot);
+                add_cycle_slot(entry(&mut by_date, &date)?, &cycle, slot)?;
             }
         }
         let mut sorted: Vec<&(Date, CycleSlots)> = by_date.iter().collect();
@@ -1492,19 +1496,31 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
             let mut cycles: Vec<&(Int, Vec<i64>)> = cycle_slots.iter().collect();
             cycles.sort_by(|(a, _), (b, _)| a.cmp(b));
             for (cycle, allowed) in cycles {
-                groups.push((Some(*date), cycle.clone(), allowed.clone()));
+                let allowed = copy(allowed, "the start slots of a cycle")?;
+                push(
+                    &mut groups,
+                    (Some(*date), cycle.clone(), allowed),
+                    "the runs of the plan",
+                )?;
             }
         }
         // A partially elapsed first day may have no feasible remaining run; later complete
         // days must keep all configured cycles.
         for (date, cycle_slots) in &by_date {
-            // Every cycle was given its start slots above.
-            let expected: BTreeSet<Int> = (0..allowed_by_cycle.len())
-                .map(Int::from)
-                .filter(|c| !same_date(date, &first_date) || *c >= completed)
-                .collect();
-            let present: BTreeSet<Int> = cycle_slots.iter().map(|(c, _)| c.clone()).collect();
-            if present != expected {
+            // `set(cycle_slots) != expected`, the cycles from 0 to `num_cycles` (each was
+            // given its start slots above), without those below `completed` on the first
+            // day. The keys of `cycle_slots` are distinct cycles of that range, so the sets
+            // are equal exactly if every key is expected and there are as many keys as
+            // expected cycles: counted, without a set of `num_cycles` items.
+            let cycles = Int::from(allowed_by_cycle.len());
+            let first_day = same_date(date, &first_date);
+            let expected = if first_day {
+                cycles.sub(&completed.clone().max(Int::zero()).min(cycles.clone()))
+            } else {
+                cycles
+            };
+            let unexpected = first_day && cycle_slots.iter().any(|(c, _)| *c < completed);
+            if unexpected || Int::from(cycle_slots.len()) != expected {
                 return Err(Error::DoesNotFit(format!(
                     "Home appliance '{}' has no complete cycle schedule on {}.",
                     model.device_id,
@@ -1513,7 +1529,8 @@ pub fn plan_appliance<'a, S: ApplianceSettings + ?Sized>(
             }
         }
     }
-    let mut runs = Vec::with_capacity(groups.len());
+    let mut runs = Vec::new();
+    reserve(&mut runs, groups.len(), "the runs of the plan")?;
     for (date, cycle, allowed) in groups {
         if allowed.is_empty() {
             return Err(Error::DoesNotFit(format!(
@@ -1574,15 +1591,16 @@ fn plan_open_orders<'a, S: ApplianceSettings + ?Sized>(
             } else {
                 slot_date(slot0, slot, model.slot_seconds)?
             };
-            entry(&mut slots, &date).push(slot);
+            push(entry(&mut slots, &date)?, slot, "the start slots of a day")?;
         }
         for (date, starts) in slots {
-            entry(&mut by_date, &date).push(ApplianceRun {
+            let run = ApplianceRun {
                 cycle: cycle.clone(),
                 date: if once { None } else { Some(date) },
                 allowed_starts: starts,
                 deadline_relaxed: relaxed,
-            });
+            };
+            push(entry(&mut by_date, &date)?, run, "the runs of a day")?;
         }
     }
     let now = model.planning_time.clone().unwrap_or_else(|| slot0.clone());
@@ -1718,7 +1736,7 @@ pub fn choose_orders(
             }
             let ordered = fitting_order(&option, separation, earliest)?;
             if !ordered.is_empty() {
-                options.push(ordered);
+                push(&mut options, ordered, "the options of the exact rule")?;
             }
         }
         // `min(options, key=sorted last starts)`: the first of equal keys.
@@ -1992,14 +2010,14 @@ fn estimate_daily_load_within<S: ApplianceSettings + ?Sized>(
                 if same_date(&date, &first_date) && !may_run_today(item, &cycle, &first_date)? {
                     continue;
                 }
-                let day = entry(&mut by_date, &date);
+                let day = entry(&mut by_date, &date)?;
                 if !day.iter().any(|(c, _)| *c == cycle) {
                     if kept == cycle_bound {
                         return Err(too_many_cycles(&appliance.num_cycles));
                     }
                     kept += 1;
                 }
-                cycle_entry(day, &cycle).push(slot);
+                add_cycle_slot(day, &cycle, slot)?;
             }
             cycle = cycle.add(&Int::from(1_i64));
         }
