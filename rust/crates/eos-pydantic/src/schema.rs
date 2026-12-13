@@ -2318,15 +2318,17 @@ fn general_parts(meta: &Meta) -> Option<Vec<Meta>> {
     else {
         return None;
     };
+    // The order of the attributes of `_PydanticGeneralMetadata` (`strip_whitespace` before
+    // `pattern` in `StringConstraints.__iter__`): after a validator each is a chain step.
     let parts = [
-        pattern.clone().map(|p| Meta::General {
-            pattern: Some(p),
-            strip_whitespace: None,
-            allow_inf_nan: None,
-        }),
         strip_whitespace.map(|s| Meta::General {
             pattern: None,
             strip_whitespace: Some(s),
+            allow_inf_nan: None,
+        }),
+        pattern.clone().map(|p| Meta::General {
+            pattern: Some(p),
+            strip_whitespace: None,
             allow_inf_nan: None,
         }),
         allow_inf_nan.map(|a| Meta::General {

@@ -4678,7 +4678,12 @@ that was made to the port, and the first call that then failed.
   as `FieldInfo.metadata` shows them. Cases `pydantic/features/metadata/validate` (a
   `Field(...)` constraint applied after the outer item fails call 0; the fields of
   `AnnotatedFieldInfo`), `annotated_reprs`, `describe` (`AnnotatedFieldInfo`), `dump`,
-  `declared` and `direct` (the identity of a reused `Field(ge=1)`).
+  `declared` and `direct` (the identity of a reused `Field(ge=1)`). After a validator the
+  general constraints of one item are chain steps in the order of the attributes of
+  `_PydanticGeneralMetadata`: `strip_whitespace` before `pattern`, so
+  `Annotated[str, AfterValidator(f), StringConstraints(strip_whitespace=True,
+  pattern="^a")]` gives `'ab'` for `" ab"` (`GroupedAfterValidator` of
+  `metadata/validate`, pattern first fails call 180).
 - **Numeric bounds at declaration and in `_validators.py`**: an int schema takes a bound
   by lax int validation (`gt="1"`, `ge=" 2_0 "` and `gt=1.0` are ints; `gt=1.5`, a float
   beyond `i64` such as `1e30` and `"x"` raise the `SchemaError` "must be coercible to an
@@ -5098,8 +5103,10 @@ that was made to the port, and the first call that then failed.
 - `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in: `git grep -nE
   'ser_json_bytes|class \w+\(.*float.*\)' src/akkudoktoreos` finds neither.
 - `to_lower` and `to_upper` of `StringConstraints` (`git grep -nE 'to_lower|to_upper'
-  src/akkudoktoreos` finds nothing; the one `StringConstraints` of EOS,
-  `devices/heatpump.py:26`, sets `strict`, `min_length` and `strip_whitespace`).
+  src/akkudoktoreos` finds nothing). The two `StringConstraints` of EOS outside
+  `server/dash` are `devices/heatpump.py:26` (`strict`, `min_length` and
+  `strip_whitespace`) and `thermal/thermalmodels.py:36–38` (`strict` and `min_length`,
+  followed by `AfterValidator(_require_nonblank)`).
 - Whether a validator function takes `info`, its `__qualname__` beyond the declared name
   and whether it is a method: pydantic writes them only into the function dict of a
   `PydanticInvalidForJsonSchema`, which only a plain validator raises. EOS declares no

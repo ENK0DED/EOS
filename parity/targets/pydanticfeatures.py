@@ -1491,6 +1491,28 @@ class AnnotatedReprs(BaseModel):
     field_factory: Optional[Annotated[list[int], Field(default_factory=list)]] = None
 
 
+def _same_text(value: str) -> str:
+    """Return ``value``: an after validator that changes nothing."""
+    return value
+
+
+class GroupedAfterValidator(BaseModel):
+    """``StringConstraints`` after a validator.
+
+    Each general constraint is a chain step, in the order of ``_PydanticGeneralMetadata``
+    (``strip_whitespace`` before ``pattern``).
+    """
+
+    x: Annotated[
+        str, AfterValidator(_same_text), StringConstraints(strip_whitespace=True, pattern="^a")
+    ] = ""
+    y: Annotated[
+        str,
+        AfterValidator(_same_text),
+        StringConstraints(strip_whitespace=True, pattern="^a", min_length=3, max_length=4),
+    ] = ""
+
+
 class AnnotatedFieldInfo(BaseModel):
     """``Field(...)`` in the top-level ``Annotated`` of a field.
 
@@ -1529,7 +1551,7 @@ MODELS: dict[str, type[BaseModel]] = {
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
-        MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo,
+        MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo, GroupedAfterValidator,
     )
 }  # fmt: skip
 
@@ -3914,8 +3936,14 @@ def record() -> list[Case]:
         ("ta=2", {"ta": 2}), ("n=0", {"n": 0}), ("n=None", {"n": None}),
         ("pet=dog", {"pet": {"kind": "dog"}}), ("pet=bird", {"pet": {"kind": "bird"}}),
     ]  # fmt: skip
+    grouped_inputs: list[tuple[str, Any]] = [
+        ("x=' ab'", {"x": " ab"}), ("x='ab '", {"x": "ab "}), ("x=' ba'", {"x": " ba"}),
+        ("y=' ab'", {"y": " ab"}), ("y='  abcd  '", {"y": "  abcd  "}), ("y='ab'", {"y": "ab"}),
+        ("y=' ba '", {"y": " ba "}),
+    ]  # fmt: skip
     for model, inputs in (("MetadataOrder", order_inputs), ("AnnotatedReprs", repr_inputs),
-                          ("AnnotatedFieldInfo", info_inputs)):  # fmt: skip
+                          ("AnnotatedFieldInfo", info_inputs),
+                          ("GroupedAfterValidator", grouped_inputs)):  # fmt: skip
         _calls(metadata, model, inputs, ("python", "strict"))
         _calls(metadata, model, [(label, json.dumps(v)) for label, v in inputs], ("json",))
     cases.append(metadata)

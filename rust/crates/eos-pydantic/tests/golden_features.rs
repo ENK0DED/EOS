@@ -928,6 +928,37 @@ fn registry() -> &'static Registry {
         .build();
         let extra =
             |key: &str| Value::Dict(Dict::from_str_pairs(vec![(key.to_owned(), Value::from(1))]));
+        let grouped_after = |constraints: StringConstraints| {
+            annotated(
+                Type::Str,
+                vec![
+                    Meta::after("_same_text", |value| Ok(value.clone())),
+                    Meta::StringConstraints(constraints),
+                ],
+            )
+        };
+        let grouped_after_validator = ModelBuilder::new("GroupedAfterValidator")
+            .field(
+                "x",
+                grouped_after(StringConstraints {
+                    strip_whitespace: Some(true),
+                    pattern: Some("^a".into()),
+                    ..StringConstraints::default()
+                }),
+                Field::default(""),
+            )
+            .field(
+                "y",
+                grouped_after(StringConstraints {
+                    strip_whitespace: Some(true),
+                    pattern: Some("^a".into()),
+                    min_length: Some(3),
+                    max_length: Some(4),
+                    ..StringConstraints::default()
+                }),
+                Field::default(""),
+            )
+            .build();
         let annotated_field_info = ModelBuilder::new("AnnotatedFieldInfo")
             .field(
                 "x",
@@ -2477,6 +2508,7 @@ fn registry() -> &'static Registry {
             &transition_shaped,
             &aliased_computed,
             &annotated_field_info,
+            &grouped_after_validator,
             &dumped,
             &float_defaults,
             &depth_inner,

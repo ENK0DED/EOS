@@ -9405,6 +9405,796 @@
      }
     }
    }
+  },
+  {
+   "label": "GroupedAfterValidator python x=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": " ab"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict x=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": " ab"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python x='ab '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": "ab "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict x='ab '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": "ab "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python x=' ba'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": " ba"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "x"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\nx\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"x\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict x=' ba'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "x": " ba"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "x"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\nx\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"x\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python y=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": " ab"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='', y='ab')"
+     },
+     "fields_set": ["y"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "",
+       "y": "ab"
+      },
+      ["y"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\",\"y\":\"ab\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict y=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": " ab"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='', y='ab')"
+     },
+     "fields_set": ["y"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "",
+       "y": "ab"
+      },
+      ["y"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\",\"y\":\"ab\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python y='  abcd  '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": "  abcd  "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at most 4 items after validation, not 8",
+       "input": "  abcd  ",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 4,
+        "actual_length": 8
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at most 4 items after validation, not 8 [type=too_long, input_value='  abcd  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"y\"],\"msg\":\"Value should have at most 4 items after validation, not 8\",\"input\":\"  abcd  \",\"ctx\":{\"field_type\":\"Value\",\"max_length\":4,\"actual_length\":8},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict y='  abcd  '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": "  abcd  "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at most 4 items after validation, not 8",
+       "input": "  abcd  ",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 4,
+        "actual_length": 8
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at most 4 items after validation, not 8 [type=too_long, input_value='  abcd  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"y\"],\"msg\":\"Value should have at most 4 items after validation, not 8\",\"input\":\"  abcd  \",\"ctx\":{\"field_type\":\"Value\",\"max_length\":4,\"actual_length\":8},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python y='ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": "ab"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at least 3 items after validation, not 2",
+       "input": "ab",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 3,
+        "actual_length": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at least 3 items after validation, not 2 [type=too_short, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"y\"],\"msg\":\"Value should have at least 3 items after validation, not 2\",\"input\":\"ab\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":3,\"actual_length\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict y='ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": "ab"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at least 3 items after validation, not 2",
+       "input": "ab",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 3,
+        "actual_length": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at least 3 items after validation, not 2 [type=too_short, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"y\"],\"msg\":\"Value should have at least 3 items after validation, not 2\",\"input\":\"ab\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":3,\"actual_length\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator python y=' ba '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": " ba "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "y"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"y\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator strict y=' ba '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": {
+     "y": " ba "
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "y"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"y\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json x=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"x\": \" ab\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json x='ab '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"x\": \"ab \"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='ab', y='')"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "ab",
+       "y": ""
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "ab",
+       "y": ""
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"ab\",\"y\":\"\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json x=' ba'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"x\": \" ba\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "x"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\nx\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"x\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json y=' ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"y\": \" ab\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "GroupedAfterValidator(x='', y='ab')"
+     },
+     "fields_set": ["y"],
+     "value": [
+      "model",
+      "GroupedAfterValidator",
+      {
+       "x": "",
+       "y": "ab"
+      },
+      ["y"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "",
+       "y": "ab"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"\",\"y\":\"ab\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json y='  abcd  '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"y\": \"  abcd  \"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at most 4 items after validation, not 8",
+       "input": "  abcd  ",
+       "ctx": {
+        "field_type": "Value",
+        "max_length": 4,
+        "actual_length": 8
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at most 4 items after validation, not 8 [type=too_long, input_value='  abcd  ', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"y\"],\"msg\":\"Value should have at most 4 items after validation, not 8\",\"input\":\"  abcd  \",\"ctx\":{\"field_type\":\"Value\",\"max_length\":4,\"actual_length\":8},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json y='ab'",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"y\": \"ab\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "too_short",
+       "loc": ["tuple", "y"],
+       "msg": "Value should have at least 3 items after validation, not 2",
+       "input": "ab",
+       "ctx": {
+        "field_type": "Value",
+        "min_length": 3,
+        "actual_length": 2
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_short"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  Value should have at least 3 items after validation, not 2 [type=too_short, input_value='ab', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_short",
+     "json": {
+      "ok": "[{\"type\":\"too_short\",\"loc\":[\"y\"],\"msg\":\"Value should have at least 3 items after validation, not 2\",\"input\":\"ab\",\"ctx\":{\"field_type\":\"Value\",\"min_length\":3,\"actual_length\":2},\"url\":\"https://errors.pydantic.dev/2.14/v/too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "GroupedAfterValidator json y=' ba '",
+   "args": {
+    "model": "GroupedAfterValidator",
+    "data": "{\"y\": \" ba \"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "GroupedAfterValidator",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_pattern_mismatch",
+       "loc": ["tuple", "y"],
+       "msg": "String should match pattern '^a'",
+       "input": "ba",
+       "ctx": {
+        "pattern": "^a"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_pattern_mismatch"
+      }
+     ],
+     "str": "1 validation error for GroupedAfterValidator\ny\n  String should match pattern '^a' [type=string_pattern_mismatch, input_value='ba', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_pattern_mismatch",
+     "json": {
+      "ok": "[{\"type\":\"string_pattern_mismatch\",\"loc\":[\"y\"],\"msg\":\"String should match pattern '^a'\",\"input\":\"ba\",\"ctx\":{\"pattern\":\"^a\"},\"url\":\"https://errors.pydantic.dev/2.14/v/string_pattern_mismatch\"}]"
+     }
+    }
+   }
   }
  ]
 }
