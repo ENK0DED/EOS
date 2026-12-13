@@ -36,11 +36,16 @@ from parity.case import Case
 from parity.pydanticcodec import attempt
 from parity.pydantictimecodec import decode, encode, error_outcome
 from parity.targets import pydanticmodels
-from parity.targets.datetimeutil import _bundled_zone_data, _context, _frozen_clock
+from parity.targets.datetimeutil import _bundled_zone_data, _context, _ctx, _frozen_clock
 from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX
 from parity.targets.timewindow import GERMAN_PROCESS, _process_day_names
 
 GENERIC = configabc.TimeWindowSequence[configabc.ValueTimeWindow]
+
+# The clock late in the evening, 2024-06-15 23:30 UTC: Sunday already in Berlin.
+LATE_NOW = 1_718_494_200_000_000
+LATE_BERLIN_CTX = _ctx("Europe/Berlin", tz="Europe/Berlin", now=LATE_NOW)
+LATE_UTC_CTX = _ctx("UTC", now=LATE_NOW)
 
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
@@ -585,6 +590,7 @@ def _method_windows() -> list[tuple[str, bool, dict[str, Any]]]:
         ("float day", {**h1, "day_of_week": 5.0}),
         ("fraction day", {**h1, "day_of_week": 5.5}),
         ("true day", {**h1, "day_of_week": True}),
+        ("false day", {**h1, "day_of_week": False}),
         ("big day", {**h1, "day_of_week": 2**70}),
         ("list day", {**h1, "day_of_week": [5]}),
         ("text date", {**h1, "date": "2024-06-15"}),
@@ -605,6 +611,8 @@ def _method_windows() -> list[tuple[str, bool, dict[str, Any]]]:
                                 "day_of_week": 0}),
         ("text start, long", {"start_time": "x", "duration": hours(days=3),
                               "day_of_week": 3}),
+        ("text start, sunday", {"start_time": "x", "duration": hours(hours=1),
+                                "day_of_week": 6}),
     ]  # fmt: skip
     return [(label, False, data) for label, data in validated] + [
         (label, True, data) for label, data in constructed
@@ -667,9 +675,12 @@ def _method_case() -> Case:
             calls.append((f"can fit 1 hour {name}", "can_fit_duration", [one, *refs]))
             calls.append((f"can fit 3 hours {name}", "can_fit_duration", [three, *refs]))
         kind = "constructed" if construct else "validated"
+        contexts = {"Berlin": BERLIN_CTX, "UTC": UTC_CTX, "Berlin late": LATE_BERLIN_CTX,
+                    "UTC late": LATE_UTC_CTX}  # fmt: skip
         for call_label, name, args in calls:
-            for ctx in (BERLIN_CTX, UTC_CTX) if "today" in call_label else (BERLIN_CTX,):
-                zone = "Berlin" if ctx is BERLIN_CTX else "UTC"
+            zones = list(contexts) if "today" in call_label else ["Berlin"]
+            for zone in zones:
+                ctx = contexts[zone]
                 case.call(f"{kind} {label}: {call_label} ({zone})", ctx, model, encode(data),
                           construct, name, [encode(arg) for arg in args])  # fmt: skip
     return case
