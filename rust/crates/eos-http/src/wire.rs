@@ -34,7 +34,7 @@ use std::sync::Arc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
-use tokio::net::tcp::OwnedWriteHalf;
+use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::watch;
 use tokio::task::JoinSet;
@@ -58,6 +58,59 @@ const HIGH_WATER_LIMIT: usize = 65_536;
 
 /// The bytes asyncio reads at most at once (`uvloop`'s read buffer).
 const READ_SIZE: usize = 256 * 1024;
+
+/// The read buffer of a connection while no more bytes wait.
+const READ_START: usize = 16 * 1024;
+
+/// The buffer a connection reads into: [`READ_START`] bytes, grown towards [`READ_SIZE`]
+/// only while a read fills it and more bytes wait, and given back after the bytes are
+/// parsed. One read takes as much as uvloop's 256 KiB read would, so the bytes the parser
+/// sees at once are the same.
+struct ReadBuffer {
+    data: Vec<u8>,
+}
+
+impl ReadBuffer {
+    fn new() -> Self {
+        Self {
+            data: vec![0; READ_START],
+        }
+    }
+
+    /// Wait for bytes, then take those that wait, up to [`READ_SIZE`]; their number (0 at
+    /// the end of the stream). Cancel-safe: nothing is awaited after the first read.
+    async fn read(&mut self, reader: &mut OwnedReadHalf) -> std::io::Result<usize> {
+        let mut filled = reader.read(&mut self.data).await?;
+        while filled == self.data.len() && self.data.len() < READ_SIZE {
+            let grown = (self.data.len() * 2).min(READ_SIZE);
+            self.data.resize(grown, 0);
+            match reader.try_read(self.data.get_mut(filled..).unwrap_or_default()) {
+                Ok(0) | Err(_) => break,
+                Ok(count) => filled += count,
+            }
+        }
+        Ok(filled)
+    }
+
+    /// The first `count` bytes.
+    fn bytes(&self, count: usize) -> &[u8] {
+        self.data.get(..count).unwrap_or_default()
+    }
+
+    /// Give back what a read grew.
+    fn release(&mut self) {
+        if self.data.len() > READ_START {
+            self.data.truncate(READ_START);
+            self.data.shrink_to_fit();
+        }
+    }
+
+    /// The bytes held.
+    #[cfg(test)]
+    fn capacity(&self) -> usize {
+        self.data.capacity()
+    }
+}
 
 /// The message of uvicorn's 400 answer.
 const INVALID_REQUEST: &str = "Invalid HTTP request received.";
@@ -325,7 +378,7 @@ async fn connection(
         upgrade_pending: false,
         keep_alive_pending: true,
     };
-    let mut chunk = vec![0u8; READ_SIZE];
+    let mut chunk = ReadBuffer::new();
     let mut shutting_down = false;
     let mut peer_closed = false;
     loop {
@@ -336,7 +389,7 @@ async fn connection(
         let reading = state.reading();
         let deadline = state.deadline;
         tokio::select! {
-            read = reader.read(&mut chunk), if reading => {
+            read = chunk.read(&mut reader), if reading => {
                 match read {
                     Ok(0) | Err(_) => {
                         peer_closed = true;
@@ -344,8 +397,9 @@ async fn connection(
                     }
                     Ok(count) => {
                         state.deadline = None;
-                        let data = chunk.get(..count).unwrap_or_default().to_vec();
-                        match state.feed(&data) {
+                        let fed = state.feed(chunk.bytes(count));
+                        chunk.release();
+                        match fed {
                             Fed::Continue => {}
                             Fed::BadRequest => {
                                 state.bad_request(&mut writer).await;
@@ -459,6 +513,10 @@ impl Connection {
                         Parsed::Invalid => return Fed::BadRequest,
                         Parsed::Complete(head, used) => {
                             self.buffer.drain(..used);
+                            if self.buffer.is_empty() {
+                                // Give back what a long head grew.
+                                self.buffer = Vec::new();
+                            }
                             if let Some(fed) = self.headers_complete(head) {
                                 return fed;
                             }
@@ -706,7 +764,44 @@ impl Connection {
 mod tests {
     use std::time::{Duration, UNIX_EPOCH};
 
-    use super::http_date;
+    use tokio::io::AsyncWriteExt;
+
+    use super::{READ_SIZE, READ_START, ReadBuffer, http_date};
+
+    #[tokio::test]
+    async fn the_read_buffer_grows_only_while_bytes_wait() {
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0")
+            .await
+            .unwrap_or_else(|e| panic!("{e}"));
+        let addr = listener.local_addr().unwrap_or_else(|e| panic!("{e}"));
+        let mut client = tokio::net::TcpStream::connect(addr)
+            .await
+            .unwrap_or_else(|e| panic!("{e}"));
+        let (server, _) = listener.accept().await.unwrap_or_else(|e| panic!("{e}"));
+        let (mut reader, _writer) = server.into_split();
+        let mut buffer = ReadBuffer::new();
+        assert_eq!(buffer.capacity(), READ_START);
+        // 100 KiB that wait at once are one read, as with uvloop's buffer.
+        client
+            .write_all(&[b'a'; 100 * 1024])
+            .await
+            .unwrap_or_else(|e| panic!("{e}"));
+        client.flush().await.unwrap_or_else(|e| panic!("{e}"));
+        let mut total = 0;
+        let mut largest = 0;
+        while total < 100 * 1024 {
+            let count = buffer
+                .read(&mut reader)
+                .await
+                .unwrap_or_else(|e| panic!("{e}"));
+            assert!(count > 0 && count <= READ_SIZE);
+            largest = largest.max(count);
+            total += count;
+            buffer.release();
+            assert_eq!(buffer.capacity(), READ_START);
+        }
+        assert!(largest > READ_START, "{largest}");
+    }
 
     #[test]
     fn http_date_is_formatdate_usegmt() {
