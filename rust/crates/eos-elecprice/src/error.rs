@@ -46,6 +46,14 @@ impl Error {
         }
     }
 
+    /// `OverflowError(message)`.
+    pub(crate) fn overflow(message: impl Into<String>) -> Self {
+        Self {
+            class: "OverflowError",
+            message: message.into(),
+        }
+    }
+
     /// `OverflowError("int too large to convert to float")` of `float(int)`.
     pub(crate) fn int_too_large() -> Self {
         Self {

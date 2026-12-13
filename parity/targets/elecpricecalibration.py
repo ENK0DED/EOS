@@ -32,6 +32,8 @@ cross in compact forms that the target and the replay expand in the same way:
 """
 
 import datetime
+import math
+import sys
 import zoneinfo
 from typing import Any
 
@@ -478,6 +480,15 @@ def _quantile_case() -> Case:
             with_nan[rng.random(n) < 0.3] = np.nan
             case.call(f"{n} with NaN, lower", with_nan, 0.1, False)
             case.call(f"{n} with NaN, upper", with_nan.copy(), 0.9, True)
+    # Ranks that are no int (math.floor and math.ceil raise) or far outside the sample.
+    extremes = (
+        math.nan, math.inf, -math.inf, 1e308, -1e308, sys.float_info.max, 1e30, -1e30,
+        5e-324, -5e-324, -0.0, 2.0**53, -(2.0**63),
+    )  # fmt: skip
+    for probability in extremes:
+        for upper in (False, True):
+            case.call(f"[1, 2], p={probability!r}, upper={upper}", np.array([1.0, 2.0]),
+                      probability, upper)  # fmt: skip
     return case
 
 

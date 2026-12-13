@@ -7567,7 +7567,14 @@ In parentheses: a deliberate change of the port and the first calls that then fa
   raises `ZeroDivisionError` in the normalized mode only (`scale 0, normalized`, `scale 0,
   additive`), no rows `ValueError("empty calibration sample")` (`no rows of day 4`).
 - `_quantile` takes the element of rank `floor((n + 1) p)` (lower) or `ceil((n + 1) p)`
-  (upper), clamped to the sample (`quantile` calls; swapping fails 24 calls), of
+  (upper), clamped to the sample (`quantile` calls; swapping fails 24 calls). The rank is
+  Python's int of any size: a NaN product raises `ValueError("cannot convert float NaN
+  to integer")`, an infinite one, also one that overflows as `3 * 1e308` does,
+  `OverflowError("cannot convert float infinity to integer")`, and a finite rank far
+  outside the sample is clamped before it is narrowed (`[1, 2], p=nan, ...`, `p=inf`,
+  `p=1e+308`, `p=-1e+30`, `p=-9.223372036854776e+18`; without the NaN check 2
+  comparisons differ, without the infinity check 10, narrowing to 64 bits first
+  overflows on `rank - 1`). The element is that of
   `sorted(values)` as CPython sorts it: with NaN the result is the arrangement CPython's
   comparisons leave (`quantile` `1000 with NaN, lower`, `fit_parameters` `infinite rows,
   normalized, ...`; a total order fails 10 calls). `sort` proves the port of the sort

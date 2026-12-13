@@ -405,15 +405,36 @@ pub fn quantile(values: &[f64], probability: f64, upper: bool) -> Result<f64> {
     }
     #[allow(clippy::cast_precision_loss, reason = "float(int) of Python")]
     let scaled = (ordered.len() + 1) as f64 * probability;
+    // `math.ceil` and `math.floor` of a float return an int of any size, or raise.
+    if scaled.is_nan() {
+        return Err(Error::value("cannot convert float NaN to integer"));
+    }
+    if scaled.is_infinite() {
+        return Err(Error::overflow("cannot convert float infinity to integer"));
+    }
     let rounded = if upper { scaled.ceil() } else { scaled.floor() };
+    // `max(0, min(len - 1, rank - 1))`, clamped before the rank is narrowed: a whole
+    // float minus 1 is exact below 2**53 and keeps its side of the bounds above.
+    let last = ordered.len() - 1;
+    let below = rounded - 1.0;
     #[allow(
-        clippy::cast_possible_truncation,
-        reason = "a rank of at most the sample size plus one"
+        clippy::cast_precision_loss,
+        reason = "a sample size, exact below 2**53"
     )]
-    let rank = rounded as i64;
-    let last = i64::try_from(ordered.len()).unwrap_or(i64::MAX) - 1;
-    let index = py::max(0, py::min(last, rank - 1));
-    Ok(ordered[usize::try_from(index).unwrap_or(0)])
+    let index = if below >= last as f64 {
+        last
+    } else if below <= 0.0 {
+        0
+    } else {
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "a whole float between 0 and the last index"
+        )]
+        let index = below as usize;
+        index
+    };
+    Ok(ordered[index])
 }
 
 // ------------------------------------------------------------------ the archive
