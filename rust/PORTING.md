@@ -8010,7 +8010,7 @@ stand-ins are removed:
 `thermal/thermaldistributionlearning.py`, `thermal/thermaldiagnostics.py` and
 `measurement/quality.py` (module `quality`; it moves to a measurement crate when one
 exists), and of part 2 `thermal/thermalabsences.py`, `thermal/thermalcomfort.py`,
-`thermal/thermaltracking.py` and the presence models
+`thermal/thermaltracking.py`, `thermal/thermalsettings.py` and the presence models
 `PresenceAbsence`, `PresenceCorrection` and `PresenceEstimate` of `prediction/presence.py`
 (module `presence`). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
 `devices/heatpump.py` until a heat-pump crate exists. The models are declared on
@@ -8018,12 +8018,13 @@ exists), and of part 2 `thermal/thermalabsences.py`, `thermal/thermalcomfort.py`
 declared here, not only in the tests of `eos-pydantic-time`.
 
 Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
-(`thermalmodels/...`: validation of twenty models in the UTC and Berlin processes, and
+(`thermalmodels/...`: validation of thirty-five models in the UTC and Berlin processes, and
 their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `thermaldistribution.py`, `thermallearning.py`,
 `thermaldistributionlearning.py`, `thermaldiagnostics.py` and `thermalabsences.py`
 (`thermalabsences/store`, `thermalabsences/resolve`; the five models of part 2 are in
 `thermalmodels/...`), `thermalcomfort.py` (`thermalcomfort/...`) and `thermaltracking.py`
-(`thermaltracking/...`; its six models are in `thermalmodels/...`). Every replayed call matches
+(`thermaltracking/...`; its six models are in `thermalmodels/...`) and `thermalsettings.py`
+(`thermalsettings/...`; its four models are in `thermalmodels/...`). Every replayed call matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
 could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
 calls are skipped with a reason, all listed under "Left out": they pass a value that no
@@ -8408,11 +8409,52 @@ case):
   name classes by `tp_name` (`'datetime.datetime'`, `'DateTime'`: `constructed request:
   text operator time`, `text pilot deadline`), the operands in order (`text tolerance`).
 
+Settings (`thermalmodels/...` for the four models, `thermalsettings/assign`,
+`thermalsettings/require_thermal_control_disabled`; each deliberate change was caught by the
+named case):
+
+- `thermalsettings.py` reads no configuration and no singleton. The four models subclass
+  the `SettingsBaseModel` stand-in (`// WAITING (eos-commonsettings)`) with `extra="forbid"`
+  (`extra`) over `PydanticBaseModel`'s configuration, whose `validate_assignment` runs the
+  field and model validators on an assignment (`thermalsettings/assign`). Every field has
+  the reference's default, constraints, description and `json_schema_extra` (`mode`:
+  `{"x-scope": ["UNUSED"]}`), checked by `thermalmodels/describe`. `Strict` comes first in
+  the metadata, as pydantic collects it. `distribution` is `Optional[Annotated[Union[...],
+  Field(discriminator="kind")]]`; `describe_class` of `parity/targets/pydanticmodels.py` now
+  writes the `discriminator` of a `FieldInfo` in `Annotated` too (no other golden file
+  changes), as `Meta::item_texts` already did.
+- Bindings: every key (`@field_validator("*")`) may be `None` but not blank by Python's
+  `str.strip` (`blank`, `empty text`, `padded` kept). Zones: six identifiers must not be
+  blank (`zone blank outdoor key`), `target_measurement_key` may (`blank target key kept`).
+- `require_enabled_zone_inputs` reads the attributes as the reference does, so a
+  constructed zone raises the reference's exceptions: `enabled` by its truth (`zone
+  constructed, enabled 1`); a zone needs a room key, a comfort band and a model reference
+  (`enabled without comfort`); a room window only without a distribution (`zone window
+  with air`, `kind 1 with a window`); `kind` is read from the distribution
+  (`AttributeError`: `distribution dict`), `bindings.model_dump()` gives the keys of any
+  model (`bindings of another model`; `AttributeError`: `bindings dict`), and the lookup of
+  the allowed keys is `TypeError` for an unhashable kind (`kind list`) and `KeyError`
+  for another (`kind steam`, `kind 1 without a window`). Bindings must match the kind
+  (`air with a water key`, `direct with a key`); an observer needs water (`observer with
+  air`); a buffer key needs a buffer, by `getattr(..., "buffer", None)` (`water buffer key
+  with a buffer`, `water kind without buffer attribute`); air or water needs a building
+  model, by `isinstance` (`water with a legacy model`, `air with RC2 parameters`).
+- Common settings: the four durations refuse a bool before validation (`bool ttl`).
+  `validate_zone_ids` runs before validation on a copy: keys must be nonblank `str`
+  (`blank zone key`, `int zone key`), a dict zone gets its key as `zone_id` by `setdefault`
+  (`zones`) and an instance keeps its own (`common zone instance mismatch`), and the id
+  must equal the key by `!=`, the message with both `repr`s (`zone id mismatch`, `common
+  zone int id`); other values pass to pydantic's own error (`zone not a dict`).
+  `electric_power_block_seconds` is a strict optional int `>= 900`, a multiple of 900
+  (`block 1000`).
+- `require_thermal_control_disabled` refuses `mode == "control"` with `ValueError`
+  (`control`; a constructed `Control` or `1` passes), and an instance without `mode` is the
+  `AttributeError` of reading it (`a zone, no mode`).
+
 ### Left out
 
-- `planninginput.py` (not in scope) and `thermalsettings.py` (not yet ported). They call
-  the ported functions with validated models and settings, which the typed arguments here
-  accept.
+- `planninginput.py` (not in scope). It calls the ported functions with validated models
+  and settings, which the typed arguments here accept.
 - `eos-pydantic`'s `try_py_compare` orders no two date-times of `eos-pydantic-time` (its
   `TypeError` for `datetime` and `datetime`) and names a standard-library date-time
   `datetime` where Python's `TypeError` says `datetime.datetime`. `pyops::compare` orders

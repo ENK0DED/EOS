@@ -134,10 +134,14 @@ def _meta_texts(meta: Any) -> list[str]:
     """Return the metadata ``meta`` of an ``Annotated`` as the Rust declarations write it.
 
     A validator is named by its function (its repr holds an address); a ``FieldInfo`` and
-    grouped metadata (``StringConstraints``) stand for the metadata they hold.
+    grouped metadata (``StringConstraints``) stand for the metadata they hold, a
+    ``FieldInfo`` also for its ``discriminator``.
     """
     if isinstance(meta, FieldInfo):
-        return [text for item in meta.metadata for text in _meta_texts(item)]
+        texts = [text for item in meta.metadata for text in _meta_texts(item)]
+        if meta.discriminator is not None:
+            texts.append(f"discriminator={meta.discriminator!r}")
+        return texts
     if isinstance(meta, (BeforeValidator, AfterValidator, WrapValidator, PlainValidator)):
         return [f"{type(meta).__name__}({meta.func.__name__})"]
     if isinstance(meta, annotated_types.GroupedMetadata) and not isinstance(

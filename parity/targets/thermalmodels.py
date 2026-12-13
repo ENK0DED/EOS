@@ -15,7 +15,9 @@
 - ``prediction/presence.py``: ``PresenceAbsence``, ``PresenceCorrection`` and
   ``PresenceEstimate``;
 - ``thermal/thermaltracking.py``: the settings, operator, presence, source, request and
-  proposal of the tracking pilot.
+  proposal of the tracking pilot;
+- ``thermal/thermalsettings.py``: the measurement bindings, the observer, the zone and the
+  common thermal settings.
 
 Each input is validated with ``model_validate`` (lax and strict, in UTC and in Berlin) and
 ``model_validate_json`` (lax and strict), with the errors, dumps and ``repr``. ``describe``
@@ -50,6 +52,12 @@ from akkudoktoreos.thermal.thermaldistribution import (
 )
 from akkudoktoreos.thermal.thermaldistributionlearning import ThermalEmitterEstimate
 from akkudoktoreos.thermal.thermallearning import ThermalFitResult
+from akkudoktoreos.thermal.thermalsettings import (
+    ThermalCommonSettings,
+    ThermalDistributionMeasurementBindings,
+    ThermalDistributionObserverSettings,
+    ThermalZoneSettings,
+)
 from akkudoktoreos.thermal.thermaltracking import (
     ThermalTrackingOperator,
     ThermalTrackingPresence,
@@ -115,6 +123,10 @@ MODELS: dict[str, type[BaseModel]] = {
         ThermalTrackingSource,
         ThermalTrackingRequest,
         ThermalTrackingProposal,
+        ThermalDistributionMeasurementBindings,
+        ThermalDistributionObserverSettings,
+        ThermalZoneSettings,
+        ThermalCommonSettings,
     )
 }
 
@@ -726,6 +738,128 @@ def _tracking() -> dict[str, list[tuple[str, Any]]]:
     }  # fmt: skip
 
 
+def _settings() -> dict[str, list[tuple[str, Any]]]:
+    """Inputs of the four models of ``thermalsettings``."""
+    band = {"min_temperature_c": 20.0, "target_temperature_c": 21.0, "max_temperature_c": 22.0}
+    building = dict(_rc2("heat_gain_kelvin_per_kwh"))["valid"]
+    legacy = dict(_rc2("electric_gain_kelvin_per_kwh"))["valid"]
+    zone = {"zone_id": "living"}
+    enabled = {
+        **zone,
+        "enabled": True,
+        "room_temperature_measurement_key": "sensor.room",
+        "comfort": band,
+        "model_reference": "rc2",
+    }
+    water, air = _water(), _air()
+    buffered = {**water, "buffer": _buffer(transfer_conductance_w_per_k=500.0)}
+    return {
+        "ThermalDistributionMeasurementBindings": [
+            ("empty", {}),
+            ("all", {"air_temperature_measurement_key": "a", "water_temperature_measurement_key": "w",
+                     "emitter_temperature_measurement_key": "e",
+                     "buffer_temperature_measurement_key": "b"}),
+            ("blank", {"air_temperature_measurement_key": " "}),
+            ("empty text", {"water_temperature_measurement_key": ""}),
+            ("padded", {"water_temperature_measurement_key": " w "}),
+            ("int key", {"air_temperature_measurement_key": 1}),
+            ("extra", {"key": "x"}),
+        ],
+        "ThermalDistributionObserverSettings": [
+            ("valid", {"maximum_emitter_uncertainty_c": 0.5}),
+            ("all", {"maximum_emitter_uncertainty_c": 1, "maximum_steps": 200000}),
+            ("zero width", {"maximum_emitter_uncertainty_c": 0.0}),
+            ("steps 200001", {"maximum_emitter_uncertainty_c": 1.0, "maximum_steps": 200001}),
+            ("float steps", {"maximum_emitter_uncertainty_c": 1.0, "maximum_steps": 10.0}),
+            ("missing", {}),
+        ],
+        "ThermalZoneSettings": [
+            ("minimal", zone),
+            ("enabled", enabled),
+            ("enabled without comfort", {**enabled, "comfort": None}),
+            ("enabled without a model", {k: v for k, v in enabled.items() if k != "model_reference"}),
+            ("enabled int", {**enabled, "enabled": 1}),
+            ("blank id", {"zone_id": "  "}),
+            ("empty id", {"zone_id": ""}),
+            ("blank presence key", {**zone, "presence_measurement_key": "\u3000"}),
+            ("blank target key kept", {**zone, "target_measurement_key": " "}),
+            ("building model", {**zone, "model_parameters": building}),
+            ("legacy model", {**zone, "model_parameters": legacy}),
+            ("both gains", {**zone, "model_parameters": {**building, **legacy}}),
+            ("history bounds", {**zone, "state_history_hours": 168, "minimum_state_history_hours": 1}),
+            ("history 169", {**zone, "state_history_hours": 169}),
+            ("history float", {**zone, "state_history_hours": 48.0}),
+            ("window 300", {**zone, "state_room_observation_window_seconds": 300}),
+            ("window 299", {**zone, "state_room_observation_window_seconds": 299}),
+            ("window with water", {**zone, "state_room_observation_window_seconds": 600,
+                                   "distribution": water}),
+            ("recovery 20", {**zone, "recovery_max_heating_rate_kelvin_per_hour": 20}),
+            ("recovery 0", {**zone, "recovery_max_heating_rate_kelvin_per_hour": 0}),
+            ("target age 86401", {**zone, "target_max_age_seconds": 86401}),
+            ("absence minimum 25", {**zone, "absence_minimum_temperature_c": 25}),
+            ("absence minimum 4.9", {**zone, "absence_minimum_temperature_c": 4.9}),
+            ("coasting 1", {**zone, "allow_warm_coasting": 1}),
+            ("air with an air key", {**zone, "distribution": air,
+                                     "distribution_measurements": {
+                                         "air_temperature_measurement_key": "a"}}),
+            ("air with a water key", {**zone, "distribution": air,
+                                      "distribution_measurements": {
+                                          "water_temperature_measurement_key": "w"}}),
+            ("direct with a key", {**zone, "distribution_measurements": {
+                "air_temperature_measurement_key": "a"}}),
+            ("water with keys", {**zone, "distribution": water, "distribution_measurements": {
+                "water_temperature_measurement_key": "w",
+                "emitter_temperature_measurement_key": "e"}}),
+            ("water buffer key without a buffer", {**zone, "distribution": water,
+                                                   "distribution_measurements": {
+                                                       "buffer_temperature_measurement_key": "b"}}),
+            ("water buffer key with a buffer", {**zone, "distribution": buffered,
+                                                "distribution_measurements": {
+                                                    "buffer_temperature_measurement_key": "b"}}),
+            ("observer with water", {**zone, "distribution": water,
+                                     "distribution_observer": {"maximum_emitter_uncertainty_c": 1}}),
+            ("observer with air", {**zone, "distribution": air,
+                                   "distribution_observer": {"maximum_emitter_uncertainty_c": 1}}),
+            ("water with a legacy model", {**zone, "distribution": water,
+                                           "model_parameters": legacy}),
+            ("water with a building model", {**zone, "distribution": water,
+                                             "model_parameters": building}),
+            ("unknown kind", {**zone, "distribution": {"kind": "steam"}}),
+            ("extra", {**zone, "note": 1}),
+        ],
+        "ThermalCommonSettings": [
+            ("default", {}),
+            ("shadow", {"mode": "shadow"}),
+            ("other mode", {"mode": "auto"}),
+            ("zones", {"zones": {"living": {}, "kitchen": {"zone_id": "kitchen"}}}),
+            ("zone id mismatch", {"zones": {"living": {"zone_id": "kitchen"}}}),
+            ("blank zone key", {"zones": {" ": {}}}),
+            ("int zone key", {"zones": {1: {}}}),
+            ("zone not a dict", {"zones": {"living": 3}}),
+            ("zones a list", {"zones": [1]}),
+            ("zone id None", {"zones": {"living": {"zone_id": None}}}),
+            ("tracking", {"tracking": {"enabled": True, "zone_id": "living"}}),
+            ("tracking without a zone", {"tracking": {"enabled": True}}),
+            ("limit 3600", {"planning_time_limit_seconds": 3600}),
+            ("limit 0", {"planning_time_limit_seconds": 0}),
+            ("block None", {"electric_power_block_seconds": None}),
+            ("block 2700", {"electric_power_block_seconds": 2700}),
+            ("block 1000", {"electric_power_block_seconds": 1000}),
+            ("block 0", {"electric_power_block_seconds": 0}),
+            ("block 1800.0", {"electric_power_block_seconds": 1800.0}),
+            ("memory 127", {"solver_process_memory_limit_mb": 127}),
+            ("grace 30", {"solver_process_grace_seconds": 30}),
+            ("polish 60.000000000000014", {"pattern_polish_seconds": 60.000000000000014}),
+            ("bool ttl", {"plan_ttl_seconds": True}),
+            ("bool delay", {"absence_delay_seconds": False}),
+            ("text ttl", {"plan_ttl_seconds": "60"}),
+            ("float ages", {"measurement_max_age_seconds": 60.0, "presence_max_age_seconds": 1.5}),
+            ("zero ttl", {"plan_ttl_seconds": 0}),
+            ("extra", {"live": True}),
+        ],
+    }  # fmt: skip
+
+
 def _inputs() -> dict[str, list[tuple[str, Any]]]:
     return {
         "ThermalModel": [
@@ -754,6 +888,7 @@ def _inputs() -> dict[str, list[tuple[str, Any]]]:
         "PresenceCorrection": _presence_correction(),
         "PresenceEstimate": _presence_estimate(),
         **_tracking(),
+        **_settings(),
     }
 
 

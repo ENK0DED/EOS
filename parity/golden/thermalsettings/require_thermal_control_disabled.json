@@ -1,0 +1,347 @@
+{
+ "format": "eos-golden/3",
+ "case": "thermalsettings/require_thermal_control_disabled",
+ "function": "parity.targets.thermalsettings:require_thermal_control_disabled",
+ "description": "require_thermal_control_disabled of validated and constructed settings.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "off",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalCommonSettings",
+     {
+      "mode": "off",
+      "zones": {},
+      "tracking": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": false,
+        "operation": "pilot",
+        "zone_id": null,
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       [],
+       null
+      ],
+      "planning_time_limit_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+      "electric_power_block_seconds": 1800,
+      "solver_process_memory_limit_mb": 1024,
+      "solver_process_grace_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+      "pattern_polish_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "plan_ttl_seconds": 1800,
+      "absence_delay_seconds": 1800,
+      "measurement_max_age_seconds": 180,
+      "presence_max_age_seconds": 90
+     },
+     [],
+     null
+    ]
+   },
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "label": "shadow",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalCommonSettings",
+     {
+      "mode": "shadow",
+      "zones": {},
+      "tracking": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": false,
+        "operation": "pilot",
+        "zone_id": null,
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       [],
+       null
+      ],
+      "planning_time_limit_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+      "electric_power_block_seconds": 1800,
+      "solver_process_memory_limit_mb": 1024,
+      "solver_process_grace_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+      "pattern_polish_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "plan_ttl_seconds": 1800,
+      "absence_delay_seconds": 1800,
+      "measurement_max_age_seconds": 180,
+      "presence_max_age_seconds": 90
+     },
+     ["mode"],
+     null
+    ]
+   },
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "label": "control",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalCommonSettings",
+     {
+      "mode": "control",
+      "zones": {},
+      "tracking": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": false,
+        "operation": "pilot",
+        "zone_id": null,
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       [],
+       null
+      ],
+      "planning_time_limit_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+      "electric_power_block_seconds": 1800,
+      "solver_process_memory_limit_mb": 1024,
+      "solver_process_grace_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+      "pattern_polish_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "plan_ttl_seconds": 1800,
+      "absence_delay_seconds": 1800,
+      "measurement_max_age_seconds": 180,
+      "presence_max_age_seconds": 90
+     },
+     ["mode"],
+     null
+    ]
+   },
+   "result": {
+    "error": ["ValueError", "Live thermal control is not implemented; use thermal.mode=off or shadow"]
+   }
+  },
+  {
+   "label": "constructed Control",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalCommonSettings",
+     {
+      "mode": "Control",
+      "zones": {},
+      "tracking": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": false,
+        "operation": "pilot",
+        "zone_id": null,
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       [],
+       null
+      ],
+      "planning_time_limit_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+      "electric_power_block_seconds": 1800,
+      "solver_process_memory_limit_mb": 1024,
+      "solver_process_grace_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+      "pattern_polish_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "plan_ttl_seconds": 1800,
+      "absence_delay_seconds": 1800,
+      "measurement_max_age_seconds": 180,
+      "presence_max_age_seconds": 90
+     },
+     ["mode"],
+     null
+    ]
+   },
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "label": "constructed int mode",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalCommonSettings",
+     {
+      "mode": 1,
+      "zones": {},
+      "tracking": [
+       "model",
+       "ThermalTrackingSettings",
+       {
+        "enabled": false,
+        "operation": "pilot",
+        "zone_id": null,
+        "minimum_temperature_c": 18,
+        "occupied_tolerance_c": {"$f64": "3fd3333333333333", "repr": "0.3"},
+        "max_increase_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "maximum_preheat_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+        "max_decrease_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "cold_guard_below_manual_c": {"$f64": "3fd0000000000000", "repr": "0.25"},
+        "measured_room_ceiling_above_manual_c": {"$f64": "3fe0000000000000", "repr": "0.5"},
+        "lease_seconds": 150,
+        "operator_max_age_seconds": 90,
+        "room_max_age_seconds": 180,
+        "presence_max_age_seconds": 90,
+        "source_max_age_seconds": 1800,
+        "absence_delay_seconds": 1800
+       },
+       [],
+       null
+      ],
+      "planning_time_limit_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
+      "electric_power_block_seconds": 1800,
+      "solver_process_memory_limit_mb": 1024,
+      "solver_process_grace_seconds": {"$f64": "4014000000000000", "repr": "5.0"},
+      "pattern_polish_seconds": {"$f64": "0000000000000000", "repr": "0.0"},
+      "plan_ttl_seconds": 1800,
+      "absence_delay_seconds": 1800,
+      "measurement_max_age_seconds": 180,
+      "presence_max_age_seconds": 90
+     },
+     ["mode"],
+     null
+    ]
+   },
+   "result": {
+    "value": null
+   }
+  },
+  {
+   "label": "a zone, no mode",
+   "args": {
+    "settings": [
+     "model",
+     "ThermalZoneSettings",
+     {
+      "zone_id": "living",
+      "enabled": false,
+      "room_temperature_measurement_key": null,
+      "presence_measurement_key": null,
+      "presence_area_id": null,
+      "model_reference": null,
+      "model_parameters": null,
+      "outdoor_temperature_measurement_key": null,
+      "state_history_hours": 48,
+      "minimum_state_history_hours": 12,
+      "state_room_observation_window_seconds": null,
+      "recovery_max_heating_rate_kelvin_per_hour": null,
+      "comfort": null,
+      "target_measurement_key": null,
+      "target_max_age_seconds": 14400,
+      "unoccupied_comfort": null,
+      "absence_minimum_temperature_c": null,
+      "allow_warm_coasting": false,
+      "distribution_measurements": [
+       "model",
+       "ThermalDistributionMeasurementBindings",
+       {
+        "air_temperature_measurement_key": null,
+        "water_temperature_measurement_key": null,
+        "emitter_temperature_measurement_key": null,
+        "buffer_temperature_measurement_key": null
+       },
+       [],
+       null
+      ],
+      "distribution_observer": null,
+      "distribution": null
+     },
+     ["zone_id"],
+     null
+    ]
+   },
+   "result": {
+    "error": ["AttributeError", "'ThermalZoneSettings' object has no attribute 'mode'"]
+   }
+  }
+ ]
+}

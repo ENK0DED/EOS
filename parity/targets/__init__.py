@@ -276,6 +276,12 @@ TARGETS = {
             "akkudoktoreos.thermal.thermaltracking: the tracking pilot and its policy",
         ),
         Target(
+            "thermalsettings",
+            "thermalsettings",
+            "parity.targets.thermalsettings",
+            "akkudoktoreos.thermal.thermalsettings: assignments and the control check",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",
