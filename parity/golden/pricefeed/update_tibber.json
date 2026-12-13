@@ -1101,6 +1101,291 @@
    ]
   },
   {
+   "label": "zero horizon",
+   "args": {
+    "name": "tibber",
+    "config": "{\"provider\": \"ElecPriceTibber\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 0, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"POST\",\"url\":\"https://api.tibber.com/v1-beta/gql\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"data\\\":{\\\"viewer\\\":{\\\"homes\\\":[{\\\"id\\\":\\\"empty\\\"},{\\\"id\\\":\\\"active\\\",\\\"currentSubscription\\\":{\\\"priceInfoRange\\\":{\\\"nodes\\\":[{\\\"startsAt\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"total\\\":1.2,\\\"energy\\\":null}]},\\\"priceInfo\\\":{\\\"today\\\":[{\\\"startsAt\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"total\\\":-4.5,\\\"energy\\\":null},{\\\"startsAt\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"total\\\":2.2,\\\"energy\\\":null}],\\\"tomorrow\\\":[]}}}]}}}\"}]"
+   },
+   "result": [
+    "ElecPriceTibber",
+    true,
+    null,
+    ["POST https://api.tibber.com/v1-beta/gql"],
+    [],
+    null,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3ff3333333333333", "repr": "1.2"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "c012000000000000", "repr": "-4.5"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "400199999999999a", "repr": "2.2"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "unset horizon",
+   "args": {
+    "name": "tibber",
+    "config": "{\"provider\": \"ElecPriceTibber\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": null, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"POST\",\"url\":\"https://api.tibber.com/v1-beta/gql\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"data\\\":{\\\"viewer\\\":{\\\"homes\\\":[{\\\"id\\\":\\\"empty\\\"},{\\\"id\\\":\\\"active\\\",\\\"currentSubscription\\\":{\\\"priceInfoRange\\\":{\\\"nodes\\\":[{\\\"startsAt\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"total\\\":1.2,\\\"energy\\\":null}]},\\\"priceInfo\\\":{\\\"today\\\":[{\\\"startsAt\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"total\\\":-4.5,\\\"energy\\\":null},{\\\"startsAt\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"total\\\":2.2,\\\"energy\\\":null}],\\\"tomorrow\\\":[]}}}]}}}\"}]"
+   },
+   "result": [
+    "ElecPriceTibber",
+    true,
+    ["TypeError", "unsupported operand type(s) for *: 'NoneType' and 'int'"],
+    ["POST https://api.tibber.com/v1-beta/gql"],
+    [],
+    null,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      null,
+      null
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      null,
+      null
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "empty fees",
+   "args": {
+    "name": "tibber",
+    "config": "{\"provider\": \"ElecPriceTibber\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"fees\": []}",
+    "fixtures": "[{\"method\":\"POST\",\"url\":\"https://api.tibber.com/v1-beta/gql\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"data\\\":{\\\"viewer\\\":{\\\"homes\\\":[{\\\"id\\\":\\\"empty\\\"},{\\\"id\\\":\\\"active\\\",\\\"currentSubscription\\\":{\\\"priceInfoRange\\\":{\\\"nodes\\\":[{\\\"startsAt\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"total\\\":1.2,\\\"energy\\\":null}]},\\\"priceInfo\\\":{\\\"today\\\":[{\\\"startsAt\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"total\\\":-4.5,\\\"energy\\\":null},{\\\"startsAt\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"total\\\":2.2,\\\"energy\\\":null}],\\\"tomorrow\\\":[]}}}]}}}\"}]"
+   },
+   "result": [
+    "ElecPriceTibber",
+    true,
+    null,
+    ["POST https://api.tibber.com/v1-beta/gql"],
+    [],
+    null,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3ff3333333333333", "repr": "1.2"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "c012000000000000", "repr": "-4.5"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "400199999999999a", "repr": "2.2"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bffa666666666666", "repr": "-1.65"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bffa666666666666", "repr": "-1.65"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "bf726e978d4fdf3b", "repr": "-0.0045"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "invalid timestamp",
+   "args": {
+    "name": "tibber",
+    "config": "{\"provider\": \"ElecPriceTibber\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"POST\",\"url\":\"https://api.tibber.com/v1-beta/gql\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"data\\\":{\\\"viewer\\\":{\\\"homes\\\":[{\\\"id\\\":\\\"empty\\\"},{\\\"id\\\":\\\"active\\\",\\\"currentSubscription\\\":{\\\"priceInfoRange\\\":{\\\"nodes\\\":[{\\\"startsAt\\\":\\\"invalid\\\",\\\"total\\\":1.0,\\\"energy\\\":null}]},\\\"priceInfo\\\":{\\\"today\\\":[],\\\"tomorrow\\\":[]}}}]}}}\"}]"
+   },
+   "result": [
+    "ElecPriceTibber",
+    true,
+    ["ValueError", "Date string invalid does not match any known formats."],
+    ["POST https://api.tibber.com/v1-beta/gql"],
+    [],
+    null,
+    1733785200000000,
+    [],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
    "label": "native 0",
    "args": {
     "name": "tibber",

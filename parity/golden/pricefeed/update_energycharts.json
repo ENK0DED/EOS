@@ -8709,6 +8709,581 @@
    ]
   },
   {
+   "label": "zero horizon",
+   "args": {
+    "name": "energycharts",
+    "config": "{\"provider\": \"ElecPriceEnergyCharts\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 0, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.energy-charts.info/price\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"license_info\\\":\\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\",\\\"unix_seconds\\\":[1733785200,1733788800,1733792400],\\\"price\\\":[1.2,-4.5,2.2],\\\"unit\\\":\\\"EUR / MWh\\\",\\\"deprecated\\\":false}\"}]"
+   },
+   "result": [
+    "ElecPriceEnergyCharts",
+    true,
+    null,
+    ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-09"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "unset horizon",
+   "args": {
+    "name": "energycharts",
+    "config": "{\"provider\": \"ElecPriceEnergyCharts\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": null, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.energy-charts.info/price\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"license_info\\\":\\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\",\\\"unix_seconds\\\":[1733785200,1733788800,1733792400],\\\"price\\\":[1.2,-4.5,2.2],\\\"unit\\\":\\\"EUR / MWh\\\",\\\"deprecated\\\":false}\"}]"
+   },
+   "result": [
+    "ElecPriceEnergyCharts",
+    true,
+    ["TypeError", "unsupported operand type(s) for *: 'NoneType' and 'int'"],
+    ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-09"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      null,
+      null
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      null,
+      null
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "empty fees",
+   "args": {
+    "name": "energycharts",
+    "config": "{\"provider\": \"ElecPriceEnergyCharts\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"fees\": []}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.energy-charts.info/price\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"license_info\\\":\\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\",\\\"unix_seconds\\\":[1733785200,1733788800,1733792400],\\\"price\\\":[1.2,-4.5,2.2],\\\"unit\\\":\\\"EUR / MWh\\\",\\\"deprecated\\\":false}\"}]"
+   },
+   "result": [
+    "ElecPriceEnergyCharts",
+    true,
+    null,
+    ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "alternate zone",
+   "args": {
+    "name": "energycharts",
+    "config": "{\"provider\": \"ElecPriceEnergyCharts\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"bidding_zone\": \"AT\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.energy-charts.info/price\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"license_info\\\":\\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\",\\\"unix_seconds\\\":[1733785200,1733788800,1733792400],\\\"price\\\":[1.2,-4.5,2.2],\\\"unit\\\":\\\"EUR / MWh\\\",\\\"deprecated\\\":false}\"}]"
+   },
+   "result": [
+    "ElecPriceEnergyCharts",
+    true,
+    null,
+    ["GET https://api.energy-charts.info/price?bzn=AT&start=2024-11-04&end=2024-12-10"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "recent transition",
+   "args": {
+    "name": "energycharts",
+    "config": "{\"provider\": \"ElecPriceEnergyCharts\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.energy-charts.info/price\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"license_info\\\":\\\"CC BY 4.0 (creativecommons.org/licenses/by/4.0) from Bundesnetzagentur | SMARD.de\\\",\\\"unix_seconds\\\":[1733785200,1733788800,1733792400,1733796000,1733799600,1733803200,1733806800,1733810400,1733811300,1733812200,1733813100,1733814000,1733814900],\\\"price\\\":[0,1,2,3,4,5,6,7,8,9,10,11,12],\\\"unit\\\":\\\"EUR / MWh\\\",\\\"deprecated\\\":false}\"}]"
+   },
+   "result": [
+    "ElecPriceEnergyCharts",
+    true,
+    null,
+    ["GET https://api.energy-charts.info/price?bzn=DE-LU&start=2024-11-04&end=2024-12-10"],
+    [],
+    1733814900000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1733786100000000,
+      null,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1733787000000000,
+      null,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1733787900000000,
+      null,
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1733789700000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1733790600000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1733791500000000,
+      null,
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3f50624dd2f1a9fc", "repr": "0.001"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733793300000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733794200000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733795100000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733796900000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733797800000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733798700000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733800500000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733801400000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733802300000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733803200000000,
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3f747ae147ae147b", "repr": "0.005"}
+     ],
+     [
+      1733804100000000,
+      null,
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3f747ae147ae147b", "repr": "0.005"}
+     ],
+     [
+      1733805000000000,
+      null,
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3f747ae147ae147b", "repr": "0.005"}
+     ],
+     [
+      1733805900000000,
+      null,
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3f747ae147ae147b", "repr": "0.005"}
+     ],
+     [
+      1733806800000000,
+      {"$f64": "3ed92a737110e454", "repr": "6e-06"},
+      {"$f64": "3ed92a737110e454", "repr": "6e-06"},
+      {"$f64": "3f789374bc6a7efa", "repr": "0.006"}
+     ],
+     [
+      1733807700000000,
+      null,
+      {"$f64": "3ed92a737110e454", "repr": "6e-06"},
+      {"$f64": "3f789374bc6a7efa", "repr": "0.006"}
+     ],
+     [
+      1733808600000000,
+      null,
+      {"$f64": "3ed92a737110e454", "repr": "6e-06"},
+      {"$f64": "3f789374bc6a7efa", "repr": "0.006"}
+     ],
+     [
+      1733809500000000,
+      null,
+      {"$f64": "3ed92a737110e454", "repr": "6e-06"},
+      {"$f64": "3f789374bc6a7efa", "repr": "0.006"}
+     ],
+     [
+      1733810400000000,
+      {"$f64": "3edd5c31593e5fb7", "repr": "7e-06"},
+      {"$f64": "3edd5c31593e5fb7", "repr": "7e-06"},
+      {"$f64": "3f7cac083126e979", "repr": "0.007"}
+     ],
+     [
+      1733811300000000,
+      {"$f64": "3ee0c6f7a0b5ed8d", "repr": "8e-06"},
+      {"$f64": "3ee0c6f7a0b5ed8d", "repr": "8e-06"},
+      {"$f64": "3f80624dd2f1a9fc", "repr": "0.008"}
+     ],
+     [
+      1733812200000000,
+      {"$f64": "3ee2dfd694ccab3f", "repr": "9e-06"},
+      {"$f64": "3ee2dfd694ccab3f", "repr": "9e-06"},
+      {"$f64": "3f826e978d4fdf3c", "repr": "0.009000000000000001"}
+     ],
+     [
+      1733813100000000,
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3ee4f8b588e368f1", "repr": "1e-05"},
+      {"$f64": "3f847ae147ae147b", "repr": "0.01"}
+     ],
+     [
+      1733814000000000,
+      {"$f64": "3ee711947cfa26a2", "repr": "1.1e-05"},
+      {"$f64": "3ee711947cfa26a3", "repr": "1.1000000000000001e-05"},
+      {"$f64": "3f86872b020c49bb", "repr": "0.011000000000000001"}
+     ],
+     [
+      1733814900000000,
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3f889374bc6a7efa", "repr": "0.012"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"}
+     ],
+     [
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "0000000000000000", "repr": "0.0"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3eb0c6f7a0b5ed8d", "repr": "1e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"},
+      {"$f64": "3ed4f8b588e368f1", "repr": "5e-06"}
+     ]
+    ]
+   ]
+  },
+  {
    "label": "native 0",
    "args": {
     "name": "energycharts",

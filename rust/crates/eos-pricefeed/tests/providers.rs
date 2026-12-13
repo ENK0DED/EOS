@@ -81,8 +81,11 @@ fn run(name: &str, config: &Json, transport: &Fixtures) -> G {
         ),
         _ => panic!("unknown fixture"),
     };
-    let settings =
+    let mut settings =
         serde_json::json!({"access_token":config["access_token"],"home_id":config["home_id"]});
+    if let Some(zone) = config.get("bidding_zone") {
+        settings["bidding_zone"] = zone.clone();
+    }
     let Value::Model(settings) = model_validate_json(&schema, &settings.to_string(), None).unwrap()
     else {
         panic!("settings")
@@ -302,4 +305,29 @@ fn bounds_and_coverage() {
         let now = datetime_in(midnight + hour * 3_600_000_000, "Europe/Berlin").unwrap();
         assert_eq!(ec::complete(&now, last, 3600).unwrap(), hour == 13);
     }
+}
+
+#[test]
+fn base() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("pricefeed/base")?.calls {
+        let index = call
+            .arg("seconds")?
+            .as_list()?
+            .iter()
+            .map(|v| v.as_i64().map(|s| s * 1_000_000))
+            .collect::<Result<Vec<_>, _>>()?;
+        let values = eos_data::series::Column::Float((0..index.len()).map(|n| n as f64).collect());
+        let raw = Series::new(None, index, values);
+        report.add(call.compare_result(G::list([
+            G::Int(priceabc::resolution_seconds(&raw.index)),
+            G::Int(ec::coverage_resolution_seconds(&raw.index)),
+            match priceabc::apply_fees(&raw, None, &KEYS) {
+                Ok(gross) => G::list([G::list(gross.index), G::list(gross.values.as_floats())]),
+                Err(e) => G::Str(e.py_str()),
+            },
+        ])));
+    }
+    report.finish();
+    Ok(())
 }

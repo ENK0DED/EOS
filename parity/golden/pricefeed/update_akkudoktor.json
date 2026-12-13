@@ -950,6 +950,291 @@
    ]
   },
   {
+   "label": "zero horizon",
+   "args": {
+    "name": "akkudoktor",
+    "config": "{\"provider\": \"ElecPriceAkkudoktor\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 0, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.akkudoktor.net/prices\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta\\\":{\\\"start_timestamp\\\":\\\"2024-12-10\\\",\\\"end_timestamp\\\":\\\"2024-12-11\\\",\\\"start\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"end\\\":\\\"2024-12-11T00:00:00.000Z\\\"},\\\"values\\\":[{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":1.2},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":-4.5},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":2.2}]}\"}]"
+   },
+   "result": [
+    "ElecPriceAkkudoktor",
+    true,
+    null,
+    ["GET https://api.akkudoktor.net/prices?start=2024-11-04&end=2024-12-09&tz=Europe/Berlin"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3f889374bc6a7efa", "repr": "0.012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bfa70a3d70a3d70b", "repr": "-0.045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3f96872b020c49bb", "repr": "0.022000000000000002"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "unset horizon",
+   "args": {
+    "name": "akkudoktor",
+    "config": "{\"provider\": \"ElecPriceAkkudoktor\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": null, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.akkudoktor.net/prices\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta\\\":{\\\"start_timestamp\\\":\\\"2024-12-10\\\",\\\"end_timestamp\\\":\\\"2024-12-11\\\",\\\"start\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"end\\\":\\\"2024-12-11T00:00:00.000Z\\\"},\\\"values\\\":[{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":1.2},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":-4.5},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":2.2}]}\"}]"
+   },
+   "result": [
+    "ElecPriceAkkudoktor",
+    true,
+    ["TypeError", "unsupported operand type(s) for -: 'NoneType' and 'float'"],
+    ["GET https://api.akkudoktor.net/prices?start=2024-11-04&end=2024-12-09&tz=Europe/Berlin"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      null,
+      null
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      null,
+      null
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "empty fees",
+   "args": {
+    "name": "akkudoktor",
+    "config": "{\"provider\": \"ElecPriceAkkudoktor\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"fees\": []}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.akkudoktor.net/prices\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta\\\":{\\\"start_timestamp\\\":\\\"2024-12-10\\\",\\\"end_timestamp\\\":\\\"2024-12-11\\\",\\\"start\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"end\\\":\\\"2024-12-11T00:00:00.000Z\\\"},\\\"values\\\":[{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-09T23:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":1.2},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T00:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":-4.5},{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"2024-12-10T01:00:00+00:00\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":2.2}]}\"}]"
+   },
+   "result": [
+    "ElecPriceAkkudoktor",
+    true,
+    null,
+    ["GET https://api.akkudoktor.net/prices?start=2024-11-04&end=2024-12-10&tz=Europe/Berlin"],
+    [],
+    1733792400000000,
+    1733785200000000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3f889374bc6a7efa", "repr": "0.012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bfa70a3d70a3d70b", "repr": "-0.045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3f96872b020c49bb", "repr": "0.022000000000000002"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bf90e5604189374c", "repr": "-0.0165"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bf90e5604189374c", "repr": "-0.0165"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "3ee92a737110e454", "repr": "1.2e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "bf0797cc39ffd60f", "repr": "-4.5e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "3ef711947cfa26a3", "repr": "2.2000000000000003e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "bef14d2f5dbb9cfa", "repr": "-1.65e-05"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "invalid timestamp",
+   "args": {
+    "name": "akkudoktor",
+    "config": "{\"provider\": \"ElecPriceAkkudoktor\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://api.akkudoktor.net/prices\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta\\\":{\\\"start_timestamp\\\":\\\"2024-12-10\\\",\\\"end_timestamp\\\":\\\"2024-12-11\\\",\\\"start\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"end\\\":\\\"2024-12-11T00:00:00.000Z\\\"},\\\"values\\\":[{\\\"start_timestamp\\\":1733785200000,\\\"end_timestamp\\\":1733788800000,\\\"marketprice\\\":92.85,\\\"unit\\\":\\\"Eur/MWh\\\",\\\"start\\\":\\\"invalid\\\",\\\"end\\\":\\\"2024-12-10T00:00:00.000Z\\\",\\\"marketpriceEurocentPerKWh\\\":1.0}]}\"}]"
+   },
+   "result": [
+    "ElecPriceAkkudoktor",
+    true,
+    ["ValueError", "Date string invalid does not match any known formats."],
+    ["GET https://api.akkudoktor.net/prices?start=2024-11-04&end=2024-12-10&tz=Europe/Berlin"],
+    [],
+    null,
+    1733785200000000,
+    [],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
    "label": "native 0",
    "args": {
     "name": "akkudoktor",

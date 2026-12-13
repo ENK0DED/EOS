@@ -8655,6 +8655,406 @@
    ]
   },
   {
+   "label": "zero horizon",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 0, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"timestamps\\\":[1733180400000,1733180400000]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.2],[1733788800000,-4.5],[1733792400000,2.2]]}\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    ["ValueError", "raw_price_amt_wh must have at least two entries to derive the interval."],
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json"],
+    [],
+    1733785200000000,
+    1795263425479000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "unset horizon",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": null, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"timestamps\\\":[1733180400000,1733180400000]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.2],[1733788800000,-4.5],[1733792400000,2.2]]}\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    ["TypeError", "unsupported operand type(s) for *: 'NoneType' and 'int'"],
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json"],
+    [],
+    1733785200000000,
+    1795263425479000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      null,
+      null
+     ]
+    ],
+    [
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "empty fees",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\", \"fees\": []}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"timestamps\\\":[1733180400000,1733180400000]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.2],[1733788800000,-4.5],[1733792400000,2.2]]}\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    null,
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733180400000.json"],
+    [],
+    1733792400000000,
+    1795263425479000,
+    [
+     [
+      1733785200000000,
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3f53a92a30553261", "repr": "0.0012"}
+     ],
+     [
+      1733788800000000,
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bf726e978d4fdf3c", "repr": "-0.0045000000000000005"}
+     ],
+     [
+      1733792400000000,
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3f6205bc01a36e2f", "repr": "0.0022"}
+     ],
+     [
+      1733796000000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ],
+     [
+      1733799600000000,
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bf5b089a02752546", "repr": "-0.00165"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "3eb421f5f40d8376", "repr": "1.2e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "bed2dfd694ccab3f", "repr": "-4.5e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "3ec27476ca61b882", "repr": "2.2e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "bebbaeb22f9294c3", "repr": "-1.65e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
+   "label": "overlap and missing prices",
+   "args": {
+    "name": "smard",
+    "config": "{\"provider\": \"ElecPriceSMARD\", \"ems_start\": [\"2024-12-09T23:00:00+00:00\", \"Europe/Berlin\"], \"now\": 1733785200, \"hours\": 4, \"timezone\": \"Europe/Berlin\", \"access_token\": \"fixture\"}",
+    "fixtures": "[{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"timestamps\\\":[1733785200000,1733698800000,1733698800000]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733698800000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,1.0],[1733781600000,2.0]]}\"},{\"method\":\"GET\",\"url\":\"https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733785200000.json\",\"status\":200,\"headers\":[[\"content-type\",\"application/json\"]],\"body\":\"{\\\"meta_data\\\":{\\\"version\\\":1,\\\"created\\\":1795263425479},\\\"series\\\":[[1733785200000,3.0],[1733786100000,null],[1733787000000,4.0]]}\"}]"
+   },
+   "result": [
+    "ElecPriceSMARD",
+    true,
+    null,
+    ["GET https://www.smard.de/app/chart_data/4169/DE/index_quarterhour.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733698800000.json", "GET https://www.smard.de/app/chart_data/4169/DE/4169_DE_quarterhour_1733785200000.json"],
+    [],
+    1733787000000000,
+    1795263425479000,
+    [
+     [
+      1733781600000000,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733782500000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733783400000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733784300000000,
+      null,
+      {"$f64": "3ec0c6f7a0b5ed8d", "repr": "2e-06"},
+      {"$f64": "3f60624dd2f1a9fc", "repr": "0.002"}
+     ],
+     [
+      1733785200000000,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733786100000000,
+      null,
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3f689374bc6a7efa", "repr": "0.003"}
+     ],
+     [
+      1733787000000000,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733787900000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733788800000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733789700000000,
+      null,
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3f70624dd2f1a9fc", "repr": "0.004"}
+     ],
+     [
+      1733790600000000,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733791500000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733792400000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733793300000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733794200000000,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733795100000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733796000000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733796900000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733797800000000,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733798700000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733799600000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733800500000000,
+      null,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ],
+     [
+      1733801400000000,
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3f6735ee402bb0cf", "repr": "0.002833333333333333"}
+     ]
+    ],
+    [
+     [
+      {"$f64": "3ecd5c31593e5fb6", "repr": "3.4999999999999995e-06"},
+      {"$f64": "3ecca93c5d36cb26", "repr": "3.4166666666666664e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ],
+     [
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ec92a737110e454", "repr": "3e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ed0c6f7a0b5ed8d", "repr": "4e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "3ec7c4897901bb32", "repr": "2.833333333333333e-06"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"},
+      {"$f64": "7ff8000000000000", "repr": "nan"}
+     ]
+    ]
+   ]
+  },
+  {
    "label": "native 0",
    "args": {
     "name": "smard",

@@ -250,6 +250,49 @@ def _provider(name: str) -> Case:
     send("null price", packet([START, START + 3600], [None, 1.0]))
     send("wrong price", packet([START], ["text"]))
     send("one", packet([START], [1.0]))
+    send("zero horizon", base, hours=0)
+    send("unset horizon", base, hours=None)
+    send("empty fees", base, fees=[])
+    if name == "energycharts":
+        send("alternate zone", base, bidding_zone="AT")
+        send(
+            "recent transition",
+            packet(
+                [START + i * 3600 for i in range(8)]
+                + [START + 7 * 3600 + i * 900 for i in range(1, 6)],
+                list(range(13)),
+            ),
+        )
+    if name == "smard":
+        stamps = [(START - 86400) * 1000, START * 1000]
+        send(
+            "overlap and missing prices",
+            {
+                "index": {"timestamps": [*reversed(stamps), stamps[0]]},
+                "chunks": {
+                    stamps[0]: dict(
+                        sm["chunk"], series=[[START * 1000, 1.0], [(START - 3600) * 1000, 2.0]]
+                    ),
+                    stamps[1]: dict(
+                        sm["chunk"],
+                        series=[
+                            [START * 1000, 3.0],
+                            [(START + 900) * 1000, None],
+                            [(START + 1800) * 1000, 4.0],
+                        ],
+                    ),
+                },
+            },
+        )
+    if name in ("tibber", "akkudoktor"):
+        invalid = packet([START], [1.0])
+        if name == "akkudoktor":
+            invalid["values"][0]["start"] = "invalid"
+        else:
+            invalid["data"]["viewer"]["homes"][1]["currentSubscription"]["priceInfoRange"]["nodes"][
+                0
+            ]["startsAt"] = "invalid"
+        send("invalid timestamp", invalid)
     rng = random.Random(257)  # noqa: S311 - deterministic parity data
     for n in range(90):
         start = [START, 1711843200, 1729987200][n % 3]
@@ -303,7 +346,7 @@ def record() -> list[Case]:
                 1,
                 tibber,
             )
-    return [*cases, case, *_revisions()]
+    return [*cases, case, _base(), *_revisions()]
 
 
 def hours(day: str) -> list[int]:
@@ -505,3 +548,43 @@ def _revisions() -> list[Case]:
             "" if mode == "no weights" else "{" if mode == "bad json" else json.dumps(fit),
         )
     return [dates, frame, case]
+
+
+def base(seconds: list[int]) -> list[Any]:
+    """Fee grid normalization and the two distinct cadence estimates."""
+
+    async def apply() -> list[Any]:
+        index = pd.to_datetime(seconds, unit="s", utc=True)
+        raw = pd.Series(np.arange(len(index), dtype=float), index=index)
+        provider = elecpriceenergycharts.ElecPriceEnergyCharts()
+        result: Any
+        try:
+            gross = await provider._apply_fees(raw)
+            result = [[instant(t) for t in gross.index], gross.tolist()]
+        except ValueError as exc:
+            result = str(exc)
+        return [
+            provider._resolution_seconds(raw),
+            provider._coverage_resolution_seconds(raw),
+            result,
+        ]
+
+    with frozen_process(START * 1000000), stand_ins({"timezone": ZONE}, None, START * 1000000):
+        return asyncio.run(apply())
+
+
+def _base() -> Case:
+    case = Case("pricefeed/base", base, "Raw fee normalization and coverage cadence.")
+    for label, seconds in [
+        ("empty", []),
+        ("one", [0]),
+        ("same", [0, 0]),
+        ("sorted ties", [0, 0, 1800]),
+        ("unsorted ties", [900, 0, 0]),
+        ("undividable", [1, 258, 515]),
+        ("irregular", [1200, 0, 3600]),
+        ("new cadence", [3600 * i for i in range(12)] + [39600 + 900 * j for j in range(1, 5)]),
+        ("last 96", [3600 * i for i in range(110)] + [392400 + 900 * j for j in range(1, 97)]),
+    ]:
+        case.call(label, [START + t for t in seconds])
+    return case
