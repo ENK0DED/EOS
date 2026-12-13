@@ -200,6 +200,24 @@ fn plan_single_and_pair_match_python() -> Result<(), Error> {
 }
 
 #[test]
+fn pair_corridors_beyond_numpy_match_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/moves/plan_pair_settings", |call, report| {
+        let mut setup = Setup::of(&mut search, call, None)?;
+        setup.settings =
+            search.settings_with(call.arg("settings")?.as_str()?, call.arg("changes")?)?;
+        let chosen = plan(call.arg("plan")?)?;
+        let sim = setup.simulate(&chosen);
+        let actual = setup
+            .context()
+            .plan_pair(&chosen, &sim, index(call, "first")?, index(call, "second")?)
+            .map(|found| optional_plan_value(found.as_ref()));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
+#[test]
 fn plan_thermal_matches_python() -> Result<(), Error> {
     let mut search = Search::load()?;
     replay("search/moves/plan_thermal", |call, report| {

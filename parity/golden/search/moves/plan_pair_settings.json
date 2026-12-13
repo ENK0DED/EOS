@@ -1,0 +1,154 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/moves/plan_pair_settings",
+ "function": "parity.targets.searchmoves:plan_pair_settings",
+ "description": "MoveContext.plan_pair with corridors whose labels numpy cannot hold.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMo/QoPUqP0nSmAR6SqnE="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "//////////////////////////////////////////8="}}
+ },
+ "calls": [
+  {
+   "label": "many: targets, default, idle, storages 0 and 1, pair_corridor=1073741824",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_corridor": 1073741824
+    },
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "first": 0,
+    "second": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "array is too big; `arr.size * arr.dtype.itemsize` is larger than the maximum possible size."
+   }
+  },
+  {
+   "label": "many: targets, default, idle, storages 0 and 1, pair_corridor=2147483648",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_corridor": 2147483648
+    },
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "first": 0,
+    "second": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  },
+  {
+   "label": "many: targets, default, idle, storages 0 and 1, pair_corridor=4611686018427387904",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_corridor": 4611686018427387904
+    },
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "first": 0,
+    "second": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  },
+  {
+   "label": "many: targets, default, idle, storages 0 and 1, pair_corridor=9223372036854775807",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_corridor": 9223372036854775807
+    },
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$shared": "s1"},
+     "battery_pv_charge": {"$shared": "s1"},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$shared": "s2"},
+     "appliance_starts": {"$shared": "s3"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "first": 0,
+    "second": 1
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Maximum allowed dimension exceeded"
+   }
+  }
+ ]
+}

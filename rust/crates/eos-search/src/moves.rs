@@ -628,17 +628,20 @@ impl<'a> MoveContext<'a> {
             self.actions(plan, first, true)?,
             self.actions(plan, second, true)?,
         ];
-        let width = 2 * settings.pair_corridor + 1;
-        let labels = usize::try_from(width * width)
-            .map_err(|_| Error::value("negative dimensions are not allowed"))?;
+        // Python ints: the square of a corridor of 2^31 cells is beyond 64 bits, which
+        // numpy refuses as a dimension; beyond i128 it is as far beyond.
+        let width = 2 * i128::from(settings.pair_corridor) + 1;
+        let labels = width.checked_mul(width).unwrap_or(i128::MAX);
+        let shape = [slots as i128 + 1, labels];
         let mut found = Labels {
-            cost: NdArray::try_filled(&[slots + 1, labels], f64::INFINITY)?,
-            a: NdArray::try_filled(&[slots + 1, labels], 0.0)?,
-            b: NdArray::try_filled(&[slots + 1, labels], 0.0)?,
-            back_label: NdArray::try_filled(&[slots + 1, labels], 0)?,
-            back_action_a: NdArray::try_filled(&[slots + 1, labels], 0)?,
-            back_action_b: NdArray::try_filled(&[slots + 1, labels], 0)?,
+            cost: NdArray::try_filled_signed(&shape, f64::INFINITY)?,
+            a: NdArray::try_filled_signed(&shape, 0.0)?,
+            b: NdArray::try_filled_signed(&shape, 0.0)?,
+            back_label: NdArray::try_filled_signed(&shape, 0)?,
+            back_action_a: NdArray::try_filled_signed(&shape, 0)?,
+            back_action_b: NdArray::try_filled_signed(&shape, 0)?,
         };
+        let labels = found.cost.shape()[1];
         let load = self.load(sim, None);
         let pair = Pair {
             storage_a: first,

@@ -15,8 +15,11 @@ also with the idle plan.
 - ``add_end_value``: random curves with infinite entries; the curve is changed.
 - ``plan_single``, ``plan_pair``, ``plan_thermal``: every storage, every pair (also a storage
   paired with itself) and every thermal device of the setups.
+- ``plan_pair_settings``: corridors whose number of labels numpy refuses (too many bytes, a
+  dimension beyond 64 bits).
 """
 
+from dataclasses import replace
 from itertools import combinations
 from typing import Any, Optional
 
@@ -114,6 +117,24 @@ def plan_pair(
     return ctx.plan_pair(plan, simulate(ctx.problem, plan), first, second)
 
 
+def plan_pair_settings(
+    problem: str,
+    objective: str,
+    settings: str,
+    changes: dict[str, Any],
+    plan: Plan,
+    first: int,
+    second: int,
+) -> Optional[Plan]:
+    """Call ``MoveContext.plan_pair`` with the settings ``settings`` changed by ``changes``."""
+    ctx = MoveContext(
+        ss.problem(problem),
+        ss.objective(problem, objective),
+        replace(ss.settings(settings), **changes),
+    )
+    return ctx.plan_pair(plan, simulate(ctx.problem, plan), first, second)
+
+
 def plan_thermal(
     problem: str,
     objective: str,
@@ -143,6 +164,11 @@ def _cases() -> list[Case]:
             ("add_end_value", add_end_value, "MoveContext._add_end_value of random curves."),
             ("plan_single", plan_single, "MoveContext.plan_single of every storage."),
             ("plan_pair", plan_pair, "MoveContext.plan_pair of every pair of storages."),
+            (
+                "plan_pair_settings",
+                plan_pair_settings,
+                "MoveContext.plan_pair with corridors whose labels numpy cannot hold.",
+            ),
             ("plan_thermal", plan_thermal, "MoveContext.plan_thermal of every device."),
         )
     }
@@ -211,6 +237,18 @@ def _cases() -> list[Case]:
             curve[0, 0, 1] = np.nan
             final_soc = rng.uniform(0.0, 9000.0, (task.slots, 5, 2, storages))
             cases["add_end_value"].call(tag, problem, objective, curve, final_soc)
+    idle = Plan.idle(ss.problem("many"))
+    for corridor in (2**30, 2**31, 2**62, 2**63 - 1):
+        cases["plan_pair_settings"].call(
+            f"many: targets, default, idle, storages 0 and 1, pair_corridor={corridor}",
+            "many",
+            "targets",
+            "default",
+            {"pair_corridor": corridor},
+            idle,
+            0,
+            1,
+        )
     return list(cases.values())
 
 

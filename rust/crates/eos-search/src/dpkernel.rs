@@ -723,9 +723,11 @@ pub fn solve_pair(
     let batteries = house.batteries;
     let actions_a = check_table(pair.values_a, pair.valid_a, pair.extra_a, slots)?;
     let actions_b = check_table(pair.values_b, pair.valid_b, pair.extra_b, slots)?;
+    // int64 of compiled code, which wraps.
+    let side = pair.corridor.wrapping_mul(2).wrapping_add(1);
     let corridor = usize::try_from(pair.corridor).ok();
-    let width = corridor.map(|corridor| 2 * corridor + 1);
-    let count = width.map(|width| width * width);
+    let width = usize::try_from(side).ok();
+    let count = usize::try_from(side.wrapping_mul(side)).ok();
     let shaped = |shape: &[usize]| shape.len() == 2 && shape[0] > slots && Some(shape[1]) == count;
     let reserve = pair.reserve_wh.shape();
     let values = pair.vehicle_values.shape();
@@ -770,8 +772,7 @@ pub fn solve_pair(
     labels.cost[[0, center]] = 0.0;
     labels.a[[0, center]] = house.soc_path[[pair.storage_a, 0]];
     labels.b[[0, center]] = house.soc_path[[pair.storage_b, 0]];
-    let corridor = i64::try_from(corridor).expect("a small corridor");
-    let side = i64::try_from(width).expect("a small corridor");
+    let corridor = pair.corridor;
     for slot in 0..slots {
         one.load_slot(slot, house);
         // Cells of the next slot's current trajectory.
