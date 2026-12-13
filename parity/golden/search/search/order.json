@@ -1,0 +1,1831 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/search/order",
+ "function": "parity.targets.searchsearch:order",
+ "description": "DeviceSearch._order of both orders and the thermal orders.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: batteries_first",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house: vehicles_first",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house: other",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house: thermal first",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house: thermal last",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house+tail: batteries_first",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house+tail: vehicles_first",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house+tail: other",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house+tail: thermal first",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "house+tail: thermal last",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "many: batteries_first",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many: vehicles_first",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many: other",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many: thermal first",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many: thermal last",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~hold: batteries_first",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~hold: vehicles_first",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~hold: other",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~hold: thermal first",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~hold: thermal last",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~vstep: batteries_first",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~vstep: vehicles_first",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~vstep: other",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~vstep: thermal first",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "many~vstep: thermal last",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 0],
+    ["battery", 2],
+    ["vehicle", 0],
+    ["vehicle", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "quarter: batteries_first",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter: vehicles_first",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter: other",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter: thermal first",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter: thermal last",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter~hold: batteries_first",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter~hold: vehicles_first",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter~hold: other",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter~hold: thermal first",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "quarter~hold: thermal last",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "heated: batteries_first",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1]
+   ]
+  },
+  {
+   "label": "heated: vehicles_first",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1]
+   ]
+  },
+  {
+   "label": "heated: other",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1]
+   ]
+  },
+  {
+   "label": "heated: thermal first",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "heated: thermal last",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1]
+   ]
+  },
+  {
+   "label": "pvonly: batteries_first",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "pvonly: vehicles_first",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "pvonly: other",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "pvonly: thermal first",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "pvonly: thermal last",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "rough: batteries_first",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 1],
+    ["battery", 2],
+    ["battery", 0],
+    ["vehicle", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "rough: vehicles_first",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 1],
+    ["vehicle", 0],
+    ["battery", 1],
+    ["battery", 2],
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "rough: other",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["vehicle", 1],
+    ["vehicle", 0],
+    ["battery", 1],
+    ["battery", 2],
+    ["battery", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "rough: thermal first",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["thermal", 0],
+    ["thermal", 1],
+    ["battery", 1],
+    ["battery", 2],
+    ["battery", 0],
+    ["vehicle", 1],
+    ["vehicle", 0],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "rough: thermal last",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 1],
+    ["battery", 2],
+    ["battery", 0],
+    ["vehicle", 1],
+    ["vehicle", 0],
+    ["thermal", 0],
+    ["thermal", 1],
+    ["appliance", 0],
+    ["appliance", 1]
+   ]
+  },
+  {
+   "label": "uneven: batteries_first",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "uneven: vehicles_first",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "uneven: other",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "uneven: thermal first",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "uneven: thermal last",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "derated: batteries_first",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "derated: vehicles_first",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "derated: other",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "derated: thermal first",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "derated: thermal last",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "hollow: batteries_first",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "hollow: vehicles_first",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "hollow: other",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["vehicle", 0],
+    ["battery", 0],
+    ["battery", 1],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "hollow: thermal first",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "hollow: thermal last",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1],
+    ["vehicle", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "small: batteries_first",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small: vehicles_first",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small: other",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small: thermal first",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small: thermal last",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~hold: batteries_first",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~hold: vehicles_first",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~hold: other",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~hold: thermal first",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~hold: thermal last",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~noac: batteries_first",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~noac: vehicles_first",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~noac: other",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~noac: thermal first",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~noac: thermal last",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~curve: batteries_first",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~curve: vehicles_first",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~curve: other",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~curve: thermal first",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~curve: thermal last",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~limit: batteries_first",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~limit: vehicles_first",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~limit: other",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~limit: thermal first",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~limit: thermal last",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~level: batteries_first",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~level: vehicles_first",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~level: other",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~level: thermal first",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "small~level: thermal last",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "moment: batteries_first",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "moment: vehicles_first",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "moment: other",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "moment: thermal first",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "moment: thermal last",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0]
+   ]
+  },
+  {
+   "label": "flat: batteries_first",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1]
+   ]
+  },
+  {
+   "label": "flat: vehicles_first",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1]
+   ]
+  },
+  {
+   "label": "flat: other",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1]
+   ]
+  },
+  {
+   "label": "flat: thermal first",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1]
+   ]
+  },
+  {
+   "label": "flat: thermal last",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["battery", 1]
+   ]
+  },
+  {
+   "label": "nothing: batteries_first",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "nothing: vehicles_first",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "vehicles_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "nothing: other",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {},
+    "name": "other"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "nothing: thermal first",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "first"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  },
+  {
+   "label": "nothing: thermal last",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "thermal_order": "last"
+    },
+    "name": "batteries_first"
+   },
+   "result": [
+    ["battery", 0],
+    ["appliance", 0]
+   ]
+  }
+ ]
+}

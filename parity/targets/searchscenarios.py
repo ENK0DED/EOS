@@ -8,7 +8,9 @@ Problems are named like those of ``objectivescenarios`` (``house``, ``many+tail`
 have: a held full charge, an inverter that cannot charge from the grid, a discharge curve of
 the inverter with a single battery, charge power steps behind a grid import limit, a thermal
 device whose fixed power lies just above its electric power limit in one slot (the heat plan
-is infeasible), a thermal device that may never run and a vehicle that is never plugged in.
+is infeasible), a thermal device that may never run and a vehicle that is never plugged in;
+``<problem>~long`` repeats the forecasts and every per-slot value of the devices of a problem
+(the larger searches: ``many`` and ``rough`` four times, ``quarter`` twice).
 
 Objectives are ``(problem, objective settings)`` with the settings of ``objectivescenarios``
 (the case ``search/basics/objective_settings`` records them for the problem a variant is made
@@ -16,7 +18,7 @@ from), and ``deadline``: the ``targets`` of a problem without the value steps of
 (a vehicle target with a deadline and nothing else). Search settings are named in ``SETTINGS`` (case ``search/basics/settings``).
 """
 
-from dataclasses import replace
+from dataclasses import fields, is_dataclass, replace
 from typing import Any, Callable, Optional
 
 import numpy as np
@@ -141,6 +143,41 @@ def _heated_blocked(p: PlanningProblem) -> dict[str, Any]:
     return {"thermal": (replace(p.thermal[0], blocked=blocked), replace(p.thermal[1]))}
 
 
+def _tiled(value: Any, slots: int, times: int) -> Any:
+    """Return a value with its slot axis repeated ``times`` times; devices are copied."""
+    if isinstance(value, np.ndarray) and slots in value.shape:
+        return np.concatenate([value] * times, axis=value.shape.index(slots))
+    if (
+        isinstance(value, tuple)
+        and len(value) == slots
+        and all(isinstance(item, (bool, int, float)) for item in value)
+    ):
+        return value * times
+    if is_dataclass(value) and not isinstance(value, type):
+        changes = {
+            field.name: _tiled(getattr(value, field.name), slots, times)
+            for field in fields(value)
+            if field.init
+        }
+        return replace(value, **changes)
+    if isinstance(value, tuple):
+        return tuple(_tiled(item, slots, times) for item in value)
+    return value
+
+
+def _long(times: int) -> Callable[[PlanningProblem], dict[str, Any]]:
+    def changes(p: PlanningProblem) -> dict[str, Any]:
+        names = ("pv_wh", "load_wh", "import_price_per_wh", "feed_in_tariff_per_wh")
+        devices = ("batteries", "vehicles", "appliances", "thermal")
+        return {
+            name: _tiled(getattr(p, name), p.slots, times)
+            for name in (*names, *devices)
+            if name in names or getattr(p, name)
+        }
+
+    return changes
+
+
 # Changes of a problem by the name of the variant.
 VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "small~hold": _small_hold,
@@ -154,6 +191,9 @@ VARIANTS: dict[str, Callable[[PlanningProblem], dict[str, Any]]] = {
     "quarter~hold": _quarter_hold,
     "heated~fixed": _heated_fixed,
     "heated~blocked": _heated_blocked,
+    "many~long": _long(4),
+    "quarter~long": _long(2),
+    "rough~long": _long(4),
 }
 
 _problems: dict[str, PlanningProblem] = {}
@@ -287,4 +327,4 @@ SETUPS = (
 )
 
 # Objectives of setups outside ``SETUPS`` (whose problems appear there once each).
-EXTRA_OBJECTIVES = (("many", "deadline"),)
+EXTRA_OBJECTIVES = (("many", "deadline"), ("quarter", "targets"))

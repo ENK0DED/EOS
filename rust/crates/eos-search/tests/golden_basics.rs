@@ -54,8 +54,28 @@ fn variants_are_read_as_recorded() -> Result<(), Error> {
     replay("search/basics/variant", |call, report| {
         let problem = search.problem(&call.label)?;
         let changed = call.result().expect("a variant").as_map()?;
-        let fields = changed.keys().map(|name| {
+        let series = |values: &Vec<f64>| Value::from(values.as_slice());
+        let mut fields = Vec::new();
+        for name in changed.keys() {
             let value = match name.as_str() {
+                "pv_wh" => series(&problem.pv_wh),
+                "load_wh" => series(&problem.load_wh),
+                "import_price_per_wh" => series(&problem.import_price_per_wh),
+                "feed_in_tariff_per_wh" => series(&problem.feed_in_tariff_per_wh),
+                "appliances" => {
+                    call.skip_result_entry(
+                        "appliances",
+                        "read by the readers of eos-models, whose values show in the kernel \
+                         arrays (search/search/solve depends on them); the count is checked",
+                    );
+                    assert_eq!(
+                        changed["appliances"].as_list()?.len(),
+                        problem.appliances.len(),
+                        "{}",
+                        call.place()
+                    );
+                    continue;
+                }
                 "batteries" => Value::list(problem.batteries.iter().map(objective::storage_value)),
                 "vehicles" => Value::list(problem.vehicles.iter().map(objective::storage_value)),
                 "inverters" => Value::list(problem.inverters.iter().map(objective::inverter_value)),
@@ -74,9 +94,11 @@ fn variants_are_read_as_recorded() -> Result<(), Error> {
                 "thermal" => Value::list(problem.thermal.iter().map(thermal_value)),
                 other => panic!("no field {other:?} of a variant"),
             };
-            (name.clone(), value)
-        });
-        report.add(call.compare_result(Value::map(fields.collect::<Vec<_>>())));
+            fields.push((name.clone(), value));
+        }
+        for (name, value) in fields {
+            report.add(call.compare_result_entry(&name, value));
+        }
         Ok(())
     })
 }

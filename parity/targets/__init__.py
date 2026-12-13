@@ -180,6 +180,12 @@ TARGETS = {
             "the start plans of akkudoktoreos.optimization.search.warmstart",
         ),
         Target(
+            "search_search",
+            "search/search",
+            "parity.targets.searchsearch",
+            "the search of akkudoktoreos.optimization.search.search",
+        ),
+        Target(
             "scipy",
             "scipy",
             "parity.targets.scipypieces",

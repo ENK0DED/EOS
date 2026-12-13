@@ -15,9 +15,9 @@ use crate::error::{Error, tuple_item};
 ///
 /// Port of the frozen dataclass `settings.py:SearchSettings`. [`SearchSettings::default`]
 /// has its defaults; [`SearchSettings::checked`] is its `__post_init__`. The ints of the
-/// reference are Python ints; here they are `i64`, and a product of two of them that leaves
-/// 64 bits (`dp_transitions * refine_factor`) panics, where Python goes on with a larger
-/// int.
+/// reference are Python ints; here they are `i64`. The one product of two of them, the
+/// transitions of the refining search (`dp_transitions * refine_factor`), saturates at
+/// `i64::MAX`, where Python goes on with a larger int.
 #[derive(Debug, Clone, PartialEq)]
 pub struct SearchSettings {
     /// Discharge ceilings a battery may use, as factor of its rated discharge power.

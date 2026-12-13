@@ -1,0 +1,1719 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/search/device_search",
+ "function": "parity.targets.searchsearch:device_search",
+ "description": "DeviceSearch.__init__: space, settings, errors.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<i8", "shape": [46], "zlib": "eNotxdcCgQAAAMCEktVGRnb2//9eD+5eLgj+Bg499MhjR449ceKpZ5574aVTZ85duHTl2iuvvXHjrXfe++DWR5989sVX33x354effvntj7/+uQf8NwQM"}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [45], "zlib": "eNotxckCgVAAAMBXFJE9Swghhf7/+xzMXCaEv8ixBx46ceqRx8488dS5Z5574aVXXnvjwlvvvPfBpY8++ezKF199c+27H3668cutO7/98de9f9vXA98="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [47], "zlib": "eNotxUkCQgAAAEBRaA9pFe2r+v/zHJq5TBD89Rw6ct8Dx06ceuiRx5546pnnXjhz7sJLl1557Y233nnvygfXbnz0yWdffPXNdz/89Mtvf9z66587HhYEOg=="}},
+  "s3": {"$nd": {"dtype": "<i8", "shape": [92], "zlib": "eNotxdciAgAAAMDMzJSyElmhKFQUKTMKUUjU//+Hh+5eLhAYGvGoxzzuCU866ClPe8aznvO8Q15w2BEvOuqYl7zsFa96zXGvO+ENbzrpLW97x7vec8r7PvCh0874yMfOOucTn/rMeRdc9LkvXHLZl75yxdeuuuYb3/rO937wo+t+8rMbbvrFr35zy+/+cNsdf/rL3+76xz3/+s99D/wP2vEQWw=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [23], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAAEAAAAAAAAAAUAAAAAAAAABgAAAAAAAAAHAAAAAAAAAAgAAAAAAAAACQAAAAAAAAAKAAAAAAAAAAsAAAAAAAAADAAAAAAAAAANAAAAAAAAAA4AAAAAAAAADwAAAAAAAAAQAAAAAAAAABEAAAAAAAAAEgAAAAAAAAATAAAAAAAAABQAAAAAAAAAFQAAAAAAAAAWAAAAAAAAAA=="}},
+  "s5": {"$nd": {"dtype": "<i8", "shape": [35], "zlib": "eNotxckCQlAAAMAnFZJ9LQr9/0d2MHOZEE6RL4599c13J06d+eHcTxcuXbl249adew8ePXn2y28vXv3x15t3H/75D+A4AlQ="}},
+  "s6": {"$nd": {"dtype": "<i8", "shape": [48], "zlib": "eNotxUkCgQAAAMAIFVGWyFq2kO3/v3Mwc5kg+Ou469A99z1w5NiJhx459dgTZ8499cxzL1x46ZVLr73x1jvvfXDl2keffPbFVze++e6HWz/98tsff/0DQV4EaQ=="}}
+ },
+ "calls": [
+  {
+   "label": "house: none",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "objective_problem": "house",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s0"}
+       ],
+       "min_gap_slots": 3
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "house+tail: lookahead",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "objective_problem": "house+tail",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s0"}
+       ],
+       "min_gap_slots": 3
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "many: targets",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "objective_problem": "many",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s1"},
+        {"$shared": "s1"}
+       ],
+       "min_gap_slots": 4
+      },
+      {
+       "allowed_starts": [
+        {"$shared": "s2"},
+        {"$shared": "s2"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 0, "allowed_starts", 0],
+       ["result", "space", "appliances", 0, "allowed_starts", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 1, "allowed_starts", 0],
+       ["result", "space", "appliances", 1, "allowed_starts", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "many~hold: targets",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "objective_problem": "many~hold",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s1"},
+        {"$shared": "s1"}
+       ],
+       "min_gap_slots": 4
+      },
+      {
+       "allowed_starts": [
+        {"$shared": "s2"},
+        {"$shared": "s2"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 0, "allowed_starts", 0],
+       ["result", "space", "appliances", 0, "allowed_starts", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 1, "allowed_starts", 0],
+       ["result", "space", "appliances", 1, "allowed_starts", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "many~vstep: fixed",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "objective_problem": "many~vstep",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s1"},
+        {"$shared": "s1"}
+       ],
+       "min_gap_slots": 4
+      },
+      {
+       "allowed_starts": [
+        {"$shared": "s2"},
+        {"$shared": "s2"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 0, "allowed_starts", 0],
+       ["result", "space", "appliances", 0, "allowed_starts", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 1, "allowed_starts", 0],
+       ["result", "space", "appliances", 1, "allowed_starts", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "quarter: thermal",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "objective_problem": "quarter",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s3"}
+       ],
+       "min_gap_slots": 5
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "quarter~hold: targets",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "objective_problem": "quarter~hold",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s3"}
+       ],
+       "min_gap_slots": 5
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "heated: thermal",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "objective_problem": "heated",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "pvonly: targets",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "objective_problem": "pvonly",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s4"},
+        {"$shared": "s4"},
+        {"$shared": "s4"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 0, "allowed_starts", 0],
+       ["result", "space", "appliances", 0, "allowed_starts", 1],
+       ["result", "space", "appliances", 0, "allowed_starts", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "rough: targets",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "objective_problem": "rough",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$nd": {"dtype": "<i8", "shape": [33], "zlib": "eNotxTcCgkAAALBDRUA60ovw/1c6kCwJ4Rb54adfjv124tSZP85duHTl2o1bd/669+DRk2cvXr159+GfT1/+A7wIAhE="}}
+       ],
+       "min_gap_slots": 4
+      },
+      {
+       "allowed_starts": [
+        {"$shared": "s5"},
+        {"$shared": "s5"},
+        {"$shared": "s5"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 1, "allowed_starts", 0],
+       ["result", "space", "appliances", 1, "allowed_starts", 1],
+       ["result", "space", "appliances", 1, "allowed_starts", 2]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "uneven: auto",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "objective_problem": "uneven",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$nd": {"dtype": "<i8", "shape": [38], "zlib": "eNotxUkCgQAAAMBKSpEWCi2i5f9fdDBzmSD4Cx354NhHJ059cubcZ19c+OrSlWs3vvnu1p0ffvrl3oNHT3579sdfL169efcPHtcCwA=="}}
+       ],
+       "min_gap_slots": 3
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "derated: auto",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "objective_problem": "derated",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "hollow: targets",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "objective_problem": "hollow",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s4"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small: fixed",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "objective_problem": "small",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small~hold: fixed",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "objective_problem": "small~hold",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small~noac: default",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "objective_problem": "small~noac",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small~curve: fixed",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "objective_problem": "small~curve",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small~limit: fixed",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "objective_problem": "small~limit",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "small~level: targets",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "objective_problem": "small~level",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "moment: targets",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "objective_problem": "moment",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "flat: default",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "objective_problem": "flat",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": []
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "nothing: default",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "objective_problem": "nothing",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}}
+       ],
+       "min_gap_slots": 1
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 15,
+     "soc_nodes_max": 301,
+     "dp_transitions": 30000,
+     "pair_levels": 2,
+     "pair_cells": 20,
+     "pair_corridor": 1,
+     "pair_moves": ["eb"],
+     "thermal_order": "firstlast",
+     "start_orders": ["batteries_first", "vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 4,
+     "random_starts": 4,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 8,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   }
+  },
+  {
+   "label": "many: fewer",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "objective_problem": "many",
+    "copy": false,
+    "schedules": null,
+    "settings": "fewer"
+   },
+   "result": {
+    "space": {
+     "appliances": [
+      {
+       "allowed_starts": [
+        {"$shared": "s1"},
+        {"$shared": "s1"}
+       ],
+       "min_gap_slots": 4
+      },
+      {
+       "allowed_starts": [
+        {"$shared": "s2"},
+        {"$shared": "s2"}
+       ],
+       "min_gap_slots": 2
+      }
+     ]
+    },
+    "settings": {
+     "discharge_levels": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3fc999999999999a", "repr": "0.2"},
+      {"$f64": "3fd3333333333333", "repr": "0.3"},
+      {"$f64": "3fd999999999999a", "repr": "0.4"},
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3fe3333333333333", "repr": "0.6"},
+      {"$f64": "3fe6666666666666", "repr": "0.7"},
+      {"$f64": "3fe999999999999a", "repr": "0.8"},
+      {"$f64": "3feccccccccccccd", "repr": "0.9"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "export_levels": [
+      {"$f64": "3fe0000000000000", "repr": "0.5"},
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ],
+     "pv_charge_switchable": true,
+     "battery_discharge_levels": [],
+     "battery_export_levels": [],
+     "battery_pv_switchable": [],
+     "soc_nodes": 5,
+     "soc_nodes_max": 41,
+     "dp_transitions": 2000,
+     "pair_levels": 2,
+     "pair_cells": 6,
+     "pair_corridor": 1,
+     "pair_moves": ["ee", "eb", "bb"],
+     "thermal_order": "first",
+     "start_orders": ["vehicles_first"],
+     "rule_starts": true,
+     "vehicle_frozen_view": true,
+     "warm_start_compare": true,
+     "warm_start_keep_margin_eur": {"$f64": "3f847ae147ae147b", "repr": "0.01"},
+     "secure_targets": true,
+     "refine_factor": 2,
+     "random_starts": 1,
+     "random_start_noise": {"$f64": "3fd3333333333333", "repr": "0.3"},
+     "max_passes": 3,
+     "time_budget_s": null,
+     "min_improvement_eur": {"$f64": "3e112e0be826d695", "repr": "1e-09"},
+     "appliance_joint_limit": 400
+    }
+   },
+   "aliases": {
+    "before": [],
+    "after": [
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 0, "allowed_starts", 0],
+       ["result", "space", "appliances", 0, "allowed_starts", 1]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["result", "space", "appliances", 1, "allowed_starts", 0],
+       ["result", "space", "appliances", 1, "allowed_starts", 1]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "objective of another problem",
+   "args": {
+    "problem": "many",
+    "objective": "none",
+    "objective_problem": "house",
+    "copy": false,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The objective belongs to another problem."
+   }
+  },
+  {
+   "label": "objective of an equal copy",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "objective_problem": "many",
+    "copy": true,
+    "schedules": null,
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The objective belongs to another problem."
+   }
+  },
+  {
+   "label": "space without schedules",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "objective_problem": "many",
+    "copy": false,
+    "schedules": [],
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The search space needs one schedule per appliance."
+   }
+  },
+  {
+   "label": "space for an appliance too many",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "objective_problem": "house",
+    "copy": false,
+    "schedules": [
+     [
+      [
+       {"$shared": "s6"},
+       {"$shared": "s6"}
+      ],
+      0
+     ],
+     [
+      [
+       {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAAABAAAAAAAAAAIAAAAAAAAAAwAAAAAAAAA="}}
+      ],
+      1
+     ]
+    ],
+    "settings": null
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The search space needs one schedule per appliance."
+   }
+  }
+ ]
+}

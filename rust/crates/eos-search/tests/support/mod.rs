@@ -49,6 +49,7 @@ pub fn compare_error(call: &Call, error: &eos_search::Error) -> Result<(), Misma
     match error {
         eos_search::Error::Objective(error) => objective::compare_error(call, error),
         eos_search::Error::Runtime(_) => call.compare_raised(error),
+        eos_search::Error::Unported(what) => panic!("{}: not ported: {what}", call.place()),
     }
 }
 
@@ -73,6 +74,16 @@ pub fn float_lists(value: &Value) -> Result<Vec<Vec<f64>>, Error> {
 /// For a field `SearchSettings` does not have.
 pub fn search_settings(fields: &Value) -> Result<SearchSettings, Error> {
     let mut settings = SearchSettings::default();
+    change_settings(&mut settings, fields)?;
+    Ok(settings)
+}
+
+/// Replaces the recorded fields of search settings, unchecked.
+///
+/// # Panics
+///
+/// For a field `SearchSettings` does not have.
+pub fn change_settings(settings: &mut SearchSettings, fields: &Value) -> Result<(), Error> {
     for (name, value) in fields.as_map()? {
         match name.as_str() {
             "discharge_levels" => settings.discharge_levels = common::floats(value)?,
@@ -117,7 +128,7 @@ pub fn search_settings(fields: &Value) -> Result<SearchSettings, Error> {
             other => panic!("SearchSettings has no field {other:?}"),
         }
     }
-    Ok(settings)
+    Ok(())
 }
 
 /// Returns a list of floats as the recorded tuple.
@@ -474,6 +485,20 @@ impl Search {
             .get(name)
             .unwrap_or_else(|| panic!("no search settings {name:?}"));
         Ok(search_settings(fields)?
+            .checked()
+            .expect("settings the cases use are valid"))
+    }
+
+    /// Returns the search settings of the given name with the fields of `changes`
+    /// replaced (`dataclasses.replace`), checked.
+    ///
+    /// # Panics
+    ///
+    /// If there are no settings of that name or the result is not valid.
+    pub fn settings_with(&self, name: &str, changes: &Value) -> Result<SearchSettings, Error> {
+        let mut settings = self.settings(name)?;
+        change_settings(&mut settings, changes)?;
+        Ok(settings
             .checked()
             .expect("settings the cases use are valid"))
     }

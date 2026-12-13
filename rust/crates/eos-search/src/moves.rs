@@ -173,14 +173,20 @@ impl<'a> MoveContext<'a> {
     ///
     /// # Errors
     ///
-    /// `IndexError` for a storage the problem does not have.
+    /// `IndexError` for a storage the problem does not have and for a simulation without
+    /// slots (`soc_wh[storage, 0]`).
     pub fn storage_range(
         &self,
         storage: usize,
         sim: &SimulationResult,
     ) -> Result<Option<(f64, f64)>, Error> {
         let problem = self.problem;
-        let start = |storage: usize| -> Result<f64, Error> { Ok(row_of(&sim.soc_wh, storage)?[0]) };
+        let start = |storage: usize| -> Result<f64, Error> {
+            row_of(&sim.soc_wh, storage)?
+                .first()
+                .copied()
+                .ok_or_else(|| Error::numpy_index(0, 1, 0))
+        };
         let (unit, low) = if storage < self.batteries {
             let unit = &problem.batteries[storage];
             let low = unit.min_soc_pct / 100.0 * unit.capacity_wh;

@@ -5733,6 +5733,61 @@ apply.
   `HeatSourceSettings.drop_retired_fields` goes to a `WarningSink` given to the class
   (`devsettings/heatsource/drop_retired_fields` "one", "all", "order"). Debug logs are
   not ported.
+## The search (`eos-search`)
+
+Rules found while porting `optimization/search/` (`settings.py`, `actions.py`,
+`appliances.py`, `checks.py`, `dpkernel.py`, `heatplan.py`, `moves.py`, `warmstart.py`,
+`search.py` and the exports of `__init__.py`). The cases are named with their folder
+under `parity/golden/`; the problems, objectives and settings are those of
+`parity/targets/searchscenarios.py` (`<problem>~<variant>` changes the fields
+`search/basics/variant` records; `~long` repeats every per-slot value of a problem).
+
+### Not ported
+
+- **Logging.** The reference logs (`loguru`) where a heat plan fails, a warm start fails
+  the check and in the planners; the port logs nothing. Where the reference only logs the
+  reason of a `None`, the port keeps it: `heatplan::solve_heat` returns a `HeatOutcome`
+  (never runs, input not finite, solver error, solver status), `plan_heat` its plan.
+- **Threads on a given clock.** `DeviceSearch.solve` runs its starts and its refining
+  searches in threads (`search.py:268-301`); the port does the same on the real clock
+  (`DeviceSearch::solve`: one scoped thread per start, each reading a copy of one
+  `PerfCounter`, the outcomes in the order of the starts, the first error in that order).
+  On a given clock (`solve_with_clock`) the starts run one after the other in their order,
+  as the reference runs them with a synchronous executor, so that a scripted clock is
+  read in a fixed order. Each start has its own `MoveContext` and state; the problem, the
+  objective and the settings are only read, so the result of a start does not depend on
+  the others or on the timing. The phases of `stats.seconds` sum the time of all starts:
+  on the real clock with threads they exceed `total` in both (measured: `many: targets`
+  24 s of phases in 4.2 s Python, 4.5 s Rust).
+- **The private state the reference leaves on the instance** after `solve`
+  (`_plan`, `_sim`, `_breakdown`, `_trace`, `_stats`, `search.py:350-351`): nothing reads
+  it. A run keeps its state in a value of its own (`Run`), so `solve` takes `&self`.
+
+### The clock
+
+`search.py` reads `time.perf_counter()` for the deadline (`solve`, `_out_of_time`, the time
+limit of the heat plan in `_device_move`) and for `stats.seconds`. The port reads a
+`search::Clock` at exactly the same points and in the same order: `solve` uses the real
+clock (`PerfCounter`), `solve_with_clock` takes one, and `StepClock` reads
+`start + step * n` at its n-th reading.
+
+- **Reproducible**: a run without a time budget gives the same plan, objective, trace,
+  violations and statistics on any clock; only the values of `stats.seconds` differ, its
+  phases and their order do not (`search/search/solve_real` "many: targets, real clock",
+  "heated: thermal, real clock", "house: none, real clock": the real clock and threads of
+  the reference, seconds by phase only; test `a_search_without_budget_ignores_the_clock`).
+  With a scripted clock everything is reproducible, a time budget and the seconds
+  included: the recorder gives the reference the same clock (`time` of the module replaced)
+  and a synchronous executor, and records the number of readings (`clock_calls`).
+- **Not reproducible**, on either side: a run with a time budget on the real clock. Where
+  it stops depends on the speed of the machine, and the starts of the reference run in
+  threads that read one clock in an order that changes from run to run. Neither the plan
+  nor the statistics of such a run can be compared, only that the result is valid.
+- **The heat plan measures its time limit on the real clock** (HiGHS). A scripted budget
+  hands it `max(deadline - now, 0.0)` seconds of the scripted clock; the recorded budgets
+  give every heat plan at least one second, far more than it takes, so it never stops on
+  time there. A time limit HiGHS reaches is in `search/heatplan/plan_heat` ("time limit
+  1 ms").
 
 ### Python semantics
 
@@ -8784,3 +8839,95 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
   nothing the decoders of the crates can build raises in `repr`. In Python the `repr` of
   EOS's `Time` writes `str(tzinfo)`, which raises `NotImplementedError` for a `ZoneInfo`
   without a key; no decoder of the port builds such a zone.
+| `sorted(candidates, key=total_eur)` (`_cheapest_valid`) of float keys | `search::python_sort`: CPython 3.13's `list.sort` for fewer than 64 items (the first run, a descending one reversed with its equal stretches, then binary insertion), with `<` | With an order (no NaN) any stable sort gives the same; with NaN the order is that of the algorithm. 64 items or more with a NaN are `Error::Unported` (the merges of timsort are not ported). | `search/search/cheapest_valid` "NaN inside, none valid", "descending with equal stretches, none valid", "63 with NaN, none valid", "150 without NaN, none valid". The NaN totals of `search/search/solve` "hollow: targets" give the same winner with any sort. |
+| `sorted(range(n), key=lambda b: (-capacity_wh, b))` (`_order`, `_pairs`) | the same sort of `(float, int)` tuples: `a0 == b0 ? a1 < b1 : a0 < b0` | Equal capacities keep the index order. | `search/search/order`, `search/search/pairs` |
+| dicts of counts and seconds by kind (`SearchStats`) | `Tally`: pairs in insertion order | `get(kind, 0) + value` adds the int 0 as `0.0`: a sum that starts at `-0.0` is `0.0`. The merged `excess_max_eur` starts at `0.0` (`max(get(key, 0.0), value)`, the first argument on ties and NaN), the one of a start at its first excess. | `search/search/solve` (stats of every call) |
+| `failed_heat_sources`, a set | `BTreeSet` | Recorded sorted. | `search/search/solve` "heated~fixed: thermal" (none failed in any recorded search: a failed heat plan keeps its device off, which counts only with a heat limit) |
+| `np.argmin(totals[1:])` (`_try_rows`) | the first NaN, else the first minimum | | `search/search/solve_settings` "many: targets, default, appliance_joint_limit=0" |
+| `objective.problem is not problem` | `std::ptr::eq` | An equal copy of the problem is another problem. | `search/search/device_search` "objective of an equal copy" |
+| `space or SearchSpace.default(problem)`, `settings or SearchSettings()` | `None` gives the default | A dataclass is always true: an empty space is a space. | `search/search/device_search` "space without schedules" |
+| `DeviceRef(kind, index)` of another kind | planned as a vehicle (`len(batteries) + index`), its time and counts under its kind | | `search/search/solve_events` "many: targets, event heater 0" |
+| `deadline = clock + time_budget_s`, `now >= deadline` | the same | A NaN budget never runs out (the heat plan gets a NaN time limit), a negative one at once, an infinite one never. | `search/search/solve_budget` "heated: thermal, budget nan s", "... -1.0 s", "... inf s" |
+| `max(deadline - now, 0.0)` | `py::max` | | `search/search/solve_budget` |
+| `range(settings.max_passes)`, `range(random_starts)` | `0..max(n, 0)` | | `search/search/solve_settings` "many: targets, default, max_passes=0" |
+| `dp_transitions * refine_factor` | `saturating_mul` | Python's int has no limit; beyond i64 the count of nodes is `soc_nodes_max` anyway unless that is above 2^63 / valid actions. Not recorded. | none |
+| `_first_changed_slot` | `search::first_changed_slot` | NaN differs from NaN. An appliance row that differs only in negative starts gives slot 0 if nothing else changed. Plans of different shapes (numpy would broadcast or raise) are `Error::Unported`; the search only compares plans of one problem. | `search/search/first_changed_slot` |
+
+### The parts of the search
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `ApplianceSchedule.runnable` returns `np.asarray(allowed_starts[cycle], dtype=np.int64)` where it filters nothing | a copy of every window | The reference returns the array of the schedule itself where it is already `int64` (recorded as an alias of the argument); nothing writes to a window, so a copy gives the same. | `search/basics/runnable` "one cycle anywhere" (the alias) |
+| `appliances.joint_size`, a product of Python ints | `u128`, saturating | Saturates far above any `appliance_joint_limit` (an `i64`); only the comparison with it counts. | `search/basics/joint_size` |
+| `next(inverter for inverter in ... if inverter.battery_index == battery)` (`battery_actions`) | panics | `StopIteration` in the reference: a valid problem gives every battery an inverter. | none (unreachable for a valid problem) |
+| `check_plan`'s `RuntimeError` for a simulation without thermal results | `Error::Runtime` | `simulate` returns the thermal results whenever the problem has thermal devices, so the error cannot be reached through the search. | none |
+| the compiled planners of `dpkernel.py` (`@njit`, no index checks) | the shapes of the arguments checked against each other first | Arrays that do not fit are `Undefined` (compiled code reads outside them); the moves always pass arrays that fit. | `search/dpkernel/solve_single`, `solve_pair`, `thermal_cost_curve`, `usable`, `make_one_slot_arrays` |
+| `MoveContext.target_penalty` of a storage without capacity | `capacity.is_nan() \|\| capacity > 0.0` keeps the target | `capacity <= 0` is false for NaN, so a NaN capacity keeps its target (and NaN penalties). | `search/moves/target_penalty` |
+| `plan_pair(first, first)` | the rows of the second storage written after those of the first, its state from the second | The dict of the reference keeps the later value of a key. | `search/moves/plan_pair` "small: fixed, default, idle, storages 0 and 0" |
+| `np.unique` of the nodes after a target is inserted (`plan_single`) | sort with NaN last, equal values once | Removing it changed no recorded plan (`many: deadline` inserts its target among 221 nodes): unproven, kept as the reference has it. | `search/moves/plan_single` "many: deadline, default, storage 3" |
+| `np.einsum("ij,j->i", A, x)` (`warmstart._times_dynamics`) | `warmstart::einsum_row`: two lanes, unfused, blocks of 8 pairs from the last pair of a block to the first, the tail pairs with `0 * 0` padding, then `0.0 + (lane0 + lane1)` | numpy 2.4.6 on x86-64 (baseline X86_V2, `einsum` not dispatched to AVX2). Probed on 2070 random rows of 1 to 69 values and magnitudes 1e-30 to 1e30: all equal. | `search/warmstart/trim_heat_window` "quarter, device 0, window 0:96", `thermal_rule_heat` "..., 500 slots" |
+| `A @ x` of the dynamics (matmul ufunc) | `(s,s)@(s,)`: `eos_scipy::openblas::matrix_dot_vector` (`dgemv_t`); `(s,s)@(s,1)` of a strided column: the same on the gathered column (OpenBLAS copies `x`); `(s,s)@(s,k)`, `k >= 2`: `dgemm` of the transposed operands | A naive dot product differs in the last bits. | `search/warmstart/thermal_rule_heat`, `trim_heat_window` |
+| `rng.standard_normal(n)` in `vehicle_rule_plan` | drawn after the checks that skip a vehicle without target or value, before the check of a vehicle never plugged in | The draws of the later vehicles follow from it. | `search/warmstart/vehicle_rule_plan` "rough: targets, noise 0.3, seed 0", "many~away: targets, noise 0.3, seed 0" |
+| tuple comparison `(highest, end) > (best_highest, best_end)` (`secure_full_charge`) | `a0 == b0 ? a1 > b1 : a0 > b0` | | `search/warmstart/secure_full_charge` |
+| a function that returns the plan it was given (`secure_full_charge`, `drop_cut_charge`, `normalize_discharge`, `release_reserve`) | `None` | The targets record `None` where the reference returned its argument. | `search/warmstart/secure_full_charge`, `search/basics/drop_cut_charge` |
+| `shift_plan` of a plan of another length | numpy's broadcast of the rows | | `search/warmstart/shift_plan` "house, a plan of many" |
+| the CSR matrix of the heat plan (`linprog`, HiGHS) | the rows in the order of the reference; within a row any order | scipy sorts the columns of a row; the order of the rows changes the solution path (reversing them failed `plan_heat`). | `search/heatplan/plan_heat` |
+| `max(time_limit_s, 1e-3)` of the heat plan | `py::max` | A NaN limit is passed on as NaN (HiGHS solves); a limit of 1 ms or less stops on time. | `search/heatplan/plan_heat` "heated, time limit NaN", "quarter, device 0, time limit 0.001 s (hit)" |
+| `lower_hull`: points within `1e-12` in x merged, the lower kept; cross product `<= 0` pops | the same | | `search/heatplan/lower_hull` "x within 1e-12", "on a line" |
+| `sim.soc_wh[storage, 0]` of a problem without slots (`MoveContext.storage_range`) | `row.first()`, else `IndexError` "index 0 is out of bounds for axis 1 with size 0" | The search of a problem with no slots fails there, as the reference does (it read the row unchecked before and panicked). | `search/search/solve` "nothing: default" |
+| what the reference does but no search reaches (timsort merges, comparing plans of different shapes) | `Error::Unported` | Never an exception type of Python: a case that meets it fails. | `search/search/cheapest_valid`, `first_changed_slot` (none reaches it) |
+| the shape of a deadline from `Objective` (`int()` of a float column, up to 2^63) | `i128` | The DP gets a deadline only below the number of slots; a hold window from 2^63 on holds longer than any number of states. | `search/moves/target_penalty`, `search/warmstart/secure_full_charge` |
+
+### Aliasing and mutation
+
+The reference shares arrays between plans where it builds candidates (`_try_rows` passes
+the arrays of the current plan to every candidate but the appliance starts), changes a
+plan in place only after `Plan.copy`, and returns the plan it was given where nothing
+changes. The port copies every candidate (`Plan` owns its arrays) and returns `None` for
+the plan it was given. No result depends on the sharing: no candidate is written after it
+is built, and a window of `runnable` is only read. `MoveContext.plan_thermal` writes
+`clipped_slots` of its context, as the reference does; the context belongs to one start.
+
+### Proving the port
+
+Every case below failed after the deliberate change and passed again once the file was
+restored (`touch`ed, compared with `cmp`).
+
+| Deliberate change | Failing case |
+|---|---|
+| `lower_hull` pops on a cross product `< 0` | `search/heatplan/lower_hull`, `plan_heat` |
+| `lower_hull` keeps the higher of two merged points | `search/heatplan/lower_hull` |
+| the time limit of the heat plan ignored, the heat value not clamped, the dust rule `<= 0`, `initial_running` ignored, the band of a slot its own slot, the overheat cost without hours | `search/heatplan/plan_heat` (the last only with the cases "heat earns") |
+| `heat_levels` pads with 0, the midpoint formula changed | `search/heatplan/heat_levels` |
+| the intercept of a segment from its second point | `search/heatplan/hull_segments`, `plan_heat` |
+| all inequality rows of the heat plan reversed | `search/heatplan/plan_heat` |
+| `storage_range` with `max` for `min` | `search/moves/storage_range`, `plan_single` |
+| `plan_pair` takes a total `<=` | `search/moves/plan_pair` |
+| `plan_pair` takes the state of the first storage for both | `search/moves/plan_pair` (the calls from the idle plan) |
+| `add_end_value` adds with `+=` to the curve | `search/moves/add_end_value`, `plan_thermal` |
+| a vehicle deadline of `None` read as 0 | `search/moves/target_penalty`, `plan_single` |
+| `load` ignores `without` | `search/moves/load` |
+| `einsum` in another order of the blocks, a naive matrix product | `search/warmstart/thermal_rule_heat`, `trim_heat_window` |
+| the noise drawn for every vehicle | `search/warmstart/vehicle_rule_plan` |
+| `shift_plan` with `>` for `>=` | `search/warmstart/shift_plan` |
+| the removable heat without the initial value | `search/warmstart/trim_heat_window` |
+| the tuple comparison on the first item only | `search/warmstart/secure_full_charge` |
+| `python_sort` a stable sort for every list | `search/search/cheapest_valid` |
+| an appliance row that differs only in negative starts gives no slot | `search/search/first_changed_slot` |
+| `_out_of_time` with `>` for `>=` | `search/search/solve_budget` |
+| no heat seed after the time ran out | `search/search/solve_budget` |
+| the merged `excess_max_eur` starts at the value | `search/search/solve` |
+| every jittered start on the first order | `search/search/solve` |
+| no guard time in `_try_rows` | `search/search/solve` |
+| the warm start wins only if strictly cheaper | `search/search/solve_warm` |
+| `_tried` ignored | `search/search/solve` |
+| vehicles by departure descending | `search/search/order` |
+| the partial guard without `min_improvement_eur` | `search/search/solve` |
+| the refining search without the refine factor | `search/search/solve` |
+| the frozen vehicle move counted as `vehicle` | `search/search/solve` |
+| the cold starts of a warm start keep the event | `search/search/solve_events` |
+
+No case failed after: `0.5 * a + 0.5 * b` for `(a + b) / 2` in the heat plan (the same bits
+for these values), the columns of a row of the heat plan reversed (scipy sorts them), the
+two comfort rows of a slot swapped, and the `np.unique` after the inserted target of
+`plan_single` removed (above).

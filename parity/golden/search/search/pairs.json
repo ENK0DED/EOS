@@ -1,0 +1,970 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/search/pairs",
+ "function": "parity.targets.searchsearch:pairs",
+ "description": "DeviceSearch._pairs of the pair moves.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "house: eb",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "house: all",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "house+tail: eb",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "house+tail: all",
+   "args": {
+    "problem": "house+tail",
+    "objective": "lookahead",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "many: eb",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "many: all",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "ee",
+     ["vehicle", 0],
+     ["vehicle", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 0]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "many~hold: eb",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "many~hold: all",
+   "args": {
+    "problem": "many~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "ee",
+     ["vehicle", 0],
+     ["vehicle", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 0]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "many~vstep: eb",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "many~vstep: all",
+   "args": {
+    "problem": "many~vstep",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "ee",
+     ["vehicle", 0],
+     ["vehicle", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 0]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 2]
+    ]
+   ]
+  },
+  {
+   "label": "quarter: eb",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "quarter: all",
+   "args": {
+    "problem": "quarter",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "quarter~hold: eb",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "quarter~hold: all",
+   "args": {
+    "problem": "quarter~hold",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "heated: eb",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "heated: all",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "pvonly: eb",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "pvonly: all",
+   "args": {
+    "problem": "pvonly",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "rough: eb",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ]
+   ]
+  },
+  {
+   "label": "rough: all",
+   "args": {
+    "problem": "rough",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "ee",
+     ["vehicle", 0],
+     ["vehicle", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 1]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 2]
+    ],
+    [
+     "eb",
+     ["vehicle", 1],
+     ["battery", 0]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 2]
+    ],
+    [
+     "bb",
+     ["battery", 1],
+     ["battery", 0]
+    ],
+    [
+     "bb",
+     ["battery", 2],
+     ["battery", 0]
+    ]
+   ]
+  },
+  {
+   "label": "uneven: eb",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "uneven: all",
+   "args": {
+    "problem": "uneven",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "derated: eb",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "derated: all",
+   "args": {
+    "problem": "derated",
+    "objective": "auto",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "hollow: eb",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "hollow: all",
+   "args": {
+    "problem": "hollow",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 0]
+    ],
+    [
+     "eb",
+     ["vehicle", 0],
+     ["battery", 1]
+    ],
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "small: eb",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small: all",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "small~hold: eb",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small~hold: all",
+   "args": {
+    "problem": "small~hold",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "small~noac: eb",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small~noac: all",
+   "args": {
+    "problem": "small~noac",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "small~curve: eb",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small~curve: all",
+   "args": {
+    "problem": "small~curve",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "small~limit: eb",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small~limit: all",
+   "args": {
+    "problem": "small~limit",
+    "objective": "fixed",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "small~level: eb",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "small~level: all",
+   "args": {
+    "problem": "small~level",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "moment: eb",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "moment: all",
+   "args": {
+    "problem": "moment",
+    "objective": "targets",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  },
+  {
+   "label": "flat: eb",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "flat: all",
+   "args": {
+    "problem": "flat",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": [
+    [
+     "bb",
+     ["battery", 0],
+     ["battery", 1]
+    ]
+   ]
+  },
+  {
+   "label": "nothing: eb",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {}
+   },
+   "result": []
+  },
+  {
+   "label": "nothing: all",
+   "args": {
+    "problem": "nothing",
+    "objective": "default",
+    "settings": "default",
+    "changes": {
+     "pair_moves": ["bb", "ee", "eb"]
+    }
+   },
+   "result": []
+  }
+ ]
+}

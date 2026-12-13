@@ -16,16 +16,20 @@ pub enum Error {
     Objective(eos_objective::Error),
     /// `RuntimeError` with its message.
     Runtime(String),
+    /// An input the port does not handle where the reference has a result (the text says
+    /// which); no exception of the reference.
+    Unported(String),
 }
 
 impl Error {
     /// Returns the name of the Python exception class, `None` for
-    /// [`eos_models::Error::Undefined`].
+    /// [`eos_models::Error::Undefined`] and [`Error::Unported`].
     #[must_use]
     pub fn python_type(&self) -> Option<&'static str> {
         match self {
             Self::Objective(error) => error.python_type(),
             Self::Runtime(_) => Some("RuntimeError"),
+            Self::Unported(_) => None,
         }
     }
 
@@ -57,6 +61,7 @@ impl fmt::Display for Error {
         match self {
             Self::Objective(error) => error.fmt(f),
             Self::Runtime(message) => f.write_str(message),
+            Self::Unported(what) => write!(f, "not ported: {what}"),
         }
     }
 }

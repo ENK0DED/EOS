@@ -1,0 +1,376 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/search/solve_real",
+ "function": "parity.targets.searchsearch:solve",
+ "description": "DeviceSearch.solve on the real clock and threads, no budget.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}}
+ },
+ "calls": [
+  {
+   "label": "many: targets, real clock",
+   "args": {
+    "problem": "many",
+    "objective": "targets",
+    "settings": null,
+    "changes": {},
+    "start": null,
+    "affected": [],
+    "clock": null
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNozNgaBy/YMo2AUjIJRQGcAAC1uAkU="}},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBhK4IM9cfKE1A1Wfw11mlh/DZVwGGzpfKimb9wAAHHkPY0="}},
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMFAFK9Q8UgLl7oN2P7o6hShPrr8EWDtSKr6Ga7gfO/QDuQD68"}},
+     "battery_export": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBhK4IE9fvkP9sSpGwWjAFu6GSzp54P9SEnfAMJLCmg="}},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYMAGbthjFWZ4YY9KP8ChbhSMAmLAwKcfAE+OBaQ="}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "AwAAAAAAAAAcAAAAAAAAAAgAAAAAAAAAHAAAAAAAAAA="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "objective": {
+     "balance_eur": {"$f64": "bfe705287182b7ed", "repr": "-0.719379636478832"},
+     "terminal_value_eur": {"$f64": "3ff94e06d57c7b65", "repr": "1.5815494860941837"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "3fad045b1bdf3dbd", "repr": "0.0566738578341943"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "4045f9495022a610", "repr": "43.94754983608084"},
+     "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_value_eur": {"$f64": "400d952c5df07a46", "repr": "3.6978385294926595"},
+     "reserve_penalty_eur": {"$f64": "4048f1dfd7aca4a0", "repr": "49.88964363031232"}
+    },
+    "start_objective": {
+     "balance_eur": {"$f64": "3fb181dd3c2316f2", "repr": "0.06838782041731031"},
+     "terminal_value_eur": {"$f64": "3ff94e06d57c7b65", "repr": "1.5815494860941837"},
+     "vehicle_target_penalty_eur": {"$f64": "407938499b04bea7", "repr": "403.51797010281956"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "4081b62950abb56f", "repr": "566.7701733984703"},
+     "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_value_eur": {"$f64": "3fb31669c0a1d74e", "repr": "0.07456074669775356"},
+     "reserve_penalty_eur": {"$f64": "40649ae0abe0e13c", "repr": "164.83992570802536"}
+    },
+    "stats": {
+     "passes": 42,
+     "accepted": [
+      ["battery", 25],
+      ["vehicle", 16],
+      ["appliance", 42],
+      ["pair_eb", 16],
+      ["vehicle_frozen", 2]
+     ],
+     "rejected": [
+      ["battery", 46],
+      ["appliance", 134],
+      ["pair_eb", 36]
+     ],
+     "unchanged": [
+      ["vehicle_frozen", 76],
+      ["battery", 55],
+      ["vehicle", 62],
+      ["pair_eb", 36]
+     ],
+     "pruned": [
+      ["battery", 10],
+      ["pair_eb", 28]
+     ],
+     "excess_eur": [
+      [
+       "battery",
+       {"$f64": "40c034e0bb4311cc", "repr": "8297.75571478242"}
+      ],
+      [
+       "pair_eb",
+       {"$f64": "3fdab167139e5800", "repr": "0.4170777980410776"}
+      ]
+     ],
+     "excess_max_eur": [
+      [
+       "battery",
+       {"$f64": "407b2736264a88b4", "repr": "434.4507201110348"}
+      ],
+      [
+       "pair_eb",
+       {"$f64": "3faab167139e5800", "repr": "0.0521347247551347"}
+      ]
+     ],
+     "clipped_slots": 0,
+     "seconds": [
+      ["battery", null],
+      ["guard", null],
+      ["vehicle", null],
+      ["appliance", null],
+      ["pair", null],
+      ["total", null]
+     ],
+     "full_simulations": 5683,
+     "partial_simulations": 138,
+     "stop": "converged",
+     "starts": 10,
+     "winner": "cold",
+     "failed_heat_sources": []
+    },
+    "trace": [
+     {"$f64": "4081b62950abb56f", "repr": "566.7701733984703"},
+     {"$f64": "407c3cfeb7c10bd4", "repr": "451.81218696030305"},
+     {"$f64": "407c333e621529e1", "repr": "451.2027302576735"},
+     {"$f64": "406b8ee5754360e9", "repr": "220.46551001701235"},
+     {"$f64": "406b88be4c74e8b2", "repr": "220.27322981675894"},
+     {"$f64": "4046131336b4d280", "repr": "44.14902385548794"},
+     {"$f64": "40460ae3784491ec", "repr": "44.08506682727952"},
+     {"$f64": "40460990737cc83c", "repr": "44.07472079842452"},
+     {"$f64": "404607aca03dbd23", "repr": "44.059955625673204"},
+     {"$f64": "404606f2aef90f4d", "repr": "44.054281112300124"},
+     {"$f64": "404606c05f4d02e9", "repr": "44.05274573574372"},
+     {"$f64": "404601ab3fb2b426", "repr": "44.013038599260014"},
+     {"$f64": "4045fd6065e284e5", "repr": "43.97950433311943"},
+     {"$f64": "4045f9495022a610", "repr": "43.94754983608084"}
+    ],
+    "violations": [],
+    "clock_calls": null
+   }
+  },
+  {
+   "label": "heated: thermal, real clock",
+   "args": {
+    "problem": "heated",
+    "objective": "thermal",
+    "settings": null,
+    "changes": {},
+    "start": null,
+    "affected": [],
+    "clock": null
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s0"},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D+amZmZmZnJPwAAAAAAAAAAAAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [1, 24], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "battery_export": {"$shared": "s0"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 24], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [2, 24], "zlib": "eNp78x8I9k9y8D01dd1i3xUOcxM6UuXtVzgwgMCBSQ623rEvDyYvd9j7urap+clCh7MKM6aX+C90uO4zTcnGcr7DRSi97ab0It2wuXB9cbJ/H2YKpjg8PKnDrN/R6bASSm9RunZLX7HXgfv+3vyfC/scPv05W3Rr5gSHBuvZm2z+T3Tg+Ltx76fbkyHmAMGXixsuV1Y2OfhdV7hxgaXX4U3RtkTflAkO6Sm5f6rXT4KrQweZTU8X/LkwzyEDSpv/n/Ve/PwSB9fF/yM8HWc7VG3WuutePdvh+PU7/eUTZzps3HO81GHlNAzzQo/YLGBhrnV45FP1/7R1vUNhu3AC348ah3nr3rp41zQ5LDywS3jt2iYH3d/RFaUv2h34XAUY8r+0Y5oT3zJbVa/cQUv+pPK8OU0OXEbngus2tTkAAEepm0c="}}
+    },
+    "objective": {
+     "balance_eur": {"$f64": "3ff71d337c07c5c8", "repr": "1.4446291775642397"},
+     "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "3ff84ae5ef3a2e64", "repr": "1.5182856888594864"},
+     "comfort_penalty_eur": {"$f64": "3d6ace64a08b2c01", "repr": "7.618786795561873e-13"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "3fb2db273325b34a", "repr": "0.07365651129448483"},
+     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "start_objective": {
+     "balance_eur": {"$f64": "3ff7cde488a20d95", "repr": "1.4877667748668035"},
+     "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "3ff8fb96fbd47632", "repr": "1.5614232861620505"},
+     "comfort_penalty_eur": {"$f64": "3d6ace64a08b2c01", "repr": "7.618786795561873e-13"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "3fb2db273325b35d", "repr": "0.0736565112944851"},
+     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "stats": {
+     "passes": 12,
+     "accepted": [
+      ["thermal", 8],
+      ["battery", 8]
+     ],
+     "rejected": [
+      ["thermal", 20]
+     ],
+     "unchanged": [
+      ["battery", 4]
+     ],
+     "pruned": [
+      ["thermal", 10]
+     ],
+     "excess_eur": [
+      [
+       "thermal",
+       {"$f64": "3ffacdb7df423d72", "repr": "1.675224182228558"}
+      ]
+     ],
+     "excess_max_eur": [
+      [
+       "thermal",
+       {"$f64": "3fcca5fbafd14970", "repr": "0.22381540379371812"}
+      ]
+     ],
+     "clipped_slots": 0,
+     "seconds": [
+      ["thermal", null],
+      ["guard", null],
+      ["battery", null],
+      ["total", null]
+     ],
+     "full_simulations": 30,
+     "partial_simulations": 28,
+     "stop": "converged",
+     "starts": 4,
+     "winner": "cold",
+     "failed_heat_sources": []
+    },
+    "trace": [
+     {"$f64": "3ff8fb96fbd47632", "repr": "1.5614232861620505"},
+     {"$f64": "3ff8e1bd3c42e547", "repr": "1.555112109561678"},
+     {"$f64": "3ff8b7f9fb768df2", "repr": "1.5449161360528447"},
+     {"$f64": "3ff894ca9c30e4ac", "repr": "1.536326036568691"},
+     {"$f64": "3ff890f131cd4d0b", "repr": "1.5353862710370005"},
+     {"$f64": "3ff84ae5ef3a2e64", "repr": "1.5182856888594864"}
+    ],
+    "violations": [],
+    "clock_calls": null
+   }
+  },
+  {
+   "label": "house: none, real clock",
+   "args": {
+    "problem": "house",
+    "objective": "none",
+    "settings": null,
+    "changes": {},
+    "start": null,
+    "affected": [],
+    "clock": null
+   },
+   "result": {
+    "plan": {
+     "battery_grid_charge": {"$shared": "s1"},
+     "battery_discharge_limit": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYACBD/YMKDQM4BJHB+jq6E0Tci8h9w+cPwDN0yz7"}},
+     "battery_pv_charge": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYACBD/YMRNG4ALH6aUXjcge6OCFAf/cDAHooLio="}},
+     "battery_export": {"$shared": "s1"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [1, 1], "b64": "BAAAAAAAAAA="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "objective": {
+     "balance_eur": {"$f64": "c001c2f8618efc23", "repr": "-2.220200311828664"},
+     "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "c001c2f8618efc23", "repr": "-2.220200311828664"},
+     "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "start_objective": {
+     "balance_eur": {"$f64": "c001baf490ea2069", "repr": "-2.216286785263993"},
+     "terminal_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_target_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "full_charge_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "ac_break_even_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "import_limit_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "total_eur": {"$f64": "c001baf490ea2069", "repr": "-2.216286785263993"},
+     "comfort_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "protection_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "heat_terminal_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "vehicle_value_eur": {"$f64": "0000000000000000", "repr": "0.0"},
+     "reserve_penalty_eur": {"$f64": "0000000000000000", "repr": "0.0"}
+    },
+    "stats": {
+     "passes": 8,
+     "accepted": [
+      ["battery", 4],
+      ["appliance", 2]
+     ],
+     "rejected": [
+      ["battery", 2],
+      ["appliance", 4]
+     ],
+     "unchanged": [
+      ["battery", 2]
+     ],
+     "pruned": [],
+     "excess_eur": [
+      [
+       "battery",
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ],
+     "excess_max_eur": [
+      [
+       "battery",
+       {"$f64": "0000000000000000", "repr": "0.0"}
+      ]
+     ],
+     "clipped_slots": 0,
+     "seconds": [
+      ["battery", null],
+      ["guard", null],
+      ["appliance", null],
+      ["total", null]
+     ],
+     "full_simulations": 294,
+     "partial_simulations": 0,
+     "stop": "converged",
+     "starts": 4,
+     "winner": "cold",
+     "failed_heat_sources": []
+    },
+    "trace": [
+     {"$f64": "c001baf490ea2069", "repr": "-2.216286785263993"},
+     {"$f64": "c001c2f8618efc23", "repr": "-2.220200311828664"}
+    ],
+    "violations": [],
+    "clock_calls": null
+   }
+  }
+ ]
+}
