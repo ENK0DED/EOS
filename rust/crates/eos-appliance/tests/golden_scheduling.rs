@@ -833,6 +833,26 @@ fn appliance_times_wide_match_python() -> Result<(), eos_parity::Error> {
 }
 
 #[test]
+fn appliance_times_review_match_python() -> Result<(), eos_parity::Error> {
+    replay("appliance/scheduling/appliance_times_review", |call| {
+        let settings = settings(call.arg("settings")?)?;
+        let args = times_args(call)?;
+        let steps = call
+            .arg("steps")?
+            .as_list()?
+            .iter()
+            .map(step)
+            .collect::<Result<Vec<_>, _>>()?;
+        Ok(run_steps(&settings, args, steps))
+    })
+}
+
+#[test]
+fn household_review_matches_python() -> Result<(), eos_parity::Error> {
+    replay_household("appliance/scheduling/household_review")
+}
+
+#[test]
 fn households_match_python() -> Result<(), eos_parity::Error> {
     replay_household("appliance/scheduling/household")
 }

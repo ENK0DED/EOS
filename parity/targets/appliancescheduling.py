@@ -1595,6 +1595,135 @@ def _wide_household_case() -> Case:
     return case
 
 
+def _review_cases() -> list[Case]:
+    """Inputs on which a change of the port gives another result than the reference.
+
+    Each was found by the review as a change that the other cases do not detect: the step
+    of the run starts, the planned cycles of the estimate, the order of the exact rule, the
+    grace of the slot origin, the zone of the run end and the immediate start.
+    """
+    ctx = _ctx("UTC")
+    zero = _at(UTC, (2024, 1, 1, 0, 0, 0))
+
+    def daily(windows: list[tuple[int, int, float, int]], **fields: Any) -> dict[str, Any]:
+        """A daily 1 h, 1000 Wh run with one cycle window per (hour, minute, hours, cycle)."""
+        return _appliance_settings(
+            "review",
+            schedule_mode="DAILY",
+            duration_h=fields.pop("duration_h", 1),
+            consumption_wh=1000,
+            cycle_time_windows=[
+                _window((hour, minute), hours, value=float(cycle))
+                for hour, minute, hours, cycle in windows
+            ],
+            **fields,
+        )
+
+    times = dtu_target._case(
+        "appliance/scheduling/appliance_times_review",
+        appliance_times,
+        "ApplianceTimes on hourly slots: the starts of a run of a day sampled every 15 "
+        "minutes, a naive slot origin and planning time, a slot origin in another zone than "
+        "the observation, a slot origin of the standard library.",
+    )
+    _call(
+        times,
+        "a run of 24 h, windows of one minute at 00:10 and 00:00",
+        ctx,
+        daily([(0, 10, 1 / 60, 0), (0, 0, 1 / 60, 1)], duration_h=24),
+        1.0,
+        8,
+        1,
+        None,
+        False,
+        False,
+        [["open_orders", _at(UTC, (2024, 1, 1, 0, 20, 0))]],
+    )
+    naive = _at(None, (2024, 1, 1, 0, 0, 0))
+    _call(
+        times,
+        "naive slot origin and planning time",
+        ctx,
+        _appliance_settings("review"),
+        1.0,
+        8,
+        1,
+        None,
+        False,
+        False,
+        [["pin", naive, naive], ["allowed", naive, 0, 8, 0]],
+    )
+    _call(
+        times,
+        "slot origin 00:00 UTC, observation 01:00 Berlin",
+        ctx,
+        _appliance_settings("review"),
+        1.0,
+        8,
+        1,
+        None,
+        False,
+        False,
+        [["pin", zero, _at(BERLIN, (2024, 1, 1, 1, 0, 0))], ["run_end", 0, zero]],
+    )
+    stdlib = _at(UTC, (2024, 1, 1, 0, 0, 0), cls="stdlib")
+    _call(
+        times,
+        "a slot origin of the standard library",
+        ctx,
+        _appliance_settings("review"),
+        1.0,
+        8,
+        1,
+        None,
+        False,
+        False,
+        [["pin", stdlib, zero], ["allowed", stdlib, 0, 3, 0]],
+    )
+    homes = dtu_target._case(
+        "appliance/scheduling/household_review",
+        household,
+        "Households on hourly slots: a completed cycle whose next cycle lies beyond the "
+        "horizon, and the exact rule choosing between windows of four cycles with a gap of "
+        "3 h.",
+    )
+    _call(
+        homes,
+        "one completed, windows [0, 3) and [4, 6), horizon 3",
+        ctx,
+        [_appliance(daily([(0, 0, 3, 0), (4, 0, 2, 1)]), 1)],
+        zero,
+        zero,
+        1.0,
+        3,
+        0,
+        4,
+        False,
+    )
+    _call(
+        homes,
+        "four cycles in windows {2}, {0, 3}, {1, 4}, {6}, gap 3 h",
+        ctx,
+        [
+            _appliance(
+                daily(
+                    [(2, 0, 1, 0), (0, 0, 1, 1), (3, 0, 1, 1), (1, 0, 1, 2), (4, 0, 1, 2)]
+                    + [(6, 0, 1, 3)],
+                    min_cycle_gap_h=3,
+                )
+            )
+        ],
+        zero,
+        zero,
+        1.0,
+        8,
+        0,
+        2,
+        False,
+    )
+    return [times, homes]
+
+
 def _plan_desc(
     settings: dict[str, Any],
     runs: list[list[Any]],
@@ -1679,6 +1808,12 @@ def _direct_cases() -> list[Case]:
             0,
         ),
         ("earliest 2**64", [[0, _date((2024, 1, 1)), [0], False]], 1, py_int(2**64)),
+        (
+            "an earlier start that cannot be used",
+            [[0, _date((2024, 1, 1)), [0, 5], False], [1, _date((2024, 1, 1)), [2, 6], False]],
+            3,
+            2,
+        ),
     ):
         fitting.call(label, runs, separation, earliest)
     choose = Case(
@@ -1753,6 +1888,34 @@ def _direct_cases() -> list[Case]:
         zero,
         0,
         30,
+        True,
+    )
+    four = _appliance_settings(
+        "four",
+        schedule_mode="DAILY",
+        num_cycles=4,
+        duration_h=1,
+        consumption_wh=1000,
+        min_cycle_gap_h=2,
+    )
+    estimate.call(
+        "a due cycle after a run whose last start is later",
+        ctx,
+        [
+            _plan_desc(
+                four,
+                [
+                    [0, _date((2024, 1, 1)), [0], False],
+                    [1, _date((2024, 1, 1)), [1, 5], False],
+                    [2, _date((2024, 1, 1)), [2], False],
+                ],
+                3,
+                total_slots=10,
+            )
+        ],
+        zero,
+        0,
+        10,
         True,
     )
     long = _appliance_settings(
@@ -1847,6 +2010,15 @@ def _small_cases() -> list[Case]:
                         duration,
                         merge,
                     )
+    # A window of the day before that a zero duration lets end at its explicit end.
+    allow.call(
+        "23:00 to 02:00 by its end only, 00:00 UTC, 1 h, merge False",
+        _ctx("UTC"),
+        [_window((23, 0), end=(2, 0))],
+        _at(UTC, (2024, 1, 1, 0, 0, 0)),
+        _dur(hours=1),
+        False,
+    )
     return [known, resample, allow]
 
 
@@ -1948,6 +2120,7 @@ def record() -> list[Case]:
             *_direct_cases(),
             *_times_cases(),
             _wide_case(),
+            *_review_cases(),
             *_household_cases(),
             _wide_household_case(),
             _sweep_case(rng),

@@ -359,6 +359,57 @@
     }
    },
    "result": []
+  },
+  {
+   "label": "an earlier start that cannot be used",
+   "args": {
+    "runs": [
+     [
+      0,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [0, 5],
+      false
+     ],
+     [
+      1,
+      {
+       "kind": "date",
+       "class": "pendulum",
+       "fields": [2024, 1, 1]
+      },
+      [2, 6],
+      false
+     ]
+    ],
+    "separation": 3,
+    "earliest": 2
+   },
+   "result": [
+    [
+     1,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [2, 6],
+     false
+    ],
+    [
+     0,
+     {
+      "kind": "date",
+      "class": "pendulum",
+      "fields": [2024, 1, 1]
+     },
+     [0, 5],
+     false
+    ]
+   ]
   }
  ]
 }
