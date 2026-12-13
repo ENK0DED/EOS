@@ -6294,7 +6294,9 @@ and `functional_validators.py` that shape the core schema, and pydantic-core's
 `parity/golden/pydanticschema/features`) and `parity/targets/pydanticschemamodels.py`
 (the twelve date-free models of `pydanticmodels.py`, `parity/golden/pydanticschema/models`)
 and `parity/targets/pydanticschemaedges.py` (the declarations of the first independent
-review and of its fix round, `parity/golden/pydanticschema/edges`). A result is compared
+review and of its fix round, `parity/golden/pydanticschema/edges`) and
+`parity/targets/pydanticschemadeclarations.py` (the declarations `eos-pydantic` part 2
+added, `parity/golden/pydanticschema/declarations`). A result is compared
 as the text `json.dumps` writes, with the texts of the `PydanticJsonSchemaWarning`s of
 the call; an error is compared by its class (`PyException::class_name`) and its text
 (`Display`, which is `str()` of the Python error), with the warnings emitted before it.
@@ -6322,14 +6324,18 @@ config `title` or `json_schema_extra`, `__deprecated__`, `ser_json_*`,
 pendulum types, `AwareDatetime`, `datetimeutil.Time`, `TimeWindow`) are the other part:
 see "Left out".
 
-**Declaring the facts Python knows of a class.** `eos-pydantic` declares a class without
-its module, qualified name and docstring; the JSON Schema needs them (the reference
-`module.qualname:id`, the names of the definitions and their clashes, the description).
-A `Registry` holds them per class (`ClassInfo`), with the core schema of each type of
-another package (`ExtHook`) and the cleaned core schema of each class once built. The
-targets record `describe_classes` (module, `__qualname__`, `__doc__` of each class) and
-the tests compare their `ClassInfo`s with it. Return types of field serializers are
-given with `Registry::model_with_serializers` (none of the twelve models has one).
+**The facts Python knows of a class.** The JSON Schema reads the module, qualified name
+and docstring of a class (the reference `module.qualname:id`, the names of the
+definitions and their clashes, the description). A `ModelClass` declares them, and its
+generic origin: `Registry::model(&class)` registers it. An `EnumClass` declares none of
+them, so `Registry::enum_class(&class, ClassInfo)` takes them beside it. The `Registry`
+also holds the core schema of each type of another package (`ExtHook`) and the cleaned
+core schema of each class once built. The targets record `describe_classes` (module,
+`__qualname__`, `__doc__` of each class) and the tests compare the declared facts with
+it. A parametrized generic model has the reference pydantic gives it,
+`module.Base:id[module.Rec:id]`, from its origin and the arguments of its name, so its
+definition is `Base_Rec_` and its title `Base[Rec]` (dropping the arguments fails
+declarations "GenericHolder validation").
 
 **The hook of a type of another package.** `Registry::ext(name, hook)` maps the name of an
 `ExtType` (`ExtType::name()`) to a function that returns the core schema
@@ -6337,7 +6343,15 @@ given with `Registry::model_with_serializers` (none of the twelve models has one
 `_path_schema`: a lax-or-strict union of a JSON str and an instance check, a plain
 serializer, and the JS function that adds `format: path`) and `UUID` are registered by
 `Registry::new` and prove the hook (cases "Defaults", "PathUuid", "Unions", "PlainOnPath",
-"SkippedChoice"). A default of an ext type is encoded with its `json_str()`.
+"SkippedChoice"). A type that states its JSON Schema for a mode (`ExtType::json_schema`,
+a `__get_pydantic_json_schema__` that does not call the handler) has it written in that
+mode in place of its core schema's, and the title, description and extra of its
+metadata are not applied either, as they are inner handlers of the same chain
+(declarations "Thermo", "celsius", "celsius_titled": writing the core schema's fails
+"celsius validation", calling the handler first raises the
+`PydanticInvalidForJsonSchema` of the plain validator of `Celsius`). A type that states
+it in both modes needs no hook; the port then stands `any` for its core schema in the
+rest of the build. A default of an ext type is encoded with `ExtObject::try_json_str`.
 
 **Rules, each with the case that fails without it.** In parentheses: a deliberate change
 that was made to the port, and the first call that then failed. Unnamed cases are below
@@ -6366,8 +6380,9 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `get_definitions` call 0).
 - **Defaults**: `encode_default` with `to_jsonable_python` (enum values, tuples and sets
   as lists, models dumped with `by_alias` of the call, bytes as UTF-8 text), a set of
-  more than one item sorted as Python's `sorted` sorts it, bytes, tuples and lists item
-  by item (not sorting `{"b", "a", "c"}` fails `model_json_schema` call 6; not sorting
+  more than one item sorted as Python's `sorted` sorts it (`try_py_compare` of
+  `eos-pydantic`), bytes, tuples and lists item by item, also a frozenset (declarations
+  "Frozen"; not sorting `{"b", "a", "c"}` fails `model_json_schema` call 6; not sorting
   bytes fails edges "SetDefaults"), an undecodable default left out with the warning
   `non-serializable-default` (also bytes that are not UTF-8, which pydantic dumps with
   their type: edges "WarningError"). A plain serializer without info is applied to the
@@ -6399,7 +6414,10 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   "ref_dict"), except a `$ref` of `None` at the top level, which pydantic keeps
   ("ref_none"); `$defs` that is not a dict raises the `AttributeError` of `items`
   (edges "DefsExtra").
-- **Constraints**: the keys of int, float, str, list, tuple, set and dict, a length
+- **Constraints**: the keys of int, float, str, list, tuple, set, frozenset and dict (a
+  frozenset takes lengths and `strict` natively, as a set does: `minLength` in their place
+  fails declarations "frozenset_bounded validation"), `max_length` on bytes and lengths
+  and `multiple_of` on a union as after validators (declarations "Lengths"), a length
   above `2**63 - 1` written exactly (edges "Huge", "after_huge"), an infinite
   bound left out (keeping it fails `model_json_schema` call 12, "Constraints
   validation"), a constraint the schema cannot take as an after validator with the raw
@@ -6415,9 +6433,12 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   "x"]}`, edges "literal_twins", "literal_plain_twins") and as union members
   (`a_union_of_literals_of_two_enum_classes_keeps_both`). `Annotated` members compare by their metadata, as
   `typing` does: different values are different members; two `annotated_types` objects
-  with equal values (`Ge(1)` and `Ge(1.0)`) would merge in Python, while `Field(ge=1)`
-  compares by identity and does not, and `eos-pydantic` declares both alike, so such a
-  pair is `Unsupported`, as is one validator function of one name in two `Arc`s
+  with equal values (`Ge(1)` and `Ge(1.0)`, compared with `try_py_eq`) merge, as in
+  Python (comparing the values as declared fails declarations "merged_bounds
+  validation"); `StringConstraints` compare by value. A `Field(ge=1)` inside `Annotated`
+  compares by identity in Python, so two of the same items are equal only if one object
+  is reused: such a pair is `Unsupported` (WAITING: `eos-pydantic` gives a `FieldInfo` an
+  identity handle), as is one validator function of one name in two `Arc`s
   (`a_union_of_members_that_may_be_equal_in_python_is_not_ported`). Then `nullable` as
   `anyOf` with `null`, nested `anyOf` flattened, choices deduplicated by
   `_make_json_hashable`, keeping the place of the first and the value of the last
@@ -6435,10 +6456,18 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `PydanticUserError` or `TypeError` with its text and documentation link (edges "tag_*"
   adapters). A
   discriminator on a single model wraps it as a union of one choice (edges
-  "SingleTagged", "tag_single").
+  "SingleTagged", "tag_single"). The property of the discriminator is found as
+  `_extract_discriminator` finds it: the first of the name and the alias of the field (a
+  validation alias of one name included) that every choice has among its properties,
+  through `$ref`s, with the warning `skipped-discriminator` for an undefined one
+  (declarations "Tagged", "TaggedAlias", "tagged_alias_union": finding no property fails
+  "tagged_alias_union validation"). A frozenset choice is refused as pydantic refuses it
+  (declarations "discriminator_frozenset").
 - **Literals and enums**: `const` for one value, `enum` for more, `type` from the set of
   the types of the values; an enum a definition, also under `use_enum_values`, except an
-  enum without members, which pydantic writes inline as `{"enum": [], "title": ...}`
+  enum without members, which pydantic writes inline (an `IntEnum` is a definition with
+  `type: integer`, and under `use_enum_values` an after validator with a simple
+  serializer: declarations "Leveled", "LeveledValues") as `{"enum": [], "title": ...}`
   without a definition (edges "WithEmpty", "enum without members"). Its JSON Schema
   function calls the handler, which applies the title, description and extra of the
   metadata, then writes the enum's title and description over them, so `Annotated[E,
@@ -6457,14 +6486,32 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   module name fails `type_adapter_json_schema` call 6 and 21 more); a clash of two classes
   named `Item` in two modules (cases "Holder", `models_json_schema`, `get_definitions`).
 - **Models**: `additionalProperties` for `extra='forbid'` and `'allow'`, `required` in
-  field order, aliases by mode and `by_alias` (`AliasChoices` takes its first choice),
-  excluded fields left out when serializing (also a nested model only they reach: edges
-  "Hidden"), computed fields appended when serializing with `readOnly` and their
-  description and extra (`readOnly: false` fails `models_json_schema` call 0),
-  `RootModel` as the schema of its root.
+  field order, the name of a field as `_get_alias_name` gives it: when validating, the
+  validation alias if `by_alias` of the call is true, or is `None` and the class's
+  `validate_by_alias` is (a `str` as it is, in `AliasChoices` the first choice that is a
+  single key, an `AliasPath` alone none), when serializing the alias if `by_alias`
+  (declarations "Paths", "PathsByName", "PathsByBoth": ignoring the setting of the class
+  fails "PathsByName validation", writing the first key of an `AliasPath`
+  fails "Paths validation"), excluded fields left out when serializing (also a nested
+  model only they reach: edges "Hidden"), computed fields appended when serializing with
+  `readOnly` and their alias, title, description, deprecated, examples and extra
+  (`readOnly: false` fails `models_json_schema` call 0, leaving out the title fails
+  declarations "ComputedFacts serialization"), `RootModel` as the schema of its root
+  (declarations "IntList", "FrozenRoot"). A type variable is `any` unbound, the union of
+  its constraints, or the schema of its bound with a simple serializer (declarations
+  "WithBound", "WithConstraints", "WithModelBound", "typevar*"); a bare `list`, `tuple`,
+  `set`, `frozenset` or `dict` is the schema of its `[Any]` form (declarations "Bare").
+- **Declarations pydantic-core refuses** (`CoreSchema::Refused` of `eos-pydantic`): the
+  type adapter of the annotation, or of `Annotated[annotation, *metadata,
+  Discriminator]` for a field, is built with `TypeAdapter::try_new` first and its error
+  returned (declarations "refused_*": leaving out the check fails "refused_bound
+  validation" for an annotation and "refused_pattern_field validation" for a field).
 - **Field serializers**: the last serializer whose fields name the field or `'*'`
-  (edges "Wildcard"), its return type found by the name of the serializer function
-  (`Registry::model_with_serializers`, edges "Named"). A return type that is the class
+  (edges "Wildcard"), its return type `FieldSerializer::return_type` (edges "Named",
+  declarations "Returns"). A return type that names the class itself or a class declared
+  after it cannot be declared there (S7: `Type` has no forward or self reference, and no
+  model of EOS is recursive): `Registry::model_with_recursive_serializers` gives it by the
+  name of the serializer function. A return type that is the class
   itself is a reference to the class's own definition (edges "Recursive",
   "RecursiveList", "RecursiveComputed"); for a root model whose serializer returns the
   model, pydantic's model handler raises `LookupError` "Could not find a ref for ...",
@@ -6502,7 +6549,9 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   (`{'type': 'no-info', 'function': <function _same at 0x...>}`, a validator of a class a
   bound method `<bound method V._p of <class 'm.V'>>`) and the link to the error's
   documentation. The address is that of the Rust function, and the type is always
-  `'no-info'`: `eos-pydantic` does not say whether a function takes `info`.
+  `'no-info'`, the name the declared one (S3: `eos-pydantic` does not say whether a
+  function takes `info`, nor its `__qualname__` and whether it is a method, because EOS
+  has no plain or wrap validator whose text could show).
 - **Metadata of a field**: the metadata of a `FieldInfo` is applied as annotations of
   their own, validators included, as `expand_grouped_metadata` and FastAPI
   (`fastapi/_compat/v2.py:151-164`) do (edges "plain_meta", "wrap_meta" and the FastAPI
@@ -6510,7 +6559,17 @@ that was made to the port, and the first call that then failed. Unnamed cases ar
   `Field(...)` before the metadata of a top-level `Annotated`, so
   `x: Annotated[int, WrapValidator(f)] = Field(ge=1)` writes `minimum`, while inside
   `Annotated[int, WrapValidator(f), Ge(1)]` the order is the written one and the bound
-  stays the raw `ge` of an after validator (edges "Ordered"). A model field and a field of
+  stays the raw `ge` of an after validator (edges "Ordered"). A `Field(...)` inside a
+  top-level `Annotated` (`Meta::FieldInfo`) is merged into the field as
+  `FieldInfo._construct` merges it: its metadata at its place, its discriminator the
+  field's unless the assigned `Field(...)` gives one (declarations "AnnotatedField":
+  dropping the merge fails "AnnotatedField validation"); deeper inside a type it is
+  expanded in place, as `StringConstraints` is (declarations "field_in_list",
+  "string_constraints", "discriminator_in_list"). WAITING: `Meta::field_info` keeps only
+  the metadata and the discriminator, not the default, alias and description of that
+  `Field(...)`, and `Field::all_metadata` gives the metadata of one `Field` in the order
+  of the builder calls, where pydantic has the order of the keywords `Field` passes on;
+  the declarations avoid both. A model field and a field of
   FastAPI (`TypeAdapter(Annotated[field_info.annotation, field_info])`) take the metadata
   of the field first; `type_adapter_json_schema` of an annotation and a field is
   `TypeAdapter(Annotated[annotation, *field.metadata, Field(...)])` and keeps the written
@@ -6556,36 +6615,36 @@ an enum under `use_enum_values` raises `PydanticInvalidForJsonSchema` in seriali
 mode, so ignoring the setting fails edges "EnumValues serialization". (An earlier
 version of this section claimed both changed no output.)
 
-**What `eos-pydantic` does not give.** Reported to its owner; the targets avoid them:
-- It panics on `max_length` on `bytes` ("Unable to apply constraint
-  'MaxLen(max_length=4)' to schema of type 'bytes'"), where pydantic validates it and
-  writes `maxLength`. Likewise on `MinLen` and `MultipleOf` on a union, where pydantic
-  wraps them in after validators.
-- `ModelClass` has no module, qualified name or docstring; `ExtType` no core schema;
-  field serializers no return type; computed fields no alias, title, examples or
-  deprecated; `json_schema_extra` only as a value (no callable); `Config` no `title`,
-  `json_schema_extra`, `str_min_length`, `ser_json_bytes`, `ser_json_timedelta`,
-  `json_schema_serialization_defaults_required`, `json_schema_mode_override`,
-  `validate_by_alias`; a `validation_alias` of one name cannot be told from a str alias;
-  there is no frozenset type.
+**Stopgaps for `eos-pydantic`.** Gone with `eos-pydantic` part 2: `ClassInfo` of models
+(a `ModelClass` declares its facts), return types of serializers found by name
+(`FieldSerializer::return_type`), the crate's own order of bytes, tuples and lists
+(`try_py_compare`), its own alias lookups (`Field::effective_validation_alias`), its own
+`repr` of classes (`class_repr`), the refusal of a discriminator under an alias, the
+missing frozenset, the panics on `max_length` on `bytes`, on lengths and `multiple_of`
+on a union and on a length on a schema that does not take it natively (the
+declarations now cover them), the `annotated_types` and `FieldInfo` items that could not
+be told apart, and the metadata of a top-level `Annotated` applied before the assigned
+`Field(...)`. Kept, each with its mark in the code:
+- WAITING `FieldInfo` identity: two `Annotated` members whose `Field(...)` have the same
+  items are undecided (`meta_eq` in `core.rs`); Python decides by identity.
+- WAITING `Field` inside `Annotated`: `Meta::field_info` keeps only its metadata and
+  discriminator (default, alias, description lost; `field_metadata` in `core.rs`).
+- WAITING order of the metadata of one `Field`: the order of the builder calls
+  (`Field::all_metadata`), not pydantic's keyword order (`field_metadata`).
+- S3: the text of a plain validator in `PydanticInvalidForJsonSchema` assumes
+  `'no-info'` and the declared name (EOS has no plain or wrap validator).
+- S7: `Registry::model_with_recursive_serializers` for return types that name their own
+  class or a later one (EOS has no recursive model).
+- An `EnumClass` declares no module, qualified name or docstring (`ClassInfo`).
+- `ExtType::core_schema` is not read: the core schema of a type of another package comes
+  from its hook (`Registry::ext`), since the JSON Schema also needs its serializer and JS
+  functions, and stands as `any` where the type states its JSON Schema in both modes.
 - Its test declarations of `Positive` and `Nonnegative` state the bound `0.0`, where
   Python has the int `0`; validation is alike, the schema writes `0` (the copy in
   `crates/eos-pydantic-schema/tests/golden_models.rs` states `0`).
-- `py_compare` does not order bytes, tuples or lists; this crate sorts set defaults of
-  them itself (`py_order` in `generate.rs`).
-- Its `field_schema` applies the metadata of a top-level `Annotated` before the
-  metadata of the assigned `Field(...)`; pydantic applies the `Field(...)` first (see
-  "Metadata of a field"). This crate follows pydantic.
-- A validator does not declare whether its function takes `info`, nor its
-  `__qualname__` and whether it is a method; the text of `PydanticInvalidForJsonSchema`
-  assumes `'no-info'` and the declared name.
-- A `FieldInfo` inside `Annotated` cannot be told from `annotated_types` objects (both
-  become `Meta` items), so the union equality of two such members is undecided (see
-  "Unions").
-- It panics on a length on a schema that does not take it natively (`MaxLen` on `int`
-  or on an after validator: "Unable to apply constraint 'MaxLen(...)' to schema of type
-  'function-after[_same(), str]'"), where pydantic wraps it in an after validator; the
-  edges target reaches that path of this crate through a type adapter.
+- `Config` has no `title`, `json_schema_extra`, `str_min_length`, `ser_json_bytes`,
+  `ser_json_timedelta`, `json_schema_serialization_defaults_required` or
+  `json_schema_mode_override`; `json_schema_extra` is only a value (no callable).
 
 **Left out.**
 - Dates, times and durations: the hooks come with `eos-pydantic-time`. It must register
@@ -6598,16 +6657,15 @@ version of this section claimed both changed no output.)
   default), and `json_str` on its values for defaults. `ser_json_timedelta` and
   `ser_json_temporal` of the config are not ported.
 - The config settings `Config` lacks (above) take pydantic's defaults; a callable
-  `json_schema_extra`, `__get_pydantic_json_schema__` of a user class,
-  `json_schema_mode_override`, custom `GenerateJsonSchema` classes, generic and
+  `json_schema_extra`, a `__get_pydantic_json_schema__` that calls the handler and
+  changes its result, `json_schema_mode_override`, custom `GenerateJsonSchema` classes,
   recursive models: no model of EOS in the scope uses them.
 - Valid declarations that are not ported give `SchemaError::Unsupported` (class
   `NotPorted`); the complete list, by site:
   - `core.rs`: a constraint on a schema with a reference (pydantic makes a new
-    reference from the repr of the metadata); a discriminator field under an alias
-    other than its name; a lax-or-strict choice of a discriminated union; a value of a
-    discriminator that leads to two choices that are not references; a union of two
-    `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
+    reference from the repr of the metadata); a lax-or-strict choice of a discriminated
+    union; a value of a discriminator that leads to two choices that are not references;
+    a union of two `Annotated` members that may be equal in Python (see "Unions"); a cycle of field
     serializer return types through two or more classes; a discriminator on `None`
     alone, which pydantic-core refuses with `SchemaError` "One or more union choices
     required" (`a_discriminator_on_none_alone_is_not_ported`); a definition without a
@@ -6617,7 +6675,8 @@ version of this section claimed both changed no output.)
   - `generate.rs`: a ref template that formats `{model}` with a conversion, a format
     spec, an index or an attribute, or has a field name with a digit that is not ASCII
     among its leading digits;
-    a set default of more than one item with a NaN anywhere in it.
+    a set default of more than one item with a NaN anywhere in it; a set default whose
+    `<` raises an error other than `TypeError`.
   - `depth.rs`: a declaration nested more than 150 units deep (see "Depth of a
     declaration").
   - `pystr.rs`: a title of a name outside ASCII (`str.title()` of Unicode).
@@ -6626,7 +6685,8 @@ version of this section claimed both changed no output.)
   - `core.rs`: a `json_schema_extra` that is not a dict (Python keeps a list or another
     value without applying it, and calls a callable, which `eos-pydantic` cannot
     declare).
-  - `registry.rs`: an ext type without a hook (`Registry::ext`); a class not registered
+  - `registry.rs`: an ext type without a hook (`Registry::ext`) that does not state its
+    JSON Schema in both modes; a class not registered
     gives `MissingClassInfo`.
 - Guards against nodes that no `eos-pydantic` declaration builds, only a malformed hook
   (`Registry::ext`) or a malformed `core::Node`: `Unsupported` for a discriminator on a

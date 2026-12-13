@@ -737,10 +737,15 @@ pub(crate) struct Collected<'t> {
 pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
     let mut outer = Vec::new();
     let source = split_annotated(annotation, &mut outer);
+    // WAITING: `all_metadata` gives the metadata of one `Field` in the order of the
+    // builder calls; pydantic orders it by the keywords `Field` passes on
+    // (`FieldInfo._collect_metadata`).
     let mut metadata = field.all_metadata();
     let mut discriminator = None;
     for item in outer {
         match item {
+            // WAITING: `Meta::field_info` keeps only the metadata and the discriminator of
+            // the `Field(...)`, so its default, alias and description are not merged.
             Meta::FieldInfo(items) => {
                 for inner in items.iter().flat_map(Meta::expanded) {
                     match inner {
