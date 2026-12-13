@@ -3919,6 +3919,2496 @@
      ]
     }
    }
+  },
+  {
+   "label": "datetime.date get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.date' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.date' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.date _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.time' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.time' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.time _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.datetime' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.datetime' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.datetime' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.datetime' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.datetime' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.datetime _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.datetime' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timedelta' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.timedelta' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.timedelta' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timedelta' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timedelta' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timedelta' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timedelta _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timedelta' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.timezone' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'datetime.timezone' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "datetime.timezone _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'datetime.timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'Date' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'Date' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'Date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Date _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Date' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'Time' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'Time' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'Time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Time _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Time' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Duration' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'Duration' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'Duration' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Duration' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Duration' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'Duration' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Duration _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Duration' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'Timezone' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'Timezone' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'Timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'Timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum Timezone _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'Timezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone get_resources",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "get_resources",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'FixedTimezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone clear",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "clear",
+    "args": []
+   },
+   "result": {
+    "raised": ["AttributeError", "'FixedTimezone' object has no attribute 'clear'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone add_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "add_instruction",
+    "args": [
+     [
+      "model",
+      "FRBCInstruction",
+      {
+       "id": "battery1@00000000-0000-4000-8000-000000000001",
+       "execution_time": [
+        "datetime",
+        "pydantic",
+        [2024, 6, 15, 12, 0, 0, 0],
+        0,
+        ["Timezone", "UTC"]
+       ],
+       "abnormal_condition": false,
+       "type": "FRBCInstruction",
+       "actuator_id": "inverter",
+       "operation_mode_id": "charge",
+       "operation_mode_factor": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "peak_shaving_threshold_w": null
+      },
+      ["actuator_id", "execution_time", "id", "operation_mode_factor", "operation_mode_id", "type"],
+      null
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["AttributeError", "'FixedTimezone' object has no attribute 'append'"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone get_active_instructions",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "get_active_instructions",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'FixedTimezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone get_next_instruction",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "get_next_instruction",
+    "args": [
+     [
+      "datetime",
+      "pendulum",
+      [2024, 6, 15, 12, 30, 0, 0],
+      1,
+      ["Timezone", "UTC"]
+     ]
+    ]
+   },
+   "result": {
+    "raised": ["TypeError", "'FixedTimezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone get_instructions_for_resource",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "get_instructions_for_resource",
+    "args": ["battery1"]
+   },
+   "result": {
+    "raised": ["TypeError", "'FixedTimezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone _update_time_range",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "data": {
+     "id": "p",
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    },
+    "method": "_update_time_range",
+    "args": []
+   },
+   "result": {
+    "raised": ["TypeError", "'FixedTimezone' object is not iterable"],
+    "state": {
+     "valid_from": null,
+     "valid_until": null,
+     "instructions": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   }
   }
  ]
 }

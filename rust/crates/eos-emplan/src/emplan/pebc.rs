@@ -186,7 +186,7 @@ pub(crate) fn instruction_duration(instance: &ModelInstance) -> PyResult<Option<
             let Some(element_duration) = objects::as_duration(&element_duration) else {
                 return Err(PyError::type_error(format!(
                     "unsupported operand type(s) for +=: 'Duration' and '{}'",
-                    element_duration.type_name()
+                    super::py_type_name(&element_duration)
                 )));
             };
             total = add_durations(&total, element_duration)?;
@@ -205,7 +205,7 @@ fn attribute(value: &Value, name: &str) -> PyResult<Value> {
         Value::Model(instance) => getattr(instance, name),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{name}'",
-            other.type_name()
+            super::py_type_name(other)
         ))),
     }
 }

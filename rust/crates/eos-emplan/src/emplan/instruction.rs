@@ -174,7 +174,10 @@ fn pop_error(input: &Value) -> FnError {
         ),
         other => (
             "AttributeError",
-            format!("'{}' object has no attribute 'pop'", other.type_name()),
+            format!(
+                "'{}' object has no attribute 'pop'",
+                super::py_type_name(other)
+            ),
         ),
     };
     FnError::Other(PyErrorValue {
@@ -287,7 +290,7 @@ pub fn duration(instruction: &Value) -> PyResult<Option<Value>> {
 fn no_duration(value: &Value) -> PyError {
     PyError::attribute(format!(
         "'{}' object has no attribute 'duration'",
-        value.type_name()
+        super::py_type_name(value)
     ))
 }
 

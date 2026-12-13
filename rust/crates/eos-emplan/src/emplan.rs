@@ -78,8 +78,25 @@ pub(crate) fn python_iter(value: &Value) -> PyResult<Vec<Value>> {
             .collect()),
         other => Err(PyError::type_error(format!(
             "'{}' object is not iterable",
-            other.type_name()
+            py_type_name(other)
         ))),
+    }
+}
+
+/// The name of the type of a value as Python's exception texts write it (`tp_name`): with
+/// the module for the date types of the standard library, `zoneinfo` and `pydantic_core`,
+/// which are written in C (`'datetime.date' object is not iterable`), without it for the
+/// classes written in Python (pendulum's `'Date'`) and for the other values.
+pub(crate) fn py_type_name(value: &Value) -> String {
+    let name = value.type_name();
+    if !matches!(value, Value::Ext(_)) {
+        return name;
+    }
+    match name.as_str() {
+        "date" | "time" | "datetime" | "timedelta" | "timezone" => format!("datetime.{name}"),
+        "ZoneInfo" => "zoneinfo.ZoneInfo".to_owned(),
+        "TzInfo" => "pydantic_core._pydantic_core.TzInfo".to_owned(),
+        _ => name,
     }
 }
 

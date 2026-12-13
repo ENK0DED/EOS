@@ -12,6 +12,7 @@ caller that the validator changes.
 """
 
 import copy
+import datetime
 import random
 import re
 import uuid
@@ -691,6 +692,23 @@ def _duration_case() -> Case:
     return case
 
 
+# Date objects as the value of a field that model_construct filled: exception texts name
+# a type of the standard library with its module (its tp_name, "datetime.date"), a pendulum
+# type without.
+DATE_OBJECTS: tuple[tuple[str, Any], ...] = (
+    ("datetime.date", datetime.date(1999, 1, 1)),
+    ("datetime.time", datetime.time(2, 32, 1, 3)),
+    ("datetime.datetime", datetime.datetime(2024, 1, 1)),
+    ("datetime.timedelta", datetime.timedelta(microseconds=-1)),
+    ("datetime.timezone", datetime.timezone.utc),
+    ("pendulum Date", pendulum.date(2024, 2, 29)),
+    ("pendulum Time", pendulum.time(12, 1, 2, 3)),
+    ("pendulum Duration", pendulum.duration(hours=1)),
+    ("pendulum Timezone", pendulum.timezone("Europe/Berlin")),
+    ("pendulum FixedTimezone", pendulum.FixedTimezone(3600)),
+)
+
+
 def _constructed_duration_case() -> Case:
     case = Case(
         f"{FOLDER}/instruction/constructed_duration",
@@ -728,6 +746,7 @@ def _constructed_duration_case() -> Case:
         ("model with a hidden attribute", hidden),
         ("envelope with empty str elements", [hollow]),
         ("envelope with str elements", [letters]),
+        *DATE_OBJECTS,
     ):
         data: dict[str, Any] = {
             "execution_time": T0,
@@ -881,6 +900,15 @@ def _resource_id_case() -> Case:
                 ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
             ],
         )
+    # accept_resource_id calls pop on what it receives.
+    case.call(
+        "datetime.date as the input",
+        UTC_CTX,
+        [
+            ["validate", "OMBCInstruction", encode(datetime.date(1999, 1, 1))],
+            ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
+        ],
+    )
     case.call(
         "setattr resource_id",
         UTC_CTX,

@@ -542,6 +542,231 @@
     "type": "AttributeError",
     "message": "'str' object has no attribute 'duration'"
    }
+  },
+  {
+   "label": "datetime.date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "date",
+      "stdlib",
+      [1999, 1, 1]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'datetime.date' object is not iterable"
+   }
+  },
+  {
+   "label": "datetime.time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "time",
+      "stdlib",
+      [2, 32, 1, 3],
+      0,
+      null
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'datetime.time' object is not iterable"
+   }
+  },
+  {
+   "label": "datetime.datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      null
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'datetime.datetime' object is not iterable"
+   }
+  },
+  {
+   "label": "datetime.timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": ["duration", "timedelta", -1, 86399, 999999, 0, 0]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'datetime.timedelta' object is not iterable"
+   }
+  },
+  {
+   "label": "datetime.timezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "zone",
+      ["timezone", 0, null]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'datetime.timezone' object is not iterable"
+   }
+  },
+  {
+   "label": "pendulum Date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "date",
+      "pendulum",
+      [2024, 2, 29]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'Date' object is not iterable"
+   }
+  },
+  {
+   "label": "pendulum Time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "time",
+      "pendulum",
+      [12, 1, 2, 3],
+      0,
+      null
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'Time' object is not iterable"
+   }
+  },
+  {
+   "label": "pendulum Duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": ["duration", "pendulum", 0, 3600, 0, 0, 0]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'Duration' object is not iterable"
+   }
+  },
+  {
+   "label": "pendulum Timezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'Timezone' object is not iterable"
+   }
+  },
+  {
+   "label": "pendulum FixedTimezone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "PEBCInstruction",
+    "data": {
+     "execution_time": "2024-10-27T00:00:00+02:00",
+     "power_constraints_id": "pc",
+     "power_envelopes": [
+      "zone",
+      ["FixedTimezone", 3600, "+01:00"]
+     ]
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "'FixedTimezone' object is not iterable"
+   }
   }
  ]
 }

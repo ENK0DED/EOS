@@ -171,7 +171,7 @@ fn attribute(value: &Value, name: &str) -> PyResult<Value> {
         Value::Model(instance) => getattr(instance, name),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{name}'",
-            other.type_name()
+            super::py_type_name(other)
         ))),
     }
 }
@@ -182,7 +182,7 @@ fn timestamp_of(value: &Value) -> PyResult<f64> {
         Some(dt) => Ok(dt.timestamp()?),
         None => Err(PyError::attribute(format!(
             "'{}' object has no attribute 'timestamp'",
-            value.type_name()
+            super::py_type_name(value)
         ))),
     }
 }
@@ -199,8 +199,8 @@ fn end_time(instruction: &Value, duration: &Value) -> PyResult<Value> {
         (Some(start), Some(duration)) => Ok(objects::from_datetime(start.plus_duration(duration)?)),
         _ => Err(PyError::type_error(format!(
             "unsupported operand type(s) for +: '{}' and '{}'",
-            start.type_name(),
-            duration.type_name()
+            super::py_type_name(&start),
+            super::py_type_name(duration)
         ))),
     }
 }
@@ -228,7 +228,7 @@ fn instruction_list(plan: &Value, method: &str) -> PyResult<Vec<Value>> {
         Value::List(items) => Ok(items),
         other => Err(PyError::attribute(format!(
             "'{}' object has no attribute '{method}'",
-            other.type_name()
+            super::py_type_name(&other)
         ))),
     }
 }
@@ -238,7 +238,7 @@ fn set_instructions(plan: &mut Value, value: Value) -> PyResult<()> {
     let Value::Model(instance) = plan else {
         return Err(PyError::attribute(format!(
             "'{}' object has no attribute 'instructions'",
-            plan.type_name()
+            super::py_type_name(plan)
         )));
     };
     match instance
@@ -370,7 +370,7 @@ pub fn clear(plan: &mut Value) -> PyResult<()> {
         other => {
             return Err(PyError::attribute(format!(
                 "'{}' object has no attribute 'clear'",
-                other.type_name()
+                super::py_type_name(&other)
             )));
         }
     };

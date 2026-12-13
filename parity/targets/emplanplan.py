@@ -31,6 +31,7 @@ from parity.emplanmodels import (
     validate_case,
 )
 from parity.targets.datetimeutil import _bundled_zone_data, _frozen_clock
+from parity.targets.emplancontrol import DATE_OBJECTS
 from parity.targets.emplancontrol import INPUTS as CONTROL
 from parity.targets.emplanleaf import INPUTS as LEAF
 from parity.targets.pydantictime import BERLIN_CTX, UTC_CTX
@@ -293,6 +294,7 @@ def _constructed_method_case() -> Case:
         ("int", 0),
         ("model", power),
         ("model with a hidden attribute", hidden),
+        *DATE_OBJECTS,
     ):
         data = encode({"id": "p", "instructions": instructions})
         for method, args in (
