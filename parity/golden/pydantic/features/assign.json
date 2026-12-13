@@ -1899,6 +1899,19 @@
      }
     }
    }
+  },
+  {
+   "label": "PrivateComputed _y=2",
+   "args": {
+    "model": "PrivateComputed",
+    "data": {},
+    "field": "_y",
+    "value": 2
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property '_y' of 'PrivateComputed' object has no setter"
+   }
   }
  ]
 }

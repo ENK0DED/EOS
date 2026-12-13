@@ -3188,6 +3188,44 @@
     },
     "private": null
    }
+  },
+  {
+   "label": "PrivateComputed {}",
+   "args": {
+    "model": "PrivateComputed",
+    "values": {}
+   },
+   "result": {
+    "repr": {
+     "ok": "PrivateComputed(n=1)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "PrivateComputed",
+     {
+      "n": 1
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "n": 1,
+      "_y": 1
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "n": 1,
+      "_y": 1
+     }
+    },
+    "dump_json": {
+     "ok": "{\"n\":1,\"_y\":1}"
+    },
+    "private": null
+   }
   }
  ]
 }

@@ -1047,6 +1047,13 @@ pub fn setattr(instance: &mut Value, name: &str, value: Value) -> Result<(), Err
                 }
                 None => private.push((name.to_owned(), value.take())),
             }
+        } else if class.computed.iter().any(|computed| computed.name == name) {
+            // `object.__setattr__` of a private name: a computed field is a property
+            // without a setter.
+            return Err(Error::Raised(PyErrorValue {
+                class: "AttributeError".into(),
+                message: format!("property '{name}' of '{}' object has no setter", class.name),
+            }));
         } else {
             model.set_dict(name, value.take());
         }

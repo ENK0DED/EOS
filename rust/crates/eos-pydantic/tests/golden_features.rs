@@ -1901,7 +1901,11 @@ fn registry() -> &'static Registry {
                 })),
             )
             .build();
-        registry.add(&[&self_after_nan]);
+        let private_computed = ModelBuilder::new("PrivateComputed")
+            .field("n", Type::Int, Field::default(1))
+            .computed_field("_y", Type::Int, None, |_| Value::from(1))
+            .build();
+        registry.add(&[&self_after_nan, &private_computed]);
         let grow_after = ModelBuilder::new("GrowAfter")
             .config(assigning.clone())
             .field(

@@ -1488,7 +1488,8 @@ pub struct ComputedField {
     pub deprecated: Option<String>,
     /// `json_schema_extra` (a dict).
     pub json_schema_extra: Option<Value>,
-    /// `repr` (true by default): `repr` and `str` leave the field out where false.
+    /// `repr`: `repr` and `str` leave the field out where false. True by default, false
+    /// for a private name (`_y`: `_wrapped_property_is_private`).
     pub repr: bool,
 }
 
@@ -1772,7 +1773,7 @@ impl ModelBuilder {
             examples: None,
             deprecated: None,
             json_schema_extra: None,
-            repr: true,
+            repr: !name.starts_with('_'),
         });
         self
     }

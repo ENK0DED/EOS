@@ -4858,7 +4858,11 @@ that was made to the port, and the first call that then failed.
   `setattr` raises `AttributeError` "property 'doubled' of 'AssignComputed' object has no
   setter" after the frozen checks (`_check_frozen`) and before any validator. EOS declares
   no property setter (`git grep -n '\.setter' src/akkudoktoreos`). Case `assign`
-  (`AssignComputed`, `NeedsField`, `FrozenComputed`).
+  (`AssignComputed`, `NeedsField`, `FrozenComputed`). A computed field with a private name
+  (`_y`) raises the same `AttributeError` from `object.__setattr__`, which pydantic calls for
+  every name with an underscore, and its `repr` defaults to `False`
+  (`ComputedFieldInfo.repr` is `not name.startswith('_')`). Cases `assign` and `construct`
+  (`PrivateComputed`).
 - **The return annotation of a field serializer** (`ModelBuilder::serializer_return_type`)
   chooses the serializer of the returned value (`return_schema`): `-> float`,
   `-> list[float]` and `-> Optional[float]` keep NaN and infinity in

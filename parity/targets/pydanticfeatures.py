@@ -680,6 +680,18 @@ class Frozen(BaseModel):
     a: int = 0
 
 
+class PrivateComputed(BaseModel):
+    """A computed property with a private name: no repr, and no setter for ``setattr``."""
+
+    n: int = 1
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def _y(self) -> int:
+        """Return 1."""
+        return 1
+
+
 class AssignComputed(BaseModel):
     """A read-only computed property, ``validate_assignment`` and a before model validator."""
 
@@ -2047,6 +2059,7 @@ class OrderedBounds(BaseModel):
 
 MODELS["OrderedBounds"] = OrderedBounds
 MODELS["SelfAfterNan"] = SelfAfterNan
+MODELS["PrivateComputed"] = PrivateComputed
 MODELS["SampledRates"] = SampledRates
 
 
@@ -4167,6 +4180,7 @@ def record() -> list[Case]:
         ("PrivatesFrozen", {}, "_cache", 2),
         ("PrivatesFrozen", {}, "_other", None),
         ("PrivatesFrozen", {}, "x", 2),
+        ("PrivateComputed", {}, "_y", 2),
     ):
         assignment.call(
             f"{target} {attribute}={assigned!r}", target, start, attribute, encode(assigned)
@@ -5157,6 +5171,7 @@ def record() -> list[Case]:
         {"opt_any": {Priority.HIGH: 4, Rank.LOW: 5}},
     ):  # fmt: skip
         constructed.call(f"KeySlots {key_values!r}", "KeySlots", encode(key_values))
+    constructed.call("PrivateComputed {}", "PrivateComputed", encode({}))
     cases.append(constructed)
     constructed_set = Case(
         "pydantic/features/construct_fields_set",
