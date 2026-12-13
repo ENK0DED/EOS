@@ -609,6 +609,40 @@ impl Grid<'_> {
     }
 }
 
+/// The grid of `to_array` and `to_series` with the step of a caller: the checks and the
+/// aligned start of `to_array`, then the loop of [`walk_grid`]. Returns the instants of
+/// the values (the `timestamps` of `to_series`: an instant for each value `step` gives,
+/// none where it gives none) and the values.
+///
+/// # Errors
+///
+/// Those of [`TimeWindowSequence::to_array`] and of `step`.
+pub fn context_grid(
+    start_datetime: &DateTime,
+    end_datetime: &DateTime,
+    interval: &Duration,
+    boundary: &str,
+    align_to_interval: bool,
+    mut step: impl FnMut(&DateTime) -> Result<Option<f64>>,
+) -> Result<(Vec<DateTime>, Vec<f64>)> {
+    let grid = Grid {
+        start_datetime,
+        end_datetime,
+        interval,
+        boundary,
+        align_to_interval,
+    };
+    let mut timestamps = Vec::new();
+    let values = grid.walk(MAX_GRID_VALUES, |current| {
+        let value = step(current)?;
+        if value.is_some() {
+            timestamps.push(current.clone());
+        }
+        Ok(value)
+    })?;
+    Ok((timestamps, values))
+}
+
 /// The check of `boundary` that opens every `to_array`.
 fn check_boundary(boundary: &str) -> Result<()> {
     if boundary != "context" {
@@ -1664,6 +1698,41 @@ impl<W: AsWindow> TimeWindowSequence<W> {
         })
     }
 
+    /// `TimeWindowSequence.to_series(...)` up to the `pd.Series` it returns: the
+    /// `timestamps` of its index and the `values`, those of [`Self::to_array`].
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::to_array`].
+    // WAITING (eos-pandas-time): `pd.Series(values, index=pd.DatetimeIndex(timestamps),
+    // dtype=np.float64)`.
+    pub fn to_series(
+        &self,
+        start_datetime: &DateTime,
+        end_datetime: &DateTime,
+        interval: &Duration,
+        dropna: bool,
+        boundary: &str,
+        align_to_interval: bool,
+    ) -> Result<(Vec<DateTime>, Vec<f64>)> {
+        let _ = dropna;
+        self.check_windows()?;
+        context_grid(
+            start_datetime,
+            end_datetime,
+            interval,
+            boundary,
+            align_to_interval,
+            |current| {
+                Ok(Some(if self.contains(current, None)? {
+                    1.0
+                } else {
+                    0.0
+                }))
+            },
+        )
+    }
+
     /// `add_window(window)`.
     pub fn add_window(&mut self, window: W) {
         self.windows.push(window);
@@ -1838,6 +1907,49 @@ impl ValueTimeWindowSequence {
                 Some(Some(v)) => Some(v),
             })
         })
+    }
+
+    /// `ValueTimeWindowSequence.to_series(...)` up to the `pd.Series` it returns: the
+    /// `timestamps` of its index and the `values`, those of [`Self::to_array`] (a step
+    /// that `dropna` drops has no timestamp).
+    ///
+    /// # Errors
+    ///
+    /// As [`Self::to_array`].
+    // WAITING (eos-pandas-time): `pd.Series(result, index=pd.DatetimeIndex(timestamps),
+    // dtype=np.float64)`.
+    pub fn to_series(
+        &self,
+        start_datetime: &DateTime,
+        end_datetime: &DateTime,
+        interval: &Duration,
+        dropna: bool,
+        boundary: &str,
+        align_to_interval: bool,
+    ) -> Result<(Vec<DateTime>, Vec<f64>)> {
+        self.check_windows()?;
+        context_grid(
+            start_datetime,
+            end_datetime,
+            interval,
+            boundary,
+            align_to_interval,
+            |current| {
+                let mut matched = None;
+                for window in &self.windows {
+                    if window.contains(current, None)? {
+                        matched = Some(window.value);
+                        break;
+                    }
+                }
+                Ok(match matched {
+                    None => Some(0.0),
+                    Some(None) if dropna => None,
+                    Some(None) => Some(f64::NAN),
+                    Some(Some(v)) => Some(v),
+                })
+            },
+        )
     }
 }
 

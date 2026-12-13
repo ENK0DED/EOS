@@ -2039,8 +2039,18 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
 - Not ported: the `ValidationError` that pydantic builds (`InitError` gives its first
   entry), lax conversion of raw input (strings for times, dates or values), validation on
   assignment (pydantic raises but keeps the invalid value on the instance), `model_dump`
-  and the JSON schema, the field metadata, the logging of `require_naive_time`, and the
-  two `to_series` methods (pandas, lines 772-840 and 1036-1133).
+  and the JSON schema, the field metadata and the logging of `require_naive_time`
+  (`eos-timewindow-model` has the model parts), and the `pd.Series` of the two
+  `to_series` methods (WAITING eos-pandas-time).
+- **`to_series`** up to the Series (added for `eos-timewindow-model`):
+  `TimeWindowSequence::to_series` and `ValueTimeWindowSequence::to_series` return the
+  `timestamps` that the reference hands to `pd.DatetimeIndex` and the `values` it hands to
+  `pd.Series`: the grid and the values of `to_array`, with an instant for each value
+  (none for a step that `dropna` drops). `context_grid` is that grid with the step of a
+  caller [`to_series`, the grids of `to_array` on the sequences of `sequence_method_*`, the
+  value windows with and without `dropna`, a wrong boundary; the case also records the
+  Series pandas builds, which the replay skips]. Giving every step a timestamp fails
+  `value/none_values/0/True`.
 
 ### Checked by deliberate changes
 

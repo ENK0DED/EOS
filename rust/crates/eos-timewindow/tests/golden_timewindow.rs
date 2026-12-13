@@ -1181,3 +1181,54 @@ fn runtime_environment() -> Result<(), Error> {
         .map(Value::Str))
     })
 }
+
+/// `to_series(ctx, sequence, windows, args)`: the timestamps and values the Series is
+/// built from; the Series itself is pandas' (`series`, no Rust port yet).
+#[test]
+fn to_series() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("timewindow/to_series")?.calls {
+        let a = args(call)?;
+        let (start, end, interval) = grid(a)?;
+        let (dropna, boundary, align) = (
+            arg(a, 3)?.as_bool()?,
+            arg(a, 4)?.as_str()?,
+            arg(a, 5)?.as_bool()?,
+        );
+        let outcome = with_context(context(call)?, || -> Result<_, Error> {
+            Ok(match call.arg("sequence")?.as_str()? {
+                "ValueTimeWindowSequence" => ValueTimeWindowSequence::new(value_windows(call)?)
+                    .to_series(&start, &end, &interval, dropna, boundary, align),
+                _ => {
+                    let windows = call
+                        .arg("windows")?
+                        .as_list()?
+                        .iter()
+                        .map(plain_window)
+                        .collect::<Result<Vec<_>, Error>>()?;
+                    TimeWindowSequence::new(windows)
+                        .to_series(&start, &end, &interval, dropna, boundary, align)
+                }
+            })
+        })?;
+        match outcome {
+            Ok((timestamps, values)) => {
+                let stamps = timestamps
+                    .iter()
+                    .map(encode_datetime)
+                    .collect::<PyResult<Vec<_>>>()
+                    .map_err(py)?;
+                report.add(call.compare_result_entry("timestamps", Value::List(stamps)));
+                report.add(call.compare_result_entry("values", Value::from(values)));
+                // WAITING (eos-pandas-time): the Series pandas builds from them.
+                call.skip_result_entry(
+                    "series",
+                    "pd.Series and pd.DatetimeIndex have no Rust port yet",
+                );
+            }
+            Err(error) => report.add(call.compare_raised(&error)),
+        }
+    }
+    report.finish();
+    Ok(())
+}

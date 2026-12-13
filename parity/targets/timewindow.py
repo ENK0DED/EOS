@@ -23,6 +23,7 @@ from typing import Any, Callable, Iterator, Optional
 from unittest import mock
 
 import numpy as np
+import pandas as pd
 import pendulum
 import pydantic
 from babel import localedata
@@ -332,6 +333,51 @@ def sequence_method(
         if method == "__iter__":
             result = list(result)
         return {"result": node(result), "windows": [index(w) for w in built.windows]}
+
+    return dtu_target._call(ctx, run)
+
+
+class _CapturedPandas:
+    """``pd`` of ``configabc`` for ``to_series``: hands back what the Series is built from."""
+
+    @staticmethod
+    def DatetimeIndex(data: Any) -> list[Any]:  # noqa: N802 - the name of pandas
+        return list(data)
+
+    @staticmethod
+    def Series(values: Any, index: Any, dtype: Any) -> tuple[list[Any], Any]:  # noqa: N802
+        return list(values), index
+
+
+def to_series(ctx: dict[str, Any], sequence: str, windows: list[dict[str, Any]], args: Any) -> Any:
+    """``sequence.to_series(*args)`` up to the ``pd.Series`` it returns.
+
+    ``timestamps`` and ``values`` are what the method hands to ``pd.DatetimeIndex`` and to
+    ``pd.Series``; ``series`` is what pandas makes of them (``{"ok": {"index": [str],
+    "dtype": str, "values": array}}`` or ``{"raised": [class, message]}``), which no Rust
+    port has yet.
+    """
+
+    def run() -> Any:
+        built = SEQUENCES[sequence](windows=[_window(desc) for desc in windows])
+        with mock.patch.object(configabc, "pd", _CapturedPandas):
+            values, timestamps = built.to_series(*[decode(arg) for arg in args])
+        try:
+            series = pd.Series(values, index=pd.DatetimeIndex(timestamps), dtype=np.float64)
+            built_series: dict[str, Any] = {
+                "ok": {
+                    "index": [str(stamp) for stamp in series.index],
+                    "dtype": str(series.index.dtype),
+                    "values": series.to_numpy(),
+                }
+            }
+        except Exception as error:  # noqa: BLE001 - every exception is an observation
+            built_series = {"raised": [type(error).__name__, str(error)]}
+        return {
+            "timestamps": [encode(stamp) for stamp in timestamps],
+            "values": np.array(values, dtype=np.float64),
+            "series": built_series,
+        }
 
     return dtu_target._call(ctx, run)
 
@@ -1027,6 +1073,33 @@ def _to_array_sweep_case() -> Case:
     return case
 
 
+def _to_series_case() -> Case:
+    case = dtu_target._case(
+        "timewindow/to_series",
+        to_series,
+        "TimeWindowSequence.to_series and ValueTimeWindowSequence.to_series over the grids of"
+        " to_array: the timestamps and values the methods build the Series from, and the"
+        " Series pandas builds.",
+    )
+    ctx = _ctx()
+    for g, (start, end, interval) in enumerate(GRIDS):
+        for align in (True, False):
+            for seq_name, windows in SEQUENCE_WINDOWS.items():
+                case.call(f"{seq_name}/{g}/{align}", ctx, "TimeWindowSequence", windows,
+                          [start, end, interval, True, "context", align])  # fmt: skip
+        for seq_name, windows in VALUE_WINDOWS.items():
+            for dropna in (True, False):
+                case.call(f"value/{seq_name}/{g}/{dropna}", ctx, "ValueTimeWindowSequence",
+                          windows, [start, end, interval, dropna, "context", True])  # fmt: skip
+    for sequence, windows in (
+        ("TimeWindowSequence", SEQUENCE_WINDOWS["three"]),
+        ("ValueTimeWindowSequence", next(iter(VALUE_WINDOWS.values()))),
+    ):
+        case.call(f"{sequence}/boundary", ctx, sequence, windows,
+                  [*GRIDS[0], True, "exact", True])  # fmt: skip
+    return case
+
+
 def _sequence_cases() -> list[Case]:
     ctx = _ctx()
     cases: dict[str, Case] = {}
@@ -1361,6 +1434,7 @@ def record() -> list[Case]:
             *_window_cases(),
             _contains_sweep_case(),
             _to_array_sweep_case(),
+            _to_series_case(),
             *_sequence_cases(),
             *_small_cases(),
         ]
