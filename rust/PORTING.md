@@ -9180,8 +9180,8 @@ target, seeded random operating-point grids, both defrost modes).
 | `frost_physics` | the same chain | A load of 5e-324 makes the electricity 0: with no defrost energy `electric / (electric + extra)` is `ZeroDivisionError`. | "frost tiny load, warm", "frost tiny load", "frost energy", "frost zero load" |
 | `HeatPumpPerformance(cop=..., min_electric_power_w=minimum / effective_cop, ...)` | `Validated::new` in the keyword order | A COP of 0 divides by 0 before validation; NaN and negative ratings are its `ValidationError`. | "constructed cop zero", "constructed cop nan", "constructed electric overflow", "constructed negative energy" |
 | `get_heat_pump_operating_points`: the exact slice | the profile's points, `sort_by_float` | The struct holds the fields; the replay compares the field values, not `model_fields_set`. | "exact slice", "exact slice at -0.0", "constructed nan exact" |
-| `bracket(values, value)`: `sorted(set(values))` | `pyops::sorted_set` | Of equal values the first is kept; a NaN together with numbers is `Error::Unported` (its place depends on its hash, an address); NaNs alone are levels that enclose nothing. | "zero sinks", "zero sinks at -0.0", "constructed all nan sinks", "constructed all nan sources"; `address_dependent_inputs_are_refused` |
-| `lower = max(...)`, `upper = min(...)`, `loads = sorted({lower, upper, *heats})` | `max_of`, `min_of`, `common_loads` | A NaN bound comes from the first corner (a later NaN never replaces). Two NaN bounds are one item when they are one point; a NaN bound with a number is `Unported`. -0.0 and 0.0 are one load, the first kept. | "disjoint loads", "one common load", "constructed two nan heats", "constructed zero loads" |
+| `bracket(values, value)`: `sorted(set(values))` | `pyops::sorted_set`, `SetOrders` | Of equal values the first is kept; NaNs alone are levels that enclose nothing. A NaN together with numbers: Python's set order follows the NaN's hash, its address, and `sorted` with a NaN keeps whatever order the comparisons leave (`[3, nan, 1]` stays). The port runs the interpolation once for every result `sorted` gives for any order of each such set (up to seven items, at most 4096 combinations) and returns the result if all runs return the same points or raise the same class and text; otherwise `Error::Unported`. | "zero sinks", "zero sinks at -0.0", "constructed all nan sinks", "constructed all nan sources", "constructed nan sink, query below", "constructed nan sink, query above"; inverse "constructed nan sink"; `address_dependent_inputs_are_refused` |
+| `lower = max(...)`, `upper = min(...)`, `loads = sorted({lower, upper, *heats})` | `max_of`, `min_of`, `common_loads` | A NaN bound comes from the first corner (a later NaN never replaces). Two NaN bounds are one item when they are one point; a NaN bound with a number goes through every order as in `bracket`. -0.0 and 0.0 are one load, the first kept. | "disjoint loads", "one common load", "constructed two nan heats", "constructed zero loads" |
 | `electric_power_w=sum(weight * _linear(...)[0] ...)` | `py::sum` (Neumaier's summation of Python 3.12+) | The terms in the order of the corners. | `get_heat_pump_operating_points_sweep` |
 | `quality_flags=tuple(sorted({...}))` | `BTreeSet<String>` | Code point order. | "one common load" |
 
@@ -9248,9 +9248,27 @@ identifiers (`read_catalog`, `list_heat_pump_presets`).
   caller's; the running states of `evaluate_heat_pump_electricity` are `bool`, so its
   `ValueError` for other states cannot arise.
 - Inputs whose answer depends on object addresses are `Error::Unported`: a NaN among numbers
-  in `sorted(set(...))` (`bracket`, the common loads). The port treats every NaN as an
-  object of its own; the same NaN object twice in a profile (only `model_construct` can
-  build it) compares equal to itself in Python's tuples, dict keys and sets.
+  in `sorted(set(...))` (`bracket`, the common loads) where two orders of the set give
+  different results, and such a set of more than seven items or with more than 4096
+  combinations of orders. Where every order gives the same result the port returns it: with
+  the delivery levels `{NaN, 45}` and the query 40 Python returns `()` in both orders (with
+  `[45, NaN]` 40 is below the first level; with `[NaN, 45]` the bisection ends at the NaN,
+  the corner at 45 has no source around 5 °C), and the inverse at 300 W then raises
+  `ValueError("No exact operating-point weather/delivery slice for thermal inference")`.
+  Refused, each seen in Python with fresh NaNs or derived from the source: deliveries 35, 45
+  and NaN (source 5, heat 1, electric 300) at (5, 40) give one point or none; a NaN source
+  beside 10 at (5, 35) gives `()` or `IndexError`; the loads `{NaN, 800}` give one
+  `ValidationError` (800 first) or two (the NaN first). In the last case the recorder's
+  CPython put 800 first every time (the hashes of 20,000 fresh NaNs all fell into odd slots
+  of a set of eight, 800 takes slot 0), but the order is still one of addresses.
+- The port treats every NaN as an object of its own; the same NaN object twice in a profile
+  compares equal to itself in Python's tuples, dict keys and sets. Only `model_construct`
+  or an unvalidated `model_copy(update=...)` can build such a profile, never validated JSON.
+  Example: COP samples at outdoor 0 with (delivery, COP) in the order (n, 1), (30, 3),
+  (n, 2), (50, 4), `n` one NaN object, maximum 100 W at (0, 35): at (0, 50) Python groups
+  the two `n` keys and returns COP 4 and 25 W; the port (as Python with two NaN objects)
+  raises the `ValidationError` of `HeatPumpPerformance` for the COP and
+  `max_electric_power_w` that are not finite.
 - An instance whose attribute does not have the type of its field (`model_construct`
   of a str for a float) is `Error::Unported` when a function reads it.
 - The exact slice of `get_heat_pump_operating_points` returns the profile's points as

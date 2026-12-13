@@ -456,8 +456,8 @@ def _operating_case() -> Case:
         get_heat_pump_operating_points,
         "The operating points of a slice: exact slices, exact interpolation without a slice, "
         "linear interpolation between sinks and sources, the operating range, disjoint "
-        "loads, and constructed points with NaN heat whose result does not depend on "
-        "object addresses.",
+        "loads, and constructed points with NaN heat, or a NaN level among numbers, whose "
+        "result is the same in every order of its sets.",
     )
     linear = _validated(hp.HeatPumpProfile, _grid("linear_common_heat"))
     exact = _validated(hp.HeatPumpProfile, _grid("exact"))
@@ -534,6 +534,9 @@ def _operating_case() -> Case:
         ("all nan sources", (point(nan(), 35.0, 1000.0, 300.0), point(nan(), 35.0, 1000.0, 200.0)), 5.0, 35.0),
         ("nan exact", (point(0.0, 35.0, nan(), 300.0), point(0.0, 35.0, 5.0, 300.0)), 0.0, 35.0),
         ("huge weights", (point(-1e308, 35.0, 1000.0, 300.0), point(1.7e308, 35.0, 1000.0, 200.0)), 5.0, 35.0),
+        # A NaN level among numbers whose result is the same in every order of the set.
+        ("nan sink, query below", (point(0.0, nan(), 1.0, 300.0), point(0.0, 45.0, 1.0, 300.0)), 5.0, 40.0),
+        ("nan sink, query above", (point(0.0, 35.0, 1.0, 300.0), point(0.0, nan(), 1.0, 300.0)), 0.0, 30.0),
     ]  # fmt: skip
     for label, points, outdoor, sink in nan_cases:
         data = encode(grid.model_copy(update={"operating_points": points}))

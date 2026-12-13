@@ -707,10 +707,56 @@ fn outside_operating_range(profile: &HeatPumpProfile, outdoor: f64) -> bool {
 // Operating points
 // --------------------------------------------------------------------------------------
 
+/// The most runs of the interpolation [`get_heat_pump_operating_points`] makes, one per
+/// combination of the results of its `sorted(set(...))` calls.
+const MAX_ORDER_RUNS: usize = 4096;
+
+/// Which result of each `sorted(set(...))` call one run of the interpolation takes: the
+/// runs go through every combination, depth first.
+#[derive(Default)]
+struct SetOrders {
+    /// The result taken by each call of this run.
+    taken: Vec<usize>,
+    /// How many results each call of this run has.
+    counts: Vec<usize>,
+    /// The next call of this run.
+    next: usize,
+}
+
+impl SetOrders {
+    /// `sorted(set(values))`: the result this run takes.
+    fn sorted_set(&mut self, values: &[f64]) -> Result<Vec<f64>> {
+        let mut results = pyops::sorted_set(values)?;
+        let call = self.next;
+        self.next += 1;
+        if call == self.taken.len() {
+            self.taken.push(0);
+            self.counts.push(results.len());
+        }
+        Ok(results.swap_remove(self.taken[call]))
+    }
+
+    /// Moves to the next combination; `false` after the last.
+    fn advance(&mut self) -> bool {
+        self.taken.truncate(self.next);
+        self.counts.truncate(self.next);
+        self.next = 0;
+        while let (Some(taken), Some(&count)) = (self.taken.last_mut(), self.counts.last()) {
+            if *taken + 1 < count {
+                *taken += 1;
+                return true;
+            }
+            self.taken.pop();
+            self.counts.pop();
+        }
+        false
+    }
+}
+
 /// `bracket(values, value)` of `get_heat_pump_operating_points`: the levels of
 /// `sorted(set(values))` that enclose `value`, with their weights.
-fn bracket(values: &[f64], value: f64) -> Result<Vec<(f64, f64)>> {
-    let levels = pyops::sorted_set(values)?;
+fn bracket(orders: &mut SetOrders, values: &[f64], value: f64) -> Result<Vec<(f64, f64)>> {
+    let levels = orders.sorted_set(values)?;
     let (Some(&first), Some(&last)) = (levels.first(), levels.last()) else {
         return Ok(Vec::new());
     };
@@ -741,10 +787,12 @@ fn bracket(values: &[f64], value: f64) -> Result<Vec<(f64, f64)>> {
 ///
 /// # Errors
 ///
-/// The `ValueError`s of the source and delivery temperature; [`Error::Unported`] where a
-/// NaN coordinate or load meets numbers in a set (its place depends on object addresses);
-/// `IndexError` and `ZeroDivisionError` of constructed NaN points; the `ValidationError`
-/// of an interpolated point that is not finite.
+/// The `ValueError`s of the source and delivery temperature; `IndexError` and
+/// `ZeroDivisionError` of constructed NaN points; the `ValidationError` of an interpolated
+/// point that is not finite; [`Error::Unported`] where a NaN coordinate or load meets
+/// numbers in a set and two orders of that set (Python's order follows the NaN's address)
+/// give different results or raise differently, or where the sets are too large to try
+/// every order.
 pub fn get_heat_pump_operating_points(
     profile: &HeatPumpProfile,
     weather: &impl WeatherRecord,
@@ -766,13 +814,53 @@ pub fn get_heat_pump_operating_points(
     if !exact.is_empty() || profile.operating_point_interpolation == "exact" {
         return Ok(exact.into_iter().cloned().collect());
     }
+    let mut orders = SetOrders::default();
+    let mut found: Option<(String, Result<Vec<HeatPumpOperatingPoint>>)> = None;
+    for _ in 0..MAX_ORDER_RUNS {
+        let result = interpolate(profile, outdoor, delivery, &mut orders);
+        if let Err(Error::Unported(message)) = result {
+            return Err(Error::Unported(message));
+        }
+        let key = match &result {
+            Ok(points) => format!("{points:?}"),
+            Err(error) => format!("{}: {error}", eos_numeric::PyException::class_name(error)),
+        };
+        match &found {
+            None => found = Some((key, result)),
+            Some((first, _)) if *first != key => {
+                return Err(Error::Unported(
+                    "the operating points depend on the order of a set with a NaN, which \
+                     follows object addresses"
+                        .to_owned(),
+                ));
+            }
+            Some(_) => {}
+        }
+        if !orders.advance() {
+            return found.map_or_else(|| Ok(Vec::new()), |(_, result)| result);
+        }
+    }
+    Err(Error::Unported(format!(
+        "the operating points depend on the order of sets with a NaN, more than \
+         {MAX_ORDER_RUNS} combinations"
+    )))
+}
+
+/// The interpolation of `get_heat_pump_operating_points` for one combination of the orders
+/// of its sets.
+fn interpolate(
+    profile: &HeatPumpProfile,
+    outdoor: f64,
+    delivery: f64,
+    orders: &mut SetOrders,
+) -> Result<Vec<HeatPumpOperatingPoint>> {
     let sinks: Vec<f64> = profile
         .operating_points
         .iter()
         .map(|p| p.delivery_temperature_c)
         .collect();
     let mut corners: Vec<(f64, Vec<&HeatPumpOperatingPoint>)> = Vec::new();
-    for (sink, sink_weight) in bracket(&sinks, delivery)? {
+    for (sink, sink_weight) in bracket(orders, &sinks, delivery)? {
         #[allow(clippy::float_cmp)]
         let sink_points: Vec<&HeatPumpOperatingPoint> = profile
             .operating_points
@@ -783,7 +871,7 @@ pub fn get_heat_pump_operating_points(
             .iter()
             .map(|p| p.outdoor_temperature_c)
             .collect();
-        let sources = bracket(&outdoors, outdoor)?;
+        let sources = bracket(orders, &outdoors, outdoor)?;
         if sources.is_empty() {
             return Ok(Vec::new());
         }
@@ -828,7 +916,7 @@ pub fn get_heat_pump_operating_points(
     if lower > upper {
         return Ok(Vec::new());
     }
-    let loads = common_loads(&corners, lower, upper)?;
+    let loads = common_loads(orders, &corners, lower, upper)?;
     let mut flags: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     flags.insert("source_delivery_interpolation_at_common_thermal_load".to_owned());
     for (_, points) in &corners {
@@ -866,6 +954,7 @@ pub fn get_heat_pump_operating_points(
 /// same object: the first corner's first and last point are one point (both bounds come
 /// from the first corner, because a later NaN never replaces in `max` and `min`).
 fn common_loads(
+    orders: &mut SetOrders,
     corners: &[(f64, Vec<&HeatPumpOperatingPoint>)],
     lower: f64,
     upper: f64,
@@ -886,7 +975,7 @@ fn common_loads(
             }
         }
     }
-    pyops::sorted_set(&loads)
+    orders.sorted_set(&loads)
 }
 
 // --------------------------------------------------------------------------------------

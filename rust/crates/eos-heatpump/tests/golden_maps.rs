@@ -126,7 +126,9 @@ fn operating_points_sweep() -> Result<(), Error> {
 }
 
 /// A NaN in a set together with numbers: where `sorted` puts it follows the NaN's hash, its
-/// address. The port refuses these inputs (not recorded) with `Unported`.
+/// address. Where two orders of the set give different results (Python returns either, seen
+/// by running it), and where a set is too large to try every order, the port refuses the
+/// input (not recorded) with `Unported`.
 #[test]
 fn address_dependent_inputs_are_refused() -> Result<(), Error> {
     let case = Case::load("heatpump/maps/get_heat_pump_operating_points")?;
@@ -146,15 +148,37 @@ fn address_dependent_inputs_are_refused() -> Result<(), Error> {
         quality_flags: Vec::new(),
     };
     let weather = WeatherAttributes::default();
+    let sinks: Vec<HeatPumpOperatingPoint> = (0..7)
+        .map(|sink| point(5.0, 30.0 + f64::from(sink), 1.0))
+        .chain([point(5.0, f64::NAN, 1.0)])
+        .collect();
     let inputs = [
-        // A NaN sink among numbers.
-        (vec![point(0.0, f64::NAN, 1.0), point(0.0, 45.0, 1.0)], 40.0),
-        // A NaN source among numbers.
+        // A NaN sink among numbers: one point, or none.
+        (
+            vec![
+                point(5.0, 35.0, 1.0),
+                point(5.0, 45.0, 1.0),
+                point(5.0, f64::NAN, 1.0),
+            ],
+            40.0,
+        ),
+        // A NaN source among numbers: none, or an `IndexError`.
         (
             vec![point(f64::NAN, 35.0, 1.0), point(10.0, 35.0, 1.0)],
             35.0,
         ),
-        // A NaN lower bound and a number as the upper bound of the loads.
+        // A NaN source after two numbers: one point, or an `IndexError`.
+        (
+            vec![
+                point(0.0, 35.0, 1.0),
+                point(10.0, 35.0, 1.0),
+                point(f64::NAN, 35.0, 1.0),
+            ],
+            35.0,
+        ),
+        // A NaN lower load bound and the number 800 as the upper: the set {NaN, 800} gives
+        // one `ValidationError` (800 first) or two (the NaN first). The recorder's CPython put
+        // 800 first every time (fresh NaNs fell only into odd slots, 800 takes slot 0).
         (
             vec![
                 point(0.0, 35.0, f64::NAN),
@@ -163,6 +187,8 @@ fn address_dependent_inputs_are_refused() -> Result<(), Error> {
             ],
             35.0,
         ),
+        // Eight sinks with a NaN: more orders than the port tries.
+        (sinks, 40.5),
     ];
     for (points, delivery) in inputs {
         let profile = HeatPumpProfile {

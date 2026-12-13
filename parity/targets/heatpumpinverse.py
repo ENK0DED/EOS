@@ -185,6 +185,19 @@ def _inverse_case() -> Case:
         calls.append(
             (f"constructed {label}", data, 0.0, 35.0, electric, settings["defaults"], None)
         )
+
+    def sink_point(sink: float) -> Any:
+        return construct(
+            outdoor_temperature_c=0.0, delivery_temperature_c=sink, thermal_power_w=1.0,
+            electric_power_w=300.0, point_id="p", source="s", quality_flags=(),
+        )  # fmt: skip
+
+    linear_model = hp.HeatPumpProfile.model_validate(_grid("linear_common_heat"))
+    nan_sink = encode(
+        linear_model.model_copy(update={"operating_points": (sink_point(nan()), sink_point(45.0))})
+    )
+    # Empty in every order of the set {NaN, 45}.
+    calls.append(("constructed nan sink", nan_sink, 5.0, 40.0, 300.0, settings["defaults"], None))
     nan_standby = encode(hp.HeatPumpElectricalSettings.model_construct(standby_power_w=nan(), extras_are_outside_cop=True))  # fmt: skip
     calls.append(("constructed nan standby", cop_profile, 2.0, 35.0, 500.0, nan_standby, None))
     for label, *args in calls:
