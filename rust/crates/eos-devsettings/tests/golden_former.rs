@@ -472,3 +472,48 @@ fn surviving_lone_surrogate() {
         assert!(eos_devsettings::pyjson::loads(text).is_ok(), "{text}");
     }
 }
+
+/// The depth boundary of a former curve text, pinned to a direct call of
+/// `convert_former_source` from a script (the recorder's call path is two to three frames
+/// deeper and cannot record it): 9,998 nested arrays or objects are read, 9,999 raise
+/// Python's `RecursionError`. Run on a 2 MiB thread.
+#[test]
+fn convert_former_source_curve_depth_boundary() {
+    let worker = std::thread::Builder::new()
+        .stack_size(2 * 1024 * 1024)
+        .spawn(|| {
+            for (container, opening, closing) in [("array", "[", "]"), ("object", r#"{"a":"#, "}")]
+            {
+                for (depth, reads) in [(9_998, true), (9_999, false)] {
+                    let curve = format!("{}0{}", opening.repeat(depth), closing.repeat(depth));
+                    let inverter = one(Value::from("dc_to_ac_efficiency_curve"), Value::Str(curve));
+                    let inverters = one(Value::from("i"), Value::Dict(inverter));
+                    let devices = one(Value::from("inverters"), Value::Dict(inverters));
+                    let settings = one(Value::from("devices"), Value::Dict(devices));
+                    match convert_former_source(&settings) {
+                        Ok(result) => {
+                            assert!(reads, "{container} {depth}: read beyond Python's limit");
+                            eos_devsettings::common::drop_deep(Value::Dict(result));
+                        }
+                        Err(error) => {
+                            assert!(!reads, "{container} {depth}: {}", error.message);
+                            assert_eq!(error.class, "RecursionError");
+                            assert_eq!(
+                                error.message,
+                                format!(
+                                    "maximum recursion depth exceeded while decoding a JSON \
+                                     {container} from a unicode string"
+                                )
+                            );
+                        }
+                    }
+                    eos_devsettings::common::drop_deep(Value::Dict(settings));
+                }
+            }
+        })
+        .expect("a thread");
+    assert!(
+        worker.join().is_ok(),
+        "the conversion overflowed its stack or failed"
+    );
+}

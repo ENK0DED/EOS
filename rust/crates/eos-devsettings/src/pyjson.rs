@@ -9,9 +9,9 @@
 //! [`loads`] reads as the C scanner `scan_once_unicode` does, with its error messages and
 //! positions in characters.
 //!
-//! Limits of the port (no golden case records them, the reference's depend on the C
-//! stack of the caller): [`loads`] refuses nesting deeper than [`LOADS_DEPTH_LIMIT`] and
-//! [`dumps`] deeper than [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`. A string with a lone
+//! Limits of the port (the reference's depend on the C stack of the caller): [`loads`]
+//! refuses nesting deeper than [`LOADS_DEPTH_LIMIT`] and [`dumps`] deeper than
+//! [`DUMPS_DEPTH_LIMIT`] with a `RecursionError`. A string with a lone
 //! surrogate (`"\ud800"`), which Python's `str` holds and a Rust `String` cannot, makes
 //! [`loads`] return the typed error `LoneSurrogate` once the whole text has been read
 //! without another error, if the surrogate is in the result: a value that a later duplicate
@@ -22,8 +22,11 @@ use num_bigint::BigInt;
 
 use crate::error::{PyError, PyResult};
 
-/// The deepest nesting [`loads`] reads (`Py_C_RECURSION_LIMIT` of CPython 3.13).
-pub const LOADS_DEPTH_LIMIT: usize = 10_000;
+/// The deepest nesting [`loads`] reads: that of `json.loads` of CPython 3.13 in
+/// `convert_former_source` called at the top level of a script (9,998 levels read, 9,999
+/// raise, for arrays and objects). Python's limit is the C recursion limit less what the
+/// call path uses, so a deeper caller reads less (`Case.call` 9,996, the recorder 9,995).
+pub const LOADS_DEPTH_LIMIT: usize = 9_998;
 
 /// The deepest nesting [`dumps`] writes (the default `sys.getrecursionlimit()`).
 pub const DUMPS_DEPTH_LIMIT: usize = 1_000;
