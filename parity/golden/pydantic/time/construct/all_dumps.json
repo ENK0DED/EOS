@@ -1,0 +1,2956 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/time/construct/all_dumps",
+ "function": "parity.targets.pydantictime:all_dumps",
+ "description": "model_construct puts values of every class into fields of Time and Duration: Time._serialize reads tzinfo and calls format, the serializer of pendulum_dt.Duration calls to_iso8601_string in mode json, and both raise AttributeError for a value without them.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "TimeField None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": null
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "",
+     "y": null
+    },
+    "python_json": {
+     "x": "",
+     "y": null
+    },
+    "json": "{\"x\":\"\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": 5
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": "12:00"
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'str' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'str' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'str' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField list of eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "time",
+       "eos",
+       [12, 0, 0, 0],
+       0,
+       null
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'list' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'list' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'list' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["TzInfo", -1800]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "12:00:00.000005-0030",
+     "y": null
+    },
+    "python_json": {
+     "x": "12:00:00.000005-0030",
+     "y": null
+    },
+    "json": "{\"x\":\"12:00:00.000005-0030\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField stdlib naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 15, 250],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib naive fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib -03:00",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["timezone", -10800000000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 7200000000, "XYZ"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib zoneinfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib berlin gap",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["TzInfo", -1800]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "02:30:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "python_json": {
+     "x": "02:30:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "json": "{\"x\":\"02:30:00.000000 Europe/Berlin\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField pendulum berlin fold 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "02:30:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "python_json": {
+     "x": "02:30:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "json": "{\"x\":\"02:30:00.000000 Europe/Berlin\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 0, 0, 0, 999999],
+      0,
+      ["FixedTimezone", 5400, "+01:30"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "00:00:00.999999 FixedTimezone(5400, name=\"+01:30\")",
+     "y": null
+    },
+    "python_json": {
+     "x": "00:00:00.999999 FixedTimezone(5400, name=\"+01:30\")",
+     "y": null
+    },
+    "json": "{\"x\":\"00:00:00.999999 FixedTimezone(5400, name=\\\"+01:30\\\")\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 6, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "06:00:00.000000",
+     "y": null
+    },
+    "python_json": {
+     "x": "06:00:00.000000",
+     "y": null
+    },
+    "json": "{\"x\":\"06:00:00.000000\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField pydantic utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "pydantic",
+      [2024, 2, 29, 23, 59, 59, 0],
+      0,
+      ["Timezone", "UTC"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "23:59:59.000000 UTC",
+     "y": null
+    },
+    "python_json": {
+     "x": "23:59:59.000000 UTC",
+     "y": null
+    },
+    "json": "{\"x\":\"23:59:59.000000 UTC\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField stdlib year 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [1, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib year 9999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [9999, 12, 31, 23, 59, 59, 999999],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "date",
+      "stdlib",
+      [2024, 2, 29]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.date' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.date' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.date' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "date",
+      "pendulum",
+      [2024, 1, 1]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pydantic date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "date",
+      "pydantic",
+      [1999, 12, 31]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Date' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField time aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 1],
+      0,
+      ["timezone", -10800000000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "pendulum",
+      [23, 59, 59, 999999],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "23:59:59.999999",
+     "y": null
+    },
+    "python_json": {
+     "x": "23:59:59.999999",
+     "y": null
+    },
+    "json": "{\"x\":\"23:59:59.999999\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField pendulum time berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "pendulum",
+      [8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "08:00:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "python_json": {
+     "x": "08:00:00.000000 Europe/Berlin",
+     "y": null
+    },
+    "json": "{\"x\":\"08:00:00.000000 Europe/Berlin\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "time",
+      "eos",
+      [6, 15, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "06:15:00.000000 UTC",
+     "y": null
+    },
+    "python_json": {
+     "x": "06:15:00.000000 UTC",
+     "y": null
+    },
+    "json": "{\"x\":\"06:15:00.000000 UTC\",\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeField timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 1, 3661, 500, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField timedelta negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", -1, 86399, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.timedelta' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 435, 300, 0, 1, 2]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pydantic duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pydantic", 14, 1, 7, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Duration' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.datetime' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeField int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Hour' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Hour' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Hour' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Text' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Label' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Plain' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Plain' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Plain' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeField zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeField",
+    "data": {
+     "x": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Timezone' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'Timezone' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'Timezone' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "DurationField None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": null
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": null,
+     "y": null
+    },
+    "python_json": {
+     "x": null,
+     "y": null
+    },
+    "json": "{\"x\":null,\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": 5
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": 5,
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'int' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'int' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": "12:00"
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": "12:00",
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'str' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'str' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField list of eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "time",
+       "eos",
+       [12, 0, 0, 0],
+       0,
+       null
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "list",
+      [
+       "time",
+       "eos",
+       [12, 0, 0, 0],
+       0,
+       null
+      ]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'list' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'list' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["TzInfo", -1800]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["TzInfo", -1800]
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-01-01T12:00:00.000005-00:30",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-01-01T12:00:00.000005-00:30\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField stdlib naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 15, 250],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 15, 250],
+      0,
+      null
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib naive fold",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      null
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib -03:00",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["timezone", -10800000000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 12, 0, 0, 5],
+      0,
+      ["timezone", -10800000000, null]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib named",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 7200000000, "XYZ"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["timezone", 7200000000, "XYZ"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib zoneinfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 7, 1, 12, 0, 0, 0],
+      0,
+      ["ZoneInfo", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib berlin gap",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 3, 31, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib TzInfo",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["TzInfo", -1800]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["TzInfo", -1800]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      1,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-10-27T02:30:00+01:00",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-10-27T02:30:00+01:00\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField pendulum berlin fold 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 10, 27, 2, 30, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-10-27T02:30:00+02:00",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-10-27T02:30:00+02:00\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField pendulum fixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 0, 0, 0, 999999],
+      0,
+      ["FixedTimezone", 5400, "+01:30"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 0, 0, 0, 999999],
+      0,
+      ["FixedTimezone", 5400, "+01:30"]
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-01-01T00:00:00.999999+01:30",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-01-01T00:00:00.999999+01:30\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField pendulum naive",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 6, 0, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pendulum",
+      [2024, 1, 1, 6, 0, 0, 0],
+      0,
+      null
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-01-01T06:00:00",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-01-01T06:00:00\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField pydantic utc",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "pydantic",
+      [2024, 2, 29, 23, 59, 59, 0],
+      0,
+      ["Timezone", "UTC"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "pydantic",
+      [2024, 2, 29, 23, 59, 59, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "y": null
+    },
+    "python_json": {
+     "x": "2024-02-29T23:59:59Z",
+     "y": null
+    },
+    "json": "{\"x\":\"2024-02-29T23:59:59Z\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField stdlib year 1",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [1, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [1, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 0, null]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib year 9999",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [9999, 12, 31, 23, 59, 59, 999999],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [9999, 12, 31, 23, 59, 59, 999999],
+      0,
+      null
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "date",
+      "stdlib",
+      [2024, 2, 29]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "date",
+      "stdlib",
+      [2024, 2, 29]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.date' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.date' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "date",
+      "pendulum",
+      [2024, 1, 1]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "date",
+      "pendulum",
+      [2024, 1, 1]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Date' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Date' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pydantic date",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "date",
+      "pydantic",
+      [1999, 12, 31]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "date",
+      "pydantic",
+      [1999, 12, 31]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Date' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Date' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 0],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 0],
+      0,
+      null
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.time' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.time' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField time aware",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 1],
+      0,
+      ["timezone", -10800000000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "time",
+      "stdlib",
+      [12, 30, 0, 1],
+      0,
+      ["timezone", -10800000000, null]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.time' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.time' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "time",
+      "pendulum",
+      [23, 59, 59, 999999],
+      0,
+      null
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "time",
+      "pendulum",
+      [23, 59, 59, 999999],
+      0,
+      null
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum time berlin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "time",
+      "pendulum",
+      [8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "time",
+      "pendulum",
+      [8, 0, 0, 0],
+      0,
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "time",
+      "eos",
+      [6, 15, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "time",
+      "eos",
+      [6, 15, 0, 0],
+      0,
+      ["Timezone", "UTC"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Time' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField timedelta",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 1, 3661, 500, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "timedelta", 1, 3661, 500, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField timedelta negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", -1, 86399, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "timedelta", -1, 86399, 0, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField timedelta zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "timedelta", 0, 0, 0, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField timedelta max",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "timedelta", 999999999, 86399, 999999, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.timedelta' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum zero",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", 0, 0, 0, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum 1.000001 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", 0, 1, 1, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 435, 300, 0, 1, 2]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", 435, 300, 0, 1, 2],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum negative",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", -4, 72000, 0, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pydantic duration",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pydantic", 14, 1, 7, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pydantic", 14, 1, 7, 0, 0],
+     "y": null
+    },
+    "python_json": {
+     "x": "P14DT1.000007S",
+     "y": null
+    },
+    "json": "{\"x\":\"P14DT1.000007S\",\"y\":null}"
+   }
+  },
+  {
+   "label": "DurationField pendulum signed parts",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", -1, 86398, 999998, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum extreme",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", -1, 0, 0, 758085372892173354, -9223372036854775808],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField pendulum days limit",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["duration", "pendulum", 999999999, 86399, 999999, 0, 0],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Duration' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib +59.5 s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 1, 1, 0, 0, 0, 0],
+      0,
+      ["timezone", 59500000, null]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib fixed 100 h",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 360000, "+100:00"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib fixed above i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", 2147483648, "+596523:14"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField stdlib fixed below i32",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "datetime",
+      "stdlib",
+      [2024, 2, 29, 0, 0, 0, 0],
+      0,
+      ["FixedTimezone", -2147483649, "-596523:14"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'datetime.datetime' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField int enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Hour", "NOON"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Hour", "NOON"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Hour' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Hour' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str enum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "TIME"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Text", "TIME"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str enum stamp",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "STAMP"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Text", "STAMP"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str mixin",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "DAY"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Label", "DAY"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Label' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Label' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str enum bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Text", "BAD"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Text", "BAD"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Text' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField str mixin bad",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Label", "BAD"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Label", "BAD"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Label' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Label' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField plain enum",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": ["enum", "Plain", "NOON"]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["enum", "Plain", "NOON"],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Plain' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Plain' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "DurationField zone",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "DurationField",
+    "data": {
+     "x": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": [
+      "zone",
+      ["Timezone", "Europe/Berlin"]
+     ],
+     "y": null
+    },
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `<lambda>`: AttributeError: 'Timezone' object has no attribute 'to_iso8601_string'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `<lambda>`: AttributeError: 'Timezone' object has no attribute 'to_iso8601_string'"]
+   }
+  },
+  {
+   "label": "TimeListField list of None",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": ["list", null]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["list", ""],
+     "y": null
+    },
+    "python_json": {
+     "x": ["list", ""],
+     "y": null
+    },
+    "json": "{\"x\":[\"\"],\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeListField list of int",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": ["list", 5]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'int' object has no attribute 'tzinfo'"]
+   }
+  },
+  {
+   "label": "TimeListField list of eos time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "time",
+       "eos",
+       [12, 0, 0, 0],
+       0,
+       null
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["list", "12:00:00.000000"],
+     "y": null
+    },
+    "python_json": {
+     "x": ["list", "12:00:00.000000"],
+     "y": null
+    },
+    "json": "{\"x\":[\"12:00:00.000000\"],\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeListField list of pendulum time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "time",
+       "pendulum",
+       [8, 0, 0, 0],
+       0,
+       null
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["list", "08:00:00.000000"],
+     "y": null
+    },
+    "python_json": {
+     "x": ["list", "08:00:00.000000"],
+     "y": null
+    },
+    "json": "{\"x\":[\"08:00:00.000000\"],\"y\":null}"
+   }
+  },
+  {
+   "label": "TimeListField list of stdlib time",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "time",
+       "stdlib",
+       [12, 30, 0, 0],
+       0,
+       null
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "python_json": ["raises", "PydanticSerializationError", "Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"],
+    "json": ["raises", "PydanticSerializationError", "Error serializing to JSON: PydanticSerializationError: Error calling function `_serialize`: AttributeError: 'datetime.time' object has no attribute 'format'"]
+   }
+  },
+  {
+   "label": "TimeListField list of pendulum datetime",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "model": "TimeListField",
+    "data": {
+     "x": [
+      "list",
+      [
+       "datetime",
+       "pendulum",
+       [2024, 1, 1, 12, 30, 0, 0],
+       1,
+       ["Timezone", "Europe/Berlin"]
+      ]
+     ]
+    },
+    "construct": true
+   },
+   "result": {
+    "python": {
+     "x": ["list", "12:30:00.000000 Europe/Berlin"],
+     "y": null
+    },
+    "python_json": {
+     "x": ["list", "12:30:00.000000 Europe/Berlin"],
+     "y": null
+    },
+    "json": "{\"x\":[\"12:30:00.000000 Europe/Berlin\"],\"y\":null}"
+   }
+  }
+ ]
+}

@@ -916,6 +916,73 @@ pub fn replay_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
     Ok(())
 }
 
+/// Replays a case of `all_dumps(ctx, model, data, construct)`: `model_dump()`,
+/// `model_dump(mode="json")` and `model_dump_json()` of the validated data, or of
+/// `model_construct(**data)`, each with its error as `["raises", class, message]`.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_all_dumps(name: &str, registry: &Registry) -> Result<(), Error> {
+    let raises = |error: &SerializationError| {
+        Golden::List(vec![
+            Golden::Str("raises".into()),
+            Golden::Str(error.class.into()),
+            Golden::Str(error.message.clone()),
+        ])
+    };
+    let mut replay = Replay::new(name);
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let construct = call.arg("construct")?.as_bool()?;
+        let data = match decode(call.arg("data")?, registry) {
+            Ok(data) => data,
+            Err(no_form) => {
+                replay.no_rust_form(call, &no_form);
+                continue;
+            }
+        };
+        let outcome = with_context(context(call)?, || -> Result<Golden, Raised> {
+            let instance = if construct {
+                let Value::Dict(values) = &data else {
+                    panic!("model_construct(**data) of a dict: {}", data.repr());
+                };
+                let values = values
+                    .iter()
+                    .map(|(key, value)| (key.str(), value.clone()))
+                    .collect();
+                model::model_construct(class, values).map_err(|e| raised(&e))?
+            } else {
+                match model::model_validate(class, &data, None) {
+                    Ok(instance) => instance,
+                    Err(ModelError::Raised(error)) => return Err(raised(&error)),
+                    Err(ModelError::Validation(error)) => {
+                        return Err(Raised {
+                            class: "ValidationError",
+                            message: error.to_string(),
+                        });
+                    }
+                }
+            };
+            let options = DumpOptions::default();
+            let python = serialize::model_dump(&instance, &options)
+                .map_or_else(|e| raises(&e), |dump| encode(&dump));
+            let python_json = serialize::model_dump_json_mode(&instance, &options)
+                .map_or_else(|e| raises(&e), |dump| encode(&dump));
+            let json = serialize::model_dump_json(&instance, &options, None)
+                .map_or_else(|e| raises(&e), Golden::Str);
+            Ok(Golden::map([
+                ("python", python),
+                ("python_json", python_json),
+                ("json", json),
+            ]))
+        });
+        replay.add(call.compare_outcome(outcome));
+    }
+    replay.finish();
+    Ok(())
+}
+
 /// Replays a case of `equal(ctx, model, first, second)`: both inputs validated and the
 /// instances compared with `==`, which may raise.
 ///

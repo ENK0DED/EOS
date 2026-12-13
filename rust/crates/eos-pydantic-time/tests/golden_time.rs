@@ -56,6 +56,14 @@ fn registry() -> &'static Registry {
             model("DurationField", pt::pendulum_duration).build(),
             model("DateField", pt::pendulum_date).build(),
             model("TimeField", pt::time).build(),
+            ModelBuilder::new("TimeListField")
+                .field("x", Type::list(pt::time()), Field::required())
+                .field(
+                    "y",
+                    Type::optional(Type::dict(Type::Str, pt::time())),
+                    Field::default(eos_pydantic::value::Value::None),
+                )
+                .build(),
             datetime,
             model("AwareField", pt::aware_datetime).build(),
             model("UTCField", pt::utc_datetime).build(),
@@ -150,6 +158,16 @@ fn nested_field() -> Result<(), Error> {
 #[test]
 fn field_serializer_dumps() -> Result<(), Error> {
     common::replay_dumps("pydantic/time/field_serializer/dumps", registry())
+}
+
+#[test]
+fn time_list_all_dumps() -> Result<(), Error> {
+    common::replay_all_dumps("pydantic/time/time_list/all_dumps", registry())
+}
+
+#[test]
+fn construct_all_dumps() -> Result<(), Error> {
+    common::replay_all_dumps("pydantic/time/construct/all_dumps", registry())
 }
 
 #[test]

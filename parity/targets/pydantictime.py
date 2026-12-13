@@ -19,6 +19,7 @@ import datetime
 import enum
 import json
 import math
+import warnings
 import zoneinfo
 from typing import Any, Optional, Union
 
@@ -63,6 +64,13 @@ class TimeField(BaseModel):
 
     x: Time
     y: Optional[Time] = None
+
+
+class TimeListField(BaseModel):
+    """``Time`` inside containers: its serializer writes each item."""
+
+    x: list[Time]
+    y: Optional[dict[str, Time]] = None
 
 
 class DatetimeField(BaseModel):
@@ -210,6 +218,7 @@ MODELS: dict[str, type[BaseModel]] = {
         DurationField,
         DateField,
         TimeField,
+        TimeListField,
         DatetimeField,
         AwareField,
         UTCField,
@@ -278,6 +287,33 @@ def dumps(ctx: dict[str, Any], model: str, data: Any) -> dict[str, Any]:
             outcome["json"] = BaseModel.model_dump_json(instance)
         except ValueError as error:
             outcome["json"] = ["raises", type(error).__name__, str(error)]
+        return outcome
+
+
+def all_dumps(ctx: dict[str, Any], model: str, data: Any, construct: bool) -> dict[str, Any]:
+    """Validate ``data`` (or pass it to ``model_construct``), then dump in every mode.
+
+    ``python`` is ``model_dump()``, ``python_json`` ``model_dump(mode="json")`` and ``json``
+    ``model_dump_json()``, each with its error as ``["raises", class, message]``. With
+    ``construct``, ``model_construct(**data)`` puts values of any type into the fields, so
+    the serializers of the field types see them; pydantic's warnings about such values are
+    not part of the outcome.
+    """
+    cls = MODELS[model]
+    with _context(ctx), warnings.catch_warnings():
+        warnings.simplefilter("ignore")
+        values = decode(data, MODELS, ENUMS)
+        instance = cls.model_construct(**values) if construct else cls.model_validate(values)
+        outcome: dict[str, Any] = {}
+        for key, dump in (
+            ("python", lambda: encode(BaseModel.model_dump(instance))),
+            ("python_json", lambda: encode(BaseModel.model_dump(instance, mode="json"))),
+            ("json", lambda: BaseModel.model_dump_json(instance)),
+        ):
+            try:
+                outcome[key] = dump()
+            except ValueError as error:
+                outcome[key] = ["raises", type(error).__name__, str(error)]
         return outcome
 
 
@@ -766,6 +802,75 @@ def _equal_case() -> Case:
     return case
 
 
+def _time_list_case() -> Case:
+    """``list[Time]`` and ``dict[str, Time]``: the serializer of ``Time`` for each item."""
+    case = Case(
+        "pydantic/time/time_list/all_dumps",
+        all_dumps,
+        "Time in a list and in the values of a dict: Time._serialize writes each item, in "
+        "every dump mode.",
+    )
+    for ctx in (UTC_CTX, BERLIN_CTX):
+        zone = "UTC" if ctx is UTC_CTX else "Berlin"
+        case.call(
+            f"TimeListField {zone} items",
+            ctx,
+            "TimeListField",
+            {
+                "x": encode(["12:00", "06:15:00.000000 Europe/Berlin", "12:00+02:00"]),
+                "y": encode({"a": "08:30"}),
+            },
+            False,
+        )
+        case.call(f"TimeListField {zone} empty", ctx, "TimeListField", {"x": encode([])}, False)
+    return case
+
+
+def _construct_case() -> Case:
+    """Values of every class in the fields of ``Time`` and ``Duration``."""
+    case = Case(
+        "pydantic/time/construct/all_dumps",
+        all_dumps,
+        "model_construct puts values of every class into fields of Time and Duration: "
+        "Time._serialize reads tzinfo and calls format, the serializer of pendulum_dt.Duration "
+        "calls to_iso8601_string in mode json, and both raise AttributeError for a value "
+        "without them.",
+    )
+    from pydantic_core import TzInfo
+
+    eos_time = dtu.Time._create_from_pendulum_time(pendulum.Time(12, 0))
+    values: list[tuple[str, Any]] = [
+        ("None", None),
+        ("int", 5),
+        ("str", "12:00"),
+        ("list of eos time", [eos_time]),
+        # str(TzInfo(-1800)) is "-00:30": Time._serialize writes the offset with ZZ.
+        ("pendulum TzInfo", pendulum.DateTime(2024, 1, 1, 12, 0, 0, 5, tzinfo=TzInfo(-1800))),
+        *_objects(),
+    ]
+    for model in ("TimeField", "DurationField"):
+        for label, value in values:
+            case.call(f"{model} {label}", UTC_CTX, model, {"x": encode(value)}, True)
+    # The items of a list: None is an item the serializer receives too.
+    items: list[tuple[str, Any]] = [
+        ("None", None),
+        ("int", 5),
+        ("eos time", eos_time),
+        ("pendulum time", pendulum.Time(8, 0)),
+        ("stdlib time", datetime.time(12, 30)),
+        ("pendulum datetime", pendulum.datetime(2024, 1, 1, 12, 30, tz="Europe/Berlin")),
+    ]
+    for label, value in items:
+        case.call(
+            f"TimeListField list of {label}",
+            UTC_CTX,
+            "TimeListField",
+            {"x": encode([value])},
+            True,
+        )
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the date field types."""
     with _bundled_zone_data(), _frozen_clock():
@@ -889,6 +994,8 @@ def record() -> list[Case]:
             "CountField UTC not a date", UTC_CTX, "CountField", {"x": "not a date"}
         )
         cases.append(serializer_dumps)
+        cases.append(_time_list_case())
+        cases.append(_construct_case())
         cases.append(_instance_case())
         for function in (validate_timezone_override, validate_timezone):
             zones = Case(

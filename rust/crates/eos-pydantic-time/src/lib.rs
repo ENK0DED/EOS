@@ -106,16 +106,27 @@ pub fn pendulum_duration() -> Type {
 }
 
 /// The serializer of `pendulum_dt.Duration`: in mode json and for a value other than
-/// `None`, `instance.to_iso8601_string()`, a method of `pendulum_dt.Duration` alone;
-/// otherwise the value is dumped by inference.
+/// `None`, `instance.to_iso8601_string()`, a method of `pendulum_dt.Duration` and of
+/// pendulum's `DateTime` (which `model_construct` may put there); otherwise the value is
+/// dumped by inference.
 fn serialize_duration(value: &Value, mode: SerMode) -> Result<Value, PyErrorValue> {
     if mode == SerMode::Python || matches!(value, Value::None) {
         return Ok(value.clone());
     }
-    match as_duration(value) {
-        Some(d) if d.class == DurClass::Pydantic => Ok(Value::Str(to_iso8601_string(d))),
-        _ => Err(no_attribute(value, "to_iso8601_string")),
+    if let Some(d) = as_duration(value)
+        && d.class == DurClass::Pydantic
+    {
+        return Ok(Value::Str(to_iso8601_string(d)));
     }
+    if let Some(dt) = as_datetime(value)
+        && dt.class != DtClass::Stdlib
+    {
+        return dt
+            .to_iso8601_string()
+            .map(Value::Str)
+            .map_err(|e| exception(&e));
+    }
+    Err(no_attribute(value, "to_iso8601_string"))
 }
 
 /// `Date` of `utils/datetimeutil.py` (`pendulum_dt.Date`).
