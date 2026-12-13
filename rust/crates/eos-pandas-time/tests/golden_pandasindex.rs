@@ -752,6 +752,45 @@ fn to_datetime_cache_of_equal_timestamps_with_unequal_hashes_is_not_ported() -> 
 
 // ---------------------------------------------------------------- constructors
 
+/// `DatetimeIndex(list, tz=...)` of a `Timestamp` outside the years 1 to 9999: pandas
+/// stores a surrogate year for UTC (1972 for year 10000) and raises "year 10000 is out
+/// of range" for other zones; EOS builds its indexes from civil dates. The port refuses
+/// it before anything else of the call, so the clock is not read for a "now" after it.
+#[test]
+fn construct_zoned_index_of_a_timestamp_beyond_python_years_is_not_ported() -> PdResult<()> {
+    let ts = |value: i64, zone: Option<&Zone>| -> PdResult<Element> {
+        Ok(Timestamp::from_value_and_reso(value, Reso::S, zone)?
+            .map_or(Element::NaT, Element::Timestamp))
+    };
+    let utc = zone::maybe_get_tz(&TzArg::Str("UTC".to_owned()))?;
+    // 10000-01-01 and 0000-01-01, naive, and 10000-01-01 in UTC.
+    let stamps = [
+        ts(253_402_300_800, None)?,
+        ts(-62_167_219_200, None)?,
+        ts(253_402_300_800, utc.as_ref())?,
+    ];
+    for stamp in stamps {
+        for tz in ["UTC", "Europe/Berlin", "-03:30"] {
+            let clock = Clock::Advancing {
+                start: 1_718_446_830_123_456,
+                step: 1_234_567,
+            };
+            let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), clock);
+            let probe = ctx.clone();
+            let data = [stamp.clone(), Element::Str("now".to_owned())];
+            let arg = TzArg::Str(tz.to_owned());
+            let refused = with_context(ctx, || construct::datetime_index(&data, Some(&arg)))
+                .err()
+                .map(|e| e.class);
+            assert_eq!(refused, Some("NotImplementedError"), "{tz}");
+            assert_eq!(probe.clock_reads(), 0, "{tz}");
+        }
+        // Without `tz=` the index holds the value.
+        assert!(construct::datetime_index(std::slice::from_ref(&stamp), None).is_ok());
+    }
+    Ok(())
+}
+
 /// A `datetime` as `dtu_target.encode` records it, with its class.
 fn encode_datetime(dt: &DateTime) -> PdResult<Value> {
     let zone = dt.tz.clone().map(Zone::Py);

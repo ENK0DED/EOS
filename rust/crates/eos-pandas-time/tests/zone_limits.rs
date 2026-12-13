@@ -99,9 +99,8 @@ fn raw_paths_refuse_a_std_timezone_of_a_day_or_more() {
         let TzArg::Zone(zone) = std_zone(seconds) else {
             continue;
         };
-        let error = |r: Result<(), eos_pandas_time::error::PdError>| {
-            r.err().map(|e| (e.class, e.message))
-        };
+        let error =
+            |r: Result<(), eos_pandas_time::error::PdError>| r.err().map(|e| (e.class, e.message));
         let single = tz_localize_to_utc_single(
             0,
             Some(&zone),
@@ -118,7 +117,11 @@ fn raw_paths_refuse_a_std_timezone_of_a_day_or_more() {
             &Nonexistent::Raise,
             Reso::Ns,
         );
-        assert_eq!(error(nat.map(|_| ())), refusal(repr), "single NaT {seconds}");
+        assert_eq!(
+            error(nat.map(|_| ())),
+            refusal(repr),
+            "single NaT {seconds}"
+        );
         let array = tz_localize_to_utc(
             &[0],
             Some(&zone),

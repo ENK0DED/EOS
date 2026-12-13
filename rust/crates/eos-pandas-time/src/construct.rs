@@ -38,8 +38,19 @@ pub enum IndexData {
 /// # Errors
 ///
 /// What pandas raises: the errors of `maybe_get_tz` and of the conversions, and the
-/// `ValueError` of aware values with `tz=None`.
+/// `ValueError` of aware values with `tz=None`. `NotImplementedError`, before anything
+/// else, for a `Timestamp` outside the years 1 to 9999 with a zone: pandas stores a
+/// surrogate year for UTC and raises "year 10000 is out of range" for other zones.
 pub fn datetime_index(data: &[Element], tz: Option<&TzArg>) -> PdResult<DatetimeIndex> {
+    let zoned = tz.is_some_and(|arg| !matches!(arg, TzArg::None));
+    let beyond =
+        |e: &Element| matches!(e, Element::Timestamp(t) if !(1..=9999).contains(&t.year()));
+    if zoned && data.iter().any(beyond) {
+        return Err(PdError::not_implemented(
+            "DatetimeIndex(..., tz=...) of a Timestamp outside the years 1 to 9999 is not \
+             ported: pandas stores a surrogate year for UTC and raises for other zones",
+        ));
+    }
     let explicit_tz_none = matches!(tz, Some(TzArg::None));
     let tz = match tz {
         None => None,

@@ -4197,6 +4197,14 @@ without `utc=True` [to_datetime `objects … `].
   `yearfirst=`, numpy arrays and `Series` as data, `np.datetime64` elements, and
   `pd.Index` of `Timedelta`s, periods and intervals (the port's `Element` has none of
   them).
+- Not ported (`NotImplementedError`, before anything else of the call): a `Timestamp`
+  outside the years 1 to 9999 given to `DatetimeIndex(..., tz=...)`. For `t =
+  pd.Timestamp(253402300800, unit="s").as_unit("s")` (year 10000) `pd.DatetimeIndex([t],
+  tz="UTC").asi8` is `[63072000]`, the surrogate year 1972, and `tz="Europe/Berlin"` or
+  a fixed -03:30 raise `ValueError("year 10000 is out of range")`; year 0 does the same.
+  EOS builds its indexes from civil dates (test
+  `construct_zoned_index_of_a_timestamp_beyond_python_years_is_not_ported`, with a
+  `"now"` after it that is not read).
 - Sensitivity: of 22 breaks of `construct.rs`, `todatetime.rs` and `index.rs`, 17 fail
   `construct`; five are not observable: the int fast path (`array_to_datetime` gives the
   same nanoseconds), the guard for wall times at the int64 bounds (see above), `pd.Index`
