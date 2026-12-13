@@ -620,5 +620,11 @@ TARGETS = {
             "parity.targets.datasequence",
             "akkudoktoreos.core.dataabc: DataRecord and DataSequence scripts",
         ),
+        Target(
+            "data_import",
+            "data/import",
+            "parity.targets.dataimport",
+            "akkudoktoreos.core.dataabc: DataImportMixin and the import models of core/pydantic",
+        ),
     )
 }

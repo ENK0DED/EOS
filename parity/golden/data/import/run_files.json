@@ -1,0 +1,2988 @@
+{
+ "format": "eos-golden/3",
+ "case": "data/import/run_files",
+ "function": "parity.targets.dataimport:run",
+ "description": "import_from_file (the import providers): JSON files with CRLF and CR line ends, a byte order mark, bytes that are no UTF-8, a missing file and a folder.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "file script 0",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"2024-10-27\", \"date_time\": [\"2024-03-31\"], \"unknown_w\": [1691.979]}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"2024-03-30T22:00:00+00:00\", \"price_wh\": [788.862], \"load0_mr\": [2140.062], \"date_time\": [\"2024-03-31\"]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-03-31T00:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": [
+              [
+               "load0_mr",
+               {"$f64": "40a0b81fbe76c8b4", "repr": "2140.062"}
+              ]
+             ]
+            }
+           ],
+           ["power_w", null],
+           [
+            "price_wh",
+            {"$f64": "4088a6e560418937", "repr": "788.862"}
+           ],
+           ["label", null],
+           [
+            "price_kwh",
+            {"$f64": "412812fc00000000", "repr": "788862.0"}
+           ]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 1",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-27T00:00:00+02:00\": {\r\n      \"power_w\": 241.503\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"power_w\": {\r\n        \"a\": 1\r\n      }\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"power_w\": 1867.666\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"object\"\r\n  },\r\n  \"tz\": \"\",\r\n  \"datetime_columns\": []\r\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 2",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "folder", "power"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 3",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": null, \"date_time\": [\"2024-10-27T03:00:00+01:00\", \"2024-03-31\", null]}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": null, \"date_time\": [\"2024-10-27T03:00:00+01:00\", \"2024-03-31\", null]}': Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 4",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": 5, \"interval\": 3600}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 5",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00Z\": {\r\n      \"power_w\": 1106.083\r\n    },\r\n    \"2024-10-26T23:00:00Z\": {\r\n      \"power_w\": 95.481\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"power_w\": true\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"float64\"\r\n  }\r\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "40914854fdf3b646", "repr": "1106.083"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4057dec8b4395810", "repr": "95.481"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 6",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      "price"
+     ],
+     ["file", "missing", "power"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 7",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"power_w\": 26.921\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"power_w\": 216.619\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"power_w\": null\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"bool\"\r\n  }\r\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 8",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"not a date\": {\r\n      \"power_w\": 98.827,\r\n      \"label\": 3,\r\n      \"unknown_w\": 1728.025\r\n    },\r\n    \"2024-10-27T01:00:00+02:00\": {\r\n      \"power_w\": null,\r\n      \"label\": \"off\",\r\n      \"unknown_w\": true\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"power_w\": 721.044,\r\n      \"label\": \"\",\r\n      \"unknown_w\": 728.591\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"int32\"\r\n  },\r\n  \"tz\": null,\r\n  \"datetime_columns\": [\r\n    \"power_w\"\r\n  ]\r\n}"
+      },
+      "power"
+     ],
+     ["file", "missing", "price"]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 9",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 10",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-27T00:00:00\": {\r\n      \"power_w\": [\r\n        1,\r\n        2\r\n      ],\r\n      \"label\": 3\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"power_w\": 40.789,\r\n      \"label\": true\r\n    },\r\n    \"2024-10-27T00:00:00Z\": {\r\n      \"power_w\": -499.416,\r\n      \"label\": 3\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"int32\"\r\n  },\r\n  \"tz\": \"\"\r\n}"
+      },
+      "power"
+     ],
+     ["file", "folder", ""]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 11",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"2024-10-26T22:00:00+00:00\", \"power_w\": [null, [1, 2], null, 1850.689, [1.0]], \"unknown_w\": [2264.259, 2292.685, null], \"load0_mr\": [-100.339, null, 2000.279, 1300.592, -23.892]}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"2024-10-26T22:00:00+00:00\", \"power_w\": [null, [1, 2], null, 1850.689, [1.0]], \"unknown_w\": [2264.259, 2292.685, null], \"load0_mr\": [-100.339, null, 2000.279, 1300.592, -23.892]}': The truth value of an array with more than one element is ambiguous. Use a.any() or a.all()"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 12",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"label\": \"x\"}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "{\"interval\": 3600, \"label\": [3, \"\"]}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Value for key 'label' must be a list, tuple, or array"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"interval\": 3600, \"label\": [3, \"\"]}': Timezone-aware datetime required"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 13",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-27T00:00:00\": {\r\n      \"price_wh\": null\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"price_wh\": 1558.495\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"price_wh\": [\r\n        1,\r\n        2\r\n      ]\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"price_wh\": \"int32\"\r\n  }\r\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 14",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"load0_mr\": [1452.239, 1921.238], \"date_time\": [\"2024-10-27T03:00:00+01:00\", \"2024-03-31\"]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Timezone-aware datetime required"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 15",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"interval\": 3600, \"label\": [true, true, 2.5], \"load0_mr\": [1023.017, \"1.5\"]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 16",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\n  \"interval\": \"1 hour\",\n  \"unknown_w\": [\n    null,\n    [],\n    1739.991,\n    995.794\n  ],\n  \"price_wh\": [\n    1052.025,\n    \"abc\",\n    [],\n    2392.4,\n    true\n  ]\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"interval\": \"1 hour\",\n  \"unknown_w\": [\n    null,\n    [],\n    1739.991,\n    995.794\n  ],\n  \"price_wh\": [\n    1052.025,\n    \"abc\",\n    [],\n    2392.4,\n    true\n  ]\n}': Timezone-aware datetime required"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 17",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r  \"start_datetime\": \"2024-10-27T02:30:00+02:00\",\r  \"interval\": \"15 minutes\",\r  \"power_w\": [\r    375.594,\r    637.714,\r    1349.338,\r    [\r      [\r        2\r      ]\r    ],\r    -157.479\r  ],\r  \"load0_mr\": [\r    1078.576,\r    \"abc\",\r    -68.839,\r    -246.06,\r    [\r      1.0\r    ]\r  ],\r  \"date_time\": [\r    null,\r    1,\r    1,\r    null,\r    \"2024-10-27T03:00:00+01:00\"\r  ]\r}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "{\r  \"start_datetime\": \"yesterday-ish\",\r  \"label\": [\r    null,\r    \"\",\r    \"\",\r    \"off\"\r  ],\r  \"date_time\": [\r    null,\r    1,\r    1,\r    1\r  ]\r}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"2024-10-27T02:30:00+02:00\",\n  \"interval\": \"15 minutes\",\n  \"power_w\": [\n    375.594,\n    637.714,\n    1349.338,\n    [\n      [\n        2\n      ]\n    ],\n    -157.479\n  ],\n  \"load0_mr\": [\n    1078.576,\n    \"abc\",\n    -68.839,\n    -246.06,\n    [\n      1.0\n    ]\n  ],\n  \"date_time\": [\n    null,\n    1,\n    1,\n    null,\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}': 1 validation error for ParityRecord\npower_w\n  Input should be a valid number [type=float_type, input_value=[[2]], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"label\": [\n    null,\n    \"\",\n    \"\",\n    \"off\"\n  ],\n  \"date_time\": [\n    null,\n    1,\n    1,\n    1\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "407779810624dd2f", "repr": "375.594"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:45:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4083edb645a1cac1", "repr": "637.714"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4095155a1cac0831", "repr": "1349.338"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 18",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "folder", "price"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 19",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "missing", "power"],
+     ["file", "missing", "price"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 20",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 21",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     ["file", "folder", "power"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 22",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"load0_mr\": [],\r\n      \"label\": 2.5,\r\n      \"power_w\": 241.036\r\n    },\r\n    \"2024-10-27T01:00:00+02:00\": {\r\n      \"load0_mr\": 2498.865,\r\n      \"label\": \"\",\r\n      \"power_w\": null\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"load0_mr\": null,\r\n      \"label\": 2.5,\r\n      \"power_w\": 1495.827\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"load0_mr\": \"object\",\r\n    \"label\": \"int64\",\r\n    \"power_w\": \"int64\"\r\n  },\r\n  \"tz\": \"Europe/Berlin\"\r\n}"
+      },
+      "power"
+     ],
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 23",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"interval\": \"0 minutes\", \"date_time\": [null, \"2024-10-27T03:00:00+01:00\"]}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-03-31T02:30:00\"\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ZeroDivisionError", "float division by zero"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 24",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"price_wh\": null,\r\n      \"load0_mr\": 1496.154\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"price_wh\": 2177.898,\r\n      \"load0_mr\": 1756.632\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"price_wh\": 1487.198,\r\n      \"load0_mr\": 1726.883\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"price_wh\": \"int64\",\r\n    \"load0_mr\": \"float64\"\r\n  },\r\n  \"tz\": \"\",\r\n  \"datetime_columns\": [\r\n    \"power_w\"\r\n  ]\r\n}"
+      },
+      "price"
+     ],
+     ["file", "missing", ""]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 25",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-10-26T22:00:00+00:00\",\n  \"interval\": \"2 hours\"\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["NotImplementedError", "Interval 2 hours does not fit into hour."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 26",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"start_datetime\": \"2024-10-27 02:30\",\r\n  \"interval\": null\r\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"2024-10-27 02:30\",\n  \"interval\": null\n}': Invalid interval in import data: Unsupported input type: <class 'NoneType'>"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 27",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"power_w\": 1328.781\r\n    },\r\n    \"2024-10-27T01:00:00+02:00\": {\r\n      \"power_w\": 60.557\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"power_w\": 365.817\r\n    }\r\n  },\r\n  \"tz\": null,\r\n  \"datetime_columns\": [\r\n    \"power_w\"\r\n  ]\r\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4094c31fbe76c8b4", "repr": "1328.781"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "404e474bc6a7ef9e", "repr": "60.557"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4076dd126e978d50", "repr": "365.817"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 28",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"yesterday-ish\", \"unknown_w\": [null, 1290.793, -413.553, 1326.75]}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"yesterday-ish\", \"unknown_w\": [null, 1290.793, -413.553, 1326.75]}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 29",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["file", "missing", "price"],
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 30",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"start_datetime\": \"yesterday-ish\",\r\n  \"label\": [\r\n    3\r\n  ]\r\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"label\": [\n    3\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 31",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"yesterday-ish\", \"interval\": null}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": \"yesterday-ish\", \"interval\": null}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 32",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "missing", ""]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 33",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["file", "missing", "price"],
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-10-26T22:00:00+00:00\",\n  \"interval\": [\n    0,\n    1,\n    0,\n    0\n  ]\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 34",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-10-27T02:30:00+02:00\",\n  \"date_time\": [\n    null,\n    null\n  ]\n}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 35",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{}"
+      },
+      "price"
+     ],
+     ["file", "missing", ""]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 36",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"power_w\": 2122.214\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"power_w\": 4407\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"power_w\": 2204.425\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"bool\"\r\n  },\r\n  \"tz\": \"America/New_York\"\r\n}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"2024-10-27 02:30\"}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 37",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["file", "folder", "power"],
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 38",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 39",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"label\": \"off\"\r\n    },\r\n    \"2024-10-26T23:00:00Z\": {\r\n      \"label\": 2.5\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"label\": \"off\"\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"label\": \"int64\"\r\n  }\r\n}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=2.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           ["power_w", null],
+           ["price_wh", null],
+           ["label", "off"],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 40",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     ["file", "missing", ""]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 41",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r  \"start_datetime\": 5,\r  \"power_w\": [\r    true,\r    2090.606\r  ],\r  \"date_time\": [\r    \"2024-10-27T03:00:00+01:00\",\r    null\r  ],\r  \"unknown_w\": [\r    {\r      \"a\": 1\r    },\r    2461\r  ]\r}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 42",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 43",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"power_w\": 1528.349\r\n    },\r\n    \"2024-10-27T01:00:00+02:00\": {\r\n      \"power_w\": \"1.5\"\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"power_w\": null\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"power_w\": \"float64\"\r\n  },\r\n  \"datetime_columns\": [\r\n    \"power_w\"\r\n  ]\r\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing column 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T00:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4097e16560418937", "repr": "1528.349"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T01:00:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff8000000000000", "repr": "1.5"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 44",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"load0_mr\": [\r\n    -413.203,\r\n    null,\r\n    2366.69,\r\n    1182.699\r\n  ],\r\n  \"date_time\": [\r\n    null,\r\n    null,\r\n    null,\r\n    1\r\n  ],\r\n  \"price_wh\": [\r\n    3180,\r\n    -15.772,\r\n    115.032,\r\n    null\r\n  ]\r\n}"
+      },
+      "power"
+     ],
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-03-30T22:00:00+00:00\",\n  \"power_w\": [\n    {\n      \"a\": 1\n    },\n    -180.126\n  ],\n  \"label\": [\n    \"on\",\n    null\n  ],\n  \"date_time\": [\n    \"2024-10-27T03:00:00+01:00\",\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing values for key 'date_time': parity.datastandin.ParityRecord() got multiple values for keyword argument 'date_time'"]
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 45",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r  \"start_datetime\": \"2024-03-30T22:00:00+00:00\",\r  \"interval\": \"30 minutes\",\r  \"label\": [\r    true,\r    2.5,\r    \"on\"\r  ],\r  \"price_wh\": [\r    948.569,\r    865.012,\r    [\r      1,\r      2\r    ],\r    [\r      1.0\r    ],\r    2402.014\r  ]\r}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 46",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-27T00:00:00\": {\r\n      \"unknown_w\": []\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"unknown_w\": 460.888\r\n    },\r\n    \"2024-10-27T02:00:00+02:00\": {\r\n      \"unknown_w\": 619.432\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"missing_column\": \"float64\"\r\n  },\r\n  \"tz\": \"\"\r\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 47",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": null,
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-27T02:30:00\": {\r\n      \"load0_mr\": null\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"load0_mr\": 1392.982\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"load0_mr\": \"bool\"\r\n  },\r\n  \"tz\": \"\"\r\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 48",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": \"2024-10-26T22:00:00+00:00\", \"interval\": \"2 hours\", \"power_w\": [130.952]}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "bytes": [255, 123, 125]
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["NotImplementedError", "Interval 2 hours does not fit into hour."]
+    },
+    {
+     "error": ["UnicodeDecodeError", "'utf-8' codec can't decode byte 0xff in position 0: invalid start byte"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 49",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": [\n    2024,\n    10,\n    27\n  ],\n  \"interval\": \"1 hour\",\n  \"date_time\": [\n    null,\n    \"2024-10-27T03:00:00+01:00\",\n    null,\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}"
+      },
+      "price"
+     ],
+     ["file", "folder", "price"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": [\n    2024,\n    10,\n    27\n  ],\n  \"interval\": \"1 hour\",\n  \"date_time\": [\n    null,\n    \"2024-10-27T03:00:00+01:00\",\n    null,\n    \"2024-10-27T03:00:00+01:00\"\n  ]\n}': Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
+    },
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 50",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      "power"
+     ],
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": [2024, 10, 27], \"price_wh\": [1931.347, 126.002, 2312.582], \"power_w\": [\"1.5\", [1, 2], 1794.195], \"load0_mr\": [2484.291, true, 727.086]}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": [2024, 10, 27], \"price_wh\": [1931.347, 126.002, 2312.582], \"power_w\": [\"1.5\", [1, 2], 1794.195], \"load0_mr\": [2484.291, true, 727.086]}': Invalid start_datetime in import data: Unsupported date input type: <class 'list'>"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 51",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "missing", "power"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 52",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r\n  \"data\": {\r\n    \"2024-10-26T22:00:00+00:00\": {\r\n      \"label\": \"\",\r\n      \"date_time\": \"2024-10-26T22:00:00+00:00\"\r\n    },\r\n    \"2024-10-26T23:00:00+00:00\": {\r\n      \"label\": 3,\r\n      \"date_time\": \"2024-10-26T23:00:00+00:00\"\r\n    },\r\n    \"2024-10-27T00:00:00+00:00\": {\r\n      \"label\": true,\r\n      \"date_time\": \"2024-10-27T00:00:00+00:00\"\r\n    }\r\n  },\r\n  \"dtypes\": {\r\n    \"label\": \"bool\"\r\n  },\r\n  \"tz\": \"Europe/Berlin\"\r\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Error processing column 'label': 1 validation error for ParityRecord\nlabel\n  Input should be a valid string [type=string_type, input_value=False, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 53",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "UTC",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": 5, \"interval\": \"2 hours\"}"
+      },
+      "price"
+     ],
+     [
+      "file",
+      {
+       "text": "\ufeff{\"power_w\": [1.0]}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\"start_datetime\": 5, \"interval\": \"2 hours\"}': Interval <Interval [2024-10-26 00:00:00+00:00 -> 2024-10-26 02:00:00+00:00]> does not fit into hour."]
+    },
+    {
+     "error": ["ValueError", "Invalid JSON string '\ufeff{\"power_w\": [1.0]}': Unexpected UTF-8 BOM (decode using utf-8-sig): line 1 column 1 (char 0)"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 54",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\"start_datetime\": 5, \"unknown_w\": [2207.123, null, null]}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 55",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     ["file", "missing", ""]
+    ]
+   },
+   "result": [
+    {
+     "error": ["FileNotFoundError", "[Errno 2] No such file or directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 56",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": null,
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{}"
+      },
+      ""
+     ],
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"2024-03-30T22:00:00+00:00\",\n  \"label\": [\n    2.5,\n    3\n  ]\n}"
+      },
+      "price"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 57",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": null
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\n  \"start_datetime\": \"yesterday-ish\",\n  \"date_time\": [\n    \"2024-03-31\"\n  ],\n  \"label\": [\n    \"\"\n  ],\n  \"price_wh\": [\n    [\n      1.0\n    ]\n  ]\n}"
+      },
+      ""
+     ]
+    ]
+   },
+   "result": [
+    {
+     "error": ["ValueError", "Invalid JSON string '{\n  \"start_datetime\": \"yesterday-ish\",\n  \"date_time\": [\n    \"2024-03-31\"\n  ],\n  \"label\": [\n    \"\"\n  ],\n  \"price_wh\": [\n    [\n      1.0\n    ]\n  ]\n}': Invalid start_datetime in import data: Date string yesterday-ish does not match any known formats."]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 58",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": ["load0_mr", "grid_import_mr"],
+     "ems_start": ["2024-10-26T22:00:00+00:00", "Europe/Berlin"]
+    },
+    "ops": [
+     ["file", "folder", "power"]
+    ]
+   },
+   "result": [
+    {
+     "error": ["IsADirectoryError", "[Errno 21] Is a directory: '@DIR@/import.json'"]
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        []
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "label": "file script 59",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1729980000000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "configured": null,
+     "ems_start": ["2024-03-30T22:00:00+00:00", "UTC"]
+    },
+    "ops": [
+     [
+      "file",
+      {
+       "text": "{\r  \"start_datetime\": \"2024-10-27T02:30:00+02:00\",\r  \"interval\": 3600,\r  \"date_time\": [\r    null,\r    null\r  ],\r  \"unknown_w\": [\r    \"abc\",\r    4610\r  ],\r  \"power_w\": [\r    \"1.5\",\r    568.3\r  ]\r}"
+      },
+      "power"
+     ]
+    ]
+   },
+   "result": [
+    {
+     "ok": null
+    },
+    {
+     "state": {
+      "dict": [
+       [
+        "records",
+        [
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+02:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "3ff8000000000000", "repr": "1.5"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         },
+         {
+          "dict": [
+           [
+            "date_time",
+            {
+             "dt": "2024-10-27T02:30:00+01:00",
+             "tz": "Europe/Berlin"
+            }
+           ],
+           [
+            "configured_data",
+            {
+             "dict": []
+            }
+           ],
+           [
+            "power_w",
+            {"$f64": "4081c26666666666", "repr": "568.3"}
+           ],
+           ["price_wh", null],
+           ["label", null],
+           ["price_kwh", null]
+          ]
+         }
+        ]
+       ]
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

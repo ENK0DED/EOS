@@ -36,7 +36,7 @@ import pandas as pd
 from pydantic import BaseModel, Field, computed_field
 
 from akkudoktoreos.core import coreabc
-from akkudoktoreos.core.dataabc import DataRecord, DataSequence
+from akkudoktoreos.core.dataabc import DataImportMixin, DataRecord, DataSequence
 from akkudoktoreos.utils.datetimeutil import to_datetime, to_duration
 
 
@@ -73,6 +73,10 @@ class ParitySequence(DataSequence[ParityRecord]):
     def db_namespace(self) -> str:
         """The namespace."""
         return "Parity"
+
+
+class ParityImport(DataImportMixin, ParitySequence):
+    """A ``ParitySequence`` with the import methods of ``DataImportMixin``."""
 
 
 def decode(value: Any) -> Any:

@@ -232,6 +232,7 @@ dependencies = [
 name = "eos-data"
 version = "0.0.0"
 dependencies = [
+ "eos-core",
  "eos-coremodel",
  "eos-measurement",
  "eos-parity",

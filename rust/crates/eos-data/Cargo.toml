@@ -12,6 +12,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+eos-core.workspace = true
 eos-coremodel.workspace = true
 eos-measurement.workspace = true
 eos-providersettings.workspace = true
