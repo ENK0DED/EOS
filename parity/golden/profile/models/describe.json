@@ -52,8 +52,10 @@
       "required": false,
       "default": "degC",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -65,15 +67,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['degC']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "soc",
       "required": false,
       "default": "percent",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -85,15 +93,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['percent']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "limit",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -105,7 +119,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['C-rate', 'W', 'A']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -114,7 +132,10 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -129,8 +150,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -142,15 +165,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "c_rate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -172,15 +201,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -202,15 +237,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "interpolation",
       "required": false,
       "default": ["enum", "CurveInterpolation", "LINEAR"],
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -221,15 +262,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "CurveInterpolation",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "out_of_range_behavior",
       "required": false,
       "default": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -240,7 +287,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "OutOfRangeBehavior",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -249,7 +300,26 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "valid_c_rates",
+      "fields": ["c_rate"],
+      "mode": "after"
+     },
+     {
+      "name": "valid_efficiencies",
+      "fields": ["efficiency"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "matching_lengths",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -264,8 +334,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -280,15 +352,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "soc_percent",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -303,7 +381,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -312,7 +394,21 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "strictly_increasing",
+      "fields": ["temperature_degC", "soc_percent"],
+      "mode": "after"
+     },
+     {
+      "name": "soc_in_range",
+      "fields": ["soc_percent"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -327,8 +423,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -340,15 +438,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "values",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -404,7 +508,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[list[float]]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -413,7 +521,16 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "non_negative",
+      "fields": ["values"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -428,8 +545,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -441,15 +560,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "charge_allowed_below_degC",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -464,15 +589,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "charge_allowed_above_degC",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -487,15 +618,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "discharge_allowed_below_degC",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -510,15 +647,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "discharge_allowed_above_degC",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -533,7 +676,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -542,7 +689,15 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "ordered",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -557,8 +712,10 @@
       "required": false,
       "default": "1.1",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -570,15 +727,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "battery_model",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -590,15 +753,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "chemistry",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -610,15 +779,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "nominal_voltage_v",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -633,15 +808,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "nominal_capacity_wh",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -657,15 +838,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_charge_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -680,15 +867,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_discharge_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -703,15 +896,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "technical_min_soc_percent",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -726,15 +925,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=100)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "technical_max_soc_percent",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -749,15 +954,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "float",
+      "metadata": ["Ge(ge=0)", "Le(le=100)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "full_charge_interval_days",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -773,15 +984,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "full_charge_detect_percentage",
       "required": false,
       "default": 99,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -793,15 +1010,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "int",
+      "metadata": ["Ge(ge=1)", "Le(le=100)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "charge_efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -812,15 +1035,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "EfficiencyCurve",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "discharge_efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -831,15 +1060,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "EfficiencyCurve",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "units",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -850,15 +1085,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Units",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "interpolation",
       "required": false,
       "default": ["enum", "Interpolation", "BILINEAR"],
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -870,15 +1111,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Interpolation",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "out_of_range_behavior",
       "required": false,
       "default": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -890,15 +1137,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "OutOfRangeBehavior",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "axes",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -909,15 +1162,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Axes",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "charge_limit_crate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -928,15 +1187,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "ChargeDischargeLimitMap",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "discharge_limit_crate",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -947,15 +1212,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "ChargeDischargeLimitMap",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "hard_cutoffs",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -966,7 +1237,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "HardCutoffs",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -975,7 +1250,19 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [
+     {
+      "name": "current_limits_need_voltage",
+      "mode": "after"
+     },
+     {
+      "name": "grids_match_axes",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -990,8 +1277,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1003,15 +1292,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "load_fraction",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1033,15 +1328,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1063,7 +1364,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1072,7 +1377,26 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "_valid_load_fractions",
+      "fields": ["load_fraction"],
+      "mode": "after"
+     },
+     {
+      "name": "_valid_efficiencies",
+      "fields": ["efficiency"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "_valid_points",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1087,8 +1411,10 @@
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1100,15 +1426,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "temperature_degC",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1127,15 +1459,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_fraction",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1154,7 +1492,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "list[float]",
+      "metadata": ["MinLen(min_length=2)"],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1163,7 +1505,21 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [
+     {
+      "name": "_valid_power_fractions",
+      "fields": ["power_fraction"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [
+     {
+      "name": "_valid_points",
+      "mode": "after"
+     }
+    ],
+    "field_serializers": []
    }
   },
   {
@@ -1178,8 +1534,10 @@
       "required": false,
       "default": "1.0",
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1191,15 +1549,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "inverter_model",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1211,15 +1575,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": ["MinLen(min_length=1)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "nominal_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1235,15 +1605,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "max_ac_charge_power_w",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1259,15 +1635,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[float]",
+      "metadata": ["Gt(gt=0)", "AllowInfNan(allow_inf_nan=False)"],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "ac_charge_limits_total_charge",
       "required": false,
       "default": false,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1279,15 +1661,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "dc_to_ac_efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1298,15 +1686,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "InverterEfficiencyCurve",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "ac_to_dc_efficiency",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1317,15 +1711,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "InverterEfficiencyCurve",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "power_derating",
       "required": false,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1336,7 +1736,11 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Optional[PowerDeratingCurve]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
@@ -1345,7 +1749,10 @@
      "validate_assignment": true,
      "use_enum_values": true,
      "arbitrary_types_allowed": true
-    }
+    },
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   },
   {
@@ -1360,8 +1767,10 @@
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1373,15 +1782,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "str",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "source",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1393,15 +1808,21 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "Literal['user', 'package']",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      },
      {
       "name": "packaged",
       "required": true,
       "default": null,
       "factory": null,
+      "factory_name": null,
       "alias": null,
       "validation_alias": [],
+      "validation_alias_repr": "None",
       "serialization_alias": null,
       "title": null,
       "description": null,
@@ -1413,11 +1834,18 @@
       },
       "exclude": false,
       "frozen": false,
-      "repr": true
+      "repr": true,
+      "annotation": "bool",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
      }
     ],
     "computed": [],
-    "config": {}
+    "config": {},
+    "field_validators": [],
+    "model_validators": [],
+    "field_serializers": []
    }
   }
  ]

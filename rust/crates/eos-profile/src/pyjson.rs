@@ -126,13 +126,11 @@ fn push_indent(out: &mut String, indent: &str) -> Result<(), Error> {
 fn key_text(key: &Value) -> Result<String, Error> {
     match key {
         Value::Str(text) => Ok(text.clone()),
-        Value::Enum(member)
-            if matches!(member.class.kind, EnumKind::StrEnum | EnumKind::StrMixin) =>
-        {
+        Value::Enum(member) if member.class.kind.is_str() => {
             Ok(key.as_str_like().unwrap_or_default().to_owned())
         }
         // An int subclass by `int.__repr__`: the int of an int enum.
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => key_text(member.value()),
+        Value::Enum(member) if member.class.kind.is_int() => key_text(member.value()),
         Value::Float(value) => Ok(float_text(*value)),
         Value::Bool(flag) => Ok(if *flag { "true" } else { "false" }.into()),
         Value::Int(int) => int_text(int),
@@ -245,7 +243,7 @@ fn open<'a>(
             (items.iter().map(|item| (None, item)).collect(), '[', ']')
         }
         Value::Dict(dict) => (dict.iter().map(|(k, v)| (Some(k), v)).collect(), '{', '}'),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => {
+        Value::Enum(member) if member.class.kind.is_int() => {
             return open(member.value(), indent, level, out, stack);
         }
         scalar => return encode_scalar(scalar, out),
@@ -292,7 +290,7 @@ fn encode_scalar(value: &Value, out: &mut String) -> Result<(), Error> {
                 encode_string(value.as_str_like().unwrap_or_default(), out);
             }
             // An int enum is opened by `open`; its value is an int.
-            EnumKind::IntMixin => return encode_scalar(member.value(), out),
+            EnumKind::IntMixin | EnumKind::IntEnum => return encode_scalar(member.value(), out),
             EnumKind::Plain => encode_string(&value.str(), out),
         },
         other => encode_string(&other.str(), out),

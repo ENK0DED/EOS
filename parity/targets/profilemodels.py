@@ -34,7 +34,7 @@ from akkudoktoreos.devices.profile.profilecurve import CurveInterpolation, OutOf
 from akkudoktoreos.devices.profile.profilestore import ProfileEntry
 from parity.case import Case
 from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
-from parity.targets.pydanticmodels import CONFIG_DEFAULTS, _computed_description, _field_description
+from parity.targets.pydanticmodels import describe_class
 
 MODELS: dict[str, type[BaseModel]] = {
     cls.__name__: cls
@@ -88,7 +88,7 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
             instance = cls.model_validate_json(data)
     except ValidationError as error:
         return {"error": error_outcome(error)}
-    return {"ok": instance_outcome(instance)}
+    return {"ok": instance_outcome(instance, private=False)}
 
 
 def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
@@ -98,7 +98,7 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
         setattr(instance, field, decode(value, ENUMS, MODELS))
     except ValidationError as error:
         return {"error": error_outcome(error)}
-    return {"ok": instance_outcome(instance)}
+    return {"ok": instance_outcome(instance, private=False)}
 
 
 def dump(model: str, data: str, indent: Any) -> dict[str, Any]:
@@ -125,20 +125,7 @@ def model_dump_json_text(value: Any, indent: Any) -> str:
 
 def describe(model: str) -> dict[str, Any]:
     """Return the field descriptions of the model named ``model`` and its configuration."""
-    cls = MODELS[model]
-    model_config: dict[str, Any] = dict(cls.model_config)
-    config = {
-        key: encode(model_config[key])
-        for key, default in CONFIG_DEFAULTS.items()
-        if model_config.get(key, default) != default
-    }
-    return {
-        "fields": [_field_description(name, info) for name, info in cls.model_fields.items()],
-        "computed": [
-            _computed_description(name, info) for name, info in cls.model_computed_fields.items()
-        ],
-        "config": config,
-    }
+    return describe_class(MODELS[model])
 
 
 # ---------------------------------------------------------------------------------------

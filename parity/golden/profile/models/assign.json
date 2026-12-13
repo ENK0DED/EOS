@@ -50,7 +50,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BatteryProfileSettings(schema_version='1.1', battery_model='other', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))",
+     "repr": {
+      "ok": "BatteryProfileSettings(schema_version='1.1', battery_model='other', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))"
+     },
      "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
      "value": [
       "model",
@@ -224,129 +226,258 @@
       null
      ],
      "dump": {
-      "schema_version": "1.1",
-      "battery_model": "other",
-      "chemistry": null,
-      "nominal_voltage_v": null,
-      "nominal_capacity_wh": null,
-      "max_charge_power_w": null,
-      "max_discharge_power_w": null,
-      "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
-      "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
-      "full_charge_interval_days": null,
-      "full_charge_detect_percentage": 99,
-      "charge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "discharge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "units": {
-       "temperature": "degC",
-       "soc": "percent",
-       "limit": "C-rate"
-      },
-      "interpolation": ["enum", "Interpolation", "BILINEAR"],
-      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
-      "axes": {
-       "temperature_degC": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4024000000000000", "repr": "10.0"},
-        {"$f64": "4039000000000000", "repr": "25.0"}
-       ],
-       "soc_percent": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4049000000000000", "repr": "50.0"},
-        {"$f64": "4059000000000000", "repr": "100.0"}
-       ]
-      },
-      "charge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "other",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
-        ]
-       ]
-      },
-      "discharge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
         ]
-       ]
-      },
-      "hard_cutoffs": {
-       "description": null,
-       "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-       "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
-       "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
       }
      },
-     "dump_json": "{\"schema_version\":\"1.1\",\"battery_model\":\"other\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "other",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "bilinear",
+       "out_of_range_behavior": "clamp_to_nearest",
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.1\",\"battery_model\":\"other\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     }
     }
    }
   },
@@ -376,7 +507,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\nbattery_model\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
-     "json": "[{\"type\":\"string_too_short\",\"loc\":[\"battery_model\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"battery_model\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
     }
    }
   },
@@ -390,7 +523,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation='none', out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))",
+     "repr": {
+      "ok": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation='none', out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))"
+     },
      "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "interpolation", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
      "value": [
       "model",
@@ -564,129 +699,258 @@
       null
      ],
      "dump": {
-      "schema_version": "1.1",
-      "battery_model": "small",
-      "chemistry": null,
-      "nominal_voltage_v": null,
-      "nominal_capacity_wh": null,
-      "max_charge_power_w": null,
-      "max_discharge_power_w": null,
-      "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
-      "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
-      "full_charge_interval_days": null,
-      "full_charge_detect_percentage": 99,
-      "charge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "discharge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "units": {
-       "temperature": "degC",
-       "soc": "percent",
-       "limit": "C-rate"
-      },
-      "interpolation": "none",
-      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
-      "axes": {
-       "temperature_degC": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4024000000000000", "repr": "10.0"},
-        {"$f64": "4039000000000000", "repr": "25.0"}
-       ],
-       "soc_percent": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4049000000000000", "repr": "50.0"},
-        {"$f64": "4059000000000000", "repr": "100.0"}
-       ]
-      },
-      "charge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
-        ]
-       ]
-      },
-      "discharge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "none",
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
         ]
-       ]
-      },
-      "hard_cutoffs": {
-       "description": null,
-       "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-       "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
-       "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
       }
      },
-     "dump_json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"none\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "none",
+       "out_of_range_behavior": "clamp_to_nearest",
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"none\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     }
     }
    }
   },
@@ -716,7 +980,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\ninterpolation\n  Input should be 'bilinear', 'nearest' or 'none' [type=enum, input_value=['enum', 'Interpolation', 'NEAREST'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'bilinear', 'nearest' or 'none'\",\"input\":[\"enum\",\"Interpolation\",\"NEAREST\"],\"ctx\":{\"expected\":\"'bilinear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'bilinear', 'nearest' or 'none'\",\"input\":[\"enum\",\"Interpolation\",\"NEAREST\"],\"ctx\":{\"expected\":\"'bilinear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -746,7 +1012,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\ninterpolation\n  Input should be 'bilinear', 'nearest' or 'none' [type=enum, input_value='cubic', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/enum",
-     "json": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'bilinear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'bilinear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     "json": {
+      "ok": "[{\"type\":\"enum\",\"loc\":[\"interpolation\"],\"msg\":\"Input should be 'bilinear', 'nearest' or 'none'\",\"input\":\"cubic\",\"ctx\":{\"expected\":\"'bilinear', 'nearest' or 'none'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/enum\"}]"
+     }
     }
    }
   },
@@ -946,7 +1214,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\n  Value error, technical_min_soc_percent must be less than technical_max_soc_percent [type=value_error, input_value=BatteryProfileSettings(sc...llowed_above_degC=30.0)), input_type=BatteryProfileSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, technical_min_soc_percent must be less than technical_max_soc_percent\",\"input\":{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":99.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}},\"ctx\":{\"error\":\"technical_min_soc_percent must be less than technical_max_soc_percent\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, technical_min_soc_percent must be less than technical_max_soc_percent\",\"input\":{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":99.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}},\"ctx\":{\"error\":\"technical_min_soc_percent must be less than technical_max_soc_percent\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -960,7 +1230,9 @@
    },
    "result": {
     "ok": {
-     "repr": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=48.0, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))",
+     "repr": {
+      "ok": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=48.0, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))"
+     },
      "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "nominal_voltage_v", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
      "value": [
       "model",
@@ -1134,129 +1406,258 @@
       null
      ],
      "dump": {
-      "schema_version": "1.1",
-      "battery_model": "small",
-      "chemistry": null,
-      "nominal_voltage_v": {"$f64": "4048000000000000", "repr": "48.0"},
-      "nominal_capacity_wh": null,
-      "max_charge_power_w": null,
-      "max_discharge_power_w": null,
-      "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
-      "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
-      "full_charge_interval_days": null,
-      "full_charge_detect_percentage": 99,
-      "charge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "discharge_efficiency": {
-       "description": null,
-       "c_rate": [
-        "list",
-        {"$f64": "3fb999999999999a", "repr": "0.1"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fee666666666666", "repr": "0.95"},
-        {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
-       ],
-       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
-      },
-      "units": {
-       "temperature": "degC",
-       "soc": "percent",
-       "limit": "C-rate"
-      },
-      "interpolation": ["enum", "Interpolation", "BILINEAR"],
-      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
-      "axes": {
-       "temperature_degC": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4024000000000000", "repr": "10.0"},
-        {"$f64": "4039000000000000", "repr": "25.0"}
-       ],
-       "soc_percent": [
-        "list",
-        {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$f64": "4049000000000000", "repr": "50.0"},
-        {"$f64": "4059000000000000", "repr": "100.0"}
-       ]
-      },
-      "charge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": {"$f64": "4048000000000000", "repr": "48.0"},
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
-        ]
-       ]
-      },
-      "discharge_limit_crate": {
-       "description": null,
-       "values": [
-        "list",
-        [
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
          "list",
          {"$f64": "3fb999999999999a", "repr": "0.1"},
-         {"$f64": "3fc999999999999a", "repr": "0.2"},
-         {"$f64": "3fd3333333333333", "repr": "0.3"}
-        ],
-        [
-         "list",
-         {"$f64": "3fd999999999999a", "repr": "0.4"},
          {"$f64": "3fe0000000000000", "repr": "0.5"},
-         {"$f64": "3fe3333333333333", "repr": "0.6"}
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
         ],
-        [
+        "efficiency": [
          "list",
-         {"$f64": "3fe6666666666666", "repr": "0.7"},
-         {"$f64": "3fe999999999999a", "repr": "0.8"},
-         {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
         ]
-       ]
-      },
-      "hard_cutoffs": {
-       "description": null,
-       "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
-       "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
-       "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
-       "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
       }
      },
-     "dump_json": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":48.0,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": {"$f64": "4048000000000000", "repr": "48.0"},
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "bilinear",
+       "out_of_range_behavior": "clamp_to_nearest",
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":48.0,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     }
     }
    }
   },
@@ -1458,7 +1859,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\n  Value error, units.limit 'A' needs nominal_voltage_v to convert currents to power [type=value_error, input_value=BatteryProfileSettings(sc...llowed_above_degC=30.0)), input_type=BatteryProfileSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, units.limit 'A' needs nominal_voltage_v to convert currents to power\",\"input\":{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"A\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}},\"ctx\":{\"error\":\"units.limit 'A' needs nominal_voltage_v to convert currents to power\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, units.limit 'A' needs nominal_voltage_v to convert currents to power\",\"input\":{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"A\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}},\"ctx\":{\"error\":\"units.limit 'A' needs nominal_voltage_v to convert currents to power\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1488,7 +1891,9 @@
       }
      ],
      "str": "1 validation error for BatteryProfileSettings\nnominal_capacity_kwh\n  Object has no attribute 'nominal_capacity_kwh' [type=no_such_attribute, input_value=1.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/no_such_attribute",
-     "json": "[{\"type\":\"no_such_attribute\",\"loc\":[\"nominal_capacity_kwh\"],\"msg\":\"Object has no attribute 'nominal_capacity_kwh'\",\"input\":1.0,\"ctx\":{\"attribute\":\"nominal_capacity_kwh\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     "json": {
+      "ok": "[{\"type\":\"no_such_attribute\",\"loc\":[\"nominal_capacity_kwh\"],\"msg\":\"Object has no attribute 'nominal_capacity_kwh'\",\"input\":1.0,\"ctx\":{\"attribute\":\"nominal_capacity_kwh\"},\"url\":\"https://errors.pydantic.dev/2.14/v/no_such_attribute\"}]"
+     }
     }
    }
   },
@@ -1543,7 +1948,9 @@
       }
      ],
      "str": "1 validation error for EfficiencyCurve\n  Value error, c_rate and efficiency must contain the same number of values [type=value_error, input_value=EfficiencyCurve(descripti...ST: 'clamp_to_nearest'>), input_type=EfficiencyCurve]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, c_rate and efficiency must contain the same number of values\",\"input\":{\"description\":null,\"c_rate\":[0.2,0.4],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"ctx\":{\"error\":\"c_rate and efficiency must contain the same number of values\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, c_rate and efficiency must contain the same number of values\",\"input\":{\"description\":null,\"c_rate\":[0.2,0.4],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"ctx\":{\"error\":\"c_rate and efficiency must contain the same number of values\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1583,7 +1990,9 @@
       }
      ],
      "str": "1 validation error for EfficiencyCurve\nc_rate\n  Value error, C-rate breakpoints must be strictly increasing [type=value_error, input_value=[0.4, 0.2, 0.1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
-     "json": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[0.4,0.2,0.1],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"c_rate\"],\"msg\":\"Value error, C-rate breakpoints must be strictly increasing\",\"input\":[0.4,0.2,0.1],\"ctx\":{\"error\":\"C-rate breakpoints must be strictly increasing\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
     }
    }
   },
@@ -1602,7 +2011,9 @@
    },
    "result": {
     "ok": {
-     "repr": "EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[1.0, 0.5, 0.25], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)",
+     "repr": {
+      "ok": "EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[1.0, 0.5, 0.25], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>)"
+     },
      "fields_set": ["c_rate", "efficiency"],
      "value": [
       "model",
@@ -1628,23 +2039,46 @@
       null
      ],
      "dump": {
-      "description": null,
-      "c_rate": [
-       "list",
-       {"$f64": "3fb999999999999a", "repr": "0.1"},
-       {"$f64": "3fe0000000000000", "repr": "0.5"},
-       {"$f64": "3ff0000000000000", "repr": "1.0"}
-      ],
-      "efficiency": [
-       "list",
-       {"$f64": "3ff0000000000000", "repr": "1.0"},
-       {"$f64": "3fe0000000000000", "repr": "0.5"},
-       {"$f64": "3fd0000000000000", "repr": "0.25"}
-      ],
-      "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
-      "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+      }
      },
-     "dump_json": "{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[1.0,0.5,0.25],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     "dump_json_mode": {
+      "ok": {
+       "description": null,
+       "c_rate": [
+        "list",
+        {"$f64": "3fb999999999999a", "repr": "0.1"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3ff0000000000000", "repr": "1.0"}
+       ],
+       "efficiency": [
+        "list",
+        {"$f64": "3ff0000000000000", "repr": "1.0"},
+        {"$f64": "3fe0000000000000", "repr": "0.5"},
+        {"$f64": "3fd0000000000000", "repr": "0.25"}
+       ],
+       "interpolation": "linear",
+       "out_of_range_behavior": "clamp_to_nearest"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[1.0,0.5,0.25],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"}"
+     }
     }
    }
   },
@@ -1674,7 +2108,9 @@
       }
      ],
      "str": "1 validation error for InverterProfileSettings\nnominal_power_w\n  Input should be greater than 0 [type=greater_than, input_value=-5.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
-     "json": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     "json": {
+      "ok": "[{\"type\":\"greater_than\",\"loc\":[\"nominal_power_w\"],\"msg\":\"Input should be greater than 0\",\"input\":-5.0,\"ctx\":{\"gt\":0.0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
     }
    }
   },
@@ -1699,7 +2135,9 @@
    },
    "result": {
     "ok": {
-     "repr": "InverterProfileSettings(schema_version='1.0', inverter_model='inv', nominal_power_w=None, max_ac_charge_power_w=None, ac_charge_limits_total_charge=False, dc_to_ac_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), ac_to_dc_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), power_derating=PowerDeratingCurve(description=None, temperature_degC=[45.0, 60.0], power_fraction=[1.0, 0.5]))",
+     "repr": {
+      "ok": "InverterProfileSettings(schema_version='1.0', inverter_model='inv', nominal_power_w=None, max_ac_charge_power_w=None, ac_charge_limits_total_charge=False, dc_to_ac_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), ac_to_dc_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), power_derating=PowerDeratingCurve(description=None, temperature_degC=[45.0, 60.0], power_fraction=[1.0, 0.5]))"
+     },
      "fields_set": ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model", "power_derating"],
      "value": [
       "model",
@@ -1776,56 +2214,112 @@
       null
      ],
      "dump": {
-      "schema_version": "1.0",
-      "inverter_model": "inv",
-      "nominal_power_w": null,
-      "max_ac_charge_power_w": null,
-      "ac_charge_limits_total_charge": false,
-      "dc_to_ac_efficiency": {
-       "description": null,
-       "load_fraction": [
-        "list",
-        {"$f64": "3fa999999999999a", "repr": "0.05"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
-        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
-       ]
-      },
-      "ac_to_dc_efficiency": {
-       "description": null,
-       "load_fraction": [
-        "list",
-        {"$f64": "3fa999999999999a", "repr": "0.05"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"},
-        {"$f64": "3ff0000000000000", "repr": "1.0"}
-       ],
-       "efficiency": [
-        "list",
-        {"$f64": "3feccccccccccccd", "repr": "0.9"},
-        {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
-        {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
-       ]
-      },
-      "power_derating": {
-       "description": null,
-       "temperature_degC": [
-        "list",
-        {"$f64": "4046800000000000", "repr": "45.0"},
-        {"$f64": "404e000000000000", "repr": "60.0"}
-       ],
-       "power_fraction": [
-        "list",
-        {"$f64": "3ff0000000000000", "repr": "1.0"},
-        {"$f64": "3fe0000000000000", "repr": "0.5"}
-       ]
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": {
+        "description": null,
+        "temperature_degC": [
+         "list",
+         {"$f64": "4046800000000000", "repr": "45.0"},
+         {"$f64": "404e000000000000", "repr": "60.0"}
+        ],
+        "power_fraction": [
+         "list",
+         {"$f64": "3ff0000000000000", "repr": "1.0"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"}
+        ]
+       }
       }
      },
-     "dump_json": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":{\"description\":null,\"temperature_degC\":[45.0,60.0],\"power_fraction\":[1.0,0.5]}}"
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": {
+        "description": null,
+        "temperature_degC": [
+         "list",
+         {"$f64": "4046800000000000", "repr": "45.0"},
+         {"$f64": "404e000000000000", "repr": "60.0"}
+        ],
+        "power_fraction": [
+         "list",
+         {"$f64": "3ff0000000000000", "repr": "1.0"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"}
+        ]
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":{\"description\":null,\"temperature_degC\":[45.0,60.0],\"power_fraction\":[1.0,0.5]}}"
+     }
     }
    }
   }
