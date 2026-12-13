@@ -18,10 +18,12 @@ time limit on the real clock.
 - ``device_search``: the space and settings of every setup with and without settings of its
   own; an objective of another problem, of an equal copy, a space of the wrong length.
 - ``first_changed_slot``: a random plan against copies changed in one array at one slot,
-  in appliance starts (also from and to -1 and between negative values), with NaN.
+  in appliance starts (also from and to -1 and between negative values), with NaN; the idle
+  plan of ``house`` against its copy; arrays of other shapes (numpy broadcasts or raises).
 - ``cheapest_valid``: totals with ties, NaN, ``-0.0`` and ``0.0``, descending runs with equal
-  stretches and up to 63 candidates (where Python's ``sorted`` keeps an order of its own for
-  NaN), more without NaN; ``checked`` lists the candidates in the order they were checked.
+  stretches, up to 400 candidates with NaN (where Python's ``sorted`` keeps an order of its
+  own: binary insertion below 64, the merges of timsort with galloping from 64 on) and
+  without; ``checked`` lists the candidates in the order they were checked.
 - ``order`` and ``pairs``: the devices of every setup in both orders and every thermal order,
   and every pair move.
 - ``solve``: every setup from scratch, also the variants ``heated~fixed``, ``heated~blocked``
@@ -400,6 +402,87 @@ def _structure_cases() -> list[Case]:
             if b.battery_grid_charge.size:
                 b.battery_grid_charge[0, -1] += 0.5
             changed.call(f"{problem}, negative starts and a late change", a, b)
+    house = Plan.idle(ss.problem("house"))
+    changed.call("house: the idle plan against its copy", house, house.copy())
+    # Arrays of other shapes, as a direct caller can pass them: numpy broadcasts them or
+    # raises, also where the flags of the width take the result in place.
+    small = Plan.idle(ss.problem("small"))
+    late = small.copy()
+    late.battery_grid_charge[0, 4] = 0.5
+    shaped: list[tuple[str, Plan, Plan]] = [
+        (
+            "an empty heat array of 7 columns",
+            replace(small, thermal_heat_w=np.zeros((0, 7))),
+            small,
+        ),
+        ("an empty heat array of 0 columns", replace(small, thermal_heat_w=np.zeros((0, 0))), late),
+        (
+            "a battery array of one column in the new plan",
+            late,
+            replace(small, battery_grid_charge=np.full((1, 1), 0.5)),
+        ),
+        (
+            "a battery array of two rows in the new plan",
+            small,
+            replace(late, battery_grid_charge=np.vstack([late.battery_grid_charge] * 2)),
+        ),
+        (
+            "a battery array of five columns in the new plan",
+            small,
+            replace(small, battery_grid_charge=np.zeros((1, 5))),
+        ),
+        (
+            "battery arrays of one dimension",
+            replace(small, battery_grid_charge=small.battery_grid_charge[0].copy()),
+            replace(late, battery_grid_charge=late.battery_grid_charge[0].copy()),
+        ),
+        (
+            "battery arrays of three dimensions",
+            replace(small, battery_grid_charge=small.battery_grid_charge[..., None].copy()),
+            replace(late, battery_grid_charge=late.battery_grid_charge[..., None].copy()),
+        ),
+        (
+            "no array of two dimensions",
+            replace(
+                small,
+                vehicle_charge=np.zeros(0),
+                thermal_heat_w=np.zeros(0),
+                **{
+                    name: getattr(small, name)[0].copy()
+                    for name in (
+                        "battery_grid_charge",
+                        "battery_discharge_limit",
+                        "battery_pv_charge",
+                        "battery_export",
+                    )
+                },
+            ),
+            small,
+        ),
+    ]
+    many = Plan.idle(ss.problem("many"))
+    starts = many.appliance_starts
+    moved = starts.copy()
+    moved[:, -1] = 3
+    shaped += [
+        (
+            "appliance starts of one column in the new plan",
+            replace(many, appliance_starts=moved),
+            replace(many, appliance_starts=moved[:, :1].copy()),
+        ),
+        (
+            "appliance starts of one more column in the new plan",
+            many,
+            replace(many, appliance_starts=np.hstack([starts, starts[:, :1]])),
+        ),
+        (
+            "appliance starts of one dimension in the old plan",
+            replace(many, appliance_starts=starts[0].copy()),
+            replace(many, appliance_starts=moved),
+        ),
+    ]
+    for label, old_plan, new_plan in shaped:
+        changed.call(f"small and many: {label}", old_plan, new_plan)
     cases.append(changed)
 
     cheapest = Case(
@@ -428,6 +511,22 @@ def _structure_cases() -> list[Case]:
     for tag, totals in lists:
         cheapest.call(f"{tag}, none valid", totals, [False] * len(totals))
         valid = [bool(flag) for flag in rng.random(len(totals)) < 0.3]
+        cheapest.call(f"{tag}, some valid", totals, valid)
+    # 64 candidates and more with NaN: the merges of CPython's timsort decide the order. A
+    # generator of their own keeps the draws of the lists above.
+    long_rng = np.random.default_rng(SEED + 64)
+    long_lists: list[tuple[str, list[float]]] = []
+    for size in (64, 65, 150, 400):
+        values = long_rng.integers(0, 6, size).astype(float)
+        values[long_rng.random(size) < 0.2] = NAN
+        long_lists.append((f"{size} with NaN", [float(value) for value in values]))
+    # Two long ascending runs merge with galloping; the NaN ends the first run.
+    runs = [float(value) for value in range(100)] + [NAN] + [float(v) for v in range(50, 150)]
+    long_lists.append(("two ascending runs around NaN", runs))
+    long_lists.append(("a descending run of 80 then NaN", [*map(float, range(80, 0, -1)), NAN]))
+    for tag, totals in long_lists:
+        cheapest.call(f"{tag}, none valid", totals, [False] * len(totals))
+        valid = [bool(flag) for flag in long_rng.random(len(totals)) < 0.3]
         cheapest.call(f"{tag}, some valid", totals, valid)
     cases.append(cheapest)
 

@@ -16,20 +16,16 @@ pub enum Error {
     Objective(eos_objective::Error),
     /// `RuntimeError` with its message.
     Runtime(String),
-    /// An input the port does not handle where the reference has a result (the text says
-    /// which); no exception of the reference.
-    Unported(String),
 }
 
 impl Error {
     /// Returns the name of the Python exception class, `None` for
-    /// [`eos_models::Error::Undefined`] and [`Error::Unported`].
+    /// [`eos_models::Error::Undefined`].
     #[must_use]
     pub fn python_type(&self) -> Option<&'static str> {
         match self {
             Self::Objective(error) => error.python_type(),
             Self::Runtime(_) => Some("RuntimeError"),
-            Self::Unported(_) => None,
         }
     }
 
@@ -48,6 +44,22 @@ impl Error {
         Self::index("tuple index out of range")
     }
 
+    /// Returns the `OverflowError` of a Python int from 2^63 on as an index of a numpy
+    /// array: "Python int too large to convert to C long", checked before the rank and the
+    /// range (measured on numpy 2.4.6).
+    pub(crate) fn numpy_index_size() -> Self {
+        eos_models::Error::Overflow("Python int too large to convert to C long".to_owned()).into()
+    }
+
+    /// Returns numpy's `IndexError` for a non-negative index outside an axis, or
+    /// [`Error::numpy_index_size`] for one from 2^63 on.
+    pub(crate) fn numpy_position(index: usize, axis: usize, size: usize) -> Self {
+        i64::try_from(index).map_or_else(
+            |_| Self::numpy_index_size(),
+            |index| Self::numpy_index(index, axis, size),
+        )
+    }
+
     /// Returns numpy's `IndexError` for an index outside an axis of an array.
     pub(crate) fn numpy_index(index: i64, axis: usize, size: usize) -> Self {
         Self::index(format!(
@@ -61,7 +73,6 @@ impl fmt::Display for Error {
         match self {
             Self::Objective(error) => error.fmt(f),
             Self::Runtime(message) => f.write_str(message),
-            Self::Unported(what) => write!(f, "not ported: {what}"),
         }
     }
 }

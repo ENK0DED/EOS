@@ -1,0 +1,242 @@
+//! numpy's broadcasting of two operands, for the plain numpy code of the reference.
+//!
+//! An elementwise operation of numpy (`a != b`, `a - b`, `out |= b`) aligns the shapes of
+//! its operands from the last axis: two lengths fit if they are equal or one is 1, and a
+//! missing axis counts as 1. Shapes that do not fit raise numpy's `ValueError`, whose text
+//! writes each shape without blanks (`(2,3)`, `(7,)`, `()`), measured on numpy 2.4.6:
+//!
+//! - `operands could not be broadcast together with shapes (2,3) (2,4) ` for two operands,
+//!   with a blank at the end;
+//! - `operands could not be broadcast together with shapes (7,) (6,) (7,) ` for `out |= b`
+//!   (the output is the first and the last operand);
+//! - `non-broadcastable output operand with shape (7,) doesn't match the broadcast shape
+//!   (2,7)` for `out |= b` where both fit, but not into `out`.
+
+use eos_numeric::NdArray;
+
+use crate::error::Error;
+
+/// Returns a shape as numpy's broadcast errors write it.
+pub(crate) fn shape_text(shape: &[usize]) -> String {
+    match shape {
+        [] => "()".to_owned(),
+        [length] => format!("({length},)"),
+        _ => {
+            let lengths: Vec<String> = shape.iter().map(ToString::to_string).collect();
+            format!("({})", lengths.join(","))
+        }
+    }
+}
+
+/// Returns the broadcast shape of two shapes, `None` if they do not fit.
+fn fit(a: &[usize], b: &[usize]) -> Option<Vec<usize>> {
+    let rank = a.len().max(b.len());
+    let length = |shape: &[usize], axis: usize| -> usize {
+        (axis + shape.len())
+            .checked_sub(rank)
+            .map_or(1, |position| shape[position])
+    };
+    (0..rank)
+        .map(|axis| match (length(a, axis), length(b, axis)) {
+            (x, y) if x == y => Some(x),
+            (1, y) => Some(y),
+            (x, 1) => Some(x),
+            _ => None,
+        })
+        .collect()
+}
+
+/// Returns the shape of an elementwise operation of two operands.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for shapes that do not fit.
+pub(crate) fn shape(a: &[usize], b: &[usize]) -> Result<Vec<usize>, Error> {
+    fit(a, b).ok_or_else(|| {
+        Error::value(format!(
+            "operands could not be broadcast together with shapes {} {} ",
+            shape_text(a),
+            shape_text(b)
+        ))
+    })
+}
+
+/// Checks the shapes of `out op= b` (`out` is written in place).
+///
+/// # Errors
+///
+/// numpy's `ValueError` for shapes that do not fit, or whose broadcast shape is not that
+/// of `out`.
+pub(crate) fn in_place(out: &[usize], b: &[usize]) -> Result<(), Error> {
+    let Some(joint) = fit(out, b) else {
+        return Err(Error::value(format!(
+            "operands could not be broadcast together with shapes {} {} {} ",
+            shape_text(out),
+            shape_text(b),
+            shape_text(out)
+        )));
+    };
+    if joint == out {
+        Ok(())
+    } else {
+        Err(Error::value(format!(
+            "non-broadcastable output operand with shape {} doesn't match the broadcast shape {}",
+            shape_text(out),
+            shape_text(&joint)
+        )))
+    }
+}
+
+/// Returns the flat position (C order) in an operand of `shape` of the element at
+/// `position` of the broadcast shape (`position` has an index per axis of that shape).
+pub(crate) fn offset(position: &[usize], shape: &[usize]) -> usize {
+    let skipped = position.len() - shape.len();
+    shape
+        .iter()
+        .zip(&position[skipped..])
+        .fold(0, |offset, (&length, &index)| {
+            offset * length + if length == 1 { 0 } else { index }
+        })
+}
+
+/// Returns every position of a shape in C order.
+pub(crate) fn positions(shape: &[usize]) -> impl Iterator<Item = Vec<usize>> + '_ {
+    let count: usize = shape.iter().product();
+    (0..count).map(move |mut flat| {
+        let mut position = vec![0; shape.len()];
+        for (index, &length) in position.iter_mut().zip(shape).rev() {
+            *index = flat % length;
+            flat /= length;
+        }
+        position
+    })
+}
+
+/// Returns `f(a, b)` elementwise over the broadcast shape of two operands, with the shape.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for shapes that do not fit.
+pub(crate) fn map<T: Copy, U: Copy, R>(
+    a: (&[usize], &[T]),
+    b: (&[usize], &[U]),
+    f: impl Fn(T, U) -> R,
+) -> Result<(Vec<usize>, Vec<R>), Error> {
+    let joint = shape(a.0, b.0)?;
+    let values = positions(&joint)
+        .map(|position| f(a.1[offset(&position, a.0)], b.1[offset(&position, b.0)]))
+        .collect();
+    Ok((joint, values))
+}
+
+/// Returns numpy's `IndexError` for more indices than an array has dimensions.
+pub(crate) fn too_many_indices(rank: usize, indexed: usize) -> Error {
+    Error::index(format!(
+        "too many indices for array: array is {rank}-dimensional, but {indexed} were indexed"
+    ))
+}
+
+/// Returns `array[index]` of numpy for writing, see [`item`].
+///
+/// # Errors
+///
+/// What [`item`] returns.
+pub(crate) fn item_mut<T>(
+    array: &mut NdArray<T>,
+    index: usize,
+) -> Result<(Vec<usize>, &mut [T]), Error> {
+    let width = item_width(array.shape(), index)?;
+    let shape = array.shape()[1..].to_vec();
+    Ok((
+        shape,
+        &mut array.as_mut_slice()[index * width..(index + 1) * width],
+    ))
+}
+
+/// Checks `array[index]` of an array of `shape` and returns the number of elements of
+/// the sub-array.
+fn item_width(shape: &[usize], index: usize) -> Result<usize, Error> {
+    if i64::try_from(index).is_err() {
+        return Err(Error::numpy_index_size());
+    }
+    let Some((&rows, rest)) = shape.split_first() else {
+        return Err(too_many_indices(0, 1));
+    };
+    if index >= rows {
+        return Err(Error::numpy_position(index, 0, rows));
+    }
+    // The array holds `rows` sub-arrays, so their size fits.
+    Ok(rest.iter().product())
+}
+
+/// Writes `target[...] = value` of numpy: the value is broadcast to the shape of the
+/// target.
+///
+/// # Errors
+///
+/// numpy's `ValueError` "could not broadcast input array from shape ... into shape ..."
+/// for a value that does not broadcast to the shape of the target; the shape of the
+/// value without the dropped leading axes, as numpy 2.4.6 writes it.
+pub(crate) fn assign<T: Copy>(
+    target: (&[usize], &mut [T]),
+    value: (&[usize], &[T]),
+) -> Result<(), Error> {
+    let (shape, elements) = target;
+    let mut own = value.0;
+    // Leading axes of length 1 beyond the dimensions of the target are dropped.
+    while own.len() > shape.len() && own[0] == 1 {
+        own = &own[1..];
+    }
+    if fit(shape, own).as_deref() != Some(shape) {
+        return Err(Error::value(format!(
+            "could not broadcast input array from shape {} into shape {}",
+            shape_text(own),
+            shape_text(shape)
+        )));
+    }
+    if own == shape {
+        elements.copy_from_slice(value.1);
+    } else {
+        for (element, position) in elements.iter_mut().zip(positions(shape)) {
+            *element = value.1[offset(&position, own)];
+        }
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn shapes_fit_from_the_last_axis() {
+        assert_eq!(shape(&[2, 3], &[3]), Ok(vec![2, 3]));
+        assert_eq!(shape(&[2, 1], &[1, 4]), Ok(vec![2, 4]));
+        assert_eq!(shape(&[], &[5]), Ok(vec![5]));
+        assert_eq!(
+            shape(&[2, 3], &[2, 4]).map_err(|error| error.to_string()),
+            Err("operands could not be broadcast together with shapes (2,3) (2,4) ".to_owned())
+        );
+        assert_eq!(
+            in_place(&[7], &[6]).map_err(|error| error.to_string()),
+            Err("operands could not be broadcast together with shapes (7,) (6,) (7,) ".to_owned())
+        );
+        assert_eq!(
+            in_place(&[7], &[2, 7]).map_err(|error| error.to_string()),
+            Err(
+                "non-broadcastable output operand with shape (7,) doesn't match the broadcast \
+                 shape (2,7)"
+                    .to_owned()
+            )
+        );
+        assert_eq!(in_place(&[7], &[1]), Ok(()));
+        assert_eq!(in_place(&[7], &[]), Ok(()));
+    }
+
+    #[test]
+    fn an_axis_of_one_repeats_its_element() {
+        let (joint, values) = map((&[2, 1], &[1, 2]), (&[3], &[10, 20, 30]), |a, b| a + b).unwrap();
+        assert_eq!(joint, vec![2, 3]);
+        assert_eq!(values, vec![11, 21, 31, 12, 22, 32]);
+    }
+}

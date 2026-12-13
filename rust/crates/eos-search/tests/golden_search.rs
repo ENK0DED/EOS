@@ -218,16 +218,15 @@ fn orders_and_pairs_match_python() -> Result<(), Error> {
     replay("search/search/pairs", |call, report| {
         let problem = search.problem_of(call)?;
         let settings = settings_of(&search, call)?;
-        let actual = pair_moves(problem, &settings.pair_moves).map(|pairs| {
-            Value::list(pairs.iter().map(|(kind, first, second)| {
-                Value::list([
-                    Value::from(kind.as_str()),
-                    device_value(first),
-                    device_value(second),
-                ])
-            }))
-        });
-        report.add(compare_outcome(call, actual));
+        let pairs = pair_moves(problem, &settings.pair_moves);
+        let actual = Value::list(pairs.iter().map(|(kind, first, second)| {
+            Value::list([
+                Value::from(kind.as_str()),
+                device_value(first),
+                device_value(second),
+            ])
+        }));
+        report.add(call.compare_result(actual));
         Ok(())
     })
 }

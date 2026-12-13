@@ -93,7 +93,17 @@
   "s50": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "ZmZmZmZm5j8="}},
   "s51": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}},
   "s52": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA+H8="}},
-  "s53": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA9D8="}}
+  "s53": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA9D8="}},
+  "s54": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYBgFAwkAAYAAAQ=="}},
+  "s55": {"$nd": {"dtype": "<f8", "shape": [1, 48], "zlib": "eNpjYACBD/YMo/SA0AAihjjR"}},
+  "s56": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s57": {"$nd": {"dtype": "<f8", "shape": [1, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+  "s58": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s59": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s60": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYBgFo2AUjIKBAQAEgAAB"}},
+  "s61": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMo/QoPUqP0nSmAR6SqnE="}},
+  "s62": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYBgFo2DkAgADAAAB"}},
+  "s63": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "//////////8DAAAAAAAAAP//////////AwAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -2663,6 +2673,556 @@
     }
    },
    "result": 0
+  },
+  {
+   "label": "house: the idle plan against its copy",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "appliance_starts": {"$shared": "s30"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s54"},
+     "battery_discharge_limit": {"$shared": "s55"},
+     "battery_pv_charge": {"$shared": "s55"},
+     "battery_export": {"$shared": "s54"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}},
+     "appliance_starts": {"$shared": "s30"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "result": null
+  },
+  {
+   "label": "small and many: an empty heat array of 7 columns",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 7], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (7,) (6,) (7,) "
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "appliance_starts"],
+       ["args", "new", "appliance_starts"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: an empty heat array of 0 columns",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 0], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s57"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": 4
+  },
+  {
+   "label": "small and many: a battery array of one column in the new plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s57"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA4D8="}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": 0
+  },
+  {
+   "label": "small and many: a battery array of two rows in the new plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [2, 6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": 4
+  },
+  {
+   "label": "small and many: a battery array of five columns in the new plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [1, 5], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (1,6) (1,5) "
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "appliance_starts"],
+       ["args", "new", "appliance_starts"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: battery arrays of one dimension",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [6], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "result": 0
+  },
+  {
+   "label": "small and many: battery arrays of three dimensions",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [1, 6, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$nd": {"dtype": "<f8", "shape": [1, 6, 1], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADgPwAAAAAAAAAA"}},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "non-broadcastable output operand with shape (6,) doesn't match the broadcast shape (6,6)"
+   }
+  },
+  {
+   "label": "small and many: no array of two dimensions",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s58"},
+     "battery_discharge_limit": {"$shared": "s59"},
+     "battery_pv_charge": {"$shared": "s59"},
+     "battery_export": {"$shared": "s58"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s56"},
+     "battery_discharge_limit": {"$shared": "s44"},
+     "battery_pv_charge": {"$shared": "s44"},
+     "battery_export": {"$shared": "s56"},
+     "vehicle_charge": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [0, 1], "b64": ""}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 6], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "max() iterable argument is empty"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "appliance_starts"],
+       ["args", "new", "appliance_starts"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: appliance starts of one column in the new plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s63"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 1], "b64": "/////////////////////w=="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "index 1 is out of bounds for axis 1 with size 1"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: appliance starts of one more column in the new plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 2], "b64": "//////////////////////////////////////////8="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2, 3], "b64": "////////////////////////////////////////////////////////////////"}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,2) (2,3) "
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "label": "small and many: appliance starts of one dimension in the old plan",
+   "args": {
+    "old": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "/////////////////////w=="}},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    },
+    "new": {
+     "battery_grid_charge": {"$shared": "s60"},
+     "battery_discharge_limit": {"$shared": "s61"},
+     "battery_pv_charge": {"$shared": "s61"},
+     "battery_export": {"$shared": "s60"},
+     "vehicle_charge": {"$shared": "s62"},
+     "appliance_starts": {"$shared": "s63"},
+     "thermal_heat_w": {"$nd": {"dtype": "<f8", "shape": [0, 48], "b64": ""}}
+    }
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "too many indices for array: array is 1-dimensional, but 2 were indexed"
+   },
+   "aliases": {
+    "before": [
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_grid_charge"],
+       ["args", "new", "battery_grid_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_discharge_limit"],
+       ["args", "new", "battery_discharge_limit"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_pv_charge"],
+       ["args", "new", "battery_pv_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "battery_export"],
+       ["args", "new", "battery_export"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "vehicle_charge"],
+       ["args", "new", "vehicle_charge"]
+      ]
+     },
+     {
+      "kind": "same",
+      "paths": [
+       ["args", "old", "thermal_heat_w"],
+       ["args", "new", "thermal_heat_w"]
+      ]
+     }
+    ]
+   }
   }
  ]
 }

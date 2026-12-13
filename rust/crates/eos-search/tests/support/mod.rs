@@ -49,7 +49,6 @@ pub fn compare_error(call: &Call, error: &eos_search::Error) -> Result<(), Misma
     match error {
         eos_search::Error::Objective(error) => objective::compare_error(call, error),
         eos_search::Error::Runtime(_) => call.compare_raised(error),
-        eos_search::Error::Unported(what) => panic!("{}: not ported: {what}", call.place()),
     }
 }
 

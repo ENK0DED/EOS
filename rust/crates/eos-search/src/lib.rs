@@ -8,11 +8,13 @@
 
 pub mod actions;
 pub mod appliances;
+mod broadcast;
 pub mod checks;
 pub mod dpkernel;
 pub mod error;
 pub mod heatplan;
 pub mod moves;
+pub mod pysort;
 pub mod search;
 pub mod settings;
 pub mod warmstart;

@@ -20,9 +20,11 @@ use eos_objective::objective::{Objective, ObjectiveBreakdown};
 
 use crate::actions::{drop_cut_charge, import_headroom, normalize_discharge, release_reserve};
 use crate::appliances;
+use crate::broadcast;
 use crate::checks::{Violation, check_plan, repair_plan};
 use crate::error::{Error, tuple_item};
 use crate::moves::MoveContext;
+use crate::pysort;
 use crate::settings::{SearchSettings, SearchSpace};
 use crate::warmstart::{empty_plan, secure_full_charge, thermal_rule_heat, vehicle_rule_plan};
 
@@ -246,14 +248,19 @@ fn count(table: &mut Tally<u64>, kind: &str) {
 
 /// Returns the first slot in which two plans differ, `None` if they are equal.
 ///
-/// Port of `search.py:_first_changed_slot`. A start slot of an appliance counts where it
-/// is not negative; an appliance row that differs only in negative values gives slot 0
-/// if nothing else differs.
+/// Port of `search.py:_first_changed_slot`, with numpy's broadcasting: the width is the
+/// largest of the battery, vehicle and heat arrays of two dimensions of `old`; each
+/// non-empty array of `old` is compared with that of `new` (`!=`, broadcast), reduced over
+/// its first axis (`np.any(axis=0)`) and joined into the flags of the width in place
+/// (`|=`). A start slot of an appliance counts where it is not negative; an appliance row
+/// that differs only in negative values gives slot 0 if nothing else differs.
 ///
 /// # Errors
 ///
-/// [`Error::Unported`] for plans of different shapes (numpy would broadcast or raise),
-/// and for a plan without a 2-D battery, vehicle or heat array (`max()` of nothing).
+/// `ValueError("max() iterable argument is empty")` without an array of two dimensions;
+/// numpy's `ValueError` for arrays whose shapes do not broadcast, also into the flags of
+/// the width; numpy's `IndexError` where the starts of `new` broadcast those of `old` to
+/// more positions or axes than `old` has.
 pub fn first_changed_slot(old: &Plan, new: &Plan) -> Result<Option<usize>, Error> {
     let width = [
         &old.battery_grid_charge,
@@ -264,7 +271,7 @@ pub fn first_changed_slot(old: &Plan, new: &Plan) -> Result<Option<usize>, Error
     .filter(|array| array.shape().len() == 2)
     .map(|array| array.shape()[1])
     .max()
-    .ok_or_else(|| Error::Unported("a plan without a 2-D array".to_owned()))?;
+    .ok_or_else(|| Error::value("max() iterable argument is empty"))?;
     let mut changed = vec![false; width];
     let pairs = [
         (&old.battery_grid_charge, &new.battery_grid_charge),
@@ -278,35 +285,42 @@ pub fn first_changed_slot(old: &Plan, new: &Plan) -> Result<Option<usize>, Error
         if before.is_empty() {
             continue;
         }
-        if before.shape() != after.shape() || before.shape().len() != 2 {
-            return Err(Error::Unported("plans of different shapes".to_owned()));
-        }
-        if before.shape()[1] != width {
-            return Err(Error::Unported(
-                "plan arrays of different widths".to_owned(),
-            ));
-        }
-        for (row_before, row_after) in before
-            .as_slice()
-            .chunks(width)
-            .zip(after.as_slice().chunks(width))
-        {
-            for (slot, (a, b)) in row_before.iter().zip(row_after).enumerate() {
-                #[allow(clippy::float_cmp, reason = "numpy's != of the plans")]
-                let differs = a != b;
-                changed[slot] |= differs;
+        #[allow(clippy::float_cmp, reason = "numpy's != of the plans")]
+        let (shape, differs) = broadcast::map(
+            (before.shape(), before.as_slice()),
+            (after.shape(), after.as_slice()),
+            |a, b| a != b,
+        )?;
+        // np.any(..., axis=0); of a single value the value itself.
+        let (reduced, any) = match shape.split_first() {
+            None => (Vec::new(), differs),
+            Some((&rows, rest)) => {
+                let columns: usize = rest.iter().product();
+                let any = (0..columns)
+                    .map(|column| (0..rows).any(|row| differs[row * columns + column]))
+                    .collect();
+                (rest.to_vec(), any)
             }
+        };
+        broadcast::in_place(&[width], &reduced)?;
+        for (slot, flag) in changed.iter_mut().enumerate() {
+            *flag |= any[broadcast::offset(&[slot], &reduced)];
         }
     }
     let mut first = changed.iter().position(|&flag| flag);
     let (old_starts, new_starts) = (&old.appliance_starts, &new.appliance_starts);
-    if old_starts.shape() != new_starts.shape() {
-        return Err(Error::Unported("plans of different shapes".to_owned()));
-    }
-    for (&a, &b) in old_starts.as_slice().iter().zip(new_starts.as_slice()) {
-        if a == b {
-            continue;
-        }
+    let (shape, differs) = broadcast::map(
+        (old_starts.shape(), old_starts.as_slice()),
+        (new_starts.shape(), new_starts.as_slice()),
+        |a, b| a != b,
+    )?;
+    for (position, _) in broadcast::positions(&shape)
+        .zip(differs)
+        .filter(|&(_, differs)| differs)
+    {
+        // `old[tuple(row)]`, then `new[tuple(row)]`, as numpy indexes them.
+        let a = start_at(old_starts, &position)?;
+        let b = start_at(new_starts, &position)?;
         let lowest = [a, b].into_iter().filter(|&start| start >= 0).min();
         if let Some(lowest) = lowest {
             let lowest = usize::try_from(lowest).expect("not negative");
@@ -318,96 +332,32 @@ pub fn first_changed_slot(old: &Plan, new: &Plan) -> Result<Option<usize>, Error
     Ok(first)
 }
 
-/// Sorts `items` as CPython 3.13's `list.sort` does for fewer than 64 items, with `lt`
-/// as `<`: the first run (a descending one reversed, its equal stretches kept in order),
-/// then binary insertion. With a strict weak order this is a stable sort; it also
-/// reproduces the order for keys `<` does not order (NaN).
+/// Returns `starts[tuple(position)]` of numpy: an index per axis of the position.
 ///
 /// # Errors
 ///
-/// [`Error::Unported`] for 64 items or more where `ordered` is false (the merges of
-/// timsort are not ported; with an order every stable sort gives the same result).
-pub fn python_sort<T>(
-    items: &mut [T],
-    ordered: bool,
-    lt: impl Fn(&T, &T) -> bool,
-) -> Result<(), Error> {
-    let n = items.len();
-    if n < 2 {
-        return Ok(());
+/// numpy's `IndexError` for more indices than axes, or an index beyond its axis.
+fn start_at(starts: &NdArray<i64>, position: &[usize]) -> Result<i64, Error> {
+    let shape = starts.shape();
+    if position.len() > shape.len() {
+        return Err(Error::index(format!(
+            "too many indices for array: array is {}-dimensional, but {} were indexed",
+            shape.len(),
+            position.len()
+        )));
     }
-    if n >= 64 {
-        if !ordered {
-            return Err(Error::Unported(
-                "the merges of timsort for keys without an order".to_owned(),
+    let mut flat = 0;
+    for (axis, (&index, &length)) in position.iter().zip(shape).enumerate() {
+        if index >= length {
+            return Err(Error::numpy_index(
+                i64::try_from(index).unwrap_or(i64::MAX),
+                axis,
+                length,
             ));
         }
-        items.sort_by(|a, b| {
-            if lt(a, b) {
-                std::cmp::Ordering::Less
-            } else if lt(b, a) {
-                std::cmp::Ordering::Greater
-            } else {
-                std::cmp::Ordering::Equal
-            }
-        });
-        return Ok(());
+        flat = flat * length + index;
     }
-    // count_run
-    let mut k = 1;
-    while k < n && !lt(&items[k], &items[k - 1]) {
-        k += 1;
-    }
-    if k < n {
-        let mut descending = true;
-        if k > 1 {
-            if lt(&items[0], &items[k - 1]) {
-                descending = false;
-            } else {
-                items[..k].reverse();
-            }
-        }
-        if descending {
-            k += 1;
-            let mut equal = 0;
-            while k < n {
-                if lt(&items[k], &items[k - 1]) {
-                    if equal > 0 {
-                        equal += 1;
-                        items[k - equal..k].reverse();
-                        equal = 0;
-                    }
-                } else if lt(&items[k - 1], &items[k]) {
-                    break;
-                } else {
-                    equal += 1;
-                }
-                k += 1;
-            }
-            if equal > 0 {
-                equal += 1;
-                items[k - equal..k].reverse();
-            }
-            items[..k].reverse();
-            while k < n && !lt(&items[k], &items[k - 1]) {
-                k += 1;
-            }
-        }
-    }
-    // binarysort
-    for ok in k..n {
-        let (mut left, mut right) = (0, ok);
-        while left < right {
-            let middle = (left + right) >> 1;
-            if lt(&items[ok], &items[middle]) {
-                right = middle;
-            } else {
-                left = middle + 1;
-            }
-        }
-        items[left..=ok].rotate_right(1);
-    }
-    Ok(())
+    Ok(starts.as_slice()[flat])
 }
 
 /// Returns `(a0, a1) < (b0, b1)` for Python tuples of a float and an index.
@@ -416,17 +366,17 @@ fn tuple_less(a: (f64, usize), b: (f64, usize)) -> bool {
     if a.0 == b.0 { a.1 < b.1 } else { a.0 < b.0 }
 }
 
-/// Returns the batteries by size, largest first (`(-capacity_wh, index)`, sorted).
-fn batteries_by_size(problem: &PlanningProblem) -> Result<Vec<usize>, Error> {
+/// Returns the batteries by size, largest first (`(-capacity_wh, index)`, sorted with
+/// CPython's `list.sort`, which orders NaN capacities as its comparisons leave them).
+fn batteries_by_size(problem: &PlanningProblem) -> Vec<usize> {
     let mut keys: Vec<(f64, usize)> = problem
         .batteries
         .iter()
         .enumerate()
         .map(|(index, unit)| (-unit.capacity_wh, index))
         .collect();
-    let ordered = keys.iter().all(|key| !key.0.is_nan());
-    python_sort(&mut keys, ordered, |a, b| tuple_less(*a, *b))?;
-    Ok(keys.into_iter().map(|(_, index)| index).collect())
+    pysort::sort(&mut keys, tuple_less);
+    keys.into_iter().map(|(_, index)| index).collect()
 }
 
 /// The result of the search of one start: `search.py:_Outcome`.
@@ -533,8 +483,7 @@ impl<'a> DeviceSearch<'a> {
     /// # Errors
     ///
     /// Those of the parts: [`repair_plan`], the start plans, the moves, the simulation,
-    /// the objective and [`check_plan`]; [`Error::Unported`] for more than 63 outcomes
-    /// with a NaN objective.
+    /// the objective and [`check_plan`].
     pub fn solve_with_clock(
         &self,
         start: Option<&Plan>,
@@ -1183,14 +1132,10 @@ impl Run<'_, '_> {
         plans.push(self.plan.clone());
         for row in rows {
             let mut candidate = self.plan.clone();
+            // `candidate.appliance_starts[index, :cycles] = row`
             let take = cycles.min(width);
-            if row.len() != take {
-                return Err(Error::Unported(
-                    "start rows of another length than the cycles".to_owned(),
-                ));
-            }
-            candidate.appliance_starts.as_mut_slice()[index * width..index * width + take]
-                .copy_from_slice(row);
+            let (_, starts) = broadcast::item_mut(&mut candidate.appliance_starts, index)?;
+            broadcast::assign((&[take], &mut starts[..take]), (&[row.len()], row))?;
             plans.push(candidate);
         }
         let guard_clock = self.now();
@@ -1265,7 +1210,7 @@ impl Run<'_, '_> {
 
     fn pair_pass(&mut self, only: Option<&HashSet<DeviceRef>>) -> Result<bool, Error> {
         let mut changed = false;
-        for (kind, first, second) in pair_moves(self.problem, &self.settings.pair_moves)? {
+        for (kind, first, second) in pair_moves(self.problem, &self.settings.pair_moves) {
             if let Some(only) = only
                 && !only.contains(&first)
                 && !only.contains(&second)
@@ -1353,12 +1298,12 @@ impl Run<'_, '_> {
 /// Returns the position of the cheapest total whose candidate passes the check, and
 /// whether one does; else the cheapest (`DeviceSearch._cheapest_valid`).
 ///
-/// The totals are sorted as Python's `sorted` sorts them ([`python_sort`]); `passes` is
-/// asked in that order until one passes.
+/// The totals are sorted as Python's `sorted` sorts them ([`pysort::sort`], also with NaN);
+/// `passes` is asked in that order until one passes.
 ///
 /// # Errors
 ///
-/// Those of `passes`, and [`Error::Unported`] for 64 totals or more with a NaN.
+/// Those of `passes`.
 ///
 /// # Panics
 ///
@@ -1368,8 +1313,7 @@ pub fn cheapest(
     mut passes: impl FnMut(usize) -> Result<bool, Error>,
 ) -> Result<(usize, bool), Error> {
     let mut ordered: Vec<usize> = (0..totals.len()).collect();
-    let sortable = totals.iter().all(|total| !total.is_nan());
-    python_sort(&mut ordered, sortable, |&a, &b| totals[a] < totals[b])?;
+    pysort::sort(&mut ordered, |a, b| totals[a] < totals[b]);
     for &position in &ordered {
         if passes(position)? {
             return Ok((position, true));
@@ -1387,8 +1331,7 @@ pub fn cheapest(
 ///
 /// # Errors
 ///
-/// Those of [`PlanningProblem::kernel_arrays`]; [`Error::Unported`] for 64 batteries or
-/// more with a NaN capacity.
+/// Those of [`PlanningProblem::kernel_arrays`].
 pub fn device_order(
     problem: &PlanningProblem,
     settings: &SearchSettings,
@@ -1412,7 +1355,7 @@ pub fn device_order(
         .into_iter()
         .map(|(_, vehicle)| DeviceRef::new("vehicle", vehicle))
         .collect();
-    let sizes: Vec<DeviceRef> = batteries_by_size(problem)?
+    let sizes: Vec<DeviceRef> = batteries_by_size(problem)
         .into_iter()
         .map(|battery| DeviceRef::new("battery", battery))
         .collect();
@@ -1445,19 +1388,16 @@ pub fn device_order(
 /// Port of `search.py:DeviceSearch._pairs`: `ee` every two vehicles, `eb` every vehicle
 /// with every battery, `bb` every two batteries (by size, as in [`device_order`]), in this
 /// order of the kinds whatever their order in `kinds`.
-///
-/// # Errors
-///
-/// [`Error::Unported`] for 64 batteries or more with a NaN capacity.
+#[must_use]
 pub fn pair_moves(
     problem: &PlanningProblem,
     kinds: &[String],
-) -> Result<Vec<(String, DeviceRef, DeviceRef)>, Error> {
+) -> Vec<(String, DeviceRef, DeviceRef)> {
     let has = |kind: &str| kinds.iter().any(|name| name == kind);
     let vehicles: Vec<DeviceRef> = (0..problem.vehicles.len())
         .map(|vehicle| DeviceRef::new("vehicle", vehicle))
         .collect();
-    let batteries: Vec<DeviceRef> = batteries_by_size(problem)?
+    let batteries: Vec<DeviceRef> = batteries_by_size(problem)
         .into_iter()
         .map(|battery| DeviceRef::new("battery", battery))
         .collect();
@@ -1482,7 +1422,7 @@ pub fn pair_moves(
     if has("bb") {
         combinations(&batteries, "bb", &mut pairs);
     }
-    Ok(pairs)
+    pairs
 }
 
 /// `np.argmin` of floats: the first NaN, else the first minimum.
