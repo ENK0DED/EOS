@@ -1,0 +1,299 @@
+//! `server/rest/presence.py` and the live data bindings of `prediction/presence.py`.
+
+use std::{
+    cell::{Cell, OnceCell, RefCell},
+    collections::BTreeMap,
+    os::unix::ffi::OsStrExt,
+    sync::{Arc, Mutex},
+};
+
+use eos_commonsettings::runtime;
+use eos_config::{base::attr, config::ConfigEos};
+use eos_core::pathlib::{Fs, PyPath};
+use eos_coremodel::pydantic::{model_dump, uuid4};
+use eos_data::{DataError, Result as DataResult, timestamp::datetime_utc};
+use eos_http::{
+    params::Arguments,
+    problem::{EosProblem, Raised},
+};
+use eos_numeric::PyException;
+use eos_prediction::{Prediction, Update};
+use eos_pydantic::value::{Dict, Value};
+use eos_pydantic_time::objects::as_datetime;
+use eos_thermal::{
+    Error,
+    presencehistory::{
+        HistoryReader, PROVIDER_ID, PresenceHistory, PresenceHistoryInputs, PresenceSettings,
+    },
+    thermalabsences::{AbsenceStore, StoreIo},
+};
+use eos_time::{
+    context::now_us,
+    datetime::{DateTime, convert},
+    tz::{Tz, timezone},
+};
+use sha2::{Digest, Sha256};
+
+use crate::{State, argument, dump, text};
+
+fn data_error(e: Error) -> DataError {
+    DataError::new(e.class_name(), e.to_string())
+}
+
+fn unexpected(e: Error) -> Raised {
+    Raised::other(e.class_name(), &e.to_string())
+}
+
+fn invalid(e: Error) -> Raised {
+    match e {
+        Error::Value(_) | Error::Validation(_) => {
+            EosProblem::new(422, "Invalid absence", &e.to_string()).into()
+        }
+        _ => unexpected(e),
+    }
+}
+
+fn store_io(config: &ConfigEos) -> StoreIo {
+    let log = config.scoped(|| runtime::current().log.clone());
+    StoreIo {
+        uuid4: Box::new(|| {
+            u128::from_str_radix(&uuid4().replace('-', ""), 16)
+                .unwrap_or_default()
+                .to_be_bytes()
+        }),
+        log_error: Box::new(move |message| log.log("ERROR", message)),
+    }
+}
+
+fn fixture_io(config: &ConfigEos) -> StoreIo {
+    let mut counter = 0u64;
+    StoreIo {
+        uuid4: Box::new(move || {
+            counter = counter.wrapping_add(1);
+            let digest = Sha256::digest(format!("eos-parity/absence/{counter}"));
+            let mut id = [0; 16];
+            id.copy_from_slice(&digest[..16]);
+            id[6] = (id[6] & 15) | 64;
+            id[8] = (id[8] & 63) | 128;
+            id
+        }),
+        ..store_io(config)
+    }
+}
+
+/// Inputs are rebuilt on every update. PresenceHistory itself retains the folder,
+/// zone and history length from the first call to absence_store.
+struct Settings {
+    presence: PresenceSettings,
+    zone: Value,
+    fs: Fs,
+    folder: PyPath,
+}
+
+impl Settings {
+    fn new(config: &ConfigEos) -> DataResult<Self> {
+        let section = config
+            .section("presence")
+            .ok_or_else(|| DataError::value("Missing presence settings"))?;
+        let data = model_dump(section, &Default::default()).map_err(DataError::from_core)?;
+        let folder = config
+            .get_nested_value("general/data_folder_path")
+            .map_err(DataError::from_model)?;
+        Ok(Self {
+            presence: PresenceSettings::validate(&data).map_err(data_error)?,
+            zone: config
+                .get_nested_value("general/timezone")
+                .map_err(DataError::from_model)?,
+            fs: Fs::new(config.cwd()),
+            folder: PyPath::new(config.cwd().join(folder.str()).as_os_str().as_bytes()),
+        })
+    }
+
+    fn inputs<'a>(
+        &'a self,
+        start: &'a DateTime,
+        hours: Option<i64>,
+        samples: &'a HistoryReader<'a>,
+        io: &'a dyn Fn() -> StoreIo,
+    ) -> PresenceHistoryInputs<'a> {
+        PresenceHistoryInputs {
+            settings: &self.presence,
+            timezone: self.zone.as_str_like(),
+            ems_start_datetime: start,
+            hours: hours.map(|v| v as f64),
+            get_samples: samples,
+            fs: &self.fs,
+            data_folder: &self.folder,
+            store_io: io,
+        }
+    }
+}
+
+fn open<'a>(
+    config: &ConfigEos,
+    history: &'a mut PresenceHistory,
+    io: &dyn Fn() -> StoreIo,
+) -> DataResult<&'a AbsenceStore> {
+    if history.opened_store().is_none() {
+        let settings = Settings::new(config)?;
+        let now = datetime_utc(now_us())?;
+        history
+            .absence_store(&settings.inputs(&now, None, &|_, _, _| Ok(&[]), io))
+            .map_err(data_error)?;
+    }
+    history
+        .opened_store()
+        .ok_or_else(|| DataError::runtime("Missing absence store"))
+}
+
+/// In the offline replay worker only, open the store with the per-process UUID
+/// sequence specified by parity/rest/harness.py before any other consumer opens it.
+pub fn open_fixture_store(config: &ConfigEos, history: &Mutex<PresenceHistory>) -> DataResult<()> {
+    let mut history = history
+        .lock()
+        .map_err(|_| DataError::runtime("Presence history unavailable"))?;
+    open(config, &mut history, &|| fixture_io(config)).map(drop)
+}
+
+/// Register the real PresenceHistory on the caller's registry, sharing the EMS
+/// corrections, store and last publication time.
+pub fn register(
+    prediction: &mut Prediction,
+    history: Arc<Mutex<PresenceHistory>>,
+) -> DataResult<()> {
+    prediction.set_updater(PROVIDER_ID, move |u| update(u, &history))
+}
+
+fn update(u: &mut Update<'_, '_>, history: &Mutex<PresenceHistory>) -> DataResult<()> {
+    let config = u.inputs.config;
+    let settings = Settings::new(config)?;
+    // A lazy EMS start rounds down from now and therefore cannot advance
+    // max(now, ems_start). Explicit future starts still move the first slot.
+    let fallback;
+    let start = match u.inputs.start {
+        Some(start) => start,
+        None => {
+            fallback = datetime_utc(now_us())?;
+            &fallback
+        }
+    };
+    // The thermal API borrows a slice. Keep each distinct channel alive for this
+    // update, reading it only when requested so earlier zones survive later errors.
+    let Some(Value::Dict(zones)) = config.section("presence").and_then(|v| attr(v, "zones")) else {
+        return Err(DataError::value("Missing presence zones"));
+    };
+    let channels: BTreeMap<_, _> = zones
+        .iter()
+        .filter_map(|(_, binding)| {
+            attr(binding, "measurement_key")?
+                .as_str_like()
+                .map(|key| (key, OnceCell::new()))
+        })
+        .collect();
+    let measurement = RefCell::new(&mut *u.inputs.measurement);
+    let remaining = Cell::new(1_000_000usize);
+    let failure = RefCell::new(None);
+    let failed = |error: DataError| {
+        let message = error.py_str();
+        failure.replace(Some(error));
+        Error::Value(message)
+    };
+    let samples = |key: &str, from: &DateTime, until: &DateTime| {
+        let channel = channels
+            .get(key)
+            .ok_or_else(|| Error::Value("Unknown presence binding".into()))?;
+        let values = channel.get_or_init(|| {
+            if key.len() > 1024 || remaining.get() == 0 {
+                return Err(DataError::not_supported(
+                    "Presence history exceeds supported bounds",
+                ));
+            }
+            let values = measurement.borrow_mut().get_samples(
+                key,
+                from,
+                until,
+                remaining.get().min(100_000) as i64,
+            )?;
+            remaining.set(remaining.get() - values.len());
+            Ok(values)
+        });
+        values.as_deref().map_err(|e| failed(e.clone()))
+    };
+    let io = || store_io(config);
+    let inputs = settings.inputs(start, u.window.hours, &samples, &io);
+    let mut history = history
+        .lock()
+        .map_err(|_| DataError::runtime("Presence history unavailable"))?;
+    let result = history.update(&inputs, &mut |at, fields| {
+        u.base.sequence.update_value(at, fields).map_err(failed)
+    });
+    u.base.update_datetime.clone_from(&history.update_datetime);
+    result.map_err(|e| failure.into_inner().unwrap_or_else(|| data_error(e)))
+}
+
+// AbsenceStore keeps its original zone private. Read its public summary once per
+// mutation so even a revoked (removed) record uses that zone after reconfiguration.
+fn store_zone(store: &AbsenceStore) -> Result<Tz, Raised> {
+    let summary = store.summary(None).map_err(unexpected)?;
+    let name = attr(&summary, "timezone")
+        .and_then(Value::as_str_like)
+        .ok_or_else(|| Raised::other("AttributeError", "Missing store time zone"))?;
+    timezone(name).map_err(|e| unexpected(e.into()))
+}
+
+fn local(record: &Value, zone: &Tz) -> Result<Value, Raised> {
+    let Value::Dict(mut result) = dump(record)? else {
+        return Err(Raised::other("TypeError", "Expected an absence record"));
+    };
+    for key in ["start", "end"] {
+        if let Some(dt) = attr(record, key).and_then(as_datetime) {
+            let time = convert(zone, dt, false)
+                .and_then(|dt| dt.isoformat('T'))
+                .map_err(|e| unexpected(e.into()))?;
+            result.insert(Value::from(key), Value::Str(time));
+        }
+    }
+    Ok(Value::Dict(result))
+}
+
+pub(crate) fn handle(endpoint: &str, args: &Arguments, state: &State<'_>) -> Result<Value, Raised> {
+    let unavailable = || {
+        EosProblem::new(
+            503,
+            "Presence provider unavailable",
+            "Presence provider is not available",
+        )
+    };
+    let mut history = state
+        .presence
+        .ok_or_else(unavailable)?
+        .lock()
+        .map_err(|_| unavailable())?;
+    let store = open(state.config, &mut history, &|| store_io(state.config))
+        .map_err(|e| Raised::other(&e.class, &e.message))?;
+    let record = match endpoint {
+        "get_absences" => return store.summary(None).map_err(unexpected),
+        "post_absence" => store.add(argument(args, "body")?, None).map_err(invalid)?,
+        "put_absence" => store
+            .replace(text(args, "ident")?, argument(args, "body")?, None)
+            .map_err(invalid)?,
+        "delete_absence" => store
+            .revoke(text(args, "ident")?, None)
+            .map_err(unexpected)?
+            .ok_or_else(|| EosProblem::new(404, "Absence not found", "Unknown absence"))?,
+        "post_back" => {
+            let ended = store.back_home(None).map_err(unexpected)?;
+            let zone = store_zone(store)?;
+            let records = ended
+                .iter()
+                .map(|r| local(r, &zone))
+                .collect::<Result<_, _>>()?;
+            return Ok(Value::Dict(Dict::from_str_pairs(vec![(
+                "ended".into(),
+                Value::List(records),
+            )])));
+        }
+        _ => return Err(Raised::other("KeyError", endpoint)),
+    };
+    local(&record, &store_zone(store)?)
+}

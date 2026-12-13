@@ -712,6 +712,33 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-presencerest"
+version = "0.0.0"
+dependencies = [
+ "eos-cache",
+ "eos-commonsettings",
+ "eos-config",
+ "eos-core",
+ "eos-coremodel",
+ "eos-data",
+ "eos-devsettings",
+ "eos-ems",
+ "eos-http",
+ "eos-numeric",
+ "eos-prediction",
+ "eos-profile",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-pydantic-schema",
+ "eos-pydantic-time",
+ "eos-requests",
+ "eos-thermal",
+ "eos-time",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "eos-pricefeed"
 version = "0.0.0"
 dependencies = [

@@ -73,6 +73,7 @@ eos-pvadapt = { path = "crates/eos-pvadapt" }
 eos-http = { path = "crates/eos-http" }
 eos-logging = { path = "crates/eos-logging" }
 eos-prediction = { path = "crates/eos-prediction" }
+eos-presencerest = { path = "crates/eos-presencerest" }
 
 base64 = "0.22"
 cc = "1"

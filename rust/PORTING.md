@@ -12023,3 +12023,22 @@ more than 500,000 CR or LF bytes and regexes over 4 KiB.
 skips the writer's nested records. Tail returns the first matches from the
 last five times the limit. Missing files and unsupported or invalid regexes
 give 500. The regex language is the subset in `eos_core::logread`.
+
+## Presence and profile REST (`eos-presencerest`)
+
+`Profiles::install` shares the current data folder's compiled profile cache with
+device settings. PUT and DELETE invalidate that cache immediately. The schema
+uses the actual profile models and their Python class descriptions. Replay
+`a/profile` checks both schemas and the bytes written for overrides.
+
+Register `ems.presence.clone()` with `register` and lend the same history to
+REST. Like Python, it keeps the first absence store's folder, zone and retention
+but uses fresh bindings, measurements and forecast settings on each update.
+Only the offline worker calls `open_fixture_store` to pin absence UUIDs.
+`a/presence` and `b/presence_profile` cover the wire contract. Cross-call tests
+check learning history after return, sensor precedence and partial publication.
+
+Outside the parity bar, the updater bounds retained history to one million
+samples per pass and measurement keys to 1,024 bytes. It shares a read between
+zones with the same key. The thermal store exposes its zone through its summary,
+so local mutation responses require one extra read.
