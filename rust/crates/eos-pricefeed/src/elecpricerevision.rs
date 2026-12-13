@@ -110,6 +110,9 @@ pub(crate) fn shift(day: &DateTime, days: i64) -> Result<DateTime> {
 }
 
 pub(crate) fn market_day(day: &str) -> Result<DateTime> {
+    if day.len() > 128 || day.trim().is_empty() {
+        return Err(DataError::value("invalid market day"));
+    }
     // Preserve the written date even when the offset would cross midnight in Berlin.
     let text = day.trim().split(['T', 't', ' ']).next().unwrap_or("");
     let iso = if text.len() == 8 && text.bytes().all(|c| c.is_ascii_digit()) {

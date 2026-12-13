@@ -486,4 +486,22 @@ mod tests {
         assert!(apply_fees(&series, None, &KEYS).is_err());
         assert!(predict(&[1.0], i64::MAX, 1).is_err());
     }
+
+    #[test]
+    fn refuse_sparse_fee_context_before_resampling() -> Result<()> {
+        let mut fees = DataSequence::new(crate::elecpriceabc::record_class(), "Sparse");
+        let hour = 3600 * US_PER_SECOND;
+        fees.update_value(
+            &datetime_utc(100_000 * hour)?,
+            vec![(
+                crate::elecpriceabc::KEYS.raw.into(),
+                eos_pydantic::value::Value::Float(1.0),
+            )],
+        )?;
+        let raw = Series::new(None, vec![0, hour], Column::Float(vec![0.1, 0.2]));
+        assert!(
+            matches!(apply_fees(&raw, Some(&mut fees), &KEYS), Err(e) if e.class == "NotSupported")
+        );
+        Ok(())
+    }
 }

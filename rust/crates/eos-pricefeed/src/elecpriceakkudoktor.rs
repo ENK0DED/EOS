@@ -102,8 +102,8 @@ pub fn update(
     )?;
     let (prices, highest) = parse_data(&data, inputs.timezone)?;
     let end = instant_us(&highest)?;
-    inputs.state.highest_orig_datetime = Some(highest);
     let gross_start = start_us.min(prices.index.first().copied().unwrap_or(start_us));
     store(sequence, &prices)?;
+    inputs.state.highest_orig_datetime = Some(highest);
     finish(sequence, inputs, gross_start, end, 3600, false)
 }

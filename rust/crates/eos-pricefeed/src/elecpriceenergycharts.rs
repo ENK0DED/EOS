@@ -201,13 +201,15 @@ pub(crate) fn update_from(
                         "No Energy-Charts electricity price data available",
                     ));
                 };
-                inputs.state.highest_orig_datetime = Some(to_local(&datetime_utc(last)?)?);
-                highest = Some(last);
+                let latest = to_local(&datetime_utc(last)?)?;
                 store(sequence, &prices)?;
+                inputs.state.highest_orig_datetime = Some(latest);
+                highest = Some(last);
                 gross_start = from;
                 Ok(())
             });
-        if highest.is_none() {
+        // A port limit must not silently turn a rejected write into a fresh forecast.
+        if highest.is_none() || fetched.as_ref().is_err_and(|e| e.class == "NotSupported") {
             fetched?;
         }
     }

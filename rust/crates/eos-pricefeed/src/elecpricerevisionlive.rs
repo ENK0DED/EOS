@@ -83,6 +83,10 @@ fn io_error(error: io::Error) -> DataError {
 }
 
 fn read(path: &Path) -> Result<Value> {
+    // Opening a FIFO for reading could block before we get a file handle.
+    if !fs::metadata(path).map_err(io_error)?.is_file() {
+        return Err(DataError::value("invalid issue file"));
+    }
     let mut bytes = Vec::new();
     let file = File::open(path).map_err(io_error)?;
     if !file.metadata().map_err(io_error)?.is_file() {
