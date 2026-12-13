@@ -1,0 +1,1942 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/prediction/dump",
+ "function": "parity.targets.providersettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel with the options callers pass: mode, by_alias, exclude_unset, exclude_defaults, exclude_none, include_computed_fields, indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PredictionCommonSettings #0 {}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'mode': 'json'}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'by_alias': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'exclude_unset': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'exclude_defaults': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'exclude_none': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'include_computed_fields': False}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 48, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #0 {'indent': 2}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 48,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\n  \"hours\": 48,\n  \"historic_hours\": 48\n}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24, \"historic_hours\": 48}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24
+     }
+    },
+    "json": {
+     "ok": "{\"hours\": 24}"
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings #1 {'indent': 2}",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 24
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "hours": 24,
+      "historic_hours": 48
+     }
+    },
+    "json": {
+     "ok": "{\n  \"hours\": 24,\n  \"historic_hours\": 48\n}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'mode': 'json'}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'by_alias': True}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'exclude_unset': True}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir"
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'exclude_defaults': True}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir"
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'exclude_none': True}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\", \"ignore_windows\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir"
+     }
+    },
+    "json": {
+     "ok": "{\"measurement_key\": \"pir\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings #2 {'indent': 2}",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "measurement_key": "pir",
+      "ignore_windows": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"measurement_key\": \"pir\",\n  \"ignore_windows\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'mode': 'json'}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "2026-12-24T08:00:00+01:00",
+      "end": "2026-12-28T18:00:00+01:00",
+      "zone_ids": ["list"],
+      "label": null
+     }
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'by_alias': True}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'exclude_unset': True}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'exclude_defaults': True}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'exclude_none': True}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24 08:00:00+01:00\", \"end\": \"2026-12-28 18:00:00+01:00\", \"zone_ids\": [], \"label\": null}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "start": "2026-12-24T08:00:00+01:00",
+      "end": "2026-12-28T18:00:00+01:00"
+     }
+    },
+    "json": {
+     "ok": "{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\"}"
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence #3 {'indent': 2}",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"]
+    },
+    "json": {
+     "ok": "{\n  \"start\": \"2026-12-24 08:00:00+01:00\",\n  \"end\": \"2026-12-28 18:00:00+01:00\",\n  \"zone_ids\": [],\n  \"label\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #4 {'indent': 2}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"zones\": {},\n  \"history_days\": 56,\n  \"minimum_support_days\": 7,\n  \"allow_provisional_setback\": false,\n  \"sample_max_age_seconds\": 90,\n  \"occupancy_hold_seconds\": 600,\n  \"absence_delay_seconds\": 1800,\n  \"local_correction_seconds\": 3600,\n  \"recency_half_life_days\": 21,\n  \"minimum_bucket_coverage\": 0.8,\n  \"absence_probability_threshold\": 0.2,\n  \"absences\": [],\n  \"absence_return_hold_minutes\": 120\n}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'mode': 'json'}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'by_alias': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'exclude_unset': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "history_days": 30,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"history_days\": 30, \"recency_half_life_days\": 7.0}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'exclude_defaults': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "history_days": 30,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"history_days\": 30, \"recency_half_life_days\": 7.0}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"zones\": {}, \"history_days\": 30, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 7.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "history_days": 30,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"history_days\": 30, \"recency_half_life_days\": 7.0}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #5 {'indent': 2}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 30,
+     "recency_half_life_days": 7
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "zones": {},
+      "history_days": 30,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "401c000000000000", "repr": "7.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"zones\": {},\n  \"history_days\": 30,\n  \"minimum_support_days\": 7,\n  \"allow_provisional_setback\": false,\n  \"sample_max_age_seconds\": 90,\n  \"occupancy_hold_seconds\": 600,\n  \"absence_delay_seconds\": 1800,\n  \"local_correction_seconds\": 3600,\n  \"recency_half_life_days\": 7.0,\n  \"minimum_bucket_coverage\": 0.8,\n  \"absence_probability_threshold\": 0.2,\n  \"absences\": [],\n  \"absence_return_hold_minutes\": 120\n}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'mode': 'json'}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21.0, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'by_alias': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'exclude_unset': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir"
+       }
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\"}}}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'exclude_defaults': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir"
+       }
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\"}}}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\", \"ignore_windows\": []}}, \"history_days\": 56, \"minimum_support_days\": 7, \"allow_provisional_setback\": false, \"sample_max_age_seconds\": 90, \"occupancy_hold_seconds\": 600, \"absence_delay_seconds\": 1800, \"local_correction_seconds\": 3600, \"recency_half_life_days\": 21, \"minimum_bucket_coverage\": 0.8, \"absence_probability_threshold\": 0.2, \"absences\": [], \"absence_return_hold_minutes\": 120}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir"
+       }
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": \"PresenceHistory\", \"zones\": {\"a\": {\"measurement_key\": \"pir\"}}}"
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings #6 {'indent': 2}",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "a": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": "PresenceHistory",
+      "zones": {
+       "a": {
+        "measurement_key": "pir",
+        "ignore_windows": ["list"]
+       }
+      },
+      "history_days": 56,
+      "minimum_support_days": 7,
+      "allow_provisional_setback": false,
+      "sample_max_age_seconds": 90,
+      "occupancy_hold_seconds": 600,
+      "absence_delay_seconds": 1800,
+      "local_correction_seconds": 3600,
+      "recency_half_life_days": 21,
+      "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+      "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+      "absences": ["list"],
+      "absence_return_hold_minutes": 120
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": \"PresenceHistory\",\n  \"zones\": {\n    \"a\": {\n      \"measurement_key\": \"pir\",\n      \"ignore_windows\": []\n    }\n  },\n  \"history_days\": 56,\n  \"minimum_support_days\": 7,\n  \"allow_provisional_setback\": false,\n  \"sample_max_age_seconds\": 90,\n  \"occupancy_hold_seconds\": 600,\n  \"absence_delay_seconds\": 1800,\n  \"local_correction_seconds\": 3600,\n  \"recency_half_life_days\": 21,\n  \"minimum_bucket_coverage\": 0.8,\n  \"absence_probability_threshold\": 0.2,\n  \"absences\": [],\n  \"absence_return_hold_minutes\": 120\n}"
+    }
+   }
+  }
+ ]
+}

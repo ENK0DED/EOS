@@ -825,7 +825,7 @@
    }
   },
   {
-   "label": "PVForecastAdaptiveAkkudoktorCommonSettings regional_weather_model='icon_d2'",
+   "label": "PVForecastAdaptiveAkkudoktorCommonSettings regional_weather_model='icon_d2' on {'regional_weather_model': None, 'weather_models': ['x']}",
    "args": {
     "model": "PVForecastAdaptiveAkkudoktorCommonSettings",
     "data": {

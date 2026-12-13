@@ -22,6 +22,12 @@ pub mod load;
 pub mod loadakkudoktor;
 pub mod loadimport;
 pub mod loadvrm;
+#[allow(
+    clippy::module_inception,
+    reason = "one module per Python module: `prediction/prediction.py`"
+)]
+pub mod prediction;
+pub mod presence;
 pub mod pvakkuadapt;
 pub mod pvforecast;
 pub mod pvforecastakkudoktorlocal;

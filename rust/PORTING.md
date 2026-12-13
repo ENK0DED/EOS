@@ -9552,19 +9552,29 @@ lists the stand-in of the seam returns. `PVForecastAdaptiveAkkudoktorCommonSetti
 | The computed plane lists (`planes_peakpower`, `planes_azimuth`, `planes_tilt`, `planes_userhorizon`, `planes_inverter_paco`) put `5000.0`, `180.0`, `30.0`, `[0.0, 0.0]`, `25000.0` for `None` and `float()` of the value otherwise (the user horizon list as it is): `inverter_paco` is an unbounded `Optional[int]`, and an int beyond the floats raises `OverflowError: int too large to convert to float` out of `repr` and every dump (the instance validates). | `pv/validate`, `dump` ("planes paco huge"; saturating to infinity fails both) |
 | `validate_resolution` and `validate_transposition_model` print the value with `str()` and `TRANSPOSITION_MODELS` as the tuple `('isotropic', ..., 'perez')`; `validate_mountingplace` and `validate_pvtechchoice` print `Invalid <field>: <value>` and let `None` pass. | `pv/validate`, `validate_field` (a list display fails both; a quoted value fails them and `assign`) |
 | `PVForecastPlaneSetting.validate_list_length` checks the learning keys (a guard key needs `learning_guard_max` and the reverse; not both a curtailment key and a guard; `measurement_key`, when not empty, differs from both) before the orientation (`trackingtype == 2` needs `surface_azimuth`, any other `surface_tilt` and `surface_azimuth`). | `pv/validate` ("measurement ..."; a changed check fails it) |
+| `ConfigDict(extra="forbid")` of the presence models merges into the configuration of `PydanticBaseModel` (`frozen=True` too for `PresenceAbsence`): an unknown key is `extra_forbidden`, setting an unknown attribute raises `ValueError`. | `prediction/validate`, `describe` (`extra="ignore"` fails both) |
+| `PresenceCommonSettings.validate_bindings`: area ids match `[A-Za-z0-9][A-Za-z0-9_-]*` in full (ASCII only: `"\u0661"`, `"ä"`, `"a\n"` and `""` are refused), a measurement key differs from its `str.strip()` (`eos_time::pystr::strip`: also `\x1c` to `\x1f`, not U+200B), a provider needs at least one zone; the checks run in this order and only after every field validated. | `prediction/validate` ("zone ..."; `_` allowed first fails it, `str::trim` fails it, the provider check dropped fails `validate`, `validate_field`, `assign`) |
+| `Field(strict=True)` ints of `PresenceCommonSettings` refuse `"56"`, `56.0` and `True`, from JSON too. | `prediction/validate` ("strict ..."; lax fails all but `dump`) |
 | The field order is the class order (dumps, `repr`, errors). | `price/describe` (two fields swapped fails it) |
 
 **Waiting for dates** (`DATE_FIELDS_WAITING`, `// DATE FIELDS WAITING` at each place): the
-fields typed `ValueTimeWindowSequence` (`config/configabc.py`, windows of times and
-durations; the class itself is `WAITING (eos-commonsettings)`) are not declared:
-`ElecPriceFixedCommonSettings.elecprice_marketprice_amt_kwh`,
+fields typed with dates, times and time windows, and their validators, are not declared:
+the `ValueTimeWindowSequence` fields (`config/configabc.py`, the class itself `WAITING
+(eos-commonsettings)`) `ElecPriceFixedCommonSettings.elecprice_marketprice_amt_kwh`,
 `ElecFeeFixedCommonSettings.consumption_amt_kwh`, `consumption_percent_amt`,
-`feedin_amt_kwh`, `feedin_percent_amt`, `FeedInTariffFixedCommonSettings.feed_in_tariff_amt_kwh`.
-The three models have no other field, and their instances, and those of the models that
-nest them (`ElecPriceCommonSettings`, `ElecFeeCommonSettings`,
-`FeedInTariffCommonSettings`), differ from the reference until they are ported. The
-cases hold them as Python has them; the tests compare every error outcome of these
-models, check that a recorded success is a success of the port too and skip its
-comparison (`call.skip` with the reason), skip their dumps and assignments after
-checking the kind of the outcome, and compare their field descriptions without the
-values of the factories.
+`feedin_amt_kwh`, `feedin_percent_amt`, `FeedInTariffFixedCommonSettings.feed_in_tariff_amt_kwh`;
+`PresenceZoneSettings.ignore_windows` (`list[tuple[str, str]]` of clock times, with its
+validator `_valid_windows`, which needs `datetime.time.fromisoformat`, not public in
+`eos-time`); `PresenceAbsence.start` and `end` (`datetime`, `WAITING (eos-pydantic-time)`)
+with the model validator `validate_period`. `PresenceAbsence` lacks a required field, so no
+input validates as in the reference (`DATE_MODELS_WAITING`). The cases hold all of them as
+Python has them. The replays skip, with the reason: a call whose input reaches a waiting
+field or a dict for `PresenceAbsence` (`input_waits`), and a success whose instance holds an
+instance of a model that declares a waiting field (`value_waits`; such an instance lacks
+the field, an instance of the same outer class without one, such as `PresenceCommonSettings()`,
+is compared in full). Every other call is compared in
+full, errors of the waiting models included. `describe` records the fields again without
+the values of their factories and without the waiting fields
+(`fields_without_factory_values`), compared for every model; `fields` is skipped for a model
+whose factories build a waiting instance, and the validator lists of a model that declares
+a waiting field.

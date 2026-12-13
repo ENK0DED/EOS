@@ -30,13 +30,14 @@ use crate::prediction::{
     elecpricefixed, elecpriceimport, elecpricesmard, elecpricetibber, feedintariff,
     feedintariffakkudoktor, feedintariffdvhubonline, feedintariffenergycharts, feedintarifffixed,
     feedintariffimport, feedintariffsmard, feedintarifftibber, load, loadakkudoktor, loadimport,
-    loadvrm, pvakkuadapt, pvforecast, pvforecastakkudoktorlocal, pvforecastforecastsolar,
+    loadvrm, presence, pvakkuadapt, pvforecast, pvforecastakkudoktorlocal, pvforecastforecastsolar,
     pvforecasthomeassistant, pvforecastimport, pvforecastpvlib, pvforecastpvnode,
     pvforecastsolcast, pvforecastvrm, weather, weatherimport,
 };
 use crate::seams::PredictionProviderIds;
 
-/// The fields whose types hold dates, durations or time windows, which wait for
+/// The fields whose types or validators hold dates, times, durations or time windows,
+/// which wait for
 /// `eos-pydantic-time` and the time window models of `eos-commonsettings`: (model, field).
 /// Their models are declared without them (`// DATE FIELDS WAITING` at each place).
 pub const DATE_FIELDS_WAITING: &[(&str, &str)] = &[
@@ -49,7 +50,14 @@ pub const DATE_FIELDS_WAITING: &[(&str, &str)] = &[
     ("ElecFeeFixedCommonSettings", "feedin_amt_kwh"),
     ("ElecFeeFixedCommonSettings", "feedin_percent_amt"),
     ("FeedInTariffFixedCommonSettings", "feed_in_tariff_amt_kwh"),
+    ("PresenceZoneSettings", "ignore_windows"),
+    ("PresenceAbsence", "start"),
+    ("PresenceAbsence", "end"),
 ];
+
+/// The models that leave out a required field of [`DATE_FIELDS_WAITING`]: no input
+/// validates as in the reference (`PresenceAbsence.start`).
+pub const DATE_MODELS_WAITING: &[&str] = &["PresenceAbsence"];
 
 /// Every class of this crate, each built once.
 pub struct Classes {
@@ -156,6 +164,12 @@ impl Classes {
             },
         );
 
+        // General prediction and presence.
+        let prediction = prediction::prediction::prediction_common_settings();
+        let presence_zone = presence::presence_zone_settings();
+        let presence_absence = presence::presence_absence();
+        let presence = presence::presence_common_settings(&presence_zone, &presence_absence);
+
         let models = vec![
             price_akkudoktor,
             price_energycharts,
@@ -192,6 +206,10 @@ impl Classes {
             pv_vrm,
             pv_plane,
             pv,
+            prediction,
+            presence_zone,
+            presence_absence,
+            presence,
         ];
         Self {
             energy_charts_bidding_zones: zones,

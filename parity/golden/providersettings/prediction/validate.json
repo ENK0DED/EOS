@@ -1,0 +1,5311 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/prediction/validate",
+ "function": "parity.targets.providersettings:validate",
+ "description": "model_validate and model_validate_json of labelled inputs that reach every validator: provider ids, file paths, enum values, constraints, nested models.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PredictionCommonSettings python empty",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=48, historic_hours=48)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 48,
+       "historic_hours": 48
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":48,\"historic_hours\":48}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json empty",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=48, historic_hours=48)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 48,
+       "historic_hours": 48
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":48,\"historic_hours\":48}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python hours",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": 0,
+     "historic_hours": ["int", "100000000000000000000"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=0, historic_hours=100000000000000000000)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":0,\"historic_hours\":100000000000000000000}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json hours",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"hours\": 0, \"historic_hours\": 100000000000000000000}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=0, historic_hours=100000000000000000000)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 0,
+       "historic_hours": ["int", "100000000000000000000"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":0,\"historic_hours\":100000000000000000000}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python hours negative",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": -1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PredictionCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "hours"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PredictionCommonSettings\nhours\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"hours\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json hours negative",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"hours\": -1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PredictionCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "hours"],
+       "msg": "Input should be greater than or equal to 0",
+       "input": -1,
+       "ctx": {
+        "ge": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PredictionCommonSettings\nhours\n  Input should be greater than or equal to 0 [type=greater_than_equal, input_value=-1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"hours\"],\"msg\":\"Input should be greater than or equal to 0\",\"input\":-1,\"ctx\":{\"ge\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python hours none",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": null,
+     "historic_hours": null
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=None, historic_hours=None)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": null,
+       "historic_hours": null
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": null,
+       "historic_hours": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": null,
+       "historic_hours": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":null,\"historic_hours\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json hours none",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"hours\": null, \"historic_hours\": null}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=None, historic_hours=None)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": null,
+       "historic_hours": null
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": null,
+       "historic_hours": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": null,
+       "historic_hours": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":null,\"historic_hours\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python hours text",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": "24",
+     "historic_hours": " 12 "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=24, historic_hours=12)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 24,
+       "historic_hours": 12
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 24,
+       "historic_hours": 12
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 24,
+       "historic_hours": 12
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":24,\"historic_hours\":12}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json hours text",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"hours\": \"24\", \"historic_hours\": \" 12 \"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=24, historic_hours=12)"
+     },
+     "fields_set": ["historic_hours", "hours"],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 24,
+       "historic_hours": 12
+      },
+      ["historic_hours", "hours"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 24,
+       "historic_hours": 12
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 24,
+       "historic_hours": 12
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":24,\"historic_hours\":12}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python hours fraction",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "hours": {"$f64": "3ff8000000000000", "repr": "1.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PredictionCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_from_float",
+       "loc": ["tuple", "hours"],
+       "msg": "Input should be a valid integer, got a number with a fractional part",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_from_float"
+      }
+     ],
+     "str": "1 validation error for PredictionCommonSettings\nhours\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"hours\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json hours fraction",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"hours\": 1.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PredictionCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_from_float",
+       "loc": ["tuple", "hours"],
+       "msg": "Input should be a valid integer, got a number with a fractional part",
+       "input": {"$f64": "3ff8000000000000", "repr": "1.5"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_from_float"
+      }
+     ],
+     "str": "1 validation error for PredictionCommonSettings\nhours\n  Input should be a valid integer, got a number with a fractional part [type=int_from_float, input_value=1.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_from_float",
+     "json": {
+      "ok": "[{\"type\":\"int_from_float\",\"loc\":[\"hours\"],\"msg\":\"Input should be a valid integer, got a number with a fractional part\",\"input\":1.5,\"url\":\"https://errors.pydantic.dev/2.14/v/int_from_float\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings python extra",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": {
+     "days": 2
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=48, historic_hours=48)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 48,
+       "historic_hours": 48
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":48,\"historic_hours\":48}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PredictionCommonSettings json extra",
+   "args": {
+    "model": "PredictionCommonSettings",
+    "data": "{\"days\": 2}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PredictionCommonSettings(hours=48, historic_hours=48)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PredictionCommonSettings",
+      {
+       "hours": 48,
+       "historic_hours": 48
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "hours": 48,
+       "historic_hours": 48
+      }
+     },
+     "dump_json": {
+      "ok": "{\"hours\":48,\"historic_hours\":48}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python empty",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"measurement_key\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json empty",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"measurement_key\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python key",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key='pir', ignore_windows=[])"
+     },
+     "fields_set": ["measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      },
+      ["measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\"pir\",\"ignore_windows\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json key",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \"pir\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key='pir', ignore_windows=[])"
+     },
+     "fields_set": ["measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      },
+      ["measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\"pir\",\"ignore_windows\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python key empty",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": ""
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"measurement_key\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json key empty",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \"\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"measurement_key\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python key blank",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": " "
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key=' ', ignore_windows=[])"
+     },
+     "fields_set": ["measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      },
+      ["measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\" \",\"ignore_windows\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json key blank",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \" \"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key=' ', ignore_windows=[])"
+     },
+     "fields_set": ["measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      },
+      ["measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": " ",
+       "ignore_windows": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\" \",\"ignore_windows\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python key int",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": 5
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json key int",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": 5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_type",
+       "loc": ["tuple", "measurement_key"],
+       "msg": "Input should be a valid string",
+       "input": 5,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nmeasurement_key\n  Input should be a valid string [type=string_type, input_value=5, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"string_type\",\"loc\":[\"measurement_key\"],\"msg\":\"Input should be a valid string\",\"input\":5,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python extra",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir",
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nx\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json extra",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \"pir\", \"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nx\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python windows",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir",
+     "ignore_windows": [
+      "list",
+      ["list", "01:00", "03:00"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key='pir', ignore_windows=[('01:00', '03:00')])"
+     },
+     "fields_set": ["ignore_windows", "measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["tuple", "01:00", "03:00"]
+       ]
+      },
+      ["ignore_windows", "measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["tuple", "01:00", "03:00"]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["list", "01:00", "03:00"]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\"pir\",\"ignore_windows\":[[\"01:00\",\"03:00\"]]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json windows",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00\", \"03:00\"]]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceZoneSettings(measurement_key='pir', ignore_windows=[('01:00', '03:00')])"
+     },
+     "fields_set": ["ignore_windows", "measurement_key"],
+     "value": [
+      "model",
+      "PresenceZoneSettings",
+      {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["tuple", "01:00", "03:00"]
+       ]
+      },
+      ["ignore_windows", "measurement_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["tuple", "01:00", "03:00"]
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "measurement_key": "pir",
+       "ignore_windows": [
+        "list",
+        ["list", "01:00", "03:00"]
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"measurement_key\":\"pir\",\"ignore_windows\":[[\"01:00\",\"03:00\"]]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python windows offset",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": {
+     "measurement_key": "pir",
+     "ignore_windows": [
+      "list",
+      ["list", "01:00+01:00", "x"]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ignore_windows"],
+       "msg": "Value error, Presence ignore windows require local clock times without offsets.",
+       "input": [
+        "list",
+        ["list", "01:00+01:00", "x"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence ignore windows require local clock times without offsets."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nignore_windows\n  Value error, Presence ignore windows require local clock times without offsets. [type=value_error, input_value=[['01:00+01:00', 'x']], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"ignore_windows\"],\"msg\":\"Value error, Presence ignore windows require local clock times without offsets.\",\"input\":[[\"01:00+01:00\",\"x\"]],\"ctx\":{\"error\":\"Presence ignore windows require local clock times without offsets.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json windows offset",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "{\"measurement_key\": \"pir\", \"ignore_windows\": [[\"01:00+01:00\", \"x\"]]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "ignore_windows"],
+       "msg": "Value error, Presence ignore windows require local clock times without offsets.",
+       "input": [
+        "list",
+        ["list", "01:00+01:00", "x"]
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence ignore windows require local clock times without offsets."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\nignore_windows\n  Value error, Presence ignore windows require local clock times without offsets. [type=value_error, input_value=[['01:00+01:00', 'x']], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"ignore_windows\"],\"msg\":\"Value error, Presence ignore windows require local clock times without offsets.\",\"input\":[[\"01:00+01:00\",\"x\"]],\"ctx\":{\"error\":\"Presence ignore windows require local clock times without offsets.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings python list",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": ["list", "pir"],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PresenceZoneSettings",
+       "input": ["list", "pir"],
+       "ctx": {
+        "class_name": "PresenceZoneSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\n  Input should be a valid dictionary or instance of PresenceZoneSettings [type=model_type, input_value=['pir'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PresenceZoneSettings\",\"input\":[\"pir\"],\"ctx\":{\"class_name\":\"PresenceZoneSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceZoneSettings json list",
+   "args": {
+    "model": "PresenceZoneSettings",
+    "data": "[\"pir\"]",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceZoneSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": ["list", "pir"],
+       "ctx": {
+        "class_name": "PresenceZoneSettings"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PresenceZoneSettings\n  Input should be an object [type=model_type, input_value=['pir'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":[\"pir\"],\"ctx\":{\"class_name\":\"PresenceZoneSettings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence python empty",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\nstart\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"start\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence json empty",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "start"],
+       "msg": "Field required",
+       "input": {},
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\nstart\n  Field required [type=missing, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"start\"],\"msg\":\"Field required\",\"input\":{},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence python period",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   }
+  },
+  {
+   "label": "PresenceAbsence json period",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   }
+  },
+  {
+   "label": "PresenceAbsence python period reversed",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-28T18:00:00+01:00",
+     "end": "2026-12-24T08:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "start": "2026-12-28T18:00:00+01:00",
+        "end": "2026-12-24T08:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Value error, Absence end must be after its start [type=value_error, input_value={'start': '2026-12-28T18:...6-12-24T08:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"start\":\"2026-12-28T18:00:00+01:00\",\"end\":\"2026-12-24T08:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence json period reversed",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "{\"start\": \"2026-12-28T18:00:00+01:00\", \"end\": \"2026-12-24T08:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence end must be after its start",
+       "input": {
+        "start": "2026-12-28T18:00:00+01:00",
+        "end": "2026-12-24T08:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence end must be after its start"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Value error, Absence end must be after its start [type=value_error, input_value={'start': '2026-12-28T18:...6-12-24T08:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence end must be after its start\",\"input\":{\"start\":\"2026-12-28T18:00:00+01:00\",\"end\":\"2026-12-24T08:00:00+01:00\"},\"ctx\":{\"error\":\"Absence end must be after its start\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence python period mixed",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00",
+     "end": "2026-12-28T18:00:00+01:00"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence start and end must both carry an offset or both not",
+       "input": {
+        "start": "2026-12-24T08:00:00",
+        "end": "2026-12-28T18:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence start and end must both carry an offset or both not"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Value error, Absence start and end must both carry an offset or both not [type=value_error, input_value={'start': '2026-12-24T08:...6-12-28T18:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence start and end must both carry an offset or both not\",\"input\":{\"start\":\"2026-12-24T08:00:00\",\"end\":\"2026-12-28T18:00:00+01:00\"},\"ctx\":{\"error\":\"Absence start and end must both carry an offset or both not\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence json period mixed",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "{\"start\": \"2026-12-24T08:00:00\", \"end\": \"2026-12-28T18:00:00+01:00\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Absence start and end must both carry an offset or both not",
+       "input": {
+        "start": "2026-12-24T08:00:00",
+        "end": "2026-12-28T18:00:00+01:00"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Absence start and end must both carry an offset or both not"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Value error, Absence start and end must both carry an offset or both not [type=value_error, input_value={'start': '2026-12-24T08:...6-12-28T18:00:00+01:00'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Absence start and end must both carry an offset or both not\",\"input\":{\"start\":\"2026-12-24T08:00:00\",\"end\":\"2026-12-28T18:00:00+01:00\"},\"ctx\":{\"error\":\"Absence start and end must both carry an offset or both not\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence python label long",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": {
+     "start": "2026-12-24T08:00:00+01:00",
+     "end": "2026-12-28T18:00:00+01:00",
+     "label": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+     "zone_ids": ["list", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      },
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "2 validation errors for PresenceAbsence\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['a', 'a', 'a', 'a', 'a',...'a', 'a', 'a', 'a', 'a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"},{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence json label long",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\", \"label\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"zone_ids\": [\"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\", \"a\"]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "too_long",
+       "loc": ["tuple", "zone_ids"],
+       "msg": "List should have at most 16 items after validation, not 17",
+       "input": ["list", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a", "a"],
+       "ctx": {
+        "field_type": "List",
+        "max_length": 16,
+        "actual_length": 17
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/too_long"
+      },
+      {
+       "type": "string_too_long",
+       "loc": ["tuple", "label"],
+       "msg": "String should have at most 80 characters",
+       "input": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+       "ctx": {
+        "max_length": 80
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_long"
+      }
+     ],
+     "str": "2 validation errors for PresenceAbsence\nzone_ids\n  List should have at most 16 items after validation, not 17 [type=too_long, input_value=['a', 'a', 'a', 'a', 'a',...'a', 'a', 'a', 'a', 'a'], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/too_long\nlabel\n  String should have at most 80 characters [type=string_too_long, input_value='xxxxxxxxxxxxxxxxxxxxxxxx...xxxxxxxxxxxxxxxxxxxxxxx', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_long",
+     "json": {
+      "ok": "[{\"type\":\"too_long\",\"loc\":[\"zone_ids\"],\"msg\":\"List should have at most 16 items after validation, not 17\",\"input\":[\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\",\"a\"],\"ctx\":{\"field_type\":\"List\",\"max_length\":16,\"actual_length\":17},\"url\":\"https://errors.pydantic.dev/2.14/v/too_long\"},{\"type\":\"string_too_long\",\"loc\":[\"label\"],\"msg\":\"String should have at most 80 characters\",\"input\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\",\"ctx\":{\"max_length\":80},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_long\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence python text",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of PresenceAbsence",
+       "input": "x",
+       "ctx": {
+        "class_name": "PresenceAbsence"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Input should be a valid dictionary or instance of PresenceAbsence [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of PresenceAbsence\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PresenceAbsence\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceAbsence json text",
+   "args": {
+    "model": "PresenceAbsence",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceAbsence",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be an object",
+       "input": "x",
+       "ctx": {
+        "class_name": "PresenceAbsence"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for PresenceAbsence\n  Input should be an object [type=model_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be an object\",\"input\":\"x\",\"ctx\":{\"class_name\":\"PresenceAbsence\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python provider without zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, An enabled presence provider requires measurement bindings",
+       "input": {
+        "provider": "PresenceHistory"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "An enabled presence provider requires measurement bindings"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, An enabled presence provider requires measurement bindings [type=value_error, input_value={'provider': 'PresenceHistory'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, An enabled presence provider requires measurement bindings\",\"input\":{\"provider\":\"PresenceHistory\"},\"ctx\":{\"error\":\"An enabled presence provider requires measurement bindings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json provider without zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"provider\": \"PresenceHistory\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, An enabled presence provider requires measurement bindings",
+       "input": {
+        "provider": "PresenceHistory"
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "An enabled presence provider requires measurement bindings"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, An enabled presence provider requires measurement bindings [type=value_error, input_value={'provider': 'PresenceHistory'}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, An enabled presence provider requires measurement bindings\",\"input\":{\"provider\":\"PresenceHistory\"},\"ctx\":{\"error\":\"An enabled presence provider requires measurement bindings\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python provider with zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "PresenceHistory",
+     "zones": {
+      "living": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider='PresenceHistory', zones={'living': PresenceZoneSettings(measurement_key='pir', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["provider", "zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["provider", "zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"PresenceHistory\",\"zones\":{\"living\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json provider with zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"provider\": \"PresenceHistory\", \"zones\": {\"living\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider='PresenceHistory', zones={'living': PresenceZoneSettings(measurement_key='pir', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["provider", "zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["provider", "zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": "PresenceHistory",
+       "zones": {
+        "living": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":\"PresenceHistory\",\"zones\":{\"living\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python provider lower",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "provider": "presencehistory"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Input should be 'PresenceHistory'",
+       "input": "presencehistory",
+       "ctx": {
+        "expected": "'PresenceHistory'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nprovider\n  Input should be 'PresenceHistory' [type=literal_error, input_value='presencehistory', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"provider\"],\"msg\":\"Input should be 'PresenceHistory'\",\"input\":\"presencehistory\",\"ctx\":{\"expected\":\"'PresenceHistory'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json provider lower",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"provider\": \"presencehistory\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "literal_error",
+       "loc": ["tuple", "provider"],
+       "msg": "Input should be 'PresenceHistory'",
+       "input": "presencehistory",
+       "ctx": {
+        "expected": "'PresenceHistory'"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/literal_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nprovider\n  Input should be 'PresenceHistory' [type=literal_error, input_value='presencehistory', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/literal_error",
+     "json": {
+      "ok": "[{\"type\":\"literal_error\",\"loc\":[\"provider\"],\"msg\":\"Input should be 'PresenceHistory'\",\"input\":\"presencehistory\",\"ctx\":{\"expected\":\"'PresenceHistory'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/literal_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "living_room-1": {
+       "measurement_key": "pir"
+      },
+      "2nd": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'living_room-1': PresenceZoneSettings(measurement_key='pir', ignore_windows=[]), '2nd': PresenceZoneSettings(measurement_key='pir', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "living_room-1": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ],
+        "2nd": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "living_room-1": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        },
+        "2nd": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "living_room-1": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        },
+        "2nd": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"living_room-1\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]},\"2nd\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zones",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"living_room-1\": {\"measurement_key\": \"pir\"}, \"2nd\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'living_room-1': PresenceZoneSettings(measurement_key='pir', ignore_windows=[]), '2nd': PresenceZoneSettings(measurement_key='pir', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "living_room-1": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ],
+        "2nd": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "living_room-1": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        },
+        "2nd": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "living_room-1": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        },
+        "2nd": {
+         "measurement_key": "pir",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"living_room-1\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]},\"2nd\":{\"measurement_key\":\"pir\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id blank",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "bad key": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "bad key": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'bad key': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"bad key\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id blank",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"bad key\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "bad key": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'bad key': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"bad key\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id hyphen first",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "-x": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "-x": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'-x': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"-x\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id hyphen first",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"-x\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "-x": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'-x': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"-x\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id underscore first",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "_x": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "_x": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'_x': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"_x\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id underscore first",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"_x\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "_x": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'_x': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"_x\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id umlaut",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "wohnzimmer\u00e4": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "wohnzimmer\u00e4": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'wohnzimmer\u00e4'...asurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"wohnzimmer\u00e4\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id umlaut",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"wohnzimmer\\u00e4\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "wohnzimmer\u00e4": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'wohnzimmer\u00e4'...asurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"wohnzimmer\u00e4\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id digit",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "\u0661": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "\u0661": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'\u0661': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"\u0661\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id digit",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"\\u0661\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "\u0661": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'\u0661': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"\u0661\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id newline",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a\n": {
+       "measurement_key": "pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "a\n": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'a\\n': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"a\\n\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id newline",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\\n\": {\"measurement_key\": \"pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "a\n": {
+          "measurement_key": "pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'a\\n': {'measurement_key': 'pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"a\\n\":{\"measurement_key\":\"pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone key padded",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": " pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": " pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': ' pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\" pir\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone key padded",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \" pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": " pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': ' pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\" pir\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone key separator",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": "\u001cpir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": "\u001cpir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': '\\x1cpir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\"\\u001cpir\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone key separator",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \"\\u001cpir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": "\u001cpir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': '\\x1cpir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\"\\u001cpir\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone key no break",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": "pir\u00a0"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": "pir\u00a0"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': 'pir\\xa0'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\"pir\u00a0\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone key no break",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \"pir\\u00a0\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence measurement keys must not contain surrounding whitespace",
+       "input": {
+        "zones": {
+         "a": {
+          "measurement_key": "pir\u00a0"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence measurement keys must not contain surrounding whitespace"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence measurement keys must not contain surrounding whitespace [type=value_error, input_value={'zones': {'a': {'measurement_key': 'pir\\xa0'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence measurement keys must not contain surrounding whitespace\",\"input\":{\"zones\":{\"a\":{\"measurement_key\":\"pir\u00a0\"}}},\"ctx\":{\"error\":\"Presence measurement keys must not contain surrounding whitespace\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone key zero width",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": "pir\u200b"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'a': PresenceZoneSettings(measurement_key='pir\\u200b', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "a": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir\u200b",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "pir\u200b",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "pir\u200b",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"a\":{\"measurement_key\":\"pir\u200b\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone key zero width",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \"pir\\u200b\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'a': PresenceZoneSettings(measurement_key='pir\\u200b', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "a": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "pir\u200b",
+          "ignore_windows": ["list"]
+         },
+         ["measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "pir\u200b",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "pir\u200b",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"a\":{\"measurement_key\":\"pir\u200b\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone id and key",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a b": {
+       "measurement_key": " pir"
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "a b": {
+          "measurement_key": " pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'a b': {'measurement_key': ' pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"a b\":{\"measurement_key\":\" pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone id and key",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a b\": {\"measurement_key\": \" pir\"}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Presence area IDs require letters, digits, underscores or hyphens",
+       "input": {
+        "zones": {
+         "a b": {
+          "measurement_key": " pir"
+         }
+        }
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Presence area IDs require letters, digits, underscores or hyphens"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\n  Value error, Presence area IDs require letters, digits, underscores or hyphens [type=value_error, input_value={'zones': {'a b': {'measurement_key': ' pir'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Presence area IDs require letters, digits, underscores or hyphens\",\"input\":{\"zones\":{\"a b\":{\"measurement_key\":\" pir\"}}},\"ctx\":{\"error\":\"Presence area IDs require letters, digits, underscores or hyphens\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone extra",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": "k",
+       "x": 1
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "zones", "a", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nzones.a.x\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"zones\",\"a\",\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone extra",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \"k\", \"x\": 1}}}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "zones", "a", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nzones.a.x\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"zones\",\"a\",\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zone windows",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": {
+      "a": {
+       "measurement_key": "k",
+       "ignore_windows": ["list"]
+      }
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'a': PresenceZoneSettings(measurement_key='k', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "a": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "k",
+          "ignore_windows": ["list"]
+         },
+         ["ignore_windows", "measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "k",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "k",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"a\":{\"measurement_key\":\"k\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zone windows",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": {\"a\": {\"measurement_key\": \"k\", \"ignore_windows\": []}}}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={'a': PresenceZoneSettings(measurement_key='k', ignore_windows=[])}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["zones"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {
+        "a": [
+         "model",
+         "PresenceZoneSettings",
+         {
+          "measurement_key": "k",
+          "ignore_windows": ["list"]
+         },
+         ["ignore_windows", "measurement_key"],
+         null
+        ]
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["zones"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "k",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {
+        "a": {
+         "measurement_key": "k",
+         "ignore_windows": ["list"]
+        }
+       },
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{\"a\":{\"measurement_key\":\"k\",\"ignore_windows\":[]}},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python zones list",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "zones": ["list", 1]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "zones"],
+       "msg": "Input should be a valid dictionary",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nzones\n  Input should be a valid dictionary [type=dict_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"zones\"],\"msg\":\"Input should be a valid dictionary\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json zones list",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"zones\": [1]}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "dict_type",
+       "loc": ["tuple", "zones"],
+       "msg": "Input should be an object",
+       "input": ["list", 1],
+       "url": "https://errors.pydantic.dev/2.14/v/dict_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nzones\n  Input should be an object [type=dict_type, input_value=[1], input_type=list]\n    For further information visit https://errors.pydantic.dev/2.14/v/dict_type",
+     "json": {
+      "ok": "[{\"type\":\"dict_type\",\"loc\":[\"zones\"],\"msg\":\"Input should be an object\",\"input\":[1],\"url\":\"https://errors.pydantic.dev/2.14/v/dict_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict ints",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 56,
+     "minimum_support_days": 89
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=89, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["history_days", "minimum_support_days"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["history_days", "minimum_support_days"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":89,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict ints",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"history_days\": 56, \"minimum_support_days\": 89}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=89, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["history_days", "minimum_support_days"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["history_days", "minimum_support_days"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 89,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":89,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict text",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": "56"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be a valid integer",
+       "input": "56",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be a valid integer [type=int_type, input_value='56', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"history_days\"],\"msg\":\"Input should be a valid integer\",\"input\":\"56\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict text",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"history_days\": \"56\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be a valid integer",
+       "input": "56",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be a valid integer [type=int_type, input_value='56', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"history_days\"],\"msg\":\"Input should be a valid integer\",\"input\":\"56\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict float",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": {"$f64": "404c000000000000", "repr": "56.0"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be a valid integer",
+       "input": {"$f64": "404c000000000000", "repr": "56.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be a valid integer [type=int_type, input_value=56.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"history_days\"],\"msg\":\"Input should be a valid integer\",\"input\":56.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict float",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"history_days\": 56.0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be a valid integer",
+       "input": {"$f64": "404c000000000000", "repr": "56.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be a valid integer [type=int_type, input_value=56.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"history_days\"],\"msg\":\"Input should be a valid integer\",\"input\":56.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict bool",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "minimum_support_days": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "minimum_support_days"],
+       "msg": "Input should be a valid integer",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nminimum_support_days\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"minimum_support_days\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict bool",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"minimum_support_days\": true}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "minimum_support_days"],
+       "msg": "Input should be a valid integer",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nminimum_support_days\n  Input should be a valid integer [type=int_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"minimum_support_days\"],\"msg\":\"Input should be a valid integer\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict bounds",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 6,
+     "sample_max_age_seconds": 0
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be greater than or equal to 7",
+       "input": 6,
+       "ctx": {
+        "ge": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      },
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "sample_max_age_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "2 validation errors for PresenceCommonSettings\nhistory_days\n  Input should be greater than or equal to 7 [type=greater_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nsample_max_age_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"history_days\"],\"msg\":\"Input should be greater than or equal to 7\",\"input\":6,\"ctx\":{\"ge\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"},{\"type\":\"greater_than\",\"loc\":[\"sample_max_age_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict bounds",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"history_days\": 6, \"sample_max_age_seconds\": 0}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be greater than or equal to 7",
+       "input": 6,
+       "ctx": {
+        "ge": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      },
+      {
+       "type": "greater_than",
+       "loc": ["tuple", "sample_max_age_seconds"],
+       "msg": "Input should be greater than 0",
+       "input": 0,
+       "ctx": {
+        "gt": 0
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than"
+      }
+     ],
+     "str": "2 validation errors for PresenceCommonSettings\nhistory_days\n  Input should be greater than or equal to 7 [type=greater_than_equal, input_value=6, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal\nsample_max_age_seconds\n  Input should be greater than 0 [type=greater_than, input_value=0, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"history_days\"],\"msg\":\"Input should be greater than or equal to 7\",\"input\":6,\"ctx\":{\"ge\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"},{\"type\":\"greater_than\",\"loc\":[\"sample_max_age_seconds\"],\"msg\":\"Input should be greater than 0\",\"input\":0,\"ctx\":{\"gt\":0},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python strict huge",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "absence_delay_seconds": ["int", "1000000000000000000000000000000"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1000000000000000000000000000000, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["absence_delay_seconds"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["absence_delay_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1000000000000000000000000000000,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json strict huge",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"absence_delay_seconds\": 1000000000000000000000000000000}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1000000000000000000000000000000, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["absence_delay_seconds"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["absence_delay_seconds"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": ["int", "1000000000000000000000000000000"],
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1000000000000000000000000000000,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python floats",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "recency_half_life_days": "1e3",
+     "minimum_bucket_coverage": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=1000.0, minimum_bucket_coverage=1.0, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["minimum_bucket_coverage", "recency_half_life_days"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["minimum_bucket_coverage", "recency_half_life_days"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":1000.0,\"minimum_bucket_coverage\":1.0,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json floats",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"recency_half_life_days\": \"1e3\", \"minimum_bucket_coverage\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=1000.0, minimum_bucket_coverage=1.0, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["minimum_bucket_coverage", "recency_half_life_days"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["minimum_bucket_coverage", "recency_half_life_days"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "408f400000000000", "repr": "1000.0"},
+       "minimum_bucket_coverage": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":1000.0,\"minimum_bucket_coverage\":1.0,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python floats inf",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "recency_half_life_days": "inf"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "recency_half_life_days"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nrecency_half_life_days\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"recency_half_life_days\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json floats inf",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"recency_half_life_days\": \"inf\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "recency_half_life_days"],
+       "msg": "Input should be a finite number",
+       "input": "inf",
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nrecency_half_life_days\n  Input should be a finite number [type=finite_number, input_value='inf', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"recency_half_life_days\"],\"msg\":\"Input should be a finite number\",\"input\":\"inf\",\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python floats nan",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "minimum_bucket_coverage": {"$f64": "7ff8000000000000", "repr": "nan"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "minimum_bucket_coverage"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nminimum_bucket_coverage\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"minimum_bucket_coverage\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json floats nan",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"minimum_bucket_coverage\": NaN}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "finite_number",
+       "loc": ["tuple", "minimum_bucket_coverage"],
+       "msg": "Input should be a finite number",
+       "input": {"$f64": "7ff8000000000000", "repr": "nan"},
+       "url": "https://errors.pydantic.dev/2.14/v/finite_number"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nminimum_bucket_coverage\n  Input should be a finite number [type=finite_number, input_value=nan, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/finite_number",
+     "json": {
+      "ok": "[{\"type\":\"finite_number\",\"loc\":[\"minimum_bucket_coverage\"],\"msg\":\"Input should be a finite number\",\"input\":NaN,\"url\":\"https://errors.pydantic.dev/2.14/v/finite_number\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python threshold",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "absence_probability_threshold": {"$f64": "3fe0000000000000", "repr": "0.5"}
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "absence_probability_threshold"],
+       "msg": "Input should be less than 0.5",
+       "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "ctx": {
+        "lt": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsence_probability_threshold\n  Input should be less than 0.5 [type=less_than, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"absence_probability_threshold\"],\"msg\":\"Input should be less than 0.5\",\"input\":0.5,\"ctx\":{\"lt\":0.5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json threshold",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"absence_probability_threshold\": 0.5}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than",
+       "loc": ["tuple", "absence_probability_threshold"],
+       "msg": "Input should be less than 0.5",
+       "input": {"$f64": "3fe0000000000000", "repr": "0.5"},
+       "ctx": {
+        "lt": {"$f64": "3fe0000000000000", "repr": "0.5"}
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsence_probability_threshold\n  Input should be less than 0.5 [type=less_than, input_value=0.5, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than",
+     "json": {
+      "ok": "[{\"type\":\"less_than\",\"loc\":[\"absence_probability_threshold\"],\"msg\":\"Input should be less than 0.5\",\"input\":0.5,\"ctx\":{\"lt\":0.5},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python setback",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "allow_provisional_setback": "yes"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=True, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["allow_provisional_setback"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["allow_provisional_setback"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":true,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json setback",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"allow_provisional_setback\": \"yes\"}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=True, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["allow_provisional_setback"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["allow_provisional_setback"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": true,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":true,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python absences empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "absences": ["list"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["absences"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["absences"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json absences empty",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"absences\": []}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "PresenceCommonSettings(provider=None, zones={}, history_days=56, minimum_support_days=7, allow_provisional_setback=False, sample_max_age_seconds=90, occupancy_hold_seconds=600, absence_delay_seconds=1800, local_correction_seconds=3600, recency_half_life_days=21, minimum_bucket_coverage=0.8, absence_probability_threshold=0.2, absences=[], absence_return_hold_minutes=120)"
+     },
+     "fields_set": ["absences"],
+     "value": [
+      "model",
+      "PresenceCommonSettings",
+      {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      },
+      ["absences"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": 21,
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "provider": null,
+       "zones": {},
+       "history_days": 56,
+       "minimum_support_days": 7,
+       "allow_provisional_setback": false,
+       "sample_max_age_seconds": 90,
+       "occupancy_hold_seconds": 600,
+       "absence_delay_seconds": 1800,
+       "local_correction_seconds": 3600,
+       "recency_half_life_days": {"$f64": "4035000000000000", "repr": "21.0"},
+       "minimum_bucket_coverage": {"$f64": "3fe999999999999a", "repr": "0.8"},
+       "absence_probability_threshold": {"$f64": "3fc999999999999a", "repr": "0.2"},
+       "absences": ["list"],
+       "absence_return_hold_minutes": 120
+      }
+     },
+     "dump_json": {
+      "ok": "{\"provider\":null,\"zones\":{},\"history_days\":56,\"minimum_support_days\":7,\"allow_provisional_setback\":false,\"sample_max_age_seconds\":90,\"occupancy_hold_seconds\":600,\"absence_delay_seconds\":1800,\"local_correction_seconds\":3600,\"recency_half_life_days\":21.0,\"minimum_bucket_coverage\":0.8,\"absence_probability_threshold\":0.2,\"absences\":[],\"absence_return_hold_minutes\":120}"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python absences",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "absences": [
+      "list",
+      {
+       "start": "2026-12-24T08:00:00+01:00",
+       "end": "2026-12-28T18:00:00+01:00"
+      }
+     ]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json absences",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"absences\": [{\"start\": \"2026-12-24T08:00:00+01:00\", \"end\": \"2026-12-28T18:00:00+01:00\"}]}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "no golden form for a value of type datetime: datetime.datetime(2026, 12, 24, 8, 0, tzinfo=TzInfo(3600))"
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python absences text",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "absences": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "absences"],
+       "msg": "Input should be a valid list",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsences\n  Input should be a valid list [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"absences\"],\"msg\":\"Input should be a valid list\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json absences text",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"absences\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "list_type",
+       "loc": ["tuple", "absences"],
+       "msg": "Input should be a valid array",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/list_type"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsences\n  Input should be a valid array [type=list_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/list_type",
+     "json": {
+      "ok": "[{\"type\":\"list_type\",\"loc\":[\"absences\"],\"msg\":\"Input should be a valid array\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/list_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python holds",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "occupancy_hold_seconds": 0,
+     "absence_return_hold_minutes": 721
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "absence_return_hold_minutes"],
+       "msg": "Input should be less than or equal to 720",
+       "input": 721,
+       "ctx": {
+        "le": 720
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsence_return_hold_minutes\n  Input should be less than or equal to 720 [type=less_than_equal, input_value=721, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"absence_return_hold_minutes\"],\"msg\":\"Input should be less than or equal to 720\",\"input\":721,\"ctx\":{\"le\":720},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json holds",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"occupancy_hold_seconds\": 0, \"absence_return_hold_minutes\": 721}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "less_than_equal",
+       "loc": ["tuple", "absence_return_hold_minutes"],
+       "msg": "Input should be less than or equal to 720",
+       "input": 721,
+       "ctx": {
+        "le": 720
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/less_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nabsence_return_hold_minutes\n  Input should be less than or equal to 720 [type=less_than_equal, input_value=721, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/less_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"less_than_equal\",\"loc\":[\"absence_return_hold_minutes\"],\"msg\":\"Input should be less than or equal to 720\",\"input\":721,\"ctx\":{\"le\":720},\"url\":\"https://errors.pydantic.dev/2.14/v/less_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python correction",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "local_correction_seconds": 899
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "local_correction_seconds"],
+       "msg": "Input should be greater than or equal to 900",
+       "input": 899,
+       "ctx": {
+        "ge": 900
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nlocal_correction_seconds\n  Input should be greater than or equal to 900 [type=greater_than_equal, input_value=899, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"local_correction_seconds\"],\"msg\":\"Input should be greater than or equal to 900\",\"input\":899,\"ctx\":{\"ge\":900},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json correction",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"local_correction_seconds\": 899}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "local_correction_seconds"],
+       "msg": "Input should be greater than or equal to 900",
+       "input": 899,
+       "ctx": {
+        "ge": 900
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nlocal_correction_seconds\n  Input should be greater than or equal to 900 [type=greater_than_equal, input_value=899, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"local_correction_seconds\"],\"msg\":\"Input should be greater than or equal to 900\",\"input\":899,\"ctx\":{\"ge\":900},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python errors and bindings",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "history_days": 1,
+     "provider": "PresenceHistory"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be greater than or equal to 7",
+       "input": 1,
+       "ctx": {
+        "ge": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be greater than or equal to 7 [type=greater_than_equal, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"history_days\"],\"msg\":\"Input should be greater than or equal to 7\",\"input\":1,\"ctx\":{\"ge\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json errors and bindings",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"history_days\": 1, \"provider\": \"PresenceHistory\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "greater_than_equal",
+       "loc": ["tuple", "history_days"],
+       "msg": "Input should be greater than or equal to 7",
+       "input": 1,
+       "ctx": {
+        "ge": 7
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/greater_than_equal"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nhistory_days\n  Input should be greater than or equal to 7 [type=greater_than_equal, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/greater_than_equal",
+     "json": {
+      "ok": "[{\"type\":\"greater_than_equal\",\"loc\":[\"history_days\"],\"msg\":\"Input should be greater than or equal to 7\",\"input\":1,\"ctx\":{\"ge\":7},\"url\":\"https://errors.pydantic.dev/2.14/v/greater_than_equal\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings python extra",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nx\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PresenceCommonSettings json extra",
+   "args": {
+    "model": "PresenceCommonSettings",
+    "data": "{\"x\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PresenceCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "extra_forbidden",
+       "loc": ["tuple", "x"],
+       "msg": "Extra inputs are not permitted",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/extra_forbidden"
+      }
+     ],
+     "str": "1 validation error for PresenceCommonSettings\nx\n  Extra inputs are not permitted [type=extra_forbidden, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/extra_forbidden",
+     "json": {
+      "ok": "[{\"type\":\"extra_forbidden\",\"loc\":[\"x\"],\"msg\":\"Extra inputs are not permitted\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/extra_forbidden\"}]"
+     }
+    }
+   }
+  }
+ ]
+}

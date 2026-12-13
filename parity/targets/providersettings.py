@@ -63,7 +63,12 @@ from akkudoktoreos.prediction.loadabc import LoadProvider
 from akkudoktoreos.prediction.loadakkudoktor import LoadAkkudoktorCommonSettings
 from akkudoktoreos.prediction.loadimport import LoadImportCommonSettings
 from akkudoktoreos.prediction.loadvrm import LoadVrmCommonSettings
-from akkudoktoreos.prediction.prediction import prediction_provider_ids
+from akkudoktoreos.prediction.prediction import PredictionCommonSettings, prediction_provider_ids
+from akkudoktoreos.prediction.presence import (
+    PresenceAbsence,
+    PresenceCommonSettings,
+    PresenceZoneSettings,
+)
 from akkudoktoreos.prediction.pvakkuadapt import PVForecastAdaptiveAkkudoktorCommonSettings
 from akkudoktoreos.prediction.pvforecast import PVForecastCommonSettings, PVForecastPlaneSetting
 from akkudoktoreos.prediction.pvforecastabc import PVForecastProvider
@@ -137,11 +142,33 @@ PV_MODELS: list[type[BaseModel]] = [
     PVForecastCommonSettings,
 ]
 
+PREDICTION_MODELS: list[type[BaseModel]] = [
+    PredictionCommonSettings,
+    PresenceZoneSettings,
+    PresenceAbsence,
+    PresenceCommonSettings,
+]
+
 MODELS: dict[str, type[BaseModel]] = {
-    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS + PV_MODELS
+    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS + PV_MODELS + PREDICTION_MODELS
 }
 ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
+}
+
+# The fields typed with dates, times and time windows that the Rust port does not declare
+# yet (``DATE_FIELDS_WAITING`` of the crate): ``describe`` compares the other fields of their
+# models.
+DATE_FIELDS_WAITING: set[tuple[str, str]] = {
+    ("ElecPriceFixedCommonSettings", "elecprice_marketprice_amt_kwh"),
+    ("ElecFeeFixedCommonSettings", "consumption_amt_kwh"),
+    ("ElecFeeFixedCommonSettings", "consumption_percent_amt"),
+    ("ElecFeeFixedCommonSettings", "feedin_amt_kwh"),
+    ("ElecFeeFixedCommonSettings", "feedin_percent_amt"),
+    ("FeedInTariffFixedCommonSettings", "feed_in_tariff_amt_kwh"),
+    ("PresenceZoneSettings", "ignore_windows"),
+    ("PresenceAbsence", "start"),
+    ("PresenceAbsence", "end"),
 }
 
 # The provider base classes of ``prediction_provider_ids``.
@@ -238,8 +265,12 @@ def describe(model: str) -> dict[str, Any]:
     description = describe_class(cls)
     # The fields without the values their factories build: a nested model that holds a
     # time window sequence differs in Rust until the date fields are ported, its
-    # declaration does not.
-    without = [{**copy.deepcopy(field), "factory": None} for field in description["fields"]]
+    # declaration does not. The date fields the port does not declare yet are left out.
+    without = [
+        {**copy.deepcopy(field), "factory": None}
+        for field in description["fields"]
+        if (model, field["name"]) not in DATE_FIELDS_WAITING
+    ]
     return {
         **description,
         "fields_without_factory_values": without,
@@ -870,6 +901,106 @@ PV_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (PVForecastCommonSettings, {"planes": [{"inverter_paco": 10**400}]}),
 ]
 
+_ZONE = {"measurement_key": "pir"}
+_ABSENCE = {"start": "2026-12-24T08:00:00+01:00", "end": "2026-12-28T18:00:00+01:00"}
+
+PREDICTION_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
+    PredictionCommonSettings: [
+        ("empty", {}),
+        ("hours", {"hours": 0, "historic_hours": 10**20}),
+        ("hours negative", {"hours": -1}),
+        ("hours none", {"hours": None, "historic_hours": None}),
+        ("hours text", {"hours": "24", "historic_hours": " 12 "}),
+        ("hours fraction", {"hours": 1.5}),
+        ("extra", {"days": 2}),
+    ],
+    PresenceZoneSettings: [
+        ("empty", {}),
+        ("key", _ZONE),
+        ("key empty", {"measurement_key": ""}),
+        ("key blank", {"measurement_key": " "}),
+        ("key int", {"measurement_key": 5}),
+        ("extra", {"measurement_key": "pir", "x": 1}),
+        ("windows", {"measurement_key": "pir", "ignore_windows": [["01:00", "03:00"]]}),
+        ("windows offset", {"measurement_key": "pir", "ignore_windows": [["01:00+01:00", "x"]]}),
+        ("list", ["pir"]),
+    ],
+    PresenceAbsence: [
+        ("empty", {}),
+        ("period", _ABSENCE),
+        ("period reversed", {"start": _ABSENCE["end"], "end": _ABSENCE["start"]}),
+        ("period mixed", {"start": "2026-12-24T08:00:00", "end": _ABSENCE["end"]}),
+        ("label long", {**_ABSENCE, "label": "x" * 81, "zone_ids": ["a"] * 17}),
+        ("text", "x"),
+    ],
+    PresenceCommonSettings: [
+        ("empty", {}),
+        ("provider without zones", {"provider": "PresenceHistory"}),
+        ("provider with zones", {"provider": "PresenceHistory", "zones": {"living": _ZONE}}),
+        ("provider lower", {"provider": "presencehistory"}),
+        ("zones", {"zones": {"living_room-1": _ZONE, "2nd": _ZONE}}),
+        ("zone id blank", {"zones": {"bad key": _ZONE}}),
+        ("zone id hyphen first", {"zones": {"-x": _ZONE}}),
+        ("zone id underscore first", {"zones": {"_x": _ZONE}}),
+        ("zone id umlaut", {"zones": {"wohnzimmer\u00e4": _ZONE}}),
+        ("zone id digit", {"zones": {"\u0661": _ZONE}}),
+        ("zone id empty", {"zones": {"": _ZONE}}),
+        ("zone id newline", {"zones": {"a\n": _ZONE}}),
+        ("zone key padded", {"zones": {"a": {"measurement_key": " pir"}}}),
+        ("zone key separator", {"zones": {"a": {"measurement_key": "\x1cpir"}}}),
+        ("zone key no break", {"zones": {"a": {"measurement_key": "pir\u00a0"}}}),
+        ("zone key zero width", {"zones": {"a": {"measurement_key": "pir\u200b"}}}),
+        ("zone id and key", {"zones": {"a b": {"measurement_key": " pir"}}}),
+        ("zone extra", {"zones": {"a": {"measurement_key": "k", "x": 1}}}),
+        ("zone windows", {"zones": {"a": {"measurement_key": "k", "ignore_windows": []}}}),
+        ("zones list", {"zones": [1]}),
+        ("strict ints", {"history_days": 56, "minimum_support_days": 89}),
+        ("strict text", {"history_days": "56"}),
+        ("strict float", {"history_days": 56.0}),
+        ("strict bool", {"minimum_support_days": True}),
+        ("strict bounds", {"history_days": 6, "sample_max_age_seconds": 0}),
+        ("strict huge", {"absence_delay_seconds": 10**30}),
+        ("floats", {"recency_half_life_days": "1e3", "minimum_bucket_coverage": 1}),
+        ("floats inf", {"recency_half_life_days": "inf"}),
+        ("floats nan", {"minimum_bucket_coverage": float("nan")}),
+        ("threshold", {"absence_probability_threshold": 0.5}),
+        ("setback", {"allow_provisional_setback": "yes"}),
+        ("absences empty", {"absences": []}),
+        ("absences", {"absences": [_ABSENCE]}),
+        ("absences text", {"absences": "x"}),
+        ("holds", {"occupancy_hold_seconds": 0, "absence_return_hold_minutes": 721}),
+        ("correction", {"local_correction_seconds": 899}),
+        ("errors and bindings", {"history_days": 1, "provider": "PresenceHistory"}),
+        ("extra", {"x": 1}),
+    ],
+}
+
+PREDICTION_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
+    (PredictionCommonSettings, {}, "hours", -1),
+    (PredictionCommonSettings, {}, "hours", None),
+    (PredictionCommonSettings, {}, "historic_hours", "72"),
+    (PresenceZoneSettings, _ZONE, "measurement_key", ""),
+    (PresenceZoneSettings, _ZONE, "measurement_key", "radar"),
+    (PresenceCommonSettings, {}, "provider", "PresenceHistory"),
+    (PresenceCommonSettings, {"zones": {"a": _ZONE}}, "provider", "PresenceHistory"),
+    (PresenceCommonSettings, {}, "zones", {"bad key": _ZONE}),
+    (PresenceCommonSettings, {}, "zones", {"a": {"measurement_key": "pir "}}),
+    (PresenceCommonSettings, {}, "history_days", "60"),
+    (PresenceCommonSettings, {}, "history_days", 60),
+    (PresenceCommonSettings, {}, "absences", [_ABSENCE]),
+    (PresenceCommonSettings, {}, "x", 1),
+]
+
+PREDICTION_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (PredictionCommonSettings, {}),
+    (PredictionCommonSettings, {"hours": 24}),
+    (PresenceZoneSettings, _ZONE),
+    (PresenceAbsence, _ABSENCE),
+    (PresenceCommonSettings, {}),
+    (PresenceCommonSettings, {"history_days": 30, "recency_half_life_days": 7}),
+    (PresenceCommonSettings, {"provider": "PresenceHistory", "zones": {"a": _ZONE}}),
+]
+
 DUMP_OPTIONS: list[dict[str, Any]] = [
     {},
     {"mode": "json"},
@@ -917,7 +1048,11 @@ def _step_cases(
     )
     for cls, data, field, value in assignments:
         assign_case.call(
-            f"{cls.__name__} {field}={value!r}", cls.__name__, encode(data), field, encode(value)
+            f"{cls.__name__} {field}={value!r}" + (f" on {data!r}" if data else ""),
+            cls.__name__,
+            encode(data),
+            field,
+            encode(value),
         )
     dump_case = Case(
         f"providersettings/{group}/dump",
@@ -982,6 +1117,17 @@ def _pv_field_values(cls: type[BaseModel]) -> list[Any]:
     return [7, "k"]
 
 
+def _prediction_field_values(cls: type[BaseModel]) -> list[Any]:
+    """Return the values beyond ``FIELD_VALUES`` for the general and presence settings."""
+    if "zones" in cls.model_fields:
+        return ["PresenceHistory", {"a": _ZONE}, [_ABSENCE], 56, 0.25, 3600]
+    if "measurement_key" in cls.model_fields:
+        return ["pir", [["01:00", "03:00"]]]
+    if "start" in cls.model_fields:
+        return [_ABSENCE["start"], ["a", "b"]]
+    return [48, "48"]
+
+
 def _provider_ids_case() -> Case:
     case = Case(
         "providersettings/provider_ids",
@@ -1021,5 +1167,13 @@ def record() -> list[Case]:
             PV_ASSIGNMENTS,
             PV_DUMP_DATA,
             _pv_field_values,
+        ),
+        *_step_cases(
+            "prediction",
+            PREDICTION_MODELS,
+            PREDICTION_INPUTS,
+            PREDICTION_ASSIGNMENTS,
+            PREDICTION_DUMP_DATA,
+            _prediction_field_values,
         ),
     ]
