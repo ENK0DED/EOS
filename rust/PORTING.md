@@ -4582,7 +4582,15 @@ function has). `TypeAdapter::dump_python` and `dump_json` keep the adapter's def
 **What a validator closure may do.** A validator is a Rust closure
 `Fn(&Value, &Info) -> Result<Value, FnError>` (`WrapFn` gets a `Handler` as well), the
 counterpart of the Python function. `Info` holds `field_name` and `data`, the fields
-validated before this one. The closure returns the new value, or the exception the
+validated before this one: an `Arc` of the model's own list, lent for the call without a
+copy (`data.as_deref()` is the slice; a closure that keeps the `Info` keeps what it saw,
+and the model then copies its list once). A model of 200 fields, each a list of 1,000
+ints, validated in 383 ms with a copy of the earlier fields per field and validates in
+7.6 ms (release build; Python 1.6 ms). A `ValidationError` holds copies of the input:
+each `missing` error holds the whole input, as its `input_value`, where Python shares one
+object, so 200 missing fields of an input of 200 such lists take 1.7 s (Python 0.03 ms);
+`LineError::input` is an owned `Value`, and sharing it would change that field. The
+closure returns the new value, or the exception the
 Python function raises: `FnError::Value` (`ValueError`, becomes `value_error`),
 `Assertion`, `Custom` (`PydanticCustomError`), `Known` (`PydanticKnownError`),
 `Validation` (the error of a wrap validator's handler) or `Other` (any other exception,

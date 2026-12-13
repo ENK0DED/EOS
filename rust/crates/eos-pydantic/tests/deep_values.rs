@@ -202,3 +202,55 @@ fn the_crate_releases_what_it_drops_at_50000_levels() {
         drop_deep(data);
     });
 }
+
+/// `ValidationInfo.data` is lent to the validators without a copy, and the fields of a
+/// failed validation are released without recursion: a dict 30,000 levels deep (past the
+/// 21,785 the drop glue releases) in the first field of a model on a 2 MiB stack.
+#[test]
+fn validation_lends_its_fields_at_30000_levels() {
+    use eos_pydantic::schema::{Field, FieldValidatorFn, ModelBuilder, Type};
+    use eos_pydantic::stack::drop_deep;
+    use eos_pydantic::validate::{FnError, Info};
+    on_small_stack(|| {
+        let earlier = |value: &Value, info: &Info| -> Result<Value, FnError> {
+            let names: Vec<&str> = info
+                .data
+                .as_deref()
+                .map(|data| data.iter().map(|(name, _)| name.as_str()).collect())
+                .unwrap_or_default();
+            if names == ["a"] {
+                Ok(value.clone())
+            } else {
+                Err(FnError::Value(format!("data held {names:?}")))
+            }
+        };
+        let class = ModelBuilder::new("Deep")
+            .field("a", Type::Any, Field::required())
+            .field("b", Type::Int, Field::required())
+            .field("c", Type::Int, Field::required())
+            .field_validator(
+                &["b"],
+                "earlier",
+                FieldValidatorFn::After(std::sync::Arc::new(earlier)),
+            )
+            .build();
+        for c in [Value::from(2), Value::Str("x".into())] {
+            let data = Value::Dict(Dict::from_str_pairs(vec![
+                ("a".to_owned(), one_shape(30_000, "dict")),
+                ("b".to_owned(), Value::from(1)),
+                ("c".to_owned(), c),
+            ]));
+            match eos_pydantic::model::model_validate(&class, &data, None) {
+                Ok(validated) => drop_deep(validated),
+                Err(eos_pydantic::model::Error::Validation(error)) => {
+                    assert_eq!(error.errors.len(), 1, "only c fails");
+                    for line in error.errors {
+                        drop_deep(line.input);
+                    }
+                }
+                Err(other) => panic!("{other:?}"),
+            }
+            drop_deep(data);
+        }
+    });
+}

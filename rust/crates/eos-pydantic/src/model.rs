@@ -814,7 +814,6 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
     let old_data = state.data.take();
     let old_field_name = state.field_name.take();
     for (index, field) in class.fields.iter().enumerate() {
-        state.data = Some(output.clone());
         state.field_name = Some(field.name.clone());
         let found: Option<(AliasPath, Found<'_>)> = match &mapping {
             Mapping::Py(dict) => lookup_paths(field, lookup).into_iter().find_map(|path| {
@@ -830,7 +829,7 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                 Found::Py(value) => Input::Py(value),
                 Found::Json(json) => Input::Json(json),
             };
-            match validate(&field.schema, value, state) {
+            match state.with_data(&mut output, |state| validate(&field.schema, value, state)) {
                 Ok(value) => {
                     output.push((field.name.clone(), value));
                     fields_set.push(field.name.clone());
@@ -843,6 +842,8 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                 Err(raised) => {
                     state.data = old_data;
                     state.field_name = old_field_name;
+                    release_fields(output);
+                    crate::stack::drop_lines(errors);
                     return Err(raised);
                 }
             }
@@ -851,7 +852,16 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
         let default = match &field.field.default {
             Default::Required => None,
             Default::Value(value) => Some(value.clone()),
-            Default::Factory(factory, _) => Some(factory().map_err(ValError::Raised)?),
+            Default::Factory(factory, _) => match factory() {
+                Ok(value) => Some(value),
+                Err(raised) => {
+                    state.data = old_data;
+                    state.field_name = old_field_name;
+                    release_fields(output);
+                    crate::stack::drop_lines(errors);
+                    return Err(ValError::Raised(raised));
+                }
+            },
         };
         match default {
             None => {
@@ -866,7 +876,11 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                 ));
             }
             Some(value) if field.validate_default => {
-                match validate(&field.schema, Input::Py(&value), state) {
+                let validated = state.with_data(&mut output, |state| {
+                    validate(&field.schema, Input::Py(&value), state)
+                });
+                crate::stack::drop_deep(value);
+                match validated {
                     Ok(value) => output.push((field.name.clone(), value)),
                     Err(ValError::Lines(lines)) => {
                         errors.extend(
@@ -878,6 +892,8 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                     Err(raised) => {
                         state.data = old_data;
                         state.field_name = old_field_name;
+                        release_fields(output);
+                        crate::stack::drop_lines(errors);
                         return Err(raised);
                     }
                 }
@@ -934,9 +950,19 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
         }
     }
     if !errors.is_empty() {
+        // The fields validated are discarded: released without recursion.
+        release_fields(output);
+        release_fields(extra.unwrap_or_default());
         return Err(ValError::Lines(errors));
     }
     Ok((output, extra, fields_set))
+}
+
+/// Releases the values of fields without recursion ([`crate::stack::drop_deep`]).
+fn release_fields(fields: Vec<(String, Value)>) {
+    for (_, value) in fields {
+        crate::stack::drop_deep(value);
+    }
 }
 
 // --------------------------------------------------------------------------------------
@@ -1261,7 +1287,7 @@ fn assign_core(
         .iter_mut()
         .find(|(k, _)| k == name)
     {
-        Some(entry) => entry.1 = output,
+        Some(entry) => crate::stack::drop_deep(std::mem::replace(&mut entry.1, output)),
         None => pairs.push((name.to_owned(), output)),
     };
     if let Some(field) = class.field(name) {
@@ -1271,10 +1297,17 @@ fn assign_core(
                     .with_outer(LocItem::Str(name.to_owned())),
             ]));
         }
-        state.data = Some(pairs.iter().filter(|(k, _)| k != name).cloned().collect());
+        // `ValidationInfo.data`: the other entries, lent without a copy.
+        let position = pairs.iter().position(|(k, _)| k == name);
+        let assigned = position.map(|position| pairs.remove(position));
         state.field_name = Some(name.to_owned());
-        let output = validate(&field.schema, Input::Py(value), state)
-            .map_err(|e| e.with_outer(&LocItem::Str(name.to_owned())))?;
+        let validated = state.with_data(&mut pairs, |state| {
+            validate(&field.schema, Input::Py(value), state)
+        });
+        if let (Some(position), Some(entry)) = (position, assigned) {
+            pairs.insert(position, entry);
+        }
+        let output = validated.map_err(|e| e.with_outer(&LocItem::Str(name.to_owned())))?;
         set(&mut pairs, output);
     } else if class.config.extra == Extra::Allow {
         set(&mut pairs, value.clone());

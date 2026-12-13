@@ -97,8 +97,9 @@ pub struct State {
     pub fields_set_count: Option<usize>,
     /// The field being validated (`ValidationInfo.field_name`).
     pub field_name: Option<String>,
-    /// The fields validated so far (`ValidationInfo.data`).
-    pub data: Option<Vec<(String, Value)>>,
+    /// The fields validated so far (`ValidationInfo.data`): the model's own list while a
+    /// field validates, shared with each [`Info`] instead of copied.
+    pub data: Option<Arc<Vec<(String, Value)>>>,
     /// The input type of the call (`state.extra().input_type`): JSON for
     /// `model_validate_json`, also where a function hands a Python object to the schema
     /// inside it.
@@ -124,8 +125,24 @@ impl State {
     fn info(&self) -> Info {
         Info {
             field_name: self.field_name.clone(),
-            data: self.data.clone(),
+            data: self.data.as_ref().map(Arc::clone),
         }
+    }
+
+    /// Runs `f` with `fields` as `ValidationInfo.data`, lent without a copy: the list moves
+    /// into the shared view and back after `f` (copied only where a validator kept the
+    /// view, which then keeps what it saw).
+    pub(crate) fn with_data<R>(
+        &mut self,
+        fields: &mut Vec<(String, Value)>,
+        f: impl FnOnce(&mut Self) -> R,
+    ) -> R {
+        self.data = Some(Arc::new(std::mem::take(fields)));
+        let result = f(self);
+        if let Some(data) = self.data.take() {
+            *fields = Arc::try_unwrap(data).unwrap_or_else(|shared| (*shared).clone());
+        }
+        result
     }
 }
 
@@ -134,8 +151,9 @@ impl State {
 pub struct Info {
     /// The name of the field, for a field validator.
     pub field_name: Option<String>,
-    /// The fields of the model validated before this one.
-    pub data: Option<Vec<(String, Value)>>,
+    /// The fields of the model validated before this one, shared with the model being
+    /// validated (no copy per validator call).
+    pub data: Option<Arc<Vec<(String, Value)>>>,
 }
 
 // --------------------------------------------------------------------------------------
