@@ -11792,3 +11792,17 @@ bracket or a port above 65,535. It rejects an empty HTTP/1.0 transfer coding.
 For a WebSocket handshake with a body or beyond the Python WebSocket field limits,
 Rust can send a response where Python sends none. An upgrade behind another
 request can also discard the earlier answer that Python sometimes sends first.
+
+## Wattwerk dashboard files
+
+The production server can add `eos_http::dashboard::routes` before the
+redirects. The Vite build uses relative URLs with hash navigation. Both
+`/` and `/index.html` revalidate the page on each visit. Vite names the
+JavaScript, CSS and WOFF2 files under `assets/` by content hash, so they
+can be cached for a year. Updating the bundle requires a server restart.
+
+The loader accepts up to 512 regular files in the flat assets directory,
+8 MiB per file and 32 MiB for the whole bundle including the page. Tests in
+`eos-http/tests/dashboard.rs` check path matching, headers and the startup
+snapshot. API-only servers can omit the dashboard and keep the original
+redirects.
