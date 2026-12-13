@@ -127,6 +127,10 @@ pub struct ServerConfig {
     /// The `uvicorn.access` line of every answer (`access_log=True`, the default of
     /// uvicorn and what `eos.py` passes; the parity server runs with `False`).
     pub access_log: bool,
+    /// The most connections served at once (1,024); beyond it the listener is not polled
+    /// until a connection ends, and the kernel's backlog holds the next ones. `None`: no
+    /// limit, as the reference (`limit_concurrency=None`).
+    pub max_connections: Option<usize>,
 }
 
 impl Default for ServerConfig {
@@ -136,6 +140,7 @@ impl Default for ServerConfig {
             server_header: true,
             date_header: true,
             access_log: true,
+            max_connections: Some(1024),
         }
     }
 }
@@ -233,7 +238,8 @@ pub async fn serve(
     loop {
         tokio::select! {
             () = &mut shutdown => break,
-            accepted = listener.accept(), if resting.is_none() => match accepted {
+            accepted = listener.accept(), if resting.is_none()
+                && config.max_connections.is_none_or(|max| connections.len() < max) => match accepted {
                 Ok((stream, peer)) => {
                     let app = Arc::clone(&app);
                     let config = Arc::clone(&config);

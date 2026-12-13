@@ -210,3 +210,44 @@ fn the_listener_rests_after_a_failed_accept() {
     // A spinning accept loop spends the 2 s; one accept per second a few milliseconds.
     assert!(spent < 0.5, "{spent} s of CPU in 2 s");
 }
+
+/// Send `data` on `stream` and read the bytes answered until `quiet` passes without one
+/// (or the stream ends).
+fn ask(stream: &mut std::net::TcpStream, data: &[u8], quiet: std::time::Duration) -> Vec<u8> {
+    use std::io::{Read, Write};
+    stream
+        .set_read_timeout(Some(quiet))
+        .unwrap_or_else(|e| panic!("{e}"));
+    stream.write_all(data).unwrap_or_else(|e| panic!("{e}"));
+    let mut answer = Vec::new();
+    let mut chunk = [0u8; 4096];
+    loop {
+        match stream.read(&mut chunk) {
+            Ok(0) | Err(_) => return answer,
+            Ok(count) => answer.extend_from_slice(&chunk[..count]),
+        }
+    }
+}
+
+const GET: &[u8] = b"GET /nowhere HTTP/1.1\r\nHost: x\r\n\r\n";
+
+#[test]
+fn connections_beyond_the_limit_wait_in_the_backlog() {
+    use std::time::Duration;
+    let server = common::Server::start_config(eos_http::wire::ServerConfig {
+        max_connections: Some(4),
+        ..eos_http::wire::ServerConfig::default()
+    });
+    let connect = || std::net::TcpStream::connect(server.addr).unwrap_or_else(|e| panic!("{e}"));
+    let mut served: Vec<_> = (0..4).map(|_| connect()).collect();
+    for stream in &mut served {
+        let answer = ask(stream, GET, Duration::from_millis(300));
+        assert!(answer.starts_with(b"HTTP/1.1 404 "), "{answer:?}");
+    }
+    // The fifth is accepted by the kernel, not served while four are open.
+    let mut fifth = connect();
+    assert_eq!(ask(&mut fifth, GET, Duration::from_millis(500)), b"");
+    drop(served.pop());
+    let answer = ask(&mut fifth, b"", Duration::from_secs(3));
+    assert!(answer.starts_with(b"HTTP/1.1 404 "), "{answer:?}");
+}

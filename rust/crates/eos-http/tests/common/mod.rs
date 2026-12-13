@@ -78,6 +78,24 @@ impl Server {
 
     /// Serve `app`, which logs to `log`.
     pub fn serve(app: eos_http::app::App, log: Arc<MemoryLog>) -> Self {
+        Self::serve_with(app, log, ServerConfig::default())
+    }
+
+    /// The stub application of `eos_http::parity` without control routes, served with
+    /// `config`.
+    pub fn start_config(config: ServerConfig) -> Self {
+        let log = Arc::new(MemoryLog::default());
+        let host_ip: Arc<dyn Fn() -> String + Send + Sync> = Arc::new(|| "127.0.0.1".to_owned());
+        let settings: SettingsSource =
+            Arc::new(move || ServerSettings::defaults(Arc::clone(&host_ip)));
+        let sink: Arc<dyn LogSink> = log.clone();
+        let app = eos_http::parity::stub_app(&settings, None, sink)
+            .unwrap_or_else(|error| panic!("{error}"));
+        Self::serve_with(app, log, config)
+    }
+
+    /// Serve `app`, which logs to `log`, with `config`.
+    pub fn serve_with(app: eos_http::app::App, log: Arc<MemoryLog>, config: ServerConfig) -> Self {
         let app = Arc::new(app);
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap_or_else(|e| panic!("{e}"));
         listener
@@ -97,7 +115,7 @@ impl Server {
                 let shutdown = async move {
                     let _ = stopped.await;
                 };
-                let _ = wire::serve(app, listener, ServerConfig::default(), shutdown).await;
+                let _ = wire::serve(app, listener, config, shutdown).await;
             });
         });
         Self {
