@@ -222,6 +222,31 @@ def _inverse_case() -> Case:
         calls.append(
             (f"fixed cop at {value!r}", fixed, 0.0, 35.0, value, settings["defaults"], None)
         )
+    # The cutoffs of the operating-point inverse at tiny powers (heat, electric).
+    cutoffs = [
+        ("endpoint within tolerance", [(1e-5, 1e-8), (1.0, 4e-8)], 2e-8),
+        ("plateau at the tolerance", [(1e-5, 1e-8), (2e-5, 2e-8)], 1.5e-8),
+        ("heat spread at 1e-5", [(1e-5, 1e-8), (2e-5, 2.5e-8)], 1.75e-8),
+    ]
+    for label, pairs, value in cutoffs:
+        tiny = {
+            **plateau,
+            "operating_points": [
+                operating(0.0, 35.0, heat, electric, f"p{index}")
+                for index, (heat, electric) in enumerate(pairs)
+            ],
+        }
+        calls.append(
+            (
+                label,
+                _validated(hp.HeatPumpProfile, tiny),
+                0.0,
+                35.0,
+                value,
+                settings["defaults"],
+                None,
+            )
+        )
     nan_standby = encode(hp.HeatPumpElectricalSettings.model_construct(standby_power_w=nan(), extras_are_outside_cop=True))  # fmt: skip
     calls.append(("constructed nan standby", cop_profile, 2.0, 35.0, 500.0, nan_standby, None))
     for label, *args in calls:

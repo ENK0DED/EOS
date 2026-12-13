@@ -339,6 +339,16 @@ def _electricity_case() -> Case:
         ("huge duration", rating, 2000.0, 1e308, True, False, extras),
         ("int power and duration", rating, 2000, 900, True, False, extras),
     ]
+    # The heat may pass each bound by 1e-5 W: at each limit and the floats beside it.
+    two = _validated(
+        hp.HeatPumpPerformance,
+        {**PERFORMANCE, "cop": 2.0, "min_thermal_power_w": 1000.0, "max_thermal_power_w": 2000.0},
+    )
+    for limit in (1000.0 - 1e-5, 2000.0 + 1e-5):
+        for power in (float(np.nextafter(limit, 0.0)), limit, float(np.nextafter(limit, INF))):
+            calls.append(
+                (f"limit {power!r}", two, power, 3600.0, True, False, settings["defaults"])
+            )
     for label, data in ELECTRICAL:
         for running, was in [(True, False), (True, True), (False, False), (False, True)]:
             power = 1500.0 if running else 0.0
