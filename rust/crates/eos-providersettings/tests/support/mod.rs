@@ -709,3 +709,50 @@ pub fn replay_adapter_provider_ids(name: &str) -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// `sign * 10**exponent` of the arguments of a power call.
+fn power_value(call: &Call) -> Result<Value, Error> {
+    let exponent = u32::try_from(call.arg("exponent")?.as_i64()?).expect("an exponent");
+    let power = num_bigint::BigInt::from(10_u8).pow(exponent) * call.arg("sign")?.as_i64()?;
+    Ok(Value::Int(eos_pydantic::value::Int::from_big(power)))
+}
+
+/// Replays `validate_power(model, field, exponent, sign)`: `{field: sign * 10**exponent}`.
+pub fn replay_validate_power(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry().model(str_arg(call, "model")?);
+        let mut data = Dict::new();
+        data.insert(Value::from(str_arg(call, "field")?), power_value(call)?);
+        let result = model::model_validate(class, &Value::Dict(data), None);
+        report.add(compare_validation(call, result, |instance| {
+            instance_outcome(instance, registry())
+        }));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `assign_power(model, field, exponent, sign)`: the assignment to a default
+/// instance.
+pub fn replay_assign_power(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry().model(str_arg(call, "model")?);
+        let mut instance =
+            model::model_validate(class, &Value::Dict(Dict::new()), None).expect("a default");
+        let result = model::setattr(&mut instance, str_arg(call, "field")?, power_value(call)?);
+        let state = instance_outcome(&instance, registry());
+        let outcome = match result {
+            Ok(()) => Ok(Golden::map([("ok", Golden::Bool(true)), ("state", state)])),
+            Err(ModelError::Validation(error)) => Ok(Golden::map([
+                ("error", error_outcome(&error)),
+                ("state", state),
+            ])),
+            Err(ModelError::Raised(error)) => Err(raised(&error)),
+        };
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}

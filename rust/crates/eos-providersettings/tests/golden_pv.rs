@@ -31,3 +31,13 @@ fn dumps_of_pv_forecast_settings() -> Result<(), Error> {
 fn declarations_of_pv_forecast_settings_match_the_field_descriptions() -> Result<(), Error> {
     support::replay_describe("providersettings/pv/describe")
 }
+
+#[test]
+fn validation_of_resolution_minutes_past_the_digits_of_str() -> Result<(), Error> {
+    support::replay_validate_power("providersettings/pv/validate_power")
+}
+
+#[test]
+fn assignment_of_resolution_minutes_past_the_digits_of_str() -> Result<(), Error> {
+    support::replay_assign_power("providersettings/pv/assign_power")
+}

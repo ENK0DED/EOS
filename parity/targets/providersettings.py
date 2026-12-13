@@ -272,6 +272,31 @@ def assign(model: str, data: Any, field: str, value: Any) -> dict[str, Any]:
     return outcome
 
 
+def validate_power(model: str, field: str, exponent: int, sign: int) -> dict[str, Any]:
+    """Validate ``{field: sign * 10**exponent}`` (Python input) and return the outcome.
+
+    The int is built here, so that a case past the 4300 digits of ``str(int)`` holds only
+    the exponent.
+    """
+    try:
+        instance = MODELS[model].model_validate({field: sign * 10**exponent})
+    except ValidationError as error:
+        return {"error": error_outcome(error)}
+    return {"ok": instance_outcome(instance, private=False)}
+
+
+def assign_power(model: str, field: str, exponent: int, sign: int) -> dict[str, Any]:
+    """Assign ``sign * 10**exponent`` to ``field`` of a default instance; the outcome."""
+    instance = MODELS[model]()
+    outcome: dict[str, Any] = {"ok": True}
+    try:
+        setattr(instance, field, sign * 10**exponent)
+    except ValidationError as error:
+        outcome = {"error": error_outcome(error)}
+    outcome["state"] = instance_outcome(instance, private=False)
+    return outcome
+
+
 def dump(model: str, data: Any, options: dict[str, Any]) -> dict[str, Any]:
     """Return the overridden ``model_dump`` and ``model_dump_json`` of a validated model.
 
@@ -1642,6 +1667,37 @@ def _adapter_field_values(cls: type[BaseModel]) -> list[Any]:
     return [["sensor.eos_a"], ["b"], {"a": "sensor.b"}]
 
 
+def _power_cases() -> list[Case]:
+    """``resolution_minutes`` set to ints of more than 4300 digits, by their exponent.
+
+    ``validate_resolution`` formats the value with ``str()``, which raises ``ValueError``
+    past 4300 digits (the sign not counted): the message of that error is the message of
+    the validation error. 10**4299 has 4300 digits and is formatted.
+    """
+    validate_case = Case(
+        "providersettings/pv/validate_power",
+        validate_power,
+        "model_validate of {field: sign * 10**exponent}: ints at and past the 4300 digits "
+        "str() formats.",
+    )
+    assign_case = Case(
+        "providersettings/pv/assign_power",
+        assign_power,
+        "Assignment of sign * 10**exponent to a field of a default instance.",
+    )
+    for cls in (
+        PVForecastAkkudoktorLocalCommonSettings,
+        PVForecastAdaptiveAkkudoktorCommonSettings,
+    ):
+        for exponent in (4299, 4300, 4400):
+            for sign in (1, -1):
+                label = f"{cls.__name__} resolution_minutes={sign} * 10**{exponent}"
+                arguments = (cls.__name__, "resolution_minutes", exponent, sign)
+                validate_case.call(label, *arguments)
+                assign_case.call(label, *arguments)
+    return [validate_case, assign_case]
+
+
 def _record_attribute_case() -> Case:
     """``record_attribute`` of every name ``hasattr`` can find on ``DataRecord``.
 
@@ -1723,6 +1779,7 @@ def record() -> list[Case]:
             PV_DUMP_DATA,
             _pv_field_values,
         ),
+        *_power_cases(),
         *_step_cases(
             "prediction",
             PREDICTION_MODELS,

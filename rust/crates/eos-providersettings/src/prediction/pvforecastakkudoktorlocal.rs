@@ -442,7 +442,7 @@ fn validate_resolution(value: &Value) -> Result<Value, FnError> {
     }
     Err(FnError::Value(format!(
         "resolution_minutes must be 15 or 60, got {}",
-        py_str(value)
+        py_str(value)?
     )))
 }
 
@@ -461,7 +461,7 @@ fn validate_transposition_model(value: &Value) -> Result<Value, FnError> {
         .collect();
     Err(FnError::Value(format!(
         "Invalid transposition_model '{}', expected one of ({})",
-        py_str(value),
+        py_str(value)?,
         models.join(", ")
     )))
 }
@@ -484,13 +484,21 @@ pub fn validate_calibration_bounds(instance: &Value) -> Result<(), FnError> {
     Ok(())
 }
 
-/// `str(value)` of a validated value in an f-string: the text of a str, the `repr` of
-/// the rest (ints, floats and bools print as their `repr`).
-fn py_str(value: &Value) -> String {
-    match value {
-        Value::Str(text) => text.clone(),
-        other => other.repr(),
-    }
+/// `format(value, "")` of a validated value in an f-string, which is `str(value)`.
+///
+/// # Errors
+///
+/// What `str()` raises: the `ValueError` of an int past 4300 digits, which the validator
+/// raises in place of its own message (a `value_error` with that text), anything else
+/// as it is.
+fn py_str(value: &Value) -> Result<String, FnError> {
+    value.try_str().map_err(|error| {
+        if error.class == "ValueError" {
+            FnError::Value(error.message)
+        } else {
+            FnError::Other(error)
+        }
+    })
 }
 
 /// `normalize_akkudoktor_settings(data)`: the before validator of the PV forecast
