@@ -34,7 +34,7 @@ import requests.adapters
 
 from parity.datastandin import decode, stand_ins
 from parity.rest import harness
-from parity.targets.datetimeutil import _context
+from parity.targets.datetimeutil import _context, frozen_process
 
 
 def body_array(text: str) -> np.ndarray:
@@ -217,6 +217,7 @@ def run_update(  # noqa: PLR0913
     standin = {"timezone": setup.get("timezone"), "ems_start": setup.get("ems_start")}
     saved_measurement = coreabc.get_measurement
     with contextlib.ExitStack() as stack:
+        stack.enter_context(frozen_process(ctx["now"]))
         stack.enter_context(_context(ctx))
         config = stack.enter_context(stand_ins(standin))
         configure(config, setup)

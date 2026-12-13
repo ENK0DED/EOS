@@ -1070,14 +1070,14 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "ALAXUkpZBgAAgmG9SlkGAAD4Pv9LWQYAAn3N8YFiBgA="}},
+     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AHiz6MEjBgAAsBdSSlkGAACCYb1KWQYAAPg+/0tZBgA="}},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "pvforecast_dc_power": {
       "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQEBAQ=="}}
      },
      "pvforecast_ac_power": {
-      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D97FK5H4XoUQFyPwvUoXAXAAAAAAAAAHEA="}},
+      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAHEAAAAAAAADwP3sUrkfhehRAXI/C9ShcBcA="}},
       "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
      }
     },

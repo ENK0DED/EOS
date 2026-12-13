@@ -37,7 +37,7 @@ from akkudoktoreos.utils.datetimeutil import to_datetime
 from parity import reference
 from parity.case import Case
 from parity.feedharness import body_array, failing, reply, run_update
-from parity.targets.datetimeutil import _context
+from parity.targets.datetimeutil import _context, frozen_process
 
 SEED = 20261228
 BERLIN = "Europe/Berlin"
@@ -107,7 +107,7 @@ def interval_power(
     """``PVForecastForecastSolar._interval_power(watts, timezone)``: slots and averages."""
     from parity.datastandin import stand_ins
 
-    with _context(ctx), stand_ins({"timezone": setup.get("timezone")}):
+    with frozen_process(ctx["now"]), _context(ctx), stand_ins({"timezone": setup.get("timezone")}):
         PVForecastForecastSolar.reset_instance()
         try:
             averages = PVForecastForecastSolar()._interval_power(copy.deepcopy(watts), timezone)
@@ -288,7 +288,10 @@ def _record_akkudoktor(rng: np.random.Generator) -> Case:  # noqa: PLR0915
         [{**plane, "trackingtype": 2, "surface_tilt": None}],
     )
     _akkudoktor(
-        case, "second plane without peakpower", short, [plane, {**plane, "peakpower": None}]
+        case,
+        "second plane without peakpower",
+        short,
+        [plane, {**copy.deepcopy(plane), "peakpower": None}],
     )
     _akkudoktor(
         case,
@@ -1158,7 +1161,7 @@ def report_ac_power_and_measurement(ctx: dict[str, Any], rows: list[list[Any]]) 
 
     from parity.datastandin import stand_ins
 
-    with _context(ctx), stand_ins({"timezone": BERLIN}):
+    with frozen_process(ctx["now"]), _context(ctx), stand_ins({"timezone": BERLIN}):
         PVForecastAkkudoktor.reset_instance()
         provider = PVForecastAkkudoktor()
         try:

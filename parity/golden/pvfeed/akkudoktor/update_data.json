@@ -1509,17 +1509,6 @@
      }
     },
     "outgoing": ["GET https://api.akkudoktor.net/forecast?lat=52.5205&lon=13.405&power=5000.0&azimuth=-10.0&tilt=7.0&timecycle=hourly&cellCoEff=-0.36&albedo=0.25&timezone=Europe%2FBerlin&powerInverter=10000.0&horizont=20%2C27%2C22%2C20&hourly=relativehumidity_2m%2Cwindspeed_10m"]
-   },
-   "aliases": {
-    "before": [
-     {
-      "kind": "same",
-      "paths": [
-       ["args", "settings", "planes", 0, "userhorizon"],
-       ["args", "settings", "planes", 1, "userhorizon"]
-      ]
-     }
-    ]
    }
   },
   {
