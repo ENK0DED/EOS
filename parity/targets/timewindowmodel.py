@@ -532,7 +532,7 @@ def _transform_case() -> Case:
         ("nested 1000 as seconds after a bytes hours", [1, b"x", 0, 0], 1000, 3),
         ("a dict of a list", {"a": [1, [2]]}, 0, None),
     ]
-    components: list[tuple[str, list[Any]]] = [
+    components: list[tuple[str, Any]] = [
         ("bytes hours, inf seconds", [1, b"x", 0, inf]),
         ("bytes hours, nan seconds", [1, b"x", 0, nan]),
         ("inf days, bytes hours", [inf, b"x", 0, 0]),
