@@ -11,9 +11,11 @@ The functions read the current settings (``DevicesCommonSettings`` of
 documents. ``uses_direct_marketing`` reads one attribute of the current feed-in tariff,
 stated as a dict of attributes or ``None`` for no tariff.
 
-Python iterates the device collections in the order of a set, which depends on the hash
-seed; the cases raise an error in one collection at most, so the outcome does not depend on
-it.
+Python iterates the device collections in the order of a set
+(``FORMER_FIELDS.keys() & devices.keys()``), which depends on the hash seed; the recorder
+pins ``PYTHONHASHSEED=0``, and the cases with two and three failing collections record
+which error that order raises first. Curve texts are read with ``json.loads``, whose
+values and error messages the cases record as well.
 """
 
 import itertools

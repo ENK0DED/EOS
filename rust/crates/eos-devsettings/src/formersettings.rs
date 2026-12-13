@@ -9,12 +9,15 @@
 //!
 //! Python iterates the device collections in the order of a set
 //! (`FORMER_FIELDS.keys() & devices.keys()`), which depends on the hash seed of the process;
-//! the order decides only which error is raised when several collections hold one. The port
-//! takes the order of `FORMER_FIELDS`.
+//! the order decides which error is raised when several collections hold one. The port
+//! builds the intersection as CPython does and iterates it in the order of a set of str
+//! with `PYTHONHASHSEED=0`, the seed of the recorder (`former_groups`, `pyset::StrSet`);
+//! the cases with two and three failing collections record that order.
 //!
 //! The environment hands a curve as JSON text, which Python reads with `json.loads`; the
-//! port reads it with `eos_pydantic::json::parse` (jiter). Valid JSON gives the same value;
-//! for invalid JSON the message is jiter's, not the one of `json.JSONDecodeError`.
+//! port reads it with [`crate::pyjson::loads`], a port of CPython's scanner: the same
+//! values, the messages and positions of `json.JSONDecodeError`, the `RecursionError`
+//! beyond its depth limit.
 
 use std::cmp::Ordering;
 use std::fmt;
