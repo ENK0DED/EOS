@@ -162,6 +162,9 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
     safe.call("negative orders", -1, [], 0, [0])
     safe.call("63 orders", 63, [], 0, [0])
     safe.call("100 orders", 100, [], 0, [0])
+    # 2**56 bytes and more are mapped by no x86-64 machine; 2**63 - 1 fails at the shift.
+    for num_orders in (53, 60, 62, 2**20, 2**63 - 1):
+        safe.call(f"{num_orders} orders, no memory", num_orders, [], 0, [0])
     safe.call(
         "three orders, masks beyond 64 bits",
         3,

@@ -11,12 +11,15 @@
 
 use std::collections::BTreeSet;
 
+#[cfg(doc)]
 use eos_numeric::MEMORY_BOUND;
 use eos_numeric::py;
 use eos_time::error::{Kind, PyError};
 use eos_time::pyint::BigInt;
 use eos_time::pystr;
 
+#[cfg(doc)]
+use crate::pynum::list_of_shift;
 use crate::pynum::{Int, Mask};
 
 /// `MAX_EXACT_CYCLES`: above this many cycles of an appliance per day the strict rule
@@ -112,11 +115,6 @@ pub fn exact_rule_applies(num_orders: &Int) -> Result<bool, PyError> {
     Ok(Mask::shift_one(num_orders)? <= Mask::from_u64(MAX_ORDER_SETS.unsigned_abs()))
 }
 
-/// `1 << n` of a negative `n`.
-fn negative_shift() -> PyError {
-    PyError::value("negative shift count")
-}
-
 /// `safe_choices(num_orders, known, unknown, possible)`: for each choice of orders (bit
 /// set) whether it is open in every history.
 ///
@@ -130,37 +128,21 @@ fn negative_shift() -> PyError {
 ///
 /// # Errors
 ///
-/// `ValueError("negative shift count")` for a negative number of orders, `OverflowError`
-/// for 63 or more (`[0] * (1 << num_orders)`), and `MemoryError` for a list above
-/// [`MEMORY_BOUND`] bytes, which the reference gets or not depending on the memory of its
-/// machine.
+/// In the order of the reference: `ValueError("negative shift count")` for a negative
+/// number of orders; the `MemoryError`s of `1 << num_orders` (see [`Mask::shift_one`]);
+/// then `[0] * size` (see [`list_of_shift`]): `OverflowError("cannot fit 'int' into an
+/// index-sized integer")` from 63 orders on, `MemoryError` with empty text from 53 orders
+/// on (a list of 2**56 bytes or more, which no x86-64 machine maps), and the typed
+/// `MemoryError` of the port for 33 to 52 orders (above [`MEMORY_BOUND`] bytes, which the
+/// reference gets or not depending on the memory of its machine).
 pub fn safe_choices(
     num_orders: i64,
     known: &[BTreeSet<Mask>],
     unknown: &Int,
     possible: &BTreeSet<Mask>,
 ) -> Result<Vec<bool>, PyError> {
-    if num_orders < 0 {
-        return Err(negative_shift());
-    }
-    if num_orders >= 63 {
-        return Err(PyError::overflow(
-            "cannot fit 'int' into an index-sized integer",
-        ));
-    }
-    let size: u64 = 1 << num_orders;
-    // A list of `size` references.
-    let bytes = size.saturating_mul(8);
-    if bytes > MEMORY_BOUND {
-        return Err(PyError::new(
-            Kind::MemoryError,
-            format!(
-                "a list of {size} items takes {bytes} bytes: whether the reference gets them \
-                 depends on the memory of its machine, and the port creates no list above \
-                 {MEMORY_BOUND} bytes"
-            ),
-        ));
-    }
+    // `size = 1 << num_orders`, then `[0] * size`.
+    let size = crate::pynum::list_of_shift(&Int::from(num_orders))?;
     // `min(unknown, num_orders)` runs, none for a count below 1.
     let unknown = unknown
         .clone()
@@ -429,12 +411,26 @@ mod tests {
 
     #[test]
     fn choices_above_the_memory_bound_are_refused_before_any_list() {
-        // 2**40 choices would take 8 TiB; the check comes before the list.
-        let error =
-            safe_choices(40, &[], &Int::zero(), &BTreeSet::from([Mask::zero()])).unwrap_err();
-        assert_eq!(error.kind, Kind::MemoryError);
+        let possible = BTreeSet::from([Mask::zero()]);
+        // 33 to 52 orders: lists of 2**36 to 2**55 bytes, which a machine may give; the
+        // port refuses them with its own text, before any list.
+        for num_orders in [33, 40, 52] {
+            let error = safe_choices(num_orders, &[], &Int::zero(), &possible).unwrap_err();
+            assert_eq!(error.kind, Kind::MemoryError);
+            assert!(
+                error
+                    .message
+                    .contains("depends on the memory of its machine")
+            );
+        }
+        // From 53 orders on (2**56 bytes) CPython's `MemoryError()` with empty text.
+        let error = safe_choices(53, &[], &Int::zero(), &possible).unwrap_err();
+        assert_eq!(
+            (error.kind, error.message.as_str()),
+            (Kind::MemoryError, "")
+        );
         // 2**32 items of 8 bytes are exactly the bound: allowed by the check, so only the
         // size is checked here, without the list.
-        assert_eq!((1_u64 << 32) * 8, MEMORY_BOUND);
+        assert_eq!((1_u64 << 32) * 8, eos_numeric::MEMORY_BOUND);
     }
 }

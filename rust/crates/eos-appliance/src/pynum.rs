@@ -449,7 +449,7 @@ fn allocation(bytes: u128, what: impl FnOnce() -> String) -> Result<(), PyError>
 
 /// Checks `[x] * n` of a list of one item: the `OverflowError` of a count beyond
 /// `Py_ssize_t`, CPython's `MemoryError` with empty text for more than `PY_SSIZE_T_MAX`
-/// bytes, and [`allocation`] of the 8 bytes of a reference per item. Returns the count,
+/// bytes, and the check `allocation` of the 8 bytes of a reference per item. Returns the count,
 /// 0 for a count below 1.
 ///
 /// # Errors
@@ -468,6 +468,28 @@ pub fn list_of(n: &Int) -> Result<u64, PyError> {
     allocation(8 * count, || format!("a list of {count} items"))?;
     // At most MEMORY_BOUND / 8 items.
     Ok(u64::try_from(count).unwrap_or(0))
+}
+
+/// Checks `[x] * (1 << n)` without making `1 << n`: the exceptions of the shift first (see
+/// [`Mask::shift_one`]), then those of the list ([`list_of`]); `1 << n` from `n = 63` on
+/// does not fit `Py_ssize_t`. Returns the count.
+///
+/// # Errors
+///
+/// As described.
+pub fn list_of_shift(n: &Int) -> Result<u64, PyError> {
+    if n.is_negative() {
+        return Err(PyError::value("negative shift count"));
+    }
+    if n.to_i64().is_none_or(|k| k >= 30) {
+        allocation(shift_bytes(n)?, || format!("1 << {n}"))?;
+    }
+    match n.to_i64() {
+        Some(k) if k < 63 => list_of(&Int::from(1_i64 << k)),
+        _ => Err(PyError::overflow(
+            "cannot fit 'int' into an index-sized integer",
+        )),
+    }
 }
 
 // ---------------------------------------------------------------- masks

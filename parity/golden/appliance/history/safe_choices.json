@@ -242,6 +242,71 @@
    }
   },
   {
+   "label": "53 orders, no memory",
+   "args": {
+    "num_orders": 53,
+    "known": [],
+    "unknown": 0,
+    "possible": [0]
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "60 orders, no memory",
+   "args": {
+    "num_orders": 60,
+    "known": [],
+    "unknown": 0,
+    "possible": [0]
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "62 orders, no memory",
+   "args": {
+    "num_orders": 62,
+    "known": [],
+    "unknown": 0,
+    "possible": [0]
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
+   "label": "1048576 orders, no memory",
+   "args": {
+    "num_orders": 1048576,
+    "known": [],
+    "unknown": 0,
+    "possible": [0]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "9223372036854775807 orders, no memory",
+   "args": {
+    "num_orders": 9223372036854775807,
+    "known": [],
+    "unknown": 0,
+    "possible": [0]
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
+  },
+  {
    "label": "three orders, masks beyond 64 bits",
    "args": {
     "num_orders": 3,
