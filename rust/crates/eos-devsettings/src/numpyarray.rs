@@ -183,8 +183,9 @@ fn shape_repr(shape: &[usize]) -> String {
 
 /// `np.array(value, dtype=float)`.
 ///
-/// Lists and tuples are sequences, every other value an element (`set`, `dict` and model
-/// instances raise the `TypeError` of `float()`). The shape is discovered first, then the
+/// Lists and tuples are sequences, a one-dimensional array ([`crate::numpyprint::NdArrayObject`])
+/// is copied, every other value an element (`set`, `dict` and model instances raise the
+/// `TypeError` of `float()`). The shape is discovered first, then the
 /// elements are converted in C order.
 ///
 /// # Errors
@@ -193,6 +194,14 @@ fn shape_repr(shape: &[usize]) -> String {
 /// number, `TypeError` for an element that is no number, `OverflowError` for an int beyond
 /// the floats.
 pub fn array_f64(value: &Value) -> Result<FloatArray, ArrayError> {
+    if let Value::Ext(ext) = value
+        && let Some(array) = ext
+            .0
+            .as_any()
+            .downcast_ref::<crate::numpyprint::NdArrayObject>()
+    {
+        return Ok(FloatArray::from_vec(array.0.clone()));
+    }
     let (shape, discovered) = discover_shape(value);
     match discovered {
         Discovered::Regular => {}

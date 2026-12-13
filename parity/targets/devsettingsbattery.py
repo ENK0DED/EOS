@@ -983,8 +983,8 @@ def _validate_case() -> Case:
         ],
         ("python", "strict"),
     )
-    # The validator of charge_rates returns a numpy array, which strict mode refuses
-    # (not ported, see rust/PORTING.md): lax modes only.
+    # The validator of charge_rates returns a numpy array: the lax modes iterate it, the
+    # strict ones refuse it with the array as input.
     _calls(
         case,
         "BatteriesCommonSettings",
@@ -1000,14 +1000,14 @@ def _validate_case() -> Case:
             ("rates ragged", {"charge_rates": [[0.5], 0.25]}),
             ("rates scalar", {"charge_rates": 0.5}),
             ("rates dict", {"charge_rates": {"a": 1}}),
+            ("rates many", {"charge_rates": [index / 1200 for index in range(1201)]}),
         ],
-        ("python", "json"),
     )
     _calls(
         case,
         "BatteriesCommonSettings",
         [("rates nan", {"charge_rates": [math.nan, 0.5]})],
-        ("python",),
+        ("python", "strict"),
     )
     # np.unique of both zeros: the sort decides which zero stays.
     _calls(
@@ -1672,6 +1672,59 @@ def _np_sort_inputs() -> list[tuple[str, list[float]]]:
     return inputs
 
 
+def np_array_print(values: list[float]) -> dict[str, str]:
+    """``repr`` and ``str`` of the float64 array of ``values``."""
+    array = np.array(values, dtype=float)
+    return {"repr": repr(array), "str": str(array)}
+
+
+def _np_print_inputs() -> list[tuple[str, list[float]]]:
+    """Return arrays for each branch of numpy's float format and of the line wrapping."""
+    inputs: list[tuple[str, list[float]]] = [
+        ("default rates", [index / 10 for index in range(11)]),
+        ("one", [0.2]),
+        ("integral", [0.0, 1.0]),
+        ("signed zeros", [-0.0, 0.25]),
+        ("negative zero alone", [-0.0]),
+        ("tie at the eighth digit", [1 / 512, 3 / 512, 1.0]),
+        ("rounded at the eighth digit", [0.123456785, 1 / 3, 2 / 3]),
+        ("rounding carries", [0.999999999, 0.5]),
+        ("short and long", [0.000123, 0.1]),
+        ("exp small", [0.00005, 0.5]),
+        ("exp zero", [0.0, 0.00001]),
+        ("exp ratio", [0.0005, 1.0]),
+        ("exp long mantissa", [0.0001234567891, 0.75]),
+        ("exp carry", [0.00009999999999, 1.0]),
+        ("exp three digits", [1e-100, 0.5, -0.0]),
+        ("exp negative", [-0.00005, 0.5]),
+        ("exp large", [1e8, 1.0]),
+        ("large positional", [12345678.0, 1.0]),
+        ("nan alone", [math.nan]),
+        ("nan and value", [0.5, math.nan]),
+        ("nan exp", [0.00005, math.nan]),
+        ("inf", [-math.inf, math.inf, 0.5]),
+        ("negative", [-0.5, 0.25]),
+    ]
+    for length in (6, 7, 8, 9, 13, 14, 15, 16, 30, 31):
+        inputs.append((f"thirds {length}", [index / (length - 1) for index in range(length)]))
+    for length in (999, 1000, 1001, 1002):
+        inputs.append((f"summary {length}", [index / (length - 1) for index in range(length)]))
+    inputs.append(("summary long items", [index / 997 + 1e-5 for index in range(1001)]))
+    inputs.append(("summary exp", [0.00001 * index for index in range(1001)]))
+    return inputs
+
+
+def _np_print_case() -> Case:
+    case = Case(
+        "devsettings/battery/np_array_print",
+        np_array_print,
+        "repr and str of one-dimensional float64 arrays with numpy's default print options.",
+    )
+    for label, values in _np_print_inputs():
+        case.call(label, values)
+    return case
+
+
 def _np_sort_case() -> Case:
     case = Case(
         "devsettings/battery/np_sort_unique",
@@ -1698,4 +1751,5 @@ def record() -> list[Case]:
         _lookup_failure_case(),
         _full_charge_failure_case(),
         _np_sort_case(),
+        _np_print_case(),
     ]

@@ -10,6 +10,7 @@ pub mod stubs;
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use eos_devsettings::numpyprint::NdArrayObject;
 use eos_parity::{Call, Case, Error, Map, Report, Value as Golden};
 use eos_pydantic::errors::ValidationError;
 use eos_pydantic::ext::{PathObject, UuidObject};
@@ -150,6 +151,15 @@ pub fn decode(golden: &Golden, registry: &Registry) -> Value {
                     let concrete = items[0].as_str().expect("class") != "PurePosixPath";
                     PathObject::new(items[1].as_str().expect("path"), concrete).value()
                 }
+                "ndarray" => NdArrayObject::value(
+                    items
+                        .iter()
+                        .map(|item| match decode(item, registry) {
+                            Value::Float(x) => x,
+                            other => panic!("no float: {}", other.repr()),
+                        })
+                        .collect(),
+                ),
                 "uuid" => UuidObject(
                     eos_pydantic::uuid::Uuid::parse_str(items[0].as_str().expect("uuid"))
                         .expect("a UUID"),
@@ -300,6 +310,8 @@ pub fn encode(value: &Value) -> Golden {
                         Golden::Str(path.text.clone()),
                     ],
                 )
+            } else if let Some(array) = ext.0.as_any().downcast_ref::<NdArrayObject>() {
+                tagged("ndarray", array.0.iter().map(|x| encode(&Value::Float(*x))))
             } else {
                 tagged("uuid", [Golden::Str(ext.0.str())])
             }

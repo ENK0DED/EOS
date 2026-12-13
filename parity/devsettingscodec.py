@@ -14,6 +14,10 @@ them gives the same outcome. ``repr`` is recorded only for a model without such 
 The default factory ``device_default_id`` draws a random id; ``describe`` records its name in
 place of a drawn value.
 
+The validator of ``charge_rates`` returns a numpy array, which strict validation refuses with
+the array as input; such an array has the form ``["ndarray", *floats]`` (one-dimensional
+float64 arrays only).
+
 Some models read device profiles through the profile store, a process-wide singleton that
 needs the configuration. ``profile_store`` replaces ``get_profile_store`` of
 ``akkudoktoreos.devices.profile.profilestore`` for the duration of a call by a store of fixed
@@ -28,7 +32,24 @@ from pydantic import BaseModel, ValidationError
 from pydantic.fields import ComputedFieldInfo, FieldInfo
 from pydantic_core import PydanticUndefined
 
-from parity.pydanticcodec import decode, encode, error_outcome
+import numpy as np
+
+from parity.pydanticcodec import decode, encode, error_outcome, register_ext
+
+
+def _array_items(array: Any) -> list[Any]:
+    """Return the floats of a one-dimensional float64 array."""
+    if array.ndim != 1 or array.dtype != np.float64:
+        raise TypeError(f"no golden form for the array {array!r}")
+    return list(array.tolist())
+
+
+def _array(*items: float) -> Any:
+    """Return the float64 array of the items."""
+    return np.array(items, dtype=float)
+
+
+register_ext(np.ndarray, "ndarray", _array_items, _array)
 
 # The text ``describe`` records for the default factory that draws a random device id.
 RANDOM_DEVICE_ID = "<random device id>"

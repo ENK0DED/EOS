@@ -29,6 +29,7 @@ use crate::devicebasesettings::devices_base_settings_builder;
 use crate::devicemeasurement::MeasurementSource;
 use crate::devicesabc::validate_soc_value_steps;
 use crate::numpyarray::{ArrayError, FloatArray, all_finite, array_f64, array_of_text, unique};
+use crate::numpyprint::NdArrayObject;
 use crate::profile::{BATTERY_PROFILE_KIND, BatteryProfile, BatteryProfileStore, ProfileError};
 
 /// `BATTERY_DEFAULT_CHARGE_RATES`.
@@ -142,12 +143,11 @@ fn validate_and_sort_grid_export_rates(value: &Value) -> Result<Value, FnError> 
     Ok(floats(&unique(&array)))
 }
 
-/// `validate_and_sort_charge_rates`. Python returns a numpy array, which the list
-/// validation of pydantic converts in lax mode and refuses in strict mode; the port
-/// returns the list (see `rust/PORTING.md`).
+/// `validate_and_sort_charge_rates`: a numpy array ([`NdArrayObject`]), which the list
+/// validation of pydantic converts in lax mode and refuses in strict mode.
 fn validate_and_sort_charge_rates(value: &Value) -> Result<Value, FnError> {
     if matches!(value, Value::None) {
-        return Ok(floats(&BATTERY_DEFAULT_CHARGE_RATES));
+        return Ok(NdArrayObject::value(BATTERY_DEFAULT_CHARGE_RATES.to_vec()));
     }
     let array = rates_array(value)?;
     if array.size() == 0 {
@@ -156,7 +156,7 @@ fn validate_and_sort_charge_rates(value: &Value) -> Result<Value, FnError> {
     if array.data.iter().any(|rate| *rate < 0.0) || array.data.iter().any(|rate| *rate > 1.0) {
         return Err(value_error("charge_rates must be within [0.0, 1.0]."));
     }
-    Ok(floats(&unique(&array)))
+    Ok(NdArrayObject::value(unique(&array)))
 }
 
 /// `validate_and_sort_discharge_rates`: a finite, sorted, duplicate-free list in

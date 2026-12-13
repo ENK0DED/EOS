@@ -44,6 +44,7 @@ pub mod invertermeasurement;
 pub mod inverterresolution;
 pub mod invertersettings;
 pub mod numpyarray;
+pub mod numpyprint;
 pub mod numpysort;
 pub mod profile;
 pub mod pyjson;

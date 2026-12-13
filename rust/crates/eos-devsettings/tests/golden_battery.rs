@@ -1076,6 +1076,30 @@ fn np_sort_unique() -> Result<(), Error> {
     Ok(())
 }
 
+/// `repr` and `str` of float64 arrays: numpy's float format and line wrapping.
+#[test]
+fn np_array_print() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("devsettings/battery/np_array_print")?.calls {
+        let values: Vec<f64> = match call.arg("values")? {
+            Golden::List(items) => items.iter().filter_map(|item| item.as_f64().ok()).collect(),
+            _ => Vec::new(),
+        };
+        report.add(call.compare_result(Golden::map([
+            (
+                "repr",
+                Golden::Str(eos_devsettings::numpyprint::array_repr(&values)),
+            ),
+            (
+                "str",
+                Golden::Str(eos_devsettings::numpyprint::array_str(&values)),
+            ),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
 /// `BatteriesCommonSettings` is one class per store: an instance validated through one call
 /// of the constructor validates through a second call with the same store, as Python
 /// returns the instance; a distinct store gets its own class.

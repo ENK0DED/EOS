@@ -5376,25 +5376,13 @@ apply.
 | `moved is not result`, `devices[group] is value` | a `changed` flag, `None` for the same object | Python returns the given object when nothing changed; the cases record `result is given`. | `devsettings/former/convert_client_devices` "nothing former", `devsettings/former/convert_client_value` "batteries unchanged" |
 | `FORMER_FIELDS.keys() & devices.keys()` | `former_groups`: the keys of the smaller view (the right one when both are as long) that the other holds, added to `pyset::StrSet` (copied from `eos-settings`, `keep/settings-29b788f`) and iterated in its order | The order of a set of str with `PYTHONHASHSEED=0`; it decides which error comes first when several collections fail, and depends on the keys and on the order of `devices` only (two of the names share a slot of the table, so the one added first comes first). | `devsettings/former/convert_former_source` and `devsettings/former/convert_client_devices` "failing inverters electric_vehicles", "failing x inverters electric_vehicles y" and the other orders of two and three failing collections; "all groups" |
 | `np.unique(arr)` of the rate validators | `numpyarray::unique` over `numpysort::sort`, a lane-by-lane emulation of the AVX2 float64 quicksort of x86-simd-sort in numpy 2.4.6 (sorting networks up to 64 elements, the vector partition, the pivot selection, libstdc++'s `std::sort` as its fallback) | `np.unique` keeps the first of the equal values of the sorted array. `0.0 == -0.0`, and `vminpd`/`vmaxpd` return their second operand for equal values, so which zero stays depends on the positions and the length. numpy picks the kernel by the CPU: the reference is recorded on an `X86_V3` (AVX2) machine; an AVX-512 machine or another architecture can keep the other zero, in Python too. The `std::sort` fallback (after `2·log2(n)` levels) is reached by the recorded "fallback 384", whose pivot samples hold the largest remaining value in every partition (144 elements end in the fallback); it was also compared with libstdc++ (GCC 15) on 6000 arrays outside the suite. | `devsettings/battery/np_sort_unique` (329 arrays of 2 to 1100 elements, "fallback 384" among them), `devsettings/battery/validate` "BatteriesCommonSettings python charge_rates signed zeros (0.0015907543070319274, 0.0, 1.0, 0.8550050755441595, -0.0)" and the other permutations |
+| `np.ndarray` returned by `validate_and_sort_charge_rates` (`charge_rates`) | `numpyprint::NdArrayObject`, an extension object of `eos-pydantic` with `repr(arr)` and `str(arr)` of numpy 2.4's `arrayprint.py` (`numpyprint::array_repr`, `array_str`) | pydantic's lax list validation iterates the array, the strict one refuses it with `list_type` and the array as input: "Input should be a valid list" from `model_validate`, "... valid array" from `model_validate_json`, `input_value=array([0. , 0.1, ...])` in the text, `str(arr)` (`[0.  0.1 ...]`) in `json()`. The print options are numpy's defaults (`floatmode='maxprec'`, precision 8, `linewidth=75`, summary beyond 1,000 items with three at each end and `shape=(n,)`): the shortest digits of each float, rounded half to even at the eighth digit after the point; scientific notation where a non-zero magnitude is below `1e-4`, at least `1e8`, or the largest exceeds 1,000 times the smallest; integer and fractional parts padded to the widest. | `devsettings/battery/np_array_print`; `devsettings/battery/validate` "BatteriesCommonSettings strict rates none", "... json_strict rates sorted", "... strict rates many", "... strict rates nan" and the other strict rates calls |
 | `json.loads` of a curve text from the environment | `pyjson::loads`, the port of CPython's scanner copied from `eos-coremodel` (`keep/coremodel-0aab470`), with `error.rs` beside it | The values, the messages and positions of `JSONDecodeError`, the `ValueError` of an int of more than 4300 digits, the `RecursionError` that names an array or an object. Python's depth limit is the C recursion limit less what the caller uses, the same for arrays and objects: called directly from a script, `convert_former_source` reads 9,998 levels and raises from 9,999; through `Case.call` it reads 9,996 and raises from 9,997; in the recorder it reads 9,995 and raises from 9,996. The port is pinned to the direct call (`pyjson::LOADS_DEPTH_LIMIT`, 9,998), the convention of the other crates; the recorder cannot record that boundary, so the recorded depths stay clear of 9,996 to 9,998 and a Rust test (`convert_former_source_curve_depth_boundary`) checks 9,998 and 9,999 with Python's text. The curve is copied by `Value::clone` and compared by `try_py_eq`, neither of which takes a stack frame per level; the values the conversion builds and gives up are dropped by `common::drop_deep` (the drop of `Value` recurses). A lone surrogate (`"\ud800"`) that stays in the result is the typed error `LoneSurrogate` (Python returns the `str`, a Rust `String` cannot hold it): in a value, an item or a key (a later equal key keeps the first key); one in a value that a later duplicate key replaces is dropped, as in Python. | `devsettings/former/convert_former_source` "inverter curve replaced surrogate", "inverter curve replaced nested surrogate", "inverter curve replaced surrogate pair kept"; the surviving ones in `tests/golden_former.rs` `surviving_lone_surrogate`; "inverter curve invalid", "inverter curve trailing comma", "inverter curve 4300 digits", "inverter curve 4301 digits", "inverter curve bom", "inverter curve extra", "inverter curve numbers", "inverter curve object"; `devsettings/former/convert_former_source_curve_depth` "depth 199" to "depth 20000"; `tests/golden_former.rs` `convert_former_source_curve_depth_boundary` |
 
 ### What the port does differently
 
 - **No reference cache.** `BatteriesCommonSettings._reference_cache` keeps a result while
   the settings are unchanged; it changes no result, the port has none.
-- **`charge_rates` is a list (a gap of `eos-pydantic`).** `validate_and_sort_charge_rates`
-  returns a numpy array, which pydantic's list validation converts in lax mode and
-  refuses in strict mode; the port returns the list, so strict mode accepts it. With
-  `strict=True`, `{"device_id": "b1", "charge_rates": null}` and
-  `{"device_id": "b1", "charge_rates": [0.2]}` give one `list_type` error at
-  `('charge_rates',)` in Python, "Input should be a valid list" from `model_validate` and
-  "Input should be a valid array" from `model_validate_json`, with the array as input
-  (`array([0. , 0.1, ..., 1. ])`, `array([0.2])`); the port validates both. A marker the
-  validator could return would have to be iterated by the lax list validation and refused
-  by the strict one with the array as input: a `Tuple` gives the error with a tuple as
-  input, and `eos-pydantic` does not iterate an `Ext` object. No route of EOS validates
-  these settings strictly. The cases of `charge_rates` run in lax modes only
-  (`devsettings/battery/validate` "BatteriesCommonSettings python rates sorted").
 - **One NaN object in two places (a gap of `eos-pydantic`).** CPython's `json.loads`
   gives every `NaN` of a text the same float object (`json.decoder._CONSTANTS`), and the
   configuration file is read with it (the JSON source of `settings_customise_sources` in
@@ -5429,6 +5417,8 @@ Gone with `eos-pydantic` part 2:
 - The default factory of `device_id` (`Field::try_factory`) and the private `_uuid`
   (`ModelBuilder::try_private_attr`) raise the `OSError` of the random source; the model
   validator `_raise_random_failure` and the counter UUIDs are removed.
+- `charge_rates` holds a numpy array after its validator (see the table above); the
+  strict cases are recorded and compared.
 - Strict JSON reads a `StrEnum` from the value of a member: the calls
   `devsettings/homeappliance/validate` "HomeApplianceCommonSettings json_strict full",
   "... json_strict mode unknown", "... json_strict mode lower", "... json_strict policy
@@ -5445,7 +5435,7 @@ Gone with `eos-pydantic` part 2:
 - `pyjson::dumps` writes a member of an `IntEnum` as its int, as of an `(int, Enum)`
   (`EnumKind::IntEnum`, `tests/golden_former.rs` `dumps_of_int_enums`).
 
-Kept: `charge_rates` as a list and one NaN object in two places (above). `drop_deep`,
+Kept: one NaN object in two places (above): `Value` has no object identity. `drop_deep`,
 `DeepDict` and `DeepValue` stay while the drop of `Value` recurses.
 
 ### Not ported (waiting for other packages)
