@@ -8097,11 +8097,30 @@ are a tuple, dict, set, frozenset, str, bytes, `None`, an int or a model instanc
   `deep_resource_id_raises_recursion_error_where_python_does`, the unit tests of `pystr`
   with small limits). Python counts the C frames below the call too (`str()` at the top
   of a script writes 9,998 dicts), so the limit is this one where the validator is entered
-  as `model_validate` enters it; and a leaf whose `repr` is Python code
-  takes more frames in Python than in the port (measured inside 9,994 dicts: a str enum
-  member 3 more, a plain enum member 4, a pendulum `Duration` 3, a pendulum `DateTime` 6,
-  the `DateTime` of the field 7, a model instance 12): near the limit the port can write
-  what Python refuses.
+  as `model_validate` enters it. The port counts one level more for the value of an enum
+  member and for the fields of a model, as for the items of a container; a leaf whose
+  `repr` is Python code takes more of Python's limit, and more the deeper the caller's
+  stack is (in the recorder `Commodity.GAS` in 9,991 dicts already raises): near the
+  limit the port writes what Python refuses. Pinned with two calls that Python refuses
+  and the port writes (`resource_id_steps` "Commodity.GAS in 9992 dicts", "constructed
+  PowerValue in 9989 dicts", `LEAF_FRAMES`); not modelled. The deepest nesting of dicts
+  around the leaf that each side writes, Python measured with `model_validate` at the top
+  of a script (CPython 3.13.13), the port with `pystr::python_str`:
+
+  | Leaf | Python | Port | Levels the port writes and Python refuses |
+  |---|---|---|---|
+  | str, int, empty list, naive `datetime.datetime`, `datetime.timedelta` | 9,994 | 9,994 | none |
+  | aware `datetime.datetime` (UTC), an exception | 9,993 | 9,994 | 1 |
+  | pendulum `Timezone` | 9,992 | 9,994 | 2 |
+  | a `StrEnum` member (`Commodity.GAS`) | 9,991 | 9,993 | 2 |
+  | pendulum `Duration`, `Date`, `Time`, `FixedTimezone` | 9,991 | 9,994 | 3 |
+  | a plain enum member | 9,990 | 9,993 | 3 |
+  | a validated `PowerValue`; `PowerValue.model_construct(value=5)` | 9,988 | 9,993 | 5 |
+  | `PowerValue.model_construct()` (no field); a pendulum or field `DateTime` | 9,988 | 9,994 | 6 |
+  | `OMBCInstruction.model_construct(id="x@y")` | 9,987 | 9,993 | 6 |
+
+  The second reviewer measured the same for `Commodity.GAS` (9,991) and the constructed
+  `PowerValue` (9,988).
 - `resource_id` (computed) is the part of `id` before the last `@`, `""` without `id`
   ("input id with two at", "input id without at"); it is in the dumps and the `repr`.
 - `BaseInstruction` is abstract: `model_validate` and `model_validate_json` validate first,

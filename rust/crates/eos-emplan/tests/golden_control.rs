@@ -475,6 +475,16 @@ const COMPUTED_ASSIGNMENT: &str = "Python raises AttributeError \"property 'reso
      runs the model validators (accept_resource_id asks for a UUID) and gives a \
      ValidationError (no_such_attribute), so the next id is the second UUID";
 
+/// A `resource_id` deep enough for Python's `RecursionError` with a leaf whose `repr` is
+/// Python code: `pystr` counts one level for an enum member's value or a model's fields,
+/// Python's frames for that code take more, and more the deeper the caller's stack is.
+/// Python refuses these two calls; the port writes them (see
+/// `deep_resource_id_raises_recursion_error_where_python_does` in `golden_plan.rs`).
+const LEAF_FRAMES: &str = "Python's repr of an enum member or a model takes more of its \
+     recursion limit than the port counts for it: Python raises RecursionError for \
+     Commodity.GAS in 9,992 dicts and for PowerValue.model_construct(value=5) in 9,989 \
+     dicts, the port writes both (it refuses 9,994 of either)";
+
 /// The entries of one step of `resource_id_steps`, in the process of its call.
 fn resource_id_step(index: usize, step: &Golden) -> Result<Vec<(String, Golden)>, Error> {
     let step = step.as_list()?;
@@ -565,6 +575,13 @@ fn resource_id_steps() -> Result<(), Error> {
     for call in &Case::load("emplan/control/instruction/resource_id_steps")?.calls {
         if call.label == "setattr resource_id" {
             call.skip(COMPUTED_ASSIGNMENT);
+            continue;
+        }
+        if matches!(
+            call.label.as_str(),
+            "Commodity.GAS in 9992 dicts" | "constructed PowerValue in 9989 dicts"
+        ) {
+            call.skip(LEAF_FRAMES);
             continue;
         }
         let steps = call.arg("steps")?.as_list()?;

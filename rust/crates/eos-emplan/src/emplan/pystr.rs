@@ -33,9 +33,11 @@ pub const MAX_STR_DIGITS: usize = 4300;
 /// counts twice (CPython writes it through a list), so 4,997 frozensets are written.
 ///
 /// Python's limit counts the C frames below the call too (`str()` at the top of a script
-/// writes 9,998 dicts), and a leaf whose `repr` is Python code takes more frames there than
-/// here (measured inside 9,994 dicts: an enum member 3 or 4, a pendulum `DateTime` 6, a
-/// model instance 12): near the limit the port can write what Python refuses.
+/// writes 9,998 dicts). The port counts one level for the value of an enum member and the
+/// fields of a model; a leaf whose `repr` is Python code (enum members, models, pendulum
+/// objects) takes more of Python's limit, and more the deeper the caller's stack is: up to
+/// 6 levels below this limit (measured from the top of a script) the port writes what
+/// Python refuses (`rust/PORTING.md` lists the measured ranges by kind of leaf).
 pub const STR_DEPTH: usize = 9994;
 
 /// The limits of [`python_str`]; a test passes small ones.

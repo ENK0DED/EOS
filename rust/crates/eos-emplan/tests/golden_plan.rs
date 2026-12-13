@@ -8,7 +8,7 @@ use std::sync::{Arc, OnceLock};
 use common::{Registry, Skip};
 use eos_coremodel::error::PyError;
 use eos_coremodel::pydantic::{getattr, pydantic_base_model};
-use eos_emplan::emplan::{ddbc, frbc, ombc, pebc, plan, ppbc, values};
+use eos_emplan::emplan::{ddbc, enums, frbc, ombc, pebc, plan, ppbc, values};
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
 use eos_pydantic::model;
 use eos_pydantic::schema::{Field, ModelClass};
@@ -344,10 +344,20 @@ fn deep_resource_id(
     wrap: fn(Value) -> Value,
     mib: usize,
 ) -> Result<usize, (String, String)> {
+    deep_resource_id_around(|| Value::from("x"), depth, wrap, mib)
+}
+
+/// [`deep_resource_id`] around the leaf that `leaf` makes.
+fn deep_resource_id_around(
+    leaf: fn() -> Value,
+    depth: usize,
+    wrap: fn(Value) -> Value,
+    mib: usize,
+) -> Result<usize, (String, String)> {
     let worker = std::thread::Builder::new()
         .stack_size(mib * 1024 * 1024)
         .spawn(move || {
-            let mut nested = Value::from("x");
+            let mut nested = leaf();
             for _ in 0..depth {
                 nested = wrap(nested);
             }
@@ -413,4 +423,20 @@ fn deep_resource_id_raises_recursion_error_where_python_does() {
     assert_eq!(deep_resource_id(9_995, dict, 64), recursion);
     assert!(deep_resource_id(4_997, frozenset, 64).is_ok());
     assert_eq!(deep_resource_id(4_998, frozenset, 64), recursion);
+    // An enum member's value and a model's fields are one level deeper than they. Python's
+    // repr of them is Python code, which takes more: from the top of a script, Python
+    // writes `Commodity.GAS` in 9,991 dicts and `PowerValue.model_construct(value=5)` in
+    // 9,988, and refuses 9,992 and 9,989 (`resource_id_steps`, pinned), which the port
+    // writes.
+    let gas = || enums::commodity().member("GAS");
+    let power = || {
+        model::model_construct(
+            values::power_value(),
+            vec![("value".to_owned(), Value::from(5))],
+        )
+    };
+    for leaf in [gas as fn() -> Value, power] {
+        assert!(deep_resource_id_around(leaf, 9_993, dict, 64).is_ok());
+        assert_eq!(deep_resource_id_around(leaf, 9_994, dict, 64), recursion);
+    }
 }

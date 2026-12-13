@@ -838,12 +838,21 @@ def _built_resource_id(sign: int, exponent: int, before: Any, holder: Any = None
     return value if before is None else [value, *_decode(before)]
 
 
+def _nested_resource_id(leaf: Any, dicts: int) -> Any:
+    """The decoded ``leaf`` nested in ``dicts`` dicts ``{"a": ...}``."""
+    value = _decode(leaf)
+    for _ in range(dicts):
+        value = {"a": value}
+    return value
+
+
 def resource_id_steps(ctx: dict[str, Any], steps: list[list[Any]]) -> dict[str, Any]:
     """Steps on instructions in one process, so the UUID counter runs on from step to step.
 
     A step is ``["validate", model, data]`` (``model_validate``), ``["validate", model,
     data, built]`` (with ``resource_id`` set to ``_built_resource_id(*built)``: the codec
-    writes no int of more than 4300 digits) or ``["setattr", model, data, name, value]``
+    writes no int of more than 4300 digits, or to ``_nested_resource_id(**built)`` for a
+    dict ``built``: the codec writes no value that deep) or ``["setattr", model, data, name, value]``
     (``setattr`` on the instance validated from ``data``). Step ``i`` gives the entry ``"i ok"`` (the
     outcome), ``"i raised"`` (``[class, message]``) or ``"i error"`` (the ``error_outcome``)
     with ``"i lines"``, its line errors without their input: Python's error holds the input
@@ -854,7 +863,11 @@ def resource_id_steps(ctx: dict[str, Any], steps: list[list[Any]]) -> dict[str, 
         for index, step in enumerate(steps):
             data = _decode(step[2])
             if step[0] == "validate" and len(step) > 3:
-                data["resource_id"] = _built_resource_id(*step[3])
+                data["resource_id"] = (
+                    _nested_resource_id(**step[3])
+                    if isinstance(step[3], dict)
+                    else _built_resource_id(*step[3])
+                )
             try:
                 instance = MODELS[step[1]].model_validate(data)
                 if step[0] == "setattr":
@@ -962,6 +975,26 @@ def _resource_id_case() -> Case:
             UTC_CTX,
             [
                 ["validate", "OMBCInstruction", encode(base), big],
+                ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
+            ],
+        )
+    # The repr of an enum member and of a model is Python code, which takes more of the
+    # recursion limit than the port counts for them, and more the deeper the caller's
+    # stack is (see rust/PORTING.md): Python refuses these, the port writes them.
+    for label, leaf, dicts in (
+        ("Commodity.GAS in 9992 dicts", emplan.Commodity.GAS, 9992),
+        ("constructed PowerValue in 9989 dicts", construct(emplan.PowerValue, value=5), 9989),
+    ):
+        case.call(
+            label,
+            UTC_CTX,
+            [
+                [
+                    "validate",
+                    "OMBCInstruction",
+                    encode(base),
+                    {"leaf": encode(leaf), "dicts": dicts},
+                ],
                 ["validate", "OMBCInstruction", encode({**base, "resource_id": "next"})],
             ],
         )
