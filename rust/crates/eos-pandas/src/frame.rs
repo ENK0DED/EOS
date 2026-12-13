@@ -261,6 +261,21 @@ impl DataFrame {
         }
     }
 
+    /// Returns the values of a block of int64 columns converted to float64, as an array of
+    /// `columns x rows`.
+    fn block_as_floats(&self, block: &Block) -> Result<NdArray<f64>, Error> {
+        let mut flat = Vec::with_capacity(block.columns.len().saturating_mul(self.index.len()));
+        for &c in &block.columns {
+            match self.data.get(c) {
+                #[allow(clippy::cast_precision_loss)]
+                Some(Column::Int64(v)) => flat.extend(v.iter().map(|&x| x as f64)),
+                _ => return Err(Error::NotPorted("a block of other columns".to_owned())),
+            }
+        }
+        NdArray::from_vec(&[block.columns.len(), self.index.len()], flat)
+            .map_err(|e| Error::NotPorted(format!("array of a block: {e}")))
+    }
+
     /// Returns the float64 values of a block as its array (`columns x rows`).
     fn block_array(&self, block: &Block) -> Result<NdArray<f64>, Error> {
         let mut flat = Vec::with_capacity(block.columns.len().saturating_mul(self.index.len()));
@@ -299,16 +314,18 @@ impl DataFrame {
     ///
     /// `mean` also takes int64 and bool columns: several blocks go through
     /// `_reduce_axis1`, which first converts each block to float64 (`astype`, the layout
-    /// kept) and then reduces it like a float64 block. One block of int64 or bool is
-    /// `nanmean` of the block: its sum in float64 (int64, cast by numpy) or int64 (bool),
-    /// over the number of columns. The cast sum is exact only while the sums stay within
-    /// `2**53`; past that numpy's buffered cast decides the order of the additions.
+    /// kept) and then reduces it like a float64 block. One block of int64 is `nanmean` of
+    /// the block, `values.sum(axis, dtype=float64)`: numpy converts each value to float64
+    /// as it adds, in the order of the block's memory, so the port reduces the block
+    /// converted to float64 with the block's own strides like a float64 block (along its
+    /// axis 0, or the transposed frame for fewer than 6 rows): `[1e16, 1, -1e16]` gives
+    /// `0.0`. One block of bool is its int64 sum over the number of columns. Without rows
+    /// the mean is an empty float64 Series (`_reduce(axis=0).iloc[:0]`).
     ///
     /// # Errors
     ///
     /// [`Error::NotPorted`] for frames with columns that are not float64 (for `mean`: not
-    /// float64, int64 or bool), no columns, or one int64 block whose absolute values add
-    /// up past `2**53` in a row.
+    /// float64, int64 or bool) and frames without columns.
     pub fn reduce_rows(
         &self,
         how: RowReduction,
@@ -326,9 +343,16 @@ impl DataFrame {
             .iter()
             .all(|c| matches!(c, Column::Float64(_) | Column::Int64(_) | Column::Bool(_)));
         let float = self.data.iter().all(|c| matches!(c, Column::Float64(_)));
-        if how == RowReduction::Mean && numeric && !float && rows > 0 {
+        let int_block =
+            matches!(self.data.as_slice(), [Column::Int64(_), ..]) && self.blocks.len() == 1;
+        if how == RowReduction::Mean && numeric && !float && (rows == 0 || !int_block) {
+            let values = if rows == 0 {
+                Vec::new()
+            } else {
+                self.mean_rows_of_numbers(skipna)?
+            };
             return Ok(Series {
-                values: Column::Float64(self.mean_rows_of_numbers(skipna)?),
+                values: Column::Float64(values),
                 index: self.index.clone(),
                 name: Scalar::None,
                 stride: 1,
@@ -337,7 +361,16 @@ impl DataFrame {
         let arrays = self
             .blocks
             .iter()
-            .map(|block| Ok((self.block_array(block)?, block.strides)))
+            .map(|block| {
+                // One int64 block of a mean: converted to float64 as numpy adds it, in
+                // the order of the block's own memory.
+                let array = if how == RowReduction::Mean && int_block {
+                    self.block_as_floats(block)?
+                } else {
+                    self.block_array(block)?
+                };
+                Ok((array, block.strides))
+            })
             .collect::<Result<Vec<_>, Error>>()?;
         let values = if rows == 0 {
             Vec::new()
@@ -371,38 +404,16 @@ impl DataFrame {
     fn mean_rows_of_numbers(&self, skipna: bool) -> Result<Vec<f64>, Error> {
         let rows = self.index.len();
         if let [block] = self.blocks.as_slice() {
-            // `nanmean`: no value is missing; the sum over the number of columns.
-            let mut sums = vec![0_i128; rows];
-            let mut magnitudes = vec![0_u128; rows];
+            // `nanmean` of one bool block: the sum in int64 (exact), over the number of
+            // columns.
+            let mut sums = vec![0_u64; rows];
             for &c in &block.columns {
-                let add = |sums: &mut [i128],
-                           magnitudes: &mut [u128],
-                           values: &mut dyn Iterator<Item = i64>| {
-                    for ((sum, magnitude), v) in
-                        sums.iter_mut().zip(magnitudes.iter_mut()).zip(values)
-                    {
-                        *sum = sum.saturating_add(i128::from(v));
-                        *magnitude = magnitude.saturating_add(u128::from(v.unsigned_abs()));
-                    }
+                let Some(Column::Bool(v)) = self.data.get(c) else {
+                    return Err(Error::NotPorted("a block of other columns".to_owned()));
                 };
-                match self.data.get(c) {
-                    Some(Column::Int64(v)) => {
-                        add(&mut sums, &mut magnitudes, &mut v.iter().copied())
-                    }
-                    Some(Column::Bool(v)) => add(
-                        &mut sums,
-                        &mut magnitudes,
-                        &mut v.iter().map(|&b| i64::from(b)),
-                    ),
-                    _ => return Err(Error::NotPorted("a block of other columns".to_owned())),
+                for (sum, &b) in sums.iter_mut().zip(v) {
+                    *sum = sum.saturating_add(u64::from(b));
                 }
-            }
-            const EXACT: u128 = 1 << 53;
-            if magnitudes.iter().any(|&m| m > EXACT) {
-                return Err(Error::NotPorted(
-                    "a row mean of int64 values whose sums pass 2**53 (numpy's buffered cast decides the order)"
-                        .to_owned(),
-                ));
             }
             #[allow(clippy::cast_precision_loss)]
             let count = block.columns.len() as f64;

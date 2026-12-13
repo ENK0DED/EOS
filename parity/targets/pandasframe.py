@@ -253,6 +253,59 @@ def _record_reductions() -> list[Case]:
                 encode(nine.assign(f=0.5)),
             )
         )
+    # One int64 block: nanmean adds the values converted to float64 in the order of the
+    # block's memory (the transposed frame for fewer than 6 rows).
+    for height in (3, 7):
+        numbers.append(
+            (
+                f"one int block, rows [1e16, 1, -1e16], {height} rows",
+                frame({"a": [10**16] * height, "b": [1] * height, "c": [-(10**16)] * height}),
+            )
+        )
+    numbers.extend(
+        [
+            ("one int block, the row [2**53, 1]", frame({"a": [2**53], "b": [1]})),
+            ("one int block, the row [2**53 - 1, 1]", frame({"a": [2**53 - 1], "b": [1]})),
+            ("one int block, the row [2**53, -2**53]", frame({"a": [2**53], "b": [-(2**53)]})),
+        ]
+    )
+    for height in (4, 8):
+        for layout in ("Fortran", "C"):
+            table = np.ones((height, 9), dtype=np.int64)
+            table[:, 0] = 10**16
+            table[:, 5] = 3
+            table[:, 8] = -(10**16)
+            ordered = np.asfortranarray(table) if layout == "Fortran" else table.copy(order="C")
+            numbers.append(
+                (
+                    f"one block of nine int columns from an array in {layout} order, {height} rows",
+                    encode(pd.DataFrame(ordered, copy=False)),
+                )
+            )
+    wide = _rng(43).integers(-(2**62), 2**62, (8, 20))
+    numbers.append(
+        ("one Fortran block of 20 large int columns", encode(pd.DataFrame(wide, copy=False)))
+    )
+    numbers.append(
+        ("one C block of 20 large int columns", encode(pd.DataFrame(wide.copy(order="C"))))
+    )
+    # A column broadcast to nine columns (strides [0, 1]): numpy adds each row in order,
+    # where a copy in Fortran order would add the nine values pairwise.
+    column = np.array([3 * 10**15 + 7, -(10**15), 9, 5, -(3 * 10**15), 7, 3, 1], dtype=np.int64)
+    broadcast = pd.DataFrame(np.broadcast_to(column[:, None], (8, 9)), copy=False)
+    numbers.append(("one int column broadcast to nine columns", encode(broadcast)))
+    stepped = pd.DataFrame(np.asfortranarray(wide[:, :12]), copy=False).iloc[:, ::2]
+    numbers.append(("every second of 12 large int columns", encode(stepped)))
+    numbers.extend(
+        [
+            ("no rows, an int column", frame({"x": pd.Series([], dtype="int64")})),
+            ("no rows, a bool column", frame({"x": pd.Series([], dtype="bool")})),
+            (
+                "no rows, an int and a float column",
+                frame({"x": pd.Series([], dtype="int64"), "y": pd.Series([], dtype="float64")}),
+            ),
+        ]
+    )
     for label, value in numbers:
         case.call(f"{label}, mean", value, "mean")
         case.call(f"{label}, mean, skipna=False", value, "mean", skipna=False)

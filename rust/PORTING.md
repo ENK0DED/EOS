@@ -2753,6 +2753,16 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   1, 1]` sums to 4.0 as one row of a dict frame (pairwise over the transposed row) and to
   5.0 as a concat of eight Series (block after block). `frame_reduce` (the frames of
   `_layout_frames`, one set of values built every way below).
+- **Row mean of int64 and bool columns.** Several blocks: each converted to float64 with
+  its layout (`astype`), then reduced like float64 blocks (`_reduce_axis1`). One int64
+  block: `nanmean`, `values.sum(axis, dtype=float64)`, which converts each value as it
+  adds, in the order of the block's own memory (a zero stride included), so the port
+  reduces the block converted to float64 with its own strides like a float64 block:
+  `[10**16, 1, -10**16]` gives `0.0`, `[2**53, -2**53]` `0.0`. One bool block: the
+  int64 sum over the number of columns. No rows: an empty float64 Series. No magnitude
+  limit remains. `frame_reduce` ("one int block, rows [1e16, 1, -1e16], 3 rows", "one
+  int column broadcast to nine columns", "one Fortran block of 20 large int columns",
+  "no rows, an int column", ...).
 - **Blocks of a frame.** The plain form records them (`mgr_locs` and strides, see
   `parity/pandascodec.py`) and `decode` rebuilds them with
   `pd.api.internals.create_dataframe_from_blocks` and checks that pandas kept them
@@ -2891,8 +2901,7 @@ out):
   (`_join_non_unique`, `union_with_duplicates`), alignment of indexes of different
   dtypes, a bool Series indexer with other labels, the `KeyError` repr of labels other
   than ints and strings, row reductions of a frame without columns, `sum`, `max` and `min` along rows
-  of int64 or bool columns, a row `mean` of one int64 block whose values add up past
-  `2**53` (numpy's buffered cast decides the order there),
+  of int64 or bool columns,
   a `RangeIndex` past int64, a uint64 result of `to_numeric`, `where` of int64 with a
   whole float from `2**63` on, `int32` keys (`DatetimeIndex.hour`; the port has no
   int32). Not ported at all: interpolation methods other than `linear` and `time`,
