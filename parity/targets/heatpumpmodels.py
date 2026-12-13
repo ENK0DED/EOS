@@ -1,7 +1,8 @@
 """Golden cases of the models of ``akkudoktoreos.devices.heatpump``.
 
-``rust/crates/eos-heatpump`` declares the thirteen models of the module on ``eos-pydantic``
-and replays what pydantic does with them: accepted inputs, the errors of refused ones
+``rust/crates/eos-heatpump`` declares the twelve concrete models of the module on
+``eos-pydantic`` (``HeatPumpModel``, their base, only adds the configuration, which each of
+the twelve declares) and replays what pydantic does with them: accepted inputs, the errors of refused ones
 (strict and finite numbers, bounds, string constraints, literals, lengths, extra keys and
 the model validators), assignment to frozen models, ``model_copy``, equality, the dumps,
 ``model_construct`` and the field descriptions (defaults, descriptions) the declarations
@@ -105,14 +106,16 @@ def nan() -> float:
 def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` and return the outcome.
 
-    ``kind`` is ``python`` (``model_validate`` of the decoded value), ``strict``
-    (``model_validate(strict=True)``) or ``json`` (``model_validate_json`` of the text
-    ``data``).
+    ``kind`` is ``python`` (``model_validate`` of the decoded value), ``lax``
+    (``model_validate(strict=False)``), ``strict`` (``model_validate(strict=True)``) or
+    ``json`` (``model_validate_json`` of the text ``data``).
     """
     cls = MODELS[model]
     try:
         if kind == "python":
             instance = cls.model_validate(decode(data, {}, MODELS))
+        elif kind == "lax":
+            instance = cls.model_validate(decode(data, {}, MODELS), strict=False)
         elif kind == "strict":
             instance = cls.model_validate(decode(data, {}, MODELS), strict=True)
         else:
@@ -527,6 +530,13 @@ def _validate_case() -> Case:
     )
     _calls(case, "HeatPumpCOPPoint", _point_inputs("cop", "gt"))
     _calls(case, "HeatPumpCapacityPoint", _point_inputs("thermal_power_w", "ge"))
+    # strict=False overrides the strictness of FiniteNumber.
+    ones = {"outdoor_temperature_c": 1, "delivery_temperature_c": 1, "cop": 1}
+    for label, value in [("ints", ones), ("strings", {name: "1" for name in ones}), ("bools", {name: True for name in ones})]:  # fmt: skip
+        for kind in ("python", "lax", "strict"):
+            case.call(
+                f"HeatPumpCOPPoint {kind} all {label}", "HeatPumpCOPPoint", encode(value), kind
+            )
     _calls(
         case,
         "HeatPumpOperatingPoint",
@@ -872,7 +882,7 @@ def _assign_case() -> Case:
     case = Case(
         "heatpump/models/assign",
         assign,
-        "Assignment to the frozen heat-pump models: a field, an unknown attribute, a private one.",
+        "Assignment to the frozen heat-pump models: a field and an unknown attribute.",
     )
     samples = [
         ("HeatPumpCOPPoint", COP, "cop", 3.0),

@@ -357,8 +357,12 @@ pub fn frost_physics_skip_flag(
 /// `_linear(samples, value)`: the value at `value` of the samples `(x, y)`, sorted as
 /// tuples, and whether `value` lies within them (at an end only if it equals the end).
 ///
-/// With a NaN `value` (an interpolated load of NaN) `bisect_left` gives 0, and Python's
-/// `samples[right - 1]` is the last sample: one sample then divides by 0.
+/// Samples with equal x are sorted by y, the smaller first: at or below the first x the
+/// first sample decides, at or above the last x the last one. A NaN `value` (an
+/// interpolated load of NaN) fails both end tests and `bisect_left` gives 0, so Python's
+/// `samples[right - 1]` is the last sample and `samples[right]` the first: the divisor is
+/// the first x minus the last x, which raises `ZeroDivisionError` when they are equal
+/// numbers (one finite sample) and is NaN otherwise.
 ///
 /// # Errors
 ///

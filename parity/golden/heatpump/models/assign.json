@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "heatpump/models/assign",
  "function": "parity.targets.heatpumpmodels:assign",
- "description": "Assignment to the frozen heat-pump models: a field, an unknown attribute, a private one.",
+ "description": "Assignment to the frozen heat-pump models: a field and an unknown attribute.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",

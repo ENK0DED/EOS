@@ -2501,6 +2501,430 @@
    }
   },
   {
+   "label": "HeatPumpCOPPoint python all ints",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": 1,
+     "delivery_temperature_c": 1,
+     "cop": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1.0, delivery_temperature_c=1.0, cop=1.0)"
+     },
+     "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     "value": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":1.0,\"cop\":1.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint lax all ints",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": 1,
+     "delivery_temperature_c": 1,
+     "cop": 1
+    },
+    "kind": "lax"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1.0, delivery_temperature_c=1.0, cop=1.0)"
+     },
+     "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     "value": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":1.0,\"cop\":1.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint strict all ints",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": 1,
+     "delivery_temperature_c": 1,
+     "cop": 1
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1.0, delivery_temperature_c=1.0, cop=1.0)"
+     },
+     "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     "value": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":1.0,\"cop\":1.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint python all strings",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": "1",
+     "delivery_temperature_c": "1",
+     "cop": "1"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpCOPPoint",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "outdoor_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "delivery_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "cop"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for HeatPumpCOPPoint\noutdoor_temperature_c\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndelivery_temperature_c\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncop\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"outdoor_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"delivery_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"cop\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint lax all strings",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": "1",
+     "delivery_temperature_c": "1",
+     "cop": "1"
+    },
+    "kind": "lax"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1.0, delivery_temperature_c=1.0, cop=1.0)"
+     },
+     "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     "value": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":1.0,\"cop\":1.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint strict all strings",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": "1",
+     "delivery_temperature_c": "1",
+     "cop": "1"
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpCOPPoint",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "outdoor_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "delivery_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "cop"],
+       "msg": "Input should be a valid number",
+       "input": "1",
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for HeatPumpCOPPoint\noutdoor_temperature_c\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndelivery_temperature_c\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncop\n  Input should be a valid number [type=float_type, input_value='1', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"outdoor_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"delivery_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"cop\"],\"msg\":\"Input should be a valid number\",\"input\":\"1\",\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint python all bools",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": true,
+     "delivery_temperature_c": true,
+     "cop": true
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpCOPPoint",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "outdoor_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "delivery_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "cop"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for HeatPumpCOPPoint\noutdoor_temperature_c\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndelivery_temperature_c\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncop\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"outdoor_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"delivery_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"cop\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint lax all bools",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": true,
+     "delivery_temperature_c": true,
+     "cop": true
+    },
+    "kind": "lax"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HeatPumpCOPPoint(outdoor_temperature_c=1.0, delivery_temperature_c=1.0, cop=1.0)"
+     },
+     "fields_set": ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+     "value": [
+      "model",
+      "HeatPumpCOPPoint",
+      {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      },
+      ["cop", "delivery_temperature_c", "outdoor_temperature_c"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "outdoor_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "delivery_temperature_c": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "cop": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"outdoor_temperature_c\":1.0,\"delivery_temperature_c\":1.0,\"cop\":1.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HeatPumpCOPPoint strict all bools",
+   "args": {
+    "model": "HeatPumpCOPPoint",
+    "data": {
+     "outdoor_temperature_c": true,
+     "delivery_temperature_c": true,
+     "cop": true
+    },
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "HeatPumpCOPPoint",
+     "count": 3,
+     "errors": [
+      "list",
+      {
+       "type": "float_type",
+       "loc": ["tuple", "outdoor_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "delivery_temperature_c"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      },
+      {
+       "type": "float_type",
+       "loc": ["tuple", "cop"],
+       "msg": "Input should be a valid number",
+       "input": true,
+       "url": "https://errors.pydantic.dev/2.14/v/float_type"
+      }
+     ],
+     "str": "3 validation errors for HeatPumpCOPPoint\noutdoor_temperature_c\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ndelivery_temperature_c\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type\ncop\n  Input should be a valid number [type=float_type, input_value=True, input_type=bool]\n    For further information visit https://errors.pydantic.dev/2.14/v/float_type",
+     "json": {
+      "ok": "[{\"type\":\"float_type\",\"loc\":[\"outdoor_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"delivery_temperature_c\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"},{\"type\":\"float_type\",\"loc\":[\"cop\"],\"msg\":\"Input should be a valid number\",\"input\":true,\"url\":\"https://errors.pydantic.dev/2.14/v/float_type\"}]"
+     }
+    }
+   }
+  },
+  {
    "label": "HeatPumpOperatingPoint python full",
    "args": {
     "model": "HeatPumpOperatingPoint",

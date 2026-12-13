@@ -35,6 +35,7 @@ fn validate() -> Result<(), Error> {
         let data = call.arg("data")?;
         let result = match str_arg(call, "kind")? {
             "python" => model::model_validate(class, &value(data), None),
+            "lax" => model::model_validate(class, &value(data), Some(false)),
             "strict" => model::model_validate(class, &value(data), Some(true)),
             _ => model::model_validate_json(class, data.as_str()?, None),
         };
