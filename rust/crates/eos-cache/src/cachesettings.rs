@@ -107,8 +107,11 @@ pub fn path(settings: &Value, general: &General) -> PyResult<Option<Value>> {
     let sub =
         path_text(subpath).ok_or_else(|| PyError::unported("a subpath that is not a Path"))?;
     // `PurePath.joinpath`: an absolute part replaces what is before it.
+    // A separator only where the folder has none: a root `/` or `//` stays as it is.
     let joined = if sub.starts_with('/') {
         sub
+    } else if data.ends_with('/') {
+        format!("{data}{sub}")
     } else {
         format!("{data}/{sub}")
     };

@@ -172,6 +172,66 @@
    }
   },
   {
+   "label": "the root as data folder",
+   "args": {
+    "data": {
+     "subpath": "cache"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/cache"]
+   }
+  },
+  {
+   "label": "the root with two slashes as data folder",
+   "args": {
+    "data": {
+     "subpath": "cache"
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "//"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('cache'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \"cache\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "//cache"]
+   }
+  },
+  {
+   "label": "the root and the subpath .",
+   "args": {
+    "data": {
+     "subpath": "."
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "/"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('.'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \".\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "/"]
+   }
+  },
+  {
+   "label": "the root with two slashes and the subpath .",
+   "args": {
+    "data": {
+     "subpath": "."
+    },
+    "home_assistant_addon": false,
+    "data_folder_path": "//"
+   },
+   "result": {
+    "repr": "CacheCommonSettings(subpath=PosixPath('.'), cleanup_interval=300.0)",
+    "json": "{\"subpath\": \".\", \"cleanup_interval\": 300.0}",
+    "path": ["PosixPath", "//"]
+   }
+  },
+  {
    "label": "the smallest interval",
    "args": {
     "data": {
