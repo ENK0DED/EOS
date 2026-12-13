@@ -22,7 +22,8 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
   ``cycle_rows``: schedules with gaps, unsorted and empty windows.
 - ``check_plan``, ``repair_plan``: all plans, the default space and schedules of their own,
   the search settings of their own.
-- ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0.
+- ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0, the
+  tolerance, no levels and no values.
 """
 
 from dataclasses import replace
@@ -879,6 +880,15 @@ def _compare_cases(rng: np.random.Generator) -> list[Case]:
     ):
         on.call(label, values, chosen)
         near.call(label, values, chosen)
+    for label, few, chosen in (
+        ("no levels", np.ones(1), np.zeros(0)),
+        ("no values, no levels", np.zeros(0), np.zeros(0)),
+        ("no values", np.zeros(0), levels),
+        ("on the tolerance", np.asarray((1e-9,)), np.asarray((0.0,))),
+        ("past the tolerance", np.asarray((np.nextafter(1e-9, 1.0),)), np.asarray((0.0,))),
+    ):
+        on.call(label, few, chosen)
+        near.call(label, few, chosen)
     return [on, near]
 
 

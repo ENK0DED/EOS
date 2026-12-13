@@ -470,14 +470,17 @@ fn level_comparisons_match_python() -> Result<(), Error> {
     replay("search/basics/on_levels", |call, report| {
         let values = call.arg("values")?.to_f64s()?;
         let levels = call.arg("levels")?.to_f64s()?;
-        let on = checks::on_levels(&values, &levels);
-        report.add(call.compare_result(Array::from_bool(&[on.len()], &on)));
+        let on = checks::on_levels(&values, &levels).map(|on| Array::from_bool(&[on.len()], &on));
+        report.add(compare_outcome(call, on));
         Ok(())
     })?;
     replay("search/basics/snap", |call, report| {
         let values = call.arg("values")?.to_f64s()?;
         let levels = call.arg("levels")?.to_f64s()?;
-        report.add(call.compare_result(array(checks::snap(&values, &levels))));
+        report.add(compare_outcome(
+            call,
+            checks::snap(&values, &levels).map(array),
+        ));
         Ok(())
     })
 }

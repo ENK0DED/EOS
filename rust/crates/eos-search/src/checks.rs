@@ -89,12 +89,21 @@ fn distances(value: f64, levels: &[f64]) -> Vec<f64> {
 ///
 /// Port of `checks.py:_on_levels`: `np.min` of the distances, so a NaN distance makes the
 /// value not equal to any level.
-#[must_use]
-pub fn on_levels(values: &[f64], levels: &[f64]) -> Vec<bool> {
-    values
+///
+/// # Errors
+///
+/// numpy's `ValueError` of the minimum along an empty axis for no levels, also for no
+/// values.
+pub fn on_levels(values: &[f64], levels: &[f64]) -> Result<Vec<bool>, Error> {
+    if levels.is_empty() {
+        return Err(Error::value(
+            "zero-size array to reduction operation minimum which has no identity",
+        ));
+    }
+    Ok(values
         .iter()
         .map(|&value| np::min(&distances(value, levels)).is_some_and(|least| least <= TOLERANCE))
-        .collect()
+        .collect())
 }
 
 /// Returns `np.argmin` of floats: the first least value, or the first NaN.
@@ -115,12 +124,18 @@ pub(crate) fn argmin(values: &[f64]) -> usize {
 ///
 /// Port of `checks.py:_snap`: `np.argmin` of the distances, the first level of equal
 /// distance and the first level of a NaN distance (level 0 for a NaN value).
-#[must_use]
-pub fn snap(values: &[f64], levels: &[f64]) -> Vec<f64> {
-    values
+///
+/// # Errors
+///
+/// numpy's `ValueError` of `argmin` along an empty axis for no levels, also for no values.
+pub fn snap(values: &[f64], levels: &[f64]) -> Result<Vec<f64>, Error> {
+    if levels.is_empty() {
+        return Err(Error::value("attempt to get argmin of an empty sequence"));
+    }
+    Ok(values
         .iter()
         .map(|&value| levels[argmin(&distances(value, levels))])
-        .collect()
+        .collect())
 }
 
 /// Returns where a slot of a held full charge does not carry the held action.
@@ -232,12 +247,12 @@ pub fn check_plan(
                     || (export > 0.0 && pv.abs() <= TOLERANCE)
             })
             .collect();
-        let export_on = on_levels(export, &export_levels);
+        let export_on = on_levels(export, &export_levels)?;
         let export_ok: Vec<bool> = (0..export.len())
             .map(|slot| export_on[slot] && (export[slot] <= 0.0 || tariff[slot] > 0.0))
             .collect();
-        let grid_on = on_levels(grid, &grid_levels);
-        let discharge_on = on_levels(discharge, &discharge_levels);
+        let grid_on = on_levels(grid, &grid_levels)?;
+        let discharge_on = on_levels(discharge, &discharge_levels)?;
         let slots = grid.len();
         let each = |test: &dyn Fn(usize) -> bool| -> Vec<bool> { (0..slots).map(test).collect() };
         let checks: [(&str, Vec<bool>); 11] = [
@@ -305,7 +320,7 @@ pub fn check_plan(
         let charge = row(&plan.vehicle_charge, vehicle);
         let mut levels = vec![0.0];
         levels.extend(planned_levels(problem, unit)?);
-        let on = on_levels(charge, &levels);
+        let on = on_levels(charge, &levels)?;
         let bad: Vec<bool> = on.iter().map(|&on| !on).collect();
         report(
             &mut found,
@@ -473,12 +488,12 @@ pub fn repair_plan(
     for battery in 0..problem.batteries.len() {
         let [grid_levels, discharge_levels, export_levels] =
             allowed_levels(problem, settings, battery)?;
-        let grid = snap(row(&repaired.battery_grid_charge, battery), &grid_levels);
+        let grid = snap(row(&repaired.battery_grid_charge, battery), &grid_levels)?;
         let mut discharge = snap(
             row(&repaired.battery_discharge_limit, battery),
             &discharge_levels,
-        );
-        let mut export = snap(row(&repaired.battery_export, battery), &export_levels);
+        )?;
+        let mut export = snap(row(&repaired.battery_export, battery), &export_levels)?;
         for (value, &tariff) in export.iter_mut().zip(tariff) {
             if not_positive(tariff) {
                 *value = 0.0;
@@ -538,7 +553,7 @@ pub fn repair_plan(
     for (vehicle, unit) in problem.vehicles.iter().enumerate() {
         let mut levels = vec![0.0];
         levels.extend(planned_levels(problem, unit)?);
-        let charge = snap(row(&repaired.vehicle_charge, vehicle), &levels);
+        let charge = snap(row(&repaired.vehicle_charge, vehicle), &levels)?;
         let target = row_mut(&mut repaired.vehicle_charge, vehicle);
         for slot in 0..target.len() {
             target[slot] = if available[[batteries + vehicle, slot]] > 0.0 {

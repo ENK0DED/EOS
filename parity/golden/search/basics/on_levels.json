@@ -41,16 +41,17 @@
  },
  "shared": {
   "s0": {"$nd": {"dtype": "<f8", "shape": [40], "zlib": "eNpjYACBA/ZgiuEGlGZogFA/6iH0Bxj9f/8DIUYGhgv2tQdVmUA0RPwFTJ/DDeE1n/8IL97/hGNZx5xjH+11Nk/X2/Ljnb3Giokfo19usPdVlrwx9clH+5LIP76Xfj6333NsbumXCQfsA3J8jny+88y+4VjRv4VPIvdbtQpeCrE/Zm9Tw/dvgdgH+zSO8C6Vnlf2yauYLJ4kXLY/IrMyOrP/vf2xp0ovFYJP2McdO7c4Pu2svVHtd8HjMy7Y7zrJXzRp12N7sUtTdPlXPbUvCNvk6Xdr2v7V/aacWVs+2XP3SnY4Xblhn/Rmu5W69lv7IrumX4qf39vns31flGl72b58xq7v5/9fsb8n+V/ukf8Je4VWQYZ/cz/aXzvFEe+qs3G/i++LK6+9T9kDAAYPjI8="}},
-  "s1": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+  "s1": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADQPwAAAAAAAOA/AAAAAAAA8D8="}},
+  "s2": {"$nd": {"dtype": "|b1", "shape": [40], "b64": "AAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
  },
  "calls": [
   {
    "label": "levels",
    "args": {
     "values": {"$shared": "s0"},
-    "levels": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADQPwAAAAAAAOA/AAAAAAAA8D8="}}
+    "levels": {"$shared": "s1"}
    },
-   "result": {"$shared": "s1"}
+   "result": {"$shared": "s2"}
   },
   {
    "label": "levels with NaN",
@@ -66,7 +67,7 @@
     "values": {"$shared": "s0"},
     "levels": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAOA/AAAAAAAA0D8="}}
    },
-   "result": {"$shared": "s1"}
+   "result": {"$shared": "s2"}
   },
   {
    "label": "zero only",
@@ -74,7 +75,53 @@
     "values": {"$shared": "s0"},
     "levels": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
    },
-   "result": {"$shared": "s1"}
+   "result": {"$shared": "s2"}
+  },
+  {
+   "label": "no levels",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "zero-size array to reduction operation minimum which has no identity"
+   }
+  },
+  {
+   "label": "no values, no levels",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "zero-size array to reduction operation minimum which has no identity"
+   }
+  },
+  {
+   "label": "no values",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "levels": {"$shared": "s1"}
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+  },
+  {
+   "label": "on the tolerance",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ldYm6AsuET4="}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+  },
+  {
+   "label": "past the tolerance",
+   "args": {
+    "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "ltYm6AsuET4="}},
+    "levels": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+   },
+   "result": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
   }
  ]
 }
