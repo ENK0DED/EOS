@@ -335,6 +335,14 @@ def _validate_case() -> Case:
             ("flags text", _broken(operating, quality_flags="nominal")),
         ],
     )
+    # Capacity points built as instances before the profile: they validate as its fields.
+    instances = [HeatPumpCapacityPoint(**point) for point in PROFILE["thermal_max_points"]]
+    _calls(
+        case,
+        "HeatPumpProfile",
+        [("capacity point instances", {**PROFILE, "thermal_max_points": instances})],
+        ("python",),
+    )
     _calls(
         case,
         "HeatPumpProvenance",
