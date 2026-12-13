@@ -1,0 +1,547 @@
+//! prediction/pvakkuadaptstore.py. A connection belongs to one worker. A batch of
+//! sample or issue writes is atomic. The same schema works in memory and on disk.
+
+use crate::error::{Error, Result};
+use crate::quality::{Observations, stage};
+use crate::time::{
+    HOUR, QUARTER, Us, Zone, floor, from_milliseconds as instant, milliseconds as ms, parse_instant,
+};
+use crate::trend::{FEATURES, TrendSample};
+use eos_database::sqlite3::{Connection, Param, SqlValue};
+use serde_json::{Value, json};
+use std::{collections::BTreeMap, path::Path};
+
+/// A measurement before import, with its source time.
+#[derive(Clone, Debug)]
+pub struct Sample {
+    /// Channel name.
+    pub key: String,
+    /// Source time.
+    pub time: Us,
+    /// Missing and invalid readings have no power.
+    pub value: Option<f64>,
+    /// Measurement quality status.
+    pub quality: String,
+}
+
+/// A previously received measurement.
+#[derive(Clone, Debug)]
+pub struct Stored {
+    /// Source time in milliseconds.
+    pub time_ms: i64,
+    /// Receipt of this revision.
+    pub available_ms: i64,
+    /// Channel value.
+    pub value: Option<f64>,
+    /// Quality of this revision.
+    pub quality: String,
+}
+
+const TABLES: [&str; 7] = [
+    "samples",
+    "forecasts",
+    "baselines",
+    "latest",
+    "metadata",
+    "longforecasts",
+    "weather",
+];
+const SCHEMA: [&str; 9] = [
+    "CREATE TABLE samples(key TEXT,time_ms INTEGER,value REAL,quality TEXT,available_ms INTEGER,PRIMARY KEY(key,time_ms))",
+    "CREATE TABLE forecasts(id INTEGER PRIMARY KEY AUTOINCREMENT,signature TEXT,issue_ms INTEGER,target_ms INTEGER,stage INTEGER,lead_minutes REAL,payload TEXT,actual_w REAL,reference_actual_w REAL,available_ms INTEGER,updated_ms INTEGER,UNIQUE(signature,target_ms,stage))",
+    "CREATE INDEX training ON forecasts(signature,issue_ms,target_ms)",
+    "CREATE TABLE baselines(signature TEXT,target_ms INTEGER,issue_ms INTEGER,payload TEXT,PRIMARY KEY(signature,target_ms))",
+    "CREATE TABLE latest(target_ms INTEGER PRIMARY KEY,issue_ms INTEGER,payload TEXT)",
+    "CREATE TABLE metadata(key TEXT PRIMARY KEY,payload TEXT)",
+    "CREATE TABLE longforecasts(signature TEXT,target_ms INTEGER,issue_ms INTEGER,payload TEXT,PRIMARY KEY(signature,target_ms,issue_ms))",
+    "CREATE TABLE weather(issue_ms INTEGER PRIMARY KEY,digest TEXT UNIQUE,payload TEXT)",
+    "PRAGMA application_id=1162826544",
+];
+
+/// PVLearningStore. Drop closes the connection.
+pub struct Store {
+    db: Connection,
+    persistent: bool,
+}
+
+fn malformed() -> Error {
+    Error::port("Invalid adaptive PV database record")
+}
+fn integer(v: &SqlValue) -> Result<i64> {
+    if let SqlValue::Int(i) = v {
+        Ok(*i)
+    } else {
+        Err(malformed())
+    }
+}
+fn text(v: &SqlValue) -> Result<&str> {
+    if let SqlValue::Text(s) = v {
+        Ok(s)
+    } else {
+        Err(malformed())
+    }
+}
+fn number(v: &SqlValue) -> Result<Option<f64>> {
+    match v {
+        SqlValue::Null => Ok(None),
+        SqlValue::Float(f) => Ok(Some(*f)),
+        SqlValue::Int(i) => Ok(Some(*i as f64)),
+        _ => Err(malformed()),
+    }
+}
+fn decode(v: &SqlValue) -> Result<Value> {
+    serde_json::from_str(text(v)?).map_err(|_| malformed())
+}
+fn payload(v: &SqlValue) -> Result<Value> {
+    let obj = decode(v)?;
+    if !obj.is_object() {
+        return Err(malformed());
+    }
+    Ok(obj)
+}
+fn param(value: Option<f64>) -> String {
+    value
+        .filter(|x| x.is_finite())
+        .map(|x| x.to_string())
+        .unwrap_or_default()
+}
+
+impl Store {
+    /// Open an owned SQLite archive, or the NoDB in-memory equivalent.
+    pub fn open(path: Option<&Path>) -> Result<Self> {
+        let mut db = Connection::connect(
+            path.map_or(b":memory:" as &[u8], |p| p.as_os_str().as_encoded_bytes()),
+        )?;
+        db.execute("PRAGMA trusted_schema=OFF", &[])?;
+        let schema=db.execute("SELECT substr(sql,1,1024) FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%' ORDER BY rowid LIMIT 10",&[])?;
+        if schema.is_empty() {
+            db.transaction(|db| {
+                for sql in SCHEMA {
+                    db.execute(sql, &[])?;
+                }
+                Ok(())
+            })?;
+        } else if schema.len() != SCHEMA.len() - 1
+            || schema
+                .iter()
+                .zip(SCHEMA)
+                .any(|(row, sql)| !matches!(row.as_slice(),[SqlValue::Text(s)] if s==sql))
+            || db.execute("PRAGMA application_id", &[])? != [vec![SqlValue::Int(1162826544)]]
+        {
+            return Err(Error::port("Foreign adaptive PV database"));
+        }
+        Ok(Self {
+            db,
+            persistent: path.is_some(),
+        })
+    }
+
+    fn execute(&mut self, sql: &str, params: &[&str]) -> Result<Vec<Vec<SqlValue>>> {
+        Ok(self.db.execute(
+            sql,
+            &params.iter().map(|s| Param::Text(s)).collect::<Vec<_>>(),
+        )?)
+    }
+
+    fn atomic<T>(&mut self, body: impl FnOnce(&mut Self) -> Result<T>) -> Result<T> {
+        self.db.execute("BEGIN IMMEDIATE", &[])?;
+        let outcome = body(self).and_then(|v| {
+            self.db.commit()?;
+            Ok(v)
+        });
+        if outcome.is_err() {
+            self.db.rollback()?;
+        }
+        outcome
+    }
+
+    /// Domain record counts.
+    pub fn counts(&mut self) -> Result<Value> {
+        let mut counts = json!({});
+        for name in TABLES {
+            let rows = self.execute(&format!("SELECT COUNT(*) FROM {name}"), &[])?;
+            counts[name] = json!(integer(
+                rows.first().and_then(|r| r.first()).ok_or_else(malformed)?
+            )?);
+        }
+        Ok(counts)
+    }
+
+    /// Storage diagnostics.
+    pub fn storage_status(&mut self) -> Result<Value> {
+        Ok(
+            json!({"backend":if self.persistent {"SQLite"}else{"NoDB"},"persistent":self.persistent,"namespace":"pvakkuadapt","records":self.counts()?}),
+        )
+    }
+
+    /// Atomically replace or read named model and diagnostic data.
+    pub fn metadata(&mut self, key: &str, value: Option<&Value>) -> Result<Value> {
+        if let Some(value) = value {
+            let data = value.to_string();
+            if data.len() > 4194304 {
+                return Err(Error::port("PV metadata too large"));
+            }
+            self.execute("INSERT OR REPLACE INTO metadata VALUES(?,?)", &[key, &data])?;
+            return Ok(value.clone());
+        }
+        let rows = self.execute(
+            "SELECT CASE WHEN length(payload)<=4194304 THEN payload END FROM metadata WHERE key=?",
+            &[key],
+        )?;
+        rows.first()
+            .and_then(|r| r.first())
+            .map(decode)
+            .transpose()
+            .map(Option::unwrap_or_default)
+    }
+
+    /// Re-importing the same reading preserves its first receipt.
+    pub fn import_samples(&mut self, samples: &[Sample], now: Us) -> Result<usize> {
+        let received = ms(now);
+        if samples.iter().any(|r| ms(r.time) > received) {
+            return Err(Error::value("Future PV measurements cannot be imported."));
+        }
+        self.atomic(|s|{
+            for r in samples {
+                s.execute("INSERT INTO samples VALUES(?,?,NULLIF(?,''),?,?) ON CONFLICT(key,time_ms) DO UPDATE SET value=excluded.value,quality=excluded.quality,available_ms=excluded.available_ms WHERE value IS NOT excluded.value OR quality<>excluded.quality",
+                    &[&r.key,&ms(r.time).to_string(),&param(r.value),&r.quality,&received.to_string()])?;
+            }
+            Ok(samples.len())
+        })
+    }
+
+    /// Measurements through the cutoff in source order.
+    pub fn samples(&mut self, key: &str, start: Us, cutoff: Us) -> Result<Vec<Stored>> {
+        let rows=self.execute("SELECT time_ms,available_ms,value,substr(quality,1,32) FROM samples WHERE key=?1 AND time_ms>=?2 AND time_ms<=?3 AND available_ms<=?3 ORDER BY time_ms LIMIT 3000001",&[key,&ms(start).to_string(),&ms(cutoff).to_string()])?;
+        if rows.len() > 3_000_000 {
+            return Err(Error::port("Too many PV samples"));
+        }
+        rows.iter()
+            .map(|row| {
+                let [t, a, v, q] = row.as_slice() else {
+                    return Err(malformed());
+                };
+                Ok(Stored {
+                    time_ms: integer(t)?,
+                    available_ms: integer(a)?,
+                    value: number(v)?,
+                    quality: text(q)?.to_owned(),
+                })
+            })
+            .collect()
+    }
+
+    /// Update latest, freeze previous-day baselines and keep the nearest stage center.
+    pub fn remember(
+        &mut self,
+        signature: &str,
+        issue: Us,
+        rows: &[(Us, Value)],
+        zone: &Zone,
+    ) -> Result<()> {
+        let issued = ms(issue);
+        self.atomic(|s|{
+            for (time,data) in rows {
+                let target=ms(*time);
+                if target<issued {continue}
+                let mut data=data.clone();
+                data.as_object_mut().ok_or_else(malformed)?.insert("signature".into(),json!(signature));
+                let payload=data.to_string();
+                let t=target.to_string();let i=issued.to_string();
+                s.execute("INSERT OR REPLACE INTO latest VALUES(?,?,?)",&[&t,&i,&payload])?;
+                s.execute("INSERT INTO baselines VALUES(?,?,?,?) ON CONFLICT(signature,target_ms) DO UPDATE SET issue_ms=excluded.issue_ms,payload=excluded.payload WHERE excluded.issue_ms<CAST(? AS INTEGER)",&[signature,&t,&i,&payload,&ms(zone.normalize(*time)?).to_string()])?;
+                let lead=(target-issued) as f64/60000.;
+                if lead<120. {
+                    let bucket=stage(lead);
+                    let distance=(lead-bucket as f64+7.5).abs();
+                    s.execute("DELETE FROM forecasts WHERE signature=? AND target_ms=? AND stage=? AND abs(lead_minutes-stage+7.5)>CAST(? AS REAL)",&[signature,&t,&bucket.to_string(),&distance.to_string()])?;
+                    // A losing issue does not consume an autoincrement ID.
+                    s.execute("INSERT INTO forecasts(signature,issue_ms,target_ms,stage,lead_minutes,payload,updated_ms) SELECT ?1,?2,?3,?4,?5,?6,?2 WHERE NOT EXISTS (SELECT 1 FROM forecasts WHERE signature=?1 AND target_ms=?3 AND stage=?4)",&[signature,&i,&t,&bucket.to_string(),&lead.to_string(),&payload])?;
+                }
+            }
+            Ok(())
+        })
+    }
+
+    /// Store the first future-only weather payload per digest and receipt.
+    pub fn archive_weather(&mut self, received: Us, digest: &str, payload: &Value) -> Result<()> {
+        let value = if self.persistent {
+            payload.to_string()
+        } else {
+            String::new()
+        };
+        self.execute(
+            "INSERT OR IGNORE INTO weather VALUES(?,?,?)",
+            &[&ms(received).to_string(), digest, &value],
+        )?;
+        Ok(())
+    }
+
+    /// Freeze one issue per UTC hour, retaining its actual issue time.
+    pub fn remember_long(
+        &mut self,
+        signature: &str,
+        issue: Us,
+        rows: &[(Us, Value)],
+    ) -> Result<()> {
+        let issued = ms(issue);
+        self.atomic(|s| {
+            for (time, data) in rows {
+                let target = ms(*time);
+                if target <= issued || target > issued + 48 * 3600000 {
+                    continue;
+                }
+                let mut data = data.clone();
+                let obj = data.as_object_mut().ok_or_else(malformed)?;
+                obj.entry("response_version").or_insert(json!(1));
+                obj.insert("issued_ms".into(), json!(issued));
+                s.execute(
+                    "INSERT OR IGNORE INTO longforecasts VALUES(?,?,?,?)",
+                    &[
+                        signature,
+                        &target.to_string(),
+                        &ms(floor(issue, HOUR)).to_string(),
+                        &data.to_string(),
+                    ],
+                )?;
+            }
+            Ok(())
+        })
+    }
+
+    /// Attach initial observations independently for the plant and reference.
+    pub fn resolve(&mut self, signature: &str, observed: &Observations, now: Us) -> Result<()> {
+        let updated = ms(now);
+        self.atomic(|s|{
+            for (&time,r) in observed {
+                if ms(time)+900000>updated {continue}
+                let Some(available)=r.available.map(ms).filter(|a|*a<=updated) else {continue};
+                let actual=param(r.actual);
+                let reference=param(r.reference);
+                if actual.is_empty() && reference.is_empty(){continue}
+                s.execute("UPDATE forecasts SET
+                  actual_w=CASE WHEN reference_actual_w IS NULL AND ?2<>'' THEN NULLIF(?1,'') ELSE COALESCE(actual_w,NULLIF(?1,'')) END,
+                  available_ms=CASE WHEN reference_actual_w IS NULL AND ?2<>'' THEN ?3 ELSE available_ms END,
+                  reference_actual_w=COALESCE(reference_actual_w,NULLIF(?2,'')),updated_ms=?4
+                  WHERE signature=?5 AND target_ms=?6 AND ((actual_w IS NULL AND ?1<>'') OR (reference_actual_w IS NULL AND ?2<>''))",
+                  &[&actual,&reference,&available.to_string(),&updated.to_string(),signature,&ms(time).to_string()])?;
+            }
+            Ok(())
+        })
+    }
+
+    // All payload queries are paged. Limit accumulated decoded data for callers
+    // requesting a full window, and never materialize the long archive at once.
+    fn scan(
+        &mut self,
+        sql: &str,
+        params: &[&str],
+        limit: usize,
+        mut visit: impl FnMut(Value) -> Result<()>,
+    ) -> Result<()> {
+        let mut offset = 0;
+        while offset < limit {
+            let count = (limit - offset).min(128);
+            let mut args = params.to_vec();
+            let page = count.to_string();
+            let skip = offset.to_string();
+            args.extend([page.as_str(), skip.as_str()]);
+            let rows = self.execute(&format!("{sql} LIMIT ? OFFSET ?"), &args)?;
+            for row in &rows {
+                let [target, issued, data, extra @ ..] = row.as_slice() else {
+                    return Err(malformed());
+                };
+                let mut item = payload(data)?;
+                item["target_ms"] = json!(integer(target)?);
+                item["issue_ms"] = json!(integer(issued)?);
+                if let [lead, id, actual, reference, available, updated] = extra {
+                    item["lead_minutes"] = json!(number(lead)?);
+                    item["id"] = json!(integer(id)?);
+                    item["actual_w"] = json!(number(actual)?);
+                    item["reference_actual_w"] = json!(number(reference)?);
+                    item["available_ms"] = if matches!(available, SqlValue::Null) {
+                        Value::Null
+                    } else {
+                        json!(integer(available)?)
+                    };
+                    item["updated_ms"] = json!(integer(updated)?);
+                }
+                visit(item)?;
+            }
+            offset += rows.len();
+            if rows.len() < count {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    /// Stream frozen long snapshots in target and issue order.
+    pub fn iter_long_rows(
+        &mut self,
+        signature: &str,
+        start: Us,
+        end: Us,
+        mut visit: impl FnMut(Value) -> Result<()>,
+    ) -> Result<()> {
+        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM longforecasts WHERE signature=? AND target_ms>=? AND target_ms<? ORDER BY target_ms,issue_ms",&[signature,&ms(start).to_string(),&ms(end).to_string()],200_000,|mut row|{
+            row["signature"]=json!(signature);row["payload"]=Value::Null;visit(row)
+        })
+    }
+
+    /// Frozen physical baselines by UTC target.
+    pub fn baselines(
+        &mut self,
+        signature: &str,
+        start: Us,
+        end: Us,
+    ) -> Result<BTreeMap<Us, Value>> {
+        let mut result = BTreeMap::new();
+        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM baselines WHERE signature=? AND target_ms>=? AND target_ms<? AND issue_ms<=target_ms ORDER BY target_ms",&[signature,&ms(start).to_string(),&ms(end).to_string()],40000,|mut row|{
+            let time=instant(row["target_ms"].as_i64().ok_or_else(malformed)?)?;
+            let obj=row.as_object_mut().ok_or_else(malformed)?;
+            obj.remove("target_ms");obj.remove("issue_ms");
+            result.insert(time,row);Ok(())
+        })?;
+        Ok(result)
+    }
+
+    /// Public current curve.
+    pub fn latest(&mut self, start_ms: i64) -> Result<Vec<Value>> {
+        let mut out = Vec::new();
+        self.scan("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END FROM latest WHERE target_ms>=? ORDER BY target_ms",&[&start_ms.to_string()],1600,|row|{out.push(row);Ok(())})?;
+        Ok(out)
+    }
+
+    fn forecasts(&mut self, filter: &str, args: &[&str], limit: usize) -> Result<Vec<Value>> {
+        let mut out = Vec::new();
+        self.scan(&format!("SELECT target_ms,issue_ms,CASE WHEN length(payload)<=262144 THEN payload END,lead_minutes,id,actual_w,reference_actual_w,available_ms,updated_ms FROM forecasts WHERE signature=? {filter}"),args,limit,|mut row|{
+            row["payload"]=Value::Null;
+            out.push(row);Ok(())
+        })?;
+        Ok(out)
+    }
+
+    /// Matched rows ordered for public pagination.
+    pub fn comparisons(
+        &mut self,
+        sig: &str,
+        start_ms: i64,
+        end_ms: i64,
+        limit: usize,
+        since_ms: i64,
+    ) -> Result<Vec<Value>> {
+        self.forecasts("AND target_ms>=? AND target_ms<? AND updated_ms>=? AND (actual_w IS NOT NULL OR reference_actual_w IS NOT NULL) ORDER BY updated_ms,id",&[sig,&start_ms.to_string(),&end_ms.to_string(),&since_ms.to_string()],limit.min(40000))
+    }
+
+    /// Complete short validation window.
+    pub fn validation_rows(&mut self, sig: &str, start: Us, end: Us) -> Result<Vec<Value>> {
+        self.forecasts(
+            "AND target_ms>=? AND target_ms<? ORDER BY target_ms,issue_ms",
+            &[sig, &ms(start).to_string(), &ms(end).to_string()],
+            40000,
+        )
+    }
+
+    /// Extract issued training features and independently available labels.
+    pub fn training(&mut self, sig: &str, cutoff: Us, days: i64) -> Result<Vec<TrendSample>> {
+        let end = ms(cutoff);
+        let rows = self.forecasts(
+            "AND issue_ms>=? AND available_ms<=? ORDER BY issue_ms,target_ms",
+            &[sig, &(end - days * 86400000).to_string(), &end.to_string()],
+            40000,
+        )?;
+        let mut samples = Vec::new();
+        for r in rows {
+            let features = &r["features"];
+            let Some(sky) = r["reference_sky_w"].as_f64().filter(|x| *x != 0.) else {
+                continue;
+            };
+            if features.is_null() {
+                continue;
+            }
+            let time = |k: &str| instant(r[k].as_i64().ok_or_else(malformed)?);
+            let power = |k: &str| r[k].as_f64().ok_or_else(malformed);
+            samples.push(TrendSample {
+                features: FEATURES.map(|k| features[k].as_f64().unwrap_or(f64::NAN)),
+                feature_available_at: features["feature_available_at"]
+                    .as_str()
+                    .map(parse_instant)
+                    .transpose()?,
+                issue: time("issue_ms")?,
+                time: time("target_ms")?,
+                lead_minutes: power("lead_minutes")?,
+                target_available_at: Some(time("available_ms")?),
+                target_residual: (power("reference_actual_w")? - power("reference_calibrated_w")?)
+                    / sky,
+                reference_sky_w: sky,
+            });
+        }
+        Ok(samples)
+    }
+
+    /// Compare only complete days of forecasts issued before midnight.
+    pub fn daily_metrics(
+        &mut self,
+        sig: &str,
+        start: Us,
+        end: Us,
+        zone: &Zone,
+    ) -> Result<Vec<Value>> {
+        let mut days = BTreeMap::new();
+        self.scan("SELECT b.target_ms,b.issue_ms,CASE WHEN length(b.payload)<=262144 THEN b.payload END,0.0,0,(SELECT MAX(actual_w) FROM forecasts f WHERE f.signature=b.signature AND f.target_ms=b.target_ms),NULL,NULL,0 FROM baselines b WHERE signature=? AND target_ms>=? AND target_ms<? ORDER BY target_ms",&[sig,&ms(start).to_string(),&ms(end).to_string()],40000,|r|{
+            let time=instant(r["target_ms"].as_i64().ok_or_else(malformed)?)?;
+            days.entry(zone.normalize(time)?).or_insert_with(Vec::new).push(r);
+            Ok(())
+        })?;
+        let mut result = Vec::new();
+        for (left, part) in days {
+            let right = zone.add_days(left, 1)?;
+            let expected = (right - left) / QUARTER;
+            let observed = part.iter().filter(|r| r["actual_w"].is_number()).count();
+            let complete = right <= end
+                && part.len() as i64 == expected
+                && observed == part.len()
+                && part
+                    .iter()
+                    .all(|r| r["issue_ms"].as_i64().is_some_and(|t| t < ms(left)));
+            let mut value = json!({"day":zone.date_text(left),"complete":complete,"slots":part.len(),"expected_slots":expected,"observed_slots":observed});
+            for method in ["actual", "raw", "calibrated", "local", "adaptive"] {
+                let key = if method == "actual" {
+                    "actual_w".to_owned()
+                } else {
+                    format!("plant_{method}_w")
+                };
+                value[format!("{method}_kwh")] = json!(if complete {
+                    part.iter()
+                        .map(|r| r[&key].as_f64())
+                        .sum::<Option<f64>>()
+                        .map(|sum| sum * 0.25 / 1000.)
+                } else {
+                    None
+                });
+            }
+            result.push(value)
+        }
+        Ok(result)
+    }
+
+    /// Prune private records only, retaining the autoincrement sequence.
+    pub fn prune(&mut self, cutoff: Us, days: i64) -> Result<()> {
+        let oldest = ms(cutoff)
+            .saturating_sub(days.saturating_mul(86400000))
+            .to_string();
+        self.atomic(|s| {
+            for table in TABLES {
+                let key = match table {
+                    "metadata" => continue,
+                    "samples" => "time_ms",
+                    "weather" => "issue_ms",
+                    _ => "target_ms",
+                };
+                s.execute(&format!("DELETE FROM {table} WHERE {key}<?"), &[&oldest])?;
+            }
+            Ok(())
+        })
+    }
+}

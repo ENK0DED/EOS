@@ -519,6 +519,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pvadapt"
+version = "0.0.0"
+dependencies = [
+ "eos-coremodel",
+ "eos-data",
+ "eos-database",
+ "eos-measurement",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pvlib",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-thermal",
+ "eos-time",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "eos-pvfeed"
 version = "0.0.0"
 dependencies = [
