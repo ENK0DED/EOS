@@ -16,6 +16,8 @@ pub mod elecprice;
 pub mod elecpriceabc;
 pub mod elecpriceakkudoktor;
 pub mod elecpriceenergycharts;
+pub mod elecpricerevision;
+pub mod elecpricerevisionlive;
 pub mod elecpricesmard;
 pub mod elecpricetibber;
 mod service;

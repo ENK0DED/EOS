@@ -3,6 +3,14 @@
 import asyncio
 import json
 import random
+import tempfile
+from types import SimpleNamespace
+import pandas as pd
+from akkudoktoreos.prediction import (
+    elecpricerevision as revision,
+    elecpricerevisionlive as live,
+    elecpriceresidualloadcore as core,
+)
 from pathlib import Path
 from typing import Any
 from unittest.mock import patch
@@ -295,4 +303,205 @@ def record() -> list[Case]:
                 1,
                 tibber,
             )
-    return [*cases, case]
+    return [*cases, case, *_revisions()]
+
+
+def hours(day: str) -> list[int]:
+    """Record UTC instants of a written market date."""
+    return [instant(t) for t in revision.hours(day)]
+
+
+def _grid(day: Any) -> tuple[pd.DatetimeIndex, pd.DatetimeIndex, list[int]]:
+    grids = [revision.hours(day + to_duration((h, 0, 0, 0))) for h in range(1, 6)]
+    return (
+        grids[0],
+        pd.DatetimeIndex(grids[1].append(grids[2:])),
+        [h for h, index in enumerate(grids[1:], 2) for _ in index],
+    )
+
+
+def features(issue: str, mode: str) -> Any:
+    """All model columns in fitting order, with gaps and changes of the clock."""
+    day = to_datetime(issue, in_timezone=ZONE).date()
+    d1, grid, horizon = _grid(day)
+    frame = pd.DataFrame(
+        {
+            key: [float((i * (k + 1)) % 19) for i in range(len(grid))]
+            for k, key in enumerate(revision.COMPONENTS)
+        },
+        index=grid,
+    )
+    frame["horizon"] = horizon
+    frame["anchor"] = 1.25
+    frame["curve_up10"] = 3.0
+    frame["curve_down10"] = 4.0
+    prev = frame.copy()
+    prev["horizon"] += 1
+    prev["anchor"] = 2.5
+    for key in revision.COMPONENTS:
+        prev[key] = 1.0
+    known = pd.DataFrame({"actual": np.arange(len(d1), dtype=float), "curve": 3.0}, index=d1)
+    if mode == "incomplete":
+        known.iloc[0, 0] = np.nan
+    if mode == "horizon":
+        frame.loc[grid[0], "horizon"] = 5
+    if mode == "duplicate":
+        prev = pd.concat([prev, prev])
+    result = revision.feature_frame(frame, known, prev, issue)
+    if result is None:
+        return None
+    return np.array(result[revision.FEATURES["revision"]], dtype=float, order="C", copy=True)
+
+
+def correct(issue: str, mode: str, fit: str) -> Any:
+    """Publish with stub stage and curve and then read the same issue again."""
+    day = to_datetime(issue, in_timezone=ZONE).date()
+    d1, grid, horizon = _grid(day)
+    now = to_datetime(issue + ("T12:59:00" if mode == "early" else "T13:00:00"), in_timezone=ZONE)
+    known = pd.Series(12.0, index=d1)
+    if mode == "incomplete":
+        known.iloc[0] = np.nan
+    if mode == "short":
+        grid = grid[:-1]
+    stage = pd.DataFrame(
+        {
+            "n": [1] * len(d1) + horizon,
+            "resid_mw": 20000.0,
+            "load_mw": 30000.0,
+            "wind_on_mw": 5000.0,
+            "wind_off_mw": 3000.0,
+            "pv_mw": 2000.0,
+        },
+        index=d1.append(grid if mode != "short" else _grid(day)[1]),
+    )
+    if mode == "missing":
+        stage.loc[grid[0], "pv_mw"] = np.nan
+    with tempfile.TemporaryDirectory() as root:
+        folder = Path(root) / revision.REVISION_DIRECTORY
+        folder.mkdir()
+        engine = SimpleNamespace(
+            folder=Path(root),
+            clock=lambda: pd.Timestamp(now),
+            stage_a=SimpleNamespace(predict=lambda *a, **kw: stage),
+            curve=SimpleNamespace(price_from_resid=lambda a, b, r: r / 2000.0),
+        )
+        monday = core.week_start(day).isoformat()
+        if fit:
+            (folder / f"weights-{monday}.json").write_text(fit)
+        snap = folder / f"issue-{issue}.json"
+        if mode == "old":
+            snap.write_text("{}")
+        if mode == "previous":
+            yesterday = (day - to_duration("1 day")).isoformat()
+            prev: dict[str, Any] = {
+                "basis_version": core.BASIS_VERSION,
+                "issue": yesterday,
+                "hours": [t.isoformat() for t in grid],
+                "raw": {
+                    key: [1.0] * len(grid)
+                    for key in [*revision.COMPONENTS, "curve_up10", "curve_down10", "anchor"]
+                },
+            }
+            prev["raw"]["horizon"] = [h + 1 for h in horizon]
+            (folder / f"issue-{yesterday}.json").write_text(json.dumps(prev))
+        adjustments = (
+            pd.Series([0.24 if i % 2 == 0 else 1.37 for i in range(len(grid))], index=grid)
+            if mode == "previous"
+            else None
+        )
+        fc = core.DayForecast(
+            day,
+            pd.Series(10.0, index=grid),
+            pd.Series(20000.0, index=grid),
+            1.25,
+            24,
+            adjustment=adjustments,
+        )
+        bands = None if mode == "no bands" else np.full((2, len(grid)), 7.0)
+
+        def run() -> Any:
+            result, q, meta = live.correct(engine, None, None, day, known, fc, bands)  # type: ignore[arg-type]
+            return [result.point.tolist(), None if q is None else q.tolist(), meta]
+
+        first = run()
+        if not snap.exists() or mode == "old":
+            return [first]
+        saved = snap.read_bytes()
+        doc = json.loads(saved)
+        fc.point.iloc[:] = 8.0
+        second = run()
+        return [
+            first,
+            second,
+            saved == snap.read_bytes(),
+            doc["anchor_adjustment_ct"],
+            doc["raw"]["anchor"],
+            doc["d1"]["actual"],
+            doc["hours"],
+        ]
+
+
+def _revisions() -> list[Case]:
+    dates = Case("pricefeed/hours", hours, "Berlin 23, 24 and 25 hour days and written offsets.")
+    for day in (
+        "2026-03-29",
+        "2026-11-23",
+        "10/25/2026",
+        "2026-10-25T00:00:00+09:00",
+        "2026-10-25T23:30:00-05:00",
+        "20261025T233000-0500",
+        "2026-10-25t23:30:00-05:00",
+        "2026/10/25 23:30:00-05:00",
+        " 2026-10-25T23:30:00-05:00 ",
+    ):
+        dates.call(day, day)
+    frame = Case(
+        "pricefeed/features",
+        features,
+        "Ramps, published shapes and changes in every fitted column.",
+    )
+    for issue in ("2026-03-28", "2026-10-24", "2026-03-26", "2026-10-22", "2026-11-24"):
+        frame.call(issue, issue, "normal")
+    for mode in ("incomplete", "horizon", "duplicate"):
+        frame.call(mode, "2026-11-24", mode)
+    case = Case(
+        "pricefeed/correct", correct, "Daily issue, fallback, weekly fits and aligned bands."
+    )
+    for mode in (
+        "early",
+        "incomplete",
+        "missing",
+        "short",
+        "old",
+        "no weights",
+        "bad json",
+        "wrong basis",
+        "empty",
+        "bad fit",
+        "previous",
+        "no bands",
+        "half",
+    ):
+        fit: dict[str, Any] = {
+            "basis_version": core.BASIS_VERSION,
+            "week": "2026-11-23",
+            "models": {
+                "2": {
+                    "half": {"intercept": 4.0, "coef": [0.0] * 27},
+                    "revision": {"intercept": 1.0, "coef": [0.0] * 27 + [1.0] + [0.0] * 9},
+                }
+            },
+        }
+        if mode == "bad fit":
+            fit["models"]["2"]["half"]["coef"] = []
+        if mode == "wrong basis":
+            fit["basis_version"] = "old"
+        if mode == "empty":
+            fit["models"] = {}
+        case.call(
+            mode,
+            "2026-11-24",
+            mode,
+            "" if mode == "no weights" else "{" if mode == "bad json" else json.dumps(fit),
+        )
+    return [dates, frame, case]
