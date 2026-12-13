@@ -672,6 +672,11 @@ pub fn to_dataframe(instance: &Value) -> Result<Frame> {
             }
         }
     }
+    if data.len().saturating_mul(names.len().saturating_add(1)) > 2_000_000 {
+        return Err(DataError::not_supported(
+            "import frame exceeds two million cells",
+        ));
+    }
     let mut columns: Vec<FrameColumn> = Vec::new();
     for name in &names {
         let values: Vec<Value> = data
@@ -1099,11 +1104,25 @@ impl DataSequence {
         path: &PyPath,
         options: &ImportOptions,
     ) -> Result<()> {
-        let text = fs.read_text(path)?;
+        let text = read_data_file(fs, path)?;
         self.import_from_json(&text, options)
     }
 }
 
 fn len_i64(items: &[Value]) -> i64 {
     i64::try_from(items.len()).unwrap_or(i64::MAX)
+}
+
+/// Read the regular JSON files EOS uses, excluding devices and unbounded streams.
+pub(crate) fn read_data_file(fs: &Fs, path: &PyPath) -> Result<String> {
+    const LIMIT: u64 = 128 * 1024 * 1024;
+    if !path.as_bytes().contains(&0) {
+        let meta = fs.stat(path)?;
+        if (!meta.is_file() && !meta.is_dir()) || meta.len() > LIMIT {
+            return Err(DataError::not_supported(
+                "Expected a regular data file up to 128 MiB",
+            ));
+        }
+    }
+    Ok(fs.read_text(path)?)
 }

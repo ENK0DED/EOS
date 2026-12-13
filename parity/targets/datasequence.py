@@ -115,6 +115,8 @@ async def _apply(sequence: ParitySequence, op: list[Any]) -> Any:  # noqa: PLR09
         return await sequence.db_count_records()
     if name == "stats":
         return await sequence.db_get_stats()
+    if name == "compact":
+        return await sequence.db_compact([(args[0], args[1])])
     if name == "vacuum":
         return await sequence.db_vacuum(keep_hours=args[0])
     if name == "describe":
@@ -466,7 +468,33 @@ def _quiet() -> Iterator[None]:
         logger.enable("akkudoktoreos")
 
 
+def _compact_case() -> Case:
+    case = Case(
+        "data/sequence/run_compact",
+        run,
+        "Default hourly mean, sparse floor snapping and retained cutoff.",
+    )
+    # All but the final record are in the first compaction window. The second call
+    # sees the same high-water mark and never counts the store again.
+    for name, offsets in (
+        ("aligned", [0, 3600]),
+        ("sparse", [90, 600, 7370]),
+        ("dense", list(range(0, 10800, 900))),
+    ):
+        ops: list[list[Any]] = [
+            [
+                "update",
+                dt(_utc(FALL, i)),
+                {"power_w": i / 10.0, "price_wh": None if i == 90 else 0.3},
+            ]
+            for i in [*offsets, 14400]
+        ]
+        ops.extend([["compact", dur(3600), dur(3600)], ["compact", dur(3600), dur(3600)], ["len"]])
+        case.call(name, _ctx(), {"compact_count": len(offsets)}, fresh(ops))
+    return case
+
+
 def record() -> list[Case]:
     """The cases."""
     with _bundled_zone_data(), _frozen_clock(), _quiet():
-        return [_basic_case(), _edit_case(), _json_case(), _series_case()]
+        return [_basic_case(), _edit_case(), _json_case(), _series_case(), _compact_case()]

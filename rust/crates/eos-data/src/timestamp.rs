@@ -61,7 +61,8 @@ pub fn instant_us(dt: &DateTime) -> Result<i64> {
 /// `OverflowError` outside the years `datetime` holds.
 fn utc_naive(us: i64) -> Result<Naive> {
     let seconds = floor_div(us, US_PER_SECOND);
-    let micro = us - seconds * US_PER_SECOND;
+    let micro = eos_numeric::py::modulo_int(us, US_PER_SECOND)
+        .map_err(|e| DataError::value(e.to_string()))?;
     let mut n = eos_time::datetime::utc_from_timestamp(Num::Int(seconds))?;
     n.microsecond = u32::try_from(micro).unwrap_or(0);
     Ok(n)

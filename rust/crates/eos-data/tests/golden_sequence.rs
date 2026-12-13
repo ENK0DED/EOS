@@ -12,7 +12,7 @@ use eos_data::sequence::{DataSequence, SeriesQuery};
 use eos_data::series::{Column, Series};
 use eos_data::timestamp::{DbTimestamp, instant_us};
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
-use eos_pydantic::value::{Dict, Int, Value};
+use eos_pydantic::value::{Int, Value};
 use eos_time::context::with_context;
 
 fn pairs(value: &Value) -> Result<Vec<(String, Value)>, Error> {
@@ -279,6 +279,18 @@ fn apply(
         "writable" => Ok(strings(&sequence.record_keys_writable())),
         "count" => sequence.db_count_records().map(int),
         "stats" => sequence.db_get_stats().map(|v| encode(&v)),
+        "compact" => {
+            let age = duration_arg(&arg(&args, 0))
+                .map_err(setup)?
+                .ok_or_else(|| setup("age"))?;
+            let interval = duration_arg(&arg(&args, 1))
+                .map_err(setup)?
+                .ok_or_else(|| setup("interval"))?;
+            sequence
+                .save()
+                .and_then(|_| sequence.db_compact(Some(&[(age, interval)])))
+                .map(int)
+        }
         "vacuum" => {
             let hours = match arg(&args, 0) {
                 Value::Int(Int::Small(h)) => Some(h),
@@ -305,6 +317,9 @@ fn apply(
 fn run(call: &Call) -> Result<Vec<Golden>, Error> {
     let setup_value = call.arg("setup")?;
     let mut sequence = parity_sequence(setup_value)?;
+    if setup_value.as_map()?.get("compact_count").is_some() {
+        sequence = sequence.with_store(Box::new(eos_data::store::MemoryStore::new()));
+    }
     let mut outcomes = Vec::new();
     for op in call.arg("ops")?.as_list()? {
         let outcome = apply(&mut sequence, setup_value, op.as_list()?)?;
@@ -352,5 +367,7 @@ fn run_series() -> Result<(), Error> {
     replay("data/sequence/run_series")
 }
 
-#[allow(dead_code)]
-fn unused(_: Dict) {}
+#[test]
+fn run_compact() -> Result<(), Error> {
+    replay("data/sequence/run_compact")
+}

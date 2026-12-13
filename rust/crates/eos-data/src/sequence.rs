@@ -128,6 +128,9 @@ fn freq_us(freq: &str) -> Result<i64> {
         "s" => US_PER_SECOND,
         _ => return Err(DataError::value(format!("Invalid frequency: {freq}"))),
     };
+    if n == 0 {
+        return Err(DataError::value("Frequency must be positive"));
+    }
     n.checked_mul(unit_us)
         .ok_or_else(|| DataError::not_supported(format!("frequency {freq}")))
 }
@@ -203,6 +206,7 @@ impl DataSequence {
     /// The sequence over a store (`db_enabled`); the records load at the first access.
     #[must_use]
     pub fn with_store(mut self, store: Box<dyn RecordStore>) -> Self {
+        self.metadata.clear();
         self.store = Some(store);
         self.loaded = false;
         self
@@ -272,7 +276,6 @@ impl DataSequence {
         if self.loaded {
             return Ok(());
         }
-        self.loaded = true;
         let Some(store) = self.store.as_mut() else {
             return Ok(());
         };
@@ -286,6 +289,7 @@ impl DataSequence {
             self.timestamps.insert(pos, ts);
             self.records.insert(pos, record);
         }
+        self.loaded = true;
         Ok(())
     }
 
@@ -1011,7 +1015,10 @@ impl DataSequence {
                     // `int(resample_start.timestamp())` truncates toward zero.
                     let start_dt = datetime_utc(rs)?;
                     let epoch = crate::timestamp::int_of_seconds(start_dt.timestamp()?)?;
-                    floor_div(epoch, interval_sec) * interval_sec * US_PER_SECOND
+                    floor_div(epoch, interval_sec)
+                        .checked_mul(interval_sec)
+                        .and_then(|v| v.checked_mul(US_PER_SECOND))
+                        .ok_or_else(|| DataError::not_supported("interval alignment overflow"))?
                 } else {
                     rs
                 }
@@ -1221,6 +1228,12 @@ impl DataSequence {
             if let Some(pos) = self.position(*ts)
                 && let Some(record) = self.records.get(pos)
             {
+                let current = DbTimestamp::from_datetime(&self.require_date_time(record)?)?;
+                if current != *ts {
+                    return Err(DataError::runtime(format!(
+                        "Record date_time was mutated after insertion (index key '{ts}' != current '{current}'); use delete_by_datetime()+insert_by_datetime() to re-time a record."
+                    )));
+                }
                 rows.push((*ts, self.class.dump(record)?));
             }
         }
@@ -1228,12 +1241,17 @@ impl DataSequence {
         let Some(store) = self.store.as_mut() else {
             return Ok(0);
         };
-        store.delete_records(&self.namespace, &deleted)?;
-        let saved = store.save_records(&self.namespace, rows)?;
+        let saved = rows.len();
+        if saved > 0 {
+            store.save_records(&self.namespace, rows)?;
+        }
         self.dirty.clear();
         self.new.clear();
+        if !deleted.is_empty() {
+            store.delete_records(&self.namespace, &deleted)?;
+        }
         self.deleted.clear();
-        Ok(saved)
+        Ok(saved + deleted.len())
     }
 
     /// `save()`: whether records were written (`False` without a store).
@@ -1257,7 +1275,7 @@ impl DataSequence {
         let before = self.records.len();
         self.loaded = false;
         self.ensure_loaded()?;
-        Ok(self.records.len() > before || !self.records.is_empty())
+        Ok(self.records.len() > before)
     }
 
     /// `db_keep_duration()` in whole hours (`keep_duration_h`), `None` forever.
@@ -1378,12 +1396,12 @@ impl DataSequence {
     fn set_compact_state(&mut self, interval_sec: i64, ts: DbTimestamp) -> Result<()> {
         let key = format!("last_compact_cutoff_{interval_sec}");
         let text = ts.to_string();
+        if let Some(store) = self.store.as_mut() {
+            store.set_metadata(&self.namespace, &key, &text)?;
+        }
         match self.metadata.iter_mut().find(|(k, _)| *k == key) {
             Some(slot) => slot.1.clone_from(&text),
             None => self.metadata.push((key.clone(), text.clone())),
-        }
-        if let Some(store) = self.store.as_mut() {
-            store.set_metadata(&self.namespace, &key, &text)?;
         }
         Ok(())
     }
@@ -1423,16 +1441,23 @@ impl DataSequence {
         let raw_cutoff_epoch = crate::timestamp::int_of_seconds(raw_cutoff.timestamp()?)?;
         let cutoff_epoch = floor_div(raw_cutoff_epoch, interval_sec) * interval_sec;
         let new_cutoff = DbTimestamp(cutoff_epoch);
-        if self
-            .compact_state(interval_sec)
-            .is_some_and(|last| last >= new_cutoff)
+        let mut previous = self.compact_state(interval_sec);
+        if previous.is_none()
+            && let Some(store) = self.store.as_mut()
         {
+            let key = format!("last_compact_cutoff_{interval_sec}");
+            previous = store
+                .metadata(&self.namespace, &key)?
+                .as_deref()
+                .and_then(parse_db_timestamp);
+        }
+        if previous.is_some_and(|last| last >= new_cutoff) {
             return Ok(0);
         }
         let Some(min) = min else {
             return Ok(0);
         };
-        let raw_start = self.compact_state(interval_sec).unwrap_or(min);
+        let raw_start = previous.unwrap_or(min);
         if raw_start >= new_cutoff {
             return Ok(0);
         }

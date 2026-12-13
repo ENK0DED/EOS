@@ -11,16 +11,12 @@ use crate::error::{DataError, Result};
 use crate::series::Column;
 use crate::timestamp::floor_div;
 
-/// The most bins (and seconds of the `interval_mean` expansion) the port computes; a
+/// The most output bins the port computes. A
 /// longer result is refused with `NotSupported` (pandas would allocate it).
-pub const MAX_BINS: i64 = 100_000_000;
+pub const MAX_BINS: i64 = 2_000_000;
+const MAX_EXPANSION_SECONDS: i64 = 100_000_000;
 
 const US_PER_SECOND: i64 = 1_000_000;
-
-/// Python's `%` of ints with a positive divisor.
-fn py_mod(a: i64, b: i64) -> i64 {
-    a - floor_div(a, b) * b
-}
 
 /// The left edges of the bins over `[first, last]` for frequency `freq` (µs) anchored at
 /// `origin` (µs).
@@ -29,15 +25,18 @@ fn py_mod(a: i64, b: i64) -> i64 {
 ///
 /// `NotSupported` beyond [`MAX_BINS`] bins.
 pub fn bin_edges(first: i64, last: i64, freq: i64, origin: i64) -> Result<(i64, i64)> {
-    let foffset = py_mod(first - origin, freq);
-    let loffset = py_mod(last - origin, freq);
-    let start = first - foffset;
-    let end = if loffset > 0 {
-        last + (freq - loffset)
-    } else {
-        last + freq
-    };
-    let bins = (end - start) / freq;
+    if freq <= 0 {
+        return Err(DataError::value("Frequency must be positive"));
+    }
+    let offset = (i128::from(first) - i128::from(origin)).rem_euclid(i128::from(freq));
+    let start = i64::try_from(i128::from(first) - offset)
+        .map_err(|_| DataError::not_supported("bin start overflow"))?;
+    let span = last
+        .checked_sub(start)
+        .ok_or_else(|| DataError::not_supported("bin span overflow"))?;
+    let bins = (span / freq)
+        .checked_add(1)
+        .ok_or_else(|| DataError::not_supported("bin count overflow"))?;
     if bins > MAX_BINS {
         return Err(DataError::not_supported(format!(
             "a resampled series of {bins} bins (the port computes at most {MAX_BINS})"
@@ -102,6 +101,9 @@ fn bin_of(t: i64, start: i64, freq: i64) -> usize {
 ///
 /// `NotSupported` beyond [`MAX_BINS`] bins.
 pub fn first(index: &[i64], values: &Column, freq: i64, origin: i64) -> Result<Resampled> {
+    if index.len() != values.len() {
+        return Err(DataError::value("Series index and value lengths differ"));
+    }
     let (Some(&lo), Some(&hi)) = (index.first(), index.last()) else {
         return Ok(Resampled {
             index: Vec::new(),
@@ -228,6 +230,9 @@ fn bin_means(bins: &[usize], values: &[f64], n: usize) -> Vec<f64> {
 ///
 /// `NotSupported` beyond [`MAX_BINS`] bins.
 pub fn mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> Result<Resampled> {
+    if index.len() != values.len() {
+        return Err(DataError::value("Series index and value lengths differ"));
+    }
     let (Some(&lo), Some(&hi)) = (index.first(), index.last()) else {
         return Ok(Resampled {
             index: Vec::new(),
@@ -269,8 +274,11 @@ impl Expansion<'_> {
 ///
 /// # Errors
 ///
-/// `NotSupported` beyond [`MAX_BINS`] seconds or bins.
+/// `NotSupported` beyond 100 million seconds or [`MAX_BINS`] output bins.
 pub fn interval_mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> Result<Resampled> {
+    if index.len() != values.len() {
+        return Err(DataError::value("Series index and value lengths differ"));
+    }
     let (Some(&lo), Some(&hi)) = (index.first(), index.last()) else {
         return Ok(Resampled {
             index: Vec::new(),
@@ -281,9 +289,9 @@ pub fn interval_mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> 
     let first_second = floor_div(lo, US_PER_SECOND) * US_PER_SECOND;
     let last_second = floor_div(hi, US_PER_SECOND) * US_PER_SECOND;
     let seconds = (last_second - first_second) / US_PER_SECOND + 1;
-    if seconds > MAX_BINS {
+    if seconds > MAX_EXPANSION_SECONDS {
         return Err(DataError::not_supported(format!(
-            "an interval mean over {seconds} seconds (the port expands at most {MAX_BINS})"
+            "an interval mean over {seconds} seconds (the port expands at most {MAX_EXPANSION_SECONDS})"
         )));
     }
     let (start, bins) = bin_edges(first_second, last_second, freq, origin)?;

@@ -413,6 +413,9 @@ impl Measurement {
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);
         };
+        if fs.exists(&path).unwrap_or(false) && !fs.is_file(&path).unwrap_or(false) {
+            return Ok(true);
+        }
         use eos_coremodel::pyjson::{self, DumpsOptions, Indent, JsonDefault};
         let options = DumpsOptions {
             indent: Some(Indent::Width(4)),
@@ -450,7 +453,7 @@ impl Measurement {
         if !fs.exists(&path)? {
             return Ok(false);
         }
-        let Ok(text) = fs.read_text(&path) else {
+        let Ok(text) = crate::import::read_data_file(fs, &path) else {
             return Ok(false);
         };
         Ok(self.restore_json(&text).is_ok())

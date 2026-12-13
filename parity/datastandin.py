@@ -180,8 +180,12 @@ class _ClosedDatabase:
     compression = False
     storage_path = None
 
+    def __init__(self, count: int) -> None:
+        self.count = count
+
     async def count_records(self, *args: Any, **kwargs: Any) -> int:
-        return 0
+        """Count of persisted rows in the single queried compaction window."""
+        return self.count
 
 
 @contextlib.contextmanager
@@ -198,7 +202,7 @@ def stand_ins(setup: dict[str, Any], measurement: Any = None) -> Iterator[Any]:
             config.measurement = measurement
         start = decode({"dt": setup.get("ems_start")})
         ems = SimpleNamespace(start_datetime=start)
-        database = _ClosedDatabase()
+        database = _ClosedDatabase(setup.get("compact_count", 0))
         try:
             coreabc.get_config = lambda *args, **kwargs: config
             coreabc.get_ems = lambda *args, **kwargs: ems  # type: ignore[assignment]

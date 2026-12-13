@@ -85,6 +85,8 @@ impl DataError {
                 | "InvalidTimezone"
                 | "NonExistingTime"
                 | "AmbiguousTime"
+                | "BatteryResolutionError"
+                | "BatterySocRangeError"
                 | "UnicodeDecodeError"
         )
     }
@@ -153,8 +155,49 @@ impl From<eos_measurement::Error> for DataError {
 
 impl fmt::Display for DataError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}: {}", self.class, self.py_str())
+        f.write_str(&self.py_str())
     }
 }
 
 impl std::error::Error for DataError {}
+
+impl eos_numeric::PyException for DataError {
+    fn class_name(&self) -> &'static str {
+        // A provider can return an arbitrary class name. Keep its complete name
+        // in self.class even when the static PyException interface cannot name it.
+        const CLASSES: &[&str] = &[
+            "KeyError",
+            "TypeError",
+            "ValueError",
+            "RuntimeError",
+            "ValidationError",
+            "AttributeError",
+            "OverflowError",
+            "ZeroDivisionError",
+            "IndexError",
+            "NotImplementedError",
+            "NotSupported",
+            "RecursionError",
+            "JSONDecodeError",
+            "ParserError",
+            "InvalidTimezone",
+            "NonExistingTime",
+            "AmbiguousTime",
+            "ZoneInfoNotFoundError",
+            "PendulumException",
+            "UnicodeDecodeError",
+            "OSError",
+            "PermissionError",
+            "FileNotFoundError",
+            "IsADirectoryError",
+            "NotADirectoryError",
+            "BatteryResolutionError",
+            "BatterySocRangeError",
+        ];
+        CLASSES
+            .iter()
+            .copied()
+            .find(|name| *name == self.class)
+            .unwrap_or("Exception")
+    }
+}
