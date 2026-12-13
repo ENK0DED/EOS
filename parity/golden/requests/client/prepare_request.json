@@ -1,0 +1,1921 @@
+{
+ "format": "eos-golden/3",
+ "case": "requests/client/prepare_request",
+ "function": "parity.targets.requestsclient:prepare_request",
+ "description": "The URL, headers and body requests builds: params (order, repeated keys, None dropped, lists, every character class, an existing query), the URL normalization of urllib3 (scheme and host case, dot segments, percent-encoding), the merge of the caller's headers into the defaults, the JSON body, and every refusal with its text (MissingSchema, InvalidURL, InvalidSchema, InvalidHeader, InvalidJSONError).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "no params",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params dict",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      "b": "2",
+      "a": "1"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?b=2&a=1",
+    "path_url": "/api?b=2&a=1",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params pairs, repeated keys",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": [
+      ["k", "1"],
+      ["k", "2"],
+      ["j", "x"]
+     ]
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?k=1&k=2&j=x",
+    "path_url": "/api?k=1&k=2&j=x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params None dropped",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      "a": null,
+      "b": "x",
+      "c": null
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?b=x",
+    "path_url": "/api?b=x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params list value",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      "a": ["1", "2", null, "3"],
+      "b": []
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?a=1&a=2&a=3",
+    "path_url": "/api?a=1&a=2&a=3",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params numbers and bools",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      "i": 7,
+      "f": {"$f64": "3fb999999999999a", "repr": "0.1"},
+      "g": {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
+      "h": {"$f64": "404a400000000000", "repr": "52.5"},
+      "t": true,
+      "n": -3
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?i=7&f=0.1&g=1e-07&h=52.5&t=True&n=-3",
+    "path_url": "/api?i=7&f=0.1&g=1e-07&h=52.5&t=True&n=-3",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params every printable ASCII",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~": " !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?+%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~=+%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~",
+    "path_url": "/api?+%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~=+%21%22%23%24%25%26%27%28%29%2A%2B%2C-.%2F0123456789%3A%3B%3C%3D%3E%3F%40ABCDEFGHIJKLMNOPQRSTUVWXYZ%5B%5C%5D%5E_%60abcdefghijklmnopqrstuvwxyz%7B%7C%7D~",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params controls and non-ASCII",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": {
+      "z": "\t\n\u0000\u007f",
+      "u": "\u00e4\u00f6\u00fc\u20ac\ud83d\ude00",
+      "s": "a b+c/d?e#f&g=h%i"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?z=%09%0A%00%7F&u=%C3%A4%C3%B6%C3%BC%E2%82%AC%F0%9F%98%80&s=a+b%2Bc%2Fd%3Fe%23f%26g%3Dh%25i",
+    "path_url": "/api?z=%09%0A%00%7F&u=%C3%A4%C3%B6%C3%BC%E2%82%AC%F0%9F%98%80&s=a+b%2Bc%2Fd%3Fe%23f%26g%3Dh%25i",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params with existing query",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api?x=1&y",
+    "options": {
+     "params": {
+      "a": "b"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?x=1&y&a=b",
+    "path_url": "/api?x=1&y&a=b",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params with empty query",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api?",
+    "options": {
+     "params": {
+      "a": "b"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?a=b",
+    "path_url": "/api?a=b",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params with fragment",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api?x=1#frag",
+    "options": {
+     "params": {
+      "a": "b"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?x=1&a=b#frag",
+    "path_url": "/api?x=1&a=b",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params string",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "params": "a=1&b=%zz c"
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?a=1&b=%25zz%20c",
+    "path_url": "/api?a=1&b=%25zz%20c",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params empty dict",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api?q=1",
+    "options": {
+     "params": {}
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api?q=1",
+    "path_url": "/api?q=1",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "params as the providers pass them",
+   "args": {
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast",
+    "options": {
+     "params": {
+      "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+      "longitude": {"$f64": "402ad1eb851eb852", "repr": "13.41"},
+      "hourly": "temperature_2m,relative_humidity_2m",
+      "timezone": "Europe/Berlin",
+      "forecast_days": 3,
+      "models": "best_match"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=52.52&longitude=13.41&hourly=temperature_2m%2Crelative_humidity_2m&timezone=Europe%2FBerlin&forecast_days=3&models=best_match",
+    "path_url": "/v1/forecast?latitude=52.52&longitude=13.41&hourly=temperature_2m%2Crelative_humidity_2m&timezone=Europe%2FBerlin&forecast_days=3&models=best_match",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "upper case scheme and host",
+   "args": {
+    "method": "GET",
+    "url": "HTTP://Example.TEST:8080/A/B",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test:8080/A/B",
+    "path_url": "/A/B",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "leading whitespace",
+   "args": {
+    "method": "GET",
+    "url": "  \t http://example.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "no path",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "dot segments",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/a/./b/../c/./",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a/c/",
+    "path_url": "/a/c/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "dot segments above root",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/../../a",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a",
+    "path_url": "/a",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "percent escapes kept and upper-cased",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/%7e%41%2f%2F?q=%7e%2b",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/~A%2F%2F?q=~%2B",
+    "path_url": "/~A%2F%2F?q=~%2B",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "invalid percent escape",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/a%zzb%2",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a%25zzb%252",
+    "path_url": "/a%25zzb%252",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "lone percent",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/100%/x?y=5%",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/100%25/x?y=5%25",
+    "path_url": "/100%25/x?y=5%25",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "unreserved escapes decoded",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/%41%5A%30%2D%2E%5F%7E",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/AZ0-._~",
+    "path_url": "/AZ0-._~",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "spaces and quotes in path",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/a b/\"c\"<d>{e}|f\\g^h`i",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a%20b/%22c%22%3Cd%3E%7Be%7D%7Cf%5Cg%5Eh%60i",
+    "path_url": "/a%20b/%22c%22%3Cd%3E%7Be%7D%7Cf%5Cg%5Eh%60i",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "non-ASCII path",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/\u00e4\u00f6\u00fc/\u20ac",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/%C3%A4%C3%B6%C3%BC/%E2%82%AC",
+    "path_url": "/%C3%A4%C3%B6%C3%BC/%E2%82%AC",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "brackets in query",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/p?a[]=1&b=[2]",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/p?a%5B%5D=1&b=%5B2%5D",
+    "path_url": "/p?a%5B%5D=1&b=%5B2%5D",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "user and password",
+   "args": {
+    "method": "GET",
+    "url": "http://user:p%40ss@example.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://user:p%40ss@example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Authorization", "Basic dXNlcjpwQHNz"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "user with special characters",
+   "args": {
+    "method": "GET",
+    "url": "http://us er:pa ss@example.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://us%20er:pa%20ss@example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Authorization", "Basic dXMgZXI6cGEgc3M="]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "empty port",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:/x",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/x",
+    "path_url": "/x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "port zero padded",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:0080/x",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test:80/x",
+    "path_url": "/x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "port zero",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:0/x",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/x",
+    "path_url": "/x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "default port",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:80/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test:80/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "ipv4 host",
+   "args": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8503/v1",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://127.0.0.1:8503/v1",
+    "path_url": "/v1",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "query only",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test?a=b",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/?a=b",
+    "path_url": "/?a=b",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "fragment only",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test#top",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/#top",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "https",
+   "args": {
+    "method": "GET",
+    "url": "https://example.test/x",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "https://example.test/x",
+    "path_url": "/x",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "tab and newline in path",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/a\tb\nc",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a%09b%0Ac",
+    "path_url": "/a%09b%0Ac",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "plus and ampersand in path",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/a+b&c=d;e",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/a+b&c=d;e",
+    "path_url": "/a+b&c=d;e",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "question mark in query",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/p?a=?b",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/p?a=?b",
+    "path_url": "/p?a=?b",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "hash in query value",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/p?a=b%23c",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/p?a=b%23c",
+    "path_url": "/p?a=b%23c",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "empty url",
+   "args": {
+    "method": "GET",
+    "url": "",
+    "options": {}
+   },
+   "raises": {
+    "type": "MissingSchema",
+    "message": "Invalid URL '': No scheme supplied. Perhaps you meant https://?"
+   }
+  },
+  {
+   "label": "no scheme",
+   "args": {
+    "method": "GET",
+    "url": "example.test/api",
+    "options": {}
+   },
+   "raises": {
+    "type": "MissingSchema",
+    "message": "Invalid URL 'example.test/api': No scheme supplied. Perhaps you meant https://example.test/api?"
+   }
+  },
+  {
+   "label": "no scheme with port",
+   "args": {
+    "method": "GET",
+    "url": "example.test:8080/api",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "example.test:8080/api",
+    "path_url": "8080/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "other scheme",
+   "args": {
+    "method": "GET",
+    "url": "ftp://example.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "ftp://example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "other scheme with colon",
+   "args": {
+    "method": "GET",
+    "url": "mailto:someone@example.test",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "mailto:someone@example.test",
+    "path_url": "someone@example.test",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "scheme only",
+   "args": {
+    "method": "GET",
+    "url": "http://",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Invalid URL 'http://': No host supplied"
+   }
+  },
+  {
+   "label": "no host",
+   "args": {
+    "method": "GET",
+    "url": "http:///path",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Invalid URL 'http:///path': No host supplied"
+   }
+  },
+  {
+   "label": "port out of range",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:65536/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: http://example.test:65536/"
+   }
+  },
+  {
+   "label": "port not a number",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:80a/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: 'example.test:80a' is not a valid host or port"
+   }
+  },
+  {
+   "label": "port too many digits",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test:000000080/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test:80/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "host starting with a dot",
+   "args": {
+    "method": "GET",
+    "url": "http://.example.test/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "URL has an invalid label."
+   }
+  },
+  {
+   "label": "host starting with a star",
+   "args": {
+    "method": "GET",
+    "url": "http://*.example.test/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "URL has an invalid label."
+   }
+  },
+  {
+   "label": "host with space",
+   "args": {
+    "method": "GET",
+    "url": "http://exa mple.test/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: Host 'exa mple.test' contains invalid character ' '"
+   }
+  },
+  {
+   "label": "host with control character",
+   "args": {
+    "method": "GET",
+    "url": "http://exa\u0001mple.test/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: Host 'exa\\x01mple.test' contains invalid character '\\x01'"
+   }
+  },
+  {
+   "label": "host with percent",
+   "args": {
+    "method": "GET",
+    "url": "http://exa%mple.test/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: 'exa%mple.test' is not a valid host or port"
+   }
+  },
+  {
+   "label": "host with percent escape",
+   "args": {
+    "method": "GET",
+    "url": "http://exa%41mple.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://exaample.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "host with brackets",
+   "args": {
+    "method": "GET",
+    "url": "http://[example.test]/",
+    "options": {}
+   },
+   "raises": {
+    "type": "InvalidURL",
+    "message": "Failed to parse: '[example.test]' is not a valid host or port"
+   }
+  },
+  {
+   "label": "only whitespace",
+   "args": {
+    "method": "GET",
+    "url": "   ",
+    "options": {}
+   },
+   "raises": {
+    "type": "MissingSchema",
+    "message": "Invalid URL '': No scheme supplied. Perhaps you meant https://?"
+   }
+  },
+  {
+   "label": "relative path",
+   "args": {
+    "method": "GET",
+    "url": "/v1/health",
+    "options": {}
+   },
+   "raises": {
+    "type": "MissingSchema",
+    "message": "Invalid URL '/v1/health': No scheme supplied. Perhaps you meant https:///v1/health?"
+   }
+  },
+  {
+   "label": "httpx scheme",
+   "args": {
+    "method": "GET",
+    "url": "httpx://example.test/",
+    "options": {}
+   },
+   "result": {
+    "method": "GET",
+    "url": "httpx://example.test/",
+    "path_url": "/",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "post lower case",
+   "args": {
+    "method": "post",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "put",
+   "args": {
+    "method": "PUT",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "PUT",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "delete",
+   "args": {
+    "method": "DELETE",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "DELETE",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "head",
+   "args": {
+    "method": "HEAD",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "HEAD",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "headers merged into defaults",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "Accept": "application/json"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "application/json"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "headers other spelling",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "accept": "text/html",
+      "user-agent": "EOS",
+      "X-Extra": "1"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["user-agent", "EOS"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["accept", "text/html"],
+     ["Connection", "keep-alive"],
+     ["X-Extra", "1"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "header None removes a default",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "Accept-Encoding": null,
+      "Connection": null
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept", "*/*"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "headers as the providers pass them",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "Authorization": "Bearer abc.def",
+      "Content-Type": "application/json",
+      "Cache-Control": "no-cache",
+      "Pragma": "no-cache"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Authorization", "Bearer abc.def"],
+     ["Content-Type", "application/json"],
+     ["Cache-Control", "no-cache"],
+     ["Pragma", "no-cache"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "header value leading space",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": " a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: ' a'"
+   }
+  },
+  {
+   "label": "header value newline",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": "a\nb"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'a\\nb'"
+   }
+  },
+  {
+   "label": "header value carriage return",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": "a\rb"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'a\\rb'"
+   }
+  },
+  {
+   "label": "header value trailing newline",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": "a\n"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: 'a\\n'"
+   }
+  },
+  {
+   "label": "header name with colon",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X:Y": "a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header name: 'X:Y'"
+   }
+  },
+  {
+   "label": "header name leading space",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      " X": "a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header name: ' X'"
+   }
+  },
+  {
+   "label": "header name newline",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X\n": "a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header name: 'X\\n'"
+   }
+  },
+  {
+   "label": "header value empty",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": ""
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["X", ""]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "header value control characters",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": "a\u0000\u007fb\tc"
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["X", "a\u0000\u007fb\tc"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "header name non-ASCII whitespace first",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "\u00a0X": "a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header name: '\\xa0X'"
+   }
+  },
+  {
+   "label": "header value non-ASCII whitespace first",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "headers": {
+      "X": "\u2028a"
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidHeader",
+    "message": "Invalid leading whitespace, reserved character(s), or return character(s) in header value: '\\u2028a'"
+   }
+  },
+  {
+   "label": "json body",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {
+      "state": "on",
+      "attributes": {
+       "a": 1,
+       "b": [
+        {"$f64": "3ff8000000000000", "repr": "1.5"},
+        null,
+        true
+       ]
+      }
+     }
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "63"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJzdGF0ZSI6ICJvbiIsICJhdHRyaWJ1dGVzIjogeyJhIjogMSwgImIiOiBbMS41LCBudWxsLCB0cnVlXX19"}
+   }
+  },
+  {
+   "label": "json body non-ASCII",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {
+      "name": "W\u00e4rme \u20ac",
+      "emoji": "\ud83d\ude00"
+     }
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "54"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJuYW1lIjogIldcdTAwZTRybWUgXHUyMGFjIiwgImVtb2ppIjogIlx1ZDgzZFx1ZGUwMCJ9"}
+   }
+  },
+  {
+   "label": "json body list",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": [
+      1,
+      {"$f64": "4000000000000000", "repr": "2.0"},
+      "x"
+     ]
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "13"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "WzEsIDIuMCwgIngiXQ=="}
+   }
+  },
+  {
+   "label": "json body null is no body",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": null
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "json body empty dict",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {}
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "2"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "e30="}
+   }
+  },
+  {
+   "label": "json body with NaN",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {
+      "x": {"$f64": "7ff8000000000000", "repr": "nan"}
+     }
+    }
+   },
+   "raises": {
+    "type": "InvalidJSONError",
+    "message": "Out of range float values are not JSON compliant: nan"
+   }
+  },
+  {
+   "label": "json body with infinity",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": [
+      {"$f64": "fff0000000000000", "repr": "-inf"}
+     ]
+    }
+   },
+   "raises": {
+    "type": "InvalidJSONError",
+    "message": "Out of range float values are not JSON compliant: -inf"
+   }
+  },
+  {
+   "label": "json body with content type of caller",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {
+      "a": 1
+     },
+     "headers": {
+      "content-type": "text/plain"
+     }
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["content-type", "text/plain"],
+     ["Content-Length", "8"]
+    ],
+    "body": {"$bytes": "eyJhIjogMX0="}
+   }
+  },
+  {
+   "label": "json body on GET",
+   "args": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "options": {
+     "json": {
+      "a": 1
+     }
+    }
+   },
+   "result": {
+    "method": "GET",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "8"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJhIjogMX0="}
+   }
+  },
+  {
+   "label": "json body string",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": "text"
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "6"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "InRleHQi"}
+   }
+  },
+  {
+   "label": "json body floats",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {
+     "json": [
+      {"$f64": "3fb999999999999a", "repr": "0.1"},
+      {"$f64": "3e7ad7f29abcaf48", "repr": "1e-07"},
+      {"$f64": "4341c37937e08000", "repr": "1e+16"},
+      {"$f64": "8000000000000000", "repr": "-0.0"},
+      {"$f64": "419d6f3454800000", "repr": "123456789.125"}
+     ]
+    }
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "40"],
+     ["Content-Type", "application/json"]
+    ],
+    "body": {"$bytes": "WzAuMSwgMWUtMDcsIDFlKzE2LCAtMC4wLCAxMjM0NTY3ODkuMTI1XQ=="}
+   }
+  },
+  {
+   "label": "no body POST",
+   "args": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "POST",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "no body DELETE",
+   "args": {
+    "method": "DELETE",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "DELETE",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"],
+     ["Content-Length", "0"]
+    ],
+    "body": null
+   }
+  },
+  {
+   "label": "no body HEAD",
+   "args": {
+    "method": "HEAD",
+    "url": "http://example.test/api",
+    "options": {}
+   },
+   "result": {
+    "method": "HEAD",
+    "url": "http://example.test/api",
+    "path_url": "/api",
+    "headers": [
+     ["User-Agent", "python-requests/2.34.2"],
+     ["Accept-Encoding", "gzip, deflate"],
+     ["Accept", "*/*"],
+     ["Connection", "keep-alive"]
+    ],
+    "body": null
+   }
+  }
+ ]
+}

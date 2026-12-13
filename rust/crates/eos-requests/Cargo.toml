@@ -1,0 +1,26 @@
+[package]
+name = "eos-requests"
+description = "Outgoing HTTP as the providers, adapters and ems.py of EOS use it: requests 2.34.2 on urllib3 2.8.0, http.client and urllib.request of CPython 3.13."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+# `json.dumps` and `json.loads` of CPython for request and response bodies.
+eos-coremodel.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+# `repr(str)`, `str.isspace` and `str.upper` of Python.
+eos-time.workspace = true
+base64.workspace = true
+# The regular expressions of urllib3's URL parser (`urllib3/util/url.py`).
+regex.workspace = true
+
+[dev-dependencies]
+eos-parity.workspace = true

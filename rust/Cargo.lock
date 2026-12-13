@@ -392,6 +392,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-requests"
+version = "0.0.0"
+dependencies = [
+ "base64",
+ "eos-coremodel",
+ "eos-numeric",
+ "eos-parity",
+ "eos-pydantic",
+ "eos-time",
+ "regex",
+]
+
+[[package]]
 name = "eos-scipy"
 version = "0.0.0"
 dependencies = [

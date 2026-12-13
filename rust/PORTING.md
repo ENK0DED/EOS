@@ -10607,3 +10607,82 @@ port's own; these differences stay as they are:
 - the versions of the bundled libraries: SQLite 3.50.2 (Python links 3.50.4; files
   differ in header bytes 96..100) and LMDB 0.9.24 (py-lmdb uses 0.9.36, same data and
   lock format).
+## Outgoing HTTP (`eos-requests`)
+
+The forecast providers and the adapters fetch with `requests` 2.34.2 (on urllib3 2.8.0
+and `http.client` of CPython 3.13.13; charset_normalizer 3.5.1 stands in for chardet;
+neither brotli nor zstandard is installed, so `Accept-Encoding` is `gzip, deflate` and a
+`br` or `zstd` body is not decoded), `core/ems.py` posts its notification with
+`urllib.request`. `eos-requests` is that client as these call sites use it. The golden
+cases are `parity/golden/requests/client/` (target `parity/targets/requestsclient.py`).
+
+### Call sites
+
+Every call of `grep -rn "requests\.\|urllib.request\|urlopen" src/akkudoktoreos` outside
+`server/dash/`. "Reads" is what the caller takes from the response; `repr` is
+`<Response [200]>` in a log line. No call site passes `data`, `files`, `cookies`, `auth`,
+`verify`, `allow_redirects`, `stream` or `proxies`: redirects are followed, certificates
+checked with the bundle of `certifi`, proxies taken from the environment.
+
+| Call site | Call | Arguments | Reads | Catches | Text of an exception ends up in |
+|---|---|---|---|---|---|
+| `prediction/weatherbrightsky.py:98` | `requests.get` | URL with a query in the f-string, `timeout=10` | `raise_for_status()`, `repr`, `content` (to `json.loads`) | nothing | the update error of the provider (below) |
+| `prediction/weatherclearoutside.py:92` | `requests.get` | URL `.../{lat}/{lon}?desktop=true`, `timeout=10` | `raise_for_status()`, `repr`, the response object is returned (cached by `cache_request`) and read as `content` (BeautifulSoup, `str(response.content)` in a `ValueError`) | nothing | update error |
+| `prediction/pvforecasthomeassistant.py:114` | `requests.get` | `headers={"Authorization", "Content-Type"}`, `timeout=30` | `raise_for_status()`, `json()` | `RequestException`: logged (`... '{entity_id}': {e}`), raised again as `RuntimeError` from it | log line, update error |
+| `prediction/pvforecastforecastsolar.py:178` | `requests.get` | `headers={"Accept": "application/json"}`, `timeout=30` | `raise_for_status()`, `json()` | `RequestException`: logged, `RuntimeError` | log line, update error |
+| `prediction/elecpricesmard.py:102` | `requests.get` | `headers={"User-Agent": ...}`, `timeout=(5, 30)` | `raise_for_status()`, `content` | `Timeout`, `ConnectionError`: logged (`attempt {}/3 failed for {}: {}`), three attempts with `time.sleep(2 * attempt)`, the last one raised; `HTTPError` passes at once | log line, update error, the `ValueError`/`RequestException` handler of `elecpriceresidualload.py:78` |
+| `prediction/elecpriceresidualload.py:78`, `:102` | (calls the SMARD and Energy-Charts requests) | - | - | `(RequestException, ValueError)`: logged as `Energy-Charts fallback failed ({})`, the SMARD error raised from the Energy-Charts one | log line, update error |
+| `prediction/pvforecastpvnode.py:177` | `requests.get` | `headers={"Authorization", "Accept"}`, `params={"forecast_days": str}`, `timeout=30` | `raise_for_status()`, `json()` | `RequestException`: logged, `RuntimeError` | log line, update error |
+| `prediction/pvforecastpvnode.py:182` | `requests.post` | the same headers plus `Content-Type`, `params`, `json=body` | the same | the same | the same |
+| `prediction/pvforecastvrm.py:73`, `prediction/loadvrm.py:74` | `requests.get` | `headers={"X-Authorization", "Content-Type"}`, `timeout=30` | `raise_for_status()`, `content` (pydantic) | `RequestException`: logged, `RuntimeError` | log line, update error |
+| `prediction/weatheropenmeteo.py:187` | `requests.get` | `params` dict (floats, ints, strs), `timeout=10` | `raise_for_status()`, `status_code` (log), `json()` | nothing | update error |
+| `prediction/pvforecastakkudoktor.py:308` | `requests.Request("GET", url, params=...).prepare().url` | params of a plane | the prepared URL | - | - |
+| `prediction/pvforecastakkudoktor.py:345` | `requests.get` | `headers={"Accept", "Cache-Control", "Pragma"}`, `timeout=10` | `request.url`, `repr(request.headers)`, `status_code`, `repr(headers)` (all logged), `raise_for_status()`, `content` | nothing | update error |
+| `prediction/elecpricetibber.py:240` | `requests.post` | `json={"query": ...}`, `headers={"Authorization", "Content-Type"}`, `timeout=30` | `repr`, `ok`, `content` (`b'"errors"' in`), `status_code`, `text[:300]` (log), `raise_for_status()` on the last attempt | nothing | update error |
+| `prediction/feedintarifftibber.py:62` | `requests.post` | the same | `repr`, `raise_for_status()`, `content` | nothing | update error |
+| `prediction/elecpriceenergycharts.py:209`, `prediction/feedintariffenergycharts.py:151` | `requests.get` | `timeout=(5, 60)` | `repr`, `raise_for_status()`, `content` | `Timeout`, `ConnectionError`: logged, three attempts, the last raised | log line, update error |
+| `prediction/feedintariffdvhubonline.py:78` | `requests.get` | `headers={"accept": "application/json"}`, `timeout=(5, 60)` | `repr`, `raise_for_status()`, `json()` | the same retries | log line, update error |
+| `prediction/feedintariffakkudoktor.py:70` | `requests.get` | `timeout=(5, 20)` | `repr`, `raise_for_status()`, `content` | the same retries | log line, update error |
+| `prediction/elecpriceakkudoktor.py:116` | `requests.get` | `timeout=10` | `repr`, `raise_for_status()`, `content` | nothing | update error |
+| `prediction/pvforecastakkudoktorlocal.py:672` | `requests.get` | `params` dict, `timeout=(5, 30)` | `url` (log), `raise_for_status()` | `RequestException`: `getattr(e.response, "status_code", None)`; retried for `None`, 429 and 5xx (three attempts), else logged and `RuntimeError` | log line, update error |
+| `prediction/elecpriceresidualloaddata.py:59` | `requests.get` | `params`, `headers={"User-Agent"}`, `timeout=(5, 120)` | `status_code == 429` (own `RateLimited`), `raise_for_status()`, `content` | `Timeout`, `ConnectionError`: three attempts, the last raised | the residual-load engine (a thread of its own) |
+| `prediction/pvforecastsolcast.py:93` | `requests.get` | `headers={"Authorization", "Accept"}`, `params={"format", "hours"}`, `timeout=30` | `raise_for_status()`, `json()` | `RequestException`: logged, `RuntimeError` | log line, update error |
+| `adapter/homeassistant.py:260`, `:376` | `requests.get` | `headers=HEADERS` (`Authorization: Bearer <token>`, `Content-Type`), `timeout=10` | `ok`, `json()`, `text` (in a `ValueError`) | nothing in place; `_update_data` catches `Exception` per entity and logs `f"{e}"`; the computed fields `homeassistant_entity_ids` catch `Exception` and answer `[]` | log line (`str(e)` alone), the configuration answer (`[]`) |
+| `adapter/homeassistant.py:349` | `requests.post` | `headers=HEADERS`, `json={"state", "attributes"}`, `timeout=10` | `status_code in (200, 201)`, `text` | the same | log line |
+| `adapter/nodered.py:111`, `:113` | `requests.post` and `requests.get` with `json=data`, `timeout=5` | | `raise_for_status()`; on `HTTPError`: `json().get("detail", ...)`, `text`, `ValueError` of `json()` caught; any other exception as `str(e)` | `HTTPError`, `ValueError`, `Exception`: a `RuntimeError` with the text (`NodeRED ... fails at ...: {detail}`), logged | log line, adapter update error |
+| `core/ems.py:67`, `:74` | `urllib.request.Request(url, data=json.dumps(event).encode(), headers={"Content-Type": "application/json"}, method="POST")`, `urlopen(request, timeout=5.0)` | | `response.read()` | `Exception`: logged once per failure streak (`Optimization notification to {} failed: {}`) | log line |
+| `server/containerhealthcheck.py:44` | `build_opener(ProxyHandler({})).open(..., timeout=3)` | | `status` | `(KeyError, OSError, ValueError)`: printed | standard error of the probe process; part of the health check (`eos-http`), not of this crate |
+
+The update error of a provider is
+`Provider <id> fails on update - enabled=..., force_enable=..., force_update=...:\n{e}\n{traceback}`
+(`core/dataabc.py:2522`), logged and raised as one `RuntimeError` of all failed
+providers, which `core/ems.py:321` logs as `Prediction update failed - phase ...:\n{e}\n{trace}`.
+Both hold `str(e)` of the exception and a Python traceback (frames and source lines of the
+reference), which no port reproduces. So the text of an exception of `requests` reaches
+the log (and through it `GET /v1/logging/log`), never a REST answer: the answers of the
+REST interface after a failed update are the generic 500 (`/strompreis` without network,
+`a/legacy`) or the data that is left.
+
+### Building the request (`requests/client/prepare_request`)
+
+| Rule | Case (label) |
+|---|---|
+| `params` (a dict or pairs) are appended in their order, a key once per element of a list, `None` (also inside a list) left out, an empty list sends nothing; keys and values are `quote_plus`-encoded (space as `+`, all but letters, digits and `_.-~` as `%HH` of the UTF-8 bytes), then the whole URL is requoted (`requote_uri`): escapes of unreserved characters are decoded, `!#$%&'()*+,/:;=?@[]~` stay. | `params dict`, `params pairs, repeated keys`, `params None dropped`, `params list value`, `params every printable ASCII`, `params controls and non-ASCII` |
+| A param value that is no str is sent as `str(value)`: ints in decimal, floats as `repr` (`0.1`, `1e-07`), bools as `True`/`False`. | `params numbers and bools`, `params as the providers pass them` |
+| An existing query is kept and the params follow after `&`; an empty query (`?` at the end) is dropped; the fragment stays in `url` and is left out of the request target. A str as params is appended as it is. | `params with existing query`, `params with empty query`, `params with fragment`, `params string`, `params empty dict`, `no params` |
+| The URL goes through `parse_url` of urllib3: scheme and host in lower case, dot segments removed, characters outside the allowed sets of path, query and user information percent-encoded (existing escapes upper-cased), an empty path becomes `/`, port `0` and an empty port are dropped, leading zeros of a port dropped, a default port given in the URL kept, a percent escape in the host decoded. Then `requote_uri`: an invalid escape (`%zz`, a lone `%`) makes every `%` `%25`. | `upper case scheme and host`, `dot segments`, `percent escapes kept and upper-cased`, `invalid percent escape`, `lone percent`, `unreserved escapes decoded`, `spaces and quotes in path`, `non-ASCII path`, `brackets in query`, `port zero padded`, `port too many digits`, `port zero`, `empty port`, `default port`, `tab and newline in path`, `no path`, `dot segments above root`, `ipv4 host`, `https`, `query only`, `fragment only`, `plus and ampersand in path`, `question mark in query`, `hash in query value`, `host with percent escape` |
+| Leading white space of the URL (Python's `str.isspace`) is dropped. A URL with `:` that does not start with `http` (any case) is kept as it is, without params (`mailto:`, `ftp://`, `example.test:8080/api`); sending it raises `InvalidSchema: No connection adapters were found for '<url>'`. | `leading whitespace`, `other scheme`, `other scheme with colon`, `no scheme with port`, `httpx scheme` |
+| User information in the URL becomes `Authorization: Basic <base64 of user:password>` (unquoted, Latin-1), after all other headers; without a password, none. | `user and password`, `user with special characters` |
+| Refusals: `MissingSchema` (`Invalid URL '<url>': No scheme supplied. Perhaps you meant https://<url>?`, also for an empty or blank URL and a relative path), `InvalidURL` with the text of urllib3's `LocationParseError` (`Failed to parse: ...`: invalid host or port, an invalid character in the host, a port above 65535 with the whole URL), `No host supplied`, `URL has an invalid label.` for a host starting with `*` or `.`. | `empty url`, `no scheme`, `scheme only`, `no host`, `port out of range`, `port not a number`, `port too many digits`, `host starting with a dot`, `host starting with a star`, `host with space`, `host with control character`, `host with percent`, `host with percent escape`, `host with brackets`, `only whitespace`, `relative path` |
+| Headers: the defaults `User-Agent: python-requests/2.34.2`, `Accept-Encoding: gzip, deflate`, `Accept: */*`, `Connection: keep-alive`, in this order; a header of the call with a name of another case replaces the default in its place with the spelling of the call; new headers follow in their order; a value `None` removes the header. `Content-Length` and `Content-Type` of a body come after them. | `headers merged into defaults`, `headers other spelling`, `header None removes a default`, `headers as the providers pass them` |
+| `InvalidHeader` for a name that is empty, starts with white space (Unicode, `str.isspace`) or `:`, or holds `:`, CR or LF; for a value that starts with white space or holds CR or LF (also at its end). NUL, DEL and tabs inside a value pass. | `header value leading space`, `header value newline`, `header value carriage return`, `header value trailing newline`, `header name with colon`, `header name leading space`, `header name newline`, `header value control characters`, `header value empty`, `header name non-ASCII whitespace first`, `header value non-ASCII whitespace first` |
+| `json=` is written by `json.dumps(json, allow_nan=False)` (separators `", "` and `": "`, ASCII escapes), with `Content-Length` and, unless the call names a `Content-Type`, `Content-Type: application/json`; also on GET. NaN and infinity raise `InvalidJSONError` with the text of the `ValueError` of `json` (`Out of range float values are not JSON compliant: nan`). `json=None` is no body. | `json body`, `json body non-ASCII`, `json body floats`, `json body list`, `json body string`, `json body empty dict`, `json body with NaN`, `json body with infinity`, `json body with content type of caller`, `json body on GET`, `json body null is no body` |
+| Without a body, every method but GET and HEAD sends `Content-Length: 0`. The method is upper-cased. | `no body POST`, `no body DELETE`, `no body HEAD`, `post lower case`, `put`, `delete`, `head` |
+| The class hierarchy: every exception of requests is an `OSError` (`RequestException(IOError)`); `InvalidURL`, `MissingSchema`, `InvalidSchema`, `InvalidHeader` and `JSONDecodeError` are also `ValueError`s (so `except ValueError` of `elecpriceresidualload.py` and `nodered.py` catches them); `ConnectTimeout` is a `ConnectionError` and a `Timeout`, `ReadTimeout` only a `Timeout`, `SSLError` a `ConnectionError`. | `requests/client/hierarchy` |
+
+Not ported (typed error `Unported`): a host that is not ASCII (the `idna` package, UTS 46),
+a bracketed (IPv6) netloc, a percent escape followed by two characters beyond ASCII
+(Python's `str.isalnum` and `int(h, 16)` on them), a list inside a list of params. Not
+offered: `data`, `files`, `cookies`, `auth`, hooks, a session that lives over several
+calls; the `.netrc` of the process (the reference adds `Authorization` from it for a
+matching host).

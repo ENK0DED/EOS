@@ -608,5 +608,11 @@ TARGETS = {
             "parity.targets.providersettings",
             "the settings models of the forecast providers, measurements and adapters",
         ),
+        Target(
+            "requests_client",
+            "requests/client",
+            "parity.targets.requestsclient",
+            "requests, urllib3 and urllib.request as the providers, adapters and ems.py use them",
+        ),
     )
 }
