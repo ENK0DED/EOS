@@ -3390,3 +3390,107 @@ fn schema_errors_of_declarations() -> Result<(), Error> {
     report.finish();
     Ok(())
 }
+
+/// A model call's result, a `ValidationError` raised as Python's `str` of it.
+fn model_result(result: Result<Value, model::Error>) -> Result<Golden, PyErrorValue> {
+    match result {
+        Ok(value) => Ok(common::encode(&value)),
+        Err(model::Error::Validation(error)) => Err(PyErrorValue {
+            class: "ValidationError".into(),
+            message: error.to_string(),
+        }),
+        Err(model::Error::Raised(error)) => Err(error),
+    }
+}
+
+/// `TypeAdapter(model).validate_python(data, ...)` (`int` for a name not in the registry).
+fn adapter_of(model: &str) -> TypeAdapter {
+    match registry().models.get(model) {
+        Some(class) => TypeAdapter::new(&Type::Model(Arc::clone(class))),
+        None => TypeAdapter::new(&Type::Int),
+    }
+}
+
+/// The options `by_alias` and `by_name` of a validation.
+fn lookup(by_alias: Option<bool>, by_name: Option<bool>) -> model::ValidateOptions {
+    model::ValidateOptions {
+        by_alias,
+        by_name,
+        ..model::ValidateOptions::default()
+    }
+}
+
+/// The call `name` of `DIRECT` of the target.
+fn direct(name: &str) -> Result<Golden, PyErrorValue> {
+    let known = |type_name: &str, key: &str, bound: Value| {
+        eos_pydantic::errors::ErrorKind::known_number(type_name, key, bound)
+            .map(|kind| Golden::Str(kind.message(eos_pydantic::errors::InputType::Python)))
+    };
+    let huge = || Value::Int(Int::from_big(BigInt::from(10).pow(400)));
+    let from_ = |key: &str| {
+        Value::Dict(Dict::from_str_pairs(vec![(
+            key.to_owned(),
+            Value::from("a"),
+        )]))
+    };
+    match name {
+        "known greater_than 10**400" => known("greater_than", "gt", huge()),
+        "known greater_than None" => known("greater_than", "gt", Value::None),
+        "known greater_than_equal list" => known(
+            "greater_than_equal",
+            "ge",
+            Value::List(vec![Value::from(1)]),
+        ),
+        "known less_than 10**400" => known("less_than", "lt", huge()),
+        "known less_than_equal None" => known("less_than_equal", "le", Value::None),
+        "known multiple_of 10**400" => known("multiple_of", "multiple_of", huge()),
+        "known greater_than 5" => known("greater_than", "gt", Value::from(5)),
+        "adapter int python by_alias False" => model_result(
+            adapter_of("int").validate_python(&Value::from(1), lookup(Some(false), None)),
+        ),
+        "adapter int python by_alias False by_name False" => model_result(
+            adapter_of("int").validate_python(&Value::from(1), lookup(Some(false), Some(false))),
+        ),
+        "adapter int python by_alias False by_name True" => model_result(
+            adapter_of("int").validate_python(&Value::from(1), lookup(Some(false), Some(true))),
+        ),
+        "adapter int json invalid by_alias False" => {
+            model_result(adapter_of("int").validate_json("!", lookup(Some(false), None)))
+        }
+        "adapter int json by_alias False by_name True" => {
+            model_result(adapter_of("int").validate_json("1", lookup(Some(false), Some(true))))
+        }
+        "adapter aliased python by name only" => model_result(
+            adapter_of("TransitionShaped")
+                .validate_python(&from_("from_"), lookup(Some(false), Some(true))),
+        ),
+        "adapter aliased python alias by name only" => model_result(
+            adapter_of("TransitionShaped")
+                .validate_python(&from_("from"), lookup(Some(false), Some(true))),
+        ),
+        "adapter aliased json by name only" => model_result(
+            adapter_of("TransitionShaped")
+                .validate_json(r#"{"from_": "a"}"#, lookup(Some(false), Some(true))),
+        ),
+        "adapter aliased json alias by name only" => model_result(
+            adapter_of("TransitionShaped")
+                .validate_json(r#"{"from": "a"}"#, lookup(Some(false), Some(true))),
+        ),
+        "adapter aliased python by alias" => model_result(
+            adapter_of("TransitionShaped")
+                .validate_python(&from_("from"), model::ValidateOptions::default()),
+        ),
+        other => panic!("no direct call {other}"),
+    }
+}
+
+#[test]
+fn direct_calls() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/direct")?.calls {
+        let result = direct(common::str_arg(call, "name")?);
+        report.add(call.compare_result(common::attempt_py(result)));
+    }
+    report.finish();
+    Ok(())
+}

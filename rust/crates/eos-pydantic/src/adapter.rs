@@ -119,8 +119,10 @@ impl TypeAdapter {
     ///
     /// # Errors
     ///
-    /// The `ValidationError` of invalid data, or an exception of a validator function.
+    /// `PydanticUserError` for `by_alias=False` without `by_name=True`, checked first; the
+    /// `ValidationError` of invalid data, or an exception of a validator function.
     pub fn validate_python(&self, data: &Value, options: ValidateOptions) -> Result<Value, Error> {
+        options.check()?;
         let mut state = options.state();
         validate(&self.schema, Input::Py(data), &mut state)
             .map_err(|e| into_error(e, &self.title(), InputType::Python))
@@ -130,8 +132,11 @@ impl TypeAdapter {
     ///
     /// # Errors
     ///
-    /// The `ValidationError` of invalid JSON or data, or an exception of a validator function.
+    /// `PydanticUserError` for `by_alias=False` without `by_name=True`, checked before the
+    /// JSON is parsed; the `ValidationError` of invalid JSON or data, or an exception of a
+    /// validator function.
     pub fn validate_json(&self, text: &str, options: ValidateOptions) -> Result<Value, Error> {
+        options.check()?;
         let json = parse_json(text, &self.title())?;
         let mut state = State {
             input_type: InputType::Json,

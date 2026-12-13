@@ -60,7 +60,7 @@ from pydantic import (
     model_validator,
 )
 
-from pydantic_core import core_schema, to_jsonable_python
+from pydantic_core import PydanticKnownError, core_schema, to_jsonable_python
 
 from parity.case import Case
 from parity.targets.pydanticmodels import _type_text, describe_class
@@ -1781,6 +1781,68 @@ def aliased_dumps(model: str, data: Any, options: dict[str, Any]) -> dict[str, A
         ),
         "json": attempt(lambda: adapter.dump_json(instance, **keywords).decode()),
     }
+
+
+def _known(type_name: str, key: str, bound: Any) -> Any:
+    """Return the message of ``PydanticKnownError(type_name, {key: bound})``."""
+    known_error: Any = PydanticKnownError
+    return known_error(type_name, {key: bound}).message()
+
+
+def _adapter_python(model: str, data: Any, **options: Any) -> Any:
+    """Return ``TypeAdapter(model).validate_python(data, **options)``, encoded."""
+    return encode(
+        TypeAdapter(MODELS[model] if model in MODELS else int).validate_python(data, **options)
+    )
+
+
+def _adapter_json(model: str, text: str, **options: Any) -> Any:
+    """Return ``TypeAdapter(model).validate_json(text, **options)``, encoded."""
+    return encode(
+        TypeAdapter(MODELS[model] if model in MODELS else int).validate_json(text, **options)
+    )
+
+
+# Calls of the direct API of the port, by name: each returns its encoded result or
+# raises; ``direct`` records which.
+DIRECT: dict[str, Callable[[], Any]] = {
+    "known greater_than 10**400": lambda: _known("greater_than", "gt", 10**400),
+    "known greater_than None": lambda: _known("greater_than", "gt", None),
+    "known greater_than_equal list": lambda: _known("greater_than_equal", "ge", [1]),
+    "known less_than 10**400": lambda: _known("less_than", "lt", 10**400),
+    "known less_than_equal None": lambda: _known("less_than_equal", "le", None),
+    "known multiple_of 10**400": lambda: _known("multiple_of", "multiple_of", 10**400),
+    "known greater_than 5": lambda: _known("greater_than", "gt", 5),
+    "adapter int python by_alias False": lambda: _adapter_python("int", 1, by_alias=False),
+    "adapter int python by_alias False by_name False": lambda: _adapter_python(
+        "int", 1, by_alias=False, by_name=False
+    ),
+    "adapter int python by_alias False by_name True": lambda: _adapter_python(
+        "int", 1, by_alias=False, by_name=True
+    ),
+    "adapter int json invalid by_alias False": lambda: _adapter_json("int", "!", by_alias=False),
+    "adapter int json by_alias False by_name True": lambda: _adapter_json(
+        "int", "1", by_alias=False, by_name=True
+    ),
+    "adapter aliased python by name only": lambda: _adapter_python(
+        "TransitionShaped", {"from_": "a"}, by_alias=False, by_name=True
+    ),
+    "adapter aliased python alias by name only": lambda: _adapter_python(
+        "TransitionShaped", {"from": "a"}, by_alias=False, by_name=True
+    ),
+    "adapter aliased json by name only": lambda: _adapter_json(
+        "TransitionShaped", '{"from_": "a"}', by_alias=False, by_name=True
+    ),
+    "adapter aliased json alias by name only": lambda: _adapter_json(
+        "TransitionShaped", '{"from": "a"}', by_alias=False, by_name=True
+    ),
+    "adapter aliased python by alias": lambda: _adapter_python("TransitionShaped", {"from": "a"}),
+}
+
+
+def direct(name: str) -> dict[str, Any]:
+    """Run the call ``name`` of ``DIRECT`` and return its result or what it raises."""
+    return attempt(DIRECT[name])
 
 
 class Holder:
@@ -3642,6 +3704,15 @@ def record() -> list[Case]:
                 alias_option,
             )
     cases.append(aliased)
+    direct_case = Case(
+        "pydantic/features/direct",
+        direct,
+        "Calls of the direct API by name: PydanticKnownError's check of a number context, "
+        "the by_alias and by_name check of TypeAdapter, and more.",
+    )
+    for direct_name in DIRECT:
+        direct_case.call(direct_name, direct_name)
+    cases.append(direct_case)
     iterables = Case(
         "pydantic/features/iterable/validate",
         validate,

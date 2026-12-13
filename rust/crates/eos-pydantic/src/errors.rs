@@ -258,6 +258,25 @@ fn plural_s(count: &Value) -> String {
     }
 }
 
+/// The `TypeError` of `PydanticKnownError` for a context value that is no `Number`, which
+/// names the variant of pydantic-core's `ErrorType` (`greater_than` is `GreaterThan`):
+/// "GreaterThan: 'gt' context value must be a Number".
+fn not_a_number(type_name: &str, key: &str) -> PyErrorValue {
+    let variant: String = type_name
+        .split('_')
+        .map(|word| {
+            let mut chars = word.chars();
+            chars.next().map_or_else(String::new, |first| {
+                first.to_uppercase().chain(chars).collect()
+            })
+        })
+        .collect();
+    PyErrorValue {
+        class: "TypeError".into(),
+        message: format!("{variant}: '{key}' context value must be a Number"),
+    }
+}
+
 impl ErrorKind {
     /// Returns an error of a known type of pydantic-core with its context.
     #[must_use]
@@ -295,7 +314,8 @@ impl ErrorKind {
     ///
     /// # Errors
     ///
-    /// `TypeError` for a bound that is none of these (an int too large for a float).
+    /// `TypeError` "GreaterThan: 'gt' context value must be a Number" (the variant of
+    /// pydantic-core named) for a bound that is none of these (an int too large for a float).
     pub fn known_number(type_name: &str, key: &str, bound: Value) -> Result<Self, PyErrorValue> {
         // A member of an int or str enum is its int or str (`Number` extracts it), shown
         // by its value; `ctx` keeps the member.
@@ -309,23 +329,13 @@ impl ErrorKind {
             Value::Bool(b) => Some(i64::from(*b).to_string()),
             Value::Int(int) if int.as_i64().is_none() => match int.to_f64() {
                 Some(float) if float.is_finite() => Some(format!("{float}")),
-                _ => {
-                    return Err(PyErrorValue {
-                        class: "TypeError".into(),
-                        message: format!("'{key}' context value must be a Number"),
-                    });
-                }
+                _ => return Err(not_a_number(type_name, key)),
             },
             Value::Int(_) | Value::Float(_) | Value::Str(_) if matches!(bound, Value::Enum(_)) => {
                 Some(number.str())
             }
             Value::Int(_) | Value::Float(_) | Value::Str(_) => None,
-            _ => {
-                return Err(PyErrorValue {
-                    class: "TypeError".into(),
-                    message: format!("'{key}' context value must be a Number"),
-                });
-            }
+            _ => return Err(not_a_number(type_name, key)),
         };
         let mut kind = Self::new(type_name, vec![(key, bound)]);
         if let Some(text) = shown {

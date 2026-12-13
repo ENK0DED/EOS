@@ -73,7 +73,7 @@ impl ValidateOptions {
     }
 
     /// The check of `BaseModel.model_validate`: `by_alias=False` needs `by_name=True`.
-    fn check(self) -> Result<(), Error> {
+    pub(crate) fn check(self) -> Result<(), Error> {
         if self.by_alias == Some(false) && self.by_name != Some(true) {
             return Err(Error::Raised(PyErrorValue {
                 class: "PydanticUserError".into(),
