@@ -105,15 +105,15 @@ class Frozen(BaseModel):
 
 
 class Bare(BaseModel):
-    bare_list: list  # type: ignore[type-arg]
+    bare_list: list
     any_list: list[Any]
-    bare_dict: dict  # type: ignore[type-arg]
+    bare_dict: dict
     any_dict: dict[Any, Any]
-    bare_set: set  # type: ignore[type-arg]
+    bare_set: set
     any_set: set[Any]
-    bare_frozenset: frozenset  # type: ignore[type-arg]
+    bare_frozenset: frozenset
     any_frozenset: frozenset[Any]
-    bare_tuple: tuple  # type: ignore[type-arg]
+    bare_tuple: tuple
     any_tuple: tuple[Any, ...]
 
 
