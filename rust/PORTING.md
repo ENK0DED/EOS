@@ -8737,3 +8737,17 @@ Gone with eos-pydantic part 2, the adapted `eos-coremodel` and `eos-pydantic-tim
 | An instruction active also at its end | `plan_method` |
 | The list without the value appended when the sort raises | `plan_method` |
 | The unions without discriminator | `energy_management_plan/validate`, `validate_status`, `dump`, `plan_method` |
+- A panic of pydantic-core in a serializer. speedate panics on a zone of 833 hours
+  (`FixedTimezone(3_000_000)`: `from_utf8(..).unwrap()` of the offset's digits), and
+  Python lets the `pyo3_runtime.PanicException` through unwrapped from
+  `model_dump(mode="json")`, `model_dump_json()` and `ValidationError.json()`. The crate
+  of the date-time types returns it from `ExtObject::try_json_str`; eos-pydantic raises it
+  as it is in mode json and wraps it like any other exception in the other two
+  (`PydanticSerializationError: Error serializing to JSON: PanicException: ...`,
+  `ValueError: Error serializing ValidationError to JSON: PanicException: ...`). Decided
+  to stay: no real zone has an offset of a day or more (`TzInfo` itself refuses one), and
+  the recorder cannot keep a `BaseException`, so no case shows it.
+- A `repr` that raises, of an extension object: `ExtObject::repr` returns a `String`, and
+  nothing the decoders of the crates can build raises in `repr`. In Python the `repr` of
+  EOS's `Time` writes `str(tzinfo)`, which raises `NotImplementedError` for a `ZoneInfo`
+  without a key; no decoder of the port builds such a zone.
