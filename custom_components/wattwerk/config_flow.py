@@ -19,6 +19,7 @@ from homeassistant.const import CONF_URL
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import selector
+from homeassistant.helpers.hassio import is_hassio
 
 from .api import WattwerkError
 from .const import (
@@ -86,8 +87,20 @@ def normalize_url(url: str) -> str:
     url = url.strip()
     if "://" not in url:
         url = f"http://{url}"
-    parsed = urlparse(url)
-    if parsed.scheme not in ("http", "https") or not parsed.hostname:
+    try:
+        parsed = urlparse(url)
+        port = parsed.port
+    except ValueError as err:
+        raise vol.Invalid("invalid_url") from err
+    if (
+        parsed.scheme not in ("http", "https")
+        or not parsed.hostname
+        or port == 0
+        or parsed.query
+        or parsed.fragment
+        or parsed.username is not None
+        or parsed.path.startswith("/api/hassio_ingress/")
+    ):
         raise vol.Invalid("invalid_url")
     return url.rstrip("/")
 
@@ -179,9 +192,12 @@ class WattwerkConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._async_abort_entries_match({CONF_URL: data[CONF_URL]})
                 return self.async_create_entry(title=default_title(data[CONF_URL]), data=data)
             user_input = data
+        defaults = user_input if user_input is not None else {}
+        if user_input is None and is_hassio(self.hass):
+            defaults = {CONF_URL: "http://local-wattwerk:8503"}
         return self.async_show_form(
             step_id="user",
-            data_schema=_connection_schema(user_input or {}),
+            data_schema=_connection_schema(defaults),
             errors=errors,
         )
 

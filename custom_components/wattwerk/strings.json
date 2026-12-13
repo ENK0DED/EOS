@@ -10,7 +10,7 @@
           "verify_ssl": "Verify the certificate"
         },
         "data_description": {
-          "url": "Address of the server, e.g. http://192.168.1.10:8503.",
+          "url": "For the local app, use http://local-wattwerk:8503. For other servers, enter the direct API address. Ingress links expire.",
           "verify_ssl": "Turn off only for a server with a self-signed certificate."
         }
       },
@@ -22,13 +22,13 @@
           "verify_ssl": "Verify the certificate"
         },
         "data_description": {
-          "url": "Address of the server, e.g. http://192.168.1.10:8503.",
+          "url": "For the local app, use http://local-wattwerk:8503. For other servers, enter the direct API address. Ingress links expire.",
           "verify_ssl": "Turn off only for a server with a self-signed certificate."
         }
       }
     },
     "error": {
-      "invalid_url": "Enter an address that starts with http:// or https://.",
+      "invalid_url": "Enter the direct HTTP or HTTPS server URL without credentials, query, fragment or ingress path.",
       "cannot_connect": "The server cannot be reached. Check the address and that the server is running.",
       "invalid_server": "This address does not answer like an energy management server.",
       "unknown": "Unexpected error. See the log for details."

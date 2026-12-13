@@ -72,11 +72,22 @@ async def test_user_flow_errors(
 
 
 @pytest.mark.usefixtures("no_setup")
-async def test_user_flow_invalid_url(hass: HomeAssistant) -> None:
-    """An address without host is refused."""
+async def test_local_app_default(hass: HomeAssistant) -> None:
+    """Offer the local app's internal URL on supervised installations."""
+    with patch("custom_components.wattwerk.config_flow.is_hassio", return_value=True):
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["data_schema"]({})[CONF_URL] == "http://local-wattwerk:8503"
+
+
+@pytest.mark.parametrize(
+    "url",
+    ["ftp://", "http://[", "http://eos.test:65536", "https://ha.test/api/hassio_ingress/example/"],
+)
+async def test_user_flow_invalid_url(hass: HomeAssistant, url: str) -> None:
+    """Reject malformed addresses and temporary ingress links before sending requests."""
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
     result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_URL: "ftp://", CONF_VERIFY_SSL: True}
+        result["flow_id"], {CONF_URL: url, CONF_VERIFY_SSL: True}
     )
     assert result["errors"] == {CONF_URL: "invalid_url"}
 

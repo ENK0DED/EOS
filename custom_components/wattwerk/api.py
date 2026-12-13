@@ -164,7 +164,7 @@ class WattwerkClient:
         params: Mapping[str, Any] | Iterable[tuple[str, Any]] | None = None,
         json_body: Any = None,
         send_body: bool = False,
-        timeout: float = REQUEST_TIMEOUT_SECONDS,
+        timeout: float | None = None,
     ) -> Any:
         """Send one request and decode the JSON answer.
 
@@ -183,6 +183,10 @@ class WattwerkClient:
             WattwerkConnectionError: Network error, time-out, server error or invalid JSON.
             WattwerkApiError: The server refused the request.
         """
+        # A queued mutation still executes after the client disconnects. Give it
+        # the same time as the optimization that can be ahead of it.
+        if timeout is None:
+            timeout = REQUEST_TIMEOUT_SECONDS if method == "GET" else RUN_TIMEOUT_SECONDS
         kwargs: dict[str, Any] = {
             "params": params,
             "timeout": aiohttp.ClientTimeout(total=timeout),

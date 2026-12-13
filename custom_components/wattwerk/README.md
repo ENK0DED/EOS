@@ -22,7 +22,23 @@ the root of the repository).
   `http://192.168.1.20:8503`. It can run as a Home Assistant app (add-on), in
   Docker or on another machine.
 
+## Connect the local app
+
+Install and start the [Wattwerk app](../../rust/packaging/README.md). Extract
+`wattwerk-integration-*.tar.gz` into the Home Assistant configuration directory
+so that `custom_components/wattwerk/manifest.json` exists. Restart Core,
+then choose **Settings → Devices & services → Add integration → Wattwerk**.
+Use `http://local-wattwerk:8503` for the local app. Core can reach it without
+a published port. Ingress URLs only work in the signed-in browser.
+
+For upgrades, back up the existing integration folder outside
+`custom_components`, replace the folder with the new one and restart Core.
+The entry and entity IDs are stored separately by Home Assistant.
+
 ## Installation through HACS
+
+These steps require a published version of the repository containing Wattwerk.
+Use the archive above for a local development build.
 
 1. In Home Assistant, open **HACS**.
 2. Open the menu (⋮, top right) and choose **Custom repositories**.

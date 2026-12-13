@@ -55,3 +55,19 @@ for one recording; the price settings are restored even if a recording fails. It
 answers with neutral ones. Check the changed files for anything private before
 you commit them. The thermal plan in `conftest.py` is synthetic, because the
 recorded server has no thermal zone.
+
+## Test against Wattwerk
+
+Set `WATTWERK_TEST_BINARY` to an absolute path to the native executable before
+running pytest. The acceptance test builds an isolated configuration from
+`server_config.json`, starts a temporary server on loopback and runs the
+integration through Home Assistant Core. It exercises all 14 actions including
+measurements, forecasts, optimization, backups, restore and absence reporting.
+It checks an entity after reload, unloads the integration and stops the server.
+It uses the live clock for both processes and only local forecast inputs.
+
+```fish
+set -gx UV_PROJECT_ENVIRONMENT /var/tmp/wattwerk-venv
+env WATTWERK_TEST_BINARY="$PWD/rust/target/release/wattwerk" \
+    "$UV_PROJECT_ENVIRONMENT/bin/python" -m pytest -q tests_wattwerk
+```

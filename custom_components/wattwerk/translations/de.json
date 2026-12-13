@@ -10,7 +10,7 @@
           "verify_ssl": "Zertifikat prüfen"
         },
         "data_description": {
-          "url": "Adresse des Servers, zum Beispiel http://192.168.1.10:8503.",
+          "url": "Für die lokale App verwende http://local-wattwerk:8503. Für andere Server gib die direkte API-Adresse ein. Ingress-Links laufen ab.",
           "verify_ssl": "Nur für einen Server mit selbst ausgestelltem Zertifikat ausschalten."
         }
       },
@@ -22,13 +22,13 @@
           "verify_ssl": "Zertifikat prüfen"
         },
         "data_description": {
-          "url": "Adresse des Servers, zum Beispiel http://192.168.1.10:8503.",
+          "url": "Für die lokale App verwende http://local-wattwerk:8503. Für andere Server gib die direkte API-Adresse ein. Ingress-Links laufen ab.",
           "verify_ssl": "Nur für einen Server mit selbst ausgestelltem Zertifikat ausschalten."
         }
       }
     },
     "error": {
-      "invalid_url": "Gib eine Adresse an, die mit http:// oder https:// beginnt.",
+      "invalid_url": "Gib die direkte HTTP- oder HTTPS-Adresse ohne Zugangsdaten, Abfrage, Fragment oder Ingress-Pfad ein.",
       "cannot_connect": "Der Server ist nicht erreichbar. Prüfe die Adresse und ob der Server läuft.",
       "invalid_server": "Diese Adresse antwortet nicht wie ein Energiemanagement-Server.",
       "unknown": "Unerwarteter Fehler. Details stehen im Protokoll."
