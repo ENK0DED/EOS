@@ -481,7 +481,7 @@ impl Series {
                 "an indexer Series that is not bool".to_owned(),
             ));
         };
-        if !condition.index.equals(&self.index) {
+        if !condition.index.same_labels(&self.index) {
             return Err(Error::NotPorted(
                 "a bool indexer with other labels".to_owned(),
             ));
@@ -514,7 +514,7 @@ impl Series {
         } else {
             labels.clone()
         };
-        let indexer = if self.index.equals(&target) {
+        let indexer = if self.index.same_labels(&target) {
             None
         } else if self.index.is_unique() {
             Some(self.index.indexer(&target))
@@ -601,7 +601,7 @@ impl Series {
     /// (`Series._align_for_op`): equal indexes stay, else both are reindexed to the
     /// outer join of the indexes ([`crate::setops::join_outer`]).
     fn align(&self, other: &Self) -> Result<(Self, Self), Error> {
-        if self.index.equals(&other.index) {
+        if self.index.same_labels(&other.index) {
             return Ok((self.clone(), other.clone()));
         }
         let joined = crate::setops::join_outer(&self.index, &other.index)?;
@@ -621,7 +621,7 @@ impl Series {
     /// [`Error::NotPorted`] for labels of two dtypes where one side repeats a label
     /// (pandas joins them in a common dtype).
     fn left_aligned(&self, aligned: &Self) -> Result<(Column, bool), Error> {
-        if aligned.index.equals(&self.index) {
+        if aligned.index.same_labels(&self.index) {
             return Ok((aligned.values.clone(), false));
         }
         let unique = self.index.is_unique() && aligned.index.is_unique();
@@ -644,7 +644,7 @@ impl Series {
     /// [`Series::reindex`] a `RangeIndex` does not wrap the result). The labels of `self`
     /// are unique or equal to `join` ([`crate::setops::join_outer`] refuses others).
     fn reindex_indexer(&self, join: &Index) -> Self {
-        let values = if self.index.equals(join) {
+        let values = if self.index.same_labels(join) {
             self.values.clone()
         } else {
             self.values.take_or_fill(&self.index.indexer(join), None)
@@ -682,7 +682,7 @@ impl Series {
                     Scalar::None
                 };
                 if op.is_comparison() || op.is_logical() {
-                    if !self.index.equals(&o.index) {
+                    if !self.index.same_labels(&o.index) {
                         if op.is_comparison() {
                             return Err(Error::Value(
                                 "Can only compare identically-labeled Series objects".to_owned(),

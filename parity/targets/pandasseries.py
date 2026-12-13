@@ -258,6 +258,11 @@ def series_drop_duplicates(series: dict[str, Any], keep: Any = "first") -> Any:
     return encode(decode(series).drop_duplicates(keep=keep))
 
 
+def index_equals(index: dict[str, Any], other: dict[str, Any]) -> Any:
+    """Return ``Index.equals(other)``, a Python bool or ``np.bool_`` as pandas gives it."""
+    return decode(index).equals(decode(other))
+
+
 def index_duplicated(index: dict[str, Any], keep: Any = "first") -> Any:
     """Return ``Index.duplicated(keep)`` (an array)."""
     return decode(index).duplicated(keep=keep)
@@ -1584,6 +1589,46 @@ def _record_order() -> list[Case]:
             encode(pd.Index([None, nan, 1, None], dtype=object)),
             keep,
         )
+    cases.append(case)
+
+    case = Case(
+        "pandas/series/index_equals",
+        index_equals,
+        "Index.equals: the labels in order, NaN equal to NaN. array_equivalent compares a "
+        "float64 Index with a numeric one of the same nonzero length by numpy and returns "
+        "np.bool_; every other pair gives a Python bool.",
+    )
+    floats = [nan, -0.0, 0.0, nan, 1.0]
+    pairs: list[tuple[str, pd.Index, pd.Index]] = [
+        ("floats with NaN and zeros, reversed", pd.Index(floats), pd.Index(floats[::-1])),
+        ("floats with NaN, equal", pd.Index([nan, 1.0]), pd.Index([nan, 1.0])),
+        ("zeros of both signs", pd.Index([-0.0]), pd.Index([0.0])),
+        ("floats and ints, equal", pd.Index([1.0, 2.0]), pd.Index([1, 2])),
+        ("ints and floats, equal", pd.Index([1, 2]), pd.Index([1.0, 2.0])),
+        ("floats and a RangeIndex", pd.Index([0.0, 1.0]), pd.RangeIndex(2)),
+        ("a RangeIndex and floats", pd.RangeIndex(2), pd.Index([0.0, 1.0])),
+        ("floats and bools", pd.Index([1.0]), pd.Index([True])),
+        ("bools and floats", pd.Index([True, False]), pd.Index([1.0, 0.0])),
+        ("bools and ints", pd.Index([True, False]), pd.Index([1, 0])),
+        ("ints and bools, 2 and True", pd.Index([2]), pd.Index([True])),
+        ("ints past 2**53 and floats", pd.Index([2**53 + 1]), pd.Index([2.0**53])),
+        ("floats and ints past 2**53", pd.Index([2.0**53]), pd.Index([2**53 + 1])),
+        ("ints and ints past 2**53", pd.Index([2**53 + 1]), pd.Index([2**53])),
+        ("floats with NaN and ints", pd.Index([nan]), pd.Index([1])),
+        ("ints and floats -0.0", pd.Index([0]), pd.Index([-0.0])),
+        ("floats and datetimes", pd.Index([1.0, 2.0]), _times(2)),
+        ("floats and object floats", pd.Index([1.0]), pd.Index([1.0], dtype=object)),
+        ("object floats and floats", pd.Index([1.0], dtype=object), pd.Index([1.0])),
+        ("floats and str", pd.Index([1.0]), pd.Index(["a"])),
+        ("floats of other lengths", pd.Index([1.0]), pd.Index([1.0, 2.0])),
+        ("no floats", pd.Index([], dtype=float), pd.Index([], dtype=float)),
+        ("ints, unequal", pd.Index([1, 2]), pd.Index([1, 3])),
+        ("RangeIndex, equal", pd.RangeIndex(3), pd.RangeIndex(3)),
+        ("str, equal", pd.Index(["a"]), pd.Index(["a"])),
+        ("datetimes, equal", _times(2), _times(2)),
+    ]
+    for label, left, right in pairs:
+        case.call(label, encode(left), encode(right))
     cases.append(case)
 
     case = Case(

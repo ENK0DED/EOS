@@ -468,6 +468,15 @@ fn index_duplicated() -> Result<(), Error> {
 }
 
 #[test]
+fn index_equals() -> Result<(), Error> {
+    replay("pandas/series/index_equals", |call| {
+        let own = index(call.arg("index")?)?;
+        let other = index(call.arg("other")?)?;
+        Ok(Ok(scalar_value(&own.equals(&other))))
+    })
+}
+
+#[test]
 fn series_isin() -> Result<(), Error> {
     replay("pandas/series/series_isin", |call| {
         let s = series(call.arg("series")?)?;

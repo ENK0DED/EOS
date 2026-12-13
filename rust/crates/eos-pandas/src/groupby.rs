@@ -74,7 +74,7 @@ fn resolve(grouper: &Grouper, index: &Index, frame: Option<&DataFrame>) -> Resul
             })
         }
         Grouper::Series(keys) => {
-            let values = if keys.index.equals(index) {
+            let values = if keys.index.same_labels(index) {
                 keys.values.clone()
             } else {
                 keys.reindex(index, false, None, None)?.values

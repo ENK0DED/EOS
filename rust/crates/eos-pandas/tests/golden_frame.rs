@@ -5,7 +5,7 @@ mod common;
 
 use common::{flag, frame, frame_value, of_series, replay, scalar, series};
 use eos_pandas::frame::{RowReduction, concat_axis1};
-use eos_pandas::{Dtype, Error as PandasError, Series};
+use eos_pandas::{Dtype, Error as PandasError, Scalar, Series};
 use eos_parity::{Case, Error, Report};
 
 #[test]
@@ -100,7 +100,14 @@ fn concat() -> Result<(), Error> {
         let datetimes = objs
             .iter()
             .all(|s| matches!(s.index.dtype(), Dtype::Datetime64(_)));
-        if datetimes && objs.iter().any(|s| !s.index.equals(&objs[0].index)) {
+        if datetimes
+            && objs.iter().any(|s| {
+                !matches!(
+                    s.index.equals(&objs[0].index),
+                    Scalar::Bool(true) | Scalar::NpBool(true)
+                )
+            })
+        {
             assert!(
                 matches!(outcome, Err(PandasError::NotPorted(_))),
                 "{}: the port refuses DatetimeIndex that differ",

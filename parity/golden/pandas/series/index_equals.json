@@ -1,0 +1,530 @@
+{
+ "format": "eos-golden/3",
+ "case": "pandas/series/index_equals",
+ "function": "parity.targets.pandasseries:index_equals",
+ "description": "Index.equals: the labels in order, NaN equal to NaN. array_equivalent compares a float64 Index with a numeric one of the same nonzero length by numpy and returns np.bool_; every other pair gives a Python bool.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA+H8AAAAAAADwPw=="}},
+  "s1": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAQA=="}},
+  "s2": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAACAAAAAAAAAA=="}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAADwPw=="}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AADTT88moRgAKAHcoCehGA=="}}
+ },
+ "calls": [
+  {
+   "label": "floats with NaN and zeros, reversed",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA+H8AAAAAAAAAgAAAAAAAAAAAAAAAAAAA+H8AAAAAAADwPw=="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [5], "b64": "AAAAAAAA8D8AAAAAAAD4fwAAAAAAAAAAAAAAAAAAAIAAAAAAAAD4fw=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "floats with NaN, equal",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s0"}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "zeros of both signs",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "floats and ints, equal",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "ints and floats, equal",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "floats and a RangeIndex",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "a RangeIndex and floats",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 2,
+     "step": 1
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s3"}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "floats and bools",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "bools and floats",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAAAAAA=="}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "bools and ints",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [2], "b64": "AQA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAAAAAAAAAAAAA=="}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "ints and bools, 2 and True",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AgAAAAAAAAA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "bool",
+     "values": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "ints past 2**53 and floats",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAIAA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAQEM="}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "floats and ints past 2**53",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAQEM="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAIAA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AQ=="}, "repr": "True"}
+  },
+  {
+   "label": "ints and ints past 2**53",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAIAA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAIAA="}}
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "floats with NaN and ints",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AQAAAAAAAAA="}}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "ints and floats -0.0",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAAA="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAIA="}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "floats and datetimes",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    },
+    "other": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    }
+   },
+   "result": {"$np": {"dtype": "|b1", "b64": "AA=="}, "repr": "False"}
+  },
+  {
+   "label": "floats and object floats",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "object floats and floats",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "object",
+     "values": [
+      {"$f64": "3ff0000000000000", "repr": "1.0"}
+     ]
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "floats and str",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a"]
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "floats of other lengths",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$shared": "s1"}
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "no floats",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "float64",
+     "values": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "ints, unequal",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$shared": "s2"}
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "int64",
+     "values": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AQAAAAAAAAADAAAAAAAAAA=="}}
+    }
+   },
+   "result": false
+  },
+  {
+   "label": "RangeIndex, equal",
+   "args": {
+    "index": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    },
+    "other": {
+     "class": "RangeIndex",
+     "name": null,
+     "start": 0,
+     "stop": 3,
+     "step": 1
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "str, equal",
+   "args": {
+    "index": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a"]
+    },
+    "other": {
+     "class": "Index",
+     "name": null,
+     "dtype": "str",
+     "values": ["a"]
+    }
+   },
+   "result": true
+  },
+  {
+   "label": "datetimes, equal",
+   "args": {
+    "index": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    },
+    "other": {
+     "class": "DatetimeIndex",
+     "name": null,
+     "freq": null,
+     "dtype": "datetime64[ns]",
+     "values": {"$shared": "s4"}
+    }
+   },
+   "result": true
+  }
+ ]
+}

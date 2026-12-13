@@ -446,8 +446,30 @@ impl Index {
 
     /// Returns `Index.equals`: the same labels in the same order, NaN equal to NaN;
     /// names and the class do not count.
+    ///
+    /// The kind is pandas's: `np.bool_` ([`Scalar::NpBool`]) where `array_equivalent`
+    /// compares a float64 Index with a numeric one of the same nonzero length
+    /// (`((left == right) | (isna(left) & isna(right))).all()`), a Python bool
+    /// ([`Scalar::Bool`]) otherwise: for the same object, other lengths, no labels, an
+    /// Index that is not float64, and an object or `str` Index on either side.
     #[must_use]
-    pub fn equals(&self, other: &Self) -> bool {
+    pub fn equals(&self, other: &Self) -> Scalar {
+        let equal = self.same_labels(other);
+        let numpy = !self.is_(other)
+            && self.len() == other.len()
+            && !self.is_empty()
+            && self.dtype() == Dtype::Float64
+            && !matches!(other.dtype(), Dtype::Object | Dtype::Str);
+        if numpy {
+            Scalar::NpBool(equal)
+        } else {
+            Scalar::Bool(equal)
+        }
+    }
+
+    /// Returns whether `Index.equals` is true.
+    #[must_use]
+    pub(crate) fn same_labels(&self, other: &Self) -> bool {
         if self.len() != other.len() {
             return false;
         }
@@ -458,6 +480,11 @@ impl Index {
             && b.dtype() != Dtype::Object
         {
             return false;
+        }
+        if a.dtype() != b.dtype() && a.dtype().is_numeric() && b.dtype().is_numeric() {
+            // numpy's `==` of two dtypes: float64 if either is, else int64 (bools as 0
+            // and 1); NaN only meets NaN of two float columns, which have one dtype.
+            return (0..a.len()).all(|i| numeric_eq(&a, &b, i));
         }
         (0..a.len()).all(|i| same_label(&a, i, &b, i))
     }
@@ -539,6 +566,32 @@ fn sequence_to_range(values: &[i64]) -> Option<(i64, i64, i64)> {
     }
 }
 
+/// Returns numpy's `a[i] == b[i]` of two numeric columns of different dtypes: as float64
+/// if either is float64, else as int64.
+#[allow(clippy::cast_precision_loss)]
+fn numeric_eq(a: &Column, b: &Column, i: usize) -> bool {
+    fn float(column: &Column, i: usize) -> Option<f64> {
+        match column {
+            Column::Float64(v) => v.get(i).copied(),
+            Column::Int64(v) => v.get(i).map(|&x| x as f64),
+            Column::Bool(v) => v.get(i).map(|&x| f64::from(u8::from(x))),
+            _ => None,
+        }
+    }
+    fn int(column: &Column, i: usize) -> Option<i64> {
+        match column {
+            Column::Int64(v) => v.get(i).copied(),
+            Column::Bool(v) => v.get(i).map(|&x| i64::from(x)),
+            _ => None,
+        }
+    }
+    if matches!(a, Column::Float64(_)) || matches!(b, Column::Float64(_)) {
+        matches!((float(a, i), float(b, i)), (Some(x), Some(y)) if x == y)
+    } else {
+        matches!((int(a, i), int(b, i)), (Some(x), Some(y)) if x == y)
+    }
+}
+
 /// Returns whether two labels are the same for a hash table: equal values, NaN equal to
 /// NaN, numbers equal across int and float.
 #[must_use]
@@ -617,4 +670,20 @@ pub fn slice_indices(
         (adjust(start, last, -1, last), adjust(stop, -1, -1, last))
     };
     Ok((start, stop, step))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// `Index.equals` returns `True` for the same object before it compares
+    /// (`self.is_(other)`), a Python bool also for a float64 Index; another float64
+    /// Index of the same labels gives `np.True_` (pandas 3.1.1).
+    #[test]
+    fn equals_of_the_same_object_is_a_python_bool() {
+        let floats = Index::new(Column::Float64(vec![f64::NAN, 1.0]), Scalar::None);
+        let copy = Index::new(Column::Float64(vec![f64::NAN, 1.0]), Scalar::None);
+        assert_eq!(floats.equals(&floats), Scalar::Bool(true));
+        assert_eq!(floats.equals(&copy), Scalar::NpBool(true));
+    }
 }

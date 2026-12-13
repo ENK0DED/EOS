@@ -2777,6 +2777,15 @@ the end; `Column::is_na` and `label_eq` of such a position are `false`.
   one block (`frame[[...]]`) gives a view with a step (`[-14, 1]` for two of seven
   columns reversed) or a copy; these come in through `from_blocks`. `isna`/`notna` keep
   the blocks, each a new array in the order of its memory.
+- **Index.equals** (`Index::equals`, a `Scalar`): `array_equivalent` without
+  `dtype_equal` compares a float64 Index with a numeric one (int64, float64, bool, a
+  RangeIndex, datetimes) of the same nonzero length by numpy's `==` and returns
+  `np.bool_` (`Scalar::NpBool`); the same object, other lengths, no labels, any other
+  dtype on the left and an object or `str` Index give a Python bool. Two numeric
+  dtypes compare as numpy does: as float64 if either is (`2**53 + 1` equals `2.0**53`,
+  `True` equals `1.0`), else as int64. `index_equals` ("floats with NaN and zeros,
+  reversed", "ints past 2**53 and floats", "floats and bools"); unit test
+  `equals_of_the_same_object_is_a_python_bool`.
 - **Series.sort_values**: an order of every position returns the Series as it is, the
   same index object (`Index::is_`, which `concat` reads) and a `RangeIndex` with its
   own stop; another order takes `index[indexer]`, a new index without `freq`

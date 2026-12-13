@@ -169,7 +169,7 @@ pub fn union(own: &Index, other: &Index, sort: Sort) -> Result<Index, Error> {
             "a union of indexes of different dtypes".to_owned(),
         ));
     }
-    let shortcut = if other.is_empty() || own.equals(other) {
+    let shortcut = if other.is_empty() || own.same_labels(other) {
         Some(reconciled(own, other))
     } else if own.is_empty() {
         Some(reconciled(other, own))
@@ -300,7 +300,7 @@ fn range_union(own: Range, other: Range, sort: Sort) -> Result<Option<Index>, Er
 ///
 /// [`Error::NotPorted`] for different dtypes and `DatetimeIndex` that differ.
 pub fn intersection(own: &Index, other: &Index) -> Result<Index, Error> {
-    if own.equals(other) {
+    if own.same_labels(other) {
         let mut result = reconciled(own, other);
         if !own.is_unique() {
             result = unique(&result);
@@ -460,7 +460,7 @@ pub(crate) fn join_outer(own: &Index, other: &Index) -> Result<Index, Error> {
     let increasing = own.is_monotonic_increasing() && other.is_monotonic_increasing();
     if increasing && (own.is_unique() || other.is_unique()) {
         if can_use_libjoin(own) && can_use_libjoin(other) {
-            if own.equals(other) {
+            if own.same_labels(other) {
                 return Ok(own.clone());
             }
             refuse_datetimes(own, other)?;
@@ -470,9 +470,9 @@ pub(crate) fn join_outer(own: &Index, other: &Index) -> Result<Index, Error> {
             // `_outer_indexer` and `_wrap_join_result`: `self` or `other` where it holds
             // all labels, else the merged labels; the names of `self`.
             let merged = union(own, other, Sort::IfPossible)?;
-            let mut result = if merged.equals(own) {
+            let mut result = if merged.same_labels(own) {
                 own.clone()
-            } else if merged.equals(other) {
+            } else if merged.same_labels(other) {
                 other.clone()
             } else {
                 merged
@@ -490,14 +490,14 @@ pub(crate) fn join_outer(own: &Index, other: &Index) -> Result<Index, Error> {
                 Labels::Values(_) => None,
             };
             if let Some(range) = as_range {
-                if own.equals(&range) {
+                if own.same_labels(&range) {
                     return Ok(own.clone());
                 }
                 return union(own, &range, Sort::IfPossible);
             }
         }
     }
-    if own.equals(other) && (own.is_unique() || other.is_unique()) && increasing {
+    if own.same_labels(other) && (own.is_unique() || other.is_unique()) && increasing {
         return Ok(own.clone());
     }
     if !own.is_unique() || !other.is_unique() {
@@ -566,7 +566,7 @@ pub(crate) fn combined_index(indexes: &[&Index], inner: bool) -> Result<Index, E
             .iter()
             .filter(|i| i.class_name() == "DatetimeIndex")
             .count();
-        if datetimes == indexes.len() && !rest.iter().all(|i| i.equals(first)) {
+        if datetimes == indexes.len() && !rest.iter().all(|i| i.same_labels(first)) {
             return Err(Error::NotPorted(
                 "a concat of DatetimeIndex that differ (sorted union, freq)".to_owned(),
             ));
@@ -587,7 +587,7 @@ pub(crate) fn combined_index(indexes: &[&Index], inner: bool) -> Result<Index, E
         }
         return Ok(index);
     }
-    let mut index = if rest.iter().all(|i| i.equals(first)) {
+    let mut index = if rest.iter().all(|i| i.same_labels(first)) {
         first.clone()
     } else {
         if rest.iter().any(|i| i.dtype() != first.dtype()) {
