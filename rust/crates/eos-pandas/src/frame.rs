@@ -841,3 +841,34 @@ pub fn concat_axis1(series: &[&Series], inner: bool) -> Result<DataFrame, Error>
 fn flat_at(data: &[f64], r: usize, columns: usize, c: usize) -> Option<&f64> {
     data.get(r.checked_mul(columns)?.checked_add(c)?)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The strides `blocks()` gives, unnormalized (the golden replay writes those of an
+    /// axis of length 1 as 0). pandas 3.1.1:
+    /// `pd.DataFrame({"x": [2, 1, 1]}).sort_values("x")._mgr.blocks[0].values.strides`
+    /// is `(8, 8)` (numpy marks a one-column block Fortran order, so `take` keeps it),
+    /// before the sort `(24, 8)`; with a float column `y` beside it both blocks have
+    /// `(8, 8)`.
+    #[test]
+    fn sort_values_keeps_a_one_column_block_in_fortran_order() {
+        let frame = Index::range(0, 3, 1, Scalar::None).and_then(|index| {
+            DataFrame::new(
+                index,
+                Index::new(Column::Str(vec![Some("x".to_owned())]), Scalar::None),
+                vec![Column::Int64(vec![2, 1, 1])],
+            )
+        });
+        assert!(frame.is_ok(), "{frame:?}");
+        let Ok(frame) = frame else { return };
+        let strides: Vec<[isize; 2]> = frame.blocks().iter().map(|b| b.strides).collect();
+        assert_eq!(strides, [[3, 1]]);
+        let sorted = frame.sort_values(&Scalar::Str("x".to_owned()), true);
+        assert!(sorted.is_ok(), "{sorted:?}");
+        let Ok(sorted) = sorted else { return };
+        let strides: Vec<[isize; 2]> = sorted.blocks().iter().map(|b| b.strides).collect();
+        assert_eq!(strides, [[1, 1]]);
+    }
+}
