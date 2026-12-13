@@ -57,15 +57,42 @@ fn policy(cache: &DataCache) -> Option<Json> {
 
 fn archive(cache: &DataCache) -> Option<Value> {
     let bytes = cache.archive()?;
-    // Check bounded depth before building the Python-style value.
+    // Dict in the calibration API uses linear key lookup. Check the shape
+    // of our files before building Python-style values from disk.
     let doc: Json = serde_json::from_slice(&bytes).ok()?;
-    if doc["schema_version"] != calibration::SCHEMA_VERSION
+    if doc.as_object()?.len() != 3
+        || doc["schema_version"] != calibration::SCHEMA_VERSION
         || doc["basis_version"] != BASIS_VERSION
         || doc["entries"].as_object()?.len() > 366
     {
         return None;
     }
-    pyjson::loads(std::str::from_utf8(&bytes).ok()?).ok()
+    for (day, entry) in doc["entries"].as_object()? {
+        let d = Day::parse(day).ok()?;
+        let hours = entry["hours_utc"].as_array()?;
+        if !(95..=97).contains(&hours.len())
+            || !hours.iter().all(Json::is_string)
+            || entry.as_object()?.len() != 6
+            || entry["model_day"] != day.as_str()
+            || ["model_month", "issued_at", "origin"]
+                .iter()
+                .any(|key| entry[*key].as_str().is_none_or(|s| s.len() > 64))
+            || !hours.iter().filter_map(Json::as_str).eq(TARGET_DAYS
+                .into_iter()
+                .flat_map(|n| target_hours_of(d, n))
+                .map(iso_utc))
+            || entry["raw_quantiles"].as_object()?.len() != calibration::LEVELS.len()
+        {
+            return None;
+        }
+        for level in calibration::LEVELS {
+            let row = entry["raw_quantiles"][level].as_array()?;
+            if row.len() != hours.len() || !row.iter().all(Json::is_number) {
+                return None;
+            }
+        }
+    }
+    pyjson::loads(&doc.to_string()).ok()
 }
 
 fn json_text(v: &Value) -> Result<String> {
@@ -124,8 +151,13 @@ impl Calibration {
                 && let Some(Value::Dict(entries)) = raw.get_mut(&Value::from("entries"))
             {
                 let mut retained = Dict::new();
+                // Bound future entries too if an old issue is requested repeatedly.
+                let latest = fc.day.plus_days(150).iso();
                 for (key, value) in std::mem::take(entries).into_pairs() {
-                    if key.as_str_like().is_some_and(|s| s >= cutoff.as_str()) {
+                    if key
+                        .as_str_like()
+                        .is_some_and(|s| s >= cutoff.as_str() && s <= latest.as_str())
+                    {
                         retained.insert(key, value)
                     }
                 }
@@ -397,6 +429,12 @@ impl ResidualLoadEngine {
     /// At most one refresh at a time, with thirty minutes of backoff on failure.
     pub fn kick(&mut self, today: Day) {
         self.poll();
+        self.start_refresh(today);
+    }
+
+    // Only poll between forecasts. The visible history and its cache key
+    // must describe the same snapshot throughout one prediction.
+    fn start_refresh(&mut self, today: Day) {
         if self.worker.is_some() || now() < self.backoff_until {
             return;
         }
@@ -437,18 +475,27 @@ impl ResidualLoadEngine {
     ) -> Result<(Option<ForecastOutcome>, String)> {
         self.poll();
         let Some(inputs) = self.inputs(Some(known))? else {
-            self.kick(today);
+            self.start_refresh(today);
             return Ok((None, "Data cache is being populated".into()));
         };
         if self.history.weather_at == 0
             || now().saturating_sub(self.history.weather_at) > WEATHER_REFRESH
         {
-            self.kick(today)
+            self.start_refresh(today)
         }
         let mut month = month_start(day);
+        let prev = month_start(month.plus_days(-1));
+        self.stage
+            .models
+            .retain(|(m, _, _), _| *m == month || *m == prev);
+        let first = week_start(day.plus_days(-WINDOW_DAYS - 7));
+        let last = week_start(day);
+        self.curve.curves.retain(|w, _| (first..=last).contains(w));
+        self.curve
+            .thresholds
+            .retain(|w, _| (first..=last).contains(w));
         if !self.cache.load_month(&mut self.stage, month) {
-            self.kick(today);
-            let prev = month_start(month.plus_days(-1));
+            self.start_refresh(today);
             if !self.cache.load_month(&mut self.stage, prev) {
                 return Ok((
                     None,
@@ -471,7 +518,7 @@ impl ResidualLoadEngine {
                         .count()
                 });
             if count < 20 {
-                self.kick(today);
+                self.start_refresh(today);
                 return Ok((
                     None,
                     format!("Weather forecast for day D+{n} is missing from the cache"),
@@ -524,7 +571,7 @@ impl ResidualLoadEngine {
             Ok(_) => out.uncertainty_reason = Some("Scenarios contain missing values".into()),
             Err(e) if e.class == "ValueError" => {
                 out.uncertainty_reason = Some(e.message);
-                self.kick(today)
+                self.start_refresh(today)
             }
             Err(e) => return Err(e),
         }
@@ -547,10 +594,6 @@ impl ResidualLoadEngine {
         {
             self.cached = Some((key, out.clone()));
         }
-        self.stage
-            .drop_months_before(month_start(month.plus_days(-1)));
-        self.curve
-            .drop_weeks_before(week_start(day.plus_days(-WINDOW_DAYS - 7)));
         Ok((Some(out), "ok".into()))
     }
 }

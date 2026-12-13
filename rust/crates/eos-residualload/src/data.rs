@@ -106,6 +106,13 @@ pub fn parse_smard(bytes: &[u8]) -> Result<Vec<(Ns, f64)>> {
     if rows.len() > 4096 {
         return Err(limit());
     }
+    if !rows.is_empty()
+        && !rows
+            .iter()
+            .any(|r| r.as_array().is_some_and(|a| a.len() == 2))
+    {
+        return Err(Error::value("invalid SMARD row width"));
+    }
     let mut result = Vec::new();
     for row in rows {
         let fields = row
@@ -118,6 +125,9 @@ pub fn parse_smard(bytes: &[u8]) -> Result<Vec<(Ns, f64)>> {
             None | Some(Value::Null) => NAT,
             Some(v) => {
                 let ms = number(v)?;
+                if !ms.is_finite() {
+                    return Err(Error::value("invalid SMARD timestamp"));
+                }
                 let t = (ms.trunc() as i64)
                     .checked_mul(1_000_000)
                     .and_then(|n| n.checked_add((ms.fract() * 1e6).round_ties_even() as i64))

@@ -16,7 +16,7 @@ eos-data.workspace = true
 eos-pricefeed.workspace = true
 sha2.workspace = true
 serde_json = { workspace = true, features = ["float_roundtrip"] }
-# `json.loads` and `json.dumps` of CPython for the answers of SMARD and Open-Meteo.
+# Round-trip the Python-style archive values used by eos-elecprice.
 eos-coremodel.workspace = true
 # The calibration of the raw quantiles (`elecpricecalibration.py`), ported there.
 eos-elecprice.workspace = true
