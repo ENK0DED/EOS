@@ -168,6 +168,63 @@ impl HomeAssistantRuntime for NoHomeAssistant {
     }
 }
 
+/// The Home Assistant runtime of a scenario of the case
+/// `providersettings/initialized_homeassistant`, as the real adapter answers it offline
+/// (`parity/targets/providersettings.py:_initialized_outcome`): the stand-in entity
+/// states without the `sensor.eos_` ones, sorted; `sensor.eos_` and each solution column,
+/// sorted; `sensor.eos_` and each plan resource, sorted; or the `TypeError` of a provider
+/// that is no `HomeAssistantAdapter`.
+pub struct ScenarioHomeAssistant {
+    scenario: String,
+}
+
+impl ScenarioHomeAssistant {
+    /// The answers of `scenario` (`offline`, `runtime`, `wrong provider`).
+    pub fn new(scenario: &str) -> Self {
+        Self {
+            scenario: scenario.to_owned(),
+        }
+    }
+
+    fn answer(&self, runtime: &[&str]) -> Result<Vec<String>, PyErrorValue> {
+        match self.scenario.as_str() {
+            "offline" => Ok(Vec::new()),
+            "runtime" => Ok(runtime.iter().map(|id| (*id).to_owned()).collect()),
+            "wrong provider" => Err(PyErrorValue {
+                class: "TypeError".to_owned(),
+                message: "HomeAssistant provider must be a HomeAssistantAdapter".to_owned(),
+            }),
+            other => panic!("no scenario {other}"),
+        }
+    }
+}
+
+impl HomeAssistantRuntime for ScenarioHomeAssistant {
+    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        self.answer(&["a.b", "sensor.pv"])
+    }
+
+    fn eos_solution_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        self.answer(&["sensor.eos_test_a", "sensor.eos_test_b"])
+    }
+
+    fn eos_device_instruction_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        self.answer(&["sensor.eos_abc", "sensor.eos_battery1"])
+    }
+}
+
+/// `record_attribute` once `get_config` and `get_ems` are initialized: a name whose class
+/// property raised before (`config`, `ems`, `ems_start_datetime`: "... access before
+/// init.") is an attribute, every other name answers as [`RecordedAttributes`]. Checked
+/// against the case `providersettings/initialized_record_attributes`.
+pub struct InitializedAttributes;
+
+impl RecordAttributes for InitializedAttributes {
+    fn record_attribute(&self, key: &str) -> Result<bool, PyErrorValue> {
+        recorded_attributes().record_attribute(key).or(Ok(true))
+    }
+}
+
 /// The record stand-in, loaded once.
 fn recorded_attributes() -> &'static Arc<RecordedAttributes> {
     static ATTRIBUTES: OnceLock<Arc<RecordedAttributes>> = OnceLock::new();
@@ -848,6 +905,83 @@ pub fn replay_computed(name: &str) -> Result<(), Error> {
             continue;
         }
         let Value::Model(instance) = validated(class, data, "python").expect("valid data") else {
+            panic!("not a model");
+        };
+        let entries: Vec<(String, Golden)> = class
+            .computed
+            .iter()
+            .map(|field| {
+                let value = (field.func)(&instance).map(|value| encode(&value));
+                (field.name.clone(), common::attempt_py(value))
+            })
+            .collect();
+        report.add(call.compare_result(Golden::map(entries)));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `initialized("record attributes")`: per key, `record_attribute` and the
+/// validation of a channel of that key against [`InitializedAttributes`].
+pub fn replay_initialized_record_attributes(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    let classes = classes();
+    let model = |name: &str| classes.model(name).expect("a model class");
+    let attributes: Arc<dyn RecordAttributes> = Arc::new(InitializedAttributes);
+    let settings = eos_providersettings::measurement::measurement::measurement_common_settings(
+        model("MeasurementChannelSettings"),
+        model("HouseholdSettings"),
+        &attributes,
+    );
+    for call in &Case::load(name)?.calls {
+        let recorded = call.result().expect("a result").as_map()?;
+        for key in recorded.keys() {
+            let answer = attributes.record_attribute(key).map(Golden::Bool);
+            let mut channels = Dict::new();
+            let mut meter = Dict::new();
+            meter.insert(Value::from("quantity"), Value::from("cumulative_energy"));
+            meter.insert(Value::from("unit"), Value::from("kWh"));
+            let meter = Value::Dict(meter);
+            channels.insert(Value::from(key.as_str()), meter);
+            let mut data = Dict::new();
+            data.insert(Value::from("channels"), Value::Dict(channels));
+            let channel = match model::model_validate(&settings, &Value::Dict(data), None) {
+                Ok(instance) => Golden::map([("ok", instance_outcome(&instance, registry()))]),
+                Err(ModelError::Validation(error)) => {
+                    Golden::map([("error", error_outcome(&error))])
+                }
+                Err(ModelError::Raised(error)) => Golden::map([(
+                    "raised",
+                    Golden::List(vec![Golden::Str(error.class), Golden::Str(error.message)]),
+                )]),
+            };
+            report.add(call.compare_result_entry(
+                key,
+                Golden::map([
+                    ("record_attribute", common::attempt_py(answer)),
+                    ("channel", channel),
+                ]),
+            ));
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `initialized(scenario)` of the Home Assistant settings: the computed fields of
+/// a class built with [`ScenarioHomeAssistant`] of the scenario.
+pub fn replay_initialized_homeassistant(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let runtime: Arc<dyn HomeAssistantRuntime> =
+            Arc::new(ScenarioHomeAssistant::new(str_arg(call, "scenario")?));
+        let class =
+            eos_providersettings::adapter::homeassistant::home_assistant_adapter_common_settings(
+                &runtime,
+            );
+        let Value::Model(instance) =
+            model::model_validate(&class, &Value::Dict(Dict::new()), None).expect("a default")
+        else {
             panic!("not a model");
         };
         let entries: Vec<(String, Golden)> = class

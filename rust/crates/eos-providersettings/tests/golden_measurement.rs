@@ -36,3 +36,8 @@ fn declarations_of_measurement_settings_match_the_field_descriptions() -> Result
 fn record_attributes_of_the_stand_in_match_data_record() -> Result<(), Error> {
     support::replay_record_attribute("providersettings/record_attribute")
 }
+
+#[test]
+fn record_attributes_once_config_and_ems_are_initialized() -> Result<(), Error> {
+    support::replay_initialized_record_attributes("providersettings/initialized_record_attributes")
+}

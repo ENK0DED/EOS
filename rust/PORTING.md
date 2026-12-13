@@ -9544,7 +9544,16 @@ keyword the plain method does not take (`include_computed_fields`, `mode` of
 | `AdapterProviderIds::adapter_provider_ids(&self) -> Vec<String>` | `[p.provider_id() for p in adapter_providers()]` of `adapter/adapter.py` (`["HomeAssistant", "NodeRED"]`) | `WAITING (eos-adapter)` |
 | `HomeAssistantRuntime::{homeassistant_entity_ids, eos_solution_entity_ids, eos_device_instruction_entity_ids}(&self) -> Result<Vec<String>, PyErrorValue>` | the three computed fields of `HomeAssistantAdapterCommonSettings` in whole: `[]` in documentation mode and where `get_adapter()` or the adapter call raises, `TypeError` for a provider that is no `HomeAssistantAdapter` | `WAITING (eos-adapter)` |
 
-`Classes::new` takes them together as `Seams`.
+`Classes::new` takes them together as `Seams`. The stand-ins of the tests answer as the
+recording: the case `initialized_homeassistant` records the three Home Assistant computed
+fields against the real adapter with the configuration, energy management and adapter
+initialized in a child process (temporary `HOME`, no settings source, the resolver
+stand-in, `requests.get` and the solution and plan replaced): no runtime state (`[]`
+three times), a runtime state (entity states without `sensor.eos_` ones, sorted;
+`sensor.eos_` and each solution column; `sensor.eos_` and each plan resource; three
+different lists), and a provider `HomeAssistant` that is no `HomeAssistantAdapter` (the
+`TypeError` from each field); `ScenarioHomeAssistant` answers each, so a field wired to
+another callback fails `home_assistant_computed_fields_per_runtime_state`.
 
 **Rules that are not obvious from the source**, each with the case that fails without it
 (a deliberate change of the port and the test that then failed):

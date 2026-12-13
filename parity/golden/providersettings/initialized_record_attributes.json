@@ -1,0 +1,321 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/initialized_record_attributes",
+ "function": "parity.targets.providersettings:initialized",
+ "description": "record_attribute of keys whose answer depends on the singletons, and the validation of a channel of that key, once get_config and get_ems are initialized: config and ems are attributes then (a value_error), not a RuntimeError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "record attributes",
+   "args": {
+    "scenario": "record attributes"
+   },
+   "result": {
+    "config": {
+     "record_attribute": {
+      "ok": true
+     },
+     "channel": {
+      "error": {
+       "title": "MeasurementCommonSettings",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple"],
+         "msg": "Value error, Invalid or reserved measurement channel key: 'config'",
+         "input": {
+          "channels": {
+           "config": {
+            "quantity": "cumulative_energy",
+            "unit": "kWh"
+           }
+          }
+         },
+         "ctx": {
+          "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: 'config'"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: 'config' [type=value_error, input_value={'channels': {'config': {...nergy', 'unit': 'kWh'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: 'config'\",\"input\":{\"channels\":{\"config\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\"}}},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: 'config'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+       }
+      }
+     }
+    },
+    "ems": {
+     "record_attribute": {
+      "ok": true
+     },
+     "channel": {
+      "error": {
+       "title": "MeasurementCommonSettings",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple"],
+         "msg": "Value error, Invalid or reserved measurement channel key: 'ems'",
+         "input": {
+          "channels": {
+           "ems": {
+            "quantity": "cumulative_energy",
+            "unit": "kWh"
+           }
+          }
+         },
+         "ctx": {
+          "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: 'ems'"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: 'ems' [type=value_error, input_value={'channels': {'ems': {'qu...nergy', 'unit': 'kWh'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: 'ems'\",\"input\":{\"channels\":{\"ems\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\"}}},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: 'ems'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+       }
+      }
+     }
+    },
+    "ems_start_datetime": {
+     "record_attribute": {
+      "ok": true
+     },
+     "channel": {
+      "error": {
+       "title": "MeasurementCommonSettings",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple"],
+         "msg": "Value error, Invalid or reserved measurement channel key: 'ems_start_datetime'",
+         "input": {
+          "channels": {
+           "ems_start_datetime": {
+            "quantity": "cumulative_energy",
+            "unit": "kWh"
+           }
+          }
+         },
+         "ctx": {
+          "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: 'ems_start_datetime'"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: 'ems_start_datetime' [type=value_error, input_value={'channels': {'ems_start_...nergy', 'unit': 'kWh'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: 'ems_start_datetime'\",\"input\":{\"channels\":{\"ems_start_datetime\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\"}}},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: 'ems_start_datetime'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+       }
+      }
+     }
+    },
+    "date_time": {
+     "record_attribute": {
+      "ok": true
+     },
+     "channel": {
+      "error": {
+       "title": "MeasurementCommonSettings",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple"],
+         "msg": "Value error, Invalid or reserved measurement channel key: 'date_time'",
+         "input": {
+          "channels": {
+           "date_time": {
+            "quantity": "cumulative_energy",
+            "unit": "kWh"
+           }
+          }
+         },
+         "ctx": {
+          "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: 'date_time'"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: 'date_time' [type=value_error, input_value={'channels': {'date_time'...nergy', 'unit': 'kWh'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: 'date_time'\",\"input\":{\"channels\":{\"date_time\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\"}}},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: 'date_time'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+       }
+      }
+     }
+    },
+    "pv": {
+     "record_attribute": {
+      "ok": false
+     },
+     "channel": {
+      "ok": {
+       "repr": {
+        "ok": "MeasurementCommonSettings(historic_hours=17520, channels={'pv': MeasurementChannelSettings(quantity='cumulative_energy', unit='kWh', integration_method=None, max_gap_seconds=None, interval_seconds=None, timestamp_reference=None)}, household=None, energy_context_seconds=86400, load_emr_keys=None, grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['pv'])"
+       },
+       "fields_set": ["channels"],
+       "value": [
+        "model",
+        "MeasurementCommonSettings",
+        {
+         "historic_hours": 17520,
+         "channels": {
+          "pv": [
+           "model",
+           "MeasurementChannelSettings",
+           {
+            "quantity": "cumulative_energy",
+            "unit": "kWh",
+            "integration_method": null,
+            "max_gap_seconds": null,
+            "interval_seconds": null,
+            "timestamp_reference": null
+           },
+           ["quantity", "unit"],
+           null
+          ]
+         },
+         "household": null,
+         "energy_context_seconds": 86400,
+         "load_emr_keys": null,
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800
+        },
+        ["channels"],
+        null
+       ],
+       "dump": {
+        "ok": {
+         "historic_hours": 17520,
+         "channels": {
+          "pv": {
+           "quantity": "cumulative_energy",
+           "unit": "kWh",
+           "integration_method": null,
+           "max_gap_seconds": null,
+           "interval_seconds": null,
+           "timestamp_reference": null
+          }
+         },
+         "household": null,
+         "energy_context_seconds": 86400,
+         "load_emr_keys": null,
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800,
+         "keys": ["list", "pv"]
+        }
+       },
+       "dump_json_mode": {
+        "ok": {
+         "historic_hours": 17520,
+         "channels": {
+          "pv": {
+           "quantity": "cumulative_energy",
+           "unit": "kWh",
+           "integration_method": null,
+           "max_gap_seconds": null,
+           "interval_seconds": null,
+           "timestamp_reference": null
+          }
+         },
+         "household": null,
+         "energy_context_seconds": 86400,
+         "load_emr_keys": null,
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800,
+         "keys": ["list", "pv"]
+        }
+       },
+       "dump_json": {
+        "ok": "{\"historic_hours\":17520,\"channels\":{\"pv\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"pv\"]}"
+       }
+      }
+     }
+    },
+    "keys": {
+     "record_attribute": {
+      "ok": true
+     },
+     "channel": {
+      "error": {
+       "title": "MeasurementCommonSettings",
+       "count": 1,
+       "errors": [
+        "list",
+        {
+         "type": "value_error",
+         "loc": ["tuple"],
+         "msg": "Value error, Invalid or reserved measurement channel key: 'keys'",
+         "input": {
+          "channels": {
+           "keys": {
+            "quantity": "cumulative_energy",
+            "unit": "kWh"
+           }
+          }
+         },
+         "ctx": {
+          "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: 'keys'"]
+         },
+         "url": "https://errors.pydantic.dev/2.14/v/value_error"
+        }
+       ],
+       "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: 'keys' [type=value_error, input_value={'channels': {'keys': {'q...nergy', 'unit': 'kWh'}}}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+       "json": {
+        "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: 'keys'\",\"input\":{\"channels\":{\"keys\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\"}}},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: 'keys'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+       }
+      }
+     }
+    }
+   }
+  }
+ ]
+}

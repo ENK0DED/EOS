@@ -24,11 +24,17 @@ import enum
 import inspect
 import json
 import math
+import os
 import socket
+import subprocess
+import sys
+import tempfile
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
+from unittest.mock import patch
 
 from pydantic import BaseModel, ValidationError
 
@@ -395,6 +401,94 @@ def _offline() -> Iterator[None]:
         yield
     finally:
         server.socket, homeassistant.TOKEN = saved_socket, saved_token
+
+
+# The keys `record_attribute` answers otherwise once the configuration and the energy
+# management are initialized: `config` and `ems` raise before, are attributes after.
+INITIALIZED_KEYS: list[str] = ["config", "ems", "ems_start_datetime", "date_time", "pv", "keys"]
+
+# The runtime states of the Home Assistant computed fields: none (no token, no solution,
+# no plan), a runtime (entity states, solution columns, plan resources), and a provider
+# `HomeAssistant` that is no `HomeAssistantAdapter`.
+HOMEASSISTANT_SCENARIOS: list[str] = ["offline", "runtime", "wrong provider"]
+
+
+def _initialized_outcome(scenario: str) -> dict[str, Any]:
+    """Return the outcome of ``scenario`` with initialized singletons, in this process.
+
+    Called by ``python -m parity.targets.providersettings`` in a child process (see
+    ``initialized``). The configuration reads no settings source; the stand-ins of
+    ``_offline`` stay in place, and the Home Assistant states come from a stand-in of
+    ``requests.get``, so nothing leaves the machine.
+    """
+    from akkudoktoreos.adapter import homeassistant
+    from akkudoktoreos.core import coreabc
+
+    with _offline():
+        sources = ["env", "dotenv", "file", "file_secret", "init"]
+        coreabc.get_config(init={f"with_{source}_settings": False for source in sources})
+        adapter = coreabc.get_adapter(init=True)
+        ems = coreabc.get_ems(init=True)
+        if scenario == "record attributes":
+            return {
+                key: {
+                    "record_attribute": attempt(lambda key=key: record_attribute(key)),  # type: ignore[misc]
+                    "channel": validate(
+                        "MeasurementCommonSettings",
+                        encode({"channels": {key: _METER}}),
+                        "python",
+                    ),
+                }
+                for key in INITIALIZED_KEYS
+            }
+        settings = HomeAssistantAdapterCommonSettings()
+        with ExitStack() as stack:
+            if scenario == "runtime":
+                columns = SimpleNamespace(tolist=lambda: ["test_b", "test_a"])
+                frame = SimpleNamespace(columns=columns)
+                solution = SimpleNamespace(solution=SimpleNamespace(to_dataframe=lambda: frame))
+                plan = SimpleNamespace(get_resources=lambda: ["battery1", "abc"])
+                states = [{"entity_id": name} for name in ["sensor.pv", "sensor.eos_x", "a.b"]]
+                response = SimpleNamespace(ok=True, json=lambda: states)
+                stack.enter_context(
+                    patch.object(type(ems), "optimization_solution", return_value=solution)
+                )
+                stack.enter_context(patch.object(type(ems), "plan", return_value=plan))
+                stack.enter_context(patch.object(homeassistant, "TOKEN", "stand-in"))
+                stack.enter_context(
+                    patch.object(homeassistant.requests, "get", return_value=response)
+                )
+            elif scenario == "wrong provider":
+                stack.enter_context(
+                    patch.object(type(adapter), "provider_by_id", return_value=None)
+                )
+            return {
+                name: attempt(lambda name=name: encode(getattr(settings, name)))  # type: ignore[misc]
+                for name in type(settings).model_computed_fields
+            }
+
+
+def initialized(scenario: str) -> Any:
+    """Return ``_initialized_outcome(scenario)``, run in a child process.
+
+    The singletons of the configuration, the energy management and the adapter are
+    initialized there, so that the other cases of this and every other target see them
+    uninitialized. The child gets an empty temporary ``HOME`` and working folder and no
+    ``EOS_*`` variable.
+    """
+    root = Path(__file__).resolve().parents[2]
+    with tempfile.TemporaryDirectory() as home:
+        env = {key: value for key, value in os.environ.items() if not key.startswith("EOS")}
+        env.update(HOME=home, PYTHONPATH=str(root))
+        child = subprocess.run(  # noqa: S603 - the interpreter of this process
+            [sys.executable, "-m", "parity.targets.providersettings", scenario],
+            cwd=home,
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+    return json.loads(child.stdout.splitlines()[-1])
 
 
 def provider_ids(kind: str) -> list[str]:
@@ -1156,15 +1250,15 @@ def _reused_households() -> list[tuple[str, BaseModel]]:
     reused: list[tuple[str, BaseModel]] = []
     for field, values in _REUSED_ITEM_VALUES + _REUSED_HOUSEHOLD_VALUES:
         for value in values:
-            item = HouseholdInput(**_SITE)
+            item = HouseholdInput.model_validate(_SITE)
             household = HouseholdSettings(topology="direct", inputs=[item])
             setattr(household if field in ("topology", "inputs") else item, field, value)
             reused.append((f"reused {field}={value!r}", household))
-    item = HouseholdInput(**_SITE)
+    item = HouseholdInput.model_validate(_SITE)
     household = HouseholdSettings(topology="direct", inputs=[item])
     household.inputs = item  # type: ignore[assignment]
     reused.append(("reused inputs=HouseholdInput", household))
-    first = HouseholdInput(**_SITE)
+    first = HouseholdInput.model_validate(_SITE)
     second = HouseholdInput(key="ev", branch="b", role="ev")
     household = HouseholdSettings(topology="direct", inputs=[first, second])
     first.key, second.key = 1, True  # type: ignore[assignment]
@@ -1699,7 +1793,8 @@ def _computed_case() -> Case:
     for name, cls in MODELS.items():
         if not cls.model_computed_fields:
             continue
-        inputs = [{}] + [data for other, data in dump_data if other is cls and data]
+        inputs: list[dict[str, Any]] = [{}]
+        inputs += [data for other, data in dump_data if other is cls and data]
         for index, data in enumerate(inputs):
             case.call(f"{name} #{index}", name, encode(data))
     return case
@@ -1734,6 +1829,28 @@ def _power_cases() -> list[Case]:
                 validate_case.call(label, *arguments)
                 assign_case.call(label, *arguments)
     return [validate_case, assign_case]
+
+
+def _initialized_cases() -> list[Case]:
+    """The outcomes with initialized singletons, each recorded in a child process."""
+    attributes = Case(
+        "providersettings/initialized_record_attributes",
+        initialized,
+        "record_attribute of keys whose answer depends on the singletons, and the "
+        "validation of a channel of that key, once get_config and get_ems are initialized: "
+        "config and ems are attributes then (a value_error), not a RuntimeError.",
+    )
+    attributes.call("record attributes", "record attributes")
+    runtime = Case(
+        "providersettings/initialized_homeassistant",
+        initialized,
+        "The computed fields of HomeAssistantAdapterCommonSettings against the real adapter, "
+        "offline: no runtime state, stand-in entity states, solution columns and plan "
+        "resources, and a provider HomeAssistant that is no HomeAssistantAdapter.",
+    )
+    for scenario in HOMEASSISTANT_SCENARIOS:
+        runtime.call(scenario, scenario)
+    return [attributes, runtime]
 
 
 def _record_attribute_case() -> Case:
@@ -1836,7 +1953,12 @@ def record() -> list[Case]:
             _measurement_field_values,
         ),
         _record_attribute_case(),
+        *_initialized_cases(),
         _adapter_provider_ids_case(),
         *adapter_cases,
         computed_case,
     ]
+
+
+if __name__ == "__main__":
+    print(json.dumps(_initialized_outcome(sys.argv[1])))  # noqa: T201 - read by the parent

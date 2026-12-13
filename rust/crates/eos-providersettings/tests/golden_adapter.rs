@@ -36,3 +36,8 @@ fn declarations_of_adapter_settings_match_the_field_descriptions() -> Result<(),
 fn adapter_provider_ids_of_the_stand_in_match_the_adapters() -> Result<(), Error> {
     support::replay_adapter_provider_ids("providersettings/adapter_provider_ids")
 }
+
+#[test]
+fn home_assistant_computed_fields_per_runtime_state() -> Result<(), Error> {
+    support::replay_initialized_homeassistant("providersettings/initialized_homeassistant")
+}
