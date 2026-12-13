@@ -5144,11 +5144,29 @@ that was made to the port, and the first call that then failed.
   `Value::Str` holds UTF-8 and cannot represent them, so such a Python input has no
   `Value`. In JSON input jiter reads a lone surrogate escape as pydantic-core does (case
   `json/validate`).
-- `multiple_of` on a str or bytes whose bound is a tuple, a list, a dict, bytes or an
-  extension value: `%` formats with a tuple's items, looks `%(key)s` up in a mapping and
-  converts some extension values as numbers. Here such a bound raises "Unable to apply
-  constraint". EOS declares one `multiple_of`, `multiple_of=900` on an int
-  (`thermal/thermalsettings.py:257`; `git grep -n multiple_of src/akkudoktoreos`).
+- Bounds that pydantic takes through a protocol the port does not carry, each refused
+  with the one `NotPortedError` (`errors::NOT_PORTED`, message "not ported: ...", which
+  no Python exception has; test `tests/not_ported.rs`):
+  - an extension value as `gt`, `ge`, `lt`, `le` or `multiple_of` of any type, refused
+    when the model is declared. Python converts, compares and divides by it through its
+    numeric protocol: with `Decimal('2')`, `x: int = Field(multiple_of=...)` takes 2 and
+    reports `multiple_of` (ctx 2) for 1, a float field the same with ctx 2.0, `x: Any`
+    takes 2 and reports `multiple_of` (ctx "Decimal('2')") for 1, `x: Any =
+    Field(gt=...)` reports `greater_than` for 0 and takes 3;
+  - an extension value as the context of `ErrorKind::known_number`:
+    `PydanticKnownError("greater_than", {"gt": Decimal("2")})` is "Input should be
+    greater than 2" (a value that is no number keeps Python's own `TypeError`);
+  - `multiple_of` on a str or bytes whose bound is a tuple, a list, a dict or bytes, at
+    validation: `%` formats with a tuple's items and looks `%(key)s` up in a mapping, so
+    `'1' % b'2'` and `'%s' % (2,)` report `multiple_of` and `'1' % (2,)` raises
+    "Unable to apply constraint".
+  An extension value as the input of `x: Any` with a number bound is no bound: it raises
+  "Unable to apply constraint" as Python does for a type without the operator (a `Path`),
+  also where its class has one in Python (a `Decimal` input).
+  EOS declares one `multiple_of`, `multiple_of=900` on an int
+  (`thermal/thermalsettings.py:257`; `git grep -n multiple_of src/akkudoktoreos`), no
+  `Decimal` (`git grep -nE 'import decimal|from decimal|Decimal\(' src/akkudoktoreos`
+  finds nothing) and no extension value as a bound.
 - `ser_json_bytes` other than `utf8`, and enums with a `float` mix-in: `git grep -nE
   'ser_json_bytes|class \w+\(.*float.*\)' src/akkudoktoreos` finds neither.
 - `to_lower` and `to_upper` of `StringConstraints` (`git grep -nE 'to_lower|to_upper'

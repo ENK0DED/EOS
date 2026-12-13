@@ -263,6 +263,20 @@ fn plural_s(count: &Value) -> String {
 /// The `TypeError` of `PydanticKnownError` for a context value that is no `Number`, which
 /// names the variant of pydantic-core's `ErrorType` (`greater_than` is `GreaterThan`):
 /// "GreaterThan: 'gt' context value must be a Number".
+/// The class of [`not_ported`]: what pydantic accepts and the port refuses.
+pub const NOT_PORTED: &str = "NotPortedError";
+
+/// The error for an input pydantic takes and the port does not: class [`NOT_PORTED`],
+/// message "not ported: {what}". No exception of Python has this class, so a caller tells
+/// it apart from what Python itself raises.
+#[must_use]
+pub fn not_ported(what: &str) -> PyErrorValue {
+    PyErrorValue {
+        class: NOT_PORTED.to_owned(),
+        message: format!("not ported: {what}"),
+    }
+}
+
 fn not_a_number(type_name: &str, key: &str) -> PyErrorValue {
     let variant: String = type_name
         .split('_')
@@ -317,7 +331,9 @@ impl ErrorKind {
     /// # Errors
     ///
     /// `TypeError` "GreaterThan: 'gt' context value must be a Number" (the variant of
-    /// pydantic-core named) for a bound that is none of these (an int too large for a float).
+    /// pydantic-core named) for a bound that is none of these (an int too large for a float);
+    /// [`not_ported`] for an extension value, which pydantic-core takes where it is a
+    /// `Number` (a `Decimal`).
     pub fn known_number(type_name: &str, key: &str, bound: Value) -> Result<Self, PyErrorValue> {
         // A member of an int or str enum is its int or str (`Number` extracts it), shown
         // by its value; `ctx` keeps the member.
@@ -337,6 +353,12 @@ impl ErrorKind {
                 Some(number.str())
             }
             Value::Int(_) | Value::Float(_) | Value::Str(_) => None,
+            Value::Ext(ext) => {
+                return Err(not_ported(&format!(
+                    "a {} as the context {key:?} of a known error",
+                    ext.0.type_name()
+                )));
+            }
             _ => return Err(not_a_number(type_name, key)),
         };
         let mut kind = Self::new(type_name, vec![(key, bound)]);

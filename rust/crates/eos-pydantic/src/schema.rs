@@ -2514,6 +2514,24 @@ fn apply_meta(schema: CoreSchema, meta: &Meta) -> Result<CoreSchema, PyErrorValu
         }
         return Ok(schema);
     }
+    if let (
+        Some(key),
+        Meta::Gt(bound)
+        | Meta::Ge(bound)
+        | Meta::Lt(bound)
+        | Meta::Le(bound)
+        | Meta::MultipleOf(bound),
+    ) = (meta_key(meta), meta)
+        && let Value::Ext(ext) = bound
+    {
+        // pydantic converts, compares and divides by the bound through its numeric
+        // protocol (`Decimal('2')` on an int, a float and `Any`), which `ExtObject` has not.
+        return Err(crate::errors::not_ported(&format!(
+            "the bound {key}={} of the extension type {}",
+            ext.0.repr(),
+            ext.0.type_name()
+        )));
+    }
     let wraps = matches!(
         meta,
         Meta::Discriminator(_)
@@ -3426,10 +3444,14 @@ fn printf_truthy(codes: &[u32], bytes: bool, arg: &Value) -> Result<bool, ModErr
         Value::Bool(_) => FormatArg::Bool,
         Value::Float(f) => FormatArg::Float(*f),
         Value::Str(text) => FormatArg::Str(text),
-        // A tuple holds the arguments, a list, dict or bytes is a mapping to `%(key)s`,
-        // and an extension value may convert as a number: not ported.
+        // A tuple holds the arguments, a list, dict or bytes is a mapping to `%(key)s`
+        // (`'1' % b'2'` is `'1'`), and an extension value may convert as a number.
         Value::Tuple(_) | Value::List(_) | Value::Dict(_) | Value::Bytes(_) | Value::Ext(_) => {
-            return Err(ModError::Type);
+            return Err(ModError::Raised(crate::errors::not_ported(&format!(
+                "printf-style formatting of a {} with a {} argument (`multiple_of`)",
+                if bytes { "bytes" } else { "str" },
+                arg.type_name()
+            ))));
         }
         other => FormatArg::Other(other),
     };
