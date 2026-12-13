@@ -2137,6 +2137,106 @@ def _settings_case() -> Case:
     return case
 
 
+# ------------------------------------------------------------ the key arguments
+
+# Signatures with a ``**kw`` that a call which does not bind leaves to the fallback.
+_KEY_SIGNATURES = ["x, **kw", "a, *args, c, **kw", "a, b=1, /, c=2, *args, d, **kw"]
+
+
+def _parameters(text: str) -> list[list[Any]]:
+    """``[name, kind, has_default]`` of each parameter of a signature written as text."""
+    kind = int(inspect.Parameter.POSITIONAL_OR_KEYWORD)
+    params: list[list[Any]] = []
+    for part in text.split(", "):
+        if part == "/":
+            for param in params:
+                param[1] = int(inspect.Parameter.POSITIONAL_ONLY)
+        elif part == "*":
+            kind = int(inspect.Parameter.KEYWORD_ONLY)
+        elif part.startswith("**"):
+            params.append([part[2:], int(inspect.Parameter.VAR_KEYWORD), False])
+        elif part.startswith("*"):
+            params.append([part[1:], int(inspect.Parameter.VAR_POSITIONAL), False])
+            kind = int(inspect.Parameter.KEYWORD_ONLY)
+        else:
+            name, _, default = part.partition("=")
+            params.append([name, kind, bool(default)])
+    return params
+
+
+def run_key_arguments(params: list[list[Any]], calls: list[list[Any]]) -> list[Any]:
+    """``_cache_key_arguments`` of each ``[args, kwargs, ignore_params]``: its ``repr``.
+
+    ``params`` are ``[name, kind, has_default]``; the arguments are built as for
+    ``run_pickle``, the keyword arguments from ``[[name, spec], ...]``.
+    """
+    signature = inspect.Signature(
+        [
+            inspect.Parameter(
+                name,
+                inspect._ParameterKind(kind),
+                default=0 if has_default else inspect.Parameter.empty,
+            )
+            for name, kind, has_default in params
+        ]
+    )
+    outcomes: list[Any] = []
+    for args, kwargs, ignore in calls:
+        built = {name: _build(spec) for name, spec in kwargs}
+        try:
+            arguments = cache_module._cache_key_arguments(
+                signature, tuple(_build(args)), built, ignore
+            )
+            outcomes.append(repr(arguments))
+        except Exception as e:  # noqa: BLE001 - the outcome is the error
+            outcomes.append({"raises": [type(e).__name__, str(e)]})
+    return outcomes
+
+
+# Values of ``kw`` passed besides arguments that do not bind: ``dict(value)`` of each.
+_KW_VALUES: list[Any] = [
+    3,
+    None,
+    2.5,
+    True,
+    "ab",
+    "abc",
+    {"bytes": "6162"},
+    [],
+    [["p", 1], ["q", 2]],
+    [["b", 1], ["q", 2]],
+    {"tuple": [{"tuple": ["k", "v"]}]},
+    [1],
+    [["a"]],
+    [["a", 1, 2]],
+    [[[], 1]],
+    ["pq"],
+    [{"set": [5]}],
+    [{"dict": [["m", 1], ["n", 2]]}],
+    {"dict": [["b", 1], ["c", 2]]},
+    {"set": [1]},
+    {"frozenset": []},
+    [["p", 1], ["p", 2]],
+]
+
+
+def _key_arguments_case() -> Case:
+    case = Case(
+        "core/cache/files/run_key_arguments",
+        run_key_arguments,
+        "_cache_key_arguments: the fallback for arguments that do not bind and dict() of "
+        "the **kwargs entry, ignore_params.",
+    )
+    for text in _KEY_SIGNATURES:
+        calls = [[[1], [["x", 2], ["a", 2], ["kw", value]], ["b"]] for value in _KW_VALUES]
+        calls += [[[1], [["kw", value]], ["b"]] for value in _KW_VALUES]
+        # A copy: the recording would show the specs used twice as one object.
+        case.call(
+            f"dict() of the **kw entry: {text}", _parameters(text), json.loads(json.dumps(calls))
+        )
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of ``core/cache.py``."""
     return [
@@ -2147,4 +2247,5 @@ def record() -> list[Case]:
         _pickle_case(),
         _cached_case(),
         _settings_case(),
+        _key_arguments_case(),
     ]

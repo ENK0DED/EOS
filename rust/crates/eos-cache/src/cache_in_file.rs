@@ -196,13 +196,18 @@ pub fn bind_partial(
 
 /// `_cache_key_arguments`: the bound arguments without `ignore_params` (also in the
 /// `**kwargs` dict), or `{"*args": args, **kwargs}` for arguments that do not fit.
-#[must_use]
+///
+/// # Errors
+///
+/// The errors of `dict()` of the `**kwargs` entry, which in the fallback holds what the
+/// call passed under that name (`TypeError: 'int' object is not iterable`): the body is
+/// not called.
 pub fn cache_key_arguments(
     signature: &Signature,
     args: &[Value],
     kwargs: &[(String, Value)],
     ignore_params: &[String],
-) -> Dict {
+) -> PyResult<Dict> {
     let arguments = bind_partial(signature, args, kwargs).unwrap_or_else(|_| {
         let mut fallback = vec![("*args".to_owned(), Value::Tuple(args.to_vec()))];
         fallback.extend(kwargs.iter().cloned());
@@ -217,6 +222,13 @@ pub fn cache_key_arguments(
         .iter()
         .find(|p| p.kind == ParamKind::VarKeyword)
         .map(|p| Value::Str(p.name.clone()));
+    if let Some(name) = &var_keyword
+        && let Some(entry) = dict.get_mut(name)
+    {
+        // `dict(arguments[var_keyword])`: in the fallback the entry is whatever the call
+        // passed under that name.
+        *entry = Value::Dict(dict_of(entry)?);
+    }
     for param in ignore_params {
         dict.remove(&Value::Str(param.clone()));
         if let Some(name) = &var_keyword
@@ -225,7 +237,78 @@ pub fn cache_key_arguments(
             inner.remove(&Value::Str(param.clone()));
         }
     }
-    dict
+    Ok(dict)
+}
+
+/// The items of `iter(value)`, `None` for a value that is not iterable.
+///
+/// # Errors
+///
+/// `Unported` for an enum member or an object of another crate, whose iteration depends
+/// on its class.
+fn iterate(value: &Value) -> PyResult<Option<Vec<Value>>> {
+    Ok(Some(match value {
+        Value::List(items) | Value::Tuple(items) | Value::Set(items) | Value::FrozenSet(items) => {
+            items.clone()
+        }
+        Value::Str(text) => text.chars().map(|c| Value::Str(c.to_string())).collect(),
+        Value::Bytes(data) => data.iter().map(|b| Value::from(i64::from(*b))).collect(),
+        Value::Dict(dict) => dict.iter().map(|(key, _)| key.clone()).collect(),
+        // `BaseModel.__iter__`: the fields, then the extra, as `(name, value)` pairs.
+        Value::Model(model) => model
+            .dict
+            .iter()
+            .filter(|(name, _)| !name.starts_with('_'))
+            .chain(model.extra.iter().flatten())
+            .map(|(name, value)| Value::Tuple(vec![Value::Str(name.clone()), value.clone()]))
+            .collect(),
+        Value::Enum(_) | Value::Ext(_) => {
+            return Err(PyError::unported(format!(
+                "dict() of a '{}' is not ported",
+                value.type_name()
+            )));
+        }
+        Value::None | Value::Bool(_) | Value::Int(_) | Value::Float(_) | Value::Exception(_) => {
+            return Ok(None);
+        }
+    }))
+}
+
+/// `dict(value)` (`dict_merge` of a dict, `PyDict_MergeFromSeq2` of an iterable of pairs).
+///
+/// # Errors
+///
+/// `TypeError: 'int' object is not iterable`, `TypeError: cannot convert dictionary
+/// update sequence element #0 to a sequence`, `ValueError: dictionary update sequence
+/// element #0 has length 1; 2 is required`, `TypeError: unhashable type: 'list'`.
+fn dict_of(value: &Value) -> PyResult<Dict> {
+    if let Value::Dict(dict) = value {
+        return Ok(dict.clone());
+    }
+    let items = iterate(value)?.ok_or_else(|| {
+        PyError::type_error(format!("'{}' object is not iterable", value.type_name()))
+    })?;
+    let mut dict = Dict::new();
+    for (i, item) in items.iter().enumerate() {
+        let pair = iterate(item)?.ok_or_else(|| {
+            PyError::type_error(format!(
+                "cannot convert dictionary update sequence element #{i} to a sequence"
+            ))
+        })?;
+        let [key, value] = <[Value; 2]>::try_from(pair).map_err(|pair| {
+            PyError::value(format!(
+                "dictionary update sequence element #{i} has length {}; 2 is required",
+                pair.len()
+            ))
+        })?;
+        if let Some(type_name) = crate::cachebox::unhashable_type(&key) {
+            return Err(PyError::type_error(format!(
+                "unhashable type: '{type_name}'"
+            )));
+        }
+        dict.insert(key, value);
+    }
+    Ok(dict)
 }
 
 // ------------------------------------------------------------------------------ the wrapper
@@ -502,7 +585,7 @@ impl CacheInFile {
             args,
             kwargs,
             &self.options.ignore_params,
-        );
+        )?;
         let base_key = Value::Dict(arguments)
             .try_repr()
             .map_err(|e| PyError::from(&e))?

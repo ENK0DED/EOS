@@ -13,6 +13,7 @@ use std::sync::{Arc, Mutex};
 
 use eos_cache::cache_in_file::{
     CacheInFile, Control, Function, KeyContextFn, Options, ParamKind, Parameter, Signature,
+    cache_key_arguments,
 };
 use eos_cache::coreabc::{ConfigInit, Handle, Registry, Singleton};
 use eos_cache::filestore::{
@@ -716,6 +717,16 @@ fn build(spec: &Value) -> Result<Py, Error> {
             match tag.as_str() {
                 "tuple" => Py::Tuple(items()?),
                 "set" => Py::Set(eos_pydantic::value::py_set(items()?)),
+                "frozenset" => Py::FrozenSet(eos_pydantic::value::py_set(items()?)),
+                "bytes" => Py::Bytes(unhex(arg.as_str()?)?),
+                "dict" => {
+                    let mut dict = Dict::new();
+                    for pair in arg.as_list()? {
+                        let pair = pair.as_list()?;
+                        dict.insert(build(&pair[0])?, build(&pair[1])?);
+                    }
+                    Py::Dict(dict)
+                }
                 other => return Err(bad(format!("unknown tag {other}"))),
             }
         }
@@ -1143,4 +1154,68 @@ fn paths_normalize_like_python() {
     assert_eq!(pyfile::pathlib_parent(Path::new("/a")), PathBuf::from("/"));
     assert_eq!(pyfile::pathlib_parent(Path::new("/")), PathBuf::from("/"));
     assert_eq!(pyfile::pathlib_parent(Path::new("a/b")), PathBuf::from("a"));
+}
+
+/// `run_key_arguments`: `_cache_key_arguments` of calls that bind and calls that fall
+/// back, with `dict()` of the `**kw` entry.
+#[test]
+fn key_arguments() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("core/cache/files/run_key_arguments")?.calls {
+        let params = call
+            .arg("params")?
+            .as_list()?
+            .iter()
+            .map(|param| {
+                let param = param.as_list()?;
+                let kind = match param[1].as_i64()? {
+                    0 => ParamKind::PositionalOnly,
+                    1 => ParamKind::PositionalOrKeyword,
+                    2 => ParamKind::VarPositional,
+                    3 => ParamKind::KeywordOnly,
+                    _ => ParamKind::VarKeyword,
+                };
+                Ok(Parameter::new(
+                    param[0].as_str()?,
+                    kind,
+                    param[2].as_bool()?,
+                ))
+            })
+            .collect::<Result<Vec<_>, Error>>()?;
+        let signature = Signature(params);
+        let mut outcomes = Vec::new();
+        for spec in call.arg("calls")?.as_list()? {
+            let spec = spec.as_list()?;
+            let args = spec[0]
+                .as_list()?
+                .iter()
+                .map(build)
+                .collect::<Result<Vec<_>, _>>()?;
+            let kwargs = spec[1]
+                .as_list()?
+                .iter()
+                .map(|pair| {
+                    let pair = pair.as_list()?;
+                    Ok((pair[0].as_str()?.to_owned(), build(&pair[1])?))
+                })
+                .collect::<Result<Vec<_>, Error>>()?;
+            let ignore = spec[2]
+                .as_list()?
+                .iter()
+                .map(|name| name.as_str().map(str::to_owned))
+                .collect::<Result<Vec<_>, _>>()?;
+            outcomes.push(
+                match cache_key_arguments(&signature, &args, &kwargs, &ignore) {
+                    Ok(dict) => Value::from(Py::Dict(dict).repr().as_str()),
+                    Err(e) => Value::map([(
+                        "raises",
+                        Value::list([Value::from(e.class), Value::from(e.message.as_str())]),
+                    )]),
+                },
+            );
+        }
+        report.add(call.compare_result(Value::List(outcomes)));
+    }
+    report.finish();
+    Ok(())
 }
