@@ -4304,6 +4304,71 @@ six fail `zone_objects`. The seventh changes nothing: `std_timezone` gives the
 `timezone.utc` singleton for an offset of zero without a name, as `datetime.timezone`
 does.
 
+### pydantic_core.TzInfo
+
+pydantic-core puts a `TzInfo` into every aware date-time it parses
+(`TypeAdapter(datetime).validate_python("…+01:00").tzinfo` is `TzInfo(3600)`, a `Z`
+gives the singleton `TzInfo(0)`); `eos-time` models it as `Tz::Core`. pandas 3.1.1 has
+no case for the class. The rules below were established by running pandas, and are
+recorded in `parity/golden/pandascoretz/` (recorder `parity/targets/pandascoretz.py`,
+replays `coretz_*` in `tests/golden_pandastime.rs` and `tests/golden_pandasindex.rs`;
+1,678 calls). The recorder calls the `pandastime` and `pandasindex` wrappers; a zone
+descriptor `{"type": "TzInfo", "seconds": s}` is a new object for each, and
+`"object": k` makes every descriptor of one call with that `k` one object (the test
+decoder gives it the identity `u64::MAX - k`). Offsets: 0, ±3600, ±19800, ±3661, ±59,
+±86399.
+
+- `is_utc` is false for every `TzInfo`, `TzInfo(0)` too; `is_fixed_offset` is true;
+  `get_timezone` gives the object itself [zone_facts, `is_utc` of every call]. So a `TzInfo(0)` is
+  localized through the fixed-offset table, not the UTC shortcut, and its dtype is
+  `datetime64[us, UTC]` (its `str`).
+- `tz_compare` is `TzInfo.__eq__`, which compares `utcoffset(None)` in whole seconds and
+  is also taken reflected: true with `timezone(+1)` and with another `TzInfo(3600)` both
+  ways, with pendulum `FixedTimezone(3600)` only as `tz_compare(TzInfo, Fixed)`
+  (`FixedTimezone.__eq__` returns `False`, not `NotImplemented`), false with `ZoneInfo`,
+  pendulum zones, `timezone.utc` and `ZoneInfo("UTC")` (both are UTC for pandas, the
+  `TzInfo(0)` is not) [zone_facts]. With a dateutil `tzoffset` (the zone of a string
+  dateutil parses) it is true both ways for the same offset [date_range `start 10 March
+  2024 10:00 +0100 and core 3600`, `end …`].
+- A `Timestamp` of a `datetime` with a `TzInfo`, `tz=TzInfo`, `tz_localize` and
+  `tz_convert` keep that object; `repr` shows `tz='+01:00'` (`tz='UTC'` for
+  `TzInfo(0)`), offsets with seconds print `+010101` in `repr` and `%z` and `+01:01:01`
+  in `str`, `isoformat` and `%Z` [timestamp, timestamp_method]. Equality, order,
+  difference and hash with the same instant in another zone are those of the instant
+  [binary, 520 calls].
+- An index of `datetime`s keeps the zone object of the last aware element, also when
+  several `TzInfo` objects of one offset are mixed or `None` lies between them; with
+  `tz=` it is that object; `date_range` of two aware endpoints takes the start's
+  [zone_identity, zone_objects]. Mixed offsets, and `TzInfo(0)` next to `timezone.utc`
+  (either order), raise "Tz-aware datetime.datetime cannot be converted to datetime64
+  unless utc=True" in `DatetimeIndex` and `to_datetime` and give an object `Index`
+  [construct `… mixed offsets …`, `… zero and timezone utc …`]. As `tz_compare` is not
+  symmetric with pendulum, `[TzInfo(3600) value, FixedTimezone(3600) value]` gives the
+  `FixedTimezone` index and the reverse order raises [construct `DatetimeIndex core and
+  pendulum fixed no tz`, `… pendulum fixed and core …`].
+- `TzInfo(seconds)` refuses a day or more ("TzInfo offset must be strictly between
+  -86400 and 86400 (24 hours) seconds, got 86400"); a `CoreTz` built by hand with such
+  an offset gets that `ValueError` where a zone is passed in, like a `datetime.timezone`
+  (test `core_tzinfo_of_a_day_or_more_is_refused` in `tests/zone_limits.rs`; Python cannot
+  make one, so there is no golden case).
+
+What changed in the crate, and the case that fails when the change is taken back:
+
+| Change | Taken back, fails |
+|---|---|
+| `fixed_seconds` gives the seconds of a `TzInfo` (the table `dst_info` builds; `None` gave offset 0) | date_range `tz 3600` and 19 more, index_method `3600 hour` and more |
+| `timezone_keys_equal`: a dateutil `tzoffset` and a `TzInfo` of one offset are equal, both ways | date_range calls 69, 70, 77, 78 (`start`/`end 10 March 2024 10:00 +0100 and core 3600`, `… +0200 and core 7200`) |
+| `check_zone` refuses a `TzInfo` of a day or more | test `core_tzinfo_of_a_day_or_more_is_refused` |
+| test decoder: one identity per `"object"` key | zone_identity `Index one` and more |
+
+The other matches on the zone needed nothing: `is_utc`, `is_zoneinfo`, `timezone_key`,
+`zone_data` and the `Tz::Std` shortcut of `tz_localize_to_utc_single` end in `_ => …`
+arms that are right for a `TzInfo`, and `str`, `repr`, `utcoffset`, `tzname`, `dst` and
+identity come from `eos-time`. Not in the cases: pickling (no ported path pickles a
+zone), `Timestamp(Timestamp, tz=TzInfo)` (goes through `Timestamp.replace`, not ported,
+as for every zone), and `Timestamp` methods the replay does not dispatch (`time`,
+`timetz`, `day_name`, `dayofyear`, the `tz` property).
+
 ### Not ported
 
 - Not ported yet: unit inference of arrays outside `to_datetime`, the forms of the index

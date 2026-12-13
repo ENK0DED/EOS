@@ -2807,6 +2807,460 @@
    }
   },
   {
+   "label": "start 10 March 2024 10:00 +0100 and core 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AMRepkoTBgAAaPJ8SxMGAAAMhlNMEwYAALAZKk0TBgAAVK0AThMGAAD4QNdOEwYAAJzUrU8TBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "tzoffset",
+     "name": null,
+     "offset": 3600
+    },
+    "dtype": "datetime64[us, tzoffset(None, 3600)]"
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0100 and core 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [7], "b64": "AJzUrU8TBgAA+EDXThMGAABUrQBOEwYAALAZKk0TBgAADIZTTBMGAABo8nxLEwYAAMRepkoTBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 3600
+    },
+    "dtype": "datetime64[us, +01:00]"
+   }
+  },
+  {
+   "label": "start 10 March 2024 10:00 +0100 and core 7200",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, tzoffset(None, 3600) != +02:00"
+    }
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0100 and core 7200",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +02:00 != tzoffset(None, 3600)"
+    }
+   }
+  },
+  {
+   "label": "start 10 March 2024 10:00 +0100 and core 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, tzoffset(None, 3600) != UTC"
+    }
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0100 and core 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0100",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != tzoffset(None, 3600)"
+    }
+   }
+  },
+  {
+   "label": "start 10 March 2024 10:00 +0200 and core 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, tzoffset(None, 7200) != +01:00"
+    }
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0200 and core 3600",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 3600
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, +01:00 != tzoffset(None, 7200)"
+    }
+   }
+  },
+  {
+   "label": "start 10 March 2024 10:00 +0200 and core 7200",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "ACDLz0kTBgAAxF6mShMGAABo8nxLEwYAAAyGU0wTBgAAsBkqTRMGAABUrQBOEwYAAPhA104TBgAAnNStTxMGAA=="}},
+    "unit": "us",
+    "tz": {
+     "type": "tzoffset",
+     "name": null,
+     "offset": 7200
+    },
+    "dtype": "datetime64[us, tzoffset(None, 7200)]"
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0200 and core 7200",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 7200
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AJzUrU8TBgAA+EDXThMGAABUrQBOEwYAALAZKk0TBgAADIZTTBMGAABo8nxLEwYAAMRepkoTBgAAIMvPSRMGAA=="}},
+    "unit": "us",
+    "tz": {
+     "type": "TzInfo",
+     "seconds": 7200
+    },
+    "dtype": "datetime64[us, +02:00]"
+   }
+  },
+  {
+   "label": "start 10 March 2024 10:00 +0200 and core 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "end": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "freq": "h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, tzoffset(None, 7200) != UTC"
+    }
+   }
+  },
+  {
+   "label": "end 10 March 2024 10:00 +0200 and core 0",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1710082800,
+      "unit": "s",
+      "tz": {
+       "kind": "zone",
+       "tz": {
+        "type": "TzInfo",
+        "seconds": 0
+       }
+      }
+     },
+     "end": {
+      "kind": "Timestamp",
+      "input": "10 March 2024 10:00 +0200",
+      "kwargs": {}
+     },
+     "freq": "-1h"
+    }
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "Start and end cannot both be tz-aware with different timezones",
+    "cause": {
+     "type": "AssertionError",
+     "message": "Inputs must both have the same timezone, UTC != tzoffset(None, 7200)"
+    }
+   }
+  },
+  {
    "label": "start plus one end core plus one",
    "args": {
     "ctx": {

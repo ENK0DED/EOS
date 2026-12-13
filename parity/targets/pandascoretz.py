@@ -450,6 +450,14 @@ def _date_range_case() -> Case:
             CTX,
             {"start": zero, "end": zero_end, "freq": "h", "tz": tz},
         )
+    # A string dateutil parses: its zone is a `tzoffset`, compared with `TzInfo.__eq__`.
+    for text in ["10 March 2024 10:00 +0100", "10 March 2024 10:00 +0200"]:
+        parsed = pt_target._ts(text)
+        for seconds in [3600, 7200, 0]:
+            core = _raw(1710072000 + 3 * 3600, "s", _core(seconds))
+            label = f"{text} and core {seconds}"
+            case.call(f"start {label}", CTX, {"start": parsed, "end": core, "freq": "h"})
+            case.call(f"end {label}", CTX, {"start": core, "end": parsed, "freq": "-1h"})
     others = {name: _raw(1710072000 + 3600, "s", tz) for name, tz in tzs.items()}
     for name, other in others.items():
         case.call(f"start plus one end {name}", CTX, {"start": start, "end": other, "freq": "h"})
