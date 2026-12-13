@@ -1,0 +1,56 @@
+name: Wattwerk Home Assistant
+
+on:
+  pull_request:
+    paths:
+      - "custom_components/wattwerk/**"
+      - "tests_wattwerk/**"
+      - "rust/**"
+      - "web/**"
+      - ".github/workflows/wattwerk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Test Home Assistant and the production server
+        run: |
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/ha"
+          python -m pip install uv
+          uv venv --python 3.14 "$UV_PROJECT_ENVIRONMENT"
+          uv pip install --python "$UV_PROJECT_ENVIRONMENT/bin/python" pytest-homeassistant-custom-component==0.13.375 mypy==2.4.1 ruff==0.16.3
+          export PATH="$UV_PROJECT_ENVIRONMENT/bin:$PATH"
+          ruff check custom_components tests_wattwerk rust/packaging
+          ruff format --check custom_components tests_wattwerk rust/packaging
+          mypy --config-file= custom_components/wattwerk
+          (cd rust && cargo build --locked --release -p eos-server --bin wattwerk)
+          export WATTWERK_TEST_BINARY="$PWD/rust/target/release/wattwerk"
+          TZ=UTC python -m pytest -q tests_wattwerk
+          TZ=Europe/Berlin python -m pytest -q tests_wattwerk
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - name: Check the Supervisor build context and container lifecycle
+        run: |
+          export UV_PROJECT_ENVIRONMENT="$RUNNER_TEMP/eos"
+          python -m pip install uv
+          uv sync --frozen --extra dev
+          (cd rust && cargo fetch --locked)
+          (cd web && bun install --ignore-scripts --frozen-lockfile)
+          rust/packaging/release.sh "$RUNNER_TEMP/wattwerk-release"
