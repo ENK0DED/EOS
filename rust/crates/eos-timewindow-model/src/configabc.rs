@@ -661,6 +661,11 @@ pub struct WindowFields {
     pub duration: Option<Value>,
     /// `date` holds a value no `Date` equals (a str, a date-time).
     pub never_date: bool,
+    /// Whether `plain` holds every field as the instance holds it (a weekday, month and
+    /// locale of the plain types): what a conversion to the plain types needs, where a
+    /// method only needs the same answers (`5.0` and `True` equal ints, a foreign weekday
+    /// equals none).
+    pub exact: bool,
 }
 
 /// A weekday or a month that equals no int: it never matches.
@@ -741,8 +746,15 @@ impl WindowFields {
                 None => (None, true),
             },
         };
+        let exact = matches!(
+            field("day_of_week"),
+            Value::None | Value::Int(Int::Small(_)) | Value::Str(_)
+        ) && matches!(field("month"), Value::None | Value::Int(Int::Small(_)))
+            && matches!(field("locale"), Value::None | Value::Str(_));
+        // A weekday that equals no int never matches; a name keeps its text.
         let day_of_week = match field("day_of_week") {
             Value::None => None,
+            Value::Str(name) => Some(DayOfWeek::Str(name)),
             value => match equal_int(&value) {
                 NEVER => Some(DayOfWeek::Str(String::new())),
                 i => Some(DayOfWeek::Int(i)),
@@ -770,6 +782,7 @@ impl WindowFields {
             end_time: end_error,
             duration: foreign_duration,
             never_date,
+            exact,
         }
     }
 
@@ -1068,6 +1081,20 @@ impl Item {
             Self::Window { value, .. } => value.as_ref().map_err(Clone::clone),
             Self::Other(other) => Err(no_attribute(other, "value")),
         }
+    }
+
+    /// The plain window that holds every field of the instance, for a conversion.
+    fn exact(&self) -> Option<&TimeWindow> {
+        match self {
+            Self::Window { fields, .. } if fields.exact => fields.window(),
+            _ => None,
+        }
+    }
+
+    /// The plain value window that holds every field, for a conversion.
+    fn exact_value(&self) -> Option<ValueTimeWindow> {
+        self.exact()?;
+        self.plain_value()
     }
 
     /// The plain value window, for a plain window whose `value` is a float or `None`.
@@ -1637,7 +1664,7 @@ impl SequenceFields {
     pub fn to_plain(&self) -> Option<TimeWindowSequence> {
         self.items
             .iter()
-            .map(|item| item.plain().cloned())
+            .map(|item| item.exact().cloned())
             .collect::<Option<Vec<_>>>()
             .map(TimeWindowSequence::new)
     }
@@ -1646,12 +1673,37 @@ impl SequenceFields {
     /// `None` value; its `sequence` is the `TimeWindowSequence<ValueTimeWindow>` of
     /// `eos-objective`.
     pub fn to_plain_values(&self) -> Option<ValueTimeWindowSequence> {
-        self.plain_values().map(ValueTimeWindowSequence::new)
+        self.items
+            .iter()
+            .map(Item::exact_value)
+            .collect::<Option<Vec<_>>>()
+            .map(ValueTimeWindowSequence::new)
+    }
+
+    /// The windows for the reserve of `eos-objective` (`reserve_window_percent`, which
+    /// reads `getattr(window, "value", None)` and `float()` of it): every item a plain
+    /// window, a `TimeWindow` as a value window without value, a value of a float, an int
+    /// or a bool as its float; `None` for an item that is no plain window or a value of
+    /// another type.
+    pub fn to_reserve_windows(&self) -> Option<TimeWindowSequence<ValueTimeWindow>> {
+        self.items
+            .iter()
+            .map(|item| {
+                let window = item.exact()?.clone();
+                let value = match item.value() {
+                    Err(_) | Ok(Value::None) => None,
+                    Ok(value) => Some(number(value, false).ok()?),
+                };
+                Some(ValueTimeWindow { window, value })
+            })
+            .collect::<Option<Vec<_>>>()
+            .map(TimeWindowSequence::new)
     }
 
     /// The plain cycle sequence that `eos-appliance` takes, as [`Self::to_plain_values`].
     pub fn to_plain_cycles(&self) -> Option<CycleTimeWindowSequence> {
-        self.plain_cycles()
+        self.to_plain_values()
+            .map(|values| CycleTimeWindowSequence::new(values.sequence.windows))
     }
 
     /// The `AttributeError` of a method of `ValueTimeWindowSequence` (or, with `cycle`, of

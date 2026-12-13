@@ -33,6 +33,7 @@ from pydantic import BaseModel, ValidationError
 from pydantic_extra_types import pendulum_dt
 
 from akkudoktoreos.config import configabc
+from akkudoktoreos.optimization import reserve
 from akkudoktoreos.utils import datetimeutil as dtu
 from parity.case import Case
 from parity.pydanticcodec import attempt
@@ -1154,6 +1155,82 @@ def _value_case() -> Case:
     return case
 
 
+WINDOW_FIELDS = ("start_time", "duration", "end_time", "day_of_week", "date", "month", "locale",
+                 "value")  # fmt: skip
+
+
+def reserve_window_percent(
+    ctx: dict[str, Any],
+    model: str,
+    data: Any,
+    construct: bool,
+    bridge: str,
+    reserve_percent: Optional[float],
+    slot0: Any,
+    start_slot: int,
+    end_slot: int,
+    slot_seconds: float,
+) -> dict[str, Any]:
+    """The fields of the windows and ``reserve_window_percent`` of ``optimization/reserve.py``.
+
+    ``fields`` are ``getattr(window, name, None)`` of :data:`WINDOW_FIELDS` for each window,
+    what a conversion of the sequence to the plain types must keep; ``bridge`` names the
+    conversion the replay takes (``plain``, ``values``, ``cycles`` or ``reserve``).
+    """
+    with _context(ctx):
+        cls = MODELS[model]
+        given = decode(data, MODELS)
+        instance: Any = cls.model_construct(**given) if construct else cls.model_validate(given)
+        fields = [[encode(getattr(window, name, None)) for name in WINDOW_FIELDS]
+                  for window in instance.windows]  # fmt: skip
+        percent = reserve.reserve_window_percent(
+            instance, reserve_percent, decode(slot0, MODELS), start_slot, end_slot, slot_seconds
+        )
+        return {"fields": fields, "reserve": percent}
+
+
+def _bridge_case() -> Case:
+    case = Case(
+        "timewindow_model/bridge/reserve_window_percent",
+        reserve_window_percent,
+        "The windows of sequence models as the plain types of eos-timewindow take them: every"
+        " field of every window in order, and the reserve of optimization/reserve.py (the"
+        " first window that contains a slot gives its value, a window without value the"
+        " configured percentage).",
+    )
+    value_window = configabc.ValueTimeWindow.model_validate(
+        {"start_time": "08:00", "duration": "1 hour", "value": 73}
+    )
+    monday = configabc.ValueTimeWindow.model_construct(
+        start_time=dtu.Time(10), duration=pendulum_dt.Duration(hours=1), value=1.0,
+        day_of_week="Monday",
+    )  # fmt: skip
+    full = {"start_time": "07:00", "end_time": "09:30", "duration": "3 hours", "day_of_week": 0,
+            "date": "2025-01-06", "month": 1, "locale": "de"}  # fmt: skip
+    sequences: list[tuple[str, str, bool, list[str], dict[str, Any]]] = [
+        ("a value window and a window", "TimeWindowSequence", False, ["reserve"],
+         {"windows": [value_window, {"start_time": "09:00", "duration": "1 hour"}]}),
+        ("overlapping values", "ValueTimeWindowSequence", False, ["values", "reserve"],
+         {"windows": [{"start_time": "08:00", "duration": "2 hours", "value": 50},
+                      {"start_time": "09:00", "duration": "2 hours", "value": 10},
+                      {"start_time": "12:00", "duration": "1 hour"}]}),
+        ("cycles", "CycleTimeWindowSequence", False, ["cycles", "reserve"],
+         {"windows": [{"start_time": "08:00", "duration": "1 hour", "value": 0},
+                      {**full, "value": 1.5}]}),
+        ("a constructed weekday name", "CycleTimeWindowSequence", True, ["cycles", "reserve"],
+         {"windows": [monday]}),
+        ("windows", "TimeWindowSequence", False, ["plain", "reserve"],
+         {"windows": [{"start_time": "08:00", "duration": "1 hour"}, full]}),
+    ]  # fmt: skip
+    slot0 = pendulum.datetime(2025, 1, 6, 7, tz="UTC")
+    for label, model, construct, bridges, data in sequences:
+        for bridge in bridges:
+            for percent in (20.0, None):
+                case.call(f"{label}: {bridge} {percent}", UTC_CTX, model, encode(data), construct,
+                          bridge, percent, encode(slot0), 0, 7, 3600.0)  # fmt: skip
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the time window models."""
     logger.disable("akkudoktoreos")
@@ -1170,6 +1247,7 @@ def record() -> list[Case]:
                 _method_case(),
                 _sequence_case(),
                 _value_case(),
+                _bridge_case(),
             ]
     finally:
         logger.enable("akkudoktoreos")

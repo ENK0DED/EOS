@@ -19,7 +19,7 @@ use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, Int, PyErrorValue, Value, try_py_eq};
 use eos_pydantic_time::objects::{
-    as_datetime, as_duration, from_date, from_datetime, from_duration,
+    as_datetime, as_duration, from_date, from_datetime, from_duration, from_time,
 };
 use eos_time::context::with_context;
 use eos_time::datetime::DateTime;
@@ -946,4 +946,107 @@ fn transform_to_duration() -> Result<(), Error> {
         .map_err(|e| Error::Value(e.to_string()))?
         .join()
         .map_err(|_| Error::Value("the replay thread panicked".into()))?
+}
+
+/// The fields of a plain window as `getattr(window, name, None)` of the target gives them.
+fn plain_fields(window: &eos_timewindow::configabc::TimeWindow, value: Option<f64>) -> Golden {
+    use eos_timewindow::configabc::DayOfWeek;
+    let optional = |value: Option<Value>| value.as_ref().map_or(Golden::Null, encode);
+    Golden::List(vec![
+        encode(&from_time(window.start_time.clone())),
+        encode(&from_duration(window.duration.clone())),
+        optional(window.end_time.clone().map(from_time)),
+        optional(window.day_of_week.as_ref().map(|day| match day {
+            DayOfWeek::Int(i) => Value::Int(Int::Small(*i)),
+            DayOfWeek::Str(name) => Value::Str(name.clone()),
+        })),
+        optional(window.date.map(from_date)),
+        optional(window.month.map(|m| Value::Int(Int::Small(m)))),
+        optional(window.locale.clone().map(Value::Str)),
+        optional(value.map(Value::Float)),
+    ])
+}
+
+/// The bridges to the plain types: every field of every window, in order, and the reserve
+/// of `eos-objective` on the bridge.
+#[test]
+fn bridge() -> Result<(), Error> {
+    use eos_objective::reserve::reserve_window_percent;
+    use eos_time::timedelta::Num;
+    let registry = registry(configabc::models());
+    replay("timewindow_model/bridge/reserve_window_percent", |call| {
+        let class = registry.model(str_arg(call, "model")?);
+        let data = decoded(call.arg("data")?, &registry);
+        let construct = call.arg("construct")?.as_bool()?;
+        let bridge = str_arg(call, "bridge")?;
+        let percent = match call.arg("reserve_percent")? {
+            Golden::Null => None,
+            other => Some(other.as_f64()?),
+        };
+        let slot0 = decoded(call.arg("slot0")?, &registry);
+        let start = call.arg("start_slot")?.as_i64()?;
+        let end = call.arg("end_slot")?.as_i64()?;
+        let seconds = Num::Float(call.arg("slot_seconds")?.as_f64()?);
+        let outcome = with_context(context(call)?, || -> Result<Golden, PyError> {
+            let instance = if construct {
+                let Value::Dict(dict) = &data else {
+                    return Err(PyError::new("TypeError", "no dict"));
+                };
+                let values = dict.iter().map(|(k, v)| (k.str(), v.clone())).collect();
+                model::model_construct(class, values).map_err(|e| raised(&e))?
+            } else {
+                model::model_validate(class, &data, None)
+                    .map_err(|_| PyError::new("ValidationError", "the sequence"))?
+            };
+            let Value::Model(model) = &instance else {
+                return Err(PyError::new("TypeError", "not a model"));
+            };
+            let fields = SequenceFields::of(model).map_err(|e| raised(&e))?;
+            let slot0 = as_datetime(&slot0).ok_or_else(|| PyError::new("TypeError", "slot0"))?;
+            let none = || PyError::new("LookupError", format!("no {bridge} bridge"));
+            let reserve_error = |e: eos_timewindow::Error| raised(&configabc::exception(&e));
+            let (windows, reserve) = match bridge {
+                "plain" => {
+                    let plain = fields.to_plain().ok_or_else(none)?;
+                    let reserve =
+                        reserve_window_percent(&plain, percent, slot0, start, end, seconds);
+                    let windows = plain
+                        .windows
+                        .iter()
+                        .map(|w| plain_fields(w, None))
+                        .collect();
+                    (windows, reserve.map_err(reserve_error)?)
+                }
+                _ => {
+                    let plain = match bridge {
+                        "values" => fields.to_plain_values().map(|s| s.sequence),
+                        "cycles" => fields.to_plain_cycles().map(|s| s.sequence.sequence),
+                        _ => fields.to_reserve_windows(),
+                    }
+                    .ok_or_else(none)?;
+                    let reserve =
+                        reserve_window_percent(&plain, percent, slot0, start, end, seconds);
+                    let windows = plain
+                        .windows
+                        .iter()
+                        .map(|w| plain_fields(&w.window, w.value))
+                        .collect();
+                    (windows, reserve.map_err(reserve_error)?)
+                }
+            };
+            Ok(Golden::map([
+                ("fields", Golden::List(windows)),
+                (
+                    "reserve",
+                    Golden::List(
+                        reserve
+                            .into_iter()
+                            .map(|v| v.map_or(Golden::Null, Golden::Float))
+                            .collect(),
+                    ),
+                ),
+            ]))
+        });
+        Ok(call.compare_outcome(outcome))
+    })
 }

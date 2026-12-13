@@ -21,4 +21,5 @@ eos-timewindow.workspace = true
 num-bigint.workspace = true
 
 [dev-dependencies]
+eos-objective.workspace = true
 eos-parity.workspace = true

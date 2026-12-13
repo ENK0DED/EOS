@@ -451,6 +451,7 @@ version = "0.0.0"
 dependencies = [
  "eos-coremodel",
  "eos-numeric",
+ "eos-objective",
  "eos-parity",
  "eos-pydantic",
  "eos-pydantic-time",
