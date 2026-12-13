@@ -220,6 +220,18 @@ fn joint_rows_matches_python() -> Result<(), Error> {
     })
 }
 
+/// The limit of the recursion, recorded from a script: 997 cycles give their rows, 998
+/// raise `RecursionError`.
+#[test]
+fn joint_rows_called_from_a_script_match_python() -> Result<(), Error> {
+    replay("search/basics/joint_rows_from_script", |call, report| {
+        let actual = appliances::joint_rows(&schedule_of(call)?, index(call, "cycles")?)
+            .map(|rows| Value::list(rows.iter().map(|row| slots_value(row))));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
 #[test]
 fn cycle_rows_matches_python() -> Result<(), Error> {
     replay("search/basics/cycle_rows", |call, report| {

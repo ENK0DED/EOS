@@ -20,13 +20,18 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
 - ``import_headroom_from``: simulations from a later slot (series shorter than the slots).
 - ``runnable``, ``anywhere``, ``default_space``, ``joint_size``, ``joint_rows``,
   ``cycle_rows``: schedules with gaps, unsorted and empty windows; ``joint_rows`` of 1500
-  cycles (``RecursionError``); ``joint_size_digits``: products beyond 64 bits.
+  cycles (``RecursionError``); ``joint_rows_from_script``: 997 and 998 cycles, called from
+  a script in a new process (the frames of a direct call); ``joint_size_digits``: products
+  beyond 64 bits.
 - ``check_plan``, ``repair_plan``: all plans, the default space and schedules of their own,
   the search settings of their own.
 - ``on_levels``, ``snap``: the comparisons with the levels, with ties, NaN and -0.0, the
   tolerance, no levels and no values.
 """
 
+import json
+import subprocess
+import sys
 from dataclasses import replace
 from typing import Any, Optional
 
@@ -117,6 +122,49 @@ def joint_size(allowed: list[np.ndarray], gap: int, cycles: int) -> int:
 def joint_rows(allowed: list[np.ndarray], gap: int, cycles: int) -> list[np.ndarray]:
     """Call ``appliances.joint_rows``."""
     return ap.joint_rows(_schedule(allowed, gap), cycles)
+
+
+# ``joint_rows`` called from the module frame of a script, as ``python -c`` runs it.
+_JOINT_ROWS_SCRIPT = """
+import json, sys
+import numpy as np
+from akkudoktoreos.optimization.search import appliances
+given = json.load(sys.stdin)
+windows = tuple(np.asarray(window, dtype=np.int64) for window in given["allowed"])
+schedule = appliances.ApplianceSchedule(windows, given["gap"])
+try:
+    rows = appliances.joint_rows(schedule, given["cycles"])
+except RecursionError as exc:
+    found = {"error": str(exc)}
+else:
+    found = {"rows": [[int(start) for start in row] for row in rows]}
+print("ROWS " + json.dumps(found))
+"""
+
+
+def joint_rows_from_script(allowed: list[np.ndarray], gap: int, cycles: int) -> list[np.ndarray]:
+    """Call ``appliances.joint_rows`` from a script in a new Python process.
+
+    The recursion of ``joint_rows`` reaches Python's limit of frames at a number of cycles
+    that depends on the frames of its caller; a call from the module frame of a script has
+    the fewest. The recorder calls it from deeper.
+
+    Raises:
+        RecursionError: with the message of the script's.
+    """
+    given = {"allowed": [window.tolist() for window in allowed], "gap": gap, "cycles": cycles}
+    run = subprocess.run(
+        [sys.executable, "-c", _JOINT_ROWS_SCRIPT],
+        input=json.dumps(given),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    line = next(line for line in run.stdout.splitlines() if line.startswith("ROWS "))
+    found = json.loads(line.removeprefix("ROWS "))
+    if "error" in found:
+        raise RecursionError(found["error"])
+    return [np.asarray(row, dtype=np.int64) for row in found["rows"]]
 
 
 def cycle_rows(
@@ -483,6 +531,21 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
     many_cycles = [np.zeros(0, dtype=np.int64)] * 1500
     rows.call("1500 cycles, the first window empty", many_cycles, 0, 1500)
     rows.call("1500 cycles of one slot", [np.asarray((3,), dtype=np.int64)] * 1500, 0, 1500)
+    # The limit itself, at the depth of a call from a script: 997 cycles give their rows,
+    # 998 raise.
+    from_script = Case(
+        "search/basics/joint_rows_from_script",
+        joint_rows_from_script,
+        "appliances.joint_rows called from a script, at the limit of the recursion.",
+    )
+    for count in (997, 998):
+        for tag, window in (("empty windows", ()), ("windows of one slot", (0,))):
+            from_script.call(
+                f"{count} cycles, {tag}",
+                [np.asarray(window, dtype=np.int64)] * count,
+                0,
+                count,
+            )
     digits = Case(
         "search/basics/joint_size_digits",
         joint_size_digits,
@@ -505,7 +568,7 @@ def _appliance_cases(rng: np.random.Generator) -> list[Case]:
             for chosen_gap in gaps:
                 whole.call(f"{problem}, {appliance}, {chosen_gap}", problem, appliance, chosen_gap)
         space.call(problem, problem)
-    return [run, size, rows, moved, whole, space, digits]
+    return [run, size, rows, from_script, moved, whole, space, digits]
 
 
 def _level_cases(rng: np.random.Generator) -> list[Case]:
