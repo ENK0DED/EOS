@@ -1413,6 +1413,63 @@
    ]
   },
   {
+   "label": "stretches from 00:30 fold 1 in Santiago, an opening of the day before",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1718446830123456
+    },
+    "shared": null,
+    "cycles": [
+     [
+      {
+       "start_time": {
+        "kind": "time",
+        "class": "eos",
+        "fields": [22, 0],
+        "tz": null
+       },
+       "duration": {
+        "kind": "duration",
+        "class": "pendulum",
+        "minutes": 120
+       },
+       "date": {
+        "kind": "date",
+        "class": "pendulum",
+        "fields": [2024, 9, 7]
+       }
+      }
+     ]
+    ],
+    "run_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
+    "calls": [
+     [
+      "stretches",
+      {
+       "kind": "datetime",
+       "class": "pendulum",
+       "fields": [2024, 9, 8, 0, 30, 0],
+       "fold": 1,
+       "tz": {
+        "type": "Timezone",
+        "key": "America/Santiago"
+       }
+      },
+      3600000000,
+      80,
+      1000000
+     ]
+    ]
+   },
+   "result": [
+    [
+     [0, 1, 23, 24, 47, 48, 71, 72],
+     [0, 0, 0, 0, 0, 0, 0, 0]
+    ]
+   ]
+  },
+  {
    "label": "run of 0.0 s",
    "args": {
     "ctx": {

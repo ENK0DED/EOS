@@ -344,6 +344,25 @@ def _edge_case() -> Case:
         3600.0,
         [["of_run", _at(SANTIAGO, (2024, 9, 8, 0, 30, 0))], ["days"]],
     )
+    # The raw 00:30 with fold 1 lies before the normalized midnight 01:00 of its day; a
+    # positive step needs the last day too: the opening of 2024-09-07 22:00 for 2 h covers
+    # the first stretch only from there.
+    case.call(
+        "stretches from 00:30 fold 1 in Santiago, an opening of the day before",
+        ctx,
+        None,
+        [[_window((22, 0), 2, date=_date((2024, 9, 7)))]],
+        3600.0,
+        [
+            [
+                "stretches",
+                _dt((2024, 9, 8, 0, 30, 0), SANTIAGO, fold=1),
+                60 * am.MINUTE,
+                80,
+                am.SECOND,
+            ]
+        ],
+    )
     for run_seconds in (0.0, -0.0, 30.0, 59.999, 60.0, 60.000001, 86399.5, 86400.0, 172800.25):
         case.call(
             f"run of {run_seconds} s",
