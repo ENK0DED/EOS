@@ -1406,10 +1406,10 @@ fn repr_str(model: &ModelInstance, separator: &str) -> Result<String, PyErrorVal
         .filter(|(key, _)| model.class.field(key).is_some_and(|f| f.field.repr))
         .chain(model.extra.iter().flatten())
     {
-        args.push(format!("{key}={}", value.try_repr()?));
+        args.push(format!("{key}={}", value.object_repr()?));
     }
     for (name, value) in &computed {
-        args.push(format!("{name}={}", value.try_repr()?));
+        args.push(format!("{name}={}", value.object_repr()?));
     }
     Ok(args.join(separator))
 }

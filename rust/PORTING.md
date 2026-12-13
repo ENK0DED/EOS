@@ -4514,13 +4514,13 @@ is a bug of the declaration.
 - Validation of a Python value walks the declared type, never deeper; `Any` takes a
   value without walking it.
 - The dumps follow pydantic-core's recursion guard of 255 levels, see the rule below.
-- A `Value` is a tree. Cloning, `py_eq` and `repr` continue on a helper thread with a
-  fresh stack once they used 256 KiB of the caller's stack (`stack::deep`), so a value
-  nested 9,000 levels (which CPython 3.13 loads, compares and prints) clones, compares and
-  prints on a 2 MiB thread; dropping recurses and fits 30,000 levels there. `Debug` of a
-  value recurses. Case: the test `deep_values`.
+- A `Value` is a tree. Cloning, `py_eq`, `repr`, `str`, hashing and `Debug` continue on a
+  helper thread with a fresh stack once they used 256 KiB of the caller's stack
+  (`stack::deep`), so a value nested 9,000 levels (which CPython 3.13 loads, compares and
+  prints) clones, compares and prints on a 2 MiB thread, and `Debug` writes 30,000 levels;
+  dropping recurses and fits 30,000 levels there. Case: the test `deep_values`.
 - Tests never allocate by the size they check: the depth cases build at most 300 levels,
-  `deep_values` 9,000.
+  `deep_values` 30,000, `depth/deep_value` 12,000 (the depths of Python's own limit).
 
 **Rules, each with the case that fails without it.** In parentheses: a deliberate change
 that was made to the port, and the first call that then failed.
@@ -4724,6 +4724,24 @@ that was made to the port, and the first call that then failed.
   by identity. `remove` costs time linear in the entries. Case
   `pydantic/features/dict_ops` (`1`, `1.0` and `True` one key holding the first key
   object, distinct NaN keys, str enum members and their str, positions after `pop`).
+- **`RecursionError` of `repr`, `str` and `==`** (`Value::try_repr`, `try_str`,
+  `try_py_eq`; `stack::C_RECURSION_REMAINING`): CPython counts `PyObject_Repr`,
+  `PyObject_RichCompare` and the call of a builtin against its C recursion limit, and at
+  the top of a script 9,999 of them may run nested; one more raises `RecursionError`
+  "maximum recursion depth exceeded while getting the repr of an object" or "... in
+  comparison". `repr` of a list counts the builtin, each container and the leaf (9,997
+  lists pass); the repr of a set or frozenset counts twice a level (`set_repr` takes the
+  repr of a list of its items); `str` of a container is its `tp_repr`, one level fewer.
+  `==` counts each pair it compares, but `PyObject_RichCompareBool` takes an object as
+  equal to itself without a comparison: the port takes as one object the values Python
+  shares (None, bools, enum members, ints from -5 to 256, the empty str and strs of one
+  character below U+0100, bytes of at most one byte, the empty tuple), and two equal
+  values of other kinds as two objects, as `json.loads` makes them. A set or dict lookup
+  compares only items of the same hash, and two strs without a counted comparison, so
+  frozensets of different hashes nested 12,000 deep compare as not equal. The count
+  carries over to the helper threads of `stack::deep`. Case
+  `pydantic/features/depth/deep_value` (the target runs each call at the top of a new
+  interpreter, `python -I -c`).
 - **Alias forms** (`ValidationAlias::Name`, `Path`, `Choices`; `Field::validation_alias_name`,
   `validation_alias` for `AliasChoices` of names, `validation_alias_form`): a str, an
   `AliasPath` and an `AliasChoices` of one name are three declarations (`repr` of each in the
@@ -4886,6 +4904,12 @@ that was made to the port, and the first call that then failed.
   EOS in the scope needs them.
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
   what Python returns, but warns of nothing.
+- The recursion count of models, enum members and extension values in `repr` and `==`:
+  CPython runs their Python `__repr__` and `__eq__` in frames of their own, which count
+  against `sys.getrecursionlimit()` (1,000) and the C limit; the port counts one level
+  for each, so a chain of models nested hundreds deep raises in Python and not here. EOS
+  nests its models a few levels deep. Identity beyond the shared values above: an object
+  that appears twice in Python is two values here (see "What Python decides by identity").
 - `populate_by_name=False` written out next to `validate_by_alias=False`: pydantic then
   looks aliases up only (`_build_effective_config` takes a given `populate_by_name`), while
   `Config::populate_by_name` cannot tell a written `False` from none, and the port looks

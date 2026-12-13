@@ -81,6 +81,7 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "AssertionError" => "AssertionError",
         "OSError" => "OSError",
         "PydanticUserError" => "PydanticUserError",
+        "RecursionError" => "RecursionError",
         _ => "Exception",
     };
     Raised {
@@ -891,6 +892,67 @@ pub fn replay_nested_dump(name: &str, registry: &Registry) -> Result<(), Error> 
             }))
         })();
         report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// `_nest_kinds(levels, leaf, kind)` of the recorder: `leaf` inside `levels` lists, tuples,
+/// dicts `{"k": ...}` or frozensets, or (`mix`) a list, a tuple and a dict in turn.
+fn nest_kinds(levels: usize, leaf: Value, kind: &str) -> Value {
+    let mut value = leaf;
+    for level in 0..levels {
+        let each = if kind == "mix" {
+            ["list", "tuple", "dict"][level % 3]
+        } else {
+            kind
+        };
+        value = match each {
+            "list" => Value::List(vec![value]),
+            "tuple" => Value::Tuple(vec![value]),
+            "dict" => Value::Dict(Dict::from_str_pairs(vec![("k".to_owned(), value)])),
+            _ => Value::FrozenSet(vec![value]),
+        };
+    }
+    value
+}
+
+/// Replays a case of `deep_value(op, levels, kind, leaf, other)`: `try_repr`, `try_str` or
+/// `try_py_eq` of values nested `levels` deep, on the thread of the test (2 MiB of stack).
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_deep_value(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let op = str_arg(call, "op")?;
+        let levels = call.arg("levels")?.as_usize()?;
+        let kind = str_arg(call, "kind")?;
+        let first = nest_kinds(levels, decode(call.arg("leaf")?, registry), kind);
+        let text = |text: String| {
+            let chars: Vec<char> = text.chars().collect();
+            Golden::map([
+                (
+                    "length",
+                    Golden::Int(i64::try_from(chars.len()).expect("length")),
+                ),
+                ("head", Golden::Str(chars[..30].iter().collect())),
+                (
+                    "tail",
+                    Golden::Str(chars[chars.len() - 30..].iter().collect()),
+                ),
+            ])
+        };
+        let outcome = match op {
+            "repr" => first.try_repr().map(text),
+            "str" => first.try_str().map(text),
+            _ => {
+                let second = nest_kinds(levels, decode(call.arg("other")?, registry), kind);
+                eos_pydantic::value::try_py_eq(&first, &second).map(Golden::Bool)
+            }
+        };
+        report.add(call.compare_outcome(outcome.map_err(|error| raised(&error))));
     }
     report.finish();
     Ok(())

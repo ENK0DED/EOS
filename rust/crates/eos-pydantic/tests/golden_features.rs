@@ -2074,6 +2074,11 @@ fn dumps_at_the_depth_limit() -> Result<(), Error> {
 }
 
 #[test]
+fn recursion_errors_of_repr_str_and_eq() -> Result<(), Error> {
+    common::replay_deep_value("pydantic/features/depth/deep_value", registry())
+}
+
+#[test]
 fn validation_error_json_at_the_depth_limit() -> Result<(), Error> {
     common::replay_deep_error("pydantic/features/depth/deep_error", registry())
 }

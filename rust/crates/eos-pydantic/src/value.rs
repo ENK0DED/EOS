@@ -12,12 +12,13 @@
 //! says true.
 
 use std::any::Any;
+use std::cell::Cell;
 use std::cmp::Ordering;
 use std::collections::HashMap;
 use std::fmt;
 use std::sync::Arc;
 
-use crate::stack::deep;
+use crate::stack::{deep, enter};
 
 use num_bigint::BigInt;
 use num_traits::{ToPrimitive, Zero};
@@ -264,7 +265,7 @@ impl EnumMember {
 }
 
 /// An instance of a model: its `__dict__`, fields set, extra and private attributes.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct ModelInstance {
     /// The class.
     pub class: Arc<ModelClass>,
@@ -403,7 +404,6 @@ pub trait ExtObject: fmt::Debug + Send + Sync {
 pub struct ExtValue(pub Arc<dyn ExtObject>);
 
 /// A Python object as pydantic receives and returns it.
-#[derive(Debug)]
 pub enum Value {
     /// `None`.
     None,
@@ -494,8 +494,141 @@ pub struct Dict {
 }
 
 impl fmt::Debug for Dict {
+    /// The text `#[derive(Debug)]` writes, without recursion on this stack (see
+    /// [`Value`]'s `Debug`).
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_tuple("Dict").field(&self.entries).finish()
+        let mut out = String::new();
+        debug_dict(self, &mut out);
+        f.write_str(&out)
+    }
+}
+
+impl fmt::Debug for Value {
+    /// The text `#[derive(Debug)]` writes (`{:#?}` writes it on one line too), through
+    /// [`deep`] at each value so that a deep value does not overflow the stack.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut out = String::new();
+        self.debug_into(&mut out);
+        f.write_str(&out)
+    }
+}
+
+impl fmt::Debug for ModelInstance {
+    /// The text `#[derive(Debug)]` writes, without recursion on this stack.
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut out = String::new();
+        debug_model(self, &mut out);
+        f.write_str(&out)
+    }
+}
+
+/// Appends `name(` the `Debug` text of `value` `)`.
+fn debug_variant(out: &mut String, name: &str, value: &impl fmt::Debug) {
+    use fmt::Write as _;
+    out.push_str(name);
+    out.push('(');
+    // Writing to a `String` does not fail.
+    let _ = write!(out, "{value:?}");
+    out.push(')');
+}
+
+/// Appends `[` the `Debug` text of each value `]`.
+fn debug_items(items: &[Value], out: &mut String) {
+    out.push('[');
+    for (index, item) in items.iter().enumerate() {
+        if index > 0 {
+            out.push_str(", ");
+        }
+        item.debug_into(out);
+    }
+    out.push(']');
+}
+
+/// Appends `[` each `(name, value)` `]` of named values.
+fn debug_named(pairs: &[(String, Value)], out: &mut String) {
+    use fmt::Write as _;
+    out.push('[');
+    for (index, (name, value)) in pairs.iter().enumerate() {
+        if index > 0 {
+            out.push_str(", ");
+        }
+        let _ = write!(out, "({name:?}, ");
+        value.debug_into(out);
+        out.push(')');
+    }
+    out.push(']');
+}
+
+/// Appends the `Debug` text of a dict: `Dict([(key, value), ...])`.
+fn debug_dict(dict: &Dict, out: &mut String) {
+    out.push_str("Dict([");
+    for (index, (key, value)) in dict.iter().enumerate() {
+        if index > 0 {
+            out.push_str(", ");
+        }
+        out.push('(');
+        key.debug_into(out);
+        out.push_str(", ");
+        value.debug_into(out);
+        out.push(')');
+    }
+    out.push_str("])");
+}
+
+/// Appends the `Debug` text of a model instance, its fields in declaration order.
+fn debug_model(model: &ModelInstance, out: &mut String) {
+    use fmt::Write as _;
+    let _ = write!(out, "ModelInstance {{ class: {:?}, dict: ", model.class);
+    debug_named(&model.dict, out);
+    let _ = write!(out, ", fields_set: {:?}, extra: ", model.fields_set);
+    let optional = |pairs: &Option<Vec<(String, Value)>>, out: &mut String| match pairs {
+        None => out.push_str("None"),
+        Some(pairs) => {
+            out.push_str("Some(");
+            debug_named(pairs, out);
+            out.push(')');
+        }
+    };
+    optional(&model.extra, out);
+    out.push_str(", private: ");
+    optional(&model.private, out);
+    out.push_str(" }");
+}
+
+impl Value {
+    /// Appends the `Debug` text of the value, on a fresh stack where this one is used up.
+    fn debug_into(&self, out: &mut String) {
+        deep(|| match self {
+            Self::None => out.push_str("None"),
+            Self::Bool(value) => debug_variant(out, "Bool", value),
+            Self::Int(value) => debug_variant(out, "Int", value),
+            Self::Float(value) => debug_variant(out, "Float", value),
+            Self::Str(value) => debug_variant(out, "Str", value),
+            Self::Bytes(value) => debug_variant(out, "Bytes", value),
+            Self::List(items) | Self::Tuple(items) | Self::Set(items) | Self::FrozenSet(items) => {
+                out.push_str(match self {
+                    Self::List(_) => "List(",
+                    Self::Tuple(_) => "Tuple(",
+                    Self::Set(_) => "Set(",
+                    _ => "FrozenSet(",
+                });
+                debug_items(items, out);
+                out.push(')');
+            }
+            Self::Dict(dict) => {
+                out.push_str("Dict(");
+                debug_dict(dict, out);
+                out.push(')');
+            }
+            Self::Enum(member) => debug_variant(out, "Enum", member),
+            Self::Model(model) => {
+                out.push_str("Model(");
+                debug_model(model, out);
+                out.push(')');
+            }
+            Self::Exception(error) => debug_variant(out, "Exception", error),
+            Self::Ext(ext) => debug_variant(out, "Ext", ext),
+        });
     }
 }
 
@@ -651,9 +784,16 @@ impl Dict {
     }
 }
 
-/// Whether two keys of a dict are the same key (the lookup of `dict`).
+/// Whether two keys of the same hash are the same key (the lookup of `dict`): one object,
+/// two equal strs, or keys that compare equal; a comparison that raises is false.
 fn key_eq(existing: &Value, key: &Value) -> bool {
-    py_eq(existing, key)
+    match (existing, key) {
+        (Value::Str(x), Value::Str(y)) => x == y,
+        _ => {
+            let _forget = ForgetHashes::new();
+            item_eq(existing, key).unwrap_or(false)
+        }
+    }
 }
 
 /// Returns whether a value is a `str` (or a `str` subclass, an enum member of a str kind)
@@ -777,13 +917,127 @@ pub fn py_eq(a: &Value, b: &Value) -> bool {
     try_py_eq(a, b).unwrap_or(false)
 }
 
-/// Returns `a == b` of Python, or the exception a comparison inside raises
-/// ([`ExtObject::try_equals`]).
+/// Returns `a == b` of Python, called at the top of a script, or the exception a
+/// comparison inside raises ([`ExtObject::try_equals`]).
+///
+/// Each comparison CPython makes counts against its recursion limit
+/// ([`crate::stack::C_RECURSION_REMAINING`]); the items of containers are compared as
+/// `PyObject_RichCompareBool` compares them, an object being equal to itself without a
+/// comparison. The port has no identity: it takes two values for one object where Python
+/// shares the object (None, bools, enum members, ints from -5 to 256, the empty str and the
+/// strs of one character below U+0100, bytes of at most one byte, the empty tuple), and
+/// two equal values of other kinds for two objects, as two values made by `json.loads` are.
 ///
 /// # Errors
 ///
-/// The exception of the first comparison of extension objects that raises.
+/// The exception of the first comparison of extension objects that raises, and the
+/// `RecursionError` of values nested past Python's limit.
 pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
+    let _forget = ForgetHashes::new();
+    rich_eq(a, b)
+}
+
+thread_local! {
+    /// The hashes the last [`lookup_eq`] on this thread computed after a comparison raised,
+    /// by the address of the item: the exception passes up through nested sets, and each
+    /// level hashes the sets that hold the items of the level below. [`try_py_eq`] forgets
+    /// them when it starts and ends, so an address names a value of the running call.
+    static LAST_HASHES: Cell<[Option<(usize, i64)>; 2]> = const { Cell::new([None, None]) };
+}
+
+/// Forgets [`LAST_HASHES`] when created and when dropped.
+struct ForgetHashes;
+
+impl ForgetHashes {
+    fn new() -> Self {
+        LAST_HASHES.with(|hashes| hashes.set([None, None]));
+        Self
+    }
+}
+
+impl Drop for ForgetHashes {
+    fn drop(&mut self) {
+        LAST_HASHES.with(|hashes| hashes.set([None, None]));
+    }
+}
+
+/// [`py_hash`] of an item of a set, taking the hashes of its own items from
+/// [`LAST_HASHES`] where they are there.
+fn hash_after_raise(value: &Value) -> Option<i64> {
+    let known = LAST_HASHES.with(Cell::get);
+    let hash = |item: &Value| {
+        let address = std::ptr::from_ref(item).addr();
+        known
+            .iter()
+            .flatten()
+            .find(|(known, _)| *known == address)
+            .map_or_else(|| py_hash(item), |&(_, hash)| Some(hash))
+    };
+    match value {
+        Value::FrozenSet(items) => frozenset_hash_by(items, hash),
+        other => py_hash(other),
+    }
+}
+
+/// Whether Python shares one object for the two values (see [`try_py_eq`]).
+fn shared(a: &Value, b: &Value) -> bool {
+    match (a, b) {
+        (Value::None, Value::None) => true,
+        (Value::Bool(x), Value::Bool(y)) => x == y,
+        (Value::Int(x), Value::Int(y)) => {
+            x.as_i64().is_some_and(|v| (-5..=256).contains(&v)) && x.as_i64() == y.as_i64()
+        }
+        (Value::Str(x), Value::Str(y)) => {
+            let mut chars = x.chars();
+            x == y
+                && match (chars.next(), chars.next()) {
+                    (None, _) => true,
+                    (Some(c), None) => c < '\u{100}',
+                    _ => false,
+                }
+        }
+        (Value::Bytes(x), Value::Bytes(y)) => x.len() <= 1 && x == y,
+        (Value::Tuple(x), Value::Tuple(y)) => x.is_empty() && y.is_empty(),
+        (Value::Enum(x), Value::Enum(y)) => x.is(y),
+        _ => false,
+    }
+}
+
+/// `PyObject_RichCompareBool(a, b, Py_EQ)`: one object is equal to itself.
+fn item_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
+    if shared(a, b) {
+        return Ok(true);
+    }
+    rich_eq(a, b)
+}
+
+/// Whether an item of a set is an item of another: CPython compares only items of the same
+/// hash, two strs without a comparison it counts. Two items of different hashes are not
+/// equal, so the hashes decide only whether a comparison that raises happens in Python;
+/// they are computed then (a deep frozenset takes time linear in its depth to hash).
+fn lookup_eq(item: &Value, other: &Value) -> Result<bool, PyErrorValue> {
+    match (item, other) {
+        (Value::Str(x), Value::Str(y)) => Ok(x == y),
+        _ => item_eq(item, other).or_else(|error| {
+            let hashes = (hash_after_raise(item), hash_after_raise(other));
+            let address = |value: &Value| std::ptr::from_ref(value).addr();
+            LAST_HASHES.with(|last| {
+                last.set([
+                    hashes.0.map(|hash| (address(item), hash)),
+                    hashes.1.map(|hash| (address(other), hash)),
+                ]);
+            });
+            match hashes {
+                (Some(x), Some(y)) if x != y => Ok(false),
+                _ => Err(error),
+            }
+        }),
+    }
+}
+
+/// `PyObject_RichCompare(a, b, Py_EQ)` as a bool: one comparison CPython counts.
+fn rich_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
+    let _entered = enter(" in comparison")?;
     if let (Some(x), Some(y)) = (as_number(a), as_number(b)) {
         return Ok(compare_numbers(&x, &y) == Some(Ordering::Equal));
     }
@@ -800,7 +1054,7 @@ pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
                 && deep(|| {
                     for (key, value) in x.iter() {
                         match y.get(key) {
-                            Some(other) if try_py_eq(value, other)? => {}
+                            Some(other) if item_eq(value, other)? => {}
                             _ => return Ok(false),
                         }
                     }
@@ -813,7 +1067,7 @@ pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
                     for item in x {
                         let mut found = false;
                         for other in y {
-                            if try_py_eq(item, other)? {
+                            if lookup_eq(item, other)? {
                                 found = true;
                                 break;
                             }
@@ -829,11 +1083,11 @@ pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
             if x.is(y) {
                 return Ok(true);
             }
-            // A str mix-in compares as its value with other strings, not with other members
-            // of a plain enum.
+            // A str mix-in compares as its value with other strings (`str.__eq__`), not with
+            // other members of a plain enum.
             matches!(x.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
                 && matches!(y.class.kind, EnumKind::StrEnum | EnumKind::StrMixin)
-                && try_py_eq(x.value(), y.value())?
+                && matches!((x.value(), y.value()), (Value::Str(p), Value::Str(q)) if p == q)
         }
         (Value::Model(x), Value::Model(y)) => deep(|| try_model_eq(x, y))?,
         (Value::Exception(_), Value::Exception(_)) => false,
@@ -845,7 +1099,7 @@ pub fn try_py_eq(a: &Value, b: &Value) -> Result<bool, PyErrorValue> {
 /// Whether every pair compares equal, stopping at the first that does not or raises.
 fn all_eq<'v>(pairs: impl Iterator<Item = (&'v Value, &'v Value)>) -> Result<bool, PyErrorValue> {
     for (p, q) in pairs {
-        if !try_py_eq(p, q)? {
+        if !item_eq(p, q)? {
             return Ok(false);
         }
     }
@@ -997,59 +1251,101 @@ impl Value {
             .unwrap_or_else(|_| format!("<unprintable {} object>", self.type_name()))
     }
 
-    /// Returns `repr(value)` of Python.
+    /// Returns `repr(value)` of Python, called at the top of a script: the call of the
+    /// builtin and `PyObject_Repr` count against Python's recursion limit
+    /// ([`crate::stack::C_RECURSION_REMAINING`]).
     ///
     /// # Errors
     ///
-    /// What a computed field in the repr of a model raises, and the `ValueError` of an int
-    /// past 4300 digits.
+    /// What a computed field in the repr of a model raises, the `ValueError` of an int past
+    /// 4300 digits, and the `RecursionError` of a value nested past Python's limit.
     pub fn try_repr(&self) -> Result<String, PyErrorValue> {
-        deep(|| self.repr_here())
+        let _builtin = enter(" while calling a Python object")?;
+        self.object_repr()
     }
 
-    /// Returns `repr(value)` of Python on this stack (see [`Value::try_repr`]).
-    fn repr_here(&self) -> Result<String, PyErrorValue> {
-        Ok(match self {
-            Self::None => "None".to_owned(),
-            Self::Bool(true) => "True".to_owned(),
-            Self::Bool(false) => "False".to_owned(),
+    /// `PyObject_Repr(value)`: the repr as an f-string's `!r` or a container takes it.
+    pub(crate) fn object_repr(&self) -> Result<String, PyErrorValue> {
+        let mut out = String::new();
+        self.repr_into(&mut out)?;
+        Ok(out)
+    }
+
+    /// `PyObject_Repr(value)`, appended to `out`.
+    fn repr_into(&self, out: &mut String) -> Result<(), PyErrorValue> {
+        let _entered = enter(" while getting the repr of an object")?;
+        deep(|| self.type_repr(out))
+    }
+
+    /// The `tp_repr` of the type of the value, appended to `out`; the items through
+    /// `PyObject_Repr`.
+    fn type_repr(&self, out: &mut String) -> Result<(), PyErrorValue> {
+        match self {
+            Self::None => out.push_str("None"),
+            Self::Bool(true) => out.push_str("True"),
+            Self::Bool(false) => out.push_str("False"),
             Self::Int(int) => {
                 int_digit_limit(int)?;
-                int.to_string()
+                out.push_str(&int.to_string());
             }
-            Self::Float(float) => eos_numeric::pyfmt::float_repr(*float),
-            Self::Str(text) => eos_pvlib::pystr::repr(text),
-            Self::Bytes(bytes) => bytes_repr(bytes),
-            Self::List(items) => format!("[{}]", join_repr(items)?),
-            Self::Tuple(items) if items.len() == 1 => format!("({},)", join_repr(items)?),
-            Self::Tuple(items) => format!("({})", join_repr(items)?),
-            Self::Dict(dict) => {
-                let mut entries = Vec::new();
-                for (key, value) in dict.iter() {
-                    entries.push(format!("{}: {}", key.try_repr()?, value.try_repr()?));
+            Self::Float(float) => out.push_str(&eos_numeric::pyfmt::float_repr(*float)),
+            Self::Str(text) => out.push_str(&eos_pvlib::pystr::repr(text)),
+            Self::Bytes(bytes) => out.push_str(&bytes_repr(bytes)),
+            Self::List(items) => {
+                out.push('[');
+                items_repr(items, out)?;
+                out.push(']');
+            }
+            Self::Tuple(items) => {
+                out.push('(');
+                items_repr(items, out)?;
+                if items.len() == 1 {
+                    out.push(',');
                 }
-                format!("{{{}}}", entries.join(", "))
+                out.push(')');
             }
-            Self::Set(items) if items.is_empty() => "set()".to_owned(),
-            Self::Set(items) => format!("{{{}}}", join_repr(items)?),
-            Self::FrozenSet(items) if items.is_empty() => "frozenset()".to_owned(),
-            Self::FrozenSet(items) => format!("frozenset({{{}}})", join_repr(items)?),
-            Self::Enum(member) => format!(
-                "<{}.{}: {}>",
-                member.class.name,
-                member.name(),
-                member.value().try_repr()?
-            ),
-            Self::Model(model) => crate::model::try_model_repr(model)?,
+            Self::Dict(dict) => {
+                out.push('{');
+                for (index, (key, value)) in dict.iter().enumerate() {
+                    if index > 0 {
+                        out.push_str(", ");
+                    }
+                    key.repr_into(out)?;
+                    out.push_str(": ");
+                    value.repr_into(out)?;
+                }
+                out.push('}');
+            }
+            Self::Set(items) if items.is_empty() => out.push_str("set()"),
+            Self::FrozenSet(items) if items.is_empty() => out.push_str("frozenset()"),
+            Self::Set(items) | Self::FrozenSet(items) => {
+                // `set_repr` takes `PyObject_Repr` of a list of the items and replaces its
+                // brackets.
+                let _list = enter(" while getting the repr of an object")?;
+                let frozen = matches!(self, Self::FrozenSet(_));
+                out.push_str(if frozen { "frozenset({" } else { "{" });
+                items_repr(items, out)?;
+                out.push_str(if frozen { "})" } else { "}" });
+            }
+            Self::Enum(member) => {
+                out.push('<');
+                out.push_str(&member.class.name);
+                out.push('.');
+                out.push_str(member.name());
+                out.push_str(": ");
+                member.value().repr_into(out)?;
+                out.push('>');
+            }
+            Self::Model(model) => out.push_str(&crate::model::try_model_repr(model)?),
             Self::Exception(error) => {
-                format!(
-                    "{}({})",
-                    error.class,
-                    eos_pvlib::pystr::repr(&error.message)
-                )
+                out.push_str(&error.class);
+                out.push('(');
+                out.push_str(&eos_pvlib::pystr::repr(&error.message));
+                out.push(')');
             }
-            Self::Ext(ext) => ext.0.repr(),
-        })
+            Self::Ext(ext) => out.push_str(&ext.0.repr()),
+        }
+        Ok(())
     }
 
     /// Returns `str(value)` of Python, or `<unprintable {type} object>` where it raises.
@@ -1059,13 +1355,16 @@ impl Value {
             .unwrap_or_else(|_| format!("<unprintable {} object>", self.type_name()))
     }
 
-    /// Returns `str(value)` of Python.
+    /// Returns `str(value)` of Python, called at the top of a script: the call of `str`
+    /// counts against Python's recursion limit, and a container's `str` is its `tp_repr`.
     ///
     /// # Errors
     ///
     /// What a computed field in the str of a model raises, the `ValueError` of an int past
-    /// 4300 digits and what [`ExtObject::try_str`] raises.
+    /// 4300 digits, what [`ExtObject::try_str`] raises and the `RecursionError` of a value
+    /// nested past Python's limit.
     pub fn try_str(&self) -> Result<String, PyErrorValue> {
+        let _call = enter(" while calling a Python object")?;
         Ok(match self {
             Self::Str(text) => text.clone(),
             Self::Enum(member) => match member.class.kind {
@@ -1077,7 +1376,11 @@ impl Value {
             Self::Model(model) => crate::model::try_model_str(model)?,
             Self::Exception(error) => error.message.clone(),
             Self::Ext(ext) => ext.0.try_str()?,
-            other => other.try_repr()?,
+            other => {
+                let mut out = String::new();
+                deep(|| other.type_repr(&mut out))?;
+                out
+            }
         })
     }
 
@@ -1096,12 +1399,15 @@ impl Value {
     }
 }
 
-fn join_repr(items: &[Value]) -> Result<String, PyErrorValue> {
-    Ok(items
-        .iter()
-        .map(Value::try_repr)
-        .collect::<Result<Vec<_>, _>>()?
-        .join(", "))
+/// Appends `PyObject_Repr` of each item to `out`, separated by `", "`.
+fn items_repr(items: &[Value], out: &mut String) -> Result<(), PyErrorValue> {
+    for (index, item) in items.iter().enumerate() {
+        if index > 0 {
+            out.push_str(", ");
+        }
+        item.repr_into(out)?;
+    }
+    Ok(())
 }
 
 /// Returns `repr(bytes)` of Python.
@@ -1169,10 +1475,15 @@ pub fn py_hash(value: &Value) -> Option<i64> {
 /// by xor so that their order does not matter, then the size and a final dispersion. The
 /// empty slots of the table drop out, and a frozenset has no deleted slots.
 fn frozenset_hash(items: &[Value]) -> Option<i64> {
+    frozenset_hash_by(items, py_hash)
+}
+
+/// [`frozenset_hash`] with the hashes of the items from `hash`.
+fn frozenset_hash_by(items: &[Value], hash_of: impl Fn(&Value) -> Option<i64>) -> Option<i64> {
     let shuffle = |hash: u64| ((hash ^ 89_869_747) ^ (hash << 16)).wrapping_mul(3_644_798_167);
     let mut hash = 0u64;
     for item in items {
-        hash ^= shuffle(py_hash(item)?.cast_unsigned());
+        hash ^= shuffle(hash_of(item)?.cast_unsigned());
     }
     hash ^= (items.len() as u64 + 1).wrapping_mul(1_927_868_237);
     hash ^= (hash >> 11) ^ (hash >> 25);

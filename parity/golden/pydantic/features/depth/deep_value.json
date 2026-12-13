@@ -1,0 +1,813 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/depth/deep_value",
+ "function": "parity.targets.pydanticfeatures:deep_value",
+ "description": "repr, str and == of values nested to the depth where Python raises RecursionError.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "repr list*9997 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 19995,
+    "head": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+    "tail": "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "label": "repr list*9998 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr tuple*9997 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "tuple",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 29992,
+    "head": "((((((((((((((((((((((((((((((",
+    "tail": ",),),),),),),),),),),),),),),)"
+   }
+  },
+  {
+   "label": "repr tuple*9998 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9998,
+    "kind": "tuple",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr dict*9997 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 69980,
+    "head": "{'k': {'k': {'k': {'k': {'k': ",
+    "tail": "}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}"
+   }
+  },
+  {
+   "label": "repr dict*9998 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9998,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr mix*9997 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "mix",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 39987,
+    "head": "[{'k': ([{'k': ([{'k': ([{'k':",
+    "tail": "}],)}],)}],)}],)}],)}],)}],)}]"
+   }
+  },
+  {
+   "label": "repr mix*9998 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 9998,
+    "kind": "mix",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr frozenset*4998 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 4998,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 64975,
+    "head": "frozenset({frozenset({frozense",
+    "tail": "})})})})})})})})})})})})})})})"
+   }
+  },
+  {
+   "label": "repr frozenset*4999 1 1",
+   "args": {
+    "op": "repr",
+    "levels": 4999,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "repr list*9997 'ab' 'ab'",
+   "args": {
+    "op": "repr",
+    "levels": 9997,
+    "kind": "list",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "result": {
+    "length": 19998,
+    "head": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+    "tail": "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "label": "repr list*9998 None None",
+   "args": {
+    "op": "repr",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": null,
+    "other": null
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "str list*9998 1 1",
+   "args": {
+    "op": "str",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 19997,
+    "head": "[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[",
+    "tail": "]]]]]]]]]]]]]]]]]]]]]]]]]]]]]]"
+   }
+  },
+  {
+   "label": "str list*9999 1 1",
+   "args": {
+    "op": "str",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "str mix*9998 1 1",
+   "args": {
+    "op": "str",
+    "levels": 9998,
+    "kind": "mix",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 39990,
+    "head": "([{'k': ([{'k': ([{'k': ([{'k'",
+    "tail": ",)}],)}],)}],)}],)}],)}],)}],)"
+   }
+  },
+  {
+   "label": "str dict*9999 1 1",
+   "args": {
+    "op": "str",
+    "levels": 9999,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "str frozenset*4999 1 1",
+   "args": {
+    "op": "str",
+    "levels": 4999,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": {
+    "length": 64988,
+    "head": "frozenset({frozenset({frozense",
+    "tail": "})})})})})})})})})})})})})})})"
+   }
+  },
+  {
+   "label": "str frozenset*5000 1 1",
+   "args": {
+    "op": "str",
+    "levels": 5000,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded while getting the repr of an object"
+   }
+  },
+  {
+   "label": "== list*9999 1 1",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 1 1",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== tuple*9999 1 1",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "tuple",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": true
+  },
+  {
+   "label": "== tuple*10000 1 1",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "tuple",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== dict*9999 1 1",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": true
+  },
+  {
+   "label": "== dict*10000 1 1",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== frozenset*9999 1 1",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": true
+  },
+  {
+   "label": "== frozenset*10000 1 1",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== mix*9999 1 1",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "mix",
+    "leaf": 1,
+    "other": 1
+   },
+   "result": true
+  },
+  {
+   "label": "== mix*10000 1 1",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "mix",
+    "leaf": 1,
+    "other": 1
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9998 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": 1,
+    "other": 2
+   },
+   "result": false
+  },
+  {
+   "label": "== list*9999 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 1,
+    "other": 2
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== dict*9998 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 2
+   },
+   "result": false
+  },
+  {
+   "label": "== dict*9999 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "dict",
+    "leaf": 1,
+    "other": 2
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== frozenset*9998 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 2
+   },
+   "result": false
+  },
+  {
+   "label": "== frozenset*9999 1 2",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 2
+   },
+   "result": false
+  },
+  {
+   "label": "== frozenset*12000 1 2",
+   "args": {
+    "op": "==",
+    "levels": 12000,
+    "kind": "frozenset",
+    "leaf": 1,
+    "other": 2
+   },
+   "result": false
+  },
+  {
+   "label": "== list*9998 1000 1000",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": 1000,
+    "other": 1000
+   },
+   "result": true
+  },
+  {
+   "label": "== list*9999 1000 1000",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 1000,
+    "other": 1000
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9998 1.5 1.5",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "other": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "result": true
+  },
+  {
+   "label": "== list*9999 1.5 1.5",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "other": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9998 'ab' 'ab'",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "result": true
+  },
+  {
+   "label": "== list*9999 'ab' 'ab'",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9998 257 257",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "list",
+    "leaf": 257,
+    "other": 257
+   },
+   "result": true
+  },
+  {
+   "label": "== list*9999 257 257",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 257,
+    "other": 257
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 'a' 'a'",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": "a",
+    "other": "a"
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 'a' 'a'",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": "a",
+    "other": "a"
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 '' ''",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": "",
+    "other": ""
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 '' ''",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": "",
+    "other": ""
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 None None",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": null,
+    "other": null
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 None None",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": null,
+    "other": null
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 True True",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": true,
+    "other": true
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 True True",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": true,
+    "other": true
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 -5 -5",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": -5,
+    "other": -5
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 -5 -5",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": -5,
+    "other": -5
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== list*9999 256 256",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "list",
+    "leaf": 256,
+    "other": 256
+   },
+   "result": true
+  },
+  {
+   "label": "== list*10000 256 256",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "list",
+    "leaf": 256,
+    "other": 256
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== frozenset*9998 'ab' 'ab'",
+   "args": {
+    "op": "==",
+    "levels": 9998,
+    "kind": "frozenset",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "result": true
+  },
+  {
+   "label": "== frozenset*9999 'ab' 'ab'",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "frozenset",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "result": true
+  },
+  {
+   "label": "== frozenset*10000 'ab' 'ab'",
+   "args": {
+    "op": "==",
+    "levels": 10000,
+    "kind": "frozenset",
+    "leaf": "ab",
+    "other": "ab"
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  },
+  {
+   "label": "== dict*9999 1.5 1.5",
+   "args": {
+    "op": "==",
+    "levels": 9999,
+    "kind": "dict",
+    "leaf": {"$f64": "3ff8000000000000", "repr": "1.5"},
+    "other": {"$f64": "3ff8000000000000", "repr": "1.5"}
+   },
+   "raises": {
+    "type": "RecursionError",
+    "message": "maximum recursion depth exceeded in comparison"
+   }
+  }
+ ]
+}

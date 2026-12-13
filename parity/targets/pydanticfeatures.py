@@ -16,6 +16,8 @@ import datetime
 import enum
 import json
 import math
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
 from typing import Annotated, Any, Generic, Literal, Optional, TypeVar, Union
@@ -2321,6 +2323,66 @@ def deep_error(levels: int) -> dict[str, str]:
     raise AssertionError("IntField took a list")
 
 
+# The script of ``deep_value``: CPython counts the depth of ``repr`` and ``==`` from the
+# frame that calls them, so they run at the top of a script of their own.
+_DEEP_VALUE_SCRIPT = """
+import json, sys
+op, levels, kind, leaf, other = json.loads(sys.argv[1])
+def nest(levels, leaf, kind):
+    value = leaf
+    for level in range(levels):
+        each = ("list", "tuple", "dict")[level % 3] if kind == "mix" else kind
+        if each == "list":
+            value = [value]
+        elif each == "tuple":
+            value = (value,)
+        elif each == "dict":
+            value = {"k": value}
+        else:
+            value = frozenset([value])
+    return value
+first = nest(levels, json.loads(json.dumps(leaf)), kind)
+second = nest(levels, json.loads(json.dumps(other)), kind)
+try:
+    if op == "repr":
+        text = repr(first)
+    elif op == "str":
+        text = str(first)
+    else:
+        result = first == second
+except RecursionError as error:
+    print(json.dumps({"raises": str(error)}))
+    sys.exit()
+if op in ("repr", "str"):
+    result = {"length": len(text), "head": text[:30], "tail": text[-30:]}
+print(json.dumps({"result": result}))
+"""
+
+
+def deep_value(op: str, levels: int, kind: str, leaf: Any, other: Any) -> Any:
+    """Return ``repr``, ``str`` or ``==`` of values nested ``levels`` deep, from a script.
+
+    ``kind`` is ``list``, ``tuple``, ``dict`` (``{"k": ...}``), ``frozenset`` or ``mix`` (a
+    list, a tuple and a dict in turn, from the inside); the leaves ``leaf`` and ``other``
+    (of the second value of ``==``) are new objects made by ``json.loads``, shared only
+    where Python shares them (small ints, one-character strings). ``repr`` and ``str``
+    return the length and the first and last 30 characters. The operation runs at the top
+    of a new interpreter (``python -I -c``), where CPython 3.13 allows the most nesting.
+    """
+    arguments = json.dumps([op, levels, kind, leaf, other])
+    # The interpreter of the recorder runs a fixed script on JSON arguments of the target.
+    completed = subprocess.run(  # noqa: S603 - a fixed script and the recorder's interpreter
+        [sys.executable, "-I", "-c", _DEEP_VALUE_SCRIPT, arguments],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    outcome = json.loads(completed.stdout)
+    if "raises" in outcome:
+        raise RecursionError(outcome["raises"])
+    return outcome["result"]
+
+
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
     """Return the outcome of ``model_construct(**values)``."""
     return instance_outcome(MODELS[model].model_construct(**decode(values, ENUMS, MODELS)))
@@ -3893,6 +3955,36 @@ def record() -> list[Case]:
     for count in (254, 255, 256, 300):
         deep_errors.call(f"IntField x=list*{count}", count)
     cases.append(deep_errors)
+    deep_values = Case(
+        "pydantic/features/depth/deep_value",
+        deep_value,
+        "repr, str and == of values nested to the depth where Python raises RecursionError.",
+    )
+    deep_calls: list[tuple[str, int, str, Any, Any]] = [
+        *[("repr", depth, kind, 1, 1) for kind in ("list", "tuple", "dict", "mix")
+          for depth in (9997, 9998)],
+        ("repr", 4998, "frozenset", 1, 1), ("repr", 4999, "frozenset", 1, 1),
+        ("repr", 9997, "list", "ab", "ab"), ("repr", 9998, "list", None, None),
+        ("str", 9998, "list", 1, 1), ("str", 9999, "list", 1, 1),
+        ("str", 9998, "mix", 1, 1), ("str", 9999, "dict", 1, 1),
+        ("str", 4999, "frozenset", 1, 1), ("str", 5000, "frozenset", 1, 1),
+        *[("==", depth, kind, 1, 1) for kind in ("list", "tuple", "dict", "frozenset", "mix")
+          for depth in (9999, 10000)],
+        *[("==", depth, kind, 1, 2) for kind in ("list", "dict", "frozenset")
+          for depth in (9998, 9999)],
+        ("==", 12000, "frozenset", 1, 2),
+        *[("==", depth, "list", leaf, leaf) for leaf in (1000, 1.5, "ab", 257)
+          for depth in (9998, 9999)],
+        *[("==", depth, "list", leaf, leaf) for leaf in ("a", "", None, True, -5, 256)
+          for depth in (9999, 10000)],
+        ("==", 9998, "frozenset", "ab", "ab"), ("==", 9999, "frozenset", "ab", "ab"),
+        ("==", 10000, "frozenset", "ab", "ab"), ("==", 9999, "dict", 1.5, 1.5),
+    ]  # fmt: skip
+    for op, nesting, kind, leaf, other in deep_calls:
+        deep_values.call(
+            f"{op} {kind}*{nesting} {leaf!r} {other!r}", op, nesting, kind, leaf, other
+        )
+    cases.append(deep_values)
 
     constructed = Case(
         "pydantic/features/construct",

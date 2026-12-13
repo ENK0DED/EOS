@@ -1,7 +1,8 @@
 //! Values nested as deep as `json.loads` nests them, on a thread with a 2 MiB stack.
 //!
 //! CPython 3.13 loads, compares and prints a `list` nested 9,000 levels deep; the crate builds,
-//! clones, compares, prints and drops one on a 2 MiB stack (see `eos_pydantic::stack`).
+//! clones, compares, prints and drops one on a 2 MiB stack (see `eos_pydantic::stack`), and
+//! writes the `Debug` text of one 30,000 levels deep.
 
 use eos_pydantic::value::{Dict, Value, py_eq};
 
@@ -77,4 +78,36 @@ fn a_deep_value_has_a_repr() {
     // "[" and "]" per list level, "(" and ",)" per tuple level, "{'k': " and "}" per dict
     // level, and "1".
     assert_eq!(length, 3_000 * 2 + 3_000 * 3 + 3_000 * 7 + 1);
+}
+
+/// A depth past Python's: `Debug` has no Python counterpart, and a value this deep still
+/// drops on a 2 MiB stack.
+const DEBUG_LEVELS: usize = 30_000;
+
+#[test]
+fn a_deep_value_has_a_debug_text() {
+    let length = on_small_stack(|| format!("{:?}", nested(DEBUG_LEVELS)).len());
+    // "List([" and "])" per list level, "Tuple([" and "])" per tuple level,
+    // `Dict(Dict([(Str("k"), ` and ")]))" per dict level, and "Int(Small(1))".
+    assert_eq!(length, 10_000 * 8 + 10_000 * 9 + 10_000 * 26 + 13);
+}
+
+#[test]
+fn the_debug_text_names_each_variant() {
+    let value = Value::List(vec![
+        Value::from(1),
+        Value::Tuple(vec![Value::Float(0.5), Value::None]),
+        Value::Dict(Dict::from_str_pairs(vec![(
+            "k".to_owned(),
+            Value::from("v"),
+        )])),
+        Value::Set(vec![Value::Bool(true)]),
+        Value::FrozenSet(vec![]),
+        Value::Bytes(vec![1]),
+    ]);
+    assert_eq!(
+        format!("{value:?}"),
+        "List([Int(Small(1)), Tuple([Float(0.5), None]), \
+         Dict(Dict([(Str(\"k\"), Str(\"v\"))])), Set([Bool(true)]), FrozenSet([]), Bytes([1])])"
+    );
 }
