@@ -94,3 +94,70 @@ fn several_statements_or_a_nul_are_refused_before_anything_runs() {
     assert_eq!(error.message, "the query contains a null character");
     assert!(rows(&mut connection).is_empty());
 }
+
+/// The busy timeout of 5 seconds (`sqlite3.connect`'s default): a write waits while a
+/// second connection holds `BEGIN IMMEDIATE`, and succeeds once it is released; a
+/// transaction whose body fails is rolled back.
+#[test]
+fn a_write_waits_for_a_held_lock_and_a_failed_body_rolls_back() {
+    use std::sync::{Arc, Barrier};
+    use std::time::{Duration, Instant};
+
+    const HOLD: Duration = Duration::from_millis(400);
+    let path = database_file("busy");
+    connect(&path)
+        .execute("CREATE TABLE t (a TEXT, b TEXT)", &[])
+        .expect("a table");
+    let locked = Arc::new(Barrier::new(2));
+    let holder = {
+        let (path, locked) = (path.clone(), locked.clone());
+        std::thread::spawn(move || {
+            let mut connection = connect(&path);
+            connection
+                .execute("BEGIN IMMEDIATE", &[])
+                .expect("the lock");
+            connection
+                .execute("INSERT INTO t VALUES ('held', '1')", &[])
+                .expect("a row");
+            locked.wait();
+            std::thread::sleep(HOLD);
+            connection.commit().expect("a commit");
+        })
+    };
+    locked.wait();
+    let mut connection = connect(&path);
+    let started = Instant::now();
+    let saved = connection.transaction(|conn| {
+        conn.execute("BEGIN IMMEDIATE", &[])?;
+        conn.executemany(
+            "INSERT INTO t VALUES (?, ?)",
+            &[vec![Param::Text("waited"), Param::Text("2")]],
+        )
+    });
+    let waited = started.elapsed();
+    holder.join().expect("the holder ends");
+    assert_eq!(saved.expect("the write after the wait"), 1);
+    assert!(waited >= HOLD / 2, "the write did not wait: {waited:?}");
+    assert!(
+        waited < Duration::from_secs(5),
+        "the write waited too long: {waited:?}"
+    );
+
+    let failed = connection.transaction(|conn| {
+        conn.execute("BEGIN IMMEDIATE", &[])?;
+        conn.execute("INSERT INTO t VALUES ('lost', '3')", &[])?;
+        Err::<(), _>(eos_database::error::DbError::value("the body fails"))
+    });
+    assert_eq!(
+        failed.expect_err("the body's error").message,
+        "the body fails"
+    );
+    assert!(!connection.in_transaction());
+    assert_eq!(
+        rows(&mut connection),
+        vec![
+            vec![SqlValue::Text("held".into()), SqlValue::Text("1".into())],
+            vec![SqlValue::Text("waited".into()), SqlValue::Text("2".into())],
+        ]
+    );
+}
