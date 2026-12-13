@@ -7762,8 +7762,10 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   `pydantic_core._pydantic_core.TzInfo`; pendulum's, pydantic's and EOS's classes, the
   paths and `UUID` by their name, as measured with Python for each class the extension
   values hold (`named zone key 'token', 'test'` and the others: `str()` of a named
-  `timezone` is its name; without the module 10 comparisons differ). Of these only a
-  named zone and a path can have a secret `str()`.
+  `timezone` is its name; without the module 10 comparisons differ; `path_key`:
+  `{Path("token"): "test"}` raises with `'PosixPath'`, and reading extension keys as
+  never secret fails it). Of these only a named zone and a path can have a secret
+  `str()`.
 - The three patterns are applied in turn, each to the result of the one before (`seeded`
   calls of `mask_value`; applying them to the original makes 15 comparisons differ),
   each replacing all its matches left to right (`?password=&pwd=x#y`, `password=first
@@ -7865,10 +7867,12 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   level larger makes 36 comparisons differ); one level or frame deeper is refused
   (`extension_keys_near_the_limits`; without either margin, or without the check of a
   key that is the object itself, it fails).
-- Leaves, which the reference returns as they are (tuples, sets, models, ...), are copied
-  without recursion, so a chain of 100 000 tuples is copied under any key (`tuple leaf,
-  depth 100000`, `tuples under token, depth 100000`; a recursive `clone` overflows the
-  stack). The tests `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
+- Leaves, which the reference returns as they are (tuples, sets, models, ...), are
+  copied with all they hold, the private attributes of a model too
+  (`private_attributes_of_a_model_leaf`; dropping them fails it), and without recursion,
+  so a chain of 100 000 tuples is copied under any key (`tuple leaf, depth 100000`,
+  `tuples under token, depth 100000`; a recursive `clone` overflows the stack). The
+  tests `containers_on_a_small_stack`, `tuples_on_a_small_stack` and
   `equal_keys_on_a_small_stack` run on a thread with a 2 MiB stack and pass in the dev
   and the test profile.
 

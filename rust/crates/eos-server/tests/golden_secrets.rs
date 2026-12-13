@@ -738,3 +738,39 @@ fn model_key_at_the_repr_bound() {
         }
     });
 }
+
+/// A model leaf is returned as it is, its private attributes included (Python returns the
+/// same object, `_priv` 42).
+#[test]
+fn private_attributes_of_a_model_leaf() {
+    for function in [secrets::redact as Walk, secrets::strip_masked] {
+        let model = frozen_model(0, 42.into(), true);
+        let Ok(Value::Model(copy)) = function(&model) else {
+            panic!("a model")
+        };
+        let private = copy.private.as_deref().unwrap_or_default();
+        assert!(
+            matches!(private, [(name, Value::Int(Int::Small(42)))] if name == "_priv"),
+            "{private:?}"
+        );
+    }
+}
+
+/// `{Path("token"): "test"}`: `str()` of the path is `token`, a secret name, and the path
+/// has no `lower()`.
+#[test]
+fn path_key() {
+    use eos_pydantic::ext::PathObject;
+    for function in [secrets::redact as Walk, secrets::strip_masked] {
+        let mut dict = Dict::new();
+        dict.insert(PathObject::new("token", true).value(), "test".into());
+        let got = function(&Value::Dict(dict)).map(|_| ());
+        assert_eq!(
+            got.map_err(|error| (error.class, error.message)),
+            Err((
+                "AttributeError",
+                "'PosixPath' object has no attribute 'lower'".to_owned()
+            ))
+        );
+    }
+}
