@@ -352,21 +352,22 @@
   "s308": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "APQbST8lBgAAVPNmUyUGAAC0yoRnJQYAABSionslBgAAdHnAjyUGAADUUN6jJQYAADQo/LclBgAAlP8ZzCUGAA=="}},
   "s309": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APQdCucUBgAAmLHg5xQGAAA8RbfoFAYA"}},
   "s310": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "ALTKhGclBgAAWF5baCUGAAD88TFpJQYA"}},
-  "s311": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APnrve4NBgAAVVjn7Q0GAACxxBDtDQYA"}},
-  "s312": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AFVY5+0NBgAAscQQ7Q0GAAANMTrsDQYA"}},
-  "s313": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAAscQQ7Q0GAA=="}},
-  "s314": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALHEEO0NBgAADTE67A0GAA=="}},
-  "s315": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "APnrve4NBgAAgw587Q0GAA=="}},
-  "s316": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAA33ql7A0GAA=="}},
-  "s317": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "APnrve4NBgAASOOk7g0GAACX2ovuDQYAAObRcu4NBgAANclZ7g0GAACEwEDuDQYAANO3J+4NBgAAIq8O7g0GAABxpvXtDQYAAMCd3O0NBgAAD5XD7Q0GAABejKrtDQYAAK2Dke0NBgAA/Hp47Q0GAABLcl/tDQYAAJppRu0NBgAA6WAt7Q0GAAA4WBTtDQYAAIdP++wNBgAA1kbi7A0GAAAlPsnsDQYAAHQ1sOwNBgA="}},
-  "s318": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "AFVY5+0NBgAApE/O7Q0GAADzRrXtDQYAAEI+nO0NBgAAkTWD7Q0GAADgLGrtDQYAAC8kUe0NBgAAfhs47Q0GAADNEh/tDQYAABwKBu0NBgAAawHt7A0GAAC6+NPsDQYAAAnwuuwNBgAAWOeh7A0GAACn3ojsDQYAAPbVb+wNBgAARc1W7A0GAACUxD3sDQYAAOO7JOwNBgAAMrML7A0GAACBqvLrDQYAANCh2esNBgA="}},
-  "s319": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AEjjpO4NBgAAl9qL7g0GAADm0XLuDQYAADXJWe4NBgAAhMBA7g0GAADTtyfuDQYAACKvDu4NBgAAcab17Q0GAADAndztDQYAAA+Vw+0NBgAAXoyq7Q0GAACtg5HtDQYAAPx6eO0NBgAAS3Jf7Q0GAACaaUbtDQYAAOlgLe0NBgAAOFgU7Q0GAACHT/vsDQYAANZG4uwNBgAAJT7J7A0GAAB0NbDsDQYA"}},
-  "s320": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AKRPzu0NBgAA80a17Q0GAABCPpztDQYAAJE1g+0NBgAA4Cxq7Q0GAAAvJFHtDQYAAH4bOO0NBgAAzRIf7Q0GAAAcCgbtDQYAAGsB7ewNBgAAuvjT7A0GAAAJ8LrsDQYAAFjnoewNBgAAp96I7A0GAAD21W/sDQYAAEXNVuwNBgAAlMQ97A0GAADjuyTsDQYAADKzC+wNBgAAgary6w0GAADQodnrDQYA"}},
-  "s321": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAHAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
-  "s322": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAIABAAAAAAAAwAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAA=="}},
-  "s323": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
-  "s324": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
-  "s325": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
+  "s311": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AA06fNYUBgAAhGxk6hQGAAApVeH9FAYAAIks/xEVBgA="}},
+  "s312": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "APnrve4NBgAAVVjn7Q0GAACxxBDtDQYA"}},
+  "s313": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AFVY5+0NBgAAscQQ7Q0GAAANMTrsDQYA"}},
+  "s314": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAAscQQ7Q0GAA=="}},
+  "s315": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "ALHEEO0NBgAADTE67A0GAA=="}},
+  "s316": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "APnrve4NBgAAgw587Q0GAA=="}},
+  "s317": {"$nd": {"dtype": "<i8", "shape": [2], "b64": "AFVY5+0NBgAA33ql7A0GAA=="}},
+  "s318": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "APnrve4NBgAASOOk7g0GAACX2ovuDQYAAObRcu4NBgAANclZ7g0GAACEwEDuDQYAANO3J+4NBgAAIq8O7g0GAABxpvXtDQYAAMCd3O0NBgAAD5XD7Q0GAABejKrtDQYAAK2Dke0NBgAA/Hp47Q0GAABLcl/tDQYAAJppRu0NBgAA6WAt7Q0GAAA4WBTtDQYAAIdP++wNBgAA1kbi7A0GAAAlPsnsDQYAAHQ1sOwNBgA="}},
+  "s319": {"$nd": {"dtype": "<i8", "shape": [22], "b64": "AFVY5+0NBgAApE/O7Q0GAADzRrXtDQYAAEI+nO0NBgAAkTWD7Q0GAADgLGrtDQYAAC8kUe0NBgAAfhs47Q0GAADNEh/tDQYAABwKBu0NBgAAawHt7A0GAAC6+NPsDQYAAAnwuuwNBgAAWOeh7A0GAACn3ojsDQYAAPbVb+wNBgAARc1W7A0GAACUxD3sDQYAAOO7JOwNBgAAMrML7A0GAACBqvLrDQYAANCh2esNBgA="}},
+  "s320": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AEjjpO4NBgAAl9qL7g0GAADm0XLuDQYAADXJWe4NBgAAhMBA7g0GAADTtyfuDQYAACKvDu4NBgAAcab17Q0GAADAndztDQYAAA+Vw+0NBgAAXoyq7Q0GAACtg5HtDQYAAPx6eO0NBgAAS3Jf7Q0GAACaaUbtDQYAAOlgLe0NBgAAOFgU7Q0GAACHT/vsDQYAANZG4uwNBgAAJT7J7A0GAAB0NbDsDQYA"}},
+  "s321": {"$nd": {"dtype": "<i8", "shape": [21], "b64": "AKRPzu0NBgAA80a17Q0GAABCPpztDQYAAJE1g+0NBgAA4Cxq7Q0GAAAvJFHtDQYAAH4bOO0NBgAAzRIf7Q0GAAAcCgbtDQYAAGsB7ewNBgAAuvjT7A0GAAAJ8LrsDQYAAFjnoewNBgAAp96I7A0GAAD21W/sDQYAAEXNVuwNBgAAlMQ97A0GAADjuyTsDQYAADKzC+wNBgAAgary6w0GAADQodnrDQYA"}},
+  "s322": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "CgAAAAAAAAAHAAAAAAAAAAQAAAAAAAAAAQAAAAAAAAA="}},
+  "s323": {"$nd": {"dtype": "<i8", "shape": [5], "b64": "AQAAAAAAAIABAAAAAAAAwAEAAAAAAAAAAQAAAAAAAAABAAAAAAAAAA=="}},
+  "s324": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AQAAAAAAAIACAAAAAAAAgAMAAAAAAACA"}},
+  "s325": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIjlcd8NBgAAiOVx3w0GAACI5XHfDQYA"}},
+  "s326": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AAAAAAAAAIAAAAAAAAAAgAAAAAAAAACAAAAAAAAAAIA="}}
  },
  "calls": [
   {
@@ -55568,6 +55569,510 @@
    }
   },
   {
+   "label": "day arguments start D nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments start D ambiguous [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments start D ambiguous wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments start D ambiguous infer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "infer"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "day arguments start D nonexistent shift_forward",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "shift_forward"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s311"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments start 2D nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments start 2D ambiguous [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments start 2D ambiguous wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments start 2D ambiguous infer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "infer"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments start 2D nonexistent shift_forward",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-03-30 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "shift_forward"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AA06fNYUBgAAKVXh/RQGAADpAx0mFQYAAKmyWE4VBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments end D nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments end D ambiguous [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments end D ambiguous wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments end D ambiguous infer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "infer"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "day arguments end D nonexistent shift_forward",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "shift_forward"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s311"},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments end 2D nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments end 2D ambiguous [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments end 2D ambiguous wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments end 2D ambiguous infer",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "infer"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "2024-03-31 02:15:00 is a nonexistent time due to daylight savings time. Try using the 'nonexistent' argument."
+   }
+  },
+  {
+   "label": "day arguments end 2D nonexistent shift_forward",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "end": "2024-04-02 02:15",
+     "periods": 4,
+     "freq": "2D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "shift_forward"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AO2zIpoUBgAArWJewhQGAACEbGTqFAYAAIks/xEVBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments autumn ambiguous [True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-10-26 02:30",
+     "periods": 3,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments autumn ambiguous [True, False, True]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-10-26 02:30",
+     "periods": 3,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": [true, false, true]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments autumn ambiguous wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-10-26 02:30",
+     "periods": 3,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "ambiguous": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "'ambiguous' parameter must be one of: True, False, 'NaT', 'raise' (default)"
+   }
+  },
+  {
+   "label": "day arguments autumn nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": "2024-10-26 02:30",
+     "periods": 3,
+     "freq": "D",
+     "tz": "Europe/Berlin",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "The nonexistent argument must be one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object"
+   }
+  },
+  {
    "label": "descending off grid -1h both None",
    "args": {
     "ctx": {
@@ -55584,7 +56089,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s311"},
+    "values": {"$shared": "s312"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55607,7 +56112,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s312"},
+    "values": {"$shared": "s313"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55633,7 +56138,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s311"},
+    "values": {"$shared": "s312"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55656,7 +56161,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s312"},
+    "values": {"$shared": "s313"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55682,7 +56187,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s313"},
+    "values": {"$shared": "s314"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55705,7 +56210,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s314"},
+    "values": {"$shared": "s315"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55731,7 +56236,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s313"},
+    "values": {"$shared": "s314"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55754,7 +56259,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s314"},
+    "values": {"$shared": "s315"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55780,7 +56285,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s315"},
+    "values": {"$shared": "s316"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55803,7 +56308,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s316"},
+    "values": {"$shared": "s317"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55829,7 +56334,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s315"},
+    "values": {"$shared": "s316"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55852,7 +56357,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s316"},
+    "values": {"$shared": "s317"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -55976,7 +56481,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s317"},
+    "values": {"$shared": "s318"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -55999,7 +56504,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s318"},
+    "values": {"$shared": "s319"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -56025,7 +56530,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s317"},
+    "values": {"$shared": "s318"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56048,7 +56553,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s318"},
+    "values": {"$shared": "s319"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -56074,7 +56579,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s319"},
+    "values": {"$shared": "s320"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56097,7 +56602,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s320"},
+    "values": {"$shared": "s321"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -56123,7 +56628,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s319"},
+    "values": {"$shared": "s320"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56146,7 +56651,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s320"},
+    "values": {"$shared": "s321"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -56211,7 +56716,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s321"},
+    "values": {"$shared": "s322"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -56242,7 +56747,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s321"},
+    "values": {"$shared": "s322"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -56396,7 +56901,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "s",
     "tz": null,
     "dtype": "datetime64[s]"
@@ -56457,7 +56962,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "ms",
     "tz": null,
     "dtype": "datetime64[ms]"
@@ -56518,7 +57023,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -56579,7 +57084,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s322"},
+    "values": {"$shared": "s323"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -57042,7 +57547,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s323"},
+    "values": {"$shared": "s324"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -57068,7 +57573,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s323"},
+    "values": {"$shared": "s324"},
     "unit": "ns",
     "tz": null,
     "dtype": "datetime64[ns]"
@@ -57252,7 +57757,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s324"},
+    "values": {"$shared": "s325"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57275,7 +57780,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s324"},
+    "values": {"$shared": "s325"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57298,7 +57803,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s324"},
+    "values": {"$shared": "s325"},
     "unit": "us",
     "tz": null,
     "dtype": "datetime64[us]"
@@ -57351,7 +57856,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s325"},
+    "values": {"$shared": "s326"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",
@@ -57379,7 +57884,7 @@
    },
    "result": {
     "kind": "DatetimeIndex",
-    "values": {"$shared": "s325"},
+    "values": {"$shared": "s326"},
     "unit": "us",
     "tz": {
      "type": "ZoneInfo",

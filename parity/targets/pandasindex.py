@@ -1066,6 +1066,41 @@ def _date_range_case() -> Case:
         ("freq -1h end", {"start": _shifted(berlin, 36000), "end": berlin, "freq": "-1h"}),
         ("freq -1h periods", {"start": berlin, "periods": 4, "freq": "-1h"}),
         ("freq -1h end periods", {"end": berlin, "periods": 4, "freq": "-1h"}),
+        # `Day` localizes a naive endpoint to `tz=None` first, which checks `ambiguous` and
+        # `nonexistent` before the range meets a change of the clock.
+        *[
+            (
+                f"day arguments {point} {freq} {text}",
+                {point: wall, "periods": 4, "freq": freq, "tz": "Europe/Berlin", **kwargs},
+            )
+            for point, wall in [("start", "2024-03-30 02:15"), ("end", "2024-04-02 02:15")]
+            for freq in ["D", "2D"]
+            for text, kwargs in [
+                ("nonexistent wrong", {"nonexistent": "wrong"}),
+                ("ambiguous [True]", {"ambiguous": [True]}),
+                ("ambiguous wrong", {"ambiguous": "wrong"}),
+                ("ambiguous infer", {"ambiguous": "infer"}),
+                ("nonexistent shift_forward", {"nonexistent": "shift_forward"}),
+            ]
+        ],
+        *[
+            (
+                f"day arguments autumn {text}",
+                {
+                    "start": "2024-10-26 02:30",
+                    "periods": 3,
+                    "freq": "D",
+                    "tz": "Europe/Berlin",
+                    **kwargs,
+                },
+            )
+            for text, kwargs in [
+                ("ambiguous [True]", {"ambiguous": [True]}),
+                ("ambiguous [True, False, True]", {"ambiguous": [True, False, True]}),
+                ("ambiguous wrong", {"ambiguous": "wrong"}),
+                ("nonexistent wrong", {"nonexistent": "wrong"}),
+            ]
+        ],
         # A descending range whose end is off the grid: `(end - start) // stride` floors.
         *[
             (

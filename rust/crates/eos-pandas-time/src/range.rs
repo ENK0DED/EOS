@@ -271,18 +271,23 @@ fn generate_range(
         }
     };
     if let Some(zone) = &tz {
-        // `_maybe_localize_point`: `infer` becomes `False`; only a `Tick` (or no
-        // frequency) localizes the point here.
+        // `_maybe_localize_point`: `infer` becomes `False`; a naive point is localized to
+        // the zone for a `Tick` (or no frequency), and to `tz=None` for `Day`, which
+        // checks `ambiguous` and `nonexistent` before any wall time is.
         let ambiguous = match &args.ambiguous {
             AmbiguousArg::Str(text) if text == "infer" => AmbiguousArg::Bool(false),
             other => other.clone(),
         };
         let localize = |t: Timestamp| -> PdResult<Option<Timestamp>> {
-            if t.tz().is_none() && tick_like {
-                t.tz_localize(&TzArg::Zone(zone.clone()), &ambiguous, &args.nonexistent)
-            } else {
-                Ok(Some(t))
+            if t.tz().is_some() {
+                return Ok(Some(t));
             }
+            let target = if tick_like {
+                TzArg::Zone(zone.clone())
+            } else {
+                TzArg::None
+            };
+            t.tz_localize(&target, &ambiguous, &args.nonexistent)
         };
         start = map_point(start, &localize)?;
         end = map_point(end, &localize)?;
