@@ -49,13 +49,40 @@ function strings(value: unknown): string[] {
     : [];
 }
 
-function section(config: unknown, kind: DeviceKind): Json {
-  return asRecord(asRecord(asRecord(config)?.devices)?.[deviceSections[kind]]) ?? {};
+interface SectionEntry {
+  id: string;
+  /** Key of the entry in the config: the object key, or the list index. */
+  key: string;
+  settings: Json;
+}
+
+/**
+ * The devices of one kind. A section is an object keyed by device id or a list of settings
+ * with a `device_id`; for an object, a `device_id` in the settings wins over the key.
+ */
+function section(config: unknown, kind: DeviceKind): SectionEntry[] {
+  const value = asRecord(asRecord(config)?.devices)?.[deviceSections[kind]];
+  if (Array.isArray(value)) {
+    return value.flatMap((item, index) => {
+      const settings = asRecord(item);
+      const id = stringOf(settings?.device_id);
+      return settings && id ? [{ id, key: String(index), settings }] : [];
+    });
+  }
+  return Object.entries(asRecord(value) ?? {}).flatMap(([key, item]) => {
+    const settings = asRecord(item);
+    return settings ? [{ id: stringOf(settings.device_id) ?? key, key, settings }] : [];
+  });
 }
 
 /** The settings of one device, or null when it is not configured. */
 export function deviceSettings(config: unknown, kind: DeviceKind, id: string): Json | null {
-  return asRecord(section(config, kind)[id]);
+  return section(config, kind).find((entry) => entry.id === id)?.settings ?? null;
+}
+
+/** Key of a device in its config section (list index or object key), for config paths. */
+export function deviceKey(config: unknown, kind: DeviceKind, id: string): string {
+  return section(config, kind).find((entry) => entry.id === id)?.key ?? id;
 }
 
 export interface ConfiguredDevice {
@@ -65,14 +92,12 @@ export interface ConfiguredDevice {
 
 /** Every device of the configuration, in the order of the kinds. */
 export function configuredDevices(config: unknown): ConfiguredDevice[] {
-  return kindOrder.flatMap((kind) =>
-    Object.keys(section(config, kind)).map((id) => ({ id, kind })),
-  );
+  return kindOrder.flatMap((kind) => section(config, kind).map(({ id }) => ({ id, kind })));
 }
 
 /** Config path of a device or one of its settings, as `PUT /v1/config/{path}` takes it. */
-export function configPath(kind: DeviceKind, id: string, field?: string): string {
-  return ["devices", deviceSections[kind], id, ...(field ? [field] : [])].join("/");
+export function configPath(kind: DeviceKind, key: string, field?: string): string {
+  return ["devices", deviceSections[kind], key, ...(field ? [field] : [])].join("/");
 }
 
 export type FactUnit =
@@ -84,12 +109,13 @@ export type FactUnit =
   | "text"
   | "datetime"
   | "money_kwh"
-  | "list";
+  | "list"
+  | "windows";
 
 export interface Fact {
   /** Message key under `devices.fact`. */
   key: string;
-  value: number | string | readonly string[] | null;
+  value: number | string | readonly string[] | readonly WindowGroup[] | null;
   unit: FactUnit;
   /** Config path of the value, for the link to the settings. */
   path: string;
@@ -175,7 +201,8 @@ const factSpecs: Record<DeviceKind, readonly FactSpec[]> = {
     { key: "scheduleMode", unit: "text", fields: ["schedule_mode"] },
     { key: "earliestStart", unit: "datetime", fields: ["earliest_start_datetime"] },
     { key: "deadline", unit: "datetime", fields: ["deadline_datetime"] },
-    { key: "windows", unit: "list", fields: ["time_windows", "cycle_time_windows"] },
+    { key: "windows", unit: "windows", fields: ["time_windows"] },
+    { key: "cycleWindows", unit: "windows", fields: ["cycle_time_windows"] },
   ],
   heat: [
     { key: "heatKind", unit: "text", fields: ["kind"] },
@@ -201,28 +228,135 @@ const factSpecs: Record<DeviceKind, readonly FactSpec[]> = {
   ],
 };
 
-/** Describe a configured time window (`{start_time, duration}` and similar) as text. */
-function windowText(value: unknown): string | null {
+/** One configured time window (`TimeWindow`), read for display. */
+export interface WindowInfo {
+  /** Start as wall-clock `HH:MM` in the home zone. */
+  start: string;
+  /** Effective end as `HH:MM`, or null for a window of no length. */
+  end: string | null;
+  /** Days the end lies after the start day (0: same day). */
+  days: number;
+  /** Weekday the window must start on: 0 is Monday, or a name as configured. */
+  weekday: number | string | null;
+  /** Calendar date (`YYYY-MM-DD`) the window must start on. */
+  date: string | null;
+  /** Month (1–12) the window must start in. */
+  month: number | null;
+}
+
+/** Windows of all runs (`cycle` null) or of one run (0-based cycle index). */
+export interface WindowGroup {
+  cycle: number | null;
+  windows: WindowInfo[];
+}
+
+function minutesOfDay(value: unknown): number | null {
+  const match = /^(\d{1,2}):(\d{2})/.exec(stringOf(value) ?? "");
+  if (!match) return null;
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  return hours < 24 && minutes < 60 ? hours * 60 + minutes : null;
+}
+
+const durationUnits: Record<string, number> = {
+  d: 1440,
+  day: 1440,
+  days: 1440,
+  h: 60,
+  hour: 60,
+  hours: 60,
+  m: 1,
+  min: 1,
+  minute: 1,
+  minutes: 1,
+  s: 1 / 60,
+  sec: 1 / 60,
+  second: 1 / 60,
+  seconds: 1 / 60,
+};
+
+/** Minutes of a duration as the config carries it: ISO 8601, "2 hours", or seconds. */
+export function durationMinutes(value: unknown): number | null {
+  if (typeof value === "number") return Number.isFinite(value) && value >= 0 ? value / 60 : null;
+  const text = stringOf(value)?.trim().toLowerCase();
+  if (!text) return null;
+  const iso =
+    /^p(?:(\d+(?:\.\d+)?)d)?(?:t(?:(\d+(?:\.\d+)?)h)?(?:(\d+(?:\.\d+)?)m)?(?:(\d+(?:\.\d+)?)s)?)?$/.exec(
+      text,
+    );
+  if (iso && text !== "p" && text !== "pt") {
+    const [, d, h, m, sec] = iso.map((part) => Number(part ?? 0));
+    return d! * 1440 + h! * 60 + m! + sec! / 60;
+  }
+  const clock = /^(\d+):(\d{2})(?::(\d{2}))?$/.exec(text);
+  if (clock) return Number(clock[1]) * 60 + Number(clock[2]) + Number(clock[3] ?? 0) / 60;
+  const parts = [...text.matchAll(/(\d+(?:\.\d+)?)\s*([a-z]+)/g)];
+  if (parts.length === 0) return null;
+  let total = 0;
+  for (const [, amount, unit] of parts) {
+    const factor = durationUnits[unit!];
+    if (factor === undefined) return null;
+    total += Number(amount) * factor;
+  }
+  return total;
+}
+
+function clockText(minutes: number): string {
+  const day = Math.round(minutes) % 1440;
+  return `${String(Math.floor(day / 60)).padStart(2, "0")}:${String(day % 60).padStart(2, "0")}`;
+}
+
+/**
+ * Read a configured time window. The effective end is the later of `end_time` and
+ * `start_time + duration`, as `TimeWindow` defines it; an end at or before the start is on
+ * the next day.
+ */
+function windowInfo(value: unknown): WindowInfo | null {
   const record = asRecord(value);
-  if (!record) return stringOf(value);
-  const start = stringOf(record.start_time) ?? stringOf(record.start);
-  const duration =
-    stringOf(record.duration) ?? (numberOf(record.duration) !== null ? `${record.duration}` : null);
-  const end = stringOf(record.end_time) ?? stringOf(record.end);
-  if (start && end) return `${start}–${end}`;
-  if (start && duration) return `${start} + ${duration}`;
-  return start ?? JSON.stringify(record);
+  const start = minutesOfDay(record?.start_time);
+  if (!record || start === null) return null;
+  const length = durationMinutes(record.duration) ?? 0;
+  const endTime = minutesOfDay(record.end_time);
+  const ends = [start + length];
+  if (endTime !== null) ends.push(endTime > start ? endTime : endTime + 1440);
+  const end = Math.max(...ends);
+  const weekday = record.day_of_week;
+  return {
+    start: clockText(start),
+    end: end > start ? clockText(end) : null,
+    days: Math.floor(end / 1440),
+    weekday:
+      typeof weekday === "number" && Number.isInteger(weekday) && weekday >= 0 && weekday <= 6
+        ? weekday
+        : stringOf(weekday),
+    date: stringOf(record.date),
+    month: numberOf(record.month),
+  };
+}
+
+/**
+ * The windows of a `TimeWindowSequence` (one group) or a `CycleTimeWindowSequence` (one group
+ * per cycle, in cycle order; windows without a cycle are ignored, as EOS ignores them).
+ */
+function windowGroups(value: unknown, perCycle: boolean): WindowGroup[] | null {
+  const record = asRecord(value);
+  const items = Array.isArray(value) ? value : Array.isArray(record?.windows) ? record.windows : [];
+  const groups = new Map<number | null, WindowInfo[]>();
+  for (const item of items) {
+    const info = windowInfo(item);
+    if (!info) continue;
+    const raw = numberOf(asRecord(item)?.value);
+    if (perCycle && raw === null) continue;
+    const cycle = perCycle ? Math.trunc(raw!) : null;
+    groups.set(cycle, [...(groups.get(cycle) ?? []), info]);
+  }
+  const result = [...groups].map(([cycle, windows]) => ({ cycle, windows }));
+  result.sort((a, b) => (a.cycle ?? 0) - (b.cycle ?? 0));
+  return result.length > 0 ? result : null;
 }
 
 function listOf(value: unknown): string[] | null {
-  const record = asRecord(value);
-  const items = Array.isArray(value)
-    ? value
-    : Array.isArray(record?.windows)
-      ? record.windows
-      : null;
-  if (!items) return null;
-  const texts = items.map(windowText).filter((text): text is string => text !== null);
+  const texts = strings(value);
   return texts.length > 0 ? texts : null;
 }
 
@@ -230,6 +364,7 @@ function listOf(value: unknown): string[] | null {
 export function deviceFacts(config: unknown, kind: DeviceKind, id: string): Fact[] {
   const settings = deviceSettings(config, kind, id);
   if (!settings) return [];
+  const key = deviceKey(config, kind, id);
   const facts: Fact[] = [];
   for (const spec of factSpecs[kind]) {
     const field = spec.fields.find(
@@ -239,6 +374,7 @@ export function deviceFacts(config: unknown, kind: DeviceKind, id: string): Fact
     const raw = settings[field];
     let value: Fact["value"];
     if (spec.unit === "list") value = listOf(raw);
+    else if (spec.unit === "windows") value = windowGroups(raw, field === "cycle_time_windows");
     else if (spec.unit === "text") value = typeof raw === "boolean" ? String(raw) : stringOf(raw);
     else if (spec.unit === "datetime") value = stringOf(raw);
     else value = numberOf(raw);
@@ -247,7 +383,7 @@ export function deviceFacts(config: unknown, kind: DeviceKind, id: string): Fact
       key: spec.key,
       value,
       unit: spec.unit,
-      path: configPath(kind, id, spec.edit ?? field),
+      path: configPath(kind, key, spec.edit ?? field),
     });
   }
   return facts;

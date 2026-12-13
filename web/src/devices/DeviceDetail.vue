@@ -14,12 +14,15 @@ import ReadingForm from "./ReadingForm.vue";
 import {
   configPath,
   deviceFacts,
+  deviceKey,
   readingKeys,
   roomBands,
   segments,
   zonesOf,
   type DeviceKind,
   type Fact,
+  type WindowGroup,
+  type WindowInfo,
 } from "./model";
 import { bandClass, modeLabel, type Warning } from "./modes";
 
@@ -31,7 +34,7 @@ const props = defineProps<{
   warnings: readonly Warning[];
 }>();
 const emit = defineEmits<{ plan: [ids: string[]] }>();
-const { t, te } = useI18n();
+const { t, te, locale } = useI18n();
 const { num, money, stamp, time } = useFormat();
 const { config, thermal, plan, now, expired } = useHome();
 
@@ -42,7 +45,17 @@ const current = computed(() => {
   return entries.find((entry) => entry.start <= now.value && now.value < entry.end) ?? null;
 });
 const measured = computed(() => (props.device?.reading?.fresh ? props.device.reading : null));
-const shownMode = computed(() => measured.value?.mode ?? current.value?.mode ?? null);
+// A power measurement carries no mode: then the mode shown is the planned one, and says so.
+const modeSource = computed<"measured" | "planned" | null>(() =>
+  measured.value?.mode ? "measured" : current.value ? "planned" : null,
+);
+const shownMode = computed(() =>
+  modeSource.value === "measured"
+    ? measured.value!.mode
+    : modeSource.value === "planned"
+      ? current.value!.mode
+      : null,
+);
 const currentSegment = computed(
   () => parts.value.find((part) => part.start <= now.value && now.value < part.end) ?? null,
 );
@@ -108,9 +121,55 @@ function power(kw: number | null): string {
   return kw === null ? "–" : `${num(kw, Math.abs(kw) < 10 ? 2 : 1)} kW`;
 }
 
+function weekdayName(day: number | string): string {
+  if (typeof day === "string") return day;
+  // 2024-01-01 was a Monday; EOS counts 0 as Monday.
+  return new Intl.DateTimeFormat(locale.value, { weekday: "long", timeZone: "UTC" }).format(
+    Date.UTC(2024, 0, 1 + day),
+  );
+}
+
+function windowLine(window: WindowInfo): string {
+  const when: string[] = [];
+  if (window.weekday !== null) when.push(weekdayName(window.weekday));
+  if (window.date !== null) {
+    const ms = Date.parse(`${window.date}T00:00:00Z`);
+    const date = Number.isFinite(ms)
+      ? new Intl.DateTimeFormat(locale.value, { dateStyle: "medium", timeZone: "UTC" }).format(ms)
+      : window.date;
+    when.push(t("devices.window.on", { date }));
+  }
+  if (window.month !== null && window.month >= 1 && window.month <= 12) {
+    const month = new Intl.DateTimeFormat(locale.value, { month: "long", timeZone: "UTC" }).format(
+      Date.UTC(2024, window.month - 1, 1),
+    );
+    when.push(t("devices.window.inMonth", { month }));
+  }
+  const times = { start: window.start, end: window.end, days: window.days };
+  const range =
+    window.end === null
+      ? t("devices.window.from", times)
+      : window.days === 0
+        ? t("devices.window.range", times)
+        : window.days === 1
+          ? t("devices.window.nextDay", times)
+          : t("devices.window.laterDay", times);
+  return [...when, range].join(", ");
+}
+
+function windowLines(groups: readonly WindowGroup[]): string[] {
+  return groups.map((group) => {
+    const windows = group.windows.map(windowLine).join("; ");
+    return group.cycle === null
+      ? windows
+      : t("devices.window.cycle", { n: group.cycle + 1, windows });
+  });
+}
+
 function factValue(fact: Fact): string {
   const value = fact.value;
   if (value === null) return "–";
+  if (fact.unit === "windows") return windowLines(value as readonly WindowGroup[]).join("\n");
   if (Array.isArray(value)) return value.join(", ");
   if (typeof value === "string") {
     if (fact.unit === "datetime") {
@@ -155,23 +214,36 @@ function settingsLink(path: string) {
             <small>{{ t(`devices.kind.${kind}`) }} · <span class="id">{{ id }}</span></small>
           </div>
         </div>
-        <Badge v-if="measured" variant="secondary">{{ t("devices.now.measured") }}</Badge>
+        <Badge v-if="modeSource === 'measured'" variant="secondary">{{
+          t("devices.now.measured")
+        }}</Badge>
+        <Badge v-else-if="measured" variant="secondary">{{ t("devices.now.powerMeasured") }}</Badge>
         <Badge v-else-if="current" variant="secondary">{{ t("devices.plannedNow") }}</Badge>
         <Badge v-else variant="secondary">{{ t("devices.notPlanned") }}</Badge>
       </div>
 
       <div class="window">
-        <CalendarClock aria-hidden="true" />{{ t("devices.now.title") }}
+        <CalendarClock aria-hidden="true" />{{
+          modeSource === "measured"
+            ? t("devices.now.modeMeasured")
+            : modeSource === "planned"
+              ? t("devices.now.modePlanned")
+              : t("devices.now.title")
+        }}
         <strong>{{ shownMode ? label(shownMode) : "–" }}</strong>
       </div>
       <dl v-if="measured" class="now">
         <div v-if="measured.power !== null">
-          <dt>{{ t("devices.now.power") }}</dt>
+          <dt>{{ t("devices.now.powerMeasured") }}</dt>
           <dd>{{ power(measured.power) }}</dd>
         </div>
         <div v-if="measured.at !== null">
           <dt>{{ t("devices.now.measuredAt") }}</dt>
           <dd>{{ stamp(measured.at) }}</dd>
+        </div>
+        <div v-if="current?.power != null">
+          <dt>{{ t("devices.now.powerPlanned") }}</dt>
+          <dd>{{ power(current!.power) }}</dd>
         </div>
         <div v-if="current?.soc != null">
           <dt>{{ t("devices.now.socPlanned") }}</dt>
@@ -291,6 +363,14 @@ function settingsLink(path: string) {
       </div>
     </section>
 
+    <section v-if="kind === 'vehicle'" class="panel" aria-labelledby="plugged-title">
+      <h2 id="plugged-title">{{ t("devices.plugged.title") }}</h2>
+      <p class="hint">{{ t("devices.plugged.hint") }}</p>
+      <Button variant="outline" @click="emit('plan', [id])">
+        <CalendarClock data-icon="inline-start" />{{ t("devices.plugged.action") }}
+      </Button>
+    </section>
+
     <section v-if="kind === 'heat'" class="panel" aria-labelledby="rooms-title">
       <h2 id="rooms-title">{{ t("devices.thermal.title") }}</h2>
       <p class="hint">{{ t("devices.thermal.hint") }}</p>
@@ -371,7 +451,7 @@ function settingsLink(path: string) {
     <section class="panel" aria-labelledby="facts-title">
       <div class="line">
         <h2 id="facts-title">{{ t("devices.settings.title") }}</h2>
-        <RouterLink class="edit" :to="settingsLink(configPath(kind, id))">
+        <RouterLink class="edit" :to="settingsLink(configPath(kind, deviceKey(config, kind, id)))">
           <Settings2 aria-hidden="true" />{{ t("devices.settings.edit") }}
         </RouterLink>
       </div>
@@ -690,6 +770,7 @@ tr[aria-current] td {
   margin: 0;
   font-weight: 600;
   text-align: right;
+  white-space: pre-line;
 }
 @media (max-width: 790px) {
   .back {

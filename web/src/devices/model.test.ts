@@ -5,6 +5,8 @@ import {
   configPath,
   configuredDevices,
   deviceFacts,
+  deviceKey,
+  durationMinutes,
   initialRunForm,
   lastPoint,
   readingKeys,
@@ -132,15 +134,75 @@ describe("configured devices", () => {
     expect(configPath("appliance", "dishwasher")).toBe("devices/home_appliances/dishwasher");
   });
 
-  it("describes appliance windows", () => {
+  it("reads the shared and the per-run windows of an appliance", () => {
     const withWindows = structuredClone(config);
-    (withWindows.devices.home_appliances.dishwasher as Record<string, unknown>).time_windows = {
-      windows: [{ start_time: "22:00", duration: "6 hours" }],
+    Object.assign(withWindows.devices.home_appliances.dishwasher as Record<string, unknown>, {
+      // As GET /v1/config serializes TimeWindow: naive times, ISO 8601 durations.
+      time_windows: { windows: [{ start_time: "22:00:00.000000", duration: "PT8H" }] },
+      cycle_time_windows: {
+        windows: [
+          { start_time: "12:00:00.000000", duration: "PT2H", value: 1, day_of_week: 5 },
+          { start_time: "06:00", duration: "1 hour", end_time: "09:30", value: 0 },
+          { start_time: "07:00", duration: "PT1H", value: null },
+        ],
+      },
+    });
+    const facts = deviceFacts(withWindows, "appliance", "dishwasher");
+    const window = { weekday: null, date: null, month: null };
+    expect(facts.find((fact) => fact.key === "windows")).toMatchObject({
+      unit: "windows",
+      path: "devices/home_appliances/dishwasher/time_windows",
+      value: [{ cycle: null, windows: [{ ...window, start: "22:00", end: "06:00", days: 1 }] }],
+    });
+    expect(facts.find((fact) => fact.key === "cycleWindows")?.value).toEqual([
+      { cycle: 0, windows: [{ ...window, start: "06:00", end: "09:30", days: 0 }] },
+      { cycle: 1, windows: [{ ...window, weekday: 5, start: "12:00", end: "14:00", days: 0 }] },
+    ]);
+  });
+
+  it("reads durations in the forms the config takes", () => {
+    expect(durationMinutes("PT1H30M")).toBe(90);
+    expect(durationMinutes("P1DT2H")).toBe(1560);
+    expect(durationMinutes("2 hours 15 minutes")).toBe(135);
+    expect(durationMinutes("01:30:00")).toBe(90);
+    expect(durationMinutes(5400)).toBe(90);
+    expect(durationMinutes("soon")).toBeNull();
+    expect(durationMinutes("PT")).toBeNull();
+  });
+
+  it("reads device lists keyed by device_id, with index paths", () => {
+    const listed = {
+      optimization: { horizon_hours: 1, interval_sec: 3600 },
+      devices: {
+        batteries: [
+          { device_id: "bat1", min_soc_percentage: 10 },
+          { min_soc_percentage: 5 },
+          { device_id: "bat2", min_soc_percentage: 20 },
+        ],
+        electric_vehicles: [{ device_id: "ev1", max_soc_percentage: 80 }],
+      },
     };
-    expect(
-      deviceFacts(withWindows, "appliance", "dishwasher").find((fact) => fact.key === "windows")
-        ?.value,
-    ).toEqual(["22:00 + 6 hours"]);
+    expect(configuredDevices(listed)).toEqual([
+      { id: "bat1", kind: "battery" },
+      { id: "bat2", kind: "battery" },
+      { id: "ev1", kind: "vehicle" },
+    ]);
+    expect(deviceKey(listed, "battery", "bat2")).toBe("2");
+    expect(deviceFacts(listed, "battery", "bat2")).toEqual([
+      {
+        key: "minSoc",
+        value: 20,
+        unit: "percent",
+        path: "devices/batteries/2/min_soc_percentage",
+      },
+    ]);
+    const targets = runTargets(listed);
+    expect(targets.vehicles).toEqual(["ev1"]);
+    expect(targets.batteries.map((item) => [item.id, item.min, item.max])).toEqual([
+      ["bat1", 10, 100],
+      ["bat2", 20, 100],
+      ["ev1", 0, 80],
+    ]);
   });
 });
 

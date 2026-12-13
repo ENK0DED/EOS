@@ -18,12 +18,14 @@ const now = Date.parse("2026-09-16T08:20:30.123456Z");
 const home: {
   config: ReturnType<typeof shallowRef<unknown>>;
   thermal: ReturnType<typeof shallowRef<unknown>>;
+  statuses: ReturnType<typeof shallowRef<Record<string, unknown>>>;
   [key: string]: unknown;
 } = {
   config: shallowRef<unknown>(config),
   plan: shallowRef<unknown>(plan),
   solution: shallowRef<unknown>(solution),
   thermal: shallowRef<unknown>([]),
+  statuses: shallowRef<Record<string, unknown>>({}),
   measurements: shallowRef<Record<string, unknown>>({}),
   now: shallowRef(now),
   timezone: computed(() => "Europe/Berlin"),
@@ -38,7 +40,7 @@ const home: {
       solution,
       thermal: home.thermal.value,
       now,
-      statuses: {},
+      statuses: home.statuses.value ?? {},
       measurements: {},
       predictions: {},
       report,
@@ -166,6 +168,53 @@ describe("devices page", () => {
     } finally {
       home.config.value = config;
       home.thermal.value = [];
+    }
+  });
+
+  it("tells a measured power from the planned mode", async () => {
+    home.statuses.value = {
+      bat1: {
+        type: "PowerMeasurement",
+        measurement_timestamp: "2026-09-16T08:20:00Z",
+        values: [{ commodity_quantity: "ELECTRIC.POWER.L1", value: -300.0 }],
+      },
+    };
+    try {
+      const html = await render("/devices/bat1", "en");
+      expect(html).toContain("Mode planned for this interval");
+      expect(html).toContain("Measured power");
+      expect(html).toContain("-0.30 kW");
+      expect(html).not.toContain(">Measured<");
+      expect(html).not.toContain("Mode now, measured");
+    } finally {
+      home.statuses.value = {};
+    }
+  });
+
+  it("explains plug-in times on a vehicle and offers the run dialog", async () => {
+    const html = await render("/devices/ev1", "de");
+    expect(html).toContain("Anschlusszeiten");
+    expect(html).toContain("die ganze Zeit angeschlossen");
+    expect(html).toContain("Anschlusszeiten eingeben");
+    expect(html).not.toContain("devices.");
+  });
+
+  it("writes appliance windows as text", async () => {
+    const windowed = structuredClone(config) as Record<string, any>;
+    Object.assign(windowed.devices.home_appliances.dishwasher, {
+      time_windows: { windows: [{ start_time: "22:00:00.000000", duration: "PT8H" }] },
+      cycle_time_windows: {
+        windows: [{ start_time: "12:00:00.000000", duration: "PT2H", value: 0, day_of_week: 0 }],
+      },
+    });
+    home.config.value = windowed;
+    try {
+      const html = await render("/devices/dishwasher", "en");
+      expect(html).toContain("22:00–06:00 next day");
+      expect(html).toContain("Run 1: Monday, 12:00–14:00");
+      expect(html).not.toContain("start_time");
+    } finally {
+      home.config.value = config;
     }
   });
 
