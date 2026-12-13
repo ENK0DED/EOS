@@ -868,7 +868,7 @@ enum FloatMode {
     /// bool); an int too large keeps its inferred form.
     Serde,
     /// `to_python` in JSON mode: an exact int becomes a float, or raises `OverflowError`
-    /// when too large; a bool keeps its inferred form.
+    /// when too large; a bool becomes `1.0` or `0.0`, as in [`Self::Serde`].
     PythonJson,
 }
 

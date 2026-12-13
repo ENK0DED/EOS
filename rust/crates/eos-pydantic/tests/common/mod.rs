@@ -306,11 +306,8 @@ pub fn encode(value: &Value) -> Golden {
     }
 }
 
-/// `error_outcome`: what a caller sees of a `ValidationError`.
-///
-/// # Errors
-///
-/// The `ValueError` of `json()`.
+/// `error_outcome`: what a caller sees of a `ValidationError`; `json` is
+/// `{"raised": [class, message]}` where `json()` raises (a `ValueError`).
 pub fn error_outcome(error: &ValidationError) -> Golden {
     Golden::map([
         ("title", Golden::Str(error.title.clone())),

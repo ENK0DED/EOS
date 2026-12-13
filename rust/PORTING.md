@@ -4529,10 +4529,12 @@ that was made to the port, and the first call that then failed.
   floats, `int_parsing_size`, the fractional-part error, `allow_inf_nan`. Strict mode
   refuses every conversion except these, as pydantic-core does: a strict float takes an
   int (`1` becomes `1.0`), and in JSON a strict bytes field takes a str, a strict enum the
-  value of a member and a strict UUID a str (JSON has no other form for them; a value a
-  before validator hands on in JSON validation counts as JSON). Cases
-  `pydantic/features/{bool,int,float,str,bytes}/validate` (without "yes": `bool/validate`
-  call 68 and `assign` call 8 fail) and `enum/validate`.
+  value of a member, a strict UUID and a strict `Path` a str (`"abc"` is
+  `PosixPath('abc')`), and a strict tuple and a strict set an array (`[1]` is `(1,)` and
+  `{1}`): JSON has no other form for them; a value a before validator hands on in JSON
+  validation counts as JSON. Cases `pydantic/features/{bool,int,float,str,bytes}/validate`
+  (without "yes": `bool/validate` call 68 and `assign` call 8 fail), `enum/validate`,
+  `uuid_path/validate` and `containers/validate` (calls 232 and 236).
 - **Error rendering**: the templates of `errors/types.rs` with their plurals, `ctx` in
   `errors()` with hidden placeholders replaced first, the input value in `str()` as its
   `repr` cut in the middle to about 50 bytes of UTF-8 at character boundaries
