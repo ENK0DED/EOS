@@ -117,6 +117,10 @@ pub const MODULE: &str = "akkudoktoreos.config.configabc";
 
 /// `class SettingsBaseModel(PydanticBaseModel)` with its class variable `config` (see
 /// [`runtime::Runtime::config`]).
+// WAITING (eos-pydantic): the class declares no `ClassVar` (eos-pydantic has no such
+// metadata), so `instance.config = value` is the validation error `no_such_attribute`
+// where Python raises `AttributeError: 'config' is a ClassVar of ...` (case
+// `configabc/assign_classvar`, skipped).
 #[must_use]
 pub fn settings_base_model() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();

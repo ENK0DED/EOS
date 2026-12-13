@@ -1,0 +1,1122 @@
+{
+ "format": "eos-golden/3",
+ "case": "commonsettings/configabc/assign_classvar",
+ "function": "parity.targets.commonsettings:assign",
+ "description": "Assignment of the class variable config on an instance of each model.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "SettingsBaseModel config None",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `SettingsBaseModel` and cannot be set on an instance. If you want to set a value on the class, use `SettingsBaseModel.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "SettingsBaseModel()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SettingsBaseModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "SettingsBaseModel config 1",
+   "args": {
+    "model": "SettingsBaseModel",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `SettingsBaseModel` and cannot be set on an instance. If you want to set a value on the class, use `SettingsBaseModel.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "SettingsBaseModel()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SettingsBaseModel",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings config None",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EnergyManagementCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `EnergyManagementCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EnergyManagementCommonSettings config 1",
+   "args": {
+    "model": "EnergyManagementCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EnergyManagementCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `EnergyManagementCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EnergyManagementCommonSettings(startup_delay=5, interval=300.0, mode=<EnergyManagementMode.DISABLED: 'DISABLED'>, notify_url=None, modes=['DISABLED', 'PREDICTION', 'OPTIMIZATION'])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EnergyManagementCommonSettings",
+      {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "startup_delay": 5,
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": ["enum", "EnergyManagementMode", "DISABLED"],
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "startup_delay": {"$f64": "4014000000000000", "repr": "5.0"},
+       "interval": {"$f64": "4072c00000000000", "repr": "300.0"},
+       "mode": "DISABLED",
+       "notify_url": null,
+       "modes": ["list", "DISABLED", "PREDICTION", "OPTIMIZATION"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"startup_delay\":5.0,\"interval\":300.0,\"mode\":\"DISABLED\",\"notify_url\":null,\"modes\":[\"DISABLED\",\"PREDICTION\",\"OPTIMIZATION\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings config None",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `LoggingCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoggingCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "LoggingCommonSettings config 1",
+   "args": {
+    "model": "LoggingCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `LoggingCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `LoggingCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "LoggingCommonSettings(api_level=None, console_level=None, file_level=None, file_path=None)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "LoggingCommonSettings",
+      {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "api_level": null,
+       "console_level": null,
+       "file_level": null,
+       "file_path": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"api_level\":null,\"console_level\":null,\"file_level\":null,\"file_path\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings config None",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `UtilsCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `UtilsCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "UtilsCommonSettings()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "UtilsCommonSettings",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "UtilsCommonSettings config 1",
+   "args": {
+    "model": "UtilsCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `UtilsCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `UtilsCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "UtilsCommonSettings()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "UtilsCommonSettings",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings config None",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `SearchCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `SearchCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "SearchCommonSettings config 1",
+   "args": {
+    "model": "SearchCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `SearchCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `SearchCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "SearchCommonSettings",
+      {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": ["enum", "SearchEffort", "NORMAL"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "time_budget_seconds": null,
+       "effort": "NORMAL"
+      }
+     },
+     "dump_json": {
+      "ok": "{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"}"
+     }
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings config None",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `OptimizationCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `OptimizationCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 10, 'ac_charge_break_even': 1.0, 'battery_full_charge_miss': 10, 'battery_reserve_miss': 10}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "OptimizationCommonSettings config 1",
+   "args": {
+    "model": "OptimizationCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `OptimizationCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `OptimizationCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "OptimizationCommonSettings(interval_sec=3600, horizon_hours=24, measurement_max_age_seconds=300, tail_horizon_hours=48, terminal_value_mode=<TerminalValueMode.AUTO: 'AUTO'>, terminal_value_euro_per_kwh=0.0, terminal_value_window_hours=24, penalties={'ev_soc_miss': 10, 'ac_charge_break_even': 1.0, 'battery_full_charge_miss': 10, 'battery_reserve_miss': 10}, search=SearchCommonSettings(time_budget_seconds=None, effort=<SearchEffort.NORMAL: 'NORMAL'>), self_consumption_interpolator=<GridInterpolatorBackend.SCIPY: 'scipy'>, horizon=24, keys=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OptimizationCommonSettings",
+      {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": [
+        "model",
+        "SearchCommonSettings",
+        {
+         "time_budget_seconds": null,
+         "effort": ["enum", "SearchEffort", "NORMAL"]
+        },
+        [],
+        null
+       ],
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": ["enum", "TerminalValueMode", "AUTO"],
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": ["enum", "SearchEffort", "NORMAL"]
+       },
+       "self_consumption_interpolator": ["enum", "GridInterpolatorBackend", "SCIPY"],
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "interval_sec": 3600,
+       "horizon_hours": 24,
+       "measurement_max_age_seconds": 300,
+       "tail_horizon_hours": 48,
+       "terminal_value_mode": "AUTO",
+       "terminal_value_euro_per_kwh": {"$f64": "0000000000000000", "repr": "0.0"},
+       "terminal_value_window_hours": 24,
+       "penalties": {
+        "ev_soc_miss": 10,
+        "ac_charge_break_even": {"$f64": "3ff0000000000000", "repr": "1.0"},
+        "battery_full_charge_miss": 10,
+        "battery_reserve_miss": 10
+       },
+       "search": {
+        "time_budget_seconds": null,
+        "effort": "NORMAL"
+       },
+       "self_consumption_interpolator": "scipy",
+       "horizon": 24,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"interval_sec\":3600,\"horizon_hours\":24,\"measurement_max_age_seconds\":300,\"tail_horizon_hours\":48,\"terminal_value_mode\":\"AUTO\",\"terminal_value_euro_per_kwh\":0.0,\"terminal_value_window_hours\":24,\"penalties\":{\"ev_soc_miss\":10,\"ac_charge_break_even\":1.0,\"battery_full_charge_miss\":10,\"battery_reserve_miss\":10},\"search\":{\"time_budget_seconds\":null,\"effort\":\"NORMAL\"},\"self_consumption_interpolator\":\"scipy\",\"horizon\":24,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings config None",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `ServerCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ServerCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ServerCommonSettings config 1",
+   "args": {
+    "model": "ServerCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `ServerCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `ServerCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "ServerCommonSettings(host='127.0.0.1', port=8503, verbose=False, startup_eosdash=True, eosdash_host='127.0.0.1', eosdash_port=8504, eosdash_public_url=None, eosdash_supervise_interval_sec=10, run_as_user=None, reload=False)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ServerCommonSettings",
+      {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "host": "127.0.0.1",
+       "port": 8503,
+       "verbose": false,
+       "startup_eosdash": true,
+       "eosdash_host": "127.0.0.1",
+       "eosdash_port": 8504,
+       "eosdash_public_url": null,
+       "eosdash_supervise_interval_sec": 10,
+       "run_as_user": null,
+       "reload": false
+      }
+     },
+     "dump_json": {
+      "ok": "{\"host\":\"127.0.0.1\",\"port\":8503,\"verbose\":false,\"startup_eosdash\":true,\"eosdash_host\":\"127.0.0.1\",\"eosdash_port\":8504,\"eosdash_public_url\":null,\"eosdash_supervise_interval_sec\":10,\"run_as_user\":null,\"reload\":false}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings config None",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EOSdashPlanSettings` and cannot be set on an instance. If you want to set a value on the class, use `EOSdashPlanSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashPlanSettings config 1",
+   "args": {
+    "model": "EOSdashPlanSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EOSdashPlanSettings` and cannot be set on an instance. If you want to set a value on the class, use `EOSdashPlanSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True)"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashPlanSettings",
+      {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "visible": {},
+       "alias": {},
+       "color": {},
+       "style": {},
+       "width": {},
+       "line_dash": {},
+       "device_alias": {},
+       "plan_table_open": false,
+       "energy_kwh": true,
+       "factor_percent": true,
+       "price_minor_unit": true
+      }
+     },
+     "dump_json": {
+      "ok": "{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings config None",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": null,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EOSdashCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `EOSdashCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "EOSdashCommonSettings config 1",
+   "args": {
+    "model": "EOSdashCommonSettings",
+    "data": {},
+    "field": "config",
+    "value": 1,
+    "context": null
+   },
+   "result": {
+    "raised": ["AttributeError", "'config' is a ClassVar of `EOSdashCommonSettings` and cannot be set on an instance. If you want to set a value on the class, use `EOSdashCommonSettings.config = value`."],
+    "state": {
+     "repr": {
+      "ok": "EOSdashCommonSettings(plan=EOSdashPlanSettings(visible={}, alias={}, color={}, style={}, width={}, line_dash={}, device_alias={}, plan_table_open=False, energy_kwh=True, factor_percent=True, price_minor_unit=True))"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "EOSdashCommonSettings",
+      {
+       "plan": [
+        "model",
+        "EOSdashPlanSettings",
+        {
+         "visible": {},
+         "alias": {},
+         "color": {},
+         "style": {},
+         "width": {},
+         "line_dash": {},
+         "device_alias": {},
+         "plan_table_open": false,
+         "energy_kwh": true,
+         "factor_percent": true,
+         "price_minor_unit": true
+        },
+        [],
+        null
+       ]
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "plan": {
+        "visible": {},
+        "alias": {},
+        "color": {},
+        "style": {},
+        "width": {},
+        "line_dash": {},
+        "device_alias": {},
+        "plan_table_open": false,
+        "energy_kwh": true,
+        "factor_percent": true,
+        "price_minor_unit": true
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"plan\":{\"visible\":{},\"alias\":{},\"color\":{},\"style\":{},\"width\":{},\"line_dash\":{},\"device_alias\":{},\"plan_table_open\":false,\"energy_kwh\":true,\"factor_percent\":true,\"price_minor_unit\":true}}"
+     }
+    }
+   }
+  }
+ ]
+}

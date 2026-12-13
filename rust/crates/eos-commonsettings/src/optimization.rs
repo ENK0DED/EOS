@@ -319,6 +319,9 @@ fn item_str(container: &Value, name: &str) -> Result<Value, Error> {
 }
 
 /// `json.loads(text)` as `former_planning_values` calls it.
+// WAITING (eos-coremodel): `pyjson::loads` refuses a lone surrogate escape and stops at
+// 500 nested containers, where Python's `json` reads both (case
+// `optimization/validate_json_limits`, skipped).
 fn json_loads(text: &str) -> Result<Value, Error> {
     eos_coremodel::pyjson::loads(text).map_err(|error| raised(error.class, error.message))
 }

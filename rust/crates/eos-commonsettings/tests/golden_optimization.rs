@@ -11,6 +11,14 @@ use eos_pydantic::value::Value;
 
 #[test]
 fn optimization_validate() -> Result<(), Error> {
+    // WAITING (eos-coremodel): `pyjson::loads` refuses a lone surrogate escape
+    // (`LoneSurrogate`) and stops at 500 nested containers (`RecursionError`) where
+    // Python's `json` reads both; the former penalties are decoded before the penalties
+    // given now take precedence.
+    common::skip_case(
+        "commonsettings/optimization/validate_json_limits",
+        "the JSON reader of eos-coremodel has other limits",
+    )?;
     common::replay_validate("commonsettings/optimization/validate")
 }
 

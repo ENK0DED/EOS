@@ -9464,6 +9464,19 @@ compared too. `validate` of a host that is unknown raises `gaierror` out of
 - The typed error `Unported` where the port meets a value it does not reproduce: `in` on
   an enum member that is no str, objects of an extension type, a
   `HOMEASSISTANT_VERSION` that is not UTF-8. None of them is in a recording.
+- WAITING (eos-pydantic): the class variable `config` of `SettingsBaseModel` is no
+  `ClassVar` of the declared class (eos-pydantic has no such metadata). Python refuses
+  `instance.config = value` with `AttributeError: 'config' is a ClassVar of
+  `<Class>` and cannot be set on an instance. ...`; the port gives the validation error
+  `no_such_attribute`. The case `configabc/assign_classvar` (each model, `None` and `1`)
+  is recorded and skipped by the replay.
+- WAITING (eos-coremodel): former penalties given as JSON text are decoded with
+  `eos_coremodel::pyjson::loads` before the penalties given now take precedence. Python's
+  `json` reads a lone surrogate escape (`{"a":"\ud800"}`) and 9500 nested lists; the
+  reader of eos-coremodel raises `LoneSurrogate` and `RecursionError` (a limit of 500
+  nested containers), which propagate out of `model_validate`. The case
+  `optimization/validate_json_limits` (both sections, Python values and JSON text) is
+  recorded and skipped by the replay.
 - `_ignored_search_settings` is a static set of the crate, as the module global is one of
   the process (`ignored_search_settings`, `set_ignored_search_settings` read and replace
   it).

@@ -825,6 +825,17 @@ def _base_cases() -> list[Case]:
         case.call("json", model, '{"a": 1}', "json")
         case.call("not a dict", model, 5, "python")
         cases.append(case)
+    # The class variable `config` of SettingsBaseModel: Python refuses its assignment on an
+    # instance with AttributeError.
+    classvar = Case(
+        "commonsettings/configabc/assign_classvar",
+        assign,
+        "Assignment of the class variable config on an instance of each model.",
+    )
+    for model in MODELS:
+        for value in (None, 1):
+            classvar.call(f"{model} config {value!r}", model, {}, "config", value)
+    cases.append(classvar)
     return cases
 
 
@@ -1058,6 +1069,23 @@ def _optimization_cases() -> list[Case]:
         "python",
         {"ignored": ["algorithm"]},
     )
+    # Former penalties as JSON text that Python's json reads and the reader of eos-coremodel
+    # does not (a lone surrogate escape, 9500 nested lists), behind penalties given now.
+    limits = Case(
+        "commonsettings/optimization/validate_json_limits",
+        validate,
+        "OptimizationCommonSettings with former penalties as JSON text beyond the reader "
+        "of eos-coremodel (pyjson), as Python values and as JSON text.",
+    )
+    for label, text in [
+        ("lone surrogate", '{"a":"\\ud800"}'),
+        ("nested 9500", "[" * 9500 + "0" + "]" * 9500),
+    ]:
+        for section in ("genetic", "genetic0"):
+            data = {"penalties": {"k": 5}, "algorithm": section.upper()}
+            data[section] = {"penalties": text}
+            limits.call(f"{section} {label}", model, data, "python")
+            limits.call(f"{section} {label} json", model, json.dumps(data), "json")
     case.call(
         "legacy json",
         model,
@@ -1211,7 +1239,7 @@ def _optimization_cases() -> list[Case]:
         "FORMER_SEARCH_SETTINGS.",
     )
     constants.call("constants")
-    return [case, assign_case, normalize, client, former, ignore, paths, constants]
+    return [case, limits, assign_case, normalize, client, former, ignore, paths, constants]
 
 
 SERVER_FIELDS = [

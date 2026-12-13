@@ -742,6 +742,19 @@ pub fn fn_error_raised(error: FnError) -> PyErrorValue {
     }
 }
 
+/// Loads a case and ticks all its calls off without comparing them, for a case that waits
+/// for another crate; the replay that runs next in the test reports it.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn skip_case(name: &str, reason: &str) -> Result<(), Error> {
+    for call in &Case::load(name)?.calls {
+        call.skip(reason);
+    }
+    Ok(())
+}
+
 /// Replays a case of `validate(model, data, kind, context)`.
 ///
 /// # Errors
