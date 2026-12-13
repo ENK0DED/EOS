@@ -8024,7 +8024,7 @@ their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `
 (`thermalabsences/store`, `thermalabsences/resolve`; the five models of part 2 are in
 `thermalmodels/...`), `thermalcomfort.py` (`thermalcomfort/...`) and `thermaltracking.py`
 (`thermaltracking/...`; its six models are in `thermalmodels/...`) and `thermalsettings.py`
-(`thermalsettings/...`; its four models are in `thermalmodels/...`). Every replayed call matches
+(`thermalsettings/...`; its four models are in `thermalmodels/...`). Every replayed call of parts 1 and 2 matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
 could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
 calls are skipped with a reason, all listed under "Left out": they pass a value that no
@@ -8453,8 +8453,6 @@ named case):
 
 ### Left out
 
-- `planninginput.py` (not in scope). It calls the ported functions with validated models
-  and settings, which the typed arguments here accept.
 - `eos-pydantic`'s `try_py_compare` orders no two date-times of `eos-pydantic-time` (its
   `TypeError` for `datetime` and `datetime`) and names a standard-library date-time
   `datetime` where Python's `TypeError` says `datetime.datetime`. `pyops::compare` orders
@@ -8501,7 +8499,34 @@ builds (instances from `model_construct` with values validation refuses, assignm
 such values, text and bool leases, a fold-0 or naive `now`, `tp_name` in operator
 messages). Nothing of part 2 was dropped. Not ported, and not needed under the bar: the
 lone-surrogate strings and the nesting limit of `json.loads` above (a typed error, no
-crash), and `planninginput.py`, which was out of scope.
+crash).
+
+### Part 3: presence forecasts and planning inputs
+
+`presencehistory.rs` ports the rest of `prediction/presence.py`. The household cases in
+`presencehistory/forecast` cover sample replacement, coverage, both clock changes, the
+weighted Markov fit, sensor holds and corrections. A present sensor prevents a manual
+away lease from lowering comfort even beyond the local correction window.
+`presencehistory/provider` checks the measurement range and every ordered write, including
+null probabilities. The provider reads no network service. `PresenceHistoryInputs` supplies
+the settings, clock zone, EMS start, horizon, measurement reader and local store services.
+The clock comes from `eos-time`. Until the provider trait and dependency graph permit a
+direct `DataSequence`, the caller supplies its `update_value` operation. The shared
+presence settings use the local zone class for ignore windows and the dated absence model.
+
+`planninginput.rs` ports `thermal/planninginput.py` using `eos-heatpump` ratings and
+`eos-models` validation. `thermalplanninginput/build_thermal_device` compares the complete
+device including shortened slots, fan changes, both defrost paths and electric limits.
+Water and buffer distributions still raise the reference error. Only the two- and
+three-state systems used by EOS are supported. The two fits use plain vectors and a
+pivoted solve in `solve.rs`. The replays allow 1e-9 relative or 1e-12 absolute error
+for fitted probabilities and steady-state results. All other fields compare exactly.
+
+The port bounds a fit to 8 million samples, 366 days of forward steps, 256 ignore
+windows and 1,024 applicable absences. A provider allows 256 zones with IDs up to
+1,024 bytes. Device assembly allows 4,096 slots. Larger requests return typed errors.
+The reference limits of 288 starts and 16 operating points per slot still apply.
+Python-only array coercions and library internals are outside this port.
 
 ## The measurement package (`eos-measurement`)
 
