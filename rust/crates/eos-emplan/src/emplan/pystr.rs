@@ -11,6 +11,10 @@
 //! scalars, enum members, model instances, exceptions and the objects of
 //! `eos-pydantic-time`. Of those only a model instance holds other values, and its `repr`
 //! recurses.
+//
+// WAITING: eos-pydantic, eos-pydantic-time: a fallible `str()` (`Value::str` writes an int
+// of any length, `objects.rs` writes "" for a date-time whose `str()` fails) and a
+// stack-safe `Value`; this module writes the `resource_id` until then.
 
 use eos_coremodel::error::{PyError, PyResult};
 use eos_pydantic::value::{Int, Value};
@@ -24,9 +28,10 @@ pub const MAX_STR_DIGITS: usize = 4300;
 /// around a scalar are written, 9,995 raise `RecursionError`. A non-empty set or frozenset
 /// counts twice (CPython writes it through a list), so 4,997 frozensets are written.
 ///
-/// Python's limit counts the C frames of the whole call, so it is this value only where the
-/// validator is entered from Python code without C frames in between (a class called,
-/// `model_validate`, a plan that holds the instruction).
+/// Python's limit counts the C frames below the call too (`str()` at the top of a script
+/// writes 9,998 dicts), and a leaf whose `repr` is Python code takes more frames there than
+/// here (measured inside 9,994 dicts: an enum member 3 or 4, a pendulum `DateTime` 6, a
+/// model instance 12): near the limit the port can write what Python refuses.
 pub const STR_DEPTH: usize = 9994;
 
 /// The limits of [`python_str`]; a test passes small ones.

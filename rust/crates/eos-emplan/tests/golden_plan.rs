@@ -390,6 +390,8 @@ fn frozenset(value: Value) -> Value {
 /// writes it without recursion, but `eos-pydantic` clones the input of a before validator
 /// recursively (`Input::to_value`) and drops a `Value` recursively: 5,000 dicts overflow
 /// the stack of 2 MiB there.)
+//
+// WAITING: eos-pydantic: a stack-safe `Value` (clone, drop, `Input::to_value`).
 #[test]
 fn deep_resource_id_does_not_end_the_process() {
     assert_eq!(deep_resource_id(4_000, dict, 2), Ok(7 * 4_000 + 3 + 37));
