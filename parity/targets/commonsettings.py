@@ -1539,37 +1539,38 @@ def _server_cases() -> list[Case]:
             case.call(f"{field} {member!r}", model, encode({field: member}), "python")
     for url in PUBLIC_URLS:
         case.call(f"eosdash_public_url {url!r}", model, {"eosdash_public_url": url}, "python")
+    port_values: list[Any] = [
+        "8503",
+        " 8504 ",
+        "٨٥٠٣",
+        "8_503",
+        "8__503",
+        8503.9,
+        1023,
+        1024,
+        49151,
+        49152,
+        -0.5,
+        b" 8503\n",
+        b"8_503",
+        b"\x1c8503",
+        b"8503\x00",
+        b"\xc2\x85 8503",
+        b"\xd9\xa3",
+        b"x",
+        SearchEffort.LOW,
+        "1" * 4301,
+        b"x" * 201,
+        b"\t" * 110 + b"z" * 99,
+        b"9" * 4301 + b"\x00\xff",
+        b"9" * 4300 + b"\x00\xff",
+        b"9" * 4301 + b"\xff",
+        *_long_bytes_probes(),
+        PortNumber.PORT,
+        PortNumber.LOW,
+    ]
     for field in ("port", "eosdash_port"):
-        for value in [
-            "8503",
-            " 8504 ",
-            "٨٥٠٣",
-            "8_503",
-            "8__503",
-            8503.9,
-            1023,
-            1024,
-            49151,
-            49152,
-            -0.5,
-            b" 8503\n",
-            b"8_503",
-            b"\x1c8503",
-            b"8503\x00",
-            b"\xc2\x85 8503",
-            b"\xd9\xa3",
-            b"x",
-            SearchEffort.LOW,
-            "1" * 4301,
-            b"x" * 201,
-            b"\t" * 110 + b"z" * 99,
-            b"9" * 4301 + b"\x00\xff",
-            b"9" * 4300 + b"\x00\xff",
-            b"9" * 4301 + b"\xff",
-            *_long_bytes_probes(),
-            PortNumber.PORT,
-            PortNumber.LOW,
-        ]:
+        for value in port_values:
             shown = repr(value)
             if len(shown) > 60:
                 shown = f"{shown:.40}...{shown[-12:]} (length {len(value)})"
