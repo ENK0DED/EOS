@@ -2066,6 +2066,9 @@ def _small_cases() -> list[Case]:
     resample.call("an interval and a slot of 1e-30 s", [1.0], 1e-30, 1e-30)
     resample.call("2**63 slots", [1.0], float(2**63), 1.0)
     resample.call("2**62 slots", [1.0], float(2**62), 1.0)
+    # 2**53 and 2**59 slots of 8 bytes: 64 PiB and 4 EiB, which no machine maps.
+    resample.call("2**53 slots of 15 minutes", [1.0], float(900 * 2**53), 900.0)
+    resample.call("2**59 slots of 15 minutes", [1.0], float(900 * 2**59), 900.0)
     resample.call("an infinite total", [1.0, 1.0], 1.7e308, 1.0)
     resample.call("slots beyond the floats", [1.0], 1e300, 1e-300)
     for label, power, interval, slot in (

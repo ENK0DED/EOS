@@ -5929,6 +5929,34 @@
    }
   },
   {
+   "label": "2**53 slots of 15 minutes",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "43dc200000000000", "repr": "8.106479329266893e+18"},
+    "slot_interval_seconds": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": "Unable to allocate 64.0 PiB for an array with shape (9007199254740992,) and data type float64"
+   }
+  },
+  {
+   "label": "2**59 slots of 15 minutes",
+   "args": {
+    "power_w": [
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "input_interval_seconds": {"$f64": "443c200000000000", "repr": "5.1881467707308114e+20"},
+    "slot_interval_seconds": {"$f64": "408c200000000000", "repr": "900.0"}
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": "Unable to allocate 4.00 EiB for an array with shape (576460752303423488,) and data type float64"
+   }
+  },
+  {
    "label": "an infinite total",
    "args": {
     "power_w": [

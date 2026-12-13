@@ -15,7 +15,7 @@ use std::collections::BTreeSet;
 use std::fmt;
 
 use eos_numeric::pyfmt::float_repr;
-use eos_numeric::{CreateError, NdArray};
+use eos_numeric::{CreateError, NdArray, size_to_string};
 use eos_numeric::{PyException, py};
 use eos_time::datetime::{Date, DateTime, DtClass, Replace, Units};
 use eos_time::datetimeutil::{Formatted, Input, compare_datetimes, start_of_day, to_duration};
@@ -27,7 +27,7 @@ use eos_timewindow::configabc::{TimeWindow, ValueTimeWindow};
 
 use crate::appliancehistory::{OpenOrders, exact_rule_applies, safe_choices, touched_orders};
 use crate::appliancemasks::{OrderMasks, check_day, check_moment, check_span, opens_on, shift};
-use crate::pynum::{Int, Mask, copy, push, reserve};
+use crate::pynum::{Int, Mask, UNMAPPABLE_BYTES, copy, push, reserve};
 
 /// `STALE_RUN_FACTOR`: a run in progress whose start is more than this many run durations
 /// ago is taken as a stale report.
@@ -274,13 +274,30 @@ fn cycle_sum<'r>(runs: impl IntoIterator<Item = &'r ApplianceRun>) -> Result<Mas
 
 /// `np.zeros(n)` of a Python int: numpy refuses every dimension from `2**63` on (and
 /// below `-2**63`) with the same error, so a dimension beyond `i128` is that of `i128`.
+/// After numpy's checks of the dimension and of the bytes, from [`UNMAPPABLE_BYTES`] on,
+/// which no machine maps, numpy's `MemoryError`; between [`MEMORY_BOUND`](eos_numeric::MEMORY_BOUND) and those, the
+/// typed refusal of the port.
 fn zeros(n: &Int) -> Result<Vec<f64>> {
     let dimension = n.to_i128().unwrap_or(if n.is_negative() {
         i128::MIN
     } else {
         i128::MAX
     });
-    Ok(NdArray::try_filled_signed(&[dimension], 0.0)?.into_vec())
+    match NdArray::try_filled_signed(&[dimension], 0.0) {
+        Ok(array) => Ok(array.into_vec()),
+        Err(CreateError::Memory { shape, bytes }) if u128::from(bytes) >= UNMAPPABLE_BYTES => {
+            Err(PyError::new(
+                Kind::MemoryError,
+                format!(
+                    "Unable to allocate {} for an array with shape {shape} and data type \
+                     float64",
+                    size_to_string(bytes)
+                ),
+            )
+            .into())
+        }
+        Err(error) => Err(error.into()),
+    }
 }
 
 /// The position of a numpy index (a Python int) in an array of `len` values, or numpy's
