@@ -84,7 +84,11 @@ fn main() -> ExitCode {
         wire::serve(
             app,
             listener,
-            ServerConfig::default(),
+            // `parity/rest/serve.py` runs uvicorn with `access_log=False`.
+            ServerConfig {
+                access_log: false,
+                ..ServerConfig::default()
+            },
             wire::shutdown_signal(),
         )
         .await

@@ -763,5 +763,11 @@ TARGETS = {
             "parity.targets.lifespan",
             "lifespan(app) of server/eos.py: the order of its steps and jobs",
         ),
+        Target(
+            "http_access",
+            "http/access",
+            "parity.targets.httpaccess",
+            "uvicorn's access log as eos.py runs uvicorn (access_log=True)",
+        ),
     )
 }

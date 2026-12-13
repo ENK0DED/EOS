@@ -27,7 +27,8 @@ pub enum Level {
 /// One log line.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct LogRecord {
-    /// The logger: `loguru` for EOS's own lines, `uvicorn.error` for uvicorn's.
+    /// The logger: `loguru` for EOS's own lines, `uvicorn.error` for uvicorn's,
+    /// `uvicorn.access` for its access lines.
     pub logger: &'static str,
     /// The level.
     pub level: Level,
@@ -79,6 +80,16 @@ impl LogRecord {
             level: Level::Error,
             message: message.to_owned(),
             exception: Some((class.to_owned(), text.to_owned())),
+        }
+    }
+
+    /// `self.access_logger.info(...)` of uvicorn: an access line.
+    pub fn uvicorn_access(message: &str) -> Self {
+        Self {
+            logger: "uvicorn.access",
+            level: Level::Info,
+            message: message.to_owned(),
+            exception: None,
         }
     }
 

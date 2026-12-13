@@ -42,6 +42,7 @@ use tokio::time::Instant;
 use crate::app::App;
 use crate::log::LogRecord;
 use crate::parse::{self, BodyState, Head, MAX_HEAD, Parsed};
+use crate::pyurl;
 use crate::request::Request;
 use crate::response::Response;
 use crate::router::Routed;
@@ -66,6 +67,9 @@ pub struct ServerConfig {
     pub server_header: bool,
     /// The `date` header (`date_header=True`).
     pub date_header: bool,
+    /// The `uvicorn.access` line of every answer (`access_log=True`, the default of
+    /// uvicorn and what `eos.py` passes; the parity server runs with `False`).
+    pub access_log: bool,
 }
 
 impl Default for ServerConfig {
@@ -74,8 +78,28 @@ impl Default for ServerConfig {
             keep_alive: Duration::from_secs(5),
             server_header: true,
             date_header: true,
+            access_log: true,
         }
     }
+}
+
+/// The message of uvicorn's access line (`httptools_impl.py`): `'%s - "%s %s HTTP/%s" %d'`
+/// of `get_client_addr`, the method, `get_path_with_query_string` (the path quoted, the
+/// raw query), the HTTP version and the status.
+fn access_line(request: &Request, status: u16) -> String {
+    let client = request
+        .client
+        .as_ref()
+        .map_or_else(String::new, |(host, port)| format!("{host}:{port}"));
+    let mut target = pyurl::quote(&request.path, "/");
+    if !request.query_string.is_empty() {
+        target.push('?');
+        target.push_str(&pyurl::decode_latin1(&request.query_string));
+    }
+    format!(
+        "{client} - \"{} {target} HTTP/{}\" {status}",
+        request.method, request.http_version
+    )
 }
 
 /// `email.utils.formatdate(time, usegmt=True)`: `Sun, 13 Dec 2026 10:00:00 GMT`.
@@ -275,6 +299,7 @@ async fn connection(
     };
     let mut chunk = vec![0u8; READ_SIZE];
     let mut shutting_down = false;
+    let mut peer_closed = false;
     loop {
         state.start(&mut writer).await;
         if state.closing {
@@ -285,7 +310,10 @@ async fn connection(
         tokio::select! {
             read = reader.read(&mut chunk), if reading => {
                 match read {
-                    Ok(0) | Err(_) => break,
+                    Ok(0) | Err(_) => {
+                        peer_closed = true;
+                        break;
+                    }
                     Ok(count) => {
                         state.deadline = None;
                         let data = chunk.get(..count).unwrap_or_default().to_vec();
@@ -324,9 +352,20 @@ async fn connection(
         }
     }
     let _ = writer.shutdown().await;
-    // A handler that runs finishes; its answer goes nowhere.
+    // A handler that runs finishes; its answer goes nowhere. uvicorn logs its access
+    // line when the server closed the connection (after a refused request), not when the
+    // client did (`send` returns at once once `disconnected` is set).
     if let Some(running) = state.running.take() {
-        let _ = running.await;
+        let response = running.await;
+        if state.config.access_log
+            && !peer_closed
+            && let Some(cycle) = state.cycles.front()
+        {
+            state.app.log.log(LogRecord::uvicorn_access(&access_line(
+                &cycle.request,
+                response.status,
+            )));
+        }
     }
 }
 
@@ -533,6 +572,12 @@ impl Connection {
         if self.cycles.is_empty() {
             // The answered cycle was the one being parsed: the rest of its body is dropped.
             self.body_target = false;
+        }
+        if self.config.access_log {
+            self.app.log.log(LogRecord::uvicorn_access(&access_line(
+                &cycle.request,
+                response.status,
+            )));
         }
         let mut keep_alive = cycle.keep_alive;
         let invalid_value = response.headers.iter().any(|(_, value)| {
