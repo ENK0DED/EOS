@@ -1,8 +1,8 @@
 //! Replays optimizationrequest.py with the planner's setup and outcome readers.
 use super::{
-    Call, Case, Error, OptError, OptResult, PlanningRun, PlanningTask, PlanningWarning, Report,
-    Search, StepClock, TimeGrid, Value, context, datetime, floats, grid, outcome_value,
-    run_planning, strings, task, with_context, with_counted_uuids,
+    Call, Case, Error, OptResult, PlanningRun, PlanningTask, PlanningWarning, Report, Search,
+    StepClock, TimeGrid, Value, context, datetime, floats, grid, outcome_value, run_planning,
+    strings, task, with_context, with_counted_uuids,
 };
 use eos_appliance::appliancescheduling::{
     ApplianceSettings, ApplianceTimes, DeadlinePolicy, ScheduleMode, plan_appliance,
@@ -447,11 +447,9 @@ impl PredictionSource for Provider {
         Ok(())
     }
     fn key_to_raw_series(&mut self, key: &str) -> OptResult<Option<RawSeries>> {
-        let (_, v) = self
-            .series
-            .iter()
-            .find(|(k, _)| k == key)
-            .ok_or_else(|| OptError::key(key))?;
+        let Some((_, v)) = self.series.iter().find(|(k, _)| k == key) else {
+            return Ok(None);
+        };
         Ok(Some(RawSeries {
             records: v
                 .iter()

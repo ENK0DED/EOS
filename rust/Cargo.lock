@@ -408,6 +408,7 @@ dependencies = [
 name = "eos-optimization"
 version = "0.0.0"
 dependencies = [
+ "base64",
  "eos-appliance",
  "eos-coremodel",
  "eos-devsettings",
@@ -425,9 +426,11 @@ dependencies = [
  "eos-thermal",
  "eos-time",
  "eos-timewindow",
+ "miniz_oxide",
  "num-bigint",
  "num-traits",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]

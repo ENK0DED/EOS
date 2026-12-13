@@ -10,13 +10,20 @@ from unittest.mock import patch
 from akkudoktoreos.core import coreabc
 from akkudoktoreos.core.emplan import FRBCStorageStatus
 from akkudoktoreos.devices.devices import DevicesCommonSettings, ResourceKey, ResourceRegistry
+from akkudoktoreos.devices.heatpump import HeatPumpElectricalSettings
 from akkudoktoreos.devices.profile import profilestore
+from akkudoktoreos.optimization import planner as pl
+from akkudoktoreos.optimization.request import request as rq
+from akkudoktoreos.optimization.request import thermal as th
 from akkudoktoreos.optimization.request.devices import DeviceResolver
 from akkudoktoreos.optimization.request.grid import build_time_grid
 from akkudoktoreos.optimization.request.thermal import ThermalResolver
 from parity.case import Case
 from parity.targets import datetimeutil as dtu
+from parity.targets import optimizationplanner as op
+from parity.targets import optimizationrequest as oq
 from parity.targets.optimizationplanner import BERLIN, CTX
+from parity.targets.searchsearch import _scripted, _StepClock
 
 START = dtu._dt((2026, 9, 16, 10, 0, 0), BERLIN)
 
@@ -198,6 +205,205 @@ def save(ctx: dict[str, Any], populated: bool) -> str:
         return registry.model_dump_json(indent=4)
 
 
+def example(ctx: dict[str, Any], start: Any, document: str, request: str) -> Any:
+    """Resolve and plan a complete example on the package's device profiles."""
+    with dtu._context(ctx), op._counted_uuids(), _scripted(_StepClock(*op.CLOCK), []):
+        grid = _grid(start)
+        config = oq._config(oq.settings_desc(), grid)
+        config.optimization.horizon_hours = 24
+        config.devices = DevicesCommonSettings.model_validate_json(document)
+        config.package_root_path = Path(profilestore.__file__).parents[2]
+        config.general = SimpleNamespace(
+            data_folder_path=Path(profilestore.__file__).parent / "absent"
+        )
+        ems = SimpleNamespace(start_datetime=grid.start, observation_datetime=grid.observation)
+
+        class Store:
+            async def key_to_value(self, **kwargs: Any) -> None:
+                return None
+
+            async def key_to_lists(self, key: str, **kwargs: Any) -> Any:
+                raise KeyError(key)
+
+        with (
+            patch.object(coreabc, "get_config", lambda: config),
+            patch.object(profilestore, "get_config", lambda: config),
+            patch.object(coreabc, "get_measurement", Store),
+            patch.object(coreabc, "get_prediction", SimpleNamespace),
+            patch.object(rq, "get_ems", lambda: ems),
+        ):
+            inputs = rq.EnergyManagementRunRequest.model_validate_json(request)
+            task = asyncio.run(inputs.resolve())
+            result = oq._task_value(task)
+            result["outcome"] = op._outcome(pl.run_planning(task, None, [], 1800))
+            return result
+
+
+def _examples() -> Case:
+    """Take the device groups from the stripped test config and the two manual examples."""
+    root = Path(__file__).resolve().parents[2]
+    stripped = json.loads((root / "tests/testdata/eos_config_stripped.json").read_text())["devices"]
+    manual = (root / "docs/akkudoktoreos/optimauto.md").read_text()
+    devices = {}
+    for heading in ("Battery", "Electric vehicle"):
+        section = manual.split(f"#### {heading} simulation configuration", 1)[1]
+        devices.update(json.loads(section.split("```json", 1)[1].split("```", 1)[0])["devices"])
+    devices["inverters"] = stripped["inverters"]
+    cases = Case(
+        "optimization/devices/example",
+        example,
+        "Example devices to problem, plan, solution and EMS instructions.",
+    )
+    for label, groups in (("stripped", stripped), ("manual with linked inverter", devices)):
+        request = {
+            "soc": {"battery1": 47.0, next(iter(groups["electric_vehicles"])): 30.0},
+            "forecasts": {
+                "pv_forecast_wh": [max(0, 4000 - 800 * abs(i % 24 - 13)) for i in range(48)],
+                "total_load": [530.0, 700.0, 480.0, 360.0] * 12,
+                "electricity_price_per_wh": [0.0003, 0.0004, 0.00017, 0.00023] * 12,
+                "feed_in_tariff_per_wh": [0.00007] * 48,
+            },
+        }
+        cases.call(label, CTX, START, json.dumps(groups), json.dumps(request))
+    return cases
+
+
+def heat_input(ctx: dict[str, Any], start: Any, profile: str, mode: str) -> Any:
+    """Capture the thermal model builder's inputs after the real state estimation."""
+    with dtu._context(ctx):
+        grid = _grid(start)
+        now = grid.observation
+        model = th.ThermalBuildingRC2Parameters(
+            room_loss_per_hour=0.12,
+            room_mass_exchange_per_hour=0.6,
+            mass_capacity_ratio=4.0,
+            heat_gain_kelvin_per_kwh=1.8,
+        )
+        comfort = th.ThermalComfortBand(
+            min_temperature_c=20, target_temperature_c=21, max_temperature_c=23
+        )
+        zone = SimpleNamespace(
+            zone_id="living",
+            enabled=True,
+            model_parameters=model,
+            comfort=comfort,
+            distribution=None,
+            state_history_hours=48,
+            minimum_state_history_hours=12,
+            state_room_observation_window_seconds=None,
+            room_temperature_measurement_key="room",
+            outdoor_temperature_measurement_key="outside",
+            target_measurement_key=None,
+            absence_minimum_temperature_c=None,
+            presence_area_id=None,
+        )
+        hp = SimpleNamespace(
+            resolve_profile=lambda: th.HeatPumpProfile.model_validate_json(profile),
+            electrical=HeatPumpElectricalSettings(
+                standby_power_w=5,
+                running_auxiliary_power_w=20,
+                startup_energy_wh=30,
+                extras_are_outside_cop=True,
+            ),
+            delivery_temperature_c=20.0,
+            heating_curve=None,
+            defrost=None,
+        )
+        source = SimpleNamespace(
+            device_id="hp",
+            kind="heat_pump",
+            enabled=True,
+            heat_pump=hp,
+            zone_ids=["living"],
+            min_electric_power_w=400.0,
+            max_electric_power_w=3000.0,
+            electric_power_measurement_key="power",
+            thermal_power_measurement_key=None if mode == "infer" else "heat",
+            thermal_power_idle_electric_threshold_w=20.0,
+            idle_power_tolerance_w=0.0,
+            comfort_penalty_eur_per_kh=0.1,
+            protection_penalty_eur_per_kh=1.0,
+        )
+        config = SimpleNamespace(
+            devices=SimpleNamespace(heat_sources={"hp": source}),
+            thermal=SimpleNamespace(zones={"living": zone}, measurement_max_age_seconds=300),
+        )
+
+        class History:
+            async def get_samples(self, key: str, begin: Any, end: Any) -> Any:
+                rows = []
+                for minute in range(840, -1, -1):
+                    stamp = now.subtract(minutes=minute)
+                    values = {
+                        "room": 20.8,
+                        "outside": 4.0,
+                        "heat": 3200.0,
+                        "power": 1200.0 if minute < 100 else 5.0,
+                    }
+                    if mode == "sensor" and key == "heat" and minute == 0:
+                        values[key] = -9000.0
+                    if begin <= stamp < end and not (
+                        mode == "stale" and key == "room" and minute < 6
+                    ):
+                        rows.append(
+                            th.MeasurementSample(date_time=stamp, key=key, value=values[key])
+                        )
+                return rows
+
+        captured: dict[str, Any] = {}
+
+        def build(*args: Any, **kwargs: Any) -> Any:
+            for name in ("initial_temperature_c", "delivery_temperature_c", "outdoor_c"):
+                captured[name] = kwargs[name].tolist()
+            captured["running"] = bool(kwargs["initial_running"])
+            return th_build(*args, **kwargs)
+
+        th_build = th.build_thermal_device
+        weather = oq._Prediction({"weather_temp_air": [4.0] * 48}, grid)
+        with (
+            patch.object(coreabc, "get_config", lambda: config),
+            patch.object(coreabc, "get_prediction", lambda: weather),
+            patch.object(coreabc, "get_measurement", History),
+            patch.object(th, "build_thermal_device", build),
+        ):
+            _, warnings = asyncio.run(ThermalResolver(grid).resolve_available())
+        captured["warnings"] = [w.model_dump(mode="json") for w in warnings]
+        return captured
+
+
+def _heat_inputs() -> Case:
+    """Air-to-air performance map and two-node building of test_searchscenarios."""
+    profile = {
+        "profile_id": "scenario_air_to_air",
+        "heat_pump_type": "air_to_air",
+        "cop_points": [
+            {"outdoor_temperature_c": t, "delivery_temperature_c": 20.0, "cop": c}
+            for t, c in [(-20, 2.0), (-7, 2.6), (2, 3.3), (7, 4.0), (20, 5.0)]
+        ],
+        "thermal_max_points": [
+            {"outdoor_temperature_c": t, "delivery_temperature_c": 20.0, "thermal_power_w": q}
+            for t, q in [(-20, 4000), (-7, 5000), (2, 5800), (7, 6300), (20, 7000)]
+        ],
+        "thermal_min_points": [
+            {"outdoor_temperature_c": t, "delivery_temperature_c": 20.0, "thermal_power_w": 1200.0}
+            for t in (-20, 20)
+        ],
+        "provenance": {
+            "source": "scenario",
+            "quality": "user_supplied",
+            "electric_power_basis": "total_system",
+        },
+    }
+    cases = Case(
+        "optimization/devices/heat_input",
+        heat_input,
+        "Measured and inferred heat, stale samples and an impossible defrost.",
+    )
+    for mode in ("measured", "infer", "sensor", "stale"):
+        cases.call(mode, CTX, START, json.dumps(profile), mode)
+    return cases
+
+
 def record() -> list[Case]:
     """Record representative configurations and refusals."""
     with dtu._bundled_zone_data(), dtu._frozen_clock():
@@ -367,4 +573,4 @@ def record() -> list[Case]:
         )
         files.call("empty", CTX, False)
         files.call("populated", CTX, True)
-        return [devices, heat, statuses, files]
+        return [devices, heat, statuses, files, _examples(), _heat_inputs()]

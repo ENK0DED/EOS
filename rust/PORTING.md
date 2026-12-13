@@ -11058,3 +11058,22 @@ The REST handlers call:
 - The battery computed fields read the profile store through the global `get_config()`:
   without it, the dump of a configuration with batteries raises `Config access before
   init.`. The recorder sets it as the server does.
+
+## eos-optimization
+
+`request::plan_request` resolves the time grid, forecast coverage, measured device
+states and schedules, runs the search with the previous plan and events, and
+returns the native solution, column vectors, EMS instructions and thermal plans.
+The recorder replays all representations, including reading plans back from
+columns and instructions. In `optimization/grid/slice_forecasts` an uncovered
+control slot fails the run. The same gap in the tail only shortens the tail.
+Only the problem's first PV and load slots are prorated.
+
+The caller supplies configuration, clocks, profile stores, prediction and
+measurement channels, and cache files. On this base, pass scheduling dates and
+time windows separately from device settings. Thermal state estimation runs here.
+The presence provider, absence band and thermal parameter builder are inputs
+until their packages land. The registry preserves Python's failure to serialize
+a nonempty map keyed by a resource model. Forecast grids, appliance cycles and registry histories
+have explicit size limits. HTTP, legacy hourly conversion, PDFs and the schema
+descriptions of the runtime models are outside this crate.

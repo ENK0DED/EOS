@@ -1,17 +1,14 @@
 //! Replays optimizationdevices.py on the packaged device profiles.
 use super::{Appliance, context, datetime, list, names, number, warning_values};
 use eos_devsettings::{
-    batterysettings::batteries_common_settings,
     common::{float_of, instance},
     devicemeasurement::MeasurementSource,
-    invertersettings::inverter_common_settings,
     profileadapter::EosProfileStore,
 };
 use eos_optimization::devices::{RegistryCache, ResourceKey, ResourceRegistry};
 use eos_optimization::grid::{GridSizes, TimeGrid, add_seconds, build_time_grid};
 use eos_optimization::requestdevices::{
-    self, DeviceResolver, Devices, ElectricDevices, Inverter, Measurements, Observations, Reading,
-    Storage,
+    DeviceResolver, Devices, ElectricDevices, Measurements, Observations, Reading,
 };
 use eos_optimization::thermal::{
     Blocks, Estimate, blocked, check_blocks, slot_presence, under_weight,
@@ -68,7 +65,7 @@ fn appliances(doc: &Json) -> Vec<Appliance> {
             strict: false,
             cycles: v["num_cycles"].as_i64().unwrap_or(1),
             gap: v["min_cycle_gap_h"].as_i64().unwrap_or(0),
-            hours: v["duration_h"].as_i64().unwrap(),
+            hours: v["duration_h"].as_i64().unwrap_or(3),
             wh: v["consumption_wh"].as_i64().unwrap(),
         })
         .collect()
@@ -78,50 +75,22 @@ fn devices<'a>(
     appliances: &'a [Appliance],
     store: &Arc<EosProfileStore>,
 ) -> OptResult<Devices<'a>> {
-    let mut d = Devices::default();
-    let battery = batteries_common_settings(store.clone());
-    let inverter = inverter_common_settings(store.clone());
-    for (i, key) in [
-        "batteries",
-        "electric_vehicles",
-        "inverters",
-        "home_appliances",
-    ]
-    .iter()
-    .enumerate()
-    {
-        d.maxima[i] = doc[format!("max_{key}")].as_u64().map(|n| n as usize);
-        if *key == "home_appliances" {
-            continue;
-        }
-        for (id, fields) in doc[*key].as_object().into_iter().flatten() {
-            let mut input = fields.clone();
-            input["device_id"] = Json::String(id.clone());
-            let model = model_validate_json(
-                if *key == "inverters" {
-                    &inverter
-                } else {
-                    &battery
-                },
-                &input.to_string(),
-                None,
-            )?;
-            let m = instance(&model).unwrap();
-            match *key {
-                "batteries" => d.batteries.push(Storage::new(m, store.clone())?),
-                "electric_vehicles" => d.vehicles.push(Storage::new(m, store.clone())?),
-                _ => d.inverters.push(Inverter::new(m, store.clone())),
-            }
-        }
-    }
-    for a in appliances {
-        d.appliances.push(requestdevices::Appliance {
-            settings: a,
-            run_started_key: None,
-            completed_key: None,
-        });
-    }
-    Ok(d)
+    let class = eos_optimization::devices::devices_common_settings(
+        store.clone(),
+        store.clone(),
+        Arc::new(|_| {}),
+    );
+    let value = model_validate_json(&class, &doc.to_string(), None)?;
+    let schedules = appliances
+        .iter()
+        .map(|a| a as &dyn eos_appliance::appliancescheduling::ApplianceSettings)
+        .collect::<Vec<_>>();
+    Devices::from_settings(
+        instance(&value).unwrap(),
+        store.clone(),
+        store.clone(),
+        &schedules,
+    )
 }
 
 fn device_value(d: &ElectricDevices<'_>) -> Value {
@@ -345,7 +314,11 @@ fn registry(call: &Call, save: bool) -> Result<OptResult<Value>, Error> {
     )
     .unwrap();
     if !save || call.arg("populated")?.as_bool()? {
-        for value in [1.0, 2.0, 3.0] {
+        for &value in if save {
+            &[2.0][..]
+        } else {
+            &[1.0, 2.0, 3.0][..]
+        } {
             let status = Py::Dict(Dict::from_str_pairs(vec![
                 ("type".into(), "FRBCStorageStatus".into()),
                 ("present_fill_level".into(), Py::Float(value)),
@@ -417,4 +390,50 @@ fn registry_reload_is_atomic() {
     cache.0 = "{".into();
     assert!(registry.load(&cache).unwrap().is_some());
     assert_eq!(registry.history_size, 5);
+}
+mod heat;
+mod rest;
+
+#[test]
+fn configured_groups() {
+    let store = profiles();
+    let settings = eos_optimization::devices::devices_common_settings(
+        store.clone(),
+        store.clone(),
+        Arc::new(|_| {}),
+    );
+    let validate = |input| model_validate_json(&settings, input, None);
+    for bad in [
+        r#"{"batteries":{"key":{"device_id":"other"}}}"#,
+        r#"{"max_inverters":-1}"#,
+        r#"{"home_appliances":null}"#,
+    ] {
+        assert!(matches!(
+            validate(bad),
+            Err(eos_pydantic::model::Error::Validation(_))
+        ));
+    }
+    let valid = validate(
+        r#"{"batteries":{"b":{}},"electric_vehicles":{"ev":{}},"home_appliances":{"washer":{}}}"#,
+    )
+    .unwrap();
+    let m = instance(&valid).unwrap();
+    let Py::List(keys) = eos_coremodel::pydantic::getattr(m, "measurement_keys").unwrap() else {
+        panic!()
+    };
+    let keys = keys.iter().map(Py::str).collect::<Vec<_>>();
+    assert_eq!(
+        &keys[keys.len() - 2..],
+        ["washer.cycles_completed", "washer.run_started_at"]
+    );
+    assert!(keys.contains(&"b-soc-factor".to_string()));
+    let valid=validate(r#"{"batteries":{"b":{"battery_profile":"generic-lfp"}},"electric_vehicles":{"ev":{"battery_profile":"generic-lfp"}}}"#).unwrap();
+    let groups =
+        Devices::from_settings(instance(&valid).unwrap(), store.clone(), store, &[]).unwrap();
+    assert_eq!(
+        groups.devices_using_profile("battery", "generic-lfp"),
+        ["b", "ev"]
+    );
+    let (errors, _) = groups.check_device_profiles().unwrap();
+    assert_eq!(errors.len(), 2);
 }
