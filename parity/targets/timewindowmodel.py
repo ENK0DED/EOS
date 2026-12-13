@@ -937,6 +937,12 @@ def _sequences() -> list[tuple[str, str, bool, dict[str, Any]]]:
          {"windows": [valid, raw(start_time="x", duration=hours(hours=1), date="x")]}),
         ("a str and an int", "TimeWindowSequence", True, {"windows": [valid, "x", 5]}),
         ("a str first", "TimeWindowSequence", True, {"windows": ["x", valid]}),
+        ("a constructed tuple", "TimeWindowSequence", True,
+         {"windows": (valid, built(configabc.TimeWindow, **night))}),
+        ("a constructed empty tuple", "TimeWindowSequence", True, {"windows": ()}),
+        ("a constructed tuple with a str", "TimeWindowSequence", True,
+         {"windows": (valid, "x")}),
+        ("a validated tuple", "TimeWindowSequence", False, {"windows": (day, night)}),
     ]  # fmt: skip
 
 

@@ -2242,14 +2242,26 @@ fn items_of<'a>(instance: &'a Value, method: &str) -> Result<&'a [Value], PyErro
 /// The `IndexError` of the index; that `windows` is missing or no list or tuple.
 pub fn getitem(instance: &Value, index: i64) -> Result<Value, PyErrorValue> {
     let (_, fields) = sequence_of(instance, "__getitem__")?;
-    let place = fields.get(index)?;
+    let out_of_range = || PyErrorValue {
+        class: "IndexError".into(),
+        message: if is_tuple(instance) {
+            "tuple index out of range"
+        } else {
+            "list index out of range"
+        }
+        .into(),
+    };
+    let place = fields.get(index).map_err(|error| {
+        if error.class == "IndexError" {
+            out_of_range()
+        } else {
+            error
+        }
+    })?;
     items_of(instance, "__getitem__")?
         .get(place)
         .cloned()
-        .ok_or_else(|| PyErrorValue {
-            class: "IndexError".into(),
-            message: "list index out of range".into(),
-        })
+        .ok_or_else(out_of_range)
 }
 
 /// `list(iter(sequence))`: the items of `windows`, in order.
@@ -2261,14 +2273,32 @@ pub fn iter(instance: &Value) -> Result<Vec<Value>, PyErrorValue> {
     items_of(instance, "__iter__").map(<[Value]>::to_vec)
 }
 
-/// The items of `windows` of a sequence instance, mutable.
-fn windows_mut(instance: &mut Value) -> Result<&mut Vec<Value>, PyErrorValue> {
+/// Whether `windows` of a sequence instance is a tuple (only `model_construct` puts one
+/// there; validation gives a list).
+fn is_tuple(instance: &Value) -> bool {
+    matches!(instance, Value::Model(model) if matches!(model.get("windows"), Some(Value::Tuple(_))))
+}
+
+/// The `AttributeError` of `windows.<method>` on a tuple.
+fn tuple_lacks(method: &str) -> PyErrorValue {
+    PyErrorValue {
+        class: "AttributeError".into(),
+        message: format!("'tuple' object has no attribute '{method}'"),
+    }
+}
+
+/// The items of `windows` of a sequence instance, mutable, for the list method `method`.
+fn windows_mut<'a>(
+    instance: &'a mut Value,
+    method: &str,
+) -> Result<&'a mut Vec<Value>, PyErrorValue> {
     let Value::Model(model) = instance else {
         return Err(no_attribute(instance, "windows"));
     };
     let class = model.class.name.clone();
     match model.dict.iter_mut().find(|(name, _)| name == "windows") {
         Some((_, Value::List(items))) => Ok(items),
+        Some((_, Value::Tuple(_))) => Err(tuple_lacks(method)),
         Some((_, other)) => Err(PyErrorValue {
             class: "NotImplementedError".into(),
             message: format!("windows of type {} have no Rust form", other.type_name()),
@@ -2284,9 +2314,9 @@ fn windows_mut(instance: &mut Value) -> Result<&mut Vec<Value>, PyErrorValue> {
 ///
 /// # Errors
 ///
-/// That `windows` is missing or no list.
+/// That `windows` is missing or no list (the `AttributeError` of `append` on a tuple).
 pub fn add_window(instance: &mut Value, window: Value) -> Result<(), PyErrorValue> {
-    windows_mut(instance)?.push(window);
+    windows_mut(instance, "append")?.push(window);
     Ok(())
 }
 
@@ -2294,33 +2324,39 @@ pub fn add_window(instance: &mut Value, window: Value) -> Result<(), PyErrorValu
 ///
 /// # Errors
 ///
-/// The `IndexError`s of `pop`; that `windows` is missing or no list.
+/// The `IndexError`s of `pop`; that `windows` is missing or no list (the `AttributeError`
+/// of `pop` on a non-empty tuple, before the index is checked).
 pub fn remove_window(instance: &mut Value, index: i64) -> Result<Value, PyErrorValue> {
     let place = {
         let Value::Model(model) = &*instance else {
             return Err(no_attribute(instance, "remove_window"));
         };
-        SequenceFields::of(model)?.remove_place(index)?
+        let fields = SequenceFields::of(model)?;
+        if is_tuple(instance) && !fields.items.is_empty() {
+            return Err(tuple_lacks("pop"));
+        }
+        fields.remove_place(index)?
     };
-    Ok(windows_mut(instance)?.remove(place))
+    Ok(windows_mut(instance, "pop")?.remove(place))
 }
 
 /// `sequence.clear_windows()`.
 ///
 /// # Errors
 ///
-/// That `windows` is missing or no list.
+/// That `windows` is missing or no list (the `AttributeError` of `clear` on a tuple).
 pub fn clear_windows(instance: &mut Value) -> Result<(), PyErrorValue> {
-    windows_mut(instance)?.clear();
+    windows_mut(instance, "clear")?.clear();
     Ok(())
 }
 
 /// `sequence.sort_windows_by_start_time(reference_date)`: a stable sort in place; an
-/// error leaves the order as it is.
+/// error leaves the order as it is. An empty `windows` returns at once; a non-empty tuple
+/// raises when `sort` is looked up, before any sort key runs.
 ///
 /// # Errors
 ///
-/// Those of [`SequenceFields::sort_order`].
+/// Those of [`SequenceFields::sort_order`]; the `AttributeError` of `sort` on a tuple.
 pub fn sort_windows_by_start_time(
     instance: &mut Value,
     reference_date: Option<&DateTime>,
@@ -2329,9 +2365,17 @@ pub fn sort_windows_by_start_time(
         let Value::Model(model) = &*instance else {
             return Err(no_attribute(instance, "sort_windows_by_start_time"));
         };
-        SequenceFields::of(model)?.sort_order(reference_date)?
+        let fields = SequenceFields::of(model)?;
+        if is_tuple(instance) {
+            return if fields.items.is_empty() {
+                Ok(())
+            } else {
+                Err(tuple_lacks("sort"))
+            };
+        }
+        fields.sort_order(reference_date)?
     };
-    let items = windows_mut(instance)?;
+    let items = windows_mut(instance, "sort")?;
     let mut slots: Vec<Option<Value>> = items.drain(..).map(Some).collect();
     items.extend(
         order
