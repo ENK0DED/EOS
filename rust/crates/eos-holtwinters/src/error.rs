@@ -2,7 +2,7 @@
 
 use std::fmt;
 
-use eos_numeric::PyException;
+use eos_numeric::{PyException, size_to_string};
 
 /// An exception the Python reference raises on this path: its class and, through
 /// `Display`, its message (`str(exception)`); or an input the port refuses although the
@@ -278,43 +278,6 @@ impl DataType {
     }
 }
 
-/// Returns `_ArrayMemoryError._size_to_string(num_bytes)` of numpy: the size in binary
-/// units with three significant digits.
-fn size_to_string(num_bytes: u64) -> String {
-    const UNITS: [&str; 7] = ["bytes", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
-    let bit_length = 64 - num_bytes.leading_zeros();
-    let mut unit = (bit_length.saturating_sub(1).max(1) / 10) as usize;
-    // Python's int / int is rounded once; so is the conversion here, the division by a
-    // power of two is exact.
-    #[allow(clippy::cast_precision_loss)]
-    let mut units = num_bytes as f64 / (1_u64 << (10 * unit)) as f64;
-    #[allow(clippy::float_cmp)]
-    if units.round_ties_even() == 1024.0 {
-        unit += 1;
-        units /= 1024.0;
-    }
-    if unit >= UNITS.len() {
-        let shift = 10 * (unit - (UNITS.len() - 1));
-        units *= f64::from(1_u32 << shift);
-        unit = UNITS.len() - 1;
-    }
-    let name = UNITS[unit];
-    if unit == 0 {
-        format!("{units:.0} {name}")
-    } else if units.round_ties_even() < 1000.0 {
-        // `f"{n_units:#.3g}"`: three significant digits, the point kept.
-        let scientific = format!("{units:.2e}");
-        let (mantissa, exponent) = scientific.split_once('e').expect("Rust writes an exponent");
-        let digits: String = mantissa.chars().filter(char::is_ascii_digit).collect();
-        let point = usize::try_from(exponent.parse::<i32>().expect("an exponent") + 1)
-            .expect("at least one unit")
-            .min(digits.len());
-        format!("{}.{} {name}", &digits[..point], &digits[point..])
-    } else {
-        format!("{units:.0}. {name}")
-    }
-}
-
 impl fmt::Display for MemoryError {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let bytes = self.length.saturating_mul(8);
@@ -332,35 +295,11 @@ impl std::error::Error for MemoryError {}
 
 #[cfg(test)]
 mod tests {
-    use super::{DataType, Infinity, KeyError, MemoryError, size_to_string};
+    use super::{DataType, Infinity, KeyError, MemoryError};
 
-    /// The sizes as numpy 2.4.6 shows them (`_ArrayMemoryError._size_to_string`).
+    /// The message of numpy 2.4.6 (`_ArrayMemoryError.__str__`).
     #[test]
-    fn sizes_as_numpy_shows_them() {
-        for (bytes, shown) in [
-            (0, "0 bytes"),
-            (1, "1 bytes"),
-            (1023, "1023 bytes"),
-            (1024, "1.00 KiB"),
-            (1536, "1.50 KiB"),
-            // Ties of three digits round to even, in `#.3g` and in `#.0f`.
-            (1152, "1.12 KiB"),
-            (1408, "1.38 KiB"),
-            (102_912, "100. KiB"),
-            (1_024_512, "1000. KiB"),
-            (1_025_536, "1002. KiB"),
-            (10_240, "10.0 KiB"),
-            (262_144, "256. KiB"),
-            (1_048_064, "1.00 MiB"),
-            (1_022_976, "999. KiB"),
-            (1_023_488, "1000. KiB"),
-            (1_023_999, "1000. KiB"),
-            (2_178_048, "2.08 MiB"),
-            (9_223_372_036_854_775_800, "8.00 EiB"),
-            (72_057_594_037_927_985 * 8, "512. PiB"),
-        ] {
-            assert_eq!(size_to_string(bytes), shown, "{bytes}");
-        }
+    fn memory_errors_as_numpy_writes_them() {
         assert_eq!(
             MemoryError {
                 length: 1_152_921_504_606_846_975,

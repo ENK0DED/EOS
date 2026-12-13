@@ -33,7 +33,7 @@ pub mod pyfmt;
 pub mod unchecked;
 mod view;
 
-pub use array::{CreateError, MAX_DIMENSIONS, MEMORY_BOUND, NdArray, ShapeError};
+pub use array::{CreateError, MAX_DIMENSIONS, MEMORY_BOUND, NdArray, ShapeError, size_to_string};
 pub use view::View2;
 
 /// An error that stands for an exception of the Python reference.
