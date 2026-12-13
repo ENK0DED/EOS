@@ -2927,6 +2927,54 @@ fn ext_equality() -> Result<(), Error> {
     Ok(())
 }
 
+/// The calls of `Early.y` (only the test `early_dumps` uses the class).
+static EARLY_CALLS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+#[test]
+fn early_dumps() -> Result<(), Error> {
+    use std::sync::atomic::Ordering::SeqCst;
+    let early = ModelBuilder::new("Early")
+        .field("x", Type::Ext(Arc::new(CelsiusType)), Field::required())
+        .computed_field("y", Type::Int, None, |_| {
+            EARLY_CALLS.fetch_add(1, SeqCst);
+            Value::from(3)
+        })
+        .build();
+    let options = eos_pydantic::serialize::DumpOptions::default();
+    let mut report = Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/early_dump")?.calls {
+        let degrees = call.arg("degrees")?.as_f64()?;
+        let data = Value::Dict(Dict::from_str_pairs(vec![(
+            "x".to_owned(),
+            CelsiusObject::value(degrees),
+        )]));
+        let instance = model::model_validate(&early, &data, None).expect("a temperature");
+        let mut outcome = Vec::new();
+        for name in ["python", "json_mode", "json"] {
+            EARLY_CALLS.store(0, SeqCst);
+            let result = match name {
+                "python" => eos_pydantic::serialize::model_dump(&instance, &options)
+                    .map(|v| common::encode(&v)),
+                "json_mode" => eos_pydantic::serialize::model_dump_json_mode(&instance, &options)
+                    .map(|v| common::encode(&v)),
+                _ => eos_pydantic::serialize::model_dump_json(&instance, &options, None)
+                    .map(Golden::Str),
+            };
+            let calls = i64::try_from(EARLY_CALLS.load(SeqCst)).expect("a count");
+            outcome.push((
+                name,
+                Golden::map([
+                    ("result", common::attempt(result)),
+                    ("calls", Golden::Int(calls)),
+                ]),
+            ));
+        }
+        report.add(call.compare_result(Golden::map(outcome)));
+    }
+    report.finish();
+    Ok(())
+}
+
 #[test]
 fn ext_adapters() -> Result<(), Error> {
     let celsius = || Type::Ext(Arc::new(CelsiusType));

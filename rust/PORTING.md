@@ -5100,6 +5100,11 @@ that was made to the port, and the first call that then failed.
   `pydantic/features/depth/deep_key` (a recursive key or `unhashable_type` overflows the
   stack of the test thread; a lookup that takes a raised comparison as unequal fails the
   30,000 levels call).
+- **A model dump in order**: each entry (a field, an extra, a computed field) is built and
+  dumped before the next is built, as `GeneralFieldsSerializer` and `ComputedFields`
+  dump: the first exception ends the dump, so a computed property after a field whose
+  serializer raises is not called. Case `pydantic/features/early_dump` (`Early`: the
+  properties called before the fields fail call 0).
 - **Union serialization** as `UnionChoices::serialize` tries the choices: the first that
   takes the value with the check on (`SerCheck::Strict`), then, where a choice is a model
   or a union holding one, the first that takes it with `SerCheck::Lax`; when none does,

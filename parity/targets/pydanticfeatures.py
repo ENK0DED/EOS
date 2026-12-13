@@ -2253,6 +2253,37 @@ def ext_equal(model: str, left: Any, right: Any) -> dict[str, Any]:
     return {"equal": attempt(lambda: first == second)}
 
 
+EARLY_CALLS: list[str] = []
+
+
+class Early(BaseModel):
+    """A ``Celsius`` field before a computed property that logs each call."""
+
+    x: Celsius
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def y(self) -> int:
+        """Log the call and return 3."""
+        EARLY_CALLS.append("y")
+        return 3
+
+
+def early_dump(degrees: float) -> dict[str, Any]:
+    """Return each dump of ``Early(x=Celsius(degrees))`` and the calls of ``y`` it made."""
+    instance = Early(x=Celsius(degrees))
+    dumps: dict[str, Callable[[], Any]] = {
+        "python": lambda: encode(instance.model_dump()),
+        "json_mode": lambda: encode(instance.model_dump(mode="json")),
+        "json": lambda: instance.model_dump_json(),
+    }
+    outcome: dict[str, Any] = {}
+    for name, dump in dumps.items():
+        EARLY_CALLS.clear()
+        outcome[name] = {"result": attempt(dump), "calls": len(EARLY_CALLS)}
+    return outcome
+
+
 ADAPTED: dict[str, Any] = {
     "Celsius": Celsius, "list[Celsius]": list[Celsius], "dict[Celsius, int]": dict[Celsius, int],
     "Optional[Celsius]": Optional[Celsius], "Union[Celsius, int]": Union[Celsius, int],
@@ -4441,6 +4472,14 @@ def record() -> list[Case]:
             f"{adapted_annotation} {adapted_value!r}", adapted_annotation, encode(adapted_value)
         )
     cases.append(adapters)
+    early = Case(
+        "pydantic/features/early_dump",
+        early_dump,
+        "A dump stops at the first field that raises: a later computed property is not called.",
+    )
+    for early_degrees in (2.0, 2000.0):
+        early.call(f"Early x=Celsius({early_degrees!r})", early_degrees)
+    cases.append(early)
     core = Case("pydantic/features/ext_core_schema", ext_core_schema, "The core schema of Celsius.")
     core.call("Celsius")
     cases.append(core)

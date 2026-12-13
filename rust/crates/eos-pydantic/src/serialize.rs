@@ -1012,19 +1012,21 @@ fn typed_floats(
 /// The entries of a model dump (`GeneralFieldsSerializer.serialize_iterators` and
 /// `ComputedFields.serialize`).
 ///
-/// A function that raises (`exclude_if`) ends the entries with its exception: pydantic-core
-/// dumps the fields one by one, so the values before it are dumped first.
+/// Each entry is dumped by `each` as soon as it is built, as pydantic-core dumps the fields
+/// one by one: the first exception (of a filter, `exclude_if`, a factory, a field
+/// serializer, a computed property or of `each`) ends the dump, and no later property runs.
 fn model_entries(
     model: &ModelInstance,
     class: &ModelClass,
     include: Option<&Value>,
     exclude: Option<&Value>,
     options: &DumpOptions,
-) -> Vec<Result<Entry, PyErrorValue>> {
-    let mut entries = Vec::new();
+    raise: &dyn Fn(PyErrorValue) -> SerializationError,
+    each: &mut dyn FnMut(Entry) -> Result<(), SerializationError>,
+) -> Result<(), SerializationError> {
     if class.root {
         // A root model dumps as its root.
-        return entries;
+        return Ok(());
     }
     for (key, value) in &model.dict {
         let Some(field) = class.field(key) else {
@@ -1038,8 +1040,7 @@ fn model_entries(
             Ok(Some(filters)) => filters,
             Ok(None) => continue,
             Err(error) => {
-                entries.push(Err(error));
-                return entries;
+                return Err(raise(error));
             }
         };
         if options.exclude_unset && !model.fields_set.iter().any(|f| f == key) {
@@ -1053,8 +1054,7 @@ fn model_entries(
                 Ok(true) => continue,
                 Ok(false) => {}
                 Err(error) => {
-                    entries.push(Err(error));
-                    return entries;
+                    return Err(raise(error));
                 }
             }
         }
@@ -1066,8 +1066,7 @@ fn model_entries(
                     Ok(default) => Some(default),
                     // `exclude_default` calls the factory: its exception ends the dump.
                     Err(error) => {
-                        entries.push(Err(error));
-                        return entries;
+                        return Err(raise(error));
                     }
                 },
             };
@@ -1095,25 +1094,24 @@ fn model_entries(
                 // `FunctionPlainSerializer` raises what the function raised inside a
                 // `PydanticSerializationError`.
                 Err(error) => {
-                    entries.push(Err(PyErrorValue {
+                    return Err(raise(PyErrorValue {
                         class: "PydanticSerializationError".into(),
                         message: format!(
                             "Error calling function `{}`: {}: {}",
                             serializer.name, error.class, error.message
                         ),
                     }));
-                    return entries;
                 }
             },
             None => (value.clone(), Some(field.annotation.clone())),
         };
-        entries.push(Ok(Entry {
+        each(Entry {
             key: serialized_key,
             value,
             include: next_include,
             exclude: next_exclude,
             annotation,
-        }));
+        })?;
     }
     // The serializer writes the extra only for a class with `extra="allow"`
     // (`FieldsMode::ModelExtra`), not the extra a call's `extra="allow"` kept.
@@ -1128,20 +1126,19 @@ fn model_entries(
             Ok(Some(filters)) => filters,
             Ok(None) => continue,
             Err(error) => {
-                entries.push(Err(error));
-                return entries;
+                return Err(raise(error));
             }
         };
         if options.exclude_none && matches!(value, Value::None) {
             continue;
         }
-        entries.push(Ok(Entry {
+        each(Entry {
             key: key.clone(),
             value: value.clone(),
             annotation: None,
             include: next_include,
             exclude: next_exclude,
-        }));
+        })?;
     }
     // `ComputedFields.serialize`: none in round trip mode or with `exclude_computed_fields`.
     if !options.round_trip && !options.exclude_computed_fields {
@@ -1151,15 +1148,13 @@ fn model_entries(
                 Ok(Some(filters)) => filters,
                 Ok(None) => continue,
                 Err(error) => {
-                    entries.push(Err(error));
-                    return entries;
+                    return Err(raise(error));
                 }
             };
             let value = match (computed.func)(model) {
                 Ok(value) => value,
                 Err(error) => {
-                    entries.push(Err(error));
-                    return entries;
+                    return Err(raise(error));
                 }
             };
             if options.exclude_none && matches!(value, Value::None) {
@@ -1170,16 +1165,16 @@ fn model_entries(
                 (Some(alias), true) => alias.clone(),
                 _ => computed.name.clone(),
             };
-            entries.push(Ok(Entry {
+            each(Entry {
                 key,
                 value,
                 include: next_include,
                 exclude: next_exclude,
                 annotation: Some(computed.return_type.clone()),
-            }));
+            })?;
         }
     }
-    entries
+    Ok(())
 }
 
 /// The options that apply to nested models (`exclude_*` and `by_alias` pass down).
@@ -1287,18 +1282,26 @@ fn to_python(
             }
             let nested_options = nested(options);
             let mut dict = Dict::new();
-            for entry in model_entries(model, class, include, exclude, options) {
-                let entry = entry.map_err(|error| raised(error, None))?;
-                let dumped = to_python(
-                    &entry.value,
-                    entry.include.as_ref(),
-                    entry.exclude.as_ref(),
-                    &nested_options,
-                    entry.annotation.as_ref(),
-                    inner,
-                )?;
-                dict.insert(Value::Str(entry.key), dumped);
-            }
+            model_entries(
+                model,
+                class,
+                include,
+                exclude,
+                options,
+                &|error| raised(error, None),
+                &mut |entry| {
+                    let dumped = to_python(
+                        &entry.value,
+                        entry.include.as_ref(),
+                        entry.exclude.as_ref(),
+                        &nested_options,
+                        entry.annotation.as_ref(),
+                        inner,
+                    )?;
+                    dict.insert(Value::Str(entry.key), dumped);
+                    Ok(())
+                },
+            )?;
             Value::Dict(dict)
         }
         Value::List(list) => Value::List(items(list, true)?),
@@ -1879,25 +1882,33 @@ fn to_json(
             }
             let nested_options = nested(options);
             let mut output = Vec::new();
-            for entry in model_entries(model, class, include, exclude, options) {
-                let entry = entry.map_err(|error| raised(error, Some(mode)))?;
-                let value = match &entry.annotation {
-                    Some(annotation) => typed_floats(&entry.value, annotation, mode)?,
-                    None => entry.value,
-                };
-                output.push((
-                    entry.key,
-                    to_json(
-                        &value,
-                        entry.include.as_ref(),
-                        entry.exclude.as_ref(),
-                        &nested_options,
-                        mode,
-                        entry.annotation.as_ref(),
-                        inner,
-                    )?,
-                ));
-            }
+            model_entries(
+                model,
+                class,
+                include,
+                exclude,
+                options,
+                &|error| raised(error, Some(mode)),
+                &mut |entry| {
+                    let value = match &entry.annotation {
+                        Some(annotation) => typed_floats(&entry.value, annotation, mode)?,
+                        None => entry.value,
+                    };
+                    output.push((
+                        entry.key,
+                        to_json(
+                            &value,
+                            entry.include.as_ref(),
+                            entry.exclude.as_ref(),
+                            &nested_options,
+                            mode,
+                            entry.annotation.as_ref(),
+                            inner,
+                        )?,
+                    ));
+                    Ok(())
+                },
+            )?;
             JsonOut::Object(output)
         }
         value @ Value::Exception(error) => {
