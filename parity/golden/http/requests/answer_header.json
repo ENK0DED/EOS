@@ -1,0 +1,499 @@
+{
+ "format": "eos-golden/3",
+ "case": "http/requests/answer_header",
+ "function": "parity.targets.httprequests:answer",
+ "description": "Header parameters: the name with '_' written '-' and matched in any case, a name sent with '_' not matched, a missing required header, repeated headers for a scalar and for a list, an explicit alias (not converted), and the order of the errors of path, query and header parameters.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9oZWFkZXIvc2NhbGFyIn0="},
+  "s1": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9oZWFkZXIvYWxpYXMifQ=="}
+ },
+ "calls": [
+  {
+   "label": "scalar",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10b2tlbg=="},
+      {"$bytes": "YWJj"}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "17"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3Rva2VuIjoiYWJjIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "scalar in upper case",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "WC1UT0tFTg=="},
+      {"$bytes": "YWJj"}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "17"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3Rva2VuIjoiYWJjIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "scalar empty",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10b2tlbg=="},
+      {"$bytes": ""}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "14"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3Rva2VuIjoiIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "scalar missing",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "137"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$shared": "s0"},
+    "errors": ["{'type': 'missing', 'loc': ('header', 'x-token'), 'msg': 'Field required', 'input': None}"]
+   }
+  },
+  {
+   "label": "scalar sent with underscore",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eF90b2tlbg=="},
+      {"$bytes": "YWJj"}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "137"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$shared": "s0"},
+    "errors": ["{'type': 'missing', 'loc': ('header', 'x-token'), 'msg': 'Field required', 'input': None}"]
+   }
+  },
+  {
+   "label": "scalar repeated",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10b2tlbg=="},
+      {"$bytes": "b25l"}
+     ],
+     [
+      {"$bytes": "eC10b2tlbg=="},
+      {"$bytes": "dHdv"}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "17"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3Rva2VuIjoib25lIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "scalar latin-1",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9zY2FsYXI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10b2tlbg=="},
+      {"$bytes": "Y2Fm6Q=="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "19"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3Rva2VuIjoiY2Fmw6kifQ=="},
+    "errors": null
+   }
+  },
+  {
+   "label": "list repeated",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9saXN0"},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10YWc="},
+      {"$bytes": "YQ=="}
+     ],
+     [
+      {"$bytes": "WC1UYWc="},
+      {"$bytes": "Yg=="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "19"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3RhZyI6WyJhIiwiYiJdfQ=="},
+    "errors": null
+   }
+  },
+  {
+   "label": "list comma in one",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9saXN0"},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC10YWc="},
+      {"$bytes": "YSwgYg=="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "18"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3RhZyI6WyJhLCBiIl19"},
+    "errors": null
+   }
+  },
+  {
+   "label": "list missing",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9saXN0"},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "14"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X3RhZyI6bnVsbH0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "alias",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9hbGlhcw=="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "WC1BcGktS2V5"},
+      {"$bytes": "azE="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "14"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ0b2tlbiI6ImsxIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "alias in lower case",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9hbGlhcw=="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC1hcGkta2V5"},
+      {"$bytes": "azI="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "14"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ0b2tlbiI6ImsyIn0="},
+    "errors": null
+   }
+  },
+  {
+   "label": "alias missing",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9hbGlhcw=="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "136"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$shared": "s1"},
+    "errors": ["{'type': 'missing', 'loc': ('header', 'X-Api-Key'), 'msg': 'Field required', 'input': None}"]
+   }
+  },
+  {
+   "label": "alias by the name",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9hbGlhcw=="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "dG9rZW4="},
+      {"$bytes": "azM="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "136"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$shared": "s1"},
+    "errors": ["{'type': 'missing', 'loc': ('header', 'X-Api-Key'), 'msg': 'Field required', 'input': None}"]
+   }
+  },
+  {
+   "label": "mixed errors in order",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9taXhlZC94P2xpbWl0PXk="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC1jb3VudA=="},
+      {"$bytes": "eg=="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "138"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9oZWFkZXIvbWl4ZWQveCJ9"},
+    "errors": ["{'type': 'int_parsing', 'loc': ('path', 'number'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'x'}", "{'type': 'int_parsing', 'loc': ('query', 'limit'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'y'}", "{'type': 'int_parsing', 'loc': ('header', 'x-count'), 'msg': 'Input should be a valid integer, unable to parse string as an integer', 'input': 'z'}"]
+   }
+  },
+  {
+   "label": "mixed missing",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9taXhlZC8x"},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 422,
+    "headers": [
+     ["content-length", "138"],
+     ["content-type", "application/problem+json"]
+    ],
+    "body": {"$bytes": "eyJ0eXBlIjoiL3Byb2JsZW1zL3ZhbGlkYXRpb24iLCJ0aXRsZSI6IlZhbGlkYXRpb24gRXJyb3IiLCJzdGF0dXMiOjQyMiwiZGV0YWlsIjoiUmVxdWVzdCB2YWxpZGF0aW9uIGZhaWxlZC4iLCJpbnN0YW5jZSI6Ii9oZWFkZXIvbWl4ZWQvMSJ9"},
+    "errors": ["{'type': 'missing', 'loc': ('query', 'limit'), 'msg': 'Field required', 'input': None}", "{'type': 'missing', 'loc': ('header', 'x-count'), 'msg': 'Field required', 'input': None}"]
+   }
+  },
+  {
+   "label": "mixed valid",
+   "args": {
+    "method": "GET",
+    "target": {"$bytes": "L2hlYWRlci9taXhlZC8xP2xpbWl0PTI="},
+    "headers": [
+     [
+      {"$bytes": "aG9zdA=="},
+      {"$bytes": "bG9jYWxob3N0Ojg1MDM="}
+     ],
+     [
+      {"$bytes": "eC1jb3VudA=="},
+      {"$bytes": "IDMg"}
+     ]
+    ],
+    "body": {"$bytes": ""}
+   },
+   "result": {
+    "status": 200,
+    "headers": [
+     ["content-length", "34"],
+     ["content-type", "application/json"]
+    ],
+    "body": {"$bytes": "eyJ4X2NvdW50IjozLCJudW1iZXIiOjEsImxpbWl0IjoyfQ=="},
+    "errors": null
+   }
+  }
+ ]
+}

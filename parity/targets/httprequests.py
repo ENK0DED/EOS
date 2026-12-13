@@ -27,7 +27,7 @@ from collections.abc import MutableMapping
 from typing import Annotated, Any, Optional
 
 import httptools
-from fastapi import Body, FastAPI, Path, Query, Request
+from fastapi import Body, FastAPI, Header, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -151,6 +151,24 @@ def _build_app() -> FastAPI:
         ident: str, body: Annotated[Entry, Body()], flag: bool = Query(False)
     ) -> dict[str, Any]:
         return {"ident": ident, "flag": flag, "body": body}
+
+    @app.get("/header/scalar")
+    async def header_scalar(x_token: Annotated[str, Header()]) -> dict[str, Any]:
+        return {"x_token": x_token}
+
+    @app.get("/header/list")
+    async def header_list(x_tag: Annotated[Optional[list[str]], Header()] = None) -> dict[str, Any]:
+        return {"x_tag": x_tag}
+
+    @app.get("/header/alias")
+    def header_alias(token: Annotated[str, Header(alias="X-Api-Key")]) -> dict[str, Any]:
+        return {"token": token}
+
+    @app.get("/header/mixed/{number}")
+    async def header_mixed(
+        x_count: Annotated[int, Header()], number: int, limit: Annotated[int, Query()]
+    ) -> dict[str, Any]:
+        return {"x_count": x_count, "number": number, "limit": limit}
 
     rest_error.register_problem_handlers(app)
 
@@ -468,6 +486,53 @@ def _body_case() -> Case:
     return case
 
 
+def _header_case() -> Case:
+    case = Case(
+        "http/requests/answer_header",
+        answer,
+        "Header parameters: the name with '_' written '-' and matched in any case, a name "
+        "sent with '_' not matched, a missing required header, repeated headers for a "
+        "scalar and for a list, an explicit alias (not converted), and the order of the "
+        "errors of path, query and header parameters.",
+    )
+    requests: list[tuple[str, list[list[bytes]]]] = [
+        ("scalar", [[b"x-token", b"abc"]]),
+        ("scalar in upper case", [[b"X-TOKEN", b"abc"]]),
+        ("scalar empty", [[b"x-token", b""]]),
+        ("scalar missing", []),
+        ("scalar sent with underscore", [[b"x_token", b"abc"]]),
+        ("scalar repeated", [[b"x-token", b"one"], [b"x-token", b"two"]]),
+        ("scalar latin-1", [[b"x-token", b"caf\xe9"]]),
+    ]
+    for label, headers in requests:
+        case.call(label, "GET", b"/header/scalar", [_HOST, *headers], b"")
+    lists: list[tuple[str, list[list[bytes]]]] = [
+        ("list repeated", [[b"x-tag", b"a"], [b"X-Tag", b"b"]]),
+        ("list comma in one", [[b"x-tag", b"a, b"]]),
+        ("list missing", []),
+    ]
+    for label, headers in lists:
+        case.call(label, "GET", b"/header/list", [_HOST, *headers], b"")
+    aliases: list[tuple[str, list[list[bytes]]]] = [
+        ("alias", [[b"X-Api-Key", b"k1"]]),
+        ("alias in lower case", [[b"x-api-key", b"k2"]]),
+        ("alias missing", []),
+        ("alias by the name", [[b"token", b"k3"]]),
+    ]
+    for label, headers in aliases:
+        case.call(label, "GET", b"/header/alias", [_HOST, *headers], b"")
+    case.call(
+        "mixed errors in order",
+        "GET",
+        b"/header/mixed/x?limit=y",
+        [_HOST, [b"x-count", b"z"]],
+        b"",
+    )
+    case.call("mixed missing", "GET", b"/header/mixed/1", [_HOST], b"")
+    case.call("mixed valid", "GET", b"/header/mixed/1?limit=2", [_HOST, [b"x-count", b" 3 "]], b"")
+    return case
+
+
 def record() -> list[Case]:
     """Record the cases of the request side of the HTTP layer."""
-    return [_query_case(), _path_case(), _body_case()]
+    return [_query_case(), _path_case(), _body_case(), _header_case()]

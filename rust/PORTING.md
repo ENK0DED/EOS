@@ -11403,14 +11403,15 @@ the layer solves it before the handler runs and puts the values in
 `Request::arguments`, or answers the `RequestValidationError` with the EOS 422 problem
 document and its log line. Proved by `parity/targets/httprequests.py` (a FastAPI
 application of the same parameter shapes with the EOS handlers, called as uvicorn calls
-it), replayed by `tests/requests.rs`: all 119 requests of `http/requests/answer_query`,
-`answer_path` and `answer_body` match (status, headers, body and the `repr` of every
-error).
+it), replayed by `tests/requests.rs`: every request of `http/requests/answer_query`,
+`answer_path`, `answer_body` and `answer_header` matches (status, headers, body and the
+`repr` of every error).
 
 | Rule | Proof |
 |---|---|
 | Query values: `parse_qsl` of the latin-1 query, blank values kept (`key` and `key=` are `""`), `+` a space, escapes UTF-8 with replacement, `;` no separator; a scalar takes the last of repeated values, a list all of them; an empty list is missing. | `answer_query` |
 | Path values: the decoded path matched by the route (an escaped `/` splits segments), validated like the others. | `answer_path` |
+| Header values: the name with `_` written `-` (an explicit alias as given), matched in any case; a header sent with `_` does not match; a scalar takes the first of repeated headers, a list all of them (a comma inside one value stays); a missing one is `missing` at `('header', <alias>)`. | `answer_header` |
 | Missing and required: `{'type': 'missing', 'loc': (<place>, <alias>), 'msg': 'Field required', 'input': None}`. Missing with a default: the default, deep-copied, not validated (unless `validate_default`); a default factory is called. | `required missing`, `unvalidated default`, `default factory without body` |
 | Values validate with `TypeAdapter(annotation).validate_python` (pydantic's lax mode: bool words, `" 5 "`, `5.0`, `1_000`, `nan`), the errors with `include_url=False` and `loc` prefixed by place and alias. | `answer_query` |
 | The errors of all parameters together, path first, then query, then header, then the body, whatever the order of the signature. | `order errors of path and query`, `mixed errors of every place` |
@@ -11629,6 +11630,7 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | The first of repeated query values | `requests::query_parameters` (`required repeated: the last`) |
 | Query errors before path errors | `requests::path_parameters` (`order errors of path and query`) |
 | `input` of a missing error `{}` instead of `None` | `requests::query_parameters`, `requests::body_parameters` |
+| `_` of a header name not written `-` | `requests::header_parameters` |
 | Defaults validated | `requests::query_parameters` (`unvalidated default`) |
 | `json.dumps` with `ensure_ascii=True` | `responses::content_without_response_model` (`text`) |
 | `json.dumps` with `allow_nan=True` | `responses::content_without_response_model` (`nan`) |

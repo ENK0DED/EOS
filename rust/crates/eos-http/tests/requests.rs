@@ -358,6 +358,62 @@ fn recorder_app(log: Arc<dyn LogSink>) -> App {
         true,
         |r| echo(r, &[("ident", "ident"), ("flag", "flag"), ("body", "body")]),
     );
+    let header = Location::Header;
+    route(
+        &mut app,
+        "GET",
+        "/header/scalar",
+        Signature::new("/header/scalar").param(param(
+            header,
+            "x_token",
+            &Type::Str,
+            Default::Required,
+        )),
+        false,
+        |r| echo(r, &[("x_token", "x_token")]),
+    );
+    route(
+        &mut app,
+        "GET",
+        "/header/list",
+        Signature::new("/header/list").param(param(
+            header,
+            "x_tag",
+            &optional(Type::List(Box::new(Type::Str))),
+            Default::Value(Value::None),
+        )),
+        false,
+        |r| echo(r, &[("x_tag", "x_tag")]),
+    );
+    route(
+        &mut app,
+        "GET",
+        "/header/alias",
+        Signature::new("/header/alias")
+            .param(param(header, "token", &Type::Str, Default::Required).alias("X-Api-Key")),
+        true,
+        |r| echo(r, &[("token", "token")]),
+    );
+    route(
+        &mut app,
+        "GET",
+        "/header/mixed/{number}",
+        Signature::new("/header/mixed/{number}")
+            .param(param(header, "x_count", &Type::Int, Default::Required))
+            .param(param(path, "number", &Type::Int, Default::Required))
+            .param(param(query, "limit", &Type::Int, Default::Required)),
+        false,
+        |r| {
+            echo(
+                r,
+                &[
+                    ("x_count", "x_count"),
+                    ("number", "number"),
+                    ("limit", "limit"),
+                ],
+            )
+        },
+    );
     app
 }
 
@@ -486,4 +542,9 @@ fn path_parameters() -> Result<(), Error> {
 #[test]
 fn body_parameters() -> Result<(), Error> {
     replay("http/requests/answer_body")
+}
+
+#[test]
+fn header_parameters() -> Result<(), Error> {
+    replay("http/requests/answer_header")
 }
