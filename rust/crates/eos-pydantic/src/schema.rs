@@ -1314,8 +1314,12 @@ pub struct Config {
     pub frozen: bool,
     /// `validate_assignment`.
     pub validate_assignment: bool,
-    /// `populate_by_name`: validation by name as well (see [`Config::validate_by`]).
+    /// `populate_by_name`: validation by name as well (see [`Config::validate_by`]). `true`
+    /// is given as `True`; `false` is not given, unless [`Config::populate_by_name_given`].
     pub populate_by_name: bool,
+    /// Whether `populate_by_name` is given, also as `False` (see
+    /// [`Config::with_populate_by_name`]); `populate_by_name: true` is given without it.
+    pub populate_by_name_given: bool,
     /// `validate_by_alias`, `None` where not given.
     pub validate_by_alias: Option<bool>,
     /// `validate_by_name`, `None` where not given.
@@ -1362,16 +1366,28 @@ pub enum InfNan {
 }
 
 impl Config {
+    /// The config with `populate_by_name` given as `value`, `True` or `False`.
+    #[must_use]
+    pub fn with_populate_by_name(self, value: bool) -> Self {
+        Self {
+            populate_by_name: value,
+            populate_by_name_given: true,
+            ..self
+        }
+    }
+
     /// `(validate_by_alias, validate_by_name)` in effect (`_build_effective_config`): where
-    /// `validate_by_name` is not given, `populate_by_name=True` sets both, and
-    /// `validate_by_alias=False` turns validation by name on. `populate_by_name=False`
-    /// counts as not given.
+    /// `validate_by_name` is not given, a given `populate_by_name` sets `validate_by_alias`
+    /// to `True` and `validate_by_name` to its own value, `True` or `False`; else
+    /// `validate_by_alias=False` turns validation by name on.
     #[must_use]
     pub fn validate_by(&self) -> (bool, bool) {
         let by_alias = self.validate_by_alias.unwrap_or(true);
         match self.validate_by_name {
             Some(by_name) => (by_alias, by_name),
-            None if self.populate_by_name => (true, true),
+            None if self.populate_by_name || self.populate_by_name_given => {
+                (true, self.populate_by_name)
+            }
             None => (by_alias, !by_alias),
         }
     }
@@ -1384,6 +1400,7 @@ impl std::default::Default for Config {
             frozen: false,
             validate_assignment: false,
             populate_by_name: false,
+            populate_by_name_given: false,
             validate_by_alias: None,
             validate_by_name: None,
             validate_default: false,

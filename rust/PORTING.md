@@ -5016,9 +5016,14 @@ that was made to the port, and the first call that then failed.
   `construct`. EOS declares 27 `AliasChoices` (`server/rest/optimizecompatmodels.py`) and no
   `AliasPath` (`git grep -n AliasPath src/akkudoktoreos` finds nothing).
 - **`validate_by_alias`, `validate_by_name`, `populate_by_name` and the `by_alias` /
-  `by_name` of a call** (`Config::validate_by`, `ValidateOptions::by_alias`, `by_name`): where
-  `validate_by_name` is not given, `populate_by_name=True` looks up both, and
-  `validate_by_alias=False` alone looks names up. Both false raise `PydanticUserError` when
+  `by_name` of a call** (`Config::validate_by`, `Config::with_populate_by_name`,
+  `Config::populate_by_name_given`, `ValidateOptions::by_alias`, `by_name`): where
+  `validate_by_name` is not given, a given `populate_by_name` sets `validate_by_alias` to
+  `True` and `validate_by_name` to its value (`_build_effective_config`), so
+  `populate_by_name=True` looks up both and `populate_by_name=False` next to
+  `validate_by_alias=False` looks aliases up only; else `validate_by_alias=False` alone
+  looks names up. `populate_by_name: true` is given, `false` is given only with
+  `populate_by_name_given` (`with_populate_by_name(false)`). Both false raise `PydanticUserError` when
   the class is built. A call with `by_alias=False` and without `by_name=True` raises
   `PydanticUserError` before it validates or parses JSON; the arguments of a call override
   the config of every model it validates, nested ones too, and where they leave neither
@@ -5026,7 +5031,9 @@ that was made to the port, and the first call that then failed.
   to `False`.". EOS sets `populate_by_name` only (`git grep -nE
   'validate_by_(name|alias)|[(, ]by_name=' src/akkudoktoreos` finds nothing). Case
   `pydantic/features/aliases/validate` (`ValidateByName`, `ValidateByBoth`,
-  `ValidateAliasOff`, `PopulateAliasOff`, `ByNameHolder`) and `pydantic/features/declared`.
+  `ValidateAliasOff`, `PopulateAliasOff`, `ByNameHolder`), `pydantic/features/declared`,
+  `alias_config_class` (the 27 combinations of the three keys not given, `True` and `False`;
+  pydantic refuses 3) and `alias_config/validate` (the other 24 by alias and by name).
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its
@@ -5257,11 +5264,6 @@ that was made to the port, and the first call that then failed.
   for each, so a chain of models nested hundreds deep raises in Python and not here. EOS
   nests its models a few levels deep. Identity beyond the shared values above: an object
   that appears twice in Python is two values here (see "What Python decides by identity").
-- `populate_by_name=False` written out next to `validate_by_alias=False`: pydantic then
-  looks aliases up only (`_build_effective_config` takes a given `populate_by_name`), while
-  `Config::populate_by_name` cannot tell a written `False` from none, and the port looks
-  names up only. No model of EOS writes either (`git grep -nE
-  'populate_by_name=False|validate_by_alias' src/akkudoktoreos` finds nothing).
 - An `AliasPath` item on an extension value (`PathItem.py_get_item` calls its
   `__getitem__`): the port finds no value there. EOS declares no `AliasPath`.
 - An `AliasPath` of more than 1,000 items (`schema::MAX_ALIAS_PATH_ITEMS`): the model

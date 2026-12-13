@@ -1906,6 +1906,11 @@ fn registry() -> &'static Registry {
             .computed_field("_y", Type::Int, None, |_| Value::from(1))
             .build();
         registry.add(&[&self_after_nan, &private_computed]);
+        for states in alias_config_states() {
+            if let Ok(class) = alias_config_class(&states) {
+                registry.add(&[&class]);
+            }
+        }
         let grow_after = ModelBuilder::new("GrowAfter")
             .config(assigning.clone())
             .field(
@@ -3359,6 +3364,64 @@ fn class_attributes() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+/// The letters of `ALIAS_CONFIG_STATES` of the recorder: `populate_by_name`,
+/// `validate_by_alias` and `validate_by_name` each not given (`N`), `True` (`T`) or `False`
+/// (`F`).
+fn alias_config_states() -> Vec<String> {
+    let mut states = Vec::new();
+    for populate in ['N', 'T', 'F'] {
+        for by_alias in ['N', 'T', 'F'] {
+            for by_name in ['N', 'T', 'F'] {
+                states.push(format!("{populate}{by_alias}{by_name}"));
+            }
+        }
+    }
+    states
+}
+
+/// `alias_config_class(states)` of the recorder: `AliasConfig<states>` with
+/// `x: int = Field(alias="a")`.
+fn alias_config_class(states: &str) -> Result<Arc<ModelClass>, PyErrorValue> {
+    let given = |letter: u8| match letter {
+        b'N' => None,
+        b'T' => Some(true),
+        _ => Some(false),
+    };
+    let [populate, by_alias, by_name] = states.as_bytes() else {
+        panic!("three letters: {states}");
+    };
+    let mut config = Config {
+        validate_by_alias: given(*by_alias),
+        validate_by_name: given(*by_name),
+        ..Config::default()
+    };
+    if let Some(populate) = given(*populate) {
+        config = config.with_populate_by_name(populate);
+    }
+    ModelBuilder::new(&format!("AliasConfig{states}"))
+        .config(config)
+        .field("x", Type::Int, Field::required().alias("a"))
+        .try_build()
+}
+
+#[test]
+fn alias_config_classes() -> Result<(), Error> {
+    let mut report = eos_parity::Report::new();
+    for call in &eos_parity::Case::load("pydantic/features/alias_config_class")?.calls {
+        let outcome = alias_config_class(common::str_arg(call, "states")?)
+            .map(|class| Golden::Str(class.name.clone()))
+            .map_err(|error| common::raised(&error));
+        report.add(call.compare_outcome(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn alias_config_validation() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/alias_config/validate", registry())
 }
 
 #[test]

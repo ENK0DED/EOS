@@ -74,7 +74,8 @@ pub fn raised_validation(error: &eos_pydantic::errors::ValidationError) -> Raise
     }
 }
 
-fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
+/// A Python exception as a recorded raise compares it: its class and `str()`.
+pub fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
     let class = match error.class.as_str() {
         "ValueError" => "ValueError",
         "TypeError" => "TypeError",

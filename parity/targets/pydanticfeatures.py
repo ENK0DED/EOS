@@ -44,6 +44,7 @@ from pydantic import (
     Field,
     PlainValidator,
     PrivateAttr,
+    PydanticUserError,
     RootModel,
     Strict,
     StrictBool,
@@ -2121,6 +2122,38 @@ class OrderedBounds(BaseModel):
 MODELS["OrderedBounds"] = OrderedBounds
 MODELS["SelfAfterNan"] = SelfAfterNan
 MODELS["PrivateComputed"] = PrivateComputed
+
+# The three states of each of the config keys populate_by_name, validate_by_alias and
+# validate_by_name: not given (N), True (T) and False (F).
+_GIVEN_STATES: dict[str, Optional[bool]] = {"N": None, "T": True, "F": False}
+
+
+def _alias_config(states: str) -> ConfigDict:
+    """Return the config of the letters ``states`` (populate, by alias, by name)."""
+    keys = ("populate_by_name", "validate_by_alias", "validate_by_name")
+    given = {key: _GIVEN_STATES[state] for key, state in zip(keys, states, strict=True)}
+    return ConfigDict(**{key: value for key, value in given.items() if value is not None})  # type: ignore[typeddict-item]
+
+
+def alias_config_class(states: str) -> str:
+    """Create the class ``AliasConfig<states>`` with ``x: int = Field(alias="a")``.
+
+    Returns its name, or raises what pydantic raises at class creation.
+    """
+    created = create_model(
+        f"AliasConfig{states}", __config__=_alias_config(states), x=(int, Field(alias="a"))
+    )
+    return created.__name__
+
+
+ALIAS_CONFIG_STATES = [p + a + n for p in "NTF" for a in "NTF" for n in "NTF"]
+for _states in ALIAS_CONFIG_STATES:
+    try:
+        MODELS[f"AliasConfig{_states}"] = create_model(
+            f"AliasConfig{_states}", __config__=_alias_config(_states), x=(int, Field(alias="a"))
+        )
+    except PydanticUserError:
+        pass
 MODELS["SampledRates"] = SampledRates
 
 
@@ -5380,6 +5413,31 @@ def record() -> list[Case]:
     for label, steps in _dict_steps():
         dicts.call(label, encode(steps))
     cases.append(dicts)
+    alias_classes = Case(
+        "pydantic/features/alias_config_class",
+        alias_config_class,
+        "Class creation with populate_by_name, validate_by_alias and validate_by_name each not "
+        "given (N), True (T) or False (F): pydantic refuses validation by neither alias nor name.",
+    )
+    for alias_states in ALIAS_CONFIG_STATES:
+        alias_classes.call(alias_states, alias_states)
+    cases.append(alias_classes)
+    alias_validation = Case(
+        "pydantic/features/alias_config/validate",
+        validate,
+        "Validation by alias and by name of the classes of alias_config_class that pydantic "
+        "creates.",
+    )
+    for alias_states in ALIAS_CONFIG_STATES:
+        if f"AliasConfig{alias_states}" in MODELS:
+            for alias_data in ({"a": 1}, {"x": 1}):
+                alias_validation.call(
+                    f"AliasConfig{alias_states} {alias_data!r}",
+                    f"AliasConfig{alias_states}",
+                    encode(alias_data),
+                    "python",
+                )
+    cases.append(alias_validation)
     hashes = Case(
         "pydantic/features/hash_value",
         hash_value,

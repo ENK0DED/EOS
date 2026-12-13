@@ -1,0 +1,242 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/alias_config_class",
+ "function": "parity.targets.pydanticfeatures:alias_config_class",
+ "description": "Class creation with populate_by_name, validate_by_alias and validate_by_name each not given (N), True (T) or False (F): pydantic refuses validation by neither alias nor name.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "NNN",
+   "args": {
+    "states": "NNN"
+   },
+   "result": "AliasConfigNNN"
+  },
+  {
+   "label": "NNT",
+   "args": {
+    "states": "NNT"
+   },
+   "result": "AliasConfigNNT"
+  },
+  {
+   "label": "NNF",
+   "args": {
+    "states": "NNF"
+   },
+   "result": "AliasConfigNNF"
+  },
+  {
+   "label": "NTN",
+   "args": {
+    "states": "NTN"
+   },
+   "result": "AliasConfigNTN"
+  },
+  {
+   "label": "NTT",
+   "args": {
+    "states": "NTT"
+   },
+   "result": "AliasConfigNTT"
+  },
+  {
+   "label": "NTF",
+   "args": {
+    "states": "NTF"
+   },
+   "result": "AliasConfigNTF"
+  },
+  {
+   "label": "NFN",
+   "args": {
+    "states": "NFN"
+   },
+   "result": "AliasConfigNFN"
+  },
+  {
+   "label": "NFT",
+   "args": {
+    "states": "NFT"
+   },
+   "result": "AliasConfigNFT"
+  },
+  {
+   "label": "NFF",
+   "args": {
+    "states": "NFF"
+   },
+   "raises": {
+    "type": "PydanticUserError",
+    "message": "At least one of `validate_by_alias` or `validate_by_name` must be set to True.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/validate-by-alias-and-name-false"
+   }
+  },
+  {
+   "label": "TNN",
+   "args": {
+    "states": "TNN"
+   },
+   "result": "AliasConfigTNN"
+  },
+  {
+   "label": "TNT",
+   "args": {
+    "states": "TNT"
+   },
+   "result": "AliasConfigTNT"
+  },
+  {
+   "label": "TNF",
+   "args": {
+    "states": "TNF"
+   },
+   "result": "AliasConfigTNF"
+  },
+  {
+   "label": "TTN",
+   "args": {
+    "states": "TTN"
+   },
+   "result": "AliasConfigTTN"
+  },
+  {
+   "label": "TTT",
+   "args": {
+    "states": "TTT"
+   },
+   "result": "AliasConfigTTT"
+  },
+  {
+   "label": "TTF",
+   "args": {
+    "states": "TTF"
+   },
+   "result": "AliasConfigTTF"
+  },
+  {
+   "label": "TFN",
+   "args": {
+    "states": "TFN"
+   },
+   "result": "AliasConfigTFN"
+  },
+  {
+   "label": "TFT",
+   "args": {
+    "states": "TFT"
+   },
+   "result": "AliasConfigTFT"
+  },
+  {
+   "label": "TFF",
+   "args": {
+    "states": "TFF"
+   },
+   "raises": {
+    "type": "PydanticUserError",
+    "message": "At least one of `validate_by_alias` or `validate_by_name` must be set to True.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/validate-by-alias-and-name-false"
+   }
+  },
+  {
+   "label": "FNN",
+   "args": {
+    "states": "FNN"
+   },
+   "result": "AliasConfigFNN"
+  },
+  {
+   "label": "FNT",
+   "args": {
+    "states": "FNT"
+   },
+   "result": "AliasConfigFNT"
+  },
+  {
+   "label": "FNF",
+   "args": {
+    "states": "FNF"
+   },
+   "result": "AliasConfigFNF"
+  },
+  {
+   "label": "FTN",
+   "args": {
+    "states": "FTN"
+   },
+   "result": "AliasConfigFTN"
+  },
+  {
+   "label": "FTT",
+   "args": {
+    "states": "FTT"
+   },
+   "result": "AliasConfigFTT"
+  },
+  {
+   "label": "FTF",
+   "args": {
+    "states": "FTF"
+   },
+   "result": "AliasConfigFTF"
+  },
+  {
+   "label": "FFN",
+   "args": {
+    "states": "FFN"
+   },
+   "result": "AliasConfigFFN"
+  },
+  {
+   "label": "FFT",
+   "args": {
+    "states": "FFT"
+   },
+   "result": "AliasConfigFFT"
+  },
+  {
+   "label": "FFF",
+   "args": {
+    "states": "FFF"
+   },
+   "raises": {
+    "type": "PydanticUserError",
+    "message": "At least one of `validate_by_alias` or `validate_by_name` must be set to True.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/validate-by-alias-and-name-false"
+   }
+  }
+ ]
+}

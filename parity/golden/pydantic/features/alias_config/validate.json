@@ -1,0 +1,1877 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/alias_config/validate",
+ "function": "parity.targets.pydanticfeatures:validate",
+ "description": "Validation by alias and by name of the classes of alias_config_class that pydantic creates.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "AliasConfigNNN {'a': 1}",
+   "args": {
+    "model": "AliasConfigNNN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNNN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNNN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNNN {'x': 1}",
+   "args": {
+    "model": "AliasConfigNNN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNNN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNNN\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNNT {'a': 1}",
+   "args": {
+    "model": "AliasConfigNNT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNNT {'x': 1}",
+   "args": {
+    "model": "AliasConfigNNT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNNF {'a': 1}",
+   "args": {
+    "model": "AliasConfigNNF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNNF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNNF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNNF {'x': 1}",
+   "args": {
+    "model": "AliasConfigNNF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNNF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNNF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTN {'a': 1}",
+   "args": {
+    "model": "AliasConfigNTN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNTN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNTN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTN {'x': 1}",
+   "args": {
+    "model": "AliasConfigNTN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNTN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNTN\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTT {'a': 1}",
+   "args": {
+    "model": "AliasConfigNTT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTT {'x': 1}",
+   "args": {
+    "model": "AliasConfigNTT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTF {'a': 1}",
+   "args": {
+    "model": "AliasConfigNTF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNTF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNTF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNTF {'x': 1}",
+   "args": {
+    "model": "AliasConfigNTF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNTF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNTF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNFN {'a': 1}",
+   "args": {
+    "model": "AliasConfigNFN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNFN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "x"],
+       "msg": "Field required",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNFN\nx\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNFN {'x': 1}",
+   "args": {
+    "model": "AliasConfigNFN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNFN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNFN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNFT {'a': 1}",
+   "args": {
+    "model": "AliasConfigNFT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigNFT",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "x"],
+       "msg": "Field required",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigNFT\nx\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigNFT {'x': 1}",
+   "args": {
+    "model": "AliasConfigNFT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigNFT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigNFT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNN {'a': 1}",
+   "args": {
+    "model": "AliasConfigTNN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTNN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTNN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNN {'x': 1}",
+   "args": {
+    "model": "AliasConfigTNN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTNN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTNN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNT {'a': 1}",
+   "args": {
+    "model": "AliasConfigTNT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNT {'x': 1}",
+   "args": {
+    "model": "AliasConfigTNT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNF {'a': 1}",
+   "args": {
+    "model": "AliasConfigTNF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTNF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTNF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTNF {'x': 1}",
+   "args": {
+    "model": "AliasConfigTNF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigTNF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigTNF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTN {'a': 1}",
+   "args": {
+    "model": "AliasConfigTTN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTTN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTTN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTN {'x': 1}",
+   "args": {
+    "model": "AliasConfigTTN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTTN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTTN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTT {'a': 1}",
+   "args": {
+    "model": "AliasConfigTTT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTT {'x': 1}",
+   "args": {
+    "model": "AliasConfigTTT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTF {'a': 1}",
+   "args": {
+    "model": "AliasConfigTTF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTTF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTTF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTTF {'x': 1}",
+   "args": {
+    "model": "AliasConfigTTF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigTTF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigTTF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTFN {'a': 1}",
+   "args": {
+    "model": "AliasConfigTFN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTFN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTFN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTFN {'x': 1}",
+   "args": {
+    "model": "AliasConfigTFN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTFN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTFN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTFT {'a': 1}",
+   "args": {
+    "model": "AliasConfigTFT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigTFT",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "x"],
+       "msg": "Field required",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigTFT\nx\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigTFT {'x': 1}",
+   "args": {
+    "model": "AliasConfigTFT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigTFT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigTFT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNN {'a': 1}",
+   "args": {
+    "model": "AliasConfigFNN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFNN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFNN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNN {'x': 1}",
+   "args": {
+    "model": "AliasConfigFNN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFNN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFNN\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNT {'a': 1}",
+   "args": {
+    "model": "AliasConfigFNT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNT {'x': 1}",
+   "args": {
+    "model": "AliasConfigFNT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFNT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFNT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNF {'a': 1}",
+   "args": {
+    "model": "AliasConfigFNF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFNF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFNF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFNF {'x': 1}",
+   "args": {
+    "model": "AliasConfigFNF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFNF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFNF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTN {'a': 1}",
+   "args": {
+    "model": "AliasConfigFTN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFTN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFTN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTN {'x': 1}",
+   "args": {
+    "model": "AliasConfigFTN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFTN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFTN\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTT {'a': 1}",
+   "args": {
+    "model": "AliasConfigFTT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTT {'x': 1}",
+   "args": {
+    "model": "AliasConfigFTT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFTT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFTT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTF {'a': 1}",
+   "args": {
+    "model": "AliasConfigFTF",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFTF(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFTF",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFTF {'x': 1}",
+   "args": {
+    "model": "AliasConfigFTF",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFTF",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFTF\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFFN {'a': 1}",
+   "args": {
+    "model": "AliasConfigFFN",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFFN(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFFN",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFFN {'x': 1}",
+   "args": {
+    "model": "AliasConfigFFN",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFFN",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "a"],
+       "msg": "Field required",
+       "input": {
+        "x": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFFN\na\n  Field required [type=missing, input_value={'x': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"a\"],\"msg\":\"Field required\",\"input\":{\"x\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFFT {'a': 1}",
+   "args": {
+    "model": "AliasConfigFFT",
+    "data": {
+     "a": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "AliasConfigFFT",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "missing",
+       "loc": ["tuple", "x"],
+       "msg": "Field required",
+       "input": {
+        "a": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/missing"
+      }
+     ],
+     "str": "1 validation error for AliasConfigFFT\nx\n  Field required [type=missing, input_value={'a': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/missing",
+     "json": {
+      "ok": "[{\"type\":\"missing\",\"loc\":[\"x\"],\"msg\":\"Field required\",\"input\":{\"a\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/missing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "AliasConfigFFT {'x': 1}",
+   "args": {
+    "model": "AliasConfigFFT",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "AliasConfigFFT(x=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "AliasConfigFFT",
+      {
+       "x": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":1}"
+     },
+     "private": null
+    }
+   }
+  }
+ ]
+}
