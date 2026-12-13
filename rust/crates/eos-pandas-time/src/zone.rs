@@ -2,7 +2,7 @@
 //! zone objects of `eos-time`.
 //!
 //! pandas does not ask a `ZoneInfo` for every value. It builds a table of UTC transitions
-//! and offsets once per zone ([`dst_info`], `get_dst_info`) from the pure-Python twin of
+//! and offsets once per zone (`dst_info`, `get_dst_info`) from the pure-Python twin of
 //! the zone, extends it with the yearly transitions of the zone's rule up to 2099, and
 //! looks values up in it; only values after the last transition (less 12 hours) go to
 //! the `tzinfo` methods. [`Localizer`] converts UTC values to wall time,
