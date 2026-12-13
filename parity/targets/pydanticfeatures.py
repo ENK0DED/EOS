@@ -32,6 +32,7 @@ from pydantic import (
     PastDatetime,
     BeforeValidator,
     AliasChoices,
+    AliasPath,
     BaseModel,
     ConfigDict,
     Field,
@@ -533,6 +534,78 @@ class AliasesAllow(BaseModel):
     from_: int = Field(default=0, alias="from")
     target: int = Field(default=0, validation_alias="to", serialization_alias="destination")
     choice: float = Field(default=0.0, validation_alias=AliasChoices("pv_wh", "pv_forecast_wh"))
+
+
+class AliasForms(BaseModel):
+    """Each form of ``validation_alias``: a str, ``AliasChoices`` of one name, ``AliasPath``.
+
+    Also choices of names and paths; ``extra="forbid"`` shows which keys the fields used.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    plain: int = Field(0, alias="p")
+    named: int = Field(0, validation_alias="n")
+    one: int = Field(0, validation_alias=AliasChoices("o"))
+    path: int = Field(0, validation_alias=AliasPath("a", 1))
+    mixed: int = Field(
+        0, validation_alias=AliasChoices(AliasPath("b", "c"), "m", AliasPath("d", -1, "e"))
+    )
+    required: int = Field(validation_alias=AliasPath("r", 0))
+
+
+class AliasFormsAllow(AliasForms):
+    """``AliasForms`` with ``extra="allow"``."""
+
+    model_config = ConfigDict(extra="allow")
+
+
+class AliasFormsByName(AliasForms):
+    """``AliasForms`` with ``populate_by_name=True``."""
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class ValidateByName(BaseModel):
+    """``validate_by_name=True`` and ``validate_by_alias=False``: names only."""
+
+    model_config = ConfigDict(validate_by_name=True, validate_by_alias=False)
+
+    x: int = Field(alias="xa")
+    y: int = Field(0, validation_alias=AliasChoices("y1", AliasPath("yp", 0)))
+
+
+class ValidateByBoth(BaseModel):
+    """``validate_by_name=True``: aliases, then names."""
+
+    model_config = ConfigDict(validate_by_name=True)
+
+    x: int = Field(alias="xa")
+    y: int = Field(0, validation_alias=AliasChoices("y1", AliasPath("yp", 0)))
+
+
+class ValidateAliasOff(BaseModel):
+    """``validate_by_alias=False`` alone, which turns validation by name on."""
+
+    model_config = ConfigDict(validate_by_alias=False)
+
+    x: int = Field(alias="xa")
+    y: int = Field(0, validation_alias=AliasChoices("y1", AliasPath("yp", 0)))
+
+
+class PopulateAliasOff(BaseModel):
+    """``populate_by_name=True`` with ``validate_by_alias=False``, which it overrides."""
+
+    model_config = ConfigDict(populate_by_name=True, validate_by_alias=False)
+
+    x: int = Field(alias="xa")
+    y: int = Field(0, validation_alias=AliasChoices("y1", AliasPath("yp", 0)))
+
+
+class ByNameHolder(BaseModel):
+    """A model field: the keywords ``by_alias`` and ``by_name`` of a call reach it."""
+
+    inner: Optional[ValidateByBoth] = None
 
 
 class Excluded(BaseModel):
@@ -1368,6 +1441,8 @@ MODELS: dict[str, type[BaseModel]] = {
         BeforeModelEnum, Series, FactoryRaises, PrivateRaises, AssignComputed, FrozenComputed, AliasesByName, AliasesForbid, AliasesAllow, Excluded, ExtraForbid, ExtraIgnore, ExtraAllow, ExtraNested, ExcludedIf, ExcludedIfLate, Raising, NeedsField, TupleSet, Frozen, Assigned, GrowAfter, ReprOrder, ReturnsOther, Chained, OtherThenMark, WrapCopy, FailWrap, WrapAssign, Privates, PrivatesFrozen,
         ConfigDefaults, FieldValidators, StarValidator, ModelValidators, Computed, Dumped,
         SerializerReturns, SerializerReturnsConstants, ComputedInfo, BareContainers,
+        AliasForms, AliasFormsAllow, AliasFormsByName, ValidateByName, ValidateByBoth,
+        ValidateAliasOff, PopulateAliasOff, ByNameHolder,
         FloatDefaults, DateTypes, Parent, Child, ParentAlways, ChildAlways, ParentSubclass,
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
@@ -1382,12 +1457,16 @@ def validate(model: str, data: Any, kind: str) -> dict[str, Any]:
     """Validate ``data`` with the model named ``model`` and return the outcome.
 
     ``kind`` is ``python`` (``model_validate``), ``strict`` (``model_validate(strict=True)``),
-    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``, each with an
-    optional `` extra=...`` (the keyword ``extra`` of the call).
+    ``json`` (``model_validate_json`` of the text ``data``) or ``json_strict``, each followed
+    by keywords of the call separated by spaces (`` extra=forbid``, `` by_alias=False``;
+    ``True`` and ``False`` are bools).
     """
     cls = MODELS[model]
-    kind, _, extra = kind.partition(" extra=")
-    keywords: dict[str, Any] = {"extra": extra} if extra else {}
+    kind, *words = kind.split(" ")
+    keywords: dict[str, Any] = {}
+    for word in words:
+        key, _, text = word.partition("=")
+        keywords[key] = {"True": True, "False": False}.get(text, text)
     try:
         if kind == "python":
             instance = cls.model_validate(decode(data, ENUMS, MODELS), **keywords)
@@ -1800,6 +1879,28 @@ def _root_model() -> object:
     return Declared
 
 
+def _model_no_lookup() -> object:
+    class Declared(BaseModel):
+        model_config = ConfigDict(validate_by_alias=False, validate_by_name=False)
+
+        x: int = 0
+
+    return Declared
+
+
+def _tagged_alias(alias: Any) -> object:
+    class TagA(BaseModel):
+        kind: Literal["a"] = Field(validation_alias=alias)
+
+    class TagB(BaseModel):
+        kind: Literal["b"] = Field(validation_alias=alias)
+
+    class Declared(BaseModel):
+        item: Union[TagA, TagB] = Field(discriminator="kind")
+
+    return Declared
+
+
 DECLARED: dict[str, Callable[[], object]] = {
     "list": lambda: TypeAdapter(list[_GT_FLOAT]),
     "set": lambda: TypeAdapter(set[_GT_FLOAT]),
@@ -1849,6 +1950,14 @@ DECLARED: dict[str, Callable[[], object]] = {
     "model Any multiple_of huge then min_length": _model_huge_multiple_of_then_min_length,
     "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
     "root model": _root_model,
+    "validate_by_alias and validate_by_name False": _model_no_lookup,
+    "tagged by a str validation_alias": lambda: _tagged_alias("k"),
+    "tagged by AliasChoices of one name": lambda: _tagged_alias(AliasChoices("k")),
+    "tagged by AliasChoices of two names": lambda: _tagged_alias(AliasChoices("k", "t")),
+    "tagged by an AliasPath": lambda: _tagged_alias(AliasPath("k", 0)),
+    "tagged by AliasChoices with an AliasPath": lambda: _tagged_alias(
+        AliasChoices("k", AliasPath("t", 1))
+    ),
 }
 
 
@@ -2817,6 +2926,63 @@ def record() -> list[Case]:
     _calls(fields, "ConfigDefaults", [(repr(v), v) for v in ({}, {"b": math.inf}, {"b": "nan"})])
     cases.append(fields)
 
+    aliases = Case(
+        "pydantic/features/aliases/validate",
+        validate,
+        "AliasPath and AliasChoices of names and paths in Python and JSON input (repeated "
+        "keys, the extra a path leaves, errors at the path), validate_by_alias, "
+        "validate_by_name, populate_by_name and the keywords by_alias and by_name.",
+    )
+    form_inputs: list[dict[str, Any]] = [
+        {"p": 1, "n": 2, "o": 3, "a": [0, 4], "b": {"c": 5}, "r": [6]},
+        {"plain": 1, "named": 2, "one": 3, "path": 4, "mixed": 5, "required": 6},
+        {"a": [0], "r": [6]}, {"a": "56", "r": "x"}, {"r": ["x"]}, {"b": {"c": 1}, "m": 2, "r": [1]},
+        {"m": 2, "d": [{"e": 9}, {"e": 7}], "r": [1]}, {"d": [{"e": 9}], "r": [1]}, {"d": [], "r": [1]},
+        {"d": [{"e": "x"}], "r": [1]}, {"r": (1, 2)}, {"r": {0: 5}}, {"r": b"\x05"},
+        {"r": [1], "a": {1: 8}}, {"r": [1], "a": (7, -1)}, {}, {"r": None}, {"r": [1], "b": {"c": "q"}},
+        {"r": [1], "a": [1, 2, 3], "d": ({"e": 4},)}, {"r": [1], "b": [{"c": 1}]},
+    ]  # fmt: skip
+    form_texts = [
+        '{"p": 1, "n": 2, "o": 3, "a": [0, 4], "b": {"c": 5}, "r": [6]}', '{"r": [1], "r": [2]}',
+        '{"b": {"c": 1}, "b": 2, "r": [1]}', '{"b": {"c": 1, "c": 2}, "r": [0]}',
+        '{"b": {"c": 1}, "m": 2, "r": [1]}', '{"r": {"0": 5}}', '{"a": [0, "x"], "r": [1]}',
+        '{"d": [{"e": 9}, {"e": 7}], "r": [1]}', '{"m": 3, "d": [{"e": 9}], "m": 4, "r": [1]}',
+        '{"r": [1], "a": [1, 2], "b": {"c": 3}, "a": [5]}', "{}", '{"plain": 1, "r": [1]}',
+        '{"r": [1], "a": [1, 2], "a": [3, 4]}', '{"r": [1], "b": {"c": 1}, "b": {"x": 2}}',
+        '{"r": [1], "required": 2, "path": 3}', '{"d": [{"e": 1}, {"e": 2}], "d": [{"x": 0}], "r": [1]}',
+    ]  # fmt: skip
+    for model in ("AliasForms", "AliasFormsAllow", "AliasFormsByName"):
+        _calls(aliases, model, [(repr(v), v) for v in form_inputs])
+        _calls(aliases, model, [(f"json {t}", t) for t in form_texts], ("json",))
+    by_inputs: list[dict[str, Any]] = [
+        {"xa": 1}, {"x": 1}, {"xa": 1, "x": 2}, {"x": 1, "y1": 2}, {"x": 1, "yp": [3]}, {"x": 1, "y": 4},
+        {"xa": 5, "y1": 6, "yp": [7], "y": 8}, {},
+    ]  # fmt: skip
+    keywords = ["", " by_alias=False by_name=True", " by_name=False", " by_name=True",
+                " by_alias=True by_name=False", " by_alias=False", " by_alias=True"]  # fmt: skip
+    for model in ("ValidateByName", "ValidateByBoth", "ValidateAliasOff", "PopulateAliasOff"):
+        for keyword in keywords:
+            _calls(aliases, model, [(repr(v), v) for v in by_inputs], (f"python{keyword}",))
+            _calls(aliases, model, [(json.dumps(v), json.dumps(v)) for v in by_inputs[:4]],
+                   (f"json{keyword}",))  # fmt: skip
+    for keyword in keywords[1:]:
+        _calls(
+            aliases, "AliasForms", [(repr(v), v) for v in form_inputs[:2]], (f"python{keyword}",)
+        )
+        _calls(
+            aliases, "AliasForms", [(f"json {t}", t) for t in form_texts[:2]], (f"json{keyword}",)
+        )
+    for keyword in keywords:
+        _calls(
+            aliases,
+            "AliasesByName",
+            [("from and from_", {"from": 1, "from_": 2, "to": 3, "pv_wh": 4.0})],
+            (f"python{keyword}",),
+        )
+        _calls(aliases, "ByNameHolder", [("inner x", {"inner": {"x": 1}}), ("inner xa", {"inner": {"xa": 2}})],
+               (f"python{keyword}",))  # fmt: skip
+    cases.append(aliases)
+
     validators = Case(
         "pydantic/features/validators/validate",
         validate,
@@ -2897,7 +3063,8 @@ def record() -> list[Case]:
         "the Rust declarations state them.",
     )
     for model in ("Computed", "SerializerReturns", "SerializerReturnsConstants", "ComputedInfo",
-                  "BareContainers"):  # fmt: skip
+                  "BareContainers", "AliasForms", "AliasFormsByName", "ValidateByName",
+                  "ValidateAliasOff", "PopulateAliasOff", "Aliases"):  # fmt: skip
         descriptions.call(model, model)
     cases.append(descriptions)
     reprs = Case(
@@ -3695,7 +3862,12 @@ def record() -> list[Case]:
                           ("Defaults", {"required": True, "plain": False, "factory": [True, 2.5]}),
                           ("Aliases", {"from": 1, "to": 2, "pv_wh": 3}), ("ExtraAllow", {"a": 1, "q": 2}),
                           ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}}),
-                          ("NeedsField", {"required": 2**62}), ("NeedsField", {"required": -(2**63)})):  # fmt: skip
+                          ("NeedsField", {"required": 2**62}), ("NeedsField", {"required": -(2**63)}),
+                          ("AliasForms", {"p": 1, "n": 2, "o": 3, "a": [0, 4], "b": {"c": 5}, "r": [6], "z": 0}),
+                          ("AliasFormsAllow", {"p": 1, "n": 2, "o": 3, "a": [0, 4], "b": {"c": 5}, "r": [6], "z": 0}),
+                          ("AliasFormsAllow", {"plain": 1, "a": "56", "r": [], "m": 2, "d": [{"e": 3}]}),
+                          ("AliasFormsAllow", {"d": [{"e": 3}], "b": {"c": 4}, "required": 5, "r": (9,)}),
+                          ("AliasFormsAllow", {"r": b"\x07", "a": {1: 2}, "d": [{"e": 1}, {"e": 2}]})):  # fmt: skip
         constructed.call(f"{model} {values!r}", model, encode(values))
     for raising_model, raising_values in (("FactoryRaises", {}), ("FactoryRaises", {"x": 1}),
                                           ("PrivateRaises", {}), ("Numbers", {"root": [1, "x"]}),

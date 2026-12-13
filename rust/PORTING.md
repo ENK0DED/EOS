@@ -4712,6 +4712,40 @@ that was made to the port, and the first call that then failed.
   that compares with Python must run Python with `PYTHONHASHSEED=0`. Case
   `pydantic/features/containers/validate` (`anyset` and `bare_frozenset` calls with strs of
   each width, bytes and enum members).
+- **Alias forms** (`ValidationAlias::Name`, `Path`, `Choices`; `Field::validation_alias_name`,
+  `validation_alias` for `AliasChoices` of names, `validation_alias_form`): a str, an
+  `AliasPath` and an `AliasChoices` of one name are three declarations (`repr` of each in the
+  description), and `alias=` alone is the str validation alias and the serialization alias.
+  A field is looked up by its alias paths where the call looks aliases up, then by its name
+  where it looks names up or the field has no alias (`LookupPathCollection`); the first path
+  found wins. A path item of a Python value: a str is never indexed, a dict takes a str or
+  int key, a list or tuple a negative index from its end, `bytes[i]` is an int, and an item
+  that is not there is no value. An error of the value is located at the whole path, and a
+  missing field at its first alias path where the call looks aliases up, else at its name.
+  JSON without paths of more than one item offers each key to the fields (an alias before
+  the name, an earlier alias before a later one), and a key stays a possible extra unless a
+  field kept it at its highest priority for the call; with such paths every key is a
+  possible extra and the paths are walked below it, a key that repeats forgetting what was
+  found below its first occurrence, the last value winning. Afterwards the first key of the
+  path each field took is no extra. `model_construct` takes a str alias out of the values and
+  searches an `AliasPath` in them, leaving them as they are. A discriminator's tag field takes
+  only a str validation alias; others raise "Alias [['k']] is not supported in a
+  discriminated union". Case `pydantic/features/aliases/validate` (`AliasForms`,
+  `AliasFormsAllow`, `AliasFormsByName`), `pydantic/features/declared` ("tagged by ...") and
+  `construct`. EOS declares 27 `AliasChoices` (`server/rest/optimizecompatmodels.py`) and no
+  `AliasPath` (`git grep -n AliasPath src/akkudoktoreos` finds nothing).
+- **`validate_by_alias`, `validate_by_name`, `populate_by_name` and the `by_alias` /
+  `by_name` of a call** (`Config::validate_by`, `ValidateOptions::by_alias`, `by_name`): where
+  `validate_by_name` is not given, `populate_by_name=True` looks up both, and
+  `validate_by_alias=False` alone looks names up. Both false raise `PydanticUserError` when
+  the class is built. A call with `by_alias=False` and without `by_name=True` raises
+  `PydanticUserError` before it validates or parses JSON; the arguments of a call override
+  the config of every model it validates, nested ones too, and where they leave neither
+  the call raises `ValueError` "`validate_by_name` and `validate_by_alias` cannot both be set
+  to `False`.". EOS sets `populate_by_name` only (`git grep -nE
+  'validate_by_(name|alias)|[(, ]by_name=' src/akkudoktoreos` finds nothing). Case
+  `pydantic/features/aliases/validate` (`ValidateByName`, `ValidateByBoth`,
+  `ValidateAliasOff`, `PopulateAliasOff`, `ByNameHolder`) and `pydantic/features/declared`.
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its
@@ -4840,6 +4874,13 @@ that was made to the port, and the first call that then failed.
   EOS in the scope needs them.
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
   what Python returns, but warns of nothing.
+- `populate_by_name=False` written out next to `validate_by_alias=False`: pydantic then
+  looks aliases up only (`_build_effective_config` takes a given `populate_by_name`), while
+  `Config::populate_by_name` cannot tell a written `False` from none, and the port looks
+  names up only. No model of EOS writes either (`git grep -nE
+  'populate_by_name=False|validate_by_alias' src/akkudoktoreos` finds nothing).
+- An `AliasPath` item on an extension value (`PathItem.py_get_item` calls its
+  `__getitem__`): the port finds no value there. EOS declares no `AliasPath`.
 - The order of a set of values whose hash the crate does not compute (frozensets, frozen
   models, extension values without `ExtObject::py_hash`): such items keep the order they
   were added in, after the hashed ones.

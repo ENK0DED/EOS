@@ -4,6 +4,7 @@
 use eos_parity::Value as Golden;
 use eos_pydantic::schema::{
     Config, Default, Extra, Field, FieldValidatorFn, Meta, ModelClass, ModelValidatorFn, Type,
+    ValidationAlias,
 };
 use eos_pydantic::value::Value;
 
@@ -34,6 +35,7 @@ pub fn description(class: &ModelClass) -> Golden {
                     Golden::Str(name.clone()),
                 ),
             };
+            let validation_alias = info.effective_validation_alias();
             Golden::map([
                 ("name", Golden::Str(field.name.clone())),
                 ("required", Golden::Bool(required)),
@@ -44,16 +46,24 @@ pub fn description(class: &ModelClass) -> Golden {
                 (
                     "validation_alias",
                     Golden::List(
-                        info.validation_alias
+                        validation_alias
                             .iter()
-                            .cloned()
-                            .map(Golden::Str)
+                            .flat_map(ValidationAlias::paths)
+                            .map(|path| Golden::Str(path.first))
                             .collect(),
                     ),
                 ),
                 (
+                    "validation_alias_repr",
+                    Golden::Str(
+                        validation_alias
+                            .as_ref()
+                            .map_or_else(|| "None".to_owned(), ValidationAlias::repr),
+                    ),
+                ),
+                (
                     "serialization_alias",
-                    optional_str(info.serialization_alias.as_ref()),
+                    optional_str(info.serialization_alias.as_ref().or(info.alias.as_ref())),
                 ),
                 ("title", optional_str(info.title.as_ref())),
                 ("description", optional_str(info.description.as_ref())),
@@ -139,6 +149,16 @@ pub fn description(class: &ModelClass) -> Golden {
             "populate_by_name",
             config.populate_by_name,
             defaults.populate_by_name,
+        ),
+        (
+            "validate_by_alias",
+            config.validate_by_alias.unwrap_or(true),
+            true,
+        ),
+        (
+            "validate_by_name",
+            config.validate_by_name.unwrap_or(false),
+            false,
         ),
         (
             "use_enum_values",

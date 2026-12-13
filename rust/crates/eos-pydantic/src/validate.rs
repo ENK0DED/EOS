@@ -86,6 +86,11 @@ pub struct State {
     /// The `extra` of the call: overrides the config of every model it validates where set
     /// (`extra_behavior_or`).
     pub extra: Option<crate::schema::Extra>,
+    /// The `by_alias` of the call: overrides `validate_by_alias` of every model it
+    /// validates where set.
+    pub by_alias: Option<bool>,
+    /// The `by_name` of the call: overrides `validate_by_name` likewise.
+    pub by_name: Option<bool>,
     /// How exactly the input matched so far, where a union asks.
     pub exactness: Option<Exactness>,
     /// The number of fields set by the model last validated, where a union asks.

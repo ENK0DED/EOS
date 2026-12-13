@@ -381,6 +381,60 @@
    "result": {
     "raised": ["SchemaError", "Error building \"model\" validator:\n  SchemaError: Error building \"int\" validator:\n  ValueError: 'gt' must be coercible to an integer"]
    }
+  },
+  {
+   "label": "validate_by_alias and validate_by_name False",
+   "args": {
+    "name": "validate_by_alias and validate_by_name False"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "At least one of `validate_by_alias` or `validate_by_name` must be set to True.\n\nFor further information visit https://errors.pydantic.dev/2.14/u/validate-by-alias-and-name-false"]
+   }
+  },
+  {
+   "label": "tagged by a str validation_alias",
+   "args": {
+    "name": "tagged by a str validation_alias"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "tagged by AliasChoices of one name",
+   "args": {
+    "name": "tagged by AliasChoices of one name"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "Alias [['k']] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type"]
+   }
+  },
+  {
+   "label": "tagged by AliasChoices of two names",
+   "args": {
+    "name": "tagged by AliasChoices of two names"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "Alias [['k'], ['t']] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type"]
+   }
+  },
+  {
+   "label": "tagged by an AliasPath",
+   "args": {
+    "name": "tagged by an AliasPath"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "Alias ['k', 0] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type"]
+   }
+  },
+  {
+   "label": "tagged by AliasChoices with an AliasPath",
+   "args": {
+    "name": "tagged by AliasChoices with an AliasPath"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "Alias [['k'], ['t', 1]] is not supported in a discriminated union\n\nFor further information visit https://errors.pydantic.dev/2.14/u/discriminator-alias-type"]
+   }
   }
  ]
 }

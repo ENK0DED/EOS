@@ -2,13 +2,17 @@
 //! `model_copy`, `repr` and `str` (pydantic 2.14.4 `main.py`; pydantic-core 2.50.5
 //! `validators/model.rs` and `validators/model_fields.rs`).
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use crate::errors::{
     ErrorKind, InputType, LineError, LocItem, ValError, ValResult, ValidationError,
 };
 use crate::json::{JsonValue, parse};
-use crate::schema::{Default, Extra, ModelClass, ModelField, ModelValidatorFn, Revalidate};
+use crate::schema::{
+    AliasChoice, AliasPath, Default, Extra, ModelClass, ModelField, ModelValidatorFn, PathItem,
+    Revalidate,
+};
 use crate::validate::{Exactness, Handler, Input, State, json_to_value, validate};
 use crate::value::{Dict, ModelInstance, PyErrorValue, Value};
 
@@ -51,6 +55,10 @@ pub struct ValidateOptions {
     pub strict: Option<bool>,
     /// `extra`: overrides `extra` of the config of every model the call validates.
     pub extra: Option<Extra>,
+    /// `by_alias`: overrides `validate_by_alias` of every model the call validates.
+    pub by_alias: Option<bool>,
+    /// `by_name`: overrides `validate_by_name` of every model the call validates.
+    pub by_name: Option<bool>,
 }
 
 impl ValidateOptions {
@@ -58,8 +66,24 @@ impl ValidateOptions {
         State {
             strict: self.strict,
             extra: self.extra,
+            by_alias: self.by_alias,
+            by_name: self.by_name,
             ..State::default()
         }
+    }
+
+    /// The check of `BaseModel.model_validate`: `by_alias=False` needs `by_name=True`.
+    fn check(self) -> Result<(), Error> {
+        if self.by_alias == Some(false) && self.by_name != Some(true) {
+            return Err(Error::Raised(PyErrorValue {
+                class: "PydanticUserError".into(),
+                message: "At least one of `by_alias` or `by_name` must be set to True.\n\n\
+                          For further information visit \
+                          https://errors.pydantic.dev/2.14/u/validate-by-alias-and-name-false"
+                    .into(),
+            }));
+        }
+        Ok(())
     }
 }
 
@@ -83,7 +107,7 @@ pub fn model_validate(
     )
 }
 
-/// `Model.model_validate(data, strict=..., extra=...)`.
+/// `Model.model_validate(data, strict=..., extra=..., by_alias=..., by_name=...)`.
 ///
 /// # Errors
 ///
@@ -93,6 +117,7 @@ pub fn model_validate_with(
     data: &Value,
     options: ValidateOptions,
 ) -> Result<Value, Error> {
+    options.check()?;
     let mut state = options.state();
     validate_model(class, Input::Py(data), &mut state)
         .map_err(|e| into_error(e, &class.name, InputType::Python))
@@ -118,7 +143,7 @@ pub fn model_validate_json(
     )
 }
 
-/// `Model.model_validate_json(text, strict=..., extra=...)`.
+/// `Model.model_validate_json(text, strict=..., extra=..., by_alias=..., by_name=...)`.
 ///
 /// # Errors
 ///
@@ -128,6 +153,7 @@ pub fn model_validate_json_with(
     text: &str,
     options: ValidateOptions,
 ) -> Result<Value, Error> {
+    options.check()?;
     let json = parse_json(text, &class.name)?;
     let mut state = State {
         input_type: InputType::Json,
@@ -332,55 +358,331 @@ enum Mapping<'a> {
     Json(&'a [(String, JsonValue)]),
 }
 
-/// The priority of a key among the lookup keys of a field (`LookupFieldPriority`): an alias
-/// with its index, or the field name, which ranks below every alias when the field has
-/// any (`LookupType::Name`) and stands alone otherwise (`LookupType::Both`).
-#[derive(Debug, Clone, Copy)]
-enum LookupPriority {
-    Alias(usize),
+/// Whether a lookup path is a field's name or one of its aliases, and what a call looks up
+/// (`LookupType`): a field without aliases looks its name up as both.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LookupType {
     Name,
+    Alias,
     Both,
 }
 
-impl LookupPriority {
-    fn of(field: &ModelField, position: usize) -> Self {
-        if !field.lookup_has_alias {
-            Self::Both
-        } else if field.lookup.get(position) == Some(&field.name)
-            && position + 1 == field.lookup.len()
-        {
-            // populate_by_name: the name after the aliases.
-            Self::Name
-        } else {
-            Self::Alias(position)
+impl LookupType {
+    /// `LookupType::from_bools`.
+    fn of(by_alias: bool, by_name: bool) -> Option<Self> {
+        match (by_alias, by_name) {
+            (true, true) => Some(Self::Both),
+            (true, false) => Some(Self::Alias),
+            (false, true) => Some(Self::Name),
+            (false, false) => None,
         }
     }
 
+    /// `matches`: the two share a kind.
+    fn matches(self, other: Self) -> bool {
+        self == Self::Both || other == Self::Both || self == other
+    }
+}
+
+/// The priority of a lookup path of a field (`LookupFieldPriority`): an alias with its
+/// index, or the name, which ranks below every alias of the field.
+#[derive(Debug, Clone, Copy)]
+struct Priority {
+    kind: LookupType,
+    alias_index: usize,
+}
+
+impl Priority {
     /// `is_higher_priority_than`.
     fn is_higher_than(self, other: Self) -> bool {
-        match (self, other) {
-            (Self::Name, _) => false,
-            (_, Self::Name) => true,
-            (Self::Alias(a), Self::Alias(b)) => a < b,
-            (Self::Both, Self::Alias(b)) => 0 < b,
-            (Self::Alias(_) | Self::Both, Self::Both) => false,
+        if self.kind == LookupType::Name {
+            false
+        } else if other.kind == LookupType::Name {
+            true
+        } else {
+            self.alias_index < other.alias_index
         }
     }
 
-    /// `is_maximum_priority_for_lookup_type` with validation by alias (and by name with
-    /// `populate_by_name`).
-    fn is_maximum(self) -> bool {
-        match self {
-            Self::Both => true,
-            Self::Alias(index) => index == 0,
-            Self::Name => false,
+    /// `is_maximum_priority_for_lookup_type`.
+    fn is_maximum(self, lookup: LookupType) -> bool {
+        match (self.kind, lookup) {
+            (LookupType::Both, _) | (LookupType::Name, LookupType::Name) => true,
+            (LookupType::Alias, LookupType::Alias | LookupType::Both) => self.alias_index == 0,
+            _ => false,
         }
     }
+}
+
+/// A lookup path of a field of the class (`LookupFieldInfo` with its path).
+struct PathInfo {
+    field: usize,
+    priority: Priority,
+    path: AliasPath,
+}
+
+/// `for_each_path`: every field's name, then its aliases, in field order.
+fn path_infos(class: &ModelClass) -> Vec<PathInfo> {
+    let mut infos = Vec::new();
+    for (field_index, field) in class.fields.iter().enumerate() {
+        let kind = if field.aliases.is_empty() {
+            LookupType::Both
+        } else {
+            LookupType::Name
+        };
+        infos.push(PathInfo {
+            field: field_index,
+            priority: Priority {
+                kind,
+                alias_index: 0,
+            },
+            path: AliasPath::key(&field.name),
+        });
+        for (alias_index, path) in field.aliases.iter().enumerate() {
+            infos.push(PathInfo {
+                field: field_index,
+                priority: Priority {
+                    kind: LookupType::Alias,
+                    alias_index,
+                },
+                path: path.clone(),
+            });
+        }
+    }
+    infos
+}
+
+/// `LookupPathCollection.lookup_paths`: the aliases where the call looks aliases up, then
+/// the name where it looks names up or the field has no alias.
+fn lookup_paths(field: &ModelField, lookup: LookupType) -> Vec<AliasPath> {
+    let mut paths = Vec::new();
+    if lookup.matches(LookupType::Alias) {
+        paths.extend(field.aliases.iter().cloned());
+    }
+    if field.aliases.is_empty() || lookup.matches(LookupType::Name) {
+        paths.push(AliasPath::key(&field.name));
+    }
+    paths
+}
+
+/// `LookupPath.apply_error_loc` with `loc_by_alias`: the error located at the whole path.
+fn at_path(line: LineError, path: &AliasPath) -> LineError {
+    let mut line = line;
+    for item in path.rest.iter().rev() {
+        line = line.with_outer(match item {
+            PathItem::Key(key) => LocItem::Str(key.clone()),
+            PathItem::Index(index) => LocItem::Int(*index),
+        });
+    }
+    line.with_outer(LocItem::Str(path.first.clone()))
+}
+
+/// `PathItem.py_get_item`: an item of a Python value, `None` for a str (never indexed) and
+/// where `__getitem__` raises.
+fn py_item<'v>(value: &'v Value, item: &PathItem) -> Option<Cow<'v, Value>> {
+    match (value, item) {
+        (Value::Str(_), _) => None,
+        (Value::Dict(dict), PathItem::Key(key)) => dict.get_str(key).map(Cow::Borrowed),
+        (Value::Dict(dict), PathItem::Index(index)) => {
+            dict.get(&Value::from(*index)).map(Cow::Borrowed)
+        }
+        (Value::List(items) | Value::Tuple(items), PathItem::Index(index)) => {
+            py_index(items.len(), *index).map(|i| Cow::Borrowed(&items[i]))
+        }
+        // `bytes[i]` is an int.
+        (Value::Bytes(bytes), PathItem::Index(index)) => {
+            py_index(bytes.len(), *index).map(|i| Cow::Owned(Value::from(i64::from(bytes[i]))))
+        }
+        _ => None,
+    }
+}
+
+/// The position of `index` in a sequence of `len` items as Python indexes it.
+fn py_index(len: usize, index: i64) -> Option<usize> {
+    let len = i64::try_from(len).ok()?;
+    let position = if index < 0 { index + len } else { index };
+    usize::try_from(position)
+        .ok()
+        .filter(|&p| i64::try_from(p).is_ok_and(|p| p < len))
+}
+
+/// `LookupPath.py_get_dict_item`: the first key in the dict, then each item.
+fn py_lookup<'d>(dict: &'d Dict, path: &AliasPath) -> Option<Cow<'d, Value>> {
+    walk(dict.get_str(&path.first)?, &path.rest)
+}
+
+/// The value at the items `rest` below `first` (`get_impl`).
+fn walk<'v>(first: &'v Value, rest: &[PathItem]) -> Option<Cow<'v, Value>> {
+    let mut value = Cow::Borrowed(first);
+    for item in rest {
+        value = match value {
+            Cow::Borrowed(inner) => py_item(inner, item)?,
+            Cow::Owned(inner) => Cow::Owned(py_item(&inner, item)?.into_owned()),
+        };
+    }
+    Some(value)
+}
+
+/// A node of the lookup tree of JSON input with nested paths (`NestedLookupNode`).
+#[derive(Default)]
+struct Node<'p> {
+    /// The paths that end here.
+    paths: Vec<usize>,
+    map: Vec<(&'p str, Node<'p>)>,
+    list: Vec<(i64, Node<'p>)>,
+    /// The index of this node among the nodes with children, if it has any.
+    branch: Option<usize>,
+}
+
+impl<'p> Node<'p> {
+    fn child(&mut self, item: &'p PathItem) -> &mut Self {
+        let position = match item {
+            PathItem::Key(key) => match self.map.iter().position(|(k, _)| k == key) {
+                Some(position) => position,
+                None => {
+                    self.map.push((key, Node::default()));
+                    self.map.len() - 1
+                }
+            },
+            PathItem::Index(index) => match self.list.iter().position(|(i, _)| i == index) {
+                Some(position) => self.map.len() + position,
+                None => {
+                    self.list.push((*index, Node::default()));
+                    self.map.len() + self.list.len() - 1
+                }
+            },
+        };
+        if position < self.map.len() {
+            &mut self.map[position].1
+        } else {
+            let position = position - self.map.len();
+            &mut self.list[position].1
+        }
+    }
+
+    fn number_branches(&mut self, count: &mut usize) {
+        if !self.map.is_empty() || !self.list.is_empty() {
+            self.branch = Some(*count);
+            *count += 1;
+        }
+        let children = self.map.iter_mut().map(|(_, child)| child);
+        for child in children.chain(self.list.iter_mut().map(|(_, child)| child)) {
+            child.number_branches(count);
+        }
+    }
+
+    /// Clears the candidates and the visited marks of this node and the nodes below it.
+    fn clear(&self, candidates: &mut [Option<&JsonValue>], visited: &mut [bool]) {
+        for &path in &self.paths {
+            candidates[path] = None;
+        }
+        if let Some(branch) = self.branch {
+            visited[branch] = false;
+        }
+        let children = self.map.iter().map(|(_, child)| child);
+        for child in children.chain(self.list.iter().map(|(_, child)| child)) {
+            child.clear(candidates, visited);
+        }
+    }
+
+    /// `NestedLookupNode.enter` and the walk below it: a node with children entered again
+    /// (a key that repeats) forgets what it found below it before.
+    fn enter<'j>(
+        &self,
+        value: &'j JsonValue,
+        candidates: &mut [Option<&'j JsonValue>],
+        visited: &mut [bool],
+    ) {
+        if let Some(branch) = self.branch {
+            if visited[branch] {
+                self.clear(candidates, visited);
+            }
+            visited[branch] = true;
+        }
+        for &path in &self.paths {
+            candidates[path] = Some(value);
+        }
+        match value {
+            JsonValue::Object(pairs) if !self.map.is_empty() => {
+                for (key, item) in pairs {
+                    if let Some((_, child)) = self.map.iter().find(|(k, _)| *k == key) {
+                        child.enter(item, candidates, visited);
+                    }
+                }
+            }
+            JsonValue::Array(items) if !self.list.is_empty() => {
+                for (index, child) in &self.list {
+                    if let Some(position) = py_index(items.len(), *index) {
+                        child.enter(&items[position], candidates, visited);
+                    }
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+/// Records a possible extra of JSON input: the position of its first occurrence, the value
+/// of its last, not consumed (`IndexMap::insert`).
+fn possible_extra<'j>(
+    extra: &mut Vec<(&'j str, &'j JsonValue, bool)>,
+    key: &'j str,
+    value: &'j JsonValue,
+) {
+    match extra.iter_mut().find(|(k, _, _)| *k == key) {
+        Some(entry) => {
+            entry.1 = value;
+            entry.2 = false;
+        }
+        None => extra.push((key, value, false)),
+    }
+}
+
+/// The input of a field: a Python value (an item of `bytes` is a new int), or JSON.
+enum Found<'a> {
+    Py(Cow<'a, Value>),
+    Json(&'a JsonValue),
+}
+
+/// `offer_field_input`: the path becomes the input of its field unless the call does not
+/// look it up or the field holds one of higher priority.
+fn offer<'j>(
+    inputs: &mut [Option<(Priority, usize, &'j JsonValue)>],
+    infos: &[PathInfo],
+    info: usize,
+    value: &'j JsonValue,
+    lookup: LookupType,
+) -> bool {
+    let PathInfo {
+        field, priority, ..
+    } = infos[info];
+    if !priority.kind.matches(lookup) {
+        return false;
+    }
+    if let Some((existing, _, _)) = inputs[field]
+        && existing.is_higher_than(priority)
+    {
+        return false;
+    }
+    inputs[field] = Some((priority, info, value));
+    true
 }
 
 /// `ModelFieldsValidator.validate`.
 #[allow(clippy::too_many_lines, reason = "one function in pydantic-core")]
 fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) -> ValResult<Fields> {
+    let (config_by_alias, config_by_name) = class.config.validate_by();
+    let lookup = LookupType::of(
+        state.by_alias.unwrap_or(config_by_alias),
+        state.by_name.unwrap_or(config_by_name),
+    )
+    .ok_or_else(|| {
+        ValError::Raised(PyErrorValue {
+            class: "ValueError".into(),
+            message: "`validate_by_name` and `validate_by_alias` cannot both be set to `False`."
+                .into(),
+        })
+    })?;
     let mapping = match input {
         Input::Py(Value::Dict(dict)) => Mapping::Py(dict),
         Input::Json(JsonValue::Object(pairs)) => Mapping::Json(pairs),
@@ -401,48 +703,70 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
     let mut fields_set_count = 0;
     let mut used_keys: Vec<String> = Vec::new();
 
-    // JSON: one pass over the keys (`validate_json_by_iteration`). A key is offered to every
-    // field it names; a field keeps it unless its current key has a higher priority
-    // (`offer_field_input`). A key stays a possible extra unless a field kept it as its
-    // highest-priority key (`is_maximum_priority_for_lookup_type`); after the pass the key
-    // each field uses is marked consumed. Possible extras keep the position of their first
-    // occurrence and the value of their last.
-    let model_has_alias = class.fields.iter().any(|f| f.lookup_has_alias);
-    let mut json_found: Vec<Option<(usize, &str, &JsonValue)>> = vec![None; class.fields.len()];
+    // JSON: one pass over the keys (`validate_json_by_iteration`). With flat paths
+    // (`LookupTree::Flat`) a key is offered to every path it is; a field keeps it unless it
+    // holds one of higher priority (`offer_field_input`), and the key stays a possible
+    // extra unless a field kept it as its highest-priority path for the call. With nested
+    // paths (`LookupTree::Nested`) every key is a possible extra, and the tree of paths is
+    // walked below each key, the last value of a path winning. After the pass the first
+    // key of the path each field uses is consumed. Possible extras keep the position of
+    // their first occurrence and the value of their last.
+    let infos = path_infos(class);
+    let mut json_found: Vec<Option<(Priority, usize, &JsonValue)>> = vec![None; class.fields.len()];
     let mut json_extra: Vec<(&str, &JsonValue, bool)> = Vec::new();
     if let Mapping::Json(pairs) = &mapping {
-        for (key, value) in *pairs {
-            let mut might_be_extra = true;
-            for (index, field) in class.fields.iter().enumerate() {
-                let Some(position) = field.lookup.iter().position(|k| k == key) else {
-                    continue;
-                };
-                let priority = LookupPriority::of(field, position);
-                let offered = match json_found[index] {
-                    Some((current, _, _)) => {
-                        !LookupPriority::of(field, current).is_higher_than(priority)
+        if infos.iter().any(|info| !info.path.rest.is_empty()) {
+            let mut roots: Vec<(&str, Node<'_>)> = Vec::new();
+            for (index, info) in infos.iter().enumerate() {
+                let root = match roots.iter().position(|(k, _)| *k == info.path.first) {
+                    Some(position) => &mut roots[position].1,
+                    None => {
+                        roots.push((info.path.first.as_str(), Node::default()));
+                        &mut roots.last_mut().expect("just pushed").1
                     }
-                    None => true,
                 };
-                if offered {
-                    json_found[index] = Some((position, key.as_str(), value));
-                    if !model_has_alias || priority.is_maximum() {
+                let mut node = root;
+                for item in &info.path.rest {
+                    node = node.child(item);
+                }
+                node.paths.push(index);
+            }
+            let mut branches = 0;
+            for (_, root) in &mut roots {
+                root.number_branches(&mut branches);
+            }
+            let mut candidates: Vec<Option<&JsonValue>> = vec![None; infos.len()];
+            let mut visited = vec![false; branches];
+            for (key, value) in *pairs {
+                possible_extra(&mut json_extra, key, value);
+                if let Some((_, root)) = roots.iter().find(|(k, _)| k == key) {
+                    root.enter(value, &mut candidates, &mut visited);
+                }
+            }
+            for (info, value) in candidates.into_iter().enumerate() {
+                if let Some(value) = value {
+                    offer(&mut json_found, &infos, info, value, lookup);
+                }
+            }
+        } else {
+            for (key, value) in *pairs {
+                let mut might_be_extra = true;
+                for (index, info) in infos.iter().enumerate() {
+                    if info.path.first == *key
+                        && offer(&mut json_found, &infos, index, value, lookup)
+                        && info.priority.is_maximum(lookup)
+                    {
                         might_be_extra = false;
                     }
                 }
-            }
-            if might_be_extra {
-                match json_extra.iter_mut().find(|(k, _, _)| *k == key) {
-                    Some(entry) => {
-                        entry.1 = value;
-                        entry.2 = false;
-                    }
-                    None => json_extra.push((key.as_str(), value, false)),
+                if might_be_extra {
+                    possible_extra(&mut json_extra, key, value);
                 }
             }
         }
-        for (_, key, _) in json_found.iter().flatten() {
-            if let Some(entry) = json_extra.iter_mut().find(|(k, _, _)| k == key) {
+        for (_, info, _) in json_found.iter().flatten() {
+            let first = infos[*info].path.first.as_str();
+            if let Some(entry) = json_extra.iter_mut().find(|(k, _, _)| *k == first) {
                 entry.2 = true;
             }
         }
@@ -453,17 +777,20 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
     for (index, field) in class.fields.iter().enumerate() {
         state.data = Some(output.clone());
         state.field_name = Some(field.name.clone());
-        let found: Option<(String, Input<'_>)> = match &mapping {
-            Mapping::Py(dict) => field.lookup.iter().find_map(|key| {
-                dict.get_str(key)
-                    .map(|value| (key.clone(), Input::Py(value)))
+        let found: Option<(AliasPath, Found<'_>)> = match &mapping {
+            Mapping::Py(dict) => lookup_paths(field, lookup).into_iter().find_map(|path| {
+                let value = py_lookup(dict, &path)?;
+                Some((path, Found::Py(value)))
             }),
-            Mapping::Json(_) => {
-                json_found[index].map(|(_, key, value)| (key.to_owned(), Input::Json(value)))
-            }
+            Mapping::Json(_) => json_found[index]
+                .map(|(_, info, value)| (infos[info].path.clone(), Found::Json(value))),
         };
-        if let Some((key, value)) = found {
-            used_keys.push(key.clone());
+        if let Some((path, found)) = found {
+            used_keys.push(path.first.clone());
+            let value = match &found {
+                Found::Py(value) => Input::Py(value),
+                Found::Json(json) => Input::Json(json),
+            };
             match validate(&field.schema, value, state) {
                 Ok(value) => {
                     output.push((field.name.clone(), value));
@@ -471,12 +798,8 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
                     fields_set_count += 1;
                 }
                 Err(ValError::Lines(lines)) => {
-                    // `loc_by_alias`: the key the value was found under.
-                    errors.extend(
-                        lines
-                            .into_iter()
-                            .map(|line| line.with_outer(LocItem::Str(key.clone()))),
-                    );
+                    // `loc_by_alias`: the path the value was found at.
+                    errors.extend(lines.into_iter().map(|line| at_path(line, &path)));
                 }
                 Err(raised) => {
                     state.data = old_data;
@@ -493,14 +816,15 @@ fn model_fields(class: &Arc<ModelClass>, input: Input<'_>, state: &mut State) ->
         };
         match default {
             None => {
-                let loc = match field.lookup.first() {
-                    Some(alias) if field.lookup_has_alias => alias.clone(),
-                    _ => field.name.clone(),
+                // `error_loc`: the first alias where the call looks aliases up.
+                let path = match field.aliases.first() {
+                    Some(first) if lookup.matches(LookupType::Alias) => first.clone(),
+                    _ => AliasPath::key(&field.name),
                 };
-                errors.push(
-                    LineError::new(ErrorKind::simple("missing"), input.to_value())
-                        .with_outer(LocItem::Str(loc)),
-                );
+                errors.push(at_path(
+                    LineError::new(ErrorKind::simple("missing"), input.to_value()),
+                    &path,
+                ));
             }
             Some(value) if field.validate_default => {
                 match validate(&field.schema, Input::Py(&value), state) {
@@ -974,7 +1298,7 @@ pub fn model_construct(
         }
     }
     let mut values = values;
-    let mut take = |key: &str| {
+    let take = |values: &mut Vec<(String, Value)>, key: &str| {
         values
             .iter()
             .position(|(k, _)| k == key)
@@ -985,23 +1309,29 @@ pub fn model_construct(
     for field in &class.fields {
         let mut found = None;
         if let Some(alias) = &field.field.alias {
-            found = take(alias);
+            found = take(&mut values, alias);
         }
-        if found.is_none() {
-            let aliases: Vec<String> = if field.field.validation_alias.is_empty() {
-                field.field.alias.iter().cloned().collect()
-            } else {
-                field.field.validation_alias.clone()
-            };
-            for alias in aliases {
-                if let Some(value) = take(&alias) {
-                    found = Some(value);
+        if found.is_none()
+            && let Some(validation_alias) = field.field.effective_validation_alias()
+        {
+            // A str is taken out of the values, an `AliasPath` is searched in them
+            // (`search_dict_for_path`) and leaves them as they are.
+            for choice in validation_alias.choices() {
+                found = match &choice {
+                    AliasChoice::Name(name) => take(&mut values, name),
+                    AliasChoice::Path(path) => values
+                        .iter()
+                        .find(|(key, _)| *key == path.first)
+                        .and_then(|(_, first)| walk(first, &path.rest))
+                        .map(Cow::into_owned),
+                };
+                if found.is_some() {
                     break;
                 }
             }
         }
         if found.is_none() {
-            found = take(&field.name);
+            found = take(&mut values, &field.name);
         }
         match found {
             Some(value) => {

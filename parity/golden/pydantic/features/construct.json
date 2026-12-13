@@ -541,6 +541,434 @@
    }
   },
   {
+   "label": "AliasForms {'p': 1, 'n': 2, 'o': 3, 'a': [0, 4], 'b': {'c': 5}, 'r': [6], 'z': 0}",
+   "args": {
+    "model": "AliasForms",
+    "values": {
+     "p": 1,
+     "n": 2,
+     "o": 3,
+     "a": ["list", 0, 4],
+     "b": {
+      "c": 5
+     },
+     "r": ["list", 6],
+     "z": 0
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "AliasForms(plain=1, named=2, one=3, path=4, mixed=5, required=6)"
+    },
+    "fields_set": ["mixed", "named", "one", "path", "plain", "required"],
+    "value": [
+     "model",
+     "AliasForms",
+     {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6
+     },
+     ["mixed", "named", "one", "path", "plain", "required"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":1,\"named\":2,\"one\":3,\"path\":4,\"mixed\":5,\"required\":6}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "AliasFormsAllow {'p': 1, 'n': 2, 'o': 3, 'a': [0, 4], 'b': {'c': 5}, 'r': [6], 'z': 0}",
+   "args": {
+    "model": "AliasFormsAllow",
+    "values": {
+     "p": 1,
+     "n": 2,
+     "o": 3,
+     "a": ["list", 0, 4],
+     "b": {
+      "c": 5
+     },
+     "r": ["list", 6],
+     "z": 0
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "AliasFormsAllow(plain=1, named=2, one=3, path=4, mixed=5, required=6, a=[0, 4], b={'c': 5}, r=[6], z=0)"
+    },
+    "fields_set": ["mixed", "named", "one", "path", "plain", "required"],
+    "value": [
+     "model",
+     "AliasFormsAllow",
+     {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6
+     },
+     ["mixed", "named", "one", "path", "plain", "required"],
+     {
+      "a": ["list", 0, 4],
+      "b": {
+       "c": 5
+      },
+      "r": ["list", 6],
+      "z": 0
+     }
+    ],
+    "dump": {
+     "ok": {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6,
+      "a": ["list", 0, 4],
+      "b": {
+       "c": 5
+      },
+      "r": ["list", 6],
+      "z": 0
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 1,
+      "named": 2,
+      "one": 3,
+      "path": 4,
+      "mixed": 5,
+      "required": 6,
+      "a": ["list", 0, 4],
+      "b": {
+       "c": 5
+      },
+      "r": ["list", 6],
+      "z": 0
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":1,\"named\":2,\"one\":3,\"path\":4,\"mixed\":5,\"required\":6,\"a\":[0,4],\"b\":{\"c\":5},\"r\":[6],\"z\":0}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "AliasFormsAllow {'plain': 1, 'a': '56', 'r': [], 'm': 2, 'd': [{'e': 3}]}",
+   "args": {
+    "model": "AliasFormsAllow",
+    "values": {
+     "plain": 1,
+     "a": "56",
+     "r": ["list"],
+     "m": 2,
+     "d": [
+      "list",
+      {
+       "e": 3
+      }
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "AliasFormsAllow(plain=1, named=0, one=0, path=0, mixed=2, a='56', r=[], d=[{'e': 3}])"
+    },
+    "fields_set": ["mixed", "plain"],
+    "value": [
+     "model",
+     "AliasFormsAllow",
+     {
+      "plain": 1,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 2
+     },
+     ["mixed", "plain"],
+     {
+      "a": "56",
+      "r": ["list"],
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ]
+     }
+    ],
+    "dump": {
+     "ok": {
+      "plain": 1,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 2,
+      "a": "56",
+      "r": ["list"],
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 1,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 2,
+      "a": "56",
+      "r": ["list"],
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":1,\"named\":0,\"one\":0,\"path\":0,\"mixed\":2,\"a\":\"56\",\"r\":[],\"d\":[{\"e\":3}]}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "AliasFormsAllow {'d': [{'e': 3}], 'b': {'c': 4}, 'required': 5, 'r': (9,)}",
+   "args": {
+    "model": "AliasFormsAllow",
+    "values": {
+     "d": [
+      "list",
+      {
+       "e": 3
+      }
+     ],
+     "b": {
+      "c": 4
+     },
+     "required": 5,
+     "r": ["tuple", 9]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "AliasFormsAllow(plain=0, named=0, one=0, path=0, mixed=4, required=9, d=[{'e': 3}], b={'c': 4}, required=5, r=(9,))"
+    },
+    "fields_set": ["mixed", "required"],
+    "value": [
+     "model",
+     "AliasFormsAllow",
+     {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 4,
+      "required": 9
+     },
+     ["mixed", "required"],
+     {
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ],
+      "b": {
+       "c": 4
+      },
+      "required": 5,
+      "r": ["tuple", 9]
+     }
+    ],
+    "dump": {
+     "ok": {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 4,
+      "required": 5,
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ],
+      "b": {
+       "c": 4
+      },
+      "r": ["tuple", 9]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 0,
+      "mixed": 4,
+      "required": 5,
+      "d": [
+       "list",
+       {
+        "e": 3
+       }
+      ],
+      "b": {
+       "c": 4
+      },
+      "r": ["list", 9]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":0,\"named\":0,\"one\":0,\"path\":0,\"mixed\":4,\"required\":9,\"d\":[{\"e\":3}],\"b\":{\"c\":4},\"required\":5,\"r\":[9]}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "AliasFormsAllow {'r': b'\\x07', 'a': {1: 2}, 'd': [{'e': 1}, {'e': 2}]}",
+   "args": {
+    "model": "AliasFormsAllow",
+    "values": {
+     "r": {"$bytes": "Bw=="},
+     "a": [
+      "dict",
+      [1, 2]
+     ],
+     "d": [
+      "list",
+      {
+       "e": 1
+      },
+      {
+       "e": 2
+      }
+     ]
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "AliasFormsAllow(plain=0, named=0, one=0, path=2, mixed=2, required=7, r=b'\\x07', a={1: 2}, d=[{'e': 1}, {'e': 2}])"
+    },
+    "fields_set": ["mixed", "path", "required"],
+    "value": [
+     "model",
+     "AliasFormsAllow",
+     {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 2,
+      "mixed": 2,
+      "required": 7
+     },
+     ["mixed", "path", "required"],
+     {
+      "r": {"$bytes": "Bw=="},
+      "a": [
+       "dict",
+       [1, 2]
+      ],
+      "d": [
+       "list",
+       {
+        "e": 1
+       },
+       {
+        "e": 2
+       }
+      ]
+     }
+    ],
+    "dump": {
+     "ok": {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 2,
+      "mixed": 2,
+      "required": 7,
+      "r": {"$bytes": "Bw=="},
+      "a": [
+       "dict",
+       [1, 2]
+      ],
+      "d": [
+       "list",
+       {
+        "e": 1
+       },
+       {
+        "e": 2
+       }
+      ]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "plain": 0,
+      "named": 0,
+      "one": 0,
+      "path": 2,
+      "mixed": 2,
+      "required": 7,
+      "r": "\u0007",
+      "a": {
+       "1": 2
+      },
+      "d": [
+       "list",
+       {
+        "e": 1
+       },
+       {
+        "e": 2
+       }
+      ]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"plain\":0,\"named\":0,\"one\":0,\"path\":2,\"mixed\":2,\"required\":7,\"r\":\"\\u0007\",\"a\":{\"1\":2},\"d\":[{\"e\":1},{\"e\":2}]}"
+    },
+    "private": null
+   }
+  },
+  {
    "label": "FactoryRaises {}",
    "args": {
     "model": "FactoryRaises",

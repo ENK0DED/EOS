@@ -499,6 +499,145 @@ impl fmt::Debug for Default {
     }
 }
 
+/// An item of an `AliasPath` after its first key.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PathItem {
+    /// A str key: an item of a dict.
+    Key(String),
+    /// An int: an item of a list or tuple (negative from the end), or of a dict with int keys
+    /// (Python input only).
+    Index(i64),
+}
+
+/// `AliasPath(first, *rest)`: the value at `first` of the input, then at each item of `rest`
+/// of the value found so far (`LookupPath`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AliasPath {
+    /// The first key, a str.
+    pub first: String,
+    /// The items after it.
+    pub rest: Vec<PathItem>,
+}
+
+impl AliasPath {
+    /// `AliasPath(first, *rest)`.
+    #[must_use]
+    pub fn new(first: &str, rest: Vec<PathItem>) -> Self {
+        Self {
+            first: first.to_owned(),
+            rest,
+        }
+    }
+
+    /// A path of one key: how pydantic-core looks up a name.
+    #[must_use]
+    pub fn key(name: &str) -> Self {
+        Self::new(name, Vec::new())
+    }
+
+    /// The list `AliasPath.convert_to_aliases` returns, as Python writes it (`['a', 1]`).
+    #[must_use]
+    pub fn list_repr(&self) -> String {
+        let items = std::iter::once(Value::from(self.first.as_str()).repr())
+            .chain(self.rest.iter().map(|item| match item {
+                PathItem::Key(key) => Value::from(key.as_str()).repr(),
+                PathItem::Index(index) => index.to_string(),
+            }))
+            .collect::<Vec<_>>();
+        format!("[{}]", items.join(", "))
+    }
+
+    /// `repr(AliasPath(...))`: `AliasPath(path=['a', 1])`.
+    #[must_use]
+    pub fn repr(&self) -> String {
+        format!("AliasPath(path={})", self.list_repr())
+    }
+}
+
+/// A choice of `AliasChoices`: a name or a path.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AliasChoice {
+    /// A str.
+    Name(String),
+    /// An `AliasPath`.
+    Path(AliasPath),
+}
+
+impl AliasChoice {
+    /// The choice as a lookup path.
+    #[must_use]
+    pub fn path(&self) -> AliasPath {
+        match self {
+            Self::Name(name) => AliasPath::key(name),
+            Self::Path(path) => path.clone(),
+        }
+    }
+
+    fn repr(&self) -> String {
+        match self {
+            Self::Name(name) => Value::from(name.as_str()).repr(),
+            Self::Path(path) => path.repr(),
+        }
+    }
+}
+
+/// `FieldInfo.validation_alias` as written: a str, an `AliasPath` or `AliasChoices`, which
+/// validate alike where they hold the same names but are different declarations.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ValidationAlias {
+    /// `validation_alias="name"`, also what `Field(alias="name")` sets.
+    Name(String),
+    /// `validation_alias=AliasPath(...)`.
+    Path(AliasPath),
+    /// `validation_alias=AliasChoices(...)`.
+    Choices(Vec<AliasChoice>),
+}
+
+impl ValidationAlias {
+    /// The lookup paths in order of priority (`ValidationAlias::into_paths`).
+    #[must_use]
+    pub fn paths(&self) -> Vec<AliasPath> {
+        match self {
+            Self::Name(name) => vec![AliasPath::key(name)],
+            Self::Path(path) => vec![path.clone()],
+            Self::Choices(choices) => choices.iter().map(AliasChoice::path).collect(),
+        }
+    }
+
+    /// `repr` of the Python value: `'name'`, `AliasPath(path=[...])` or
+    /// `AliasChoices(choices=[...])`.
+    #[must_use]
+    pub fn repr(&self) -> String {
+        match self {
+            Self::Name(name) => Value::from(name.as_str()).repr(),
+            Self::Path(path) => path.repr(),
+            Self::Choices(choices) => format!(
+                "AliasChoices(choices=[{}])",
+                choices
+                    .iter()
+                    .map(AliasChoice::repr)
+                    .collect::<Vec<_>>()
+                    .join(", ")
+            ),
+        }
+    }
+
+    /// The choices in order: those of `AliasChoices`, else the alias itself.
+    #[must_use]
+    pub fn choices(&self) -> Vec<AliasChoice> {
+        match self {
+            Self::Name(name) => vec![AliasChoice::Name(name.clone())],
+            Self::Path(path) => vec![AliasChoice::Path(path.clone())],
+            Self::Choices(choices) => choices.clone(),
+        }
+    }
+
+    /// The first key of each path: what [`Field::validation_alias`] holds.
+    fn first_keys(&self) -> Vec<String> {
+        self.paths().into_iter().map(|path| path.first).collect()
+    }
+}
+
 /// `Field(...)`: the default, aliases, flags, constraints and metadata of a field.
 #[derive(Clone)]
 pub struct Field {
@@ -506,8 +645,12 @@ pub struct Field {
     pub default: Default,
     /// `alias`: for validation and serialization.
     pub alias: Option<String>,
-    /// `validation_alias`: one name or `AliasChoices`.
+    /// `validation_alias`: the first key of each of its paths, in order (the names of an
+    /// `AliasChoices`); the declaration itself is [`Field::validation_alias_form`].
     pub validation_alias: Vec<String>,
+    /// `validation_alias` as declared, `None` where only `alias` (or nothing) is given; see
+    /// [`Field::effective_validation_alias`].
+    pub validation_alias_form: Option<ValidationAlias>,
     /// `serialization_alias`.
     pub serialization_alias: Option<String>,
     /// `exclude=True`.
@@ -546,6 +689,7 @@ impl Field {
             default: Default::Required,
             alias: None,
             validation_alias: Vec::new(),
+            validation_alias_form: None,
             serialization_alias: None,
             exclude: false,
             exclude_if: None,
@@ -598,11 +742,38 @@ impl Field {
         self
     }
 
-    /// `validation_alias=` of one name, or `AliasChoices(...)` of several.
+    /// `validation_alias=AliasChoices(*choices)` of names.
     #[must_use]
-    pub fn validation_alias(mut self, choices: &[&str]) -> Self {
-        self.validation_alias = choices.iter().map(|c| (*c).to_owned()).collect();
+    pub fn validation_alias(self, choices: &[&str]) -> Self {
+        self.validation_alias_form(ValidationAlias::Choices(
+            choices
+                .iter()
+                .map(|c| AliasChoice::Name((*c).to_owned()))
+                .collect(),
+        ))
+    }
+
+    /// `validation_alias="name"`, a str.
+    #[must_use]
+    pub fn validation_alias_name(self, name: &str) -> Self {
+        self.validation_alias_form(ValidationAlias::Name(name.to_owned()))
+    }
+
+    /// `validation_alias=` as written: a str, an `AliasPath` or `AliasChoices`.
+    #[must_use]
+    pub fn validation_alias_form(mut self, alias: ValidationAlias) -> Self {
+        self.validation_alias = alias.first_keys();
+        self.validation_alias_form = Some(alias);
         self
+    }
+
+    /// `FieldInfo.validation_alias`: the declared one, else `alias` as a str
+    /// (`Field(alias=...)` sets both).
+    #[must_use]
+    pub fn effective_validation_alias(&self) -> Option<ValidationAlias> {
+        self.validation_alias_form
+            .clone()
+            .or_else(|| self.alias.clone().map(ValidationAlias::Name))
     }
 
     /// `serialization_alias=`.
@@ -818,8 +989,12 @@ pub struct Config {
     pub frozen: bool,
     /// `validate_assignment`.
     pub validate_assignment: bool,
-    /// `populate_by_name` (`validate_by_name`).
+    /// `populate_by_name`: validation by name as well (see [`Config::validate_by`]).
     pub populate_by_name: bool,
+    /// `validate_by_alias`, `None` where not given.
+    pub validate_by_alias: Option<bool>,
+    /// `validate_by_name`, `None` where not given.
+    pub validate_by_name: Option<bool>,
     /// `validate_default`.
     pub validate_default: bool,
     /// `use_enum_values`.
@@ -861,6 +1036,22 @@ pub enum InfNan {
     Strings,
 }
 
+impl Config {
+    /// `(validate_by_alias, validate_by_name)` in effect (`_build_effective_config`): where
+    /// `validate_by_name` is not given, `populate_by_name=True` sets both, and
+    /// `validate_by_alias=False` turns validation by name on. `populate_by_name=False`
+    /// counts as not given.
+    #[must_use]
+    pub fn validate_by(&self) -> (bool, bool) {
+        let by_alias = self.validate_by_alias.unwrap_or(true);
+        match self.validate_by_name {
+            Some(by_name) => (by_alias, by_name),
+            None if self.populate_by_name => (true, true),
+            None => (by_alias, !by_alias),
+        }
+    }
+}
+
 impl std::default::Default for Config {
     fn default() -> Self {
         Self {
@@ -868,6 +1059,8 @@ impl std::default::Default for Config {
             frozen: false,
             validate_assignment: false,
             populate_by_name: false,
+            validate_by_alias: None,
+            validate_by_name: None,
             validate_default: false,
             use_enum_values: false,
             arbitrary_types_allowed: false,
@@ -1004,10 +1197,10 @@ pub struct ModelField {
     pub annotation: Type,
     /// `Field(...)`.
     pub field: Field,
-    /// The keys validation looks up, in order of priority.
-    pub lookup: Vec<String>,
-    /// Whether the lookup holds aliases (a missing error then names the first).
-    pub lookup_has_alias: bool,
+    /// The paths of the validation alias in order of priority (`by_alias` of
+    /// `LookupPathCollection`): validation looks them up, then the name, as the lookup type
+    /// of the call allows.
+    pub aliases: Vec<AliasPath>,
     /// The core schema of the value (without the default).
     pub schema: CoreSchema,
     /// Whether the default is validated.
@@ -1348,7 +1541,8 @@ impl ModelBuilder {
     /// On a declaration pydantic refuses at class creation, with the exception
     /// [`ModelBuilder::try_build`] returns: an invalid pattern or bound, a constraint the
     /// type takes neither natively nor in a validator, a discriminator on a type that is not
-    /// a union of tagged choices, a validator of an unknown field. Validation, assignment,
+    /// a union of tagged choices, a validator of an unknown field, `validate_by_alias` and
+    /// `validate_by_name` both false. Validation, assignment,
     /// construction, copies, repr and dumps of a built class do not panic.
     #[must_use]
     pub fn build(self) -> Arc<ModelClass> {
@@ -1362,10 +1556,18 @@ impl ModelBuilder {
     /// # Errors
     ///
     /// The exception of a declaration pydantic refuses: `PydanticUserError` for a validator
-    /// of an unknown field, `RuntimeError` for a constraint the type cannot take (pydantic's
+    /// of an unknown field or for `validate_by_alias` and `validate_by_name` both false,
+    /// `RuntimeError` for a constraint the type cannot take (pydantic's
     /// `apply_known_metadata`), `SchemaError` for an invalid pattern or bound, the errors of
     /// a discriminator.
     pub fn try_build(self) -> Result<Arc<ModelClass>, PyErrorValue> {
+        if self.config.validate_by() == (false, false) {
+            return Err(user_error(
+                "validate-by-alias-and-name-false",
+                "At least one of `validate_by_alias` or `validate_by_name` must be set to True."
+                    .into(),
+            ));
+        }
         for validator in &self.field_validators {
             for name in &validator.fields {
                 if !(name == "*" || self.fields.iter().any(|(n, _, _)| n == name)) {
@@ -1392,23 +1594,14 @@ impl ModelBuilder {
                         schema = wrap_validator(schema, &validator.func, &validator.name);
                     }
                 }
-                let mut lookup = Vec::new();
-                let aliases: Vec<String> = if field.validation_alias.is_empty() {
-                    field.alias.iter().cloned().collect()
-                } else {
-                    field.validation_alias.clone()
-                };
-                let lookup_has_alias = !aliases.is_empty();
-                lookup.extend(aliases);
-                if !lookup_has_alias || self.config.populate_by_name {
-                    lookup.push(name.clone());
-                }
                 Ok(ModelField {
                     name: name.clone(),
                     annotation: annotation.clone(),
                     field: field.clone(),
-                    lookup,
-                    lookup_has_alias,
+                    aliases: field
+                        .effective_validation_alias()
+                        .map(|alias| alias.paths())
+                        .unwrap_or_default(),
                     schema,
                     validate_default: field
                         .validate_default
@@ -3117,19 +3310,26 @@ impl Tagging<'_> {
 
     /// `_infer_discriminator_values_for_field`: the alias of the tag field, then its tags.
     fn field_tags(&mut self, field: &ModelField, source: &str) -> Result<Vec<Value>, PyErrorValue> {
-        let alias = match (field.field.validation_alias.as_slice(), &field.field.alias) {
-            ([one], _) => one.clone(),
-            ([], Some(alias)) => alias.clone(),
-            ([], None) => self.discriminator.to_owned(),
-            (choices, _) => {
-                let paths = choices
-                    .iter()
-                    .map(|name| format!("[{}]", Value::from(name.as_str()).repr()))
-                    .collect::<Vec<_>>()
-                    .join(", ");
+        // The core schema holds a str, or the lists of a path or of the paths of choices.
+        let alias = match field.field.effective_validation_alias() {
+            None => self.discriminator.to_owned(),
+            Some(ValidationAlias::Name(name)) => name,
+            Some(other) => {
+                let lists = match &other {
+                    ValidationAlias::Path(path) => path.list_repr(),
+                    _ => format!(
+                        "[{}]",
+                        other
+                            .paths()
+                            .iter()
+                            .map(AliasPath::list_repr)
+                            .collect::<Vec<_>>()
+                            .join(", ")
+                    ),
+                };
                 return Err(user_error(
                     "discriminator-alias-type",
-                    format!("Alias [{paths}] is not supported in a discriminated union"),
+                    format!("Alias {lists} is not supported in a discriminated union"),
                 ));
             }
         };

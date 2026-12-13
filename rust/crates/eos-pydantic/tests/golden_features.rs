@@ -12,8 +12,9 @@ use eos_pydantic::adapter::TypeAdapter;
 use eos_pydantic::ext::{PathObject, PathType, UuidType};
 use eos_pydantic::model;
 use eos_pydantic::schema::{
-    Config, ExtType, Extra, Field, FieldValidatorFn, InfNan, JsonSchemaMode, Meta, ModelBuilder,
-    ModelClass, ModelValidatorFn, Revalidate, SerMode, Type, TypeVar,
+    AliasChoice, AliasPath, Config, ExtType, Extra, Field, FieldValidatorFn, InfNan,
+    JsonSchemaMode, Meta, ModelBuilder, ModelClass, ModelValidatorFn, PathItem, Revalidate,
+    SerMode, Type, TypeVar, ValidationAlias,
 };
 use eos_pydantic::validate::{FnError, Handler, Info};
 use eos_pydantic::value::{
@@ -580,7 +581,7 @@ fn registry() -> &'static Registry {
                     "target",
                     Type::Int,
                     Field::default(0)
-                        .validation_alias(&["to"])
+                        .validation_alias_name("to")
                         .serialization_alias("destination"),
                 )
                 .field(
@@ -613,6 +614,117 @@ fn registry() -> &'static Registry {
                 ..Config::default()
             },
         );
+        let key = |name: &str| PathItem::Key(name.to_owned());
+        let alias_forms = |name: &str, config: Config| {
+            ModelBuilder::new(name)
+                .config(config)
+                .field("plain", Type::Int, Field::default(0).alias("p"))
+                .field(
+                    "named",
+                    Type::Int,
+                    Field::default(0).validation_alias_name("n"),
+                )
+                .field("one", Type::Int, Field::default(0).validation_alias(&["o"]))
+                .field(
+                    "path",
+                    Type::Int,
+                    Field::default(0).validation_alias_form(ValidationAlias::Path(AliasPath::new(
+                        "a",
+                        vec![PathItem::Index(1)],
+                    ))),
+                )
+                .field(
+                    "mixed",
+                    Type::Int,
+                    Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                        AliasChoice::Path(AliasPath::new("b", vec![key("c")])),
+                        AliasChoice::Name("m".into()),
+                        AliasChoice::Path(AliasPath::new("d", vec![PathItem::Index(-1), key("e")])),
+                    ])),
+                )
+                .field(
+                    "required",
+                    Type::Int,
+                    Field::required().validation_alias_form(ValidationAlias::Path(AliasPath::new(
+                        "r",
+                        vec![PathItem::Index(0)],
+                    ))),
+                )
+                .build()
+        };
+        let alias_forms_forbid = alias_forms(
+            "AliasForms",
+            Config {
+                extra: Extra::Forbid,
+                ..Config::default()
+            },
+        );
+        let alias_forms_allow = alias_forms(
+            "AliasFormsAllow",
+            Config {
+                extra: Extra::Allow,
+                ..Config::default()
+            },
+        );
+        let alias_forms_by_name = alias_forms(
+            "AliasFormsByName",
+            Config {
+                extra: Extra::Forbid,
+                populate_by_name: true,
+                ..Config::default()
+            },
+        );
+        let validate_by = |name: &str, config: Config| {
+            ModelBuilder::new(name)
+                .config(config)
+                .field("x", Type::Int, Field::required().alias("xa"))
+                .field(
+                    "y",
+                    Type::Int,
+                    Field::default(0).validation_alias_form(ValidationAlias::Choices(vec![
+                        AliasChoice::Name("y1".into()),
+                        AliasChoice::Path(AliasPath::new("yp", vec![PathItem::Index(0)])),
+                    ])),
+                )
+                .build()
+        };
+        let validate_by_name = validate_by(
+            "ValidateByName",
+            Config {
+                validate_by_name: Some(true),
+                validate_by_alias: Some(false),
+                ..Config::default()
+            },
+        );
+        let validate_by_both = validate_by(
+            "ValidateByBoth",
+            Config {
+                validate_by_name: Some(true),
+                ..Config::default()
+            },
+        );
+        let validate_alias_off = validate_by(
+            "ValidateAliasOff",
+            Config {
+                validate_by_alias: Some(false),
+                ..Config::default()
+            },
+        );
+        let populate_alias_off = validate_by(
+            "PopulateAliasOff",
+            Config {
+                populate_by_name: true,
+                validate_by_alias: Some(false),
+                ..Config::default()
+            },
+        );
+        let by_name_holder = ModelBuilder::new("ByNameHolder")
+            .field(
+                "inner",
+                Type::optional(Type::Model(validate_by_both.clone())),
+                Field::default(Value::None),
+            )
+            .build();
         let excluded = ModelBuilder::new("Excluded")
             .config(Config {
                 validate_assignment: true,
@@ -1936,6 +2048,14 @@ fn registry() -> &'static Registry {
             &serializer_returns_null,
             &serializer_returns_constants,
             &computed_info,
+            &alias_forms_forbid,
+            &alias_forms_allow,
+            &alias_forms_by_name,
+            &validate_by_name,
+            &validate_by_both,
+            &validate_alias_off,
+            &populate_alias_off,
+            &by_name_holder,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -2201,6 +2321,11 @@ fn declarations_match_the_field_descriptions() -> Result<(), Error> {
     }
     report.finish();
     Ok(())
+}
+
+#[test]
+fn alias_paths_and_lookup_by_alias_or_name() -> Result<(), Error> {
+    common::replay_validate("pydantic/features/aliases/validate", registry())
 }
 
 #[test]
@@ -2649,6 +2774,28 @@ fn repr_and_str() -> Result<(), Error> {
     clippy::too_many_lines,
     reason = "one declaration per entry of the target"
 )]
+/// `_tagged_alias(alias)` of the target: a union tagged on `kind`, whose field has `alias`.
+fn tagged_alias(alias: ValidationAlias) -> Result<(), PyErrorValue> {
+    let tag = |name: &str, value: &str| {
+        ModelBuilder::new(name)
+            .field(
+                "kind",
+                Type::Literal(vec![Value::from(value)]),
+                Field::required().validation_alias_form(alias.clone()),
+            )
+            .try_build()
+    };
+    let (a, b) = (tag("TagA", "a")?, tag("TagB", "b")?);
+    ModelBuilder::new("Declared")
+        .field(
+            "item",
+            Type::Union(vec![Type::Model(a), Type::Model(b)]),
+            Field::required().discriminator("kind"),
+        )
+        .try_build()
+        .map(|_| ())
+}
+
 fn declaration(name: &str) -> Result<(), PyErrorValue> {
     let same: eos_pydantic::validate::ValidatorFn = Arc::new(|value: &Value, _| Ok(value.clone()));
     let same_wrapped: eos_pydantic::validate::WrapFn =
@@ -2786,6 +2933,33 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
             gt_float(),
             Field::default(5),
         )),
+        "validate_by_alias and validate_by_name False" => model(
+            ModelBuilder::new("Declared")
+                .config(Config {
+                    validate_by_alias: Some(false),
+                    validate_by_name: Some(false),
+                    ..Config::default()
+                })
+                .field("x", Type::Int, Field::default(0)),
+        ),
+        "tagged by a str validation_alias" => tagged_alias(ValidationAlias::Name("k".into())),
+        "tagged by AliasChoices of one name" => {
+            tagged_alias(ValidationAlias::Choices(vec![AliasChoice::Name(
+                "k".into(),
+            )]))
+        }
+        "tagged by AliasChoices of two names" => tagged_alias(ValidationAlias::Choices(vec![
+            AliasChoice::Name("k".into()),
+            AliasChoice::Name("t".into()),
+        ])),
+        "tagged by an AliasPath" => tagged_alias(ValidationAlias::Path(AliasPath::new(
+            "k",
+            vec![PathItem::Index(0)],
+        ))),
+        "tagged by AliasChoices with an AliasPath" => tagged_alias(ValidationAlias::Choices(vec![
+            AliasChoice::Name("k".into()),
+            AliasChoice::Path(AliasPath::new("t", vec![PathItem::Index(1)])),
+        ])),
         other => panic!("no declaration {other}"),
     }
 }

@@ -24,6 +24,7 @@ import numpy as np
 
 from pydantic import (
     AfterValidator,
+    AliasPath,
     BaseModel,
     BeforeValidator,
     PlainValidator,
@@ -178,13 +179,19 @@ def _type_text(annotation: Any) -> str:
 
 def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
     """Return what ``model_fields`` states of one field, the default factory called and named."""
+    # The first key of each path of the validation alias.
     validation_alias = info.validation_alias
     if validation_alias is None:
         aliases: list[str] = []
     elif isinstance(validation_alias, str):
         aliases = [validation_alias]
+    elif isinstance(validation_alias, AliasPath):
+        aliases = [str(validation_alias.path[0])]
     else:
-        aliases = [str(choice) for choice in getattr(validation_alias, "choices")]
+        aliases = [
+            choice if isinstance(choice, str) else str(choice.path[0])
+            for choice in validation_alias.choices
+        ]
     factory = info.default_factory
     return {
         "name": name,
@@ -194,6 +201,7 @@ def _field_description(name: str, info: FieldInfo) -> dict[str, Any]:
         "factory_name": None if factory is None else factory.__qualname__,
         "alias": info.alias,
         "validation_alias": aliases,
+        "validation_alias_repr": repr(validation_alias),
         "serialization_alias": info.serialization_alias,
         "title": info.title,
         "description": info.description,
@@ -238,6 +246,8 @@ CONFIG_DEFAULTS: dict[str, Any] = {
     "frozen": False,
     "validate_assignment": False,
     "populate_by_name": False,
+    "validate_by_alias": True,
+    "validate_by_name": False,
     "use_enum_values": False,
     "arbitrary_types_allowed": False,
     "allow_inf_nan": True,

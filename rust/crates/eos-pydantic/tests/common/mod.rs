@@ -80,6 +80,7 @@ fn raised(error: &eos_pydantic::value::PyErrorValue) -> Raised {
         "AttributeError" => "AttributeError",
         "AssertionError" => "AssertionError",
         "OSError" => "OSError",
+        "PydanticUserError" => "PydanticUserError",
         _ => "Exception",
     };
     Raised {
@@ -430,11 +431,24 @@ pub fn replay_validate(name: &str, registry: &Registry) -> Result<(), Error> {
     for call in &Case::load(name)?.calls {
         let class = registry.model(str_arg(call, "model")?);
         let data = call.arg("data")?;
-        let (kind, extra) = match str_arg(call, "kind")?.split_once(" extra=") {
-            Some((kind, extra)) => (kind, Some(extra_of(extra))),
-            None => (str_arg(call, "kind")?, None),
-        };
-        let options = |strict: Option<bool>| ValidateOptions { strict, extra };
+        // The kind, then keywords of the call: `extra=forbid`, `by_alias=False`.
+        let mut words = str_arg(call, "kind")?.split(' ');
+        let kind = words.next().unwrap_or_default();
+        let mut keywords = ValidateOptions::default();
+        for word in words {
+            let flag = || match word.split_once('=').map(|(_, text)| text) {
+                Some("True") => true,
+                Some("False") => false,
+                other => panic!("not a bool: {other:?}"),
+            };
+            match word.split_once('=') {
+                Some(("extra", text)) => keywords.extra = Some(extra_of(text)),
+                Some(("by_alias", _)) => keywords.by_alias = Some(flag()),
+                Some(("by_name", _)) => keywords.by_name = Some(flag()),
+                _ => panic!("unknown keyword {word}"),
+            }
+        }
+        let options = |strict: Option<bool>| ValidateOptions { strict, ..keywords };
         let result = match kind {
             "python" => model::model_validate_with(class, &decode(data, registry), options(None)),
             "strict" => {
