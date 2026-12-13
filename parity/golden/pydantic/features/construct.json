@@ -459,6 +459,86 @@
     },
     "private": null
    }
+  },
+  {
+   "label": "NeedsField {'required': 4611686018427387904}",
+   "args": {
+    "model": "NeedsField",
+    "values": {
+     "required": 4611686018427387904
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "NeedsField(required=4611686018427387904, doubled=9223372036854775808)"
+    },
+    "fields_set": ["required"],
+    "value": [
+     "model",
+     "NeedsField",
+     {
+      "required": 4611686018427387904
+     },
+     ["required"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "required": 4611686018427387904,
+      "doubled": ["int", "9223372036854775808"]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": 4611686018427387904,
+      "doubled": ["int", "9223372036854775808"]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":4611686018427387904,\"doubled\":9223372036854775808}"
+    },
+    "private": null
+   }
+  },
+  {
+   "label": "NeedsField {'required': -9223372036854775808}",
+   "args": {
+    "model": "NeedsField",
+    "values": {
+     "required": -9223372036854775808
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "NeedsField(required=-9223372036854775808, doubled=-18446744073709551616)"
+    },
+    "fields_set": ["required"],
+    "value": [
+     "model",
+     "NeedsField",
+     {
+      "required": -9223372036854775808
+     },
+     ["required"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "required": -9223372036854775808,
+      "doubled": ["int", "-18446744073709551616"]
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": -9223372036854775808,
+      "doubled": ["int", "-18446744073709551616"]
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":-9223372036854775808,\"doubled\":-18446744073709551616}"
+    },
+    "private": null
+   }
   }
  ]
 }

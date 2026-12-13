@@ -2564,6 +2564,12 @@ def record() -> list[Case]:
     _calls(serialization, "Raising", [(repr(v), v) for v in raising_inputs])
     unprintable = {"x": NeedsField.model_construct()}  # type: ignore[call-arg]
     _calls(serialization, "IntField", [("x=NeedsField.model_construct()", unprintable)])
+    # ``1 / n`` rounded once: past 2**53, in the subnormals and down to zero (half of the
+    # smallest subnormal rounds to even). ``2**1074 * 20 // 51`` gives 2.55 smallest
+    # subnormals: 3 rounded once, 2 rounded first to quarters and then to even.
+    quotients = [2, 3, -7, 2**53 + 1, 3**640, 3**660, 2**1074, 2**1075, -(2**1080)]
+    quotients.append(2**1074 * 20 // 51)
+    _calls(serialization, "Raising", [(f"n={n}", {"n": n}) for n in quotients])
     cases.append(serialization)
     reprs = Case(
         "pydantic/features/repr_str",
@@ -3220,7 +3226,8 @@ def record() -> list[Case]:
                           ("Defaults", {"required": "x", "plain": 2}),
                           ("Defaults", {"required": True, "plain": False, "factory": [True, 2.5]}),
                           ("Aliases", {"from": 1, "to": 2, "pv_wh": 3}), ("ExtraAllow", {"a": 1, "q": 2}),
-                          ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}})):  # fmt: skip
+                          ("ExtraForbid", {"a": 1, "q": 2}), ("Outer", {"inner": {"a": 1}}),
+                          ("NeedsField", {"required": 2**62}), ("NeedsField", {"required": -(2**63)})):  # fmt: skip
         constructed.call(f"{model} {values!r}", model, encode(values))
     cases.append(constructed)
 

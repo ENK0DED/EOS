@@ -47,6 +47,39 @@ fn after(
     FieldValidatorFn::After(Arc::new(func))
 }
 
+/// `1 / n` of Python for an int `n`: the quotient rounded once to the nearest float, halves
+/// to even, subnormals and zero included; `ZeroDivisionError` for 0.
+fn inverse(n: &BigInt) -> Result<f64, PyErrorValue> {
+    use num_traits::{Signed, ToPrimitive, Zero};
+    if n.is_zero() {
+        return Err(PyErrorValue {
+            class: "ZeroDivisionError".into(),
+            message: "division by zero".into(),
+        });
+    }
+    let magnitude = n.abs();
+    // 1 / m lies in [2**-b, 2**(1 - b)) for b bits; the last place of the result is
+    // 2**-k, 53 bits below the leading one or the last place of the subnormals.
+    let bits = magnitude.bits();
+    let k = (bits + 52).min(1074);
+    let doubled = (BigInt::from(1) << (k + 1)) / &magnitude;
+    let exact = (&doubled * &magnitude) == (BigInt::from(1) << (k + 1));
+    let mut quotient = &doubled >> 1u8;
+    let odd = |value: &BigInt| value.bit(0);
+    if odd(&doubled) && (!exact || odd(&quotient)) {
+        quotient += 1;
+    }
+    // At most 2**53: exact as a float, and each step below is exact until the last.
+    let mut value = quotient.to_f64().expect("at most 2**53");
+    let mut scale = k;
+    while scale > 1000 {
+        value *= 2f64.powi(-1000);
+        scale -= 1000;
+    }
+    value *= 2f64.powi(-i32::try_from(scale).expect("at most 1000"));
+    Ok(if n.is_negative() { -value } else { value })
+}
+
 #[allow(
     clippy::too_many_lines,
     reason = "one declaration per model of the target"
@@ -630,12 +663,14 @@ fn registry() -> &'static Registry {
             .field("tag", Type::Str, Field::default(""))
             .try_computed_field("inverse", Type::Float, None, |model| {
                 match model.getattr("n")? {
-                    Value::Int(Int::Small(0)) => Err(PyErrorValue {
-                        class: "ZeroDivisionError".into(),
-                        message: "division by zero".into(),
+                    Value::Int(n) => inverse(&n.to_big()).map(Value::Float),
+                    other => Err(PyErrorValue {
+                        class: "TypeError".into(),
+                        message: format!(
+                            "unsupported operand type(s) for /: 'int' and '{}'",
+                            other.type_name()
+                        ),
                     }),
-                    Value::Int(Int::Small(1)) => Ok(Value::Float(1.0)),
-                    other => panic!("no inverse of {} in the cases", other.repr()),
                 }
             })
             .try_field_serializer(&["tag"], "check_tag", |_, tag| {
@@ -664,8 +699,14 @@ fn registry() -> &'static Registry {
             .field("required", Type::Int, Field::required())
             .try_computed_field("doubled", Type::Int, None, |model| {
                 match model.getattr("required")? {
-                    Value::Int(Int::Small(n)) => Ok(Value::from(n * 2)),
-                    other => panic!("no double of {} in the cases", other.repr()),
+                    Value::Int(n) => Ok(Value::Int(Int::from_big(n.to_big() * 2))),
+                    other => Err(PyErrorValue {
+                        class: "TypeError".into(),
+                        message: format!(
+                            "unsupported operand type(s) for *: '{}' and 'int'",
+                            other.type_name()
+                        ),
+                    }),
                 }
             })
             .build();
