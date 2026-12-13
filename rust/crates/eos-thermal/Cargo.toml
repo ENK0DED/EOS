@@ -13,6 +13,8 @@ workspace = true
 
 [dependencies]
 eos-core.workspace = true
+eos-heatpump.workspace = true
+eos-models.workspace = true
 eos-numeric.workspace = true
 eos-providersettings.workspace = true
 eos-pydantic.workspace = true

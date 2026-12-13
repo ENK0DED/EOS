@@ -7,11 +7,13 @@
 pub mod error;
 mod fields;
 pub mod number;
+pub mod planninginput;
 pub mod presence;
 pub mod presencehistory;
 pub mod pyjson;
 mod pyops;
 pub mod quality;
+mod solve;
 pub mod thermalabsences;
 pub mod thermalcomfort;
 pub mod thermaldiagnostics;

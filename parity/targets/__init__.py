@@ -680,5 +680,11 @@ TARGETS = {
             "parity.targets.presencehistory",
             "akkudoktoreos.prediction.presence: the presence forecast and its provider",
         ),
+        Target(
+            "thermalplanninginput",
+            "thermalplanninginput",
+            "parity.targets.thermalplanninginput",
+            "akkudoktoreos.thermal.planninginput: assemble the optimizer thermal device",
+        ),
     )
 }
