@@ -41,12 +41,15 @@ pub fn settings_base_with(name: &str, config: Config) -> ModelBuilder {
 /// of the operating system with the version and variant bits of a version 4 UUID.
 ///
 /// Python draws it for every instance: `BaseModel.__eq__` compares the private attributes,
-/// so two instances are never equal (two equal UUIDs have a chance of 2^-122), and
-/// `exclude_defaults` keeps a field whose `default_factory` builds a model.
+/// so two instances are unequal unless they drew the same UUID, a chance of 2^-122 for two
+/// given instances (122 random bits), and `exclude_defaults` keeps a field whose
+/// `default_factory` builds a model.
 ///
 /// `eos-pydantic` has no private attribute factory that can fail. Where Python's
 /// `os.urandom` raises `OSError`, the port takes a UUID of a per-process counter instead,
-/// which differs from every other UUID the process draws this way.
+/// in the low 8 bytes, of which the variant bits replace the top two: the counter UUIDs
+/// repeat with a period of 2^62 draws (the counters 0 and 2^62 give the same UUID), and one
+/// equals a random UUID with the same chance of 2^-122.
 #[must_use]
 pub fn instance_uuid() -> String {
     let mut bytes = [0u8; 16];
