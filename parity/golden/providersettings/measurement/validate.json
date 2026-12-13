@@ -2861,6 +2861,279 @@
    }
   },
   {
+   "label": "HouseholdSettings python reused key=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": [
+          "model",
+          "FeedInTariffAkkudoktorCommonSettings",
+          {},
+          [],
+          null
+         ],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key=FeedInTariffAkkudoktorCommonSettings(), branch='main', role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": {},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": {},
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":{},\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": [
+          "tuple",
+          [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ]
+         ],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key=(FeedInTariffAkkudoktorCommonSettings(),), branch='main', role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": [
+           "tuple",
+           [
+            "model",
+            "FeedInTariffAkkudoktorCommonSettings",
+            {},
+            [],
+            null
+           ]
+          ],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": [
+          "tuple",
+          {}
+         ],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": [
+          "list",
+          {}
+         ],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":[{}],\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused key=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": [
+          "tuple",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ],
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
+   }
+  },
+  {
    "label": "HouseholdSettings python reused branch=[]",
    "args": {
     "model": "HouseholdSettings",
@@ -3022,6 +3295,279 @@
       "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":17,\"role\":\"site\",\"polarity\":1}]}"
      }
     }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": [
+          "model",
+          "FeedInTariffAkkudoktorCommonSettings",
+          {},
+          [],
+          null
+         ],
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=FeedInTariffAkkudoktorCommonSettings(), role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": {},
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": {},
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":{},\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": [
+          "tuple",
+          [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ]
+         ],
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=(FeedInTariffAkkudoktorCommonSettings(),), role='site', polarity=1)])"
+     },
+     "fields_set": ["inputs", "topology"],
+     "value": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": [
+           "tuple",
+           [
+            "model",
+            "FeedInTariffAkkudoktorCommonSettings",
+            {},
+            [],
+            null
+           ]
+          ],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": [
+          "tuple",
+          {}
+         ],
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": [
+          "list",
+          {}
+         ],
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":[{}],\"role\":\"site\",\"polarity\":1}]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused branch=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": [
+          "tuple",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ],
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {
@@ -3246,6 +3792,239 @@
       "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": [
+          "model",
+          "FeedInTariffAkkudoktorCommonSettings",
+          {},
+          [],
+          null
+         ],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": [
+             "model",
+             "FeedInTariffAkkudoktorCommonSettings",
+             {},
+             [],
+             null
+            ],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...ettings(), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":{},\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": [
+          "tuple",
+          [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ]
+         ],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "HouseholdSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": [
+             "tuple",
+             [
+              "model",
+              "FeedInTariffAkkudoktorCommonSettings",
+              {},
+              [],
+              null
+             ]
+            ],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for HouseholdSettings\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...tings(),), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":[{}],\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused role=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": [
+          "tuple",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ],
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {
@@ -3498,6 +4277,140 @@
       "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"separate_ac\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": [
+       "model",
+       "FeedInTariffAkkudoktorCommonSettings",
+       {},
+       [],
+       null
+      ],
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "FeedInTariffAkkudoktorCommonSettings()"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": [
+       "tuple",
+       [
+        "model",
+        "FeedInTariffAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ]
+      ],
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "(FeedInTariffAkkudoktorCommonSettings(),)"
+   }
+  },
+  {
+   "label": "HouseholdSettings python reused topology=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": [
+     "model",
+     "HouseholdSettings",
+     {
+      "topology": [
+       "tuple",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ],
+      "inputs": [
+       "list",
+       [
+        "model",
+        "HouseholdInput",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        },
+        ["branch", "key", "role"],
+        null
+       ]
+      ]
+     },
+     ["inputs", "topology"],
+     null
+    ],
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {
@@ -10339,6 +11252,254 @@
    }
   },
   {
+   "label": "MeasurementCommonSettings python reused key=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: FeedInTariffAkkudoktorCommonSettings()",
+       "input": {
+        "household": [
+         "model",
+         "HouseholdSettings",
+         {
+          "topology": "direct",
+          "inputs": [
+           "list",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": [
+              "model",
+              "FeedInTariffAkkudoktorCommonSettings",
+              {},
+              [],
+              null
+             ],
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ]
+         },
+         ["inputs", "topology"],
+         null
+        ],
+        "load_emr_keys": ["list", "site"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: FeedInTariffAkkudoktorCommonSettings()"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: FeedInTariffAkkudoktorCommonSettings() [type=value_error, input_value={'household': HouseholdSe...oad_emr_keys': ['site']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: FeedInTariffAkkudoktorCommonSettings()\",\"input\":{\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":{},\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"load_emr_keys\":[\"site\"]},\"ctx\":{\"error\":\"Unknown household measurement key: FeedInTariffAkkudoktorCommonSettings()\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": [
+           "tuple",
+           [
+            "model",
+            "FeedInTariffAkkudoktorCommonSettings",
+            {},
+            [],
+            null
+           ]
+          ],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: (FeedInTariffAkkudoktorCommonSettings(),)",
+       "input": {
+        "household": [
+         "model",
+         "HouseholdSettings",
+         {
+          "topology": "direct",
+          "inputs": [
+           "list",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": [
+              "tuple",
+              [
+               "model",
+               "FeedInTariffAkkudoktorCommonSettings",
+               {},
+               [],
+               null
+              ]
+             ],
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ]
+         },
+         ["inputs", "topology"],
+         null
+        ],
+        "load_emr_keys": ["list", "site"]
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: (FeedInTariffAkkudoktorCommonSettings(),)"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: (FeedInTariffAkkudoktorCommonSettings(),) [type=value_error, input_value={'household': HouseholdSe...oad_emr_keys': ['site']}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: (FeedInTariffAkkudoktorCommonSettings(),)\",\"input\":{\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":[{}],\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"load_emr_keys\":[\"site\"]},\"ctx\":{\"error\":\"Unknown household measurement key: (FeedInTariffAkkudoktorCommonSettings(),)\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused key=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": [
+           "tuple",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": "site",
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ],
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
+   }
+  },
+  {
    "label": "MeasurementCommonSettings python reused branch=[]",
    "args": {
     "model": "MeasurementCommonSettings",
@@ -10547,6 +11708,364 @@
       "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":17,\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":[\"site\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"site\"]}"
      }
     }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={}, household=HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=FeedInTariffAkkudoktorCommonSettings(), role='site', polarity=1)]), energy_context_seconds=86400, load_emr_keys=['site'], grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['site'])"
+     },
+     "fields_set": ["household", "load_emr_keys"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": [
+             "model",
+             "FeedInTariffAkkudoktorCommonSettings",
+             {},
+             [],
+             null
+            ],
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["household", "load_emr_keys"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": {},
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": {},
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":{},\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":[\"site\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"site\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": [
+           "tuple",
+           [
+            "model",
+            "FeedInTariffAkkudoktorCommonSettings",
+            {},
+            [],
+            null
+           ]
+          ],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={}, household=HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch=(FeedInTariffAkkudoktorCommonSettings(),), role='site', polarity=1)]), energy_context_seconds=86400, load_emr_keys=['site'], grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['site'])"
+     },
+     "fields_set": ["household", "load_emr_keys"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": [
+             "tuple",
+             [
+              "model",
+              "FeedInTariffAkkudoktorCommonSettings",
+              {},
+              [],
+              null
+             ]
+            ],
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["household", "load_emr_keys"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": [
+           "tuple",
+           {}
+          ],
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": [
+           "list",
+           {}
+          ],
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "site"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "site"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":[{}],\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":[\"site\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"site\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused branch=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": [
+           "tuple",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": "site",
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ],
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {
@@ -10783,6 +12302,248 @@
       "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"ev\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": [
+           "model",
+           "FeedInTariffAkkudoktorCommonSettings",
+           {},
+           [],
+           null
+          ],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": [
+             "model",
+             "FeedInTariffAkkudoktorCommonSettings",
+             {},
+             [],
+             null
+            ],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...ettings(), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":{},\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": [
+           "tuple",
+           [
+            "model",
+            "FeedInTariffAkkudoktorCommonSettings",
+            {},
+            [],
+            null
+           ]
+          ],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple", "household"],
+       "msg": "Value error, Inputs do not match the selected AC topology.",
+       "input": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": [
+             "tuple",
+             [
+              "model",
+              "FeedInTariffAkkudoktorCommonSettings",
+              {},
+              [],
+              null
+             ]
+            ],
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Inputs do not match the selected AC topology."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nhousehold\n  Value error, Inputs do not match the selected AC topology. [type=value_error, input_value=HouseholdSettings(topolog...tings(),), polarity=1)]), input_type=HouseholdSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":[{}],\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused role=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": [
+           "tuple",
+           [
+            "model",
+            "HouseholdInput",
+            {
+             "key": "site",
+             "branch": "main",
+             "role": "site",
+             "polarity": 1
+            },
+            ["branch", "key", "role"],
+            null
+           ]
+          ],
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {
@@ -11053,6 +12814,149 @@
       "ok": "[{\"type\":\"value_error\",\"loc\":[\"household\"],\"msg\":\"Value error, Inputs do not match the selected AC topology.\",\"input\":{\"topology\":\"separate_ac\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"ctx\":{\"error\":\"Inputs do not match the selected AC topology.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
      }
     }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=FeedInTariffAkkudoktorCommonSettings()",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": [
+        "model",
+        "FeedInTariffAkkudoktorCommonSettings",
+        {},
+        [],
+        null
+       ],
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "FeedInTariffAkkudoktorCommonSettings()"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=(FeedInTariffAkkudoktorCommonSettings(),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": [
+        "tuple",
+        [
+         "model",
+         "FeedInTariffAkkudoktorCommonSettings",
+         {},
+         [],
+         null
+        ]
+       ],
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "KeyError",
+    "message": "(FeedInTariffAkkudoktorCommonSettings(),)"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings python reused topology=(HouseholdInput(key='site', branch='main', role='site', polarity=1),)",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "household": [
+      "model",
+      "HouseholdSettings",
+      {
+       "topology": [
+        "tuple",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ],
+       "inputs": [
+        "list",
+        [
+         "model",
+         "HouseholdInput",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         },
+         ["branch", "key", "role"],
+         null
+        ]
+       ]
+      },
+      ["inputs", "topology"],
+      null
+     ],
+     "load_emr_keys": ["list", "site"]
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "TypeError",
+    "message": "unhashable type: 'HouseholdInput'"
    }
   },
   {

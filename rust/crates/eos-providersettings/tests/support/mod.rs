@@ -488,9 +488,40 @@ fn str_arg<'a>(call: &'a Call, name: &str) -> Result<&'a str, Error> {
 /// `model_validate` (kind `python`, of the decoded value) or `model_validate_json`.
 fn validated(class: &Arc<ModelClass>, data: &Golden, kind: &str) -> Result<Value, ModelError> {
     match kind {
-        "python" => model::model_validate(class, &decode(data, registry()), None),
+        "python" => model::model_validate(class, &with_private(decode(data, registry())), None),
         "json" => model::model_validate_json(class, data.as_str().expect("JSON text"), None),
         other => panic!("unknown kind {other}"),
+    }
+}
+
+/// `value` with the private attributes of each model instance in it that has none: the
+/// golden form leaves `__pydantic_private__` out (`omit_private`), and the hash of an EOS
+/// model is that of its `_uuid` (any `_uuid` serves: the reference draws it at random).
+fn with_private(value: Value) -> Value {
+    match value {
+        Value::Model(mut instance) => {
+            if instance.private.is_none()
+                && let Ok(Value::Model(fresh)) = model::model_construct(&instance.class, vec![])
+            {
+                instance.private = fresh.private;
+            }
+            instance.dict = instance
+                .dict
+                .into_iter()
+                .map(|(name, item)| (name, with_private(item)))
+                .collect();
+            Value::Model(instance)
+        }
+        Value::List(items) => Value::List(items.into_iter().map(with_private).collect()),
+        Value::Tuple(items) => Value::Tuple(items.into_iter().map(with_private).collect()),
+        Value::Dict(dict) => {
+            let mut filled = Dict::new();
+            for (key, item) in dict.iter() {
+                filled.insert(key.clone(), with_private(item.clone()));
+            }
+            Value::Dict(filled)
+        }
+        other => other,
     }
 }
 

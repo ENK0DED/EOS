@@ -1239,13 +1239,23 @@ _SITE = {"key": "site", "branch": "main", "role": "site"}
 # Values assigned to a field of a valid household instance before it is validated again:
 # both models are plain ``BaseModel``s without ``validate_assignment``, so the validators of
 # ``model_validate(instance)`` see them as they are (unhashable, of another type, missing).
+# An EOS model has the hash of its ``_uuid`` (``PydanticBaseModel.__hash__``), also in a
+# tuple; the plain household models have none.
+_EOS_MODELS: list[Any] = [
+    FeedInTariffAkkudoktorCommonSettings(),
+    (FeedInTariffAkkudoktorCommonSettings(),),
+    (HouseholdInput.model_validate(_SITE),),
+]
 _REUSED_ITEM_VALUES: list[tuple[str, list[Any]]] = [
-    ("key", [[], {}, 17, None, 1.5]),
-    ("branch", [[], {}, 17]),
-    ("role", [[], {}, 17, "ev"]),
+    ("key", [[], {}, 17, None, 1.5, *_EOS_MODELS]),
+    ("branch", [[], {}, 17, *_EOS_MODELS]),
+    ("role", [[], {}, 17, "ev", *_EOS_MODELS]),
 ]
 _REUSED_HOUSEHOLD_VALUES: list[tuple[str, list[Any]]] = [
-    ("topology", ["other", [], {}, 17, EnergyChartsBiddingZones.DE_LU, "separate_ac"]),
+    (
+        "topology",
+        ["other", [], {}, 17, EnergyChartsBiddingZones.DE_LU, "separate_ac", *_EOS_MODELS],
+    ),
     ("inputs", [None, [{}], [3], "x", {"a": 1}, (), 5]),
 ]
 

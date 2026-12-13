@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use eos_coremodel::pydantic::{is_base_model, model_hash};
 use eos_coremodel::pyhash::tuple_hash;
 use eos_pydantic::schema::{
     Config, Extra, Field, ModelBuilder, ModelClass, ModelValidatorFn, Type,
@@ -139,8 +140,8 @@ pub(crate) fn py_getattr<'a>(value: &'a Value, name: &str) -> Result<&'a Value, 
     }
 }
 
-/// `hash(value)` of Python: `Some` hash where the port computes it, `None` where it does
-/// not (an extension object without [`eos_pydantic::value::ExtObject::py_hash`], a frozen
+/// `hash(value)` of Python: `Some` hash where the port computes it (an EOS model by its
+/// `_uuid`), `None` where it does not (an extension object without [`eos_pydantic::value::ExtObject::py_hash`], a frozen
 /// plain model, a tuple that holds one).
 ///
 /// Tuples and the fields of frozen models are walked with a stack of frames on the heap,
@@ -195,6 +196,13 @@ pub(crate) fn py_hash_of(value: &Value) -> Result<Option<i64>, FnError> {
             }),
             Value::List(_) | Value::Dict(_) | Value::Set(_) => {
                 return Err(unhashable(&item.type_name()));
+            }
+            // `PydanticBaseModel.__hash__` (`core/pydantic.py`): `hash(self._uuid)`, also in
+            // a tuple; the plain household models keep `BaseModel`'s `__hash__ = None`.
+            Value::Model(model) if is_base_model(&model.class) => {
+                frame.lanes.push(Some(
+                    model_hash(item).map_err(|error| py_error(error.class, error.message))?,
+                ));
             }
             Value::Model(model) if !model.class.config.frozen => {
                 return Err(unhashable(&model.class.name));
