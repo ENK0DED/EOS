@@ -14,6 +14,9 @@ use crate::timestamp::Timestamp;
 /// `DATABASE_METADATA_KEY`.
 pub const DATABASE_METADATA_KEY: &[u8] = b"__metadata__";
 
+/// Maximum bytes read for one stored record or metadata dict by a sequence.
+pub const MAX_RECORD_BYTES: usize = 1 << 20;
+
 /// A bound of `iterate_records` and `count_records`.
 ///
 /// The mixin passes bytes, and in `_extend_boundaries` the sentinel strings
@@ -235,6 +238,21 @@ pub trait DatabaseBackend {
         namespace: Option<&str>,
         reverse: bool,
     ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>>;
+
+    /// One page of time-series records in key order, keyed by 16-byte UTC timestamps.
+    ///
+    /// # Errors
+    /// The backend error or a record larger than [`MAX_RECORD_BYTES`].
+    fn record_page(
+        &mut self,
+        _start: Option<&KeyBound>,
+        _end: Option<&KeyBound>,
+        _namespace: &str,
+        _reverse: bool,
+        _limit: usize,
+    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+        Err(DbError::unsupported("paged reads on this backend"))
+    }
 
     /// `count_records(start_key, end_key, namespace=...)`.
     ///

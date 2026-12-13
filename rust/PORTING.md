@@ -10942,14 +10942,38 @@ Household balances reintegrate over shared support. Measurements have no
 compaction tiers. The file fallback includes both computed key lists. See
 `data/{import,container,measurement,battery}` for the other replays.
 
+### Persistent records
+
+`store::DatabaseStore::configured` takes the resolved data folder and the validated
+database section. Share it on one thread and pass `store(namespace)?` to each
+sequence. SQLite and LMDB use the existing eos-database paths, transactions,
+compression and pickle formats. Null and NoDB keep persistence off. A namespace
+has one metadata dict with a cutoff per compaction tier. An ambiguous date uses
+the datetime pickle form that preserves the fold. Open and decode failures
+propagate to the caller. Migration of arbitrary Python files is outside scope.
+
+`Measurement::with_settings` and `reconfigure` take the measurement section, device
+keys and `SequenceSettings`. Reconfiguration keeps dirty records and warnings.
+For a different folder or provider, `replace_store` saves the previous store and
+marks retained records for the next save. Scheduling belongs to the caller.
+
+The on-disk tests in `eos-data/tests/storage.rs` cover restart, DST, quality,
+retention, compaction, retries and the admin statistics. Point and range reads
+fetch only the requested window. Initial unbounded queries use the configured
+window. Explicit `load()` reads the full namespace in pages. A read is limited
+to 250,000 records and a 256 MiB conversion budget. Each record is limited to
+1 MiB before and after compression, 32 nesting levels and 4,096 fields per dict.
+Interleaved writes use an indexed tail until an ordered read. For spans over
+seven days, interval means weight runs of identical one-second samples by count,
+which can change the last bits of the sum.
+
 Outside the parity bar: Python singletons, asyncio locks, tracebacks, log output,
 set iteration order, unused DataSequence.to_dataframe and arbitrary pandas dtypes
 are omitted. Warning topics are available to callers. The container sorts key
-sets. RecordStore loads the namespace on first access pending eos-database
-(SQLite, LMDB and pickle). Nonempty datetime columns other than date_time and
+sets. Nonempty datetime columns other than date_time and
 mixed timestamp text shapes are unsupported. To bound expansion the port limits
-series and meter grids to two million slots, interval means to 100 million
-seconds, import frames and household inputs to two million cells, output frames
+series and meter grids to two million slots, import frames and household inputs
+to two million cells, output frames
 and multi-meter grids to ten million cells and regular input files to 128 MiB.
 
 ## The configuration (`eos-config`)

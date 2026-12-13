@@ -244,7 +244,11 @@ impl DatabaseBackend for SqliteDatabase {
         let rows = conn.transaction(|conn| {
             conn.execute(CREATE_METADATA, &[])?;
             conn.execute(
-                "SELECT value FROM metadata WHERE namespace=?",
+                &format!(
+                    "SELECT CASE WHEN value IS NULL OR (typeof(value) = 'blob' AND length(value) <= {})
+                     THEN value ELSE -1 END FROM metadata WHERE namespace=?",
+                    crate::backend::MAX_RECORD_BYTES
+                ),
                 &[Param::Text(&ns)],
             )
         })?;
@@ -308,6 +312,31 @@ impl DatabaseBackend for SqliteDatabase {
         let sql = format!("SELECT key, value FROM records WHERE {where_sql} ORDER BY key {order}");
         let rows = conn.execute(&sql, &params)?;
         rows.into_iter()
+            .map(|mut row| Ok((blob(column(&mut row, 0))?, blob(column(&mut row, 1))?)))
+            .collect()
+    }
+
+    fn record_page(
+        &mut self,
+        start: Option<&KeyBound>,
+        end: Option<&KeyBound>,
+        namespace: &str,
+        reverse: bool,
+        limit: usize,
+    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+        let conn = self.connection(|| DbError::runtime(NO_CONNECTION))?;
+        let (where_sql, params) = Self::bounds(namespace, start, end);
+        let order = if reverse { "DESC" } else { "ASC" };
+        // SQLite can inspect blob lengths without reading the whole blob. Reject
+        // oversized columns before the driver copies them into the result.
+        let max = crate::backend::MAX_RECORD_BYTES;
+        let sql = format!(
+            "SELECT CASE WHEN typeof(key) = 'blob' AND length(key) <= 16 THEN key END,
+                    CASE WHEN typeof(value) = 'blob' AND length(value) <= {max} THEN value END
+             FROM records WHERE {where_sql} ORDER BY key {order} LIMIT {limit}"
+        );
+        conn.execute(&sql, &params)?
+            .into_iter()
             .map(|mut row| Ok((blob(column(&mut row, 0))?, blob(column(&mut row, 1))?)))
             .collect()
     }

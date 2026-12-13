@@ -351,7 +351,14 @@ impl DatabaseBackend for LmdbDatabase {
         let dbi = self.ensure_dbi(namespace)?;
         let env = self.env(|| DbError::runtime(WRONG_TPE))?;
         let txn = env.begin(false)?;
-        txn.get(DATABASE_METADATA_KEY, dbi)
+        let mut cursor = txn.cursor(dbi)?;
+        if !cursor.set_range(DATABASE_METADATA_KEY)? || cursor.key() != DATABASE_METADATA_KEY {
+            return Ok(None);
+        }
+        if cursor.value().len() > crate::backend::MAX_RECORD_BYTES {
+            return Err(DbError::value("Stored metadata exceeds the size limit"));
+        }
+        Ok(Some(cursor.value().to_vec()))
     }
 
     fn save_records(
@@ -395,66 +402,18 @@ impl DatabaseBackend for LmdbDatabase {
         namespace: Option<&str>,
         reverse: bool,
     ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
-        self.env(|| DbError::runtime(WRONG_TYPE))?;
-        let dbi = self.ensure_dbi(namespace)?;
-        let env = self.env(|| DbError::runtime(WRONG_TYPE))?;
-        let txn = env.begin(false)?;
-        let mut cursor = txn.cursor(dbi)?;
-        let mut results = Vec::new();
-        if reverse {
-            let positioned = match end_key {
-                Some(end) => {
-                    if set_range(&mut cursor, end)? {
-                        cursor.prev()?
-                    } else {
-                        cursor.last()?
-                    }
-                }
-                None => cursor.last()?,
-            };
-            if !positioned {
-                return Ok(Vec::new());
-            }
-            loop {
-                let key = cursor.key();
-                if key != DATABASE_METADATA_KEY {
-                    let inside = match start_key {
-                        None => true,
-                        Some(start) => key_ge(key, start)?,
-                    };
-                    if !inside {
-                        break;
-                    }
-                    results.push((key.to_vec(), cursor.value().to_vec()));
-                }
-                if !cursor.prev()? {
-                    break;
-                }
-            }
-        } else {
-            let positioned = match start_key {
-                Some(start) => set_range(&mut cursor, start)?,
-                None => cursor.first()?,
-            };
-            if !positioned {
-                return Ok(Vec::new());
-            }
-            loop {
-                let key = cursor.key();
-                if let Some(end) = end_key
-                    && key_ge(key, end)?
-                {
-                    break;
-                }
-                if key != DATABASE_METADATA_KEY {
-                    results.push((key.to_vec(), cursor.value().to_vec()));
-                }
-                if !cursor.next()? {
-                    break;
-                }
-            }
-        }
-        Ok(results)
+        self.read_records(start_key, end_key, namespace, reverse, None)
+    }
+
+    fn record_page(
+        &mut self,
+        start: Option<&KeyBound>,
+        end: Option<&KeyBound>,
+        namespace: &str,
+        reverse: bool,
+        limit: usize,
+    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+        self.read_records(start, end, Some(namespace), reverse, Some(limit))
     }
 
     fn count_records(
@@ -543,5 +502,68 @@ impl DatabaseBackend for LmdbDatabase {
             ("last_txnid".to_owned(), Stat::Int(info.last_txnid)),
             ("namespace".to_owned(), shown.map_or(Stat::None, Stat::Str)),
         ])
+    }
+}
+
+impl LmdbDatabase {
+    fn read_records(
+        &mut self,
+        start_key: Option<&KeyBound>,
+        end_key: Option<&KeyBound>,
+        namespace: Option<&str>,
+        reverse: bool,
+        limit: Option<usize>,
+    ) -> DbResult<Vec<(Vec<u8>, Vec<u8>)>> {
+        if limit == Some(0) {
+            return Ok(Vec::new());
+        }
+        self.env(|| DbError::runtime(WRONG_TYPE))?;
+        let dbi = self.ensure_dbi(namespace)?;
+        let env = self.env(|| DbError::runtime(WRONG_TYPE))?;
+        let txn = env.begin(false)?;
+        let mut cursor = txn.cursor(dbi)?;
+        let mut results = Vec::new();
+        let mut positioned = if reverse {
+            match end_key {
+                Some(end) if set_range(&mut cursor, end)? => cursor.prev()?,
+                _ => cursor.last()?,
+            }
+        } else {
+            match start_key {
+                Some(start) => set_range(&mut cursor, start)?,
+                None => cursor.first()?,
+            }
+        };
+        while positioned {
+            let key = cursor.key();
+            if !reverse
+                && let Some(end) = end_key
+                && key_ge(key, end)?
+            {
+                break;
+            }
+            if key != DATABASE_METADATA_KEY {
+                if reverse
+                    && let Some(start) = start_key
+                    && !key_ge(key, start)?
+                {
+                    break;
+                }
+                let value = cursor.value();
+                if limit.is_some() && value.len() > crate::backend::MAX_RECORD_BYTES {
+                    return Err(DbError::value("Stored record exceeds the size limit"));
+                }
+                results.push((key.to_vec(), value.to_vec()));
+                if Some(results.len()) == limit {
+                    break;
+                }
+            }
+            positioned = if reverse {
+                cursor.prev()?
+            } else {
+                cursor.next()?
+            };
+        }
+        Ok(results)
     }
 }

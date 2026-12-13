@@ -320,7 +320,7 @@ fn read_gzip_header(data: &[u8], mut position: usize) -> DbResult<Option<usize>>
 
 /// `zlib.decompressobj(wbits=-15).decompress(data)`: the output, whether the stream
 /// ended (`eof`) and where the unused data starts.
-fn raw_inflate(data: &[u8]) -> DbResult<(Vec<u8>, bool, usize)> {
+fn raw_inflate(data: &[u8], limit: usize) -> DbResult<(Vec<u8>, bool, usize)> {
     let mut stream = new_stream();
     // SAFETY: as in `zlib_compress`.
     let code = unsafe {
@@ -366,6 +366,9 @@ fn raw_inflate(data: &[u8]) -> DbResult<(Vec<u8>, bool, usize)> {
                 let written = room - stream.avail_out as usize;
                 out.set_len(out.len() + written);
             }
+            if out.len() > limit {
+                break;
+            }
             if !matches!(code, z::Z_OK | z::Z_BUF_ERROR | z::Z_STREAM_END) {
                 break;
             }
@@ -375,11 +378,17 @@ fn raw_inflate(data: &[u8]) -> DbResult<(Vec<u8>, bool, usize)> {
         }
         consumed += chunk - stream.avail_in as usize;
         let left = data.len() - consumed;
-        if !matches!(code, z::Z_OK | z::Z_BUF_ERROR) || left == 0 || stream.avail_in != 0 {
+        if out.len() > limit
+            || !matches!(code, z::Z_OK | z::Z_BUF_ERROR)
+            || left == 0
+            || stream.avail_in != 0
+        {
             break;
         }
     }
-    let result = if code == z::Z_STREAM_END {
+    let result = if out.len() > limit {
+        Err(DbError::value("Decompressed record exceeds the size limit"))
+    } else if code == z::Z_STREAM_END {
         Ok((out, true, consumed))
     } else if code == z::Z_OK || code == z::Z_BUF_ERROR {
         Ok((out, false, consumed))
@@ -409,6 +418,14 @@ fn crc32(data: &[u8]) -> u32 {
 /// check fails, `EOFError` for a member that ends early and `zlib.error` for a deflate
 /// stream zlib refuses.
 pub fn gzip_decompress(data: &[u8]) -> DbResult<Vec<u8>> {
+    gzip_decompress_limited(data, usize::MAX)
+}
+
+/// Decompress a stored record with a budget shared across all gzip members.
+///
+/// # Errors
+/// As `gzip_decompress`, plus `ValueError` if the output exceeds `limit` bytes.
+pub fn gzip_decompress_limited(data: &[u8], limit: usize) -> DbResult<Vec<u8>> {
     let mut members: Vec<u8> = Vec::new();
     // Every next member starts in the unused data of the one before: a suffix of `data`.
     let mut position = 0;
@@ -417,7 +434,7 @@ pub fn gzip_decompress(data: &[u8]) -> DbResult<Vec<u8>> {
         let Some(start) = read_gzip_header(rest, 0)? else {
             return Ok(members);
         };
-        let (decompressed, eof, used) = raw_inflate(&rest[start..])?;
+        let (decompressed, eof, used) = raw_inflate(&rest[start..], limit - members.len())?;
         let unused = &rest[start + used..];
         if !eof || unused.len() < 8 {
             return Err(ended());

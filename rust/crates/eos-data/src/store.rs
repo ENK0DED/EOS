@@ -1,22 +1,18 @@
 //! The storage a sequence keeps its records in (`DatabaseRecordProtocolMixin` of
 //! `core/databaseabc.py` over the backend `Database`).
 //!
-//! WAITING (eos-database): the database backends (LMDB, SQLite) and the pickled record
-//! form are ported elsewhere. A [`DataSequence`](crate::sequence::DataSequence) only needs
-//! this small trait; [`MemoryStore`] implements it for tests and for callers without a
-//! database. Records cross the trait as their `model_dump()` (a dict [`Value`]) keyed by
+//! Records cross the trait as their `model_dump()` (a dict [`Value`]) keyed by
 //! [`DbTimestamp`], metadata as text per key.
 
 use std::collections::{BTreeMap, HashMap};
 
 use eos_pydantic::value::Value;
 
+pub use crate::database::DatabaseStore;
 use crate::error::Result;
 use crate::timestamp::{Bound, DbTimestamp};
 
 /// The records of one namespace in a store.
-// WAITING (eos-database): `Database.iterate_records/save_records/delete_records/
-// count_records/get_key_range/get_metadata/set_metadata` of `core/database.py`.
 pub trait RecordStore {
     /// The records with `start <= timestamp < end`, in timestamp order.
     ///
@@ -29,6 +25,44 @@ pub trait RecordStore {
         start: Bound,
         end: Bound,
     ) -> Result<Vec<(DbTimestamp, Value)>>;
+
+    /// First (or last in reverse) timestamp in a half-open range.
+    ///
+    /// # Errors
+    /// An error of the backend.
+    fn edge(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+    ) -> Result<Option<DbTimestamp>> {
+        let rows = self.load_range(namespace, start, end)?;
+        Ok(if reverse { rows.last() } else { rows.first() }.map(|(ts, _)| *ts))
+    }
+
+    /// The backend's folder for the admin statistics.
+    fn storage_path(&self) -> String {
+        String::new()
+    }
+
+    /// Whether new records are compressed.
+    fn compression(&self) -> bool {
+        false
+    }
+
+    /// The database section of a configured backend.
+    fn config(&self) -> Option<eos_database::backend::DatabaseConfig> {
+        None
+    }
+
+    /// Additional fields of the backend's statistics, in insertion order.
+    ///
+    /// # Errors
+    /// An error of the backend.
+    fn backend_stats(&mut self, _namespace: &str) -> Result<Vec<(String, Value)>> {
+        Ok(Vec::new())
+    }
 
     /// Writes (inserts or replaces) the records; returns how many it wrote.
     ///
@@ -93,6 +127,27 @@ impl MemoryStore {
 }
 
 impl RecordStore for MemoryStore {
+    fn edge(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        reverse: bool,
+    ) -> Result<Option<DbTimestamp>> {
+        let Some(rows) = self.records.get(namespace) else {
+            return Ok(None);
+        };
+        let mut keys = rows
+            .keys()
+            .copied()
+            .filter(|ts| Self::in_range(*ts, start, end));
+        Ok(if reverse {
+            keys.next_back()
+        } else {
+            keys.next()
+        })
+    }
+
     fn load_range(
         &mut self,
         namespace: &str,

@@ -14,7 +14,9 @@ use crate::timestamp::floor_div;
 /// The most output bins the port computes. A
 /// longer result is refused with `NotSupported` (pandas would allocate it).
 pub const MAX_BINS: i64 = 2_000_000;
-const MAX_EXPANSION_SECONDS: i64 = 100_000_000;
+// Preserve numpy's reduction order on short queries. For longer histories,
+// sum runs of equal one-second values without expanding them into a vector.
+const EXACT_SECONDS: i64 = 7 * 86_400;
 
 const US_PER_SECOND: i64 = 1_000_000;
 
@@ -63,11 +65,16 @@ struct KahanMean {
 
 impl KahanMean {
     fn add(&mut self, value: f64) {
-        if value.is_nan() {
+        self.add_run(value, 1);
+    }
+
+    #[allow(clippy::cast_precision_loss)]
+    fn add_run(&mut self, value: f64, seconds: u64) {
+        if value.is_nan() || seconds == 0 {
             return;
         }
-        self.count += 1;
-        let y = value - self.compensation;
+        self.count += seconds;
+        let y = value * seconds as f64 - self.compensation;
         let t = self.sum + y;
         self.compensation = t - self.sum - y;
         if self.compensation.is_nan() {
@@ -268,13 +275,52 @@ impl Expansion<'_> {
     }
 }
 
+// Each source instant takes effect at the first whole second at or after it.
+// Split a run only on a source change or an output bin boundary. This also handles
+// a missing reading that stops forward fill, and fractional origins before 1970.
+fn run_means(
+    index: &[i64],
+    floats: &[f64],
+    first: i64,
+    last: i64,
+    labels: &[i64],
+    freq: i64,
+) -> Vec<f64> {
+    let mut source = Expansion {
+        index,
+        floats,
+        pos: 0,
+        current: f64::NAN,
+    };
+    let mut label = i128::from(first);
+    let step = i128::from(US_PER_SECOND);
+    let stop = i128::from(last) + step;
+    let mut out = Vec::with_capacity(labels.len());
+    for &bin in labels {
+        let end = stop.min(i128::from(bin) + i128::from(freq));
+        let mut sum = KahanMean::default();
+        while label < end {
+            let value = source.value_at(label as i64);
+            let change = source
+                .index
+                .get(source.pos)
+                .map_or(end, |&t| i128::from(t).min(end));
+            let count = (change - label + step - 1) / step;
+            sum.add_run(value, count as u64);
+            label += count * step;
+        }
+        out.push(sum.mean());
+    }
+    out
+}
+
 /// `series.resample("1s").ffill().resample(freq, origin=origin).mean()`: the mean over
 /// the seconds of each bin, each second holding the last value at or before it. The
 /// seconds are produced one bin at a time.
 ///
 /// # Errors
 ///
-/// `NotSupported` beyond 100 million seconds or [`MAX_BINS`] output bins.
+/// `NotSupported` for a span outside i64 microseconds or beyond [`MAX_BINS`] output bins.
 pub fn interval_mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> Result<Resampled> {
     if index.len() != values.len() {
         return Err(DataError::value("Series index and value lengths differ"));
@@ -286,17 +332,25 @@ pub fn interval_mean(index: &[i64], values: &Column, freq: i64, origin: i64) -> 
         });
     };
     // The labels of `resample("1s")` (origin "start_day" is a whole second).
-    let first_second = floor_div(lo, US_PER_SECOND) * US_PER_SECOND;
-    let last_second = floor_div(hi, US_PER_SECOND) * US_PER_SECOND;
-    let seconds = (last_second - first_second) / US_PER_SECOND + 1;
-    if seconds > MAX_EXPANSION_SECONDS {
-        return Err(DataError::not_supported(format!(
-            "an interval mean over {seconds} seconds (the port expands at most {MAX_EXPANSION_SECONDS})"
-        )));
-    }
+    let whole_second = |t| {
+        floor_div(t, US_PER_SECOND)
+            .checked_mul(US_PER_SECOND)
+            .ok_or_else(|| DataError::not_supported("interval mean timestamp overflow"))
+    };
+    let first_second = whole_second(lo)?;
+    let last_second = whole_second(hi)?;
     let (start, bins) = bin_edges(first_second, last_second, freq, origin)?;
+    let seconds = (last_second - first_second) / US_PER_SECOND + 1;
     let n = usize::try_from(bins).unwrap_or(0);
     let floats = values.as_floats();
+    if seconds > EXACT_SECONDS {
+        let labels = labels(start, bins, freq);
+        let means = run_means(index, &floats, first_second, last_second, &labels, freq);
+        return Ok(Resampled {
+            index: labels,
+            values: Column::Float(means),
+        });
+    }
     let expansion = |f: &mut dyn FnMut(usize, f64)| {
         let mut e = Expansion {
             index,
@@ -491,6 +545,37 @@ mod tests {
             panic!("a float column");
         };
         assert_eq!(out, vec![1.0, 2.0, 3.0, 4.0, 4.0]);
+    }
+
+    #[test]
+    fn run_means_match_whole_second_sampling() -> Result<()> {
+        let times = [-2_750_000, -1_000_000, 250_000, 4_000_000, 9_750_000];
+        let values = Column::Float(vec![1.0, 3.0, f64::NAN, 9.0, 12.0]);
+        for freq in [500_000, 2_500_000, 4_000_000] {
+            let exact = interval_mean(&times, &values, freq, 125_000)?;
+            let runs = run_means(
+                &times,
+                &values.as_floats(),
+                -3_000_000,
+                9_000_000,
+                &exact.index,
+                freq,
+            );
+            for (a, b) in runs.into_iter().zip(exact.values.as_floats()) {
+                assert!(a == b || a.is_nan() && b.is_nan());
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn long_interval_mean_uses_run_lengths_and_refuses_overflow() -> Result<()> {
+        let span = 200_000_000 * US_PER_SECOND;
+        let values = Column::Float(vec![2.0, 6.0, 9.0]);
+        let result = interval_mean(&[0, span / 4, span], &values, span, 0)?;
+        assert_eq!(result.values.as_floats(), vec![5.0, 9.0]);
+        assert!(interval_mean(&[i64::MIN, 0, i64::MAX], &values, span, 0).is_err());
+        Ok(())
     }
 
     #[test]

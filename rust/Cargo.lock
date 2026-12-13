@@ -256,6 +256,7 @@ version = "0.0.0"
 dependencies = [
  "eos-core",
  "eos-coremodel",
+ "eos-database",
  "eos-devsettings",
  "eos-measurement",
  "eos-numeric",

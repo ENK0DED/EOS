@@ -12,7 +12,7 @@ mod writer;
 
 use std::fmt;
 
-pub use reader::loads;
+pub use reader::{MAX_RECORD_FIELDS, loads, loads_record};
 pub use value::{
     DateTimeForm, DateTimeObj, DeltaObj, Dict, DtypeObj, EnumObj, Global, List, MethodObj, PyInt,
     PyStr, Tuple, Value, ZoneObj,

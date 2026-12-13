@@ -1,21 +1,20 @@
 //! `core/dataabc.py`: `DataSequence`, records ordered by date-time, with the record index
 //! of `DatabaseRecordProtocolMixin` (`core/databaseabc.py`).
 //!
-//! Records are kept sorted by their [`DbTimestamp`] (whole UTC seconds); there is at most
+//! Records are read in order of their [`DbTimestamp`] (whole UTC seconds); there is at most
 //! one record per second, a record inserted into an occupied second is merged into the
 //! one there. Python's `async` methods are plain methods here; the locks of the reference
 //! serialize calls, which `&mut self` does.
 //!
 //! The configuration the reference reads is [`SequenceSettings`]; the clock and the local
 //! zone are those of the `eos-time` context. Without a [`RecordStore`] the sequence is the
-//! reference with its database closed (memory only). With a store, all records are loaded
-//! at the first access (the reference loads lazily by windows; the results are the same,
-//! see `rust/PORTING.md`).
+//! reference with its database closed (memory only). A store supplies missing windows
+//! on demand. An explicit load reads the whole namespace.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use eos_coremodel::pyjson::{self, DumpsOptions, JsonDefault};
-use eos_pydantic::value::{Dict, Int, Value};
+use eos_pydantic::value::{Dict, Value};
 use eos_pydantic_time::objects::from_datetime;
 use eos_time::datetime::DateTime;
 use eos_time::datetimeutil::{Formatted, Input, to_duration};
@@ -145,7 +144,10 @@ pub struct DataSequence {
     dirty: BTreeSet<DbTimestamp>,
     new: BTreeSet<DbTimestamp>,
     store: Option<Box<dyn RecordStore>>,
-    loaded: bool,
+    // Most recent complete database window, including confirmed empty space.
+    loaded: Option<(Bound, Bound)>,
+    // Out-of-order writes append to an indexed tail. Merge it before ordered reads.
+    pending: BTreeMap<DbTimestamp, usize>,
     metadata: Vec<(String, String)>,
     /// The configuration the sequence reads.
     pub settings: SequenceSettings,
@@ -196,7 +198,8 @@ impl DataSequence {
             dirty: BTreeSet::new(),
             new: BTreeSet::new(),
             store: None,
-            loaded: true,
+            loaded: None,
+            pending: BTreeMap::new(),
             metadata: Vec::new(),
             settings: SequenceSettings::default(),
             compact_tiers: default_compact_tiers().unwrap_or_default(),
@@ -206,10 +209,47 @@ impl DataSequence {
     /// The sequence over a store (`db_enabled`); the records load at the first access.
     #[must_use]
     pub fn with_store(mut self, store: Box<dyn RecordStore>) -> Self {
-        self.metadata.clear();
-        self.store = Some(store);
-        self.loaded = false;
+        self.attach_store(Some(store));
         self
+    }
+
+    fn attach_store(&mut self, store: Option<Box<dyn RecordStore>>) {
+        if let Some(config) = store.as_ref().and_then(|s| s.config()) {
+            self.settings.keep_duration_h = config.keep_duration_h;
+            self.settings.autosave_interval_sec = config.autosave_interval_sec;
+        }
+        self.metadata.clear();
+        self.loaded = None;
+        self.store = store;
+    }
+
+    /// Save to the previous backend and switch stores without discarding in-memory data.
+    /// The next save copies the retained records into the new backend.
+    ///
+    /// # Errors
+    /// If saving fails, the current store stays attached.
+    pub fn replace_store(&mut self, mut store: Option<Box<dyn RecordStore>>) -> Result<()> {
+        self.db_save_records()?;
+        let mut new = BTreeSet::new();
+        if let Some(target) = store.as_mut() {
+            let empty = target.count_records(&self.namespace, Bound::Start, Bound::End)? == 0;
+            for &ts in &self.timestamps {
+                if empty
+                    || target.count_records(
+                        &self.namespace,
+                        Bound::At(ts),
+                        Bound::At(ts.after()),
+                    )? == 0
+                {
+                    new.insert(ts);
+                }
+            }
+        }
+        self.attach_store(store);
+        self.deleted.clear();
+        self.new = new;
+        self.dirty.extend(self.timestamps.iter().copied());
+        Ok(())
     }
 
     /// `db_enabled`.
@@ -273,24 +313,121 @@ impl DataSequence {
     // ---------------------------------------------------------------- store
 
     fn ensure_loaded(&mut self) -> Result<()> {
-        if self.loaded {
+        self.ensure_range(Bound::Start, Bound::End)
+    }
+
+    fn ensure_window(
+        &mut self,
+        start: Option<DbTimestamp>,
+        end: Option<DbTimestamp>,
+    ) -> Result<()> {
+        if start.is_none() && end.is_none() && self.fetch_initial(None)? {
+            self.order_records();
+            return Ok(());
+        }
+        self.ensure_range(
+            start.map_or(Bound::Start, Bound::At),
+            end.map_or(Bound::End, Bound::At),
+        )
+    }
+
+    fn ensure_range(&mut self, start: Bound, end: Bound) -> Result<()> {
+        self.fetch(start, end)?;
+        self.order_records();
+        Ok(())
+    }
+
+    fn fetch(&mut self, start: Bound, end: Bound) -> Result<()> {
+        if start >= end || self.loaded.is_some_and(|(lo, hi)| lo <= start && end <= hi) {
             return Ok(());
         }
         let Some(store) = self.store.as_mut() else {
             return Ok(());
         };
-        let rows = store.load_range(&self.namespace, Bound::Start, Bound::End)?;
+        let rows = store.load_range(&self.namespace, start, end)?;
+        let mut additions = Vec::new();
         for (ts, dump) in rows {
-            if self.deleted.contains(&ts) || self.timestamps.binary_search(&ts).is_ok() {
+            if self.deleted.contains(&ts) || self.position(ts).is_some() {
                 continue;
             }
             let record = self.class.validate(&dump)?;
-            let pos = self.timestamps.partition_point(|t| *t < ts);
-            self.timestamps.insert(pos, ts);
-            self.records.insert(pos, record);
+            if DbTimestamp::from_datetime(&self.require_date_time(&record)?)? != ts {
+                return Err(DataError::value(
+                    "Stored timestamp does not match record date_time",
+                ));
+            }
+            additions.push((ts, record));
         }
-        self.loaded = true;
+        for (ts, record) in additions {
+            self.append(ts, record);
+        }
+        self.loaded = Some(match self.loaded {
+            Some((lo, hi)) if lo <= end && start <= hi => (lo.min(start), hi.max(end)),
+            _ => (start, end),
+        });
         Ok(())
+    }
+
+    fn fetch_initial(&mut self, center: Option<DbTimestamp>) -> Result<bool> {
+        if self.loaded.is_some() {
+            return Ok(false);
+        }
+        let Some(hours) = self
+            .store
+            .as_ref()
+            .and_then(|s| s.config())
+            .and_then(|c| c.initial_load_window_h)
+        else {
+            return Ok(false);
+        };
+        let target = match center {
+            Some(ts) => ts,
+            None => DbTimestamp::from_datetime(&now()?)?,
+        };
+        let half = hours
+            .checked_mul(1800)
+            .ok_or_else(|| DataError::value("Initial load window is too large"))?;
+        let lo = DbTimestamp(target.0.saturating_sub(half));
+        let hi = DbTimestamp(target.0.saturating_add(half));
+        lo.to_datetime()?;
+        hi.to_datetime()?;
+        self.fetch(Bound::At(lo), Bound::At(hi))?;
+        if lo == hi {
+            self.loaded = Some((Bound::At(lo), Bound::At(hi)));
+        }
+        Ok(true)
+    }
+
+    fn fetch_point(&mut self, ts: DbTimestamp) -> Result<()> {
+        if self.position(ts).is_none() && !self.deleted.contains(&ts) {
+            self.fetch(Bound::At(ts), Bound::At(ts.after()))?;
+        }
+        Ok(())
+    }
+
+    fn append(&mut self, ts: DbTimestamp, record: DataRecord) {
+        if !self.pending.is_empty() || self.timestamps.last().is_some_and(|last| *last > ts) {
+            self.pending.insert(ts, self.timestamps.len());
+        }
+        self.timestamps.push(ts);
+        self.records.push(record);
+    }
+
+    fn order_records(&mut self) {
+        if self.pending.is_empty() {
+            return;
+        }
+        self.pending.clear();
+        let mut rows: Vec<_> = self
+            .timestamps
+            .drain(..)
+            .zip(self.records.drain(..))
+            .collect();
+        rows.sort_unstable_by_key(|(ts, _)| *ts);
+        for (ts, record) in rows {
+            self.timestamps.push(ts);
+            self.records.push(record);
+        }
     }
 
     // ---------------------------------------------------------------- validation
@@ -357,7 +494,11 @@ impl DataSequence {
     // ---------------------------------------------------------------- index
 
     fn position(&self, ts: DbTimestamp) -> Option<usize> {
-        self.timestamps.binary_search(&ts).ok()
+        self.pending.get(&ts).copied().or_else(|| {
+            self.timestamps[..self.timestamps.len() - self.pending.len()]
+                .binary_search(&ts)
+                .ok()
+        })
     }
 
     /// Half-open database window for measurement queries.
@@ -366,7 +507,7 @@ impl DataSequence {
         start: DbTimestamp,
         end: DbTimestamp,
     ) -> Result<&[DataRecord]> {
-        self.ensure_loaded()?;
+        self.ensure_range(Bound::At(start), Bound::At(end))?;
         Ok(&self.records[self.range_positions(Some(start), Some(end))])
     }
 
@@ -390,19 +531,32 @@ impl DataSequence {
         window: &TimeWindow,
         filter: &dyn Fn(&RecordClass, &DataRecord) -> bool,
     ) -> Result<Option<usize>> {
-        self.ensure_loaded()?;
-        let accepted = |pos: usize| {
-            self.records
-                .get(pos)
-                .is_some_and(|r| filter(&self.class, r))
-        };
-        let exact = self.position(target);
         let (search_start, search_end, half) = match window {
-            TimeWindow::Exact => return Ok(exact.filter(|p| accepted(*p))),
-            TimeWindow::Unbound => (Bound::Start, Bound::End, None),
+            TimeWindow::Exact => {
+                self.fetch_point(target)?;
+                return Ok(self
+                    .position(target)
+                    .filter(|p| filter(&self.class, &self.records[*p])));
+            }
+            TimeWindow::Unbound => {
+                self.fetch_initial(Some(target))?;
+                self.fetch_point(target)?;
+                // Unbounded callers have no record filter, so only two neighbours
+                // can be candidates, even when the initial window was empty.
+                if self.position(target).is_none() {
+                    let before = self.db_previous_timestamp(target)?;
+                    let after = self.db_next_timestamp(target)?;
+                    for ts in [before, after].into_iter().flatten() {
+                        self.fetch_point(ts)?;
+                    }
+                }
+                self.order_records();
+                (Bound::Start, Bound::End, None)
+            }
             TimeWindow::Width(width) => {
                 let width = normalize_duration(width)?;
                 let (s, e) = search_window(target, &width)?;
+                self.ensure_range(Bound::At(s), Bound::At(e.after()))?;
                 (
                     Bound::At(s),
                     Bound::At(e),
@@ -410,6 +564,12 @@ impl DataSequence {
                 )
             }
         };
+        let accepted = |pos: usize| {
+            self.records
+                .get(pos)
+                .is_some_and(|r| filter(&self.class, r))
+        };
+        let exact = self.position(target);
         if let Some(p) = exact.filter(|p| accepted(*p)) {
             return Ok(Some(p));
         }
@@ -459,20 +619,20 @@ impl DataSequence {
     fn insert_new(&mut self, record: DataRecord, mark_dirty: bool) -> Result<()> {
         let dt = self.require_date_time(&record)?;
         let ts = DbTimestamp::from_datetime(&dt)?;
-        self.ensure_loaded()?;
+        self.fetch_point(ts)?;
         if self.position(ts).is_some() {
             return Err(DataError::value(format!(
                 "Duplicate timestamp {} -> {ts}",
                 dt.str()?
             )));
         }
-        self.deleted.remove(&ts);
-        let pos = self.timestamps.partition_point(|t| *t < ts);
-        self.timestamps.insert(pos, ts);
-        self.records.insert(pos, record);
+        let restored = self.deleted.remove(&ts);
+        self.append(ts, record);
         if mark_dirty {
             self.dirty.insert(ts);
-            self.new.insert(ts);
+            if !restored {
+                self.new.insert(ts);
+            }
         }
         Ok(())
     }
@@ -491,11 +651,18 @@ impl DataSequence {
     ///
     /// An error of the store.
     pub fn db_timestamp_range(&mut self) -> Result<(Option<DbTimestamp>, Option<DbTimestamp>)> {
-        self.ensure_loaded()?;
-        Ok((
-            self.timestamps.first().copied(),
-            self.timestamps.last().copied(),
-        ))
+        self.order_records();
+        let mut min = self.timestamps.first().copied();
+        let mut max = self.timestamps.last().copied();
+        if let Some(store) = self.store.as_mut() {
+            if let Some(ts) = store.edge(&self.namespace, Bound::Start, Bound::End, false)? {
+                min = Some(min.map_or(ts, |m| m.min(ts)));
+            }
+            if let Some(ts) = store.edge(&self.namespace, Bound::Start, Bound::End, true)? {
+                max = Some(max.map_or(ts, |m| m.max(ts)));
+            }
+        }
+        Ok((min, max))
     }
 
     fn in_config_zone(&self, ts: DbTimestamp) -> Result<DateTime> {
@@ -536,11 +703,13 @@ impl DataSequence {
     ///
     /// An error of the store.
     pub fn db_previous_timestamp(&mut self, ts: DbTimestamp) -> Result<Option<DbTimestamp>> {
-        self.ensure_loaded()?;
+        self.order_records();
         let idx = self.timestamps.partition_point(|t| *t < ts);
-        Ok(idx
+        let memory = idx
             .checked_sub(1)
-            .and_then(|i| self.timestamps.get(i).copied()))
+            .and_then(|i| self.timestamps.get(i).copied());
+        let start = memory.map_or(Bound::Start, |t| Bound::At(t.after()));
+        Ok(self.stored_edge(start, Bound::At(ts), true)?.or(memory))
     }
 
     /// `db_next_timestamp(ts)`: the smallest timestamp after `ts`.
@@ -549,9 +718,38 @@ impl DataSequence {
     ///
     /// An error of the store.
     pub fn db_next_timestamp(&mut self, ts: DbTimestamp) -> Result<Option<DbTimestamp>> {
-        self.ensure_loaded()?;
+        self.order_records();
         let idx = self.timestamps.partition_point(|t| *t <= ts);
-        Ok(self.timestamps.get(idx).copied())
+        let memory = self.timestamps.get(idx).copied();
+        let end = memory.map_or(Bound::End, Bound::At);
+        Ok(self
+            .stored_edge(Bound::At(ts.after()), end, false)?
+            .or(memory))
+    }
+
+    fn stored_edge(
+        &mut self,
+        mut start: Bound,
+        mut end: Bound,
+        reverse: bool,
+    ) -> Result<Option<DbTimestamp>> {
+        let Some(store) = self.store.as_mut() else {
+            return Ok(None);
+        };
+        while start < end {
+            let Some(ts) = store.edge(&self.namespace, start, end, reverse)? else {
+                break;
+            };
+            if !self.deleted.contains(&ts) {
+                return Ok(Some(ts));
+            }
+            if reverse {
+                end = Bound::At(ts);
+            } else {
+                start = Bound::At(ts.after());
+            }
+        }
+        Ok(None)
     }
 
     // ---------------------------------------------------------------- lookup
@@ -797,7 +995,7 @@ impl DataSequence {
     ) -> Result<Vec<(String, Value)>> {
         self.validate_key(key)?;
         let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_loaded()?;
+        self.ensure_window(s, e)?;
         let mut out = Vec::new();
         for pos in self.range_positions(s, e) {
             let Some(record) = self.records.get(pos) else {
@@ -857,7 +1055,7 @@ impl DataSequence {
     ) -> Result<(Vec<DateTime>, Vec<Value>)> {
         self.validate_key(key)?;
         let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_loaded()?;
+        self.ensure_window(s, e)?;
         let mut dates = Vec::new();
         let mut values = Vec::new();
         for pos in self.range_positions(s, e) {
@@ -1071,26 +1269,20 @@ impl DataSequence {
     // ---------------------------------------------------------------- deletion
 
     fn delete_range(&mut self, start: Bound, end: Bound) -> Result<usize> {
-        self.ensure_loaded()?;
-        let mut removed = Vec::new();
-        let mut kept_ts = Vec::with_capacity(self.timestamps.len());
-        let mut kept = Vec::with_capacity(self.records.len());
-        for (ts, record) in self.timestamps.drain(..).zip(self.records.drain(..)) {
-            if Bound::At(ts) >= start && Bound::At(ts) < end {
-                removed.push(ts);
-            } else {
-                kept_ts.push(ts);
-                kept.push(record);
-            }
+        self.ensure_range(start, end)?;
+        let lo = self.timestamps.partition_point(|ts| Bound::At(*ts) < start);
+        let hi = self
+            .timestamps
+            .partition_point(|ts| Bound::At(*ts) < end)
+            .max(lo);
+        self.records.drain(lo..hi);
+        for ts in self.timestamps.drain(lo..hi) {
+            // Keep a pending insert in the logical count until its matching
+            // deletion is flushed. A re-insert cancels the tombstone.
+            self.deleted.insert(ts);
+            self.dirty.remove(&ts);
         }
-        self.timestamps = kept_ts;
-        self.records = kept;
-        for ts in &removed {
-            self.deleted.insert(*ts);
-            self.dirty.remove(ts);
-            self.new.remove(ts);
-        }
-        Ok(removed.len())
+        Ok(hi - lo)
     }
 
     /// `delete_by_datetime(start, end)`: deletes the records in `[start, end)`; returns how
@@ -1124,7 +1316,7 @@ impl DataSequence {
     ) -> Result<()> {
         self.validate_key_writable(key)?;
         let (s, e) = (Self::bound_ts(start)?, Self::bound_ts(end)?);
-        self.ensure_loaded()?;
+        self.ensure_window(s, e)?;
         let is_field = self.class.model.fields.iter().any(|f| f.name == key);
         let class = self.class.clone();
         for pos in self.range_positions(s, e) {
@@ -1222,7 +1414,6 @@ impl DataSequence {
         if self.store.is_none() {
             return Ok(0);
         }
-        self.ensure_loaded()?;
         let mut rows = Vec::new();
         for ts in &self.dirty {
             if let Some(pos) = self.position(*ts)
@@ -1246,11 +1437,12 @@ impl DataSequence {
             store.save_records(&self.namespace, rows)?;
         }
         self.dirty.clear();
-        self.new.clear();
+        self.new.retain(|ts| self.deleted.contains(ts));
         if !deleted.is_empty() {
             store.delete_records(&self.namespace, &deleted)?;
         }
         self.deleted.clear();
+        self.new.clear();
         Ok(saved + deleted.len())
     }
 
@@ -1273,7 +1465,7 @@ impl DataSequence {
             return Ok(false);
         }
         let before = self.records.len();
-        self.loaded = false;
+        self.loaded = None;
         self.ensure_loaded()?;
         Ok(self.records.len() > before)
     }
@@ -1332,7 +1524,12 @@ impl DataSequence {
     ///
     /// An error of the store.
     pub fn db_count_records(&mut self) -> Result<usize> {
-        self.ensure_loaded()?;
+        if let Some(store) = self.store.as_mut()
+            && self.loaded != Some((Bound::Start, Bound::End))
+        {
+            let stored = store.count_records(&self.namespace, Bound::Start, Bound::End)?;
+            return Ok((stored + self.new.len()).saturating_sub(self.deleted.len()));
+        }
         Ok(self.records.len())
     }
 
@@ -1348,21 +1545,20 @@ impl DataSequence {
                 Value::Bool(false),
             )])));
         };
-        let backend = store.backend_name().to_owned();
         let total = store.count_records(&self.namespace, Bound::Start, Bound::End)?;
-        let memory = self.records.len();
-        let (min, max) = self.db_timestamp_range()?;
-        let opt_int = |v: Option<i64>| v.map_or(Value::None, |i| Value::Int(Int::Small(i)));
+        let opt_int = |v: Option<i64>| v.map_or(Value::None, Value::from);
         let text = |ts: Option<DbTimestamp>| {
             Value::Str(ts.map_or_else(|| "None".to_owned(), |t| t.to_string()))
         };
-        Ok(Value::Dict(Dict::from_str_pairs(vec![
-            ("enabled".to_owned(), Value::Bool(true)),
-            ("backend".to_owned(), Value::Str(backend)),
+        let mut stats = Dict::from_str_pairs(vec![
+            ("enabled".to_owned(), true.into()),
+            ("backend".to_owned(), store.backend_name().into()),
+            ("path".to_owned(), store.storage_path().into()),
             (
                 "memory_records".to_owned(),
-                Value::Int(Int::Small(i64::try_from(memory).unwrap_or(i64::MAX))),
+                i64::try_from(self.records.len()).unwrap_or(i64::MAX).into(),
             ),
+            ("compression_enabled".to_owned(), store.compression().into()),
             (
                 "keep_duration_h".to_owned(),
                 opt_int(self.settings.keep_duration_h),
@@ -1373,16 +1569,21 @@ impl DataSequence {
             ),
             (
                 "total_records".to_owned(),
-                Value::Int(Int::Small(i64::try_from(total).unwrap_or(i64::MAX))),
+                i64::try_from(total).unwrap_or(i64::MAX).into(),
             ),
-            (
-                "timestamp_range".to_owned(),
-                Value::Dict(Dict::from_str_pairs(vec![
-                    ("min".to_owned(), text(min)),
-                    ("max".to_owned(), text(max)),
-                ])),
-            ),
-        ])))
+        ]);
+        for (key, value) in store.backend_stats(&self.namespace)? {
+            stats.insert(key.into(), value);
+        }
+        let (min, max) = self.db_timestamp_range()?;
+        stats.insert(
+            "timestamp_range".into(),
+            Value::Dict(Dict::from_str_pairs(vec![
+                ("min".to_owned(), text(min)),
+                ("max".to_owned(), text(max)),
+            ])),
+        );
+        Ok(Value::Dict(stats))
     }
 
     fn compact_state(&self, interval_sec: i64) -> Option<DbTimestamp> {
@@ -1463,6 +1664,7 @@ impl DataSequence {
         }
         let window_start = DbTimestamp(floor_div(raw_start.0, interval_sec) * interval_sec);
         let window_end = new_cutoff;
+        self.ensure_range(Bound::At(window_start), Bound::At(window_end))?;
         let existing = match self.store.as_mut() {
             Some(store) => store.count_records(
                 &self.namespace,
@@ -1502,7 +1704,7 @@ impl DataSequence {
                 return Ok(0);
             }
             in_window.sort_by_key(|(us, _)| *us);
-            let mut buckets: Vec<(i64, Vec<(String, Value)>)> = Vec::new();
+            let mut buckets: BTreeMap<i64, Vec<(String, Value)>> = BTreeMap::new();
             let writable = self.record_keys_writable();
             for (_, pos) in &in_window {
                 let Some(record) = self.records.get(*pos) else {
@@ -1511,13 +1713,7 @@ impl DataSequence {
                 let dt = self.require_date_time(record)?;
                 let epoch = crate::timestamp::int_of_seconds(dt.timestamp()?)?;
                 let snapped = floor_div(epoch, interval_sec) * interval_sec;
-                let idx = match buckets.iter().position(|(e, _)| *e == snapped) {
-                    Some(i) => i,
-                    None => {
-                        buckets.push((snapped, Vec::new()));
-                        buckets.len() - 1
-                    }
-                };
+                let bucket = buckets.entry(snapped).or_default();
                 for key in &writable {
                     if key == DATE_TIME {
                         continue;
@@ -1525,23 +1721,8 @@ impl DataSequence {
                     let Ok(value) = self.class.get(record, key) else {
                         continue;
                     };
-                    if let Some((_, bucket)) = buckets.get_mut(idx) {
-                        let present = bucket.iter().position(|(k, _)| k == key);
-                        match present {
-                            Some(i) => {
-                                if let Some(slot) = bucket.get_mut(i)
-                                    && matches!(slot.1, Value::None)
-                                    && !matches!(value, Value::None)
-                                {
-                                    slot.1 = value;
-                                }
-                            }
-                            None => {
-                                if !matches!(value, Value::None) {
-                                    bucket.push((key.clone(), value));
-                                }
-                            }
-                        }
+                    if !matches!(value, Value::None) && !bucket.iter().any(|(k, _)| k == key) {
+                        bucket.push((key.clone(), value));
                     }
                 }
             }
@@ -1628,7 +1809,7 @@ impl DataSequence {
 }
 
 /// A `DatabaseTimestamp` text back to the timestamp.
-fn parse_db_timestamp(text: &str) -> Option<DbTimestamp> {
+pub(crate) fn parse_db_timestamp(text: &str) -> Option<DbTimestamp> {
     let b = text.as_bytes();
     if b.len() != 16 || b.get(8) != Some(&b'T') || b.get(15) != Some(&b'Z') {
         return None;

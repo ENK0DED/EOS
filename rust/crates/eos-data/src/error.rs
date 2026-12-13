@@ -187,6 +187,17 @@ impl eos_numeric::PyException for DataError {
             "PendulumException",
             "UnicodeDecodeError",
             "OSError",
+            "DatabaseError",
+            "IntegrityError",
+            "OperationalError",
+            "InterfaceError",
+            "InternalError",
+            "ProgrammingError",
+            "DataError",
+            "MemoryError",
+            "EOFError",
+            "UnpicklingError",
+            "BadGzipFile",
             "PermissionError",
             "FileNotFoundError",
             "IsADirectoryError",
@@ -199,5 +210,17 @@ impl eos_numeric::PyException for DataError {
             .copied()
             .find(|name| *name == self.class)
             .unwrap_or("Exception")
+    }
+}
+
+impl From<eos_database::error::DbError> for DataError {
+    fn from(error: eos_database::error::DbError) -> Self {
+        Self::new(error.class_name, error.message)
+    }
+}
+
+impl From<eos_database::pickle::PickleError> for DataError {
+    fn from(error: eos_database::pickle::PickleError) -> Self {
+        eos_database::error::DbError::from(error).into()
     }
 }

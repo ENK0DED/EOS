@@ -169,3 +169,12 @@ fn mkdir_creates_its_most_folders_and_refuses_more() {
         let _ = std::fs::remove_dir_all(&root);
     });
 }
+
+#[test]
+fn record_limit_applies_to_the_sum_of_gzip_members() {
+    use eos_database::compression::gzip_decompress_limited;
+    let member = gzip_compress(b"1234", 9, 1.0).unwrap();
+    let data = member.repeat(2);
+    assert_eq!(gzip_decompress_limited(&data, 8).unwrap(), b"12341234");
+    assert!(gzip_decompress_limited(&data, 7).is_err());
+}

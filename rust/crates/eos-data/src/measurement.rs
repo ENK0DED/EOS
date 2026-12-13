@@ -5,7 +5,7 @@ use crate::quality::{
     sample_quality,
 };
 use crate::record::{DataRecord, RecordClass};
-use crate::sequence::DataSequence;
+use crate::sequence::{DataSequence, SequenceSettings};
 use crate::settings::{Settings, field};
 use crate::timestamp::{DbTimestamp, duration_us, instant_us, now, to_local};
 use crate::{DataError, Result};
@@ -93,20 +93,57 @@ impl Measurement {
     /// # Errors
     /// Malformed settings instance.
     pub fn new(settings: &Value, device_keys: &[String]) -> Result<Self> {
+        Self::with_settings(settings, device_keys, SequenceSettings::default())
+    }
+
+    fn record_class(settings: &Settings, device_keys: &[String]) -> RecordClass {
+        measurement_record(
+            settings
+                .channels
+                .keys()
+                .chain(device_keys)
+                .cloned()
+                .collect(),
+        )
+    }
+
+    /// Construct a measurement sequence using the installation's zone and retention.
+    ///
+    /// # Errors
+    /// Malformed settings instance.
+    pub fn with_settings(
+        settings: &Value,
+        device_keys: &[String],
+        common: SequenceSettings,
+    ) -> Result<Self> {
         let settings = Settings::from_instance(settings)?;
-        let keys = settings
-            .channels
-            .keys()
-            .chain(device_keys)
-            .cloned()
-            .collect();
-        let mut sequence = DataSequence::new(measurement_record(keys), "Measurement");
+        let mut sequence =
+            DataSequence::new(Self::record_class(&settings, device_keys), "Measurement");
+        sequence.settings = common;
         sequence.compact_tiers.clear();
         Ok(Self {
             sequence,
             settings,
             warnings: BTreeSet::new(),
         })
+    }
+
+    /// Apply a new configuration without discarding history, pending saves or warnings.
+    ///
+    /// # Errors
+    /// Malformed settings leave the current configuration unchanged.
+    pub fn reconfigure(
+        &mut self,
+        settings: &Value,
+        device_keys: &[String],
+        common: SequenceSettings,
+    ) -> Result<()> {
+        let settings = Settings::from_instance(settings)?;
+        self.sequence
+            .set_record_class(Self::record_class(&settings, device_keys));
+        self.sequence.settings = common;
+        self.settings = settings;
+        Ok(())
     }
 
     /// Measurement.measurement_channel includes legacy cumulative kWh meters.
@@ -268,20 +305,41 @@ impl Measurement {
             .clone()
             .map_or(TzArg::Local, TzArg::Name);
         let mut out = BTreeMap::new();
-        let records = self.sequence.records()?;
-        for i in 0..records.len() {
-            if wanted.is_empty() {
-                break;
-            }
-            let r = &records[if last { records.len() - 1 - i } else { i }];
-            for key in &wanted {
-                if valid(r, key)?
-                    && let Some(dt) = r.date_time()
-                {
-                    out.insert((*key).clone(), dt.in_timezone(&zone)?);
+        if wanted.is_empty() {
+            return Ok(out);
+        }
+        let (Some(mut lo), Some(newest)) = self.sequence.db_timestamp_range()? else {
+            return Ok(out);
+        };
+        let mut hi = newest.after();
+        let mut step = 86_400;
+        while lo < hi && !wanted.is_empty() {
+            let (start, end) = if last {
+                (DbTimestamp((hi.0 - step).max(lo.0)), hi)
+            } else {
+                (lo, DbTimestamp((lo.0 + step).min(hi.0)))
+            };
+            let records = self.sequence.records_between(start, end)?;
+            for i in 0..records.len() {
+                let r = &records[if last { records.len() - 1 - i } else { i }];
+                for key in &wanted {
+                    if valid(r, key)?
+                        && let Some(dt) = r.date_time()
+                    {
+                        out.insert((*key).clone(), dt.in_timezone(&zone)?);
+                    }
+                }
+                wanted.retain(|key| !out.contains_key(*key));
+                if wanted.is_empty() {
+                    break;
                 }
             }
-            wanted.retain(|key| !out.contains_key(*key));
+            if last {
+                hi = start;
+            } else {
+                lo = end;
+            }
+            step *= 2;
         }
         Ok(out)
     }

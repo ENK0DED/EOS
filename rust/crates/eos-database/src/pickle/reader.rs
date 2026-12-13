@@ -21,6 +21,9 @@ use super::value::{
     DateTimeForm, DateTimeObj, DeltaObj, DtypeObj, Global, MethodObj, PyInt, PyStr, Value, ZoneObj,
 };
 
+/// Bound the quadratic equality checks used by the pickle dict reader.
+pub const MAX_RECORD_FIELDS: usize = 4096;
+
 /// `HIGHEST_PROTOCOL`.
 const HIGHEST_PROTOCOL: u8 = 5;
 /// `PY_SSIZE_T_MAX`.
@@ -91,6 +94,8 @@ struct Unpickler<'a> {
     marks: Vec<usize>,
     memo: std::collections::HashMap<u64, Value>,
     proto: u8,
+    /// Restrict database dumps to the acyclic, string-keyed trees EOS writes.
+    record: bool,
     /// `datetime.timezone.utc`, which `timezone(timedelta(0))` returns.
     utc: Option<Value>,
     /// The zones made through the cache of their class, by class and key: one object
@@ -105,6 +110,19 @@ struct Unpickler<'a> {
 /// The exception of Python's unpickler or of the constructors it calls, with class and
 /// message, or [`PickleError::Unsupported`].
 pub fn loads(data: &[u8]) -> Result<Value, PickleError> {
+    read_pickle(data, false)
+}
+
+/// Load a record dump or its metadata with bounded dictionaries and no shared
+/// mutable containers. Restrict aliases before building a cyclic object graph.
+///
+/// # Errors
+/// As [`loads`], or a refusal of forms that EOS does not store.
+pub fn loads_record(data: &[u8]) -> Result<Value, PickleError> {
+    read_pickle(data, true)
+}
+
+fn read_pickle(data: &[u8], record: bool) -> Result<Value, PickleError> {
     let mut unpickler = Unpickler {
         data,
         index: 0,
@@ -112,6 +130,7 @@ pub fn loads(data: &[u8]) -> Result<Value, PickleError> {
         marks: Vec::new(),
         memo: std::collections::HashMap::new(),
         proto: 0,
+        record,
         utc: None,
         zones: std::collections::HashMap::new(),
     };
@@ -260,7 +279,7 @@ fn check_hashable(key: &Value) -> Result<(), PickleError> {
 }
 
 /// `dict[key] = value`: an equal key keeps its place and its object.
-fn dict_set(dict: &Value, key: Value, value: Value) -> Result<(), PickleError> {
+fn dict_set(dict: &Value, key: Value, value: Value, record: bool) -> Result<(), PickleError> {
     let Value::Dict(d) = dict else {
         return match dict {
             Value::List(_) => unsupported("item assignment to a list"),
@@ -276,6 +295,9 @@ fn dict_set(dict: &Value, key: Value, value: Value) -> Result<(), PickleError> {
             ),
         };
     };
+    if record && (key.as_str().is_none() || d.items.borrow().len() >= MAX_RECORD_FIELDS) {
+        return unsupported("non-string key or too many fields in a stored dictionary");
+    }
     check_hashable(&key)?;
     let mut items = d.items.borrow_mut();
     for (existing, slot) in items.iter_mut() {
@@ -416,6 +438,9 @@ impl Unpickler<'_> {
 
     fn memo_put(&mut self, index: u64) -> Result<(), PickleError> {
         let value = self.top()?;
+        if self.record && matches!(value, Value::Int(PyInt::Big(_))) {
+            return unsupported("memoized big integer in a database record");
+        }
         self.memo.insert(index, value);
         Ok(())
     }
@@ -423,6 +448,10 @@ impl Unpickler<'_> {
     fn memo_get(&mut self, index: u64) -> Result<(), PickleError> {
         match self.memo.get(&index) {
             Some(value) => {
+                if self.record && matches!(value, Value::Dict(_) | Value::List(_) | Value::Tuple(_))
+                {
+                    return unsupported("shared containers in a database record");
+                }
                 self.stack.push(value.clone());
                 Ok(())
             }
@@ -513,7 +542,7 @@ impl Unpickler<'_> {
         let items = self.stack.split_off(x);
         let mut items = items.into_iter();
         while let (Some(key), Some(value)) = (items.next(), items.next()) {
-            dict_set(&target, key, value)?;
+            dict_set(&target, key, value, self.record)?;
         }
         Ok(())
     }
@@ -559,6 +588,9 @@ impl Unpickler<'_> {
                     self.stack.truncate(mark);
                 }
                 b'2' => {
+                    if self.record {
+                        return unsupported("DUP in a database record");
+                    }
                     let top = self.top()?;
                     self.stack.push(top);
                 }
@@ -649,7 +681,7 @@ impl Unpickler<'_> {
                     let dict = Value::dict(Vec::new());
                     let mut items = items.into_iter();
                     while let (Some(key), Some(value)) = (items.next(), items.next()) {
-                        dict_set(&dict, key, value)?;
+                        dict_set(&dict, key, value, self.record)?;
                     }
                     self.stack.push(dict);
                 }
