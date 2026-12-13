@@ -8916,7 +8916,13 @@ meets it (all measured on numpy 2.4.6, Python 3.13). The helpers are in `broadca
   -2^63 as a numpy index raises the `IndexError` "only integers, slices (`:`), ...".
 - **Boolean masks** (`array[i, mask] = value`, `curve[mask]`): too many indices, then the
   first axis whose length differs ("boolean index did not match indexed array along axis
-  {j}; ...", the axis of the full array), then the bounds of `i`.
+  {j}; ...", the axis of the full array), then the bounds of `i`. numpy skips an axis of
+  the mask of length zero and checks the later axes (measured on numpy 2.4.6: a mask
+  `(0,)` on `(3, 1)` and `(0, 2)` on `(3, 2, 1)` select nothing, `(0, 3)` on `(2, 2, 1)`
+  raises for axis 1); `MoveContext::add_end_value` does the same
+  (`search/moves/add_end_value` "an empty mask ..."). The masks of `mask_fill`
+  (`drop_cut_charge`, `release_reserve`) are never empty there: both skip a mask
+  without a true element before the write.
 - **Broadcasting.** The element-wise helpers broadcast as numpy does (a length of one
   stretches) and raise "operands could not be broadcast together with shapes ...";
   assignments raise "could not broadcast input array from shape ... into shape ...", in

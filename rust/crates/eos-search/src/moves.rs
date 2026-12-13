@@ -533,7 +533,7 @@ impl<'a> MoveContext<'a> {
     /// # Errors
     ///
     /// numpy's `IndexError`s of the mask (more axes than `final_soc` has, an axis whose
-    /// length differs), those of [`Objective::terminal_credit_many`], and numpy's
+    /// length differs and is not zero), those of [`Objective::terminal_credit_many`], and numpy's
     /// `ValueError` for credits that do not broadcast to the computed entries.
     pub fn add_end_value(
         &self,
@@ -546,7 +546,9 @@ impl<'a> MoveContext<'a> {
             return Err(broadcast::too_many_indices(rank, masked));
         }
         for (axis, (&length, &size)) in curve.shape().iter().zip(final_soc.shape()).enumerate() {
-            if length != size {
+            // numpy skips an axis of length zero (the mask is then empty) and checks the
+            // later axes.
+            if length != size && length != 0 {
                 return Err(Error::index(format!(
                     "boolean index did not match indexed array along axis {axis}; size of axis \
                      is {size} but size of corresponding boolean axis is {length}"

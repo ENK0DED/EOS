@@ -140,6 +140,62 @@
    "after": {
     "curve": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LTKg2caJJr8tMqDZxokmvy0yoNnGiSa/"}}
    }
+  },
+  {
+   "label": "small: fixed, an empty mask on a longer axis",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [3, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+   },
+   "result": null
+  },
+  {
+   "label": "small: fixed, an empty mask, axis 1 fits",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [0, 2], "b64": ""}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [3, 2, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+   },
+   "result": null
+  },
+  {
+   "label": "small: fixed, an empty mask, axis 1 does not fit",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [0, 3], "b64": ""}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [2, 2, 1], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 1; size of axis is 2 but size of corresponding boolean axis is 3"
+   }
+  },
+  {
+   "label": "small: fixed, a mask with an empty second axis",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [2, 0], "b64": ""}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+   },
+   "result": null
+  },
+  {
+   "label": "small: fixed, credits of two dimensions for one entry",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAAAAA="}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [1, 1, 1], "b64": "AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (1,1)"
+   }
   }
  ]
 }

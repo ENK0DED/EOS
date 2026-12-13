@@ -14,7 +14,7 @@ also with the idle plan.
 - ``load``: with and without each thermal device; ``load_from``: simulations from a later
   slot, whose series numpy broadcasts or refuses.
 - ``add_end_value``: random curves with infinite entries; the curve is changed. Also masks
-  that do not fit the states.
+  that do not fit the states, and empty masks on axes of other lengths.
 - ``plan_single``, ``plan_pair``, ``plan_thermal``: every storage, every pair (also a storage
   paired with itself) and every thermal device of the setups.
 - ``plan_pair_settings``: corridors whose number of labels numpy refuses (too many bytes, a
@@ -303,6 +303,12 @@ def _cases() -> list[Case]:
         (np.zeros((2, 2)), np.ones(2), "a mask of more dimensions than the states"),
         (np.zeros(()), np.ones((3, 2)), "a curve of no dimension"),
         (np.zeros(3), np.ones((3, 2)), "states of two storages"),
+        # numpy skips an axis of length zero of a boolean index and checks the later ones.
+        (np.zeros(0), np.ones((3, 1)), "an empty mask on a longer axis"),
+        (np.zeros((0, 2)), np.ones((3, 2, 1)), "an empty mask, axis 1 fits"),
+        (np.zeros((0, 3)), np.ones((2, 2, 1)), "an empty mask, axis 1 does not fit"),
+        (np.zeros((2, 0)), np.ones((2, 3)), "a mask with an empty second axis"),
+        (np.zeros(1), np.ones((1, 1, 1)), "credits of two dimensions for one entry"),
     ):
         cases["add_end_value"].call(f"small: fixed, {label}", "small", "fixed", curve, final_soc)
     # numpy's arange of the count: empty from 2**63 - 512 on (y[-1] fails), too big from a
