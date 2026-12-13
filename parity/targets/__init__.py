@@ -626,5 +626,11 @@ TARGETS = {
             "parity.targets.dataimport",
             "akkudoktoreos.core.dataabc: DataImportMixin and the import models of core/pydantic",
         ),
+        Target(
+            "data_container",
+            "data/container",
+            "parity.targets.datacontainer",
+            "akkudoktoreos.core.dataabc: providers and containers",
+        ),
     )
 }
