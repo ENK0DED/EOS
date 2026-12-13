@@ -11864,3 +11864,23 @@ Pydantic classes. Request validation uses the workspace models. Hourly
 planning is bounded to 1,024 hours, 256 charge rates per planned storage,
 1,024 appliance windows and 4,096 bytes per ID. The optimizer's 38,400-slot
 bound applies to compatibility forecast overrides and display arrays.
+
+## Solar data and provider registration (`eos-solar`)
+
+- At packaging time run `uv run --frozen --no-sync python rust/crates/eos-solar/prepare.py "$EOS_SOLAR_DATA"`
+  from the repository root with the locked external environment and a fresh output
+  directory. Ship that directory read-only as `solar/` beside the executable or set
+  `EOS_SOLAR_DATA` at runtime. Include the copied pvlib BSD-3-Clause license, retain
+  the EOS notices and credit the SAM CEC and EMHASS data sources.
+- `sky` reads one tile of the full pvlib 0.16.1 altitude and monthly Linke grids.
+  `databases`, `modules` and `inverters` share the six verified CSVs merged in
+  Python order. The first load or its error lasts until restart. No runtime
+  Python, HDF5 or pickle. Run `cargo test --offline -p eos-solar --features packaged-data`
+  in `rust/` with that data to check all tiles, REST ordering and provider results.
+- Call `register` and `register_akkudoktor` with the remote updater on the same
+  prediction registry. Weather timestamps change on fresh requests, including
+  partial writes (`weather/update_data`). PVLib reads the registry's quarter hours
+  without setting a timestamp. Local PV recalculates on cache hits and keeps a
+  usable forecast on request failure (`pvlocal/update_local_data`). Calibration
+  and snow use the measurement store's quality rules. The two-million-reading
+  guard counts all measurement rows times configured PV keys, including gaps.
