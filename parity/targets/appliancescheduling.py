@@ -184,6 +184,7 @@ def _fields(times: sch.ApplianceTimes) -> dict[str, Any]:
         "device_id": times.device_id,
         "slot_seconds": times.slot_seconds,
         "num_cycles": py_int(times.num_cycles),
+        "completed_cycles": py_int(times.completed_cycles),
         "min_cycle_gap_h": py_int(times.min_cycle_gap_h),
         "run_energy_wh": [float(v) for v in times.run_energy_wh],
         "run_slots": times.run_slots,
@@ -224,7 +225,7 @@ def _times(
     settings: Any,
     slot_duration_h: float,
     total_slots: int,
-    completed_cycles: int,
+    completed_cycles: Any,
     run_started: Any,
     ignore_deadline: bool,
     ignore_gap: bool,
@@ -233,7 +234,7 @@ def _times(
         settings,
         slot_duration_h,
         total_slots,
-        completed_cycles=completed_cycles,
+        completed_cycles=int_of(completed_cycles),
         run_started=decode(run_started),
         ignore_deadline=ignore_deadline,
         ignore_gap=ignore_gap,
@@ -1452,6 +1453,34 @@ def _wide_case() -> Case:
         False,
         False,
         [["open_orders", zero], ["plan", zero, 0, True, False]],
+    )
+    # The request counts the cycles of a day with `count_of_day`, an int of any size up to
+    # `num_cycles`: 2**70 completed of 2**70 cycles.
+    _call(
+        case,
+        "2**70 cycles, 2**70 completed",
+        ctx,
+        _appliance_settings("many", num_cycles=py_int(2**70), **daily),
+        1.0,
+        8,
+        py_int(2**70),
+        None,
+        False,
+        False,
+        [["fields"], ["completed_cycles_on", _date((2024, 1, 1))]],
+    )
+    _call(
+        case,
+        "2**70 cycles, 2**70 + 1 completed",
+        ctx,
+        _appliance_settings("many", num_cycles=py_int(2**70), **daily),
+        1.0,
+        8,
+        py_int(2**70 + 1),
+        None,
+        False,
+        False,
+        [["fields"]],
     )
     _call(
         case,

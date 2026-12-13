@@ -246,6 +246,7 @@ fn fields<S: ApplianceSettings + ?Sized>(times: &ApplianceTimes<'_, S>) -> Resul
         ("device_id", Value::Str(times.device_id.clone())),
         ("slot_seconds", Value::Float(times.slot_seconds)),
         ("num_cycles", int_value(&times.num_cycles)),
+        ("completed_cycles", int_value(&times.completed_cycles)),
         ("min_cycle_gap_h", int_value(&times.min_cycle_gap_h)),
         ("run_energy_wh", floats(&times.run_energy_wh)),
         ("run_slots", int(times.run_slots)),
@@ -393,7 +394,7 @@ fn step(value: &Value) -> Result<Step, eos_parity::Error> {
 struct TimesArgs {
     slot_duration_h: f64,
     total_slots: i64,
-    completed_cycles: i64,
+    completed_cycles: Int,
     run_started: Option<DateTime>,
     ignore_deadline: bool,
     ignore_gap: bool,
@@ -403,7 +404,7 @@ fn times_args(call: &Call) -> Result<TimesArgs, eos_parity::Error> {
     Ok(TimesArgs {
         slot_duration_h: call.arg("slot_duration_h")?.as_f64()?,
         total_slots: call.arg("total_slots")?.as_i64()?,
-        completed_cycles: call.arg("completed_cycles")?.as_i64()?,
+        completed_cycles: int_of(call.arg("completed_cycles")?)?,
         run_started: optional(call.arg("run_started")?, datetime)?,
         ignore_deadline: call.arg("ignore_deadline")?.as_bool()?,
         ignore_gap: call.arg("ignore_gap")?.as_bool()?,
@@ -476,7 +477,7 @@ fn run_steps(settings: &TestSettings, args: TimesArgs, steps: Vec<Step>) -> Repl
 /// One appliance of the case `household`.
 struct Appliance {
     settings: TestSettings,
-    completed_cycles: i64,
+    completed_cycles: Int,
     run_started: Option<DateTime>,
     reported_starts: Vec<DateTime>,
     reported_ends: Vec<(f64, f64)>,
@@ -487,7 +488,7 @@ struct Appliance {
 fn appliance(value: &Value) -> Result<Appliance, eos_parity::Error> {
     Ok(Appliance {
         settings: settings(value.get("settings")?)?,
-        completed_cycles: value.get("completed_cycles")?.as_i64()?,
+        completed_cycles: int_of(value.get("completed_cycles")?)?,
         run_started: optional(value.get("run_started")?, datetime)?,
         reported_starts: starts(value.get("reported_starts")?)?,
         reported_ends: pairs(value.get("reported_ends")?)?,
@@ -515,7 +516,7 @@ fn household(appliances: &[Appliance], args: &HouseholdArgs) -> Replayed {
             &item.settings,
             args.slot_duration_h,
             args.total_slots,
-            item.completed_cycles,
+            item.completed_cycles.clone(),
             item.run_started.clone(),
             false,
             false,
@@ -629,7 +630,7 @@ struct PlanDesc {
     settings: TestSettings,
     slot_duration_h: f64,
     total_slots: i64,
-    completed_cycles: i64,
+    completed_cycles: Int,
     runs: Vec<ApplianceRun>,
     min_gap_slots: Int,
     missing_runs: Int,
@@ -644,7 +645,7 @@ fn plan_desc(value: &Value) -> Result<PlanDesc, eos_parity::Error> {
         settings: settings(value.get("settings")?)?,
         slot_duration_h: value.get("slot_duration_h")?.as_f64()?,
         total_slots: value.get("total_slots")?.as_i64()?,
-        completed_cycles: value.get("completed_cycles")?.as_i64()?,
+        completed_cycles: int_of(value.get("completed_cycles")?)?,
         runs: runs_of(value.get("runs")?)?,
         min_gap_slots: int_of(value.get("min_gap_slots")?)?,
         missing_runs: int_of(value.get("missing_runs")?)?,
@@ -678,7 +679,7 @@ fn estimate(
             &plan.settings,
             plan.slot_duration_h,
             plan.total_slots,
-            plan.completed_cycles,
+            plan.completed_cycles.clone(),
             None,
             false,
             false,
@@ -914,9 +915,19 @@ fn fields_no_python_value_has_are_refused() {
         dt
     };
     not_ported(
-        ApplianceTimes::new(&settings, 1.0, 8, 0, Some(month_13()), false, false).map(|_| ()),
+        ApplianceTimes::new(
+            &settings,
+            1.0,
+            8,
+            Int::zero(),
+            Some(month_13()),
+            false,
+            false,
+        )
+        .map(|_| ()),
     );
-    let mut times = ApplianceTimes::new(&settings, 1.0, 8, 0, None, false, false).expect("times");
+    let mut times =
+        ApplianceTimes::new(&settings, 1.0, 8, Int::zero(), None, false, false).expect("times");
     not_ported(times.pin_run_in_progress(&month_13(), &valid));
     not_ported(times.pin_run_in_progress(&valid, &month_13()));
     not_ported(times.order_mask(&month_13(), true).map(|_| ()));
@@ -942,7 +953,8 @@ fn fields_no_python_value_has_are_refused() {
     times.planning_time = Some(month_13());
     not_ported(times.run_end_datetime(0, &valid).map(|_| ()));
     times.planning_time = None;
-    let fresh = ApplianceTimes::new(&settings, 1.0, 8, 0, None, false, false).expect("times");
+    let fresh =
+        ApplianceTimes::new(&settings, 1.0, 8, Int::zero(), None, false, false).expect("times");
     not_ported(plan_appliance(fresh, &month_13(), 0, true, false).map(|_| ()));
     not_ported(estimate_daily_load::<TestSettings>(&[], &month_13(), 0, 8, false).map(|_| ()));
 }
@@ -970,7 +982,7 @@ fn pinning_that_never_ends_does_not_return() {
         &settings,
         1.0 / 7.0,
         14,
-        0,
+        Int::zero(),
         Some(zero.clone()),
         false,
         false,

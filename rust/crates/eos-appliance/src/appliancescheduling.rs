@@ -449,7 +449,7 @@ pub struct ApplianceTimes<'a, S: ApplianceSettings + ?Sized> {
     /// `min_cycle_gap_h`, 0 with `ignore_gap`.
     pub min_cycle_gap_h: Int,
     /// `completed_cycles`.
-    pub completed_cycles: i64,
+    pub completed_cycles: Int,
     /// `run_started`.
     pub run_started: Option<DateTime>,
     /// `run_energy_wh`: the energy of each slot of a run [Wh].
@@ -502,7 +502,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         settings: &'a S,
         slot_duration_h: f64,
         total_slots: i64,
-        completed_cycles: i64,
+        completed_cycles: Int,
         run_started: Option<DateTime>,
         ignore_deadline: bool,
         ignore_gap: bool,
@@ -518,7 +518,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         }
         let slot_seconds = slot_duration_h * 3600.0;
         let num_cycles = settings.effective_num_cycles()?;
-        if Int::from(completed_cycles) > num_cycles {
+        if completed_cycles > num_cycles {
             return Err(value_error("completed_cycles must not exceed num_cycles."));
         }
         let profile = Self::build_run_profile(settings, slot_seconds)?;
@@ -699,7 +699,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
         }
         let reported = Int::from(starts.len());
         let mut unknown = Int::zero().max(
-            Int::from(self.completed_cycles)
+            self.completed_cycles
                 .add(&Int::from(running))
                 .sub(&reported),
         );
@@ -958,7 +958,7 @@ impl<'a, S: ApplianceSettings + ?Sized> ApplianceTimes<'a, S> {
                     .is_some_and(|d| same_date(d, first_date)));
         self.num_cycles
             .clone()
-            .min(Int::from(self.completed_cycles).add(&Int::from(pinned)))
+            .min(self.completed_cycles.add(&Int::from(pinned)))
     }
 
     /// `_slot_offset(moment, slot0, round_up=...)`: an absolute moment as a slot index
@@ -1918,7 +1918,7 @@ pub fn estimate_daily_load<S: ApplianceSettings + ?Sized>(
             appliance.settings,
             appliance.slot_duration_h,
             end_slot,
-            appliance.completed_cycles,
+            appliance.completed_cycles.clone(),
             None,
             true,
             false,

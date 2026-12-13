@@ -319,6 +319,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -834,6 +835,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -1329,6 +1331,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -1805,6 +1808,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -2285,6 +2289,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -2759,6 +2764,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -3215,6 +3221,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 3,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -3707,6 +3714,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 3,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -4249,6 +4257,7 @@
      "device_id": "pool_pump",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4067700000000000", "repr": "187.5"},
@@ -4770,6 +4779,7 @@
      "device_id": "pool_pump",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4067700000000000", "repr": "187.5"},
@@ -5299,6 +5309,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -5652,6 +5663,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -5999,6 +6011,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -6352,6 +6365,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -6669,6 +6683,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -7000,6 +7015,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -7322,6 +7338,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -7653,6 +7670,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -8005,6 +8023,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -8358,6 +8377,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -8705,6 +8725,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -9058,6 +9079,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -9405,6 +9427,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -9758,6 +9781,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -10105,6 +10129,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -10458,6 +10483,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -10805,6 +10831,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -11158,6 +11185,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -11311,6 +11339,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -11478,6 +11507,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -11760,6 +11790,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -12157,6 +12188,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -12453,6 +12485,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 3,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -12737,6 +12770,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -13047,6 +13081,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -13341,6 +13376,7 @@
      "device_id": "dryer",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4083880000000000", "repr": "625.0"},
@@ -13645,6 +13681,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -13941,6 +13978,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -14273,6 +14311,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -14591,6 +14630,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -14900,6 +14940,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 3,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 3,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -15190,6 +15231,7 @@
      "device_id": "water_heater",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 3,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "407f400000000000", "repr": "500.0"},
@@ -15482,6 +15524,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -15764,6 +15807,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -16080,6 +16124,7 @@
      "device_id": "crossed_cycles",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -16375,6 +16420,7 @@
      "device_id": "crossed_cycles",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -16685,6 +16731,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -16981,6 +17028,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -18803,6 +18851,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
@@ -19401,6 +19450,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "404e000000000000", "repr": "60.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4030aaaaaaaaaaab", "repr": "16.666666666666668"},
@@ -19715,6 +19765,7 @@
      "device_id": "split_shared",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -19881,6 +19932,7 @@
      "device_id": "split_cycles",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -20585,6 +20637,7 @@
      "device_id": "robot_vacuum",
      "slot_seconds": {"$f64": "40ac200000000000", "repr": "3600.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4024000000000000", "repr": "10.0"}
@@ -20825,6 +20878,7 @@
      "device_id": "dehumidifier",
      "slot_seconds": {"$f64": "4082c00000000000", "repr": "600.0"},
      "num_cycles": 2,
+     "completed_cycles": 1,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
@@ -21444,6 +21498,7 @@
      "device_id": "dehumidifier",
      "slot_seconds": {"$f64": "4092c00000000000", "repr": "1200.0"},
      "num_cycles": 2,
+     "completed_cycles": 1,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4059000000000000", "repr": "100.0"},
@@ -21844,6 +21899,7 @@
      "device_id": "dehumidifier",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 2,
+     "completed_cycles": 1,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "4052c00000000000", "repr": "75.0"},
@@ -22449,6 +22505,7 @@
      "device_id": "washing_machine",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 1,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 0,
      "run_energy_wh": [
       {"$f64": "406f400000000000", "repr": "250.0"},
@@ -22743,6 +22800,7 @@
      "device_id": "dishwasher",
      "slot_seconds": {"$f64": "408c200000000000", "repr": "900.0"},
      "num_cycles": 0,
+     "completed_cycles": 0,
      "min_cycle_gap_h": 1,
      "run_energy_wh": [
       {"$f64": "4049000000000000", "repr": "50.0"},
