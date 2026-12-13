@@ -497,11 +497,64 @@ fn tagged(tag: &str, items: Vec<Golden>) -> Golden {
 fn windows_of(instance: &Value) -> Vec<Value> {
     match instance {
         Value::Model(model) => match model.get("windows") {
-            Some(Value::List(items)) => items.clone(),
+            Some(Value::List(items) | Value::Tuple(items)) => items.clone(),
             _ => Vec::new(),
         },
         _ => Vec::new(),
     }
+}
+
+/// The private `_uuid` a window carries for the replay: what Python's identity is to the
+/// target (`value is item`). Every instance gets one of its own before the call.
+fn tag_of(value: &Value) -> Option<&str> {
+    let Value::Model(model) = value else {
+        return None;
+    };
+    model
+        .private
+        .iter()
+        .flatten()
+        .find(|(name, _)| name == "_uuid")
+        .and_then(|(_, tag)| match tag {
+            Value::Str(text) => text.strip_prefix("replay "),
+            _ => None,
+        })
+}
+
+/// Gives a model value the `_uuid` of its place.
+fn tag(value: &mut Value, place: usize) {
+    if let Value::Model(model) = value {
+        let tag = Value::Str(format!("replay {place}"));
+        let private = model.private.get_or_insert_with(Vec::new);
+        match private.iter_mut().find(|(name, _)| name == "_uuid") {
+            Some((_, value)) => *value = tag,
+            None => private.push(("_uuid".into(), tag)),
+        }
+    }
+}
+
+/// The node of the target for a value: `{"window": i}` for one of the objects before the
+/// call (by its tag, an item that is no model by equality), else the value.
+fn node(value: &Value, objects: &[Value]) -> Golden {
+    if let Some(place) = tag_of(value).and_then(|t| t.parse::<usize>().ok()) {
+        return window_ref(place);
+    }
+    if !matches!(value, Value::Model(_))
+        && let Some(place) = objects.iter().position(|object| {
+            !matches!(object, Value::Model(_))
+                && (try_py_eq(object, value).unwrap_or(false)
+                    || format!("{object:?}") == format!("{value:?}"))
+        })
+    {
+        return window_ref(place);
+    }
+    encode(value)
+}
+
+/// What a sequence method gives the target: its result, or the parts of `to_series`.
+enum SequenceResult {
+    Value(Golden),
+    Series(Vec<DateTime>, Vec<f64>),
 }
 
 /// The grid arguments `start_datetime, end_datetime, interval, dropna, boundary,
@@ -536,20 +589,15 @@ fn cycle_golden(cycle: Cycle) -> Golden {
     encode(&Value::Int(int))
 }
 
-/// What a sequence method gives the target: its result, or the parts of `to_series`.
-enum SequenceResult {
-    Value(Golden),
-    Series(Vec<DateTime>, Vec<f64>),
-}
-
-/// `getattr(sequence, name)(*args)` on the instance; `places` are the places in the
-/// original `windows` of the items, kept up to date by the mutating methods.
+/// `getattr(sequence, name)(*args)` on the instance; `objects` are the items before the
+/// call (and the window `add_window` adds), each tagged with its place.
 fn call_sequence_method(
     instance: &mut Value,
-    places: &mut Vec<usize>,
+    objects: &[Value],
     name: &str,
     args: &[Value],
 ) -> Result<SequenceResult, PyErrorValue> {
+    let models = configabc::models();
     let datetime = |i: usize| args.get(i).and_then(as_datetime);
     let duration = |i: usize| args.get(i).and_then(as_duration);
     let unknown = || PyErrorValue {
@@ -557,17 +605,71 @@ fn call_sequence_method(
         message: format!("no Rust form of the arguments of {name}"),
     };
     let int = |i: usize| match args.get(i) {
-        Some(Value::Int(eos_pydantic::value::Int::Small(n))) => Ok(*n),
+        Some(Value::Int(Int::Small(n))) => Ok(*n),
         _ => Err(unknown()),
     };
+    // The mutators and the methods that change windows in place come first: the state
+    // after them is what the target records.
+    match name {
+        "remove_window" => {
+            let removed = configabc::remove_window(instance, int(0)?)?;
+            return Ok(SequenceResult::Value(node(&removed, objects)));
+        }
+        "clear_windows" => {
+            configabc::clear_windows(instance)?;
+            return Ok(SequenceResult::Value(Golden::Null));
+        }
+        "add_window" => {
+            let window = objects.last().cloned().ok_or_else(unknown)?;
+            configabc::add_window(instance, window)?;
+            return Ok(SequenceResult::Value(Golden::Null));
+        }
+        "sort_windows_by_start_time" => {
+            configabc::sort_windows_by_start_time(instance, datetime(0))?;
+            return Ok(SequenceResult::Value(Golden::Null));
+        }
+        "cycle_to_array" => {
+            let cycle = Cycle::Int(int(0)?);
+            let grid = grid_of(&args[1..]).ok_or_else(unknown)?;
+            let values = configabc::cycle_to_array(models, instance, cycle, &grid)?;
+            return Ok(SequenceResult::Value(Golden::from(values)));
+        }
+        "cycles_to_matrix" => {
+            let (cycles, matrix) = configabc::cycles_to_matrix(
+                models,
+                instance,
+                datetime(0).ok_or_else(unknown)?,
+                datetime(1).ok_or_else(unknown)?,
+                duration(2).ok_or_else(unknown)?,
+            )?;
+            return Ok(SequenceResult::Value(tagged(
+                "tuple",
+                vec![
+                    tagged("list", cycles.into_iter().map(cycle_golden).collect()),
+                    Golden::Array(Array::from(&matrix)),
+                ],
+            )));
+        }
+        "__getitem__" => {
+            let item = configabc::getitem(instance, int(0)?)?;
+            return Ok(SequenceResult::Value(node(&item, objects)));
+        }
+        "__iter__" => {
+            let items = configabc::iter(instance)?;
+            return Ok(SequenceResult::Value(tagged(
+                "list",
+                items.iter().map(|item| node(item, objects)).collect(),
+            )));
+        }
+        _ => {}
+    }
     let fields = {
         let Value::Model(model) = &*instance else {
             return Err(unknown());
         };
         SequenceFields::of(model)?
     };
-    let place = |i: usize| window_ref(places[i]);
-    let list = |found: Vec<usize>| tagged("list", found.into_iter().map(place).collect());
+    let list = |found: Vec<usize>| tagged("list", found.into_iter().map(window_ref).collect());
     let grid = || grid_of(args).ok_or_else(unknown);
     let value = match name {
         "contains" => Golden::Bool(fields.contains(datetime(0).ok_or_else(unknown)?, duration(1))?),
@@ -598,7 +700,7 @@ fn call_sequence_method(
                         vec![
                             encode(&from_datetime(earliest)),
                             encode(&from_datetime(latest)),
-                            place(i),
+                            window_ref(i),
                         ],
                     )
                 })
@@ -609,54 +711,11 @@ fn call_sequence_method(
             encode(&fields.get_value_for_datetime(datetime(0).ok_or_else(unknown)?)?)
         }
         "num_cycles" => Golden::Int(i64::try_from(fields.num_cycles()?).unwrap_or(i64::MAX)),
-        "cycle_to_array" => {
-            let cycle = Cycle::Int(int(0)?);
-            let rest = &args[1..];
-            Golden::from(fields.cycle_to_array(cycle, &grid_of(rest).ok_or_else(unknown)?)?)
-        }
-        "cycles_to_matrix" => {
-            let (cycles, matrix) = fields.cycles_to_matrix(
-                datetime(0).ok_or_else(unknown)?,
-                datetime(1).ok_or_else(unknown)?,
-                duration(2).ok_or_else(unknown)?,
-            )?;
-            tagged(
-                "tuple",
-                vec![
-                    tagged("list", cycles.into_iter().map(cycle_golden).collect()),
-                    Golden::Array(Array::from(&matrix)),
-                ],
-            )
-        }
         "to_series" => {
             let (timestamps, values) = fields.to_series(&grid()?)?;
             return Ok(SequenceResult::Series(timestamps, values));
         }
         "__len__" => Golden::Int(i64::try_from(fields.len()).unwrap_or(i64::MAX)),
-        "__iter__" => list((0..fields.len()).collect()),
-        "__getitem__" => place(fields.get(int(0)?)?),
-        "remove_window" => {
-            configabc::remove_window(instance, int(0)?)?;
-            let removed = fields.remove_place(int(0)?)?;
-            let golden = window_ref(places.remove(removed));
-            return Ok(SequenceResult::Value(golden));
-        }
-        "clear_windows" => {
-            configabc::clear_windows(instance)?;
-            places.clear();
-            Golden::Null
-        }
-        "add_window" => {
-            configabc::add_window(instance, args.first().cloned().ok_or_else(unknown)?)?;
-            places.push(places.len());
-            Golden::Null
-        }
-        "sort_windows_by_start_time" => {
-            let order = fields.sort_order(datetime(0))?;
-            configabc::sort_windows_by_start_time(instance, datetime(0))?;
-            *places = order.into_iter().map(|i| places[i]).collect();
-            Golden::Null
-        }
         _ => return Err(unknown()),
     };
     Ok(SequenceResult::Value(value))
@@ -672,6 +731,11 @@ fn value_sequence_method() -> Result<(), Error> {
     replay_sequence_method("timewindow_model/value_sequence/sequence_method")
 }
 
+/// `{"ok": value}` or `{"raised": [class, message]}` of a call.
+fn attempt_value(result: Result<Golden, PyErrorValue>) -> Golden {
+    attempt(result.map_err(|e| raised(&e)))
+}
+
 fn replay_sequence_method(case: &str) -> Result<(), Error> {
     let registry = registry(configabc::models());
     replay(case, |call| {
@@ -679,7 +743,7 @@ fn replay_sequence_method(case: &str) -> Result<(), Error> {
         let data = decoded(call.arg("data")?, &registry);
         let construct = call.arg("construct")?.as_bool()?;
         let name = str_arg(call, "name")?;
-        let args = call
+        let mut args = call
             .arg("args")?
             .as_list()?
             .iter()
@@ -700,36 +764,48 @@ fn replay_sequence_method(case: &str) -> Result<(), Error> {
                     }
                 })?
             };
+            // Each object of the call gets its tag: the items of `windows` and the window
+            // `add_window` adds (the place `len(windows)`).
+            if let Some(items) = match &mut instance {
+                Value::Model(model) => model
+                    .dict
+                    .iter_mut()
+                    .find(|(key, _)| key == "windows")
+                    .and_then(|(_, value)| match value {
+                        Value::List(items) | Value::Tuple(items) => Some(items),
+                        _ => None,
+                    }),
+                _ => None,
+            } {
+                for (place, item) in items.iter_mut().enumerate() {
+                    tag(item, place);
+                }
+            }
             let mut objects = windows_of(&instance);
-            let mut places: Vec<usize> = (0..objects.len()).collect();
-            if name == "add_window" {
-                objects.extend(args.first().cloned());
+            if name == "add_window"
+                && let Some(window) = args.first_mut()
+            {
+                tag(window, objects.len());
+                objects.push(window.clone());
             }
-            let result = call_sequence_method(&mut instance, &mut places, name, &args)
-                .map_err(|e| raised(&e))?;
-            // The windows after the call, read from the instance: the place of each among
-            // the objects before it (each instance has its own `_uuid`). A window with a NaN
-            // value equals no window, itself included: its debug form finds it.
-            let mut used = vec![false; objects.len()];
-            let mut after = Vec::new();
-            for item in windows_of(&instance) {
-                let same = |i: usize| {
-                    try_py_eq(&objects[i], &item).unwrap_or(false)
-                        || format!("{:?}", objects[i]) == format!("{item:?}")
-                };
-                let found = (0..objects.len())
-                    .find(|&i| !used[i] && same(i))
-                    .ok_or_else(|| PyError::new("LookupError", "a window of no place"))?;
-                used[found] = true;
-                after.push(window_ref(found));
-            }
-            Ok((result, Golden::List(after)))
+            let result = call_sequence_method(&mut instance, &objects, name, &args);
+            let after = windows_of(&instance);
+            let windows = Golden::List(after.iter().map(|item| node(item, &objects)).collect());
+            let days = Golden::List(
+                after
+                    .iter()
+                    .map(|item| match item {
+                        Value::Model(model) => {
+                            encode(model.get("day_of_week").unwrap_or(&Value::None))
+                        }
+                        _ => Golden::Null,
+                    })
+                    .collect(),
+            );
+            Ok((result, windows, days))
         });
         Ok(match outcome {
-            Ok((SequenceResult::Value(result), windows)) => {
-                call.compare_result(Golden::map([("result", result), ("windows", windows)]))
-            }
-            Ok((SequenceResult::Series(timestamps, values), windows)) => {
+            Ok((Ok(SequenceResult::Series(timestamps, values)), windows, days)) => {
                 let stamps = timestamps
                     .into_iter()
                     .map(|t| encode(&from_datetime(t)))
@@ -737,14 +813,30 @@ fn replay_sequence_method(case: &str) -> Result<(), Error> {
                 // WAITING (eos-pandas-time): the Series pandas builds from them.
                 call.skip_result_entry("series", "pd.Series has no Rust port yet");
                 let windows = call.compare_result_entry("windows", windows);
+                let days = call.compare_result_entry("days", days);
                 call.compare_result_entry(
                     "result",
-                    Golden::map([
-                        ("timestamps", Golden::List(stamps)),
-                        ("values", Golden::from(values)),
-                    ]),
+                    Golden::map([(
+                        "ok",
+                        Golden::map([
+                            ("timestamps", Golden::List(stamps)),
+                            ("values", Golden::from(values)),
+                        ]),
+                    )]),
                 )
                 .and(windows)
+                .and(days)
+            }
+            Ok((result, windows, days)) => {
+                let result = result.map(|r| match r {
+                    SequenceResult::Value(value) => value,
+                    SequenceResult::Series(..) => Golden::Null,
+                });
+                call.compare_result(Golden::map([
+                    ("result", attempt_value(result)),
+                    ("windows", windows),
+                    ("days", days),
+                ]))
             }
             Err(error) => call.compare_raised(&error),
         })

@@ -286,6 +286,13 @@ def _to_series(instance: Any, args: list[Any]) -> tuple[dict[str, Any], dict[str
     return given, built
 
 
+def _day_of(item: Any) -> Any:
+    """``day_of_week`` of a window after a call (``None`` for an item that is no model)."""
+    if isinstance(item, BaseModel):
+        return encode(item.__dict__.get("day_of_week"))
+    return None
+
+
 def sequence_method(
     ctx: dict[str, Any], model: str, data: Any, construct: bool, name: str, args: list[Any]
 ) -> Any:
@@ -296,7 +303,10 @@ def sequence_method(
     is ``{"window": i}``, the place of the object in ``windows`` before the call
     (``add_window`` adds the place ``len(windows)``); a tuple is ``{"tuple": [...]}``, a
     list ``{"list": [...]}``, an array stays an array and any other value is
-    :func:`_result`. ``to_series`` gives the parts of :func:`_to_series`, the Series as the
+    :func:`_result`. ``result`` is ``{"ok": ...}`` or ``{"raised": [class, message]}``, and
+    ``windows`` and ``days`` (the ``day_of_week`` of each window, which the validation of
+    ``cycle_to_array`` normalizes in place) are the state after the call, also after an
+    error. ``to_series`` gives the parts of :func:`_to_series`, the Series as the
     entry ``series``.
     """
     with _context(ctx):
@@ -321,14 +331,22 @@ def sequence_method(
             return _result(value)
 
         series = None
-        if name == "to_series":
-            result, series = _to_series(instance, call_args)
-        else:
+
+        def call() -> Any:
+            nonlocal series
+            if name == "to_series":
+                given, series = _to_series(instance, call_args)
+                return given
             returned = getattr(instance, name)(*call_args)
             if name == "__iter__":
                 returned = list(returned)
-            result = node(returned)
-        outcome = {"result": result, "windows": [node(item) for item in instance.windows]}
+            return node(returned)
+
+        outcome = {
+            "result": attempt(call),
+            "windows": [node(item) for item in instance.windows],
+            "days": [_day_of(item) for item in instance.windows],
+        }
         if series is not None:
             outcome["series"] = series
         return outcome
@@ -1023,6 +1041,16 @@ def _value_sequences() -> list[tuple[str, str, bool, bool, dict[str, Any]]]:
     text_start_two = raw(start_time="x", duration=hours(hours=1), value=2.0)
     window = configabc.TimeWindow.model_validate(day)
     value, cycle = "ValueTimeWindowSequence", "CycleTimeWindowSequence"
+
+    def midnight(value: float, day_of_week: Any, **fields: Any) -> BaseModel:
+        return raw(start_time=dtu.Time(0), duration=hours(hours=1), value=value,
+                   day_of_week=day_of_week, **fields)  # fmt: skip
+
+    failed = valued(day, 1.0)
+    try:
+        setattr(failed, "day_of_week", 9)  # noqa: B010 - the validated assignment
+    except ValidationError:
+        pass
     return [
         ("values", value, False, True, {"windows": [{**day, "value": 1.5},
          {**night, "value": None}, {**monday, "value": 0.0}, {**late, "value": 3.25}]}),
@@ -1048,6 +1076,19 @@ def _value_sequences() -> list[tuple[str, str, bool, bool, dict[str, Any]]]:
          valued(night, 1.0), valued(late, 2.0)]}),
         ("a str item", value, True, True, {"windows": [valued(day, 2.0), "x"]}),
         ("a str item of cycles", cycle, True, True, {"windows": [valued(day, 2.0), "x"]}),
+        ("a Monday name", cycle, True, True, {"windows": [midnight(1.0, "Monday")]}),
+        ("a Monday name and an invalid day of another cycle", cycle, True, True,
+         {"windows": [midnight(2.0, "nope"), midnight(1.0, "monday")]}),
+        ("a German Monday", cycle, True, True,
+         {"windows": [midnight(1.0, "Montag", locale="de")]}),
+        ("weekday 7", cycle, True, True, {"windows": [midnight(1.0, 7)]}),
+        ("weekday nope", cycle, True, True, {"windows": [midnight(1.0, "nope")]}),
+        ("weekday 2.5", cycle, True, True, {"windows": [midnight(1.0, 2.5)]}),
+        ("two invalid days of one cycle", cycle, True, True,
+         {"windows": [midnight(1.0, "Monday"), midnight(1.0, 7), midnight(1.0, "nope")]}),
+        ("a failed assignment", cycle, True, True, {"windows": [failed]}),
+        ("a text start without value", cycle, True, True,
+         {"windows": [raw(start_time="x", duration=hours(hours=1), value=None)]}),
     ]  # fmt: skip
 
 
@@ -1077,6 +1118,14 @@ def _value_case() -> Case:
         ("end before start", day.add(hours=10), day.add(hours=6), pendulum_dt.Duration(hours=1)),
         ("end at start", day.add(hours=8, minutes=30), day.add(hours=8, minutes=30),
          pendulum_dt.Duration(hours=1)),
+        ("monday", day.add(days=2), day.add(days=2, hours=3), pendulum_dt.Duration(hours=1)),
+    ]  # fmt: skip
+    year_end = pendulum.datetime(9999, 12, 31, tz="UTC")
+    matrices: list[tuple[str, Any, Any, Any]] = [
+        ("aligned end at start", day.add(hours=8), day.add(hours=8), pendulum_dt.Duration(hours=1)),
+        ("stdlib", datetime.datetime(2025, 1, 1), datetime.datetime(2025, 1, 1, 1),
+         pendulum_dt.Duration(hours=1)),
+        ("year end, two days", year_end, year_end.add(hours=1), pendulum_dt.Duration(days=2)),
     ]  # fmt: skip
     for label, model, construct, numbers, data in _value_sequences():
         calls: list[tuple[str, str, list[Any]]] = []
@@ -1092,12 +1141,12 @@ def _value_case() -> Case:
             calls.append(("to_array boundary", "to_array", [*grids[0][1:], True, "x", True]))
             calls.append(("num_cycles", "num_cycles", []))
             for number in (0, 1, 2, -2, 3):
-                for name, start, end, interval in grids[:3]:
+                for name, start, end, interval in [*grids[:3], grids[5]]:
                     calls.append((f"cycle {number} {name}", "cycle_to_array",
                                   [number, start, end, interval, True, "context", True]))  # fmt: skip
             calls.append(("cycle 1 day unaligned", "cycle_to_array",
                           [1, *grids[0][1:], True, "context", False]))  # fmt: skip
-            for name, start, end, interval in grids:
+            for name, start, end, interval in [*grids, *matrices]:
                 calls.append((f"matrix {name}", "cycles_to_matrix", [start, end, interval]))
         for call_label, name, args in calls:
             case.call(f"{label}: {call_label}", BERLIN_CTX, model, encode(data), construct,
