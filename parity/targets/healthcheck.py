@@ -186,7 +186,8 @@ def publish_port(port: int, name: Optional[str]) -> dict[str, Any]:
         name: The file relative to the folder, ``None``: the variable is unset.
 
     Returns:
-        ``files``: path (relative) and content of every file in the folder afterwards.
+        ``files``: path (relative), content and mode of every file in the folder
+        afterwards.
     """
     saved = os.environ.get(containerhealthcheck.PORT_FILE_ENV)
     try:
@@ -197,7 +198,11 @@ def publish_port(port: int, name: Optional[str]) -> dict[str, Any]:
                 os.environ[containerhealthcheck.PORT_FILE_ENV] = str(Path(folder) / name)
             containerhealthcheck.publish_port(port)
             files = sorted(
-                [str(path.relative_to(folder)), path.read_text("utf-8")]
+                [
+                    str(path.relative_to(folder)),
+                    path.read_text("utf-8"),
+                    oct(path.stat().st_mode & 0o777),
+                ]
                 for path in Path(folder).rglob("*")
                 if path.is_file()
             )
@@ -324,4 +329,7 @@ def record() -> list[Case]:
     publish.call("unset", 8503, None)
     publish.call("in the folder", 8503, "port")
     publish.call("nested folders", 8504, "a/b/port")
+    publish.call("trailing slash", 8505, "port/")
+    publish.call("empty and dot parts", 8506, "a//./b/port")
+    publish.call("folder with a trailing slash", 8507, "c/port//")
     return [probe, scripted, publish]

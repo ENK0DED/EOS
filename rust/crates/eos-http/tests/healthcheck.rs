@@ -259,9 +259,13 @@ fn files(root: &Path, dir: &Path, found: &mut Vec<Golden>) {
                 .map(|part| part.to_string_lossy().into_owned())
                 .unwrap_or_default();
             let content = std::fs::read_to_string(&path).unwrap_or_default();
+            let mode = std::fs::metadata(&path)
+                .map(|metadata| std::os::unix::fs::PermissionsExt::mode(&metadata.permissions()))
+                .unwrap_or_default();
             found.push(Golden::List(vec![
                 Golden::Str(relative),
                 Golden::Str(content),
+                Golden::Str(format!("0o{:o}", mode & 0o777)),
             ]));
         }
     }

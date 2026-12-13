@@ -58,7 +58,7 @@
    },
    "result": {
     "files": [
-     ["port", "8503"]
+     ["port", "8503", "0o600"]
     ]
    }
   },
@@ -70,7 +70,43 @@
    },
    "result": {
     "files": [
-     ["a/b/port", "8504"]
+     ["a/b/port", "8504", "0o600"]
+    ]
+   }
+  },
+  {
+   "label": "trailing slash",
+   "args": {
+    "port": 8505,
+    "name": "port/"
+   },
+   "result": {
+    "files": [
+     ["port", "8505", "0o600"]
+    ]
+   }
+  },
+  {
+   "label": "empty and dot parts",
+   "args": {
+    "port": 8506,
+    "name": "a//./b/port"
+   },
+   "result": {
+    "files": [
+     ["a/b/port", "8506", "0o600"]
+    ]
+   }
+  },
+  {
+   "label": "folder with a trailing slash",
+   "args": {
+    "port": 8507,
+    "name": "c/port//"
+   },
+   "result": {
+    "files": [
+     ["c/port", "8507", "0o600"]
     ]
    }
   }

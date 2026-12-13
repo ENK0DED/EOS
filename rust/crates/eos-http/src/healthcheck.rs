@@ -10,6 +10,7 @@
 
 use std::io::{BufRead, BufReader, Read, Write};
 use std::net::{SocketAddr, TcpStream, ToSocketAddrs};
+use std::os::unix::fs::OpenOptionsExt;
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
@@ -681,7 +682,7 @@ fn temporary_name(attempt: u32) -> String {
 }
 
 /// `publish_port(port)` with the value of `EOS_HEALTHCHECK_PORT_FILE`: the port written
-/// to a temporary file in the folder of the file, then moved over it.
+/// to a temporary file (mode 0600) in the folder of the file, then moved over it.
 ///
 /// # Errors
 ///
@@ -690,7 +691,8 @@ pub fn publish_port(port: &BigInt, port_file: Option<&str>) -> std::io::Result<(
     let Some(port_file) = port_file.filter(|name| !name.is_empty()) else {
         return Ok(());
     };
-    let path = PathBuf::from(port_file);
+    // `Path(filename)`: the same lexical normalization as the probe's reading.
+    let path = PathBuf::from(pathlib_str(port_file));
     let folder = match path.parent() {
         Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
         _ => PathBuf::from("."),
@@ -699,9 +701,11 @@ pub fn publish_port(port: &BigInt, port_file: Option<&str>) -> std::io::Result<(
     let mut attempt = 0;
     let (temporary, mut output) = loop {
         let candidate = folder.join(temporary_name(attempt));
+        // `NamedTemporaryFile` makes its file with mode 0600.
         match std::fs::OpenOptions::new()
             .write(true)
             .create_new(true)
+            .mode(0o600)
             .open(&candidate)
         {
             Ok(file) => break (candidate, file),
