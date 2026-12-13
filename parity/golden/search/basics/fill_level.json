@@ -48,7 +48,12 @@
   "s5": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "lFYBG36SrUA2qI9efjGkQDll1nxhC7FAlijSKFpvokC330rHQmudQIH1Zad89Z1A8BxvenykrEA4bN0SrqOsQMA0fkaxjp1A5r+YkroksUDmJS35JhWxQNbZBLseLatAsrLFzZInrkDQaa+ZNbGPQJwi22YifqJAIFjh74posUDVMQYxz2uUQNAPpKa4t6BAwpRdbmNAsUBYsCH8cU2jQLBLIcPCw7JAoWQHLfdzrECL2F01C+6jQATwqItYh5hA1o04WAtmrUAEafvmOxKRQOUV86awk6lAdSil+fvxskDTINanv4icQChfi+xrO4NA9d3cip6/qUBJl7AP9SuoQBmHi8UPCKpAg9j0rEr4pED5m9UP5m2nQLqyVJblWZdAIe9/Nbzvo0CNbUrKhDSzQO24ciWtCq1AhzJVLmtupUA="}},
   "s6": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/NjJNRb5TnECIeodGLr+cQDMqfrrSd4RAWc3f6CwQp0Dx9/UGo4dxQMUPV83zGVPAWQzTnGNVpECrDyQ0Ur5gwOH+Qrwk9ZxAWjfCueRXekB5WubYWLGQQBWhjcuTB4JAye+owSB4okBlJCMi5+aXQI18U7ztLJdAEYvjz6uEpkDmRycqoDdlwD8WoaDLAqFA1VZyrwX2sEDh4bkbtzuMQB6ZIyVu241AULujFVzvsUDXwFV3QJ56QA56gWz+4H7AE1P4E6e6e0CJ8IOtxspqQF2ELGsTz3FAn3033wlBgEA2tWt9mZVSQGuDx68EI2hAsbLiWkybnEACxERoCouDQM54OgbuoXhAG7M5WReBK0D32N7e4nKyQPdFQQ8+MZ5AiXgyW85epEA="}},
   "s7": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "FDQi3fmnqkD7poZgD1ezQLBBJJ2O8INASwptiLT8p0DPZMHp3YGqQOD177p/jqVAa954fEPBmECoILSeRySWQAXtap9Ji5NAd8fZ3z3DnkDsg6vue7KyQLsuKQSnjaVAklYUqseDrUDfzqz4mcywQMeBB37NI6lACBYIJ4+goEDbjCedknGYQAIDR1aQrKFATXBdX3JkpECbzuJoGRCeQMSiyd2Sl7FAZDGRxbUEp0Age8EDj6OsQHCptHVTHrFAhFDsjnpCiEAAFPl/RPCvQP9Bn2buQbJAK/3OnbdVoUAl9YndVcOBQDQXxcShMI1AktMC8zoQs0B9AT/UCxSzQLrLu4ztT7FA8kt3BapTkECVAAK2P3ezQIdgxZuHlZ5AJnACs3pinkDNgGc1zPWsQIYu4qL/iJNAM+x2pGokm0A="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/6tAqWV5orUCcEx/VDcN4wIlW2t0xaFvAYBEYurygikBPAJFFZH6YQGubaeAfPpNAMxuTNt4WhkC8RsM/CxivQLV5/JON+qZAlijrEcmwsEDFZNI1PfajQJb1ZNBLyIlA76CIOLaypECe4fCbsXeRQLbwi2db5mVAWElabzo/qEBCEcdggPN0QEToPIyRc4tAJCzsMX+DM0CEjgPfh02mQPgr6sNl235Anojl4igii0B2QhL7IqqxQDiEyCEzoY5AC9hXz3LWiEDZ0rVsKWllQLTL5uH4jItA877WfD6FqkBZMuKNvgyUQN+DY9ERg6BAfcuswaSbU0Dtu6y8+8S0QDwkra8i0pdA2BAJRRIRm0A6n+psyoeLQM97dfjp8XFAK2DOCq0CkEA="}}
+  "s8": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/6tAqWV5orUCcEx/VDcN4wIlW2t0xaFvAYBEYurygikBPAJFFZH6YQGubaeAfPpNAMxuTNt4WhkC8RsM/CxivQLV5/JON+qZAlijrEcmwsEDFZNI1PfajQJb1ZNBLyIlA76CIOLaypECe4fCbsXeRQLbwi2db5mVAWElabzo/qEBCEcdggPN0QEToPIyRc4tAJCzsMX+DM0CEjgPfh02mQPgr6sNl235Anojl4igii0B2QhL7IqqxQDiEyCEzoY5AC9hXz3LWiEDZ0rVsKWllQLTL5uH4jItA877WfD6FqkBZMuKNvgyUQN+DY9ERg6BAfcuswaSbU0Dtu6y8+8S0QDwkra8i0pdA2BAJRRIRm0A6n+psyoeLQM97dfjp8XFAK2DOCq0CkEA="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}},
+  "s10": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwfw=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAPB/"}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -252,6 +257,106 @@
     "max_energy_wh": {"$f64": "7ff0000000000000", "repr": "inf"}
    },
    "result": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}}
+  },
+  {
+   "label": "energy of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "headroom_wh": {"$shared": "s9"},
+    "max_energy_wh": {"$shared": "s10"}
+   },
+   "result": {"$shared": "s9"}
+  },
+  {
+   "label": "headroom of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s11"},
+    "headroom_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "max_energy_wh": {"$shared": "s12"}
+   },
+   "result": {"$shared": "s11"}
+  },
+  {
+   "label": "limit of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s13"},
+    "headroom_wh": {"$shared": "s9"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   },
+   "result": {"$shared": "s9"}
+  },
+  {
+   "label": "energy shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s13"},
+    "headroom_wh": {"$shared": "s11"},
+    "max_energy_wh": {"$shared": "s12"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (3,) "
+   }
+  },
+  {
+   "label": "limit shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s11"},
+    "headroom_wh": {"$shared": "s11"},
+    "max_energy_wh": {"$shared": "s10"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "headroom shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s11"},
+    "headroom_wh": {"$shared": "s13"},
+    "max_energy_wh": {"$shared": "s12"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "no slots, energy of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "headroom_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
   }
  ]
 }

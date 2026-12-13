@@ -11,6 +11,7 @@ use eos_models::storage::{StorageParams, levels_with_steps};
 use eos_numeric::{NdArray, np, py};
 use eos_objective::objective::Objective;
 
+use crate::broadcast;
 use crate::error::{Error, tuple_item};
 use crate::settings::{SearchSettings, sorted_floats};
 
@@ -204,34 +205,43 @@ pub fn slot_scale(problem: &PlanningProblem) -> Vec<f64> {
 
 /// Returns per slot the largest level whose grid energy fits the headroom, 0 for none.
 ///
-/// Port of `actions.py:_fill_level`. `energy_per_level_wh` and `max_energy_wh` are given
-/// per slot (a float of the reference is the same value in every slot).
-#[must_use]
+/// Port of `actions.py:_fill_level`. The arrays have one dimension and are broadcast as
+/// numpy does: one of length 1 stands for every slot, also for a float of the reference.
+/// The result starts as `np.zeros(len(headroom_wh))`; each level is
+/// `np.where(np.minimum(level * energy_per_level_wh, max_energy_wh) <= headroom_wh, level,
+/// fill)`.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for lengths that do not broadcast, in the order of the reference.
+/// With no levels nothing is broadcast.
 pub fn fill_level(
     levels: &[f64],
     energy_per_level_wh: &[f64],
     headroom_wh: &[f64],
     max_energy_wh: &[f64],
-) -> Vec<f64> {
+) -> Result<Vec<f64>, Error> {
     let mut fill = vec![0.0; headroom_wh.len()];
     for &level in levels {
-        for (slot, value) in fill.iter_mut().enumerate() {
-            let energy_wh = np::minimum(level * energy_per_level_wh[slot], max_energy_wh[slot]);
-            if energy_wh <= headroom_wh[slot] {
-                *value = level;
-            }
-        }
+        let energy_wh = broadcast::map1(energy_per_level_wh, max_energy_wh, |energy, max| {
+            np::minimum(level * energy, max)
+        })?;
+        let fits = broadcast::map1(&energy_wh, headroom_wh, |energy, headroom| {
+            energy <= headroom
+        })?;
+        fill = broadcast::where_scalar((&[fits.len()], &fits), level, (&[fill.len()], &fill))?.1;
     }
-    fill
+    Ok(fill)
 }
 
 /// Returns the same as [`fill_level`], fast for many ascending levels.
 ///
-/// Port of `actions.py:_fill_step`.
+/// Port of `actions.py:_fill_step`, with the broadcasting of [`fill_level`].
 ///
 /// # Errors
 ///
-/// numpy's `IndexError` for no levels.
+/// numpy's `IndexError` for no levels and at least one slot, its `ValueError` for lengths
+/// that do not broadcast, in the order of the reference.
 pub fn fill_step(
     levels: &[f64],
     energy_per_level_wh: &[f64],
@@ -239,80 +249,96 @@ pub fn fill_step(
     max_energy_wh: &[f64],
 ) -> Result<Vec<f64>, Error> {
     let count = levels.len();
-    let mut fill = Vec::with_capacity(headroom_wh.len());
-    for slot in 0..headroom_wh.len() {
-        let mut fitting =
-            np::searchsorted_right(levels, headroom_wh[slot] / energy_per_level_wh[slot]);
-        // Rounding of the division must not give a level that does not fit.
-        let below = fitting.saturating_sub(1);
-        let Some(&level) = levels.get(below) else {
+    let ratio = broadcast::map1(headroom_wh, energy_per_level_wh, |headroom, energy| {
+        headroom / energy
+    })?;
+    let mut fitting: Vec<usize> = ratio
+        .iter()
+        .map(|&ratio| np::searchsorted_right(levels, ratio))
+        .collect();
+    let mut below = Vec::with_capacity(fitting.len());
+    for &fits in &fitting {
+        // `ordered[np.maximum(fitting - 1, 0)]`
+        let Some(&level) = levels.get(fits.saturating_sub(1)) else {
             return Err(Error::numpy_index(0, 0, 0));
         };
-        let above = level * energy_per_level_wh[slot] > headroom_wh[slot];
-        if fitting > 0 && above {
-            fitting -= 1;
-        }
-        if max_energy_wh[slot] <= headroom_wh[slot] {
-            fitting = count;
-        }
-        fill.push(if fitting == 0 {
-            0.0
-        } else {
-            levels[fitting - 1]
-        });
+        below.push(level);
     }
-    Ok(fill)
+    // Rounding of the division must not give a level that does not fit. The lengths are
+    // those of `ratio`, which broadcasts both operands.
+    let energy = broadcast::map1(&below, energy_per_level_wh, |level, energy| level * energy)?;
+    let above = broadcast::map1(&energy, headroom_wh, |energy, headroom| energy > headroom)?;
+    for (fits, &above) in fitting.iter_mut().zip(&above) {
+        if *fits > 0 && above {
+            *fits -= 1;
+        }
+    }
+    let unlimited = broadcast::map1(max_energy_wh, headroom_wh, |max, headroom| max <= headroom)?;
+    fitting = broadcast::where_scalar(
+        (&[unlimited.len()], &unlimited),
+        count,
+        (&[fitting.len()], &fitting),
+    )?
+    .1;
+    Ok(fitting
+        .iter()
+        .map(|&fits| if fits == 0 { 0.0 } else { levels[fits - 1] })
+        .collect())
 }
 
 /// Returns per slot the energy a device can draw within the grid import limit \[Wh\].
 ///
 /// Port of `actions.py:import_headroom`. Grid charging of the batteries that shave peaks
 /// is cut for every other device; their grid charge is summed over the batteries with
-/// numpy's `sum(axis=0)`.
+/// numpy's `sum(axis=0)`. The arrays of the result are read and broadcast as numpy does:
+/// the result has one dimension for the arrays of a simulation, more for a grid charge of
+/// more than two.
 ///
 /// # Errors
 ///
-/// `ValueError("Import headroom requires a grid import limit.")` without a limit.
+/// `ValueError("Import headroom requires a grid import limit.")` without a limit; numpy's
+/// `IndexError` of `battery_grid_charge_ac_wh[cut]` and its `ValueError`s for shapes that
+/// do not broadcast.
 pub fn import_headroom(
     problem: &PlanningProblem,
     baseline: &SimulationResult,
     shaves_peaks: bool,
-) -> Result<Vec<f64>, Error> {
+) -> Result<NdArray<f64>, Error> {
     let Some(limit_w) = problem.grid.import_limit_w else {
         return Err(Error::value(
             "Import headroom requires a grid import limit.",
         ));
     };
-    let mut used_wh = baseline.grid_import_wh.clone();
+    let mut used_wh: Dense<f64> = (
+        vec![baseline.grid_import_wh.len()],
+        baseline.grid_import_wh.clone(),
+    );
     let cut: Vec<usize> = (0..problem.batteries.len())
         .filter(|&index| problem.batteries[index].peak_shaving)
         .collect();
     if !cut.is_empty() && !shaves_peaks {
-        let cut_charge = rows_of(&baseline.battery_grid_charge_ac_wh, &cut);
-        let summed = np::sum_axis0(&cut_charge);
-        used_wh = used_wh
-            .iter()
-            .zip(&summed)
-            .map(|(&used, &charge)| used - charge)
-            .collect();
+        let (shape, values) = broadcast::items(&baseline.battery_grid_charge_ac_wh, &cut)?;
+        // C order: the axes after the first are summed as one of their product.
+        let width: usize = shape[1..].iter().product();
+        let rows = NdArray::from_vec(&[cut.len(), width], values).expect("the shape of a copy");
+        let summed = np::sum_axis0(&rows);
+        used_wh = broadcast::map(
+            (&used_wh.0, &used_wh.1),
+            (&shape[1..], &summed),
+            |used, charge| used - charge,
+        )?;
     }
-    let scale = slot_scale(problem);
     let rated = limit_w * problem.slot_duration_h;
-    Ok(scale
+    let scale: Vec<f64> = slot_scale(problem)
         .iter()
-        .zip(&used_wh)
-        .map(|(&scale, &used)| rated * scale - used)
-        .collect())
-}
-
-/// Returns `array[rows]` of numpy for a list of rows: a copy in C order.
-pub(crate) fn rows_of(array: &NdArray<f64>, rows: &[usize]) -> NdArray<f64> {
-    let width = array.shape()[1];
-    let mut values = Vec::with_capacity(rows.len() * width);
-    for &index in rows {
-        values.extend_from_slice(row(array, index));
-    }
-    NdArray::from_vec(&[rows.len(), width], values).expect("rows of the array")
+        .map(|&scale| rated * scale)
+        .collect();
+    let (shape, values) = broadcast::map(
+        (&[scale.len()], &scale),
+        (&used_wh.0, &used_wh.1),
+        |rated, used| rated - used,
+    )?;
+    Ok(NdArray::from_vec(&shape, values).expect("the broadcast shape"))
 }
 
 /// Returns whether two rows of a result are equal in every slot: `np.all(a == b, axis=0)`
@@ -428,6 +454,9 @@ pub fn neutral_plan(
     }
     Ok(copy)
 }
+
+/// An array of numpy: its shape and its elements in C order.
+type Dense<T> = (Vec<usize>, Vec<T>);
 
 /// Raises positive discharge ceilings where the largest level delivers the same energy;
 /// `None` if nothing changes (the reference returns the plan object itself then).
@@ -796,6 +825,7 @@ pub fn battery_actions(
         let neutral = neutral_plan(plan, Some(battery), None)?;
         let baseline = simulate(problem, &neutral, 0, None, None, None)?;
         let headroom = import_headroom(problem, &baseline, unit.peak_shaving)?;
+        let headroom = headroom.as_slice();
         let rated = unit.max_charge_power_w * slot_h;
         let divisor = py::max(inverter.ac_to_dc_efficiency, 1e-9);
         let per_level: Vec<f64> = scale.iter().map(|&s| rated * s / divisor).collect();
@@ -807,7 +837,7 @@ pub fn battery_actions(
             }
         };
         let level_fill = if unit.charge_power_step_w.is_none() {
-            fill_level(&all_grid_levels, &per_level, &headroom, &max_energy)
+            fill_level(&all_grid_levels, &per_level, headroom, &max_energy)?
         } else {
             // The fine levels leave no reserve: convert the headroom as the simulation
             // does.
@@ -818,7 +848,7 @@ pub fn battery_actions(
                     let rated = inverter.max_power_w * slot_h;
                     let load: Vec<f64> = scale
                         .iter()
-                        .zip(&headroom)
+                        .zip(headroom)
                         .map(|(&s, &headroom)| {
                             let rated_wh = rated * s;
                             if rated_wh > 0.0 {
@@ -923,15 +953,16 @@ pub fn vehicle_actions(
         let neutral = neutral_plan(plan, None, Some(vehicle))?;
         let baseline = simulate(problem, &neutral, 0, None, None, None)?;
         let headroom = import_headroom(problem, &baseline, false)?;
+        let headroom = headroom.as_slice();
         let per_level = scaled(unit.max_charge_power_w * slot_h, &scale);
         let unlimited = vec![f64::INFINITY; slots];
         let level_fill = if unit.charge_power_step_w.is_none() {
-            fill_level(&all_levels, &per_level, &headroom, &unlimited)
+            fill_level(&all_levels, &per_level, headroom, &unlimited)?
         } else {
             fill_step(
                 &planned_levels(problem, unit)?,
                 &per_level,
-                &headroom,
+                headroom,
                 &unlimited,
             )?
         };

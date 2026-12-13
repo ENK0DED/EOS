@@ -35,10 +35,11 @@ fn optional_int(call: &Call, name: &str) -> Result<Option<i64>, Error> {
     }
 }
 
-/// Returns a recorded float or array as one value per slot.
-fn per_slot(value: &Value, slots: usize) -> Result<Vec<f64>, Error> {
+/// Returns a recorded float or array as an operand of one dimension: a float as one
+/// value, which numpy broadcasts like the float.
+fn operand(value: &Value) -> Result<Vec<f64>, Error> {
     match value {
-        Value::Float(_) | Value::Int(_) => Ok(vec![number(value)?; slots]),
+        Value::Float(_) | Value::Int(_) => Ok(vec![number(value)?]),
         other => other.to_f64s(),
     }
 }
@@ -308,16 +309,10 @@ fn fill_levels_match_python() -> Result<(), Error> {
         replay(name, |call, report| {
             let levels = common::floats(call.arg("levels")?)?;
             let headroom = call.arg("headroom_wh")?.to_f64s()?;
-            let slots = headroom.len();
-            let per_level = per_slot(call.arg("energy_per_level_wh")?, slots)?;
-            let max_energy = per_slot(call.arg("max_energy_wh")?, slots)?;
+            let per_level = operand(call.arg("energy_per_level_wh")?)?;
+            let max_energy = operand(call.arg("max_energy_wh")?)?;
             let actual = if name == "search/basics/fill_level" {
-                Ok(actions::fill_level(
-                    &levels,
-                    &per_level,
-                    &headroom,
-                    &max_energy,
-                ))
+                actions::fill_level(&levels, &per_level, &headroom, &max_energy)
             } else {
                 actions::fill_step(&levels, &per_level, &headroom, &max_energy)
             };
@@ -337,7 +332,26 @@ fn import_headroom_matches_python() -> Result<(), Error> {
         let baseline = simulate(problem, &chosen, 0, None, None, None).expect("a simulation");
         let actual =
             actions::import_headroom(problem, &baseline, call.arg("shaves_peaks")?.as_bool()?);
-        report.add(compare_outcome(call, actual.map(array)));
+        let actual = actual.map(|headroom| common::shaped(headroom.shape(), headroom.as_slice()));
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })?;
+    replay("search/basics/import_headroom_from", |call, report| {
+        let problem = search.problem_of(call)?;
+        let chosen = plan(call.arg("plan")?)?;
+        let initial = call
+            .arg("initial_soc_wh")?
+            .as_list()?
+            .iter()
+            .map(number)
+            .collect::<Result<Vec<_>, Error>>()?;
+        let start = index(call, "start_slot")?;
+        let baseline =
+            simulate(problem, &chosen, start, Some(&initial), None, None).expect("a simulation");
+        let actual =
+            actions::import_headroom(problem, &baseline, call.arg("shaves_peaks")?.as_bool()?);
+        let actual = actual.map(|headroom| common::shaped(headroom.shape(), headroom.as_slice()));
+        report.add(compare_outcome(call, actual));
         Ok(())
     })
 }

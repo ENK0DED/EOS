@@ -51,7 +51,12 @@
   "s8": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "J3OHdjZ9mkCjfbQPUpehQMby5nGs96pA0SLLdiKDnECI9C3ZB9CyQB73MLPM4qZAAI6+TGjAnkBXtAjNilWTQGPfFss4NKZADZkN6hPkhEDxI1UNYEixQEZIgCOuk6RAEkZC4kO5lUC+aPHQ8XWjQNptYN9k85JAyg3bDq3bskBEKBjpwVuoQB13JmSKc7JAqWFnVYxYp0AZmufNUgyIQLB6t3UVHrJAHGlRuqHNqkDGDQ7iQJStQIzvp1pH54NAZuETPpugskCQ8bHukcKwQGNV0LHRLrNA/qJDpvA1N0AA6rbOUQOsQJ3iossDy4BAMSSt8pGNsEDqxGFSmiygQBvBxtIBS5RAJG75BPkel0AXn9w7w92MQKO8pHzvbY5AZZgeEYRZhEAN/1L0VESyQG5nWiQmHYRAamO084kJqEA="}},
   "s9": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "FDQi3fmnqkD7poZgD1ezQLBBJJ2O8INASwptiLT8p0DPZMHp3YGqQOD177p/jqVAa954fEPBmECoILSeRySWQAXtap9Ji5NAd8fZ3z3DnkDsg6vue7KyQLsuKQSnjaVAklYUqseDrUDfzqz4mcywQMeBB37NI6lACBYIJ4+goEDbjCedknGYQAIDR1aQrKFATXBdX3JkpECbzuJoGRCeQMSiyd2Sl7FAZDGRxbUEp0Age8EDj6OsQHCptHVTHrFAhFDsjnpCiEAAFPl/RPCvQP9Bn2buQbJAK/3OnbdVoUAl9YndVcOBQDQXxcShMI1AktMC8zoQs0B9AT/UCxSzQLrLu4ztT7FA8kt3BapTkECVAAK2P3ezQIdgxZuHlZ5AJnACs3pinkDNgGc1zPWsQIYu4qL/iJNAM+x2pGokm0A="}},
   "s10": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "AAAAAAAAAIAAAAAAAAAAAAAAAAAAAPh/3h/KDHRzbkAZ/KKTkhFyQLtMwnm8F25AoV93fuXKakBsiujMK6ppQASZByd7EmdAMxuTNt4WhkC8RsM/CxivQLV5/JON+qZAlijrEcmwsEDFZNI1PfajQJb1ZNBLyIlA76CIOLaypECe4fCbsXeRQLbwi2db5mVAWElabzo/qEBCEcdggPN0QEToPIyRc4tAJCzsMX+DM0CEjgPfh02mQPgr6sNl235Anojl4igii0B2QhL7IqqxQDiEyCEzoY5AC9hXz3LWiEDZ0rVsKWllQLTL5uH4jItA877WfD6FqkBZMuKNvgyUQN+DY9ERg6BAfcuswaSbU0Dtu6y8+8S0QDwkra8i0pdA2BAJRRIRm0A6n+psyoeLQM97dfjp8XFAK2DOCq0CkEA="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "90KsohrIgUBDtZygMz6sQCRlQER/k3xAq5rKweBIkEA0hVx5meawQH/5NrveZq1AuzcPKmPekUBX59VV/bKoQGPvpW1Ifa1Am+bjeynRp0Djag4PRieyQLA/5OT6b6RAB3dGrP2jpUDpdd44pw6aQDcKJXZyzYhAEDUoucZwskBKWb/hPF+yQFQAirRcA4lAiL+8bFE1sECCyaV5eUaUQLZKjgZA7bFA4RjutsBnkUDHo/AiSzOwQDq8/joUYo9A3qVIKwq8n0BMH4S3QnarQA0tftrqOalAtEF0juslmkBsCRnIawSzQE0M5CDLUIhAh4pobuW0okDh/9wT88ueQB9Bj1gUjLJAc+aWaTQiskB1VLppAECkQN6CLKn3um1ADNqsRegas0BdoAhTO6mBQApn4gQqsp1A+/3bRyQik0A="}}
+  "s11": {"$nd": {"dtype": "<f8", "shape": [40], "b64": "90KsohrIgUBDtZygMz6sQCRlQER/k3xAq5rKweBIkEA0hVx5meawQH/5NrveZq1AuzcPKmPekUBX59VV/bKoQGPvpW1Ifa1Am+bjeynRp0Djag4PRieyQLA/5OT6b6RAB3dGrP2jpUDpdd44pw6aQDcKJXZyzYhAEDUoucZwskBKWb/hPF+yQFQAirRcA4lAiL+8bFE1sECCyaV5eUaUQLZKjgZA7bFA4RjutsBnkUDHo/AiSzOwQDq8/joUYo9A3qVIKwq8n0BMH4S3QnarQA0tftrqOalAtEF0juslmkBsCRnIawSzQE0M5CDLUIhAh4pobuW0okDh/9wT88ueQB9Bj1gUjLJAc+aWaTQiskB1VLppAECkQN6CLKn3um1ADNqsRegas0BdoAhTO6mBQApn4gQqsp1A+/3bRyQik0A="}},
+  "s12": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA4D8AAAAAAADwPw=="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8H8AAAAAAADwfw=="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAA8H8AAAAAAADwfwAAAAAAAPB/"}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
  },
  "calls": [
   {
@@ -509,6 +514,106 @@
     "type": "IndexError",
     "message": "index 0 is out of bounds for axis 0 with size 0"
    }
+  },
+  {
+   "label": "energy of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "headroom_wh": {"$shared": "s12"},
+    "max_energy_wh": {"$shared": "s13"}
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "headroom of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s14"},
+    "headroom_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "max_energy_wh": {"$shared": "s15"}
+   },
+   "result": {"$shared": "s14"}
+  },
+  {
+   "label": "limit of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s16"},
+    "headroom_wh": {"$shared": "s12"},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   },
+   "result": {"$shared": "s12"}
+  },
+  {
+   "label": "energy shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s16"},
+    "headroom_wh": {"$shared": "s14"},
+    "max_energy_wh": {"$shared": "s15"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (3,) (2,) "
+   }
+  },
+  {
+   "label": "limit shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s14"},
+    "headroom_wh": {"$shared": "s14"},
+    "max_energy_wh": {"$shared": "s13"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (3,) "
+   }
+  },
+  {
+   "label": "headroom shorter",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$shared": "s14"},
+    "headroom_wh": {"$shared": "s16"},
+    "max_energy_wh": {"$shared": "s15"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (2,) (3,) "
+   }
+  },
+  {
+   "label": "no slots, energy of one value",
+   "args": {
+    "levels": [
+     {"$f64": "3fe0000000000000", "repr": "0.5"},
+     {"$f64": "3ff0000000000000", "repr": "1.0"}
+    ],
+    "energy_per_level_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}},
+    "headroom_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "max_energy_wh": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8D8="}}
+   },
+   "result": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
   }
  ]
 }

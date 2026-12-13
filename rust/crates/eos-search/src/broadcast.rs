@@ -129,10 +129,66 @@ pub(crate) fn map<T: Copy, U: Copy, R>(
     Ok((joint, values))
 }
 
+/// Returns `f(a, b)` elementwise over the broadcast shape of two operands of one dimension
+/// (a slice is an operand of shape `(len,)`).
+///
+/// # Errors
+///
+/// numpy's `ValueError` for lengths that do not fit.
+pub(crate) fn map1<T: Copy, U: Copy, R>(
+    a: &[T],
+    b: &[U],
+    f: impl Fn(T, U) -> R,
+) -> Result<Vec<R>, Error> {
+    let length = length1(a.len(), b.len())?;
+    Ok((0..length)
+        .map(|index| f(at1(a, index), at1(b, index)))
+        .collect())
+}
+
+/// Returns the broadcast length of two operands of one dimension.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for lengths that do not fit.
+pub(crate) fn length1(a: usize, b: usize) -> Result<usize, Error> {
+    match (a, b) {
+        (x, y) if x == y => Ok(x),
+        (1, y) => Ok(y),
+        (x, 1) => Ok(x),
+        _ => Err(shape(&[a], &[b]).expect_err("lengths that do not fit")),
+    }
+}
+
+/// Returns the element `index` of the broadcast of an operand of one dimension (an operand
+/// of length 1 repeats its element).
+pub(crate) fn at1<T: Copy>(values: &[T], index: usize) -> T {
+    if values.len() == 1 {
+        values[0]
+    } else {
+        values[index]
+    }
+}
+
 /// Returns numpy's `IndexError` for more indices than an array has dimensions.
 pub(crate) fn too_many_indices(rank: usize, indexed: usize) -> Error {
     Error::index(format!(
         "too many indices for array: array is {rank}-dimensional, but {indexed} were indexed"
+    ))
+}
+
+/// Returns `array[index]` of numpy for a Python int `index`: the shape and the elements of
+/// the sub-array.
+///
+/// # Errors
+///
+/// numpy's `OverflowError` for an index from 2^63 on, its `IndexError` for an array of no
+/// dimensions or an index outside axis 0, in this order.
+pub(crate) fn item<T>(array: &NdArray<T>, index: usize) -> Result<(&[usize], &[T]), Error> {
+    let width = item_width(array.shape(), index)?;
+    Ok((
+        &array.shape()[1..],
+        &array.as_slice()[index * width..(index + 1) * width],
     ))
 }
 
@@ -169,6 +225,31 @@ fn item_width(shape: &[usize], index: usize) -> Result<usize, Error> {
     Ok(rest.iter().product())
 }
 
+/// Returns `array[indices]` of numpy for a list of indices below 2^63: a copy in C order.
+///
+/// # Errors
+///
+/// numpy's `IndexError` for an array of no dimensions (also for no indices), or for the
+/// first index outside axis 0.
+pub(crate) fn items<T: Copy>(
+    array: &NdArray<T>,
+    indices: &[usize],
+) -> Result<(Vec<usize>, Vec<T>), Error> {
+    let Some((&rows, rest)) = array.shape().split_first() else {
+        return Err(too_many_indices(0, 1));
+    };
+    if let Some(&outside) = indices.iter().find(|&&index| index >= rows) {
+        return Err(Error::numpy_position(outside, 0, rows));
+    }
+    let mut shape = vec![indices.len()];
+    shape.extend_from_slice(rest);
+    let mut values = Vec::new();
+    for &index in indices {
+        values.extend_from_slice(item(array, index)?.1);
+    }
+    Ok((shape, values))
+}
+
 /// Writes `target[...] = value` of numpy: the value is broadcast to the shape of the
 /// target.
 ///
@@ -202,6 +283,35 @@ pub(crate) fn assign<T: Copy>(
         }
     }
     Ok(())
+}
+
+/// Returns `np.where(condition, value, other)` of numpy for a float `value`.
+///
+/// # Errors
+///
+/// numpy's `ValueError` for shapes that do not fit, which writes the three shapes.
+pub(crate) fn where_scalar<T: Copy>(
+    condition: (&[usize], &[bool]),
+    value: T,
+    other: (&[usize], &[T]),
+) -> Result<(Vec<usize>, Vec<T>), Error> {
+    let Some(joint) = fit(condition.0, other.0) else {
+        return Err(Error::value(format!(
+            "operands could not be broadcast together with shapes {} () {} ",
+            shape_text(condition.0),
+            shape_text(other.0)
+        )));
+    };
+    let values = positions(&joint)
+        .map(|position| {
+            if condition.1[offset(&position, condition.0)] {
+                value
+            } else {
+                other.1[offset(&position, other.0)]
+            }
+        })
+        .collect();
+    Ok((joint, values))
 }
 
 #[cfg(test)]

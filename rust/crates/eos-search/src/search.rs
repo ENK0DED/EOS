@@ -1268,6 +1268,7 @@ impl Run<'_, '_> {
             if limited_import {
                 let headroom = import_headroom(problem, &self.sim, false)?;
                 available_wh = headroom
+                    .as_slice()
                     .iter()
                     .zip(&self.sim.grid_export_wh)
                     .zip(&self.sim.export_curtailed_wh)

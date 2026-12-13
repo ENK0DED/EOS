@@ -11,10 +11,11 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
 - ``planned_levels``, ``ac_charge_possible``, ``export_possible``, ``held_slots``,
   ``held_action``, ``slot_scale``: every device of every problem, one index behind.
 - ``fill_level``, ``fill_step``: random headrooms around the energies of the levels, a
-  rated energy that fits everything, NaN.
+  rated energy that fits everything, NaN; arrays of one value (broadcast) and of other lengths.
 - ``import_headroom``, ``drop_cut_charge``, ``neutral_plan``, ``normalize_discharge``,
   ``release_reserve``, ``battery_actions``, ``vehicle_actions``: the plans of every setup.
   A result of ``None`` is the plan object itself (the function changed nothing).
+- ``import_headroom_from``: simulations from a later slot (series shorter than the slots).
 - ``runnable``, ``anywhere``, ``default_space``, ``joint_size``, ``joint_rows``,
   ``cycle_rows``: schedules with gaps, unsorted and empty windows.
 - ``check_plan``, ``repair_plan``: all plans, the default space and schedules of their own,
@@ -183,6 +184,15 @@ def import_headroom(problem: str, plan: Plan, shaves_peaks: bool) -> np.ndarray:
     """Call ``actions.import_headroom`` on the simulation of a plan."""
     task = ss.problem(problem)
     return ac.import_headroom(task, simulate(task, plan), shaves_peaks)
+
+
+def import_headroom_from(
+    problem: str, plan: Plan, start_slot: int, initial_soc_wh: list[float], shaves_peaks: bool
+) -> np.ndarray:
+    """Call ``actions.import_headroom`` on a simulation of a plan from a later slot."""
+    task = ss.problem(problem)
+    baseline = simulate(task, plan, start_slot, np.asarray(initial_soc_wh))
+    return ac.import_headroom(task, baseline, shaves_peaks)
 
 
 def _changed(result: Plan, plan: Plan) -> Optional[Plan]:
@@ -594,6 +604,19 @@ def _fill_cases(rng: np.random.Generator) -> list[Case]:
     step.call("no levels, no slots", (), np.zeros(0), np.zeros(0), INF)
     step.call("no levels", (), np.full(2, 100.0), np.full(2, 50.0), INF)
     level.call("no levels", (), np.full(2, 100.0), np.full(2, 50.0), INF)
+    # numpy broadcasts an array of one value; other lengths do not broadcast.
+    lengths = {
+        "energy of one value": ((0.5, 1.0), np.ones(1), np.asarray((0.5, 1.0)), np.full(2, INF)),
+        "headroom of one value": ((0.5, 1.0), np.ones(3), np.ones(1), np.full(3, INF)),
+        "limit of one value": ((0.5, 1.0), np.ones(2), np.asarray((0.5, 1.0)), np.ones(1)),
+        "energy shorter": ((0.5, 1.0), np.ones(2), np.ones(3), np.full(3, INF)),
+        "limit shorter": ((0.5, 1.0), np.ones(3), np.ones(3), np.full(2, INF)),
+        "headroom shorter": ((0.5, 1.0), np.ones(3), np.ones(2), np.full(3, INF)),
+        "no slots, energy of one value": ((0.5, 1.0), np.ones(1), np.zeros(0), np.ones(1)),
+    }
+    for label, (levels, energy, room, limit) in lengths.items():
+        level.call(label, levels, energy, room, limit)
+        step.call(label, levels, energy, room, limit)
     return [level, step]
 
 
@@ -646,7 +669,20 @@ def _plan_cases() -> list[Case]:
             neutral.call(f"{problem}, vehicle {vehicle}", random, None, vehicle)
         neutral.call(f"{problem}, both", random, 0, 0)
         neutral.call(f"{problem}, none", random, None, None)
-    return [headroom, dropped, neutral, normalized, released]
+    later = Case(
+        "search/basics/import_headroom_from",
+        import_headroom_from,
+        "actions.import_headroom on simulations from a later slot: the shorter series of the "
+        "simulation against the slots of the problem.",
+    )
+    task = ss.problem("small~limit")
+    idle = ss.plan("small~limit", None)
+    empty = [0.0] * (len(task.batteries) + len(task.vehicles))
+    for start in (1, task.slots - 1, task.slots):
+        for shaves in (False, True):
+            tag = f"small~limit, idle, from {start}, {shaves}"
+            later.call(tag, "small~limit", idle, start, empty, shaves)
+    return [headroom, dropped, neutral, normalized, released, later]
 
 
 def _action_cases() -> list[Case]:
