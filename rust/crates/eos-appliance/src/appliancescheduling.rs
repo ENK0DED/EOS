@@ -1867,8 +1867,10 @@ fn add_slice(estimate: &mut [f64], a: i128, b: i128, values: &[f64], c: i128) ->
         };
         usize::try_from(index).unwrap_or(0)
     };
-    let (start, end) = (clamp(a, estimate.len()), clamp(b, estimate.len()));
-    let target_len = end.saturating_sub(start);
+    // A slice that ends before its start is empty: `estimate[1:0]`.
+    let start = clamp(a, estimate.len());
+    let end = clamp(b, estimate.len()).max(start);
+    let target_len = end - start;
     let source = &values[..clamp(c, values.len())];
     let source_len = source.len();
     if source_len == target_len {

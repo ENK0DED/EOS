@@ -874,6 +874,126 @@
     "type": "ValueError",
     "message": "operands could not be broadcast together with shapes (29,) (2,) (29,) "
    }
+  },
+  {
+   "label": "-1 slots, a reversed slice",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [
+     {
+      "fields": {
+       "run_slots": -1
+      },
+      "settings": {
+       "device_id": "hourly",
+       "schedule_mode": "DAILY",
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
+       "deadline_policy": "BEST_EFFORT",
+       "num_cycles": 1,
+       "min_cycle_gap_h": 0,
+       "time_windows": null,
+       "cycle_time_windows": null,
+       "load_profile_power_w": null,
+       "load_profile_interval_seconds": null,
+       "duration_h": 1,
+       "consumption_wh": 1000
+      },
+      "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "total_slots": 8,
+      "completed_cycles": 0,
+      "runs": [],
+      "min_gap_slots": 1,
+      "missing_runs": 0,
+      "strict_rule": false,
+      "open_orders": null
+     }
+    ],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": -1,
+    "end_slot": 3,
+    "skip_planned_days": false
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
+  },
+  {
+   "label": "-1 slots, a reversed slice and one value",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "plans": [
+     {
+      "fields": {
+       "run_slots": -1,
+       "run_energy_wh": [
+        {"$f64": "408f400000000000", "repr": "1000.0"},
+        {"$f64": "408f400000000000", "repr": "1000.0"}
+       ]
+      },
+      "settings": {
+       "device_id": "hourly",
+       "schedule_mode": "DAILY",
+       "earliest_start_datetime": null,
+       "deadline_datetime": null,
+       "deadline_policy": "BEST_EFFORT",
+       "num_cycles": 1,
+       "min_cycle_gap_h": 0,
+       "time_windows": null,
+       "cycle_time_windows": null,
+       "load_profile_power_w": null,
+       "load_profile_interval_seconds": null,
+       "duration_h": 1,
+       "consumption_wh": 1000
+      },
+      "slot_duration_h": {"$f64": "3ff0000000000000", "repr": "1.0"},
+      "total_slots": 8,
+      "completed_cycles": 0,
+      "runs": [],
+      "min_gap_slots": 1,
+      "missing_runs": 0,
+      "strict_rule": false,
+      "open_orders": null
+     }
+    ],
+    "slot0": {
+     "kind": "datetime",
+     "class": "pendulum",
+     "fields": [2024, 1, 1, 0, 0, 0],
+     "fold": 0,
+     "tz": {
+      "type": "Timezone",
+      "key": "UTC"
+     }
+    },
+    "start_slot": -1,
+    "end_slot": 3,
+    "skip_planned_days": false
+   },
+   "result": [
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"},
+    {"$f64": "0000000000000000", "repr": "0.0"}
+   ]
   }
  ]
 }

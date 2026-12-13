@@ -1974,6 +1974,19 @@ def _direct_cases() -> list[Case]:
         ("-1 slots", {"run_slots": -1}),
     ):
         estimate.call(label, ctx, [_plan_desc(long, [], 1, fields=fields)], zero, 0, 30, False)
+    # A run of -1 slots from slot 0 over an estimate from slot -1: the reference adds to the
+    # reversed slice `estimate[1:0]`, which is empty.
+    hourly = _appliance_settings(
+        "hourly", schedule_mode="DAILY", num_cycles=1, duration_h=1, consumption_wh=1000
+    )
+    for label, fields in (
+        ("-1 slots, a reversed slice", {"run_slots": -1}),
+        (
+            "-1 slots, a reversed slice and one value",
+            {"run_slots": -1, "run_energy_wh": [1000.0, 1000.0]},
+        ),
+    ):
+        estimate.call(label, ctx, [_plan_desc(hourly, [], 1, fields=fields)], zero, -1, 3, False)
     return [fitting, choose, estimate]
 
 
