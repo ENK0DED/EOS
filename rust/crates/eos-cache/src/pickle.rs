@@ -527,7 +527,17 @@ struct Unpickler<'a> {
     spent: u64,
     /// The keys of a dict node, the items of a set node: their size and depth.
     held: HashMap<usize, Extent>,
+    /// The bytes of parser state made so far (nodes, stack slots, memo entries) and of
+    /// what was read from the file, counted before each is allocated and never less.
+    parsed: u64,
+    /// Per node: referenced more than once (memoized or duplicated), so never freed.
+    pinned: Vec<bool>,
+    /// Nodes nothing refers to any more, freed when they are the last of `nodes`.
+    garbage: std::collections::HashSet<usize>,
 }
+
+/// What a node, its stack slot and its flag take while the pickle is parsed.
+const NODE_STATE: u64 = (std::mem::size_of::<Node>() + std::mem::size_of::<usize>() + 1) as u64;
 
 fn index_value(node: usize) -> Value {
     Value::Int(Int::from(i64::try_from(node).unwrap_or(i64::MAX)))
@@ -540,8 +550,55 @@ fn node_of(value: &Value) -> usize {
     }
 }
 
+/// A parser state the allocator does not grant.
+fn out_of_memory() -> PyError {
+    PyError::new("MemoryError", "")
+}
+
 impl Unpickler<'_> {
+    /// Adds `size` to the parser state, refusing past the budget (before it is allocated).
+    fn charge(&mut self, size: u64) -> Result<(), PyError> {
+        self.parsed = self.parsed.saturating_add(size);
+        if self.parsed > self.limits.max_size {
+            return Err(PyError::unported(format!(
+                "a pickle whose parsing takes more than {} bytes is not ported",
+                self.limits.max_size
+            )));
+        }
+        Ok(())
+    }
+
+    /// A stack slot for one more item.
+    fn reserve_slot(&mut self) -> Result<(), PyError> {
+        self.charge(std::mem::size_of::<usize>() as u64)?;
+        self.stack.try_reserve(1).map_err(|_| out_of_memory())
+    }
+
+    /// The node `node` is no longer on the stack nor in a container: freed with what
+    /// only it refers to, as far as those are the last nodes made.
+    fn discard(&mut self, node: usize) {
+        if self.pinned.get(node).copied().unwrap_or(true) {
+            return;
+        }
+        self.garbage.insert(node);
+        while let Some(last) = self.nodes.len().checked_sub(1) {
+            if !self.garbage.remove(&last) {
+                break;
+            }
+            let kids = self.children(last);
+            self.nodes.pop();
+            self.pinned.pop();
+            self.held.remove(&last);
+            for kid in kids {
+                if !self.pinned.get(kid).copied().unwrap_or(true) {
+                    self.garbage.insert(kid);
+                }
+            }
+        }
+    }
+
     fn read(&mut self, n: usize) -> Result<&[u8], PyError> {
+        self.charge(n as u64)?;
         let end = self
             .pos
             .checked_add(n)
@@ -584,13 +641,19 @@ impl Unpickler<'_> {
         })
     }
 
-    fn push(&mut self, node: Node) {
+    fn push(&mut self, node: Node) -> Result<(), PyError> {
+        self.charge(NODE_STATE)?;
+        self.nodes.try_reserve(1).map_err(|_| out_of_memory())?;
+        self.pinned.try_reserve(1).map_err(|_| out_of_memory())?;
+        self.stack.try_reserve(1).map_err(|_| out_of_memory())?;
         self.nodes.push(node);
+        self.pinned.push(false);
         self.stack.push(self.nodes.len() - 1);
+        Ok(())
     }
 
-    fn push_leaf(&mut self, value: Value) {
-        self.push(Node::Leaf(value));
+    fn push_leaf(&mut self, value: Value) -> Result<(), PyError> {
+        self.push(Node::Leaf(value))
     }
 
     fn top(&self) -> Result<usize, PyError> {
@@ -615,6 +678,11 @@ impl Unpickler<'_> {
 
     fn put(&mut self, index: u64) -> Result<(), PyError> {
         let top = self.top()?;
+        self.charge(2 * std::mem::size_of::<u64>() as u64)?;
+        self.memo.try_reserve(1).map_err(|_| out_of_memory())?;
+        if let Some(pinned) = self.pinned.get_mut(top) {
+            *pinned = true;
+        }
         self.memo.insert(index, top);
         Ok(())
     }
@@ -624,6 +692,7 @@ impl Unpickler<'_> {
             .memo
             .get(&index)
             .ok_or_else(|| unpickling_error(format!("Memo value not found at index {index}")))?;
+        self.reserve_slot()?;
         self.stack.push(node);
         Ok(())
     }
@@ -720,6 +789,7 @@ impl Unpickler<'_> {
         let items = self.stack.split_off(x);
         for pair in items.as_chunks::<2>().0 {
             let (key, extent) = self.hashable(pair[0], false)?;
+            self.discard(pair[0]);
             self.hold(target, extent);
             if let Node::Dict(dict) = &mut self.nodes[target] {
                 dict.insert(key, index_value(pair[1]));
@@ -747,6 +817,7 @@ impl Unpickler<'_> {
         let mut values = Vec::with_capacity(items.len());
         for item in items {
             let (value, extent) = self.hashable(item, true)?;
+            self.discard(item);
             self.hold(target, extent);
             values.push(value);
         }
@@ -761,8 +832,7 @@ impl Unpickler<'_> {
             return Err(self.underflow());
         }
         let items = self.take_from(self.stack.len() - count)?;
-        self.push(Node::Tuple(items));
-        Ok(())
+        self.push(Node::Tuple(items))
     }
 
     /// The items of a container node.
@@ -794,13 +864,14 @@ impl Unpickler<'_> {
             return Err(PyError::unported("a pickle the port cannot follow"));
         }
         if let Node::Leaf(value) = &self.nodes[root] {
-            let value = value.clone();
             let extent = Extent {
-                size: weight(&value),
+                size: weight(value),
                 depth: 1,
             };
             self.spend(extent.size)?;
-            return Ok((value, extent));
+            if let Node::Leaf(value) = &self.nodes[root] {
+                return Ok((value.clone(), extent));
+            }
         }
         let recursive = || PyError::unported("a pickle of a recursive object is not ported");
         // The references to each node below the root: a value moves into its last user.
@@ -950,20 +1021,20 @@ impl Unpickler<'_> {
                     let top = self.pop()?;
                     return self.resolve(top).map(|(value, _)| value);
                 }
-                NONE => self.push_leaf(Value::None),
-                NEWTRUE => self.push_leaf(Value::Bool(true)),
-                NEWFALSE => self.push_leaf(Value::Bool(false)),
+                NONE => self.push_leaf(Value::None)?,
+                NEWTRUE => self.push_leaf(Value::Bool(true))?,
+                NEWFALSE => self.push_leaf(Value::Bool(false))?,
                 BININT => {
                     let value = i32::from_le_bytes(self.read_array()?);
-                    self.push_leaf(Value::Int(Int::from(i64::from(value))));
+                    self.push_leaf(Value::Int(Int::from(i64::from(value))))?;
                 }
                 BININT1 => {
                     let value = self.read_u8()?;
-                    self.push_leaf(Value::Int(Int::from(i64::from(value))));
+                    self.push_leaf(Value::Int(Int::from(i64::from(value))))?;
                 }
                 BININT2 => {
                     let value = u16::from_le_bytes(self.read_array()?);
-                    self.push_leaf(Value::Int(Int::from(i64::from(value))));
+                    self.push_leaf(Value::Int(Int::from(i64::from(value))))?;
                 }
                 LONG1 | LONG4 => {
                     let n = if op == LONG1 {
@@ -975,11 +1046,11 @@ impl Unpickler<'_> {
                     };
                     let bytes = self.read(n)?;
                     let int = BigInt::from_signed_bytes_le(bytes);
-                    self.push_leaf(Value::Int(Int::from_big(int)));
+                    self.push_leaf(Value::Int(Int::from_big(int)))?;
                 }
                 BINFLOAT => {
                     let value = f64::from_be_bytes(self.read_array()?);
-                    self.push_leaf(Value::Float(value));
+                    self.push_leaf(Value::Float(value))?;
                 }
                 SHORT_BINUNICODE | BINUNICODE | BINUNICODE8 | SHORT_BINBYTES | BINBYTES
                 | BINBYTES8 => {
@@ -998,12 +1069,12 @@ impl Unpickler<'_> {
                     } else {
                         Value::Str(Self::decode_str(&bytes)?)
                     };
-                    self.push_leaf(value);
+                    self.push_leaf(value)?;
                 }
-                EMPTY_LIST => self.push(Node::List(Vec::new())),
-                EMPTY_TUPLE => self.push(Node::Tuple(Vec::new())),
-                EMPTY_DICT => self.push(Node::Dict(Dict::new())),
-                EMPTY_SET => self.push(Node::Set(Vec::new())),
+                EMPTY_LIST => self.push(Node::List(Vec::new()))?,
+                EMPTY_TUPLE => self.push(Node::Tuple(Vec::new()))?,
+                EMPTY_DICT => self.push(Node::Dict(Dict::new()))?,
+                EMPTY_SET => self.push(Node::Set(Vec::new()))?,
                 APPEND => {
                     if self.stack.len().saturating_sub(1) <= self.fence() {
                         return Err(self.underflow());
@@ -1017,12 +1088,12 @@ impl Unpickler<'_> {
                 LIST => {
                     let mark = self.marker()?;
                     let items = self.take_from(mark)?;
-                    self.push(Node::List(items));
+                    self.push(Node::List(items))?;
                 }
                 TUPLE => {
                     let mark = self.marker()?;
                     let items = self.take_from(mark)?;
-                    self.push(Node::Tuple(items));
+                    self.push(Node::Tuple(items))?;
                 }
                 TUPLE1 => self.tuple(1)?,
                 TUPLE2 => self.tuple(2)?,
@@ -1040,10 +1111,11 @@ impl Unpickler<'_> {
                     let mut held = Extent::default();
                     for pair in items.as_chunks::<2>().0 {
                         let (key, extent) = self.hashable(pair[0], false)?;
+                        self.discard(pair[0]);
                         held = held.add(extent);
                         dict.insert(key, index_value(pair[1]));
                     }
-                    self.push(Node::Dict(dict));
+                    self.push(Node::Dict(dict))?;
                     let node = self.nodes.len() - 1;
                     self.hold(node, held);
                 }
@@ -1063,27 +1135,40 @@ impl Unpickler<'_> {
                     let mut held = Extent::default();
                     for item in items {
                         let (value, extent) = self.hashable(item, true)?;
+                        self.discard(item);
                         held = held.add(extent);
                         values.push(value);
                     }
-                    self.push(Node::FrozenSet(values));
+                    self.push(Node::FrozenSet(values))?;
                     let node = self.nodes.len() - 1;
                     self.hold(node, held);
                 }
-                MARK => self.marks.push(self.stack.len()),
+                MARK => {
+                    self.charge(std::mem::size_of::<usize>() as u64)?;
+                    self.marks.try_reserve(1).map_err(|_| out_of_memory())?;
+                    self.marks.push(self.stack.len());
+                }
                 POP => {
                     if self.marks.last() == Some(&self.stack.len()) {
                         self.marks.pop();
                     } else {
-                        self.pop()?;
+                        let popped = self.pop()?;
+                        self.discard(popped);
                     }
                 }
                 POP_MARK => {
                     let mark = self.marker()?;
-                    self.stack.truncate(mark);
+                    let popped = self.stack.split_off(mark.min(self.stack.len()));
+                    for node in popped.into_iter().rev() {
+                        self.discard(node);
+                    }
                 }
                 DUP => {
                     let top = self.top()?;
+                    self.reserve_slot()?;
+                    if let Some(pinned) = self.pinned.get_mut(top) {
+                        *pinned = true;
+                    }
                     self.stack.push(top);
                 }
                 BINPUT => {
@@ -1153,6 +1238,9 @@ pub fn loads_with(data: &[u8], limits: Limits) -> Result<Value, PyError> {
         limits,
         spent: 0,
         held: HashMap::new(),
+        parsed: 0,
+        pinned: Vec::new(),
+        garbage: std::collections::HashSet::new(),
     }
     .load()
 }

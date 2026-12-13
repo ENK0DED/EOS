@@ -550,3 +550,31 @@ fn huge_lengths_are_refused() {
         assert!(loads(&data).is_err(), "opcode {opcode:#x}");
     }
 }
+
+/// `N0` 600,000 times and `N.`: 1.2 MB that Python reads as `None`, each `None` but the
+/// last discarded at once. A discarded node is freed, so the load runs in a child process
+/// limited to 64 MiB of address space (keeping the nodes took 109 MB); the parser state
+/// counts against the budget, so a budget of 256 bytes refuses it.
+#[test]
+fn discarded_nodes_are_freed() {
+    let mut data = b"N0".repeat(600_000);
+    data.extend(*b"N.");
+    if std::env::var_os("EOS_PICKLE_CHILD").is_some() {
+        assert!(matches!(loads(&data), Ok(eos_pydantic::value::Value::None)));
+        return;
+    }
+    let refused = within(&data, 256, 100).expect_err("over the budget");
+    assert!(
+        refused.starts_with("Unported: a pickle whose parsing takes more than 256 bytes"),
+        "{refused}"
+    );
+    let exe = std::env::current_exe().expect("the test binary");
+    let status = std::process::Command::new("sh")
+        .arg("-c")
+        .arg("ulimit -v 65536 && exec \"$0\" --exact discarded_nodes_are_freed --test-threads=1")
+        .arg(exe)
+        .env("EOS_PICKLE_CHILD", "1")
+        .status()
+        .expect("sh");
+    assert!(status.success(), "the load under 64 MiB: {status}");
+}
