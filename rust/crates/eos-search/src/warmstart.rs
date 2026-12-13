@@ -570,7 +570,9 @@ fn tuple_greater(a: (f64, f64), b: (f64, f64)) -> bool {
 ///
 /// Those of the objective, [`simulate`], [`held_full_charge_soc`] and [`repair_plan`];
 /// `IndexError` for a deadline that leaves no state, `ZeroDivisionError` for a battery
-/// without capacity whose deadline is at the end.
+/// without capacity whose deadline is at the end, then `OverflowError("int too big to
+/// convert")` for a hold window outside 64 bits (the compiled function's signed int),
+/// each where the reference meets it while it measures a plan.
 pub fn secure_full_charge(
     problem: &PlanningProblem,
     objective: &Objective<'_>,
@@ -598,9 +600,7 @@ pub fn secure_full_charge(
         if automatic && seed_excess.is_none() && problem.grid.import_limit_w.is_some() {
             seed_excess = Some(simulate(problem, plan, 0, None, None, None)?.import_excess_wh);
         }
-        // A hold of 2^63 slots (the most the float column gives) holds longer than any
-        // number of states, as every hold from i64::MAX on.
-        let window = i64::try_from(objective.full_charge_window(battery)?).unwrap_or(i64::MAX);
+        let window = objective.full_charge_window(battery)?;
         let capacity = problem.batteries[battery].capacity_wh;
         // The highest state of charge up to the deadline, and the state at its end.
         let reach = |candidate: &Plan| -> Result<(f64, f64), Error> {
@@ -625,7 +625,10 @@ pub fn secure_full_charge(
                 final_pct = py::true_div(result.final_soc_wh[battery], capacity)? * 100.0;
                 end = final_pct;
             }
-            // With a hold window, the highest state held long enough counts.
+            // With a hold window, the highest state held long enough counts. The compiled
+            // function takes it as a signed int of 64 bits.
+            let window = i64::try_from(window)
+                .map_err(|_| eos_models::Error::Overflow("int too big to convert".to_owned()))?;
             let highest =
                 held_full_charge_soc(&[], states, states.len() as i64, final_pct, window)?;
             Ok((highest, end))

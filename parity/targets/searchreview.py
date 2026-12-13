@@ -3,7 +3,9 @@
 Each call is an end-to-end search (``searchsearch.solve_given``: the problem, the objective
 settings and the search settings as objects, a scripted clock) of four hourly slots where a
 rule of the reference decides the plan: the refined outcomes that are twice in the pool of the
-winner without a warm plan, CPython's order of NaN totals, the target inserted among the nodes.
+winner without a warm plan, CPython's order of NaN totals (also of 64 starts, where its sort
+merges runs), the target inserted among the nodes. Two more calls search the problem
+``small`` itself with a full-charge hold of 1 and of 2**63 - 1 slots.
 """
 
 from dataclasses import replace
@@ -24,7 +26,7 @@ def _hex(*values: str) -> np.ndarray:
 
 
 def _review_problem(
-    base: str, battery_soc: Optional[float], vehicle: dict[str, Any], **arrays: np.ndarray
+    base: str, battery_soc: Optional[float], vehicle: dict[str, Any], **arrays: Any
 ) -> PlanningProblem:
     """A problem of four hourly slots of the review: ``base`` with one vehicle of its own."""
     task = ss.problem(base)
@@ -186,6 +188,36 @@ def _cases() -> list[Case]:
         [],
         [0.0, 1.0],
     )
+    # 63 and 64 starts whose totals are NaN (the NaN price of slot 3 reaches the balance):
+    # from 64 on CPython's sort merges runs.
+    nan_price = minimal.import_price_per_wh.copy()
+    nan_price[3] = NAN
+    for random_starts in (59, 60):
+        case.call(
+            f"{random_starts + 4} starts with NaN totals",
+            replace(minimal, import_price_per_wh=nan_price),
+            replace(targets, full_charge_miss_eur_per_pct=10.0),
+            SearchSettings(
+                max_passes=0,
+                random_starts=random_starts,
+                secure_targets=False,
+                refine_factor=1,
+            ),
+            None,
+            [],
+            [0.0, 1.0],
+        )
+    # A hold beyond the signed 64-bit range of the compiled reach check.
+    for hold in (1, 2**63 - 1):
+        case.call(
+            f"full-charge hold {hold}",
+            ss.problem("small"),
+            ObjectiveSettings(full_charge_targets=(FullChargeTarget(95.0, 6, hold),)),
+            SearchSettings(max_passes=0, warm_start_compare=False),
+            None,
+            [],
+            [0.0, 1.0],
+        )
     return [case]
 
 

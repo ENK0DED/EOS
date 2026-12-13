@@ -353,10 +353,13 @@ fn searches_the_reviews_found_match_python() -> Result<(), Error> {
         let affected = devices(call.arg("affected")?)?;
         let reading = common::floats(call.arg("clock")?)?;
         let mut clock = StepClock::new(reading[0], reading[1]);
-        let actual = DeviceSearch::new(&problem, &objective, None, Some(&settings))
+        let built = DeviceSearch::new(&problem, &objective, None, Some(&settings));
+        let ran = built.is_ok();
+        let actual = built
             .and_then(|search| search.solve_with_clock(start.as_ref(), &affected, &mut clock))
             .map(|result| result_value(&result, Some(&clock)));
         report.add(compare_outcome(call, actual));
+        report.add(call.compare_after("clock", clock_after(&clock, ran)));
         Ok(())
     })
 }
