@@ -453,3 +453,77 @@ pub fn compare_outcome<T>(
         Err(error) => call.compare_raised(&error),
     }
 }
+
+// --------------------------------------------------------------------------------------
+// The arguments and outcomes of the function cases
+// --------------------------------------------------------------------------------------
+
+/// The typed struct of an encoded model argument.
+pub fn model<T: eos_heatpump::heatpump::FromInstance>(
+    call: &Call,
+    name: &str,
+) -> Result<T, eos_parity::Error> {
+    Ok(T::from_instance(&value(call.arg(name)?)).expect("a readable instance"))
+}
+
+/// The typed struct of an encoded model argument that may be `None`.
+pub fn optional_model<T: eos_heatpump::heatpump::FromInstance>(
+    call: &Call,
+    name: &str,
+) -> Result<Option<T>, eos_parity::Error> {
+    match call.arg(name)? {
+        Golden::Null => Ok(None),
+        golden => Ok(Some(
+            T::from_instance(&value(golden)).expect("a readable instance"),
+        )),
+    }
+}
+
+/// A float argument: a float, or an int the reference turns into one with `float()`.
+pub fn number(golden: &Golden) -> Result<f64, eos_parity::Error> {
+    match golden {
+        #[allow(clippy::cast_precision_loss)]
+        Golden::Int(int) => Ok(*int as f64),
+        other => other.as_f64(),
+    }
+}
+
+/// A float argument that may be `None`.
+pub fn optional_number(golden: &Golden) -> Result<Option<f64>, eos_parity::Error> {
+    match golden {
+        Golden::Null => Ok(None),
+        other => number(other).map(Some),
+    }
+}
+
+/// The floats of a list argument.
+pub fn numbers(golden: &Golden) -> Result<Vec<f64>, eos_parity::Error> {
+    golden.as_list()?.iter().map(number).collect()
+}
+
+/// An attribute of `WeatherDataRecord(...)` given this value: `None`, or pydantic's float of
+/// a float, an int, a bool or a numeric string.
+pub fn weather_value(golden: &Golden) -> Result<Option<f64>, eos_parity::Error> {
+    Ok(match golden {
+        Golden::Null => None,
+        Golden::Bool(flag) => Some(f64::from(u8::from(*flag))),
+        Golden::Str(text) => Some(text.trim().parse().expect("a float text")),
+        other => Some(number(other)?),
+    })
+}
+
+/// `_fields` of a result model: its field values in their order.
+pub fn fields<T: eos_heatpump::heatpump::FromInstance>(value: &T) -> Golden {
+    encode(&Value::List(
+        value.fields().into_iter().map(|(_, v)| v).collect(),
+    ))
+}
+
+/// `["raised", class, message]` of a sweep.
+pub fn sweep_raised(error: &eos_heatpump::error::Error) -> Golden {
+    Golden::List(vec![
+        Golden::Str("raised".to_owned()),
+        Golden::Str(eos_numeric::PyException::class_name(error).to_owned()),
+        Golden::Str(error.to_string()),
+    ])
+}

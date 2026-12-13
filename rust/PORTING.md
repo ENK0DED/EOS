@@ -9160,3 +9160,44 @@ product order (`frost_defrost_rate_per_hour_sweep`), the humidity checked first
 (`frost_physics_skip_flag`). One change found no case because it gives the same answer:
 a plain division `base / hours` where the hours are 0 yields NaN, but `total / hours`
 raises the same `ZeroDivisionError` right after.
+
+### Performance maps and operating points
+
+The golden cases are recorded by the target `heatpump_maps` (`parity/golden/heatpump/maps/`):
+125 single calls and 21 seeded sweeps with 8,250 calls (catalog presets, profiles of the
+target, seeded random operating-point grids, both defrost modes).
+
+| Python | Rust form | What to know | Case |
+|---|---|---|---|
+| `_linear`: `sorted(samples)` of tuples | `pyops::sorted_pairs`: CPython's list sort with tuple `<` (first unequal item by `==`, then `<`) | Equal outdoor temperatures are ordered by value: the smaller value is the one at the end. | `evaluate_heat_pump` "constructed equal outdoors", "constructed equal outdoors reversed" |
+| `_linear`: `value <= xs[0]`, `value >= xs[-1]`, `bisect_left`, `samples[right - 1]` | `linear`, `pyops::bisect_left` (the halving of `bisect`) | At an end the support is `value == end`. A NaN value (an interpolated NaN load) bisects to 0, and index -1 is the last sample: one sample divides by 0 (`ZeroDivisionError`), several give NaN. | "outdoor at the map end", "outdoor above map"; `get_heat_pump_operating_points` "constructed one nan heat, interpolated", "constructed one nan heat, two points elsewhere" |
+| `_map_value`: `slices` keyed by delivery, `sorted(slices)`, `slices[level]` | slices in the order of first sight, each level carrying its slice | 0.0 and -0.0 are one level (the first key); each NaN delivery is a level of its own, sorted as CPython sorts them, and finds its own slice (by identity in Python). Clamped below and above the levels, not supported. No points raise `IndexError("list index out of range")` (`levels[0]`). | "between levels", "below levels", "above levels", "one-point level elsewhere", "constructed zero levels", "constructed nan delivery level", "constructed nan delivery level first", "constructed no maxima" |
+| `_source_temperature` | `source_temperature` | An explicit source temperature wins over the weather; a non-air source requires one. | "source given over weather", "water without source", "water with source" |
+| the order of the checks of `evaluate_heat_pump` | the same order | Operating-point profiles first, then the source, non-air defrost (mode `off` passes), delivery, load, the maps, the interpolated minimum against the maximum, the dew point (`> outdoor + 0.5`), humidity (0 and -0.0 flag the missing dew point; others go through `calculate_dew_point` and its `ValueError`), then the humidity range. | "operating only", "water with defrost", "water with defrost off", "interpolated minimum above maximum", "dew point at the limit", "dew point with humidity 150", "humidity -0.0", "humidity 150" |
+| `defrost or HeatPumpDefrostSettings()` | `Option`, the defaults | A model is always true. | "plain" |
+| `html_heuristic` | the same chain | Strict `humidity > 88`, `-4 <= outdoor <= 3`, `load > minimum * 1.2`, `min(1.0, load / maximum)`. | "html humidity 88", "html humidity above 88", "html at -4", "html below -4", "html penalty", "html no penalty, low load" |
+| `frost_physics` | the same chain | A load of 5e-324 makes the electricity 0: with no defrost energy `electric / (electric + extra)` is `ZeroDivisionError`. | "frost tiny load, warm", "frost tiny load", "frost energy", "frost zero load" |
+| `HeatPumpPerformance(cop=..., min_electric_power_w=minimum / effective_cop, ...)` | `Validated::new` in the keyword order | A COP of 0 divides by 0 before validation; NaN and negative ratings are its `ValidationError`. | "constructed cop zero", "constructed cop nan", "constructed electric overflow", "constructed negative energy" |
+| `get_heat_pump_operating_points`: the exact slice | the profile's points, `sort_by_float` | The struct holds the fields; the replay compares the field values, not `model_fields_set`. | "exact slice", "exact slice at -0.0", "constructed nan exact" |
+| `bracket(values, value)`: `sorted(set(values))` | `pyops::sorted_set` | Of equal values the first is kept; a NaN together with numbers is `Error::Unported` (its place depends on its hash, an address); NaNs alone are levels that enclose nothing. | "zero sinks", "zero sinks at -0.0", "constructed all nan sinks", "constructed all nan sources"; `address_dependent_inputs_are_refused` |
+| `lower = max(...)`, `upper = min(...)`, `loads = sorted({lower, upper, *heats})` | `max_of`, `min_of`, `common_loads` | A NaN bound comes from the first corner (a later NaN never replaces). Two NaN bounds are one item when they are one point; a NaN bound with a number is `Unported`. -0.0 and 0.0 are one load, the first kept. | "disjoint loads", "one common load", "constructed two nan heats", "constructed zero loads" |
+| `electric_power_w=sum(weight * _linear(...)[0] ...)` | `py::sum` (Neumaier's summation of Python 3.12+) | The terms in the order of the corners. | `get_heat_pump_operating_points_sweep` |
+| `quality_flags=tuple(sorted({...}))` | `BTreeSet<String>` | Code point order. | "one common load" |
+
+### Checked by deliberate changes (eos-heatpump, maps)
+
+Each change below was made alone and found by a case; after it the file was restored:
+index 0 instead of -1 for `samples[right - 1]` (`get_heat_pump_operating_points`), `<` at
+the first end, support at the last end always, no exact level, the last level for a
+delivery below the levels, clamped levels supported, a non-air profile refused with mode
+`off`, `>=` for the interpolated minimum, `>=` for the dew-point limit, humidity 0 not
+special, `>=` for 88 %, `> -4` for the outdoor temperature, no factor 1.2 (all
+`evaluate_heat_pump`), a plain sum (`get_heat_pump_operating_points` and its sweep), tuples
+sorted by their first item only (`evaluate_heat_pump`), the last of equal set items kept
+(`get_heat_pump_operating_points` "constructed zero loads"), `<=` in `bisect_left` (every
+case). Five changes found no case because they give the same answer:
+`min(load / maximum, 1.0)` (the ratio is never NaN), `< 3` for the outdoor temperature (at
+3 °C the evaporator is never below -0.5), index 0 instead of -1 in `bracket` (only NaN
+levels reach it), `<` instead of `<=` for the heats within the bounds (a heat equal to a
+bound is the same set item), and two NaN loads for a one-point corner (the first NaN load
+raises, whatever follows).

@@ -3,7 +3,9 @@
 
 mod common;
 
-use common::{compare_outcome, encode, value};
+use common::{
+    compare_outcome, encode, fields, model, number, numbers, sweep_raised as raised, weather_value,
+};
 use eos_heatpump::error::Error as HeatPumpError;
 use eos_heatpump::heatpump::{
     FromInstance, HeatPumpDefrostSettings, HeatPumpElectricalSettings, HeatPumpPerformance,
@@ -11,39 +13,12 @@ use eos_heatpump::heatpump::{
     evaluate_heat_pump_electricity, evaluate_water_heating_curve, frost_defrost_rate_per_hour,
     frost_energy_per_defrost_kwh, frost_physics_skip_flag,
 };
-use eos_numeric::PyException;
-use eos_parity::{Call, Case, Error, Report, Value as Golden};
-use eos_pydantic::value::Value;
+use eos_parity::{Case, Error, Report, Value as Golden};
 
-/// The typed struct of an encoded model argument.
-fn model<T: FromInstance>(call: &Call, name: &str) -> Result<T, Error> {
-    Ok(T::from_instance(&value(call.arg(name)?)).expect("a readable instance"))
-}
-
-/// A float argument: a float, or an int the reference turns into one with `float()`.
-fn number(golden: &Golden) -> Result<f64, Error> {
-    match golden {
-        #[allow(clippy::cast_precision_loss)]
-        Golden::Int(int) => Ok(*int as f64),
-        other => other.as_f64(),
-    }
-}
-
-fn numbers(golden: &Golden) -> Result<Vec<f64>, Error> {
-    golden.as_list()?.iter().map(number).collect()
-}
-
-/// `WeatherDataRecord(weather_temp_air=value).weather_temp_air`: pydantic's float of an
-/// int, a bool or a numeric string.
+/// `WeatherDataRecord(weather_temp_air=value)`.
 fn weather(golden: &Golden) -> Result<WeatherAttributes, Error> {
-    let temp_air = match golden {
-        Golden::Null => None,
-        Golden::Bool(flag) => Some(f64::from(u8::from(*flag))),
-        Golden::Str(text) => Some(text.trim().parse().expect("a float text")),
-        other => Some(number(other)?),
-    };
     Ok(WeatherAttributes {
-        weather_temp_air: temp_air,
+        weather_temp_air: weather_value(golden)?,
         ..WeatherAttributes::default()
     })
 }
@@ -54,29 +29,11 @@ fn instance<T: FromInstance>(result: Validated<T>) -> Golden {
 
 /// `_outcome` of a sweep: the field values of the result model, or the raise.
 fn outcome<T: FromInstance>(result: Result<Validated<T>, HeatPumpError>) -> Golden {
-    match result {
-        Ok(result) => encode(&Value::List(
-            result
-                .value()
-                .fields()
-                .into_iter()
-                .map(|(_, v)| v)
-                .collect(),
-        )),
-        Err(error) => raised(&error),
-    }
+    result.map_or_else(|error| raised(&error), |result| fields(result.value()))
 }
 
 fn float_outcome(result: Result<f64, HeatPumpError>) -> Golden {
     result.map_or_else(|error| raised(&error), Golden::Float)
-}
-
-fn raised(error: &HeatPumpError) -> Golden {
-    Golden::List(vec![
-        Golden::Str("raised".to_owned()),
-        Golden::Str(error.class_name().to_owned()),
-        Golden::Str(error.to_string()),
-    ])
 }
 
 #[test]

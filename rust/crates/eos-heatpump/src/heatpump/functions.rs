@@ -12,11 +12,10 @@ use eos_pydantic::value::Value;
 
 use super::models::{
     HeatPumpDefrostSettings, HeatPumpElectricalBreakdown, HeatPumpElectricalSettings,
-    HeatPumpPerformance, HeatPumpProfile, Validated, WaterHeatingCurve, WaterHeatingCurveResult,
-    or_zero,
+    HeatPumpOperatingPoint, HeatPumpPerformance, HeatPumpProfile, Validated, WaterHeatingCurve,
+    WaterHeatingCurveResult, or_zero, sort_by_float,
 };
-use eos_coremodel::error::PyError;
-
+use super::pyops::{self, max_of};
 use crate::error::{Error, Result};
 
 // --------------------------------------------------------------------------------------
@@ -85,25 +84,6 @@ fn strs(values: impl IntoIterator<Item = String>) -> Value {
 
 fn div(a: f64, b: f64) -> Result<f64> {
     Ok(py::true_div(a, b)?)
-}
-
-/// `max(values)` of a list of floats: the first item, replaced by each later item that is
-/// greater (`>`). A NaN first item stays; a NaN later item never replaces.
-///
-/// # Errors
-///
-/// `ValueError("max() iterable argument is empty")` for no items.
-pub(crate) fn max_of(values: impl IntoIterator<Item = f64>) -> Result<f64> {
-    let mut values = values.into_iter();
-    let Some(mut largest) = values.next() else {
-        return Err(Error::Py(PyError::value(
-            "max() iterable argument is empty",
-        )));
-    };
-    for value in values {
-        largest = py::max(largest, value);
-    }
-    Ok(largest)
 }
 
 // --------------------------------------------------------------------------------------
@@ -368,4 +348,543 @@ pub fn frost_physics_skip_flag(
         _ if !humidity_available => Some("defrost_correction_skipped_missing_humidity"),
         _ => None,
     }
+}
+
+// --------------------------------------------------------------------------------------
+// Performance maps
+// --------------------------------------------------------------------------------------
+
+/// `_linear(samples, value)`: the value at `value` of the samples `(x, y)`, sorted as
+/// tuples, and whether `value` lies within them (at an end only if it equals the end).
+///
+/// With a NaN `value` (an interpolated load of NaN) `bisect_left` gives 0, and Python's
+/// `samples[right - 1]` is the last sample: one sample then divides by 0.
+///
+/// # Errors
+///
+/// `IndexError("list index out of range")` for no samples, `ZeroDivisionError`.
+pub(crate) fn linear(samples: &[(f64, f64)], value: f64) -> Result<(f64, bool)> {
+    let samples = pyops::sorted_pairs(samples);
+    let xs: Vec<f64> = samples.iter().map(|sample| sample.0).collect();
+    let (Some(&first), Some(&last)) = (xs.first(), xs.last()) else {
+        return Err(pyops::index_error());
+    };
+    #[allow(clippy::float_cmp)]
+    if value <= first {
+        return Ok((samples[0].1, value == first));
+    }
+    #[allow(clippy::float_cmp)]
+    if value >= last {
+        return Ok((samples[samples.len() - 1].1, value == last));
+    }
+    let right = pyops::bisect_left(&xs, value);
+    let Some(&at) = xs.get(right) else {
+        return Err(pyops::index_error());
+    };
+    #[allow(clippy::float_cmp)]
+    if at == value {
+        return Ok((samples[right].1, true));
+    }
+    let (x0, y0) = samples[right.checked_sub(1).unwrap_or(samples.len() - 1)];
+    let (x1, y1) = samples[right];
+    Ok((y0 + div((y1 - y0) * (value - x0), x1 - x0)?, true))
+}
+
+/// `_map_value(points, outdoor, delivery)` of points `(delivery, outdoor, value)`: the
+/// slices by delivery temperature (a dict in the order of first sight; 0.0 and -0.0 are one
+/// key, each NaN a key of its own), interpolated along the outdoor axis and then between the
+/// two enclosing delivery levels, clamped (and not supported) outside them.
+fn map_value(
+    points: impl IntoIterator<Item = (f64, f64, f64)>,
+    outdoor: f64,
+    delivery: f64,
+) -> Result<(f64, bool)> {
+    let mut keys: Vec<f64> = Vec::new();
+    let mut slices: Vec<Vec<(f64, f64)>> = Vec::new();
+    for (point_delivery, point_outdoor, value) in points {
+        #[allow(clippy::float_cmp)]
+        match keys.iter().position(|key| *key == point_delivery) {
+            Some(index) => slices[index].push((point_outdoor, value)),
+            None => {
+                keys.push(point_delivery);
+                slices.push(vec![(point_outdoor, value)]);
+            }
+        }
+    }
+    // `sorted(slices)`: the keys, each with its slice (a NaN key finds its own slice by
+    // identity in Python).
+    let mut levels: Vec<(f64, usize)> = keys.iter().copied().zip(0..).collect();
+    let _ = eos_coremodel::pysort::sort(&mut levels, |a, b| Ok(a.0 < b.0));
+    let values: Vec<f64> = levels.iter().map(|level| level.0).collect();
+    let right = pyops::bisect_left(&values, delivery);
+    #[allow(clippy::float_cmp)]
+    if right < values.len() && values[right] == delivery {
+        return linear(&slices[levels[right].1], outdoor);
+    }
+    if right == 0 || right == values.len() {
+        let level = if right == 0 {
+            levels.first()
+        } else {
+            levels.last()
+        }
+        .ok_or_else(pyops::index_error)?;
+        let (value, _) = linear(&slices[level.1], outdoor)?;
+        return Ok((value, false));
+    }
+    let (low, low_slice) = levels[right - 1];
+    let (high, high_slice) = levels[right];
+    let (v0, supported0) = linear(&slices[low_slice], outdoor)?;
+    let (v1, supported1) = linear(&slices[high_slice], outdoor)?;
+    Ok((
+        v0 + div((v1 - v0) * (delivery - low), high - low)?,
+        supported0 && supported1,
+    ))
+}
+
+/// `_source_temperature(profile, weather, value)`: the source axis of the maps, the outdoor
+/// air of the weather only for an air source.
+fn source_temperature(
+    profile: &HeatPumpProfile,
+    weather: &impl WeatherRecord,
+    value: Option<f64>,
+) -> Result<f64> {
+    let value = match value {
+        Some(value) => Some(value),
+        None => {
+            if !profile.heat_pump_type.starts_with("air_to_") {
+                return Err(Error::value(
+                    "Non-air heat pumps require explicit source inlet temperature",
+                ));
+            }
+            weather.weather_temp_air()
+        }
+    };
+    let Some(value) = value else {
+        return Err(Error::value(
+            "Heat-pump evaluation requires source temperature",
+        ));
+    };
+    finite(value, "Source temperature")
+}
+
+fn optional(value: Option<f64>) -> Value {
+    value.map_or(Value::None, Value::Float)
+}
+
+/// `evaluate_heat_pump(profile, weather, delivery_temperature_c, thermal_load_w, defrost,
+/// source_temperature_c=...)`: the rating of a COP profile at a source and delivery
+/// temperature, with support, missing-data and heuristic quality flags.
+///
+/// # Errors
+///
+/// The `ValueError`s of the reference in its order, the `ValueError`s of
+/// [`calculate_dew_point`], `IndexError` for a constructed profile without maximum points,
+/// `ZeroDivisionError`, and the `ValidationError` of a rating that is not finite.
+pub fn evaluate_heat_pump(
+    profile: &HeatPumpProfile,
+    weather: &impl WeatherRecord,
+    delivery_temperature_c: f64,
+    thermal_load_w: Option<f64>,
+    defrost: Option<&HeatPumpDefrostSettings>,
+    source_temperature_c: Option<f64>,
+) -> Result<Validated<HeatPumpPerformance>> {
+    if profile.cop_points.is_empty() {
+        return Err(Error::value(
+            "This heat pump profile uses operating points. Use get_heat_pump_operating_points().",
+        ));
+    }
+    let outdoor = source_temperature(profile, weather, source_temperature_c)?;
+    let air_source = profile.heat_pump_type.starts_with("air_to_");
+    if !air_source && defrost.is_some_and(|settings| settings.mode != "off") {
+        return Err(Error::value(
+            "Air frost correction cannot be applied to water or brine sources",
+        ));
+    }
+    let delivery = finite(delivery_temperature_c, "Delivery temperature")?;
+    let thermal_load = match thermal_load_w {
+        Some(load) => {
+            let load = finite(load, "Thermal load")?;
+            if load < 0.0 {
+                return Err(Error::value("Thermal load must be nonnegative"));
+            }
+            Some(load)
+        }
+        None => None,
+    };
+    let (cop, cop_supported) = map_value(
+        profile
+            .cop_points
+            .iter()
+            .map(|p| (p.delivery_temperature_c, p.outdoor_temperature_c, p.cop)),
+        outdoor,
+        delivery,
+    )?;
+    let capacity = |points: &[super::models::HeatPumpCapacityPoint]| {
+        map_value(
+            points
+                .iter()
+                .map(|p| {
+                    (
+                        p.delivery_temperature_c,
+                        p.outdoor_temperature_c,
+                        p.thermal_power_w,
+                    )
+                })
+                .collect::<Vec<_>>(),
+            outdoor,
+            delivery,
+        )
+    };
+    let (maximum, maximum_supported) = capacity(&profile.thermal_max_points)?;
+    let (mut minimum, mut minimum_supported) = (None, true);
+    let mut flags = vec![
+        "constant_cop_across_modulation".to_owned(),
+        format!("provenance:{}", profile.provenance.quality),
+        format!(
+            "electric_power_basis:{}",
+            profile.provenance.electric_power_basis
+        ),
+    ];
+    if !cop_supported {
+        flags.push("cop_outside_support_clamped".to_owned());
+    }
+    if !maximum_supported {
+        flags.push("maximum_capacity_outside_support_clamped".to_owned());
+    }
+    if profile.thermal_min_points.is_empty() {
+        flags.push("minimum_modulation_unknown".to_owned());
+    } else {
+        let (value, supported) = capacity(&profile.thermal_min_points)?;
+        minimum = Some(value);
+        minimum_supported = supported;
+        if !supported {
+            flags.push("minimum_capacity_outside_support_clamped".to_owned());
+        }
+        if value > maximum {
+            return Err(Error::value(
+                "Interpolated minimum thermal power exceeds maximum",
+            ));
+        }
+    }
+    if profile.cop_includes_defrost.is_none() {
+        flags.push("cop_defrost_basis_unknown".to_owned());
+    }
+    let mut operating_supported = true;
+    if !profile.operating_points.is_empty() {
+        operating_supported = false;
+        flags.push("load_axis_requires_segment_planning".to_owned());
+    }
+    if outside_operating_range(profile, outdoor) {
+        operating_supported = false;
+        flags.push("outside_declared_operating_temperature_range".to_owned());
+    }
+    let mut dew_point = if air_source {
+        weather.weather_dew_point()
+    } else {
+        None
+    };
+    let mut humidity = if air_source {
+        weather.weather_relative_humidity()
+    } else {
+        None
+    };
+    if let Some(value) = dew_point {
+        let value = finite(value, "Dew point")?;
+        dew_point = Some(value);
+        if value > outdoor + 0.5 {
+            return Err(Error::value(
+                "Dew point must not exceed outdoor temperature by more than 0.5 K",
+            ));
+        }
+    } else if let Some(value) = humidity {
+        let value = finite(value, "Relative humidity")?;
+        humidity = Some(value);
+        if value == 0.0 {
+            flags.push("finite_dew_point_unavailable_at_zero_humidity".to_owned());
+        } else {
+            dew_point = Some(calculate_dew_point(outdoor, value)?);
+            flags.push("dew_point_magnus_derived".to_owned());
+        }
+    }
+    if let Some(value) = humidity
+        && !(0.0..=100.0).contains(&finite(value, "Relative humidity")?)
+    {
+        return Err(Error::value("Relative humidity must be in [0,100]"));
+    }
+    let (mut multiplier, mut evaporator, mut rate) = (1.0, None, None);
+    let default_settings;
+    let settings = if let Some(settings) = defrost {
+        settings
+    } else {
+        default_settings = HeatPumpDefrostSettings::default();
+        &default_settings
+    };
+    if settings.mode == "html_heuristic" {
+        flags.push("defrost_static_html_heuristic_not_event_prediction".to_owned());
+        if profile.cop_includes_defrost == Some(true) {
+            flags.push("defrost_correction_skipped_already_in_cop".to_owned());
+        } else if profile.cop_includes_defrost.is_none() && !settings.allow_unknown_cop_basis {
+            flags.push("defrost_correction_skipped_unknown_cop_basis".to_owned());
+        } else if let (Some(minimum), Some(load), Some(humidity), Some(dew_point)) =
+            (minimum, thermal_load, humidity, dew_point)
+        {
+            if maximum > 0.0 {
+                let load_factor = py::min(1.0, load / maximum);
+                let temperature = outdoor - (0.5 + 3.0 * load_factor);
+                evaporator = Some(temperature);
+                if load > minimum * 1.2
+                    && temperature < -0.5
+                    && temperature < dew_point
+                    && humidity > 88.0
+                    && (-4.0..=3.0).contains(&outdoor)
+                {
+                    multiplier = 1.0 - 0.15 * load_factor;
+                    flags.push("defrost_heuristic_cop_penalty_applied".to_owned());
+                }
+            }
+        } else {
+            flags.push("defrost_correction_skipped_missing_inputs".to_owned());
+        }
+    } else if settings.mode == "frost_physics" {
+        flags.push("defrost_frost_physics_expected_count_not_event_prediction".to_owned());
+        if let Some(skip) = frost_physics_skip_flag(profile, settings, humidity.is_some()) {
+            flags.push(skip.to_owned());
+        } else if let Some(load) = thermal_load {
+            if let Some(humidity) = humidity
+                && maximum > 0.0
+                && load > 0.0
+            {
+                let value = frost_defrost_rate_per_hour(outdoor, humidity, settings)?;
+                rate = Some(value);
+                let electric = div(load, cop)?;
+                let extra = value * frost_energy_per_defrost_kwh(profile, settings)? * 1000.0;
+                multiplier = div(electric, electric + extra)?;
+                if value > 0.0 {
+                    flags.push("defrost_frost_physics_electricity_added".to_owned());
+                }
+            }
+        } else {
+            flags.push("defrost_correction_skipped_missing_inputs".to_owned());
+        }
+    }
+    let effective_cop = cop * multiplier;
+    let min_electric = match minimum {
+        Some(minimum) => Value::Float(div(minimum, effective_cop)?),
+        None => Value::None,
+    };
+    let max_electric = div(maximum, effective_cop)?;
+    Validated::new(vec![
+        ("cop", Value::Float(effective_cop)),
+        ("min_electric_power_w", min_electric),
+        ("max_electric_power_w", Value::Float(max_electric)),
+        ("min_thermal_power_w", optional(minimum)),
+        ("max_thermal_power_w", Value::Float(maximum)),
+        (
+            "supported",
+            Value::Bool(
+                cop_supported && maximum_supported && minimum_supported && operating_supported,
+            ),
+        ),
+        ("quality_flags", strs(flags)),
+        ("dew_point_c", optional(dew_point)),
+        ("estimated_evaporator_temperature_c", optional(evaporator)),
+        ("defrost_multiplier", Value::Float(multiplier)),
+        ("defrost_rate_per_hour", optional(rate)),
+    ])
+}
+
+/// Whether `outdoor` lies outside the declared operating range of the profile.
+fn outside_operating_range(profile: &HeatPumpProfile, outdoor: f64) -> bool {
+    profile
+        .minimum_operating_outdoor_temperature_c
+        .is_some_and(|minimum| outdoor < minimum)
+        || profile
+            .maximum_operating_outdoor_temperature_c
+            .is_some_and(|maximum| outdoor > maximum)
+}
+
+// --------------------------------------------------------------------------------------
+// Operating points
+// --------------------------------------------------------------------------------------
+
+/// `bracket(values, value)` of `get_heat_pump_operating_points`: the levels of
+/// `sorted(set(values))` that enclose `value`, with their weights.
+fn bracket(values: &[f64], value: f64) -> Result<Vec<(f64, f64)>> {
+    let levels = pyops::sorted_set(values)?;
+    let (Some(&first), Some(&last)) = (levels.first(), levels.last()) else {
+        return Ok(Vec::new());
+    };
+    if value < first || value > last {
+        return Ok(Vec::new());
+    }
+    let index = pyops::bisect_left(&levels, value);
+    let Some(&at) = levels.get(index) else {
+        return Err(pyops::index_error());
+    };
+    #[allow(clippy::float_cmp)]
+    if at == value {
+        return Ok(vec![(value, 1.0)]);
+    }
+    let low = levels[index.checked_sub(1).unwrap_or(levels.len() - 1)];
+    let high = at;
+    let weight = div(value - low, high - low)?;
+    Ok(vec![(low, 1.0 - weight), (high, weight)])
+}
+
+/// `get_heat_pump_operating_points(profile, weather, delivery_temperature_c,
+/// source_temperature_c=...)`: the operating points of the source and delivery slice,
+/// sorted by heat; empty without a supported slice.
+///
+/// An exact slice returns the profile's own points (their fields, as the struct holds
+/// them). Linear interpolation builds new points at the common heat loads of the enclosing
+/// slices, each validated by `HeatPumpOperatingPoint`.
+///
+/// # Errors
+///
+/// The `ValueError`s of the source and delivery temperature; [`Error::Unported`] where a
+/// NaN coordinate or load meets numbers in a set (its place depends on object addresses);
+/// `IndexError` and `ZeroDivisionError` of constructed NaN points; the `ValidationError`
+/// of an interpolated point that is not finite.
+pub fn get_heat_pump_operating_points(
+    profile: &HeatPumpProfile,
+    weather: &impl WeatherRecord,
+    delivery_temperature_c: f64,
+    source_temperature_c: Option<f64>,
+) -> Result<Vec<HeatPumpOperatingPoint>> {
+    let outdoor = source_temperature(profile, weather, source_temperature_c)?;
+    let delivery = finite(delivery_temperature_c, "Delivery temperature")?;
+    if outside_operating_range(profile, outdoor) {
+        return Ok(Vec::new());
+    }
+    #[allow(clippy::float_cmp)]
+    let mut exact: Vec<&HeatPumpOperatingPoint> = profile
+        .operating_points
+        .iter()
+        .filter(|p| p.outdoor_temperature_c == outdoor && p.delivery_temperature_c == delivery)
+        .collect();
+    sort_by_float(&mut exact, |p| p.thermal_power_w);
+    if !exact.is_empty() || profile.operating_point_interpolation == "exact" {
+        return Ok(exact.into_iter().cloned().collect());
+    }
+    let sinks: Vec<f64> = profile
+        .operating_points
+        .iter()
+        .map(|p| p.delivery_temperature_c)
+        .collect();
+    let mut corners: Vec<(f64, Vec<&HeatPumpOperatingPoint>)> = Vec::new();
+    for (sink, sink_weight) in bracket(&sinks, delivery)? {
+        #[allow(clippy::float_cmp)]
+        let sink_points: Vec<&HeatPumpOperatingPoint> = profile
+            .operating_points
+            .iter()
+            .filter(|p| p.delivery_temperature_c == sink)
+            .collect();
+        let outdoors: Vec<f64> = sink_points
+            .iter()
+            .map(|p| p.outdoor_temperature_c)
+            .collect();
+        let sources = bracket(&outdoors, outdoor)?;
+        if sources.is_empty() {
+            return Ok(Vec::new());
+        }
+        for (source, source_weight) in sources {
+            #[allow(clippy::float_cmp)]
+            let mut points: Vec<&HeatPumpOperatingPoint> = sink_points
+                .iter()
+                .copied()
+                .filter(|p| p.outdoor_temperature_c == source)
+                .collect();
+            sort_by_float(&mut points, |p| p.thermal_power_w);
+            corners.push((sink_weight * source_weight, points));
+        }
+    }
+    if corners.is_empty() {
+        return Ok(Vec::new());
+    }
+    let first_of = |points: &Vec<&HeatPumpOperatingPoint>| {
+        points
+            .first()
+            .map(|p| p.thermal_power_w)
+            .ok_or_else(pyops::index_error)
+    };
+    let last_of = |points: &Vec<&HeatPumpOperatingPoint>| {
+        points
+            .last()
+            .map(|p| p.thermal_power_w)
+            .ok_or_else(pyops::index_error)
+    };
+    let lower = max_of(
+        corners
+            .iter()
+            .map(|(_, points)| first_of(points))
+            .collect::<Result<Vec<_>>>()?,
+    )?;
+    let upper = pyops::min_of(
+        corners
+            .iter()
+            .map(|(_, points)| last_of(points))
+            .collect::<Result<Vec<_>>>()?,
+    )?;
+    if lower > upper {
+        return Ok(Vec::new());
+    }
+    let loads = common_loads(&corners, lower, upper)?;
+    let mut flags: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    flags.insert("source_delivery_interpolation_at_common_thermal_load".to_owned());
+    for (_, points) in &corners {
+        for point in points {
+            flags.extend(point.quality_flags.iter().cloned());
+        }
+    }
+    let mut result = Vec::with_capacity(loads.len());
+    for (index, heat) in loads.into_iter().enumerate() {
+        let mut terms = Vec::with_capacity(corners.len());
+        for (weight, points) in &corners {
+            let pairs: Vec<(f64, f64)> = points
+                .iter()
+                .map(|p| (p.thermal_power_w, p.electric_power_w))
+                .collect();
+            terms.push(weight * linear(&pairs, heat)?.0);
+        }
+        let point = Validated::<HeatPumpOperatingPoint>::new(vec![
+            ("outdoor_temperature_c", Value::Float(outdoor)),
+            ("delivery_temperature_c", Value::Float(delivery)),
+            ("thermal_power_w", Value::Float(heat)),
+            ("electric_power_w", Value::Float(py::sum(&terms))),
+            ("point_id", Value::Str(format!("interpolated-{index}"))),
+            ("source", Value::Str(profile.provenance.source.clone())),
+            ("quality_flags", strs(flags.iter().cloned())),
+        ])?;
+        result.push(point.into_value());
+    }
+    Ok(result)
+}
+
+/// `sorted({lower, upper, *[heats within them]})`.
+///
+/// A NaN bound takes no heat within it. Two NaN bounds are one set item when they are the
+/// same object: the first corner's first and last point are one point (both bounds come
+/// from the first corner, because a later NaN never replaces in `max` and `min`).
+fn common_loads(
+    corners: &[(f64, Vec<&HeatPumpOperatingPoint>)],
+    lower: f64,
+    upper: f64,
+) -> Result<Vec<f64>> {
+    if lower.is_nan() && upper.is_nan() {
+        let one_point = corners.first().is_some_and(|(_, points)| points.len() == 1);
+        return Ok(if one_point {
+            vec![lower]
+        } else {
+            vec![lower, upper]
+        });
+    }
+    let mut loads = vec![lower, upper];
+    for (_, points) in corners {
+        for point in points {
+            if lower <= point.thermal_power_w && point.thermal_power_w <= upper {
+                loads.push(point.thermal_power_w);
+            }
+        }
+    }
+    pyops::sorted_set(&loads)
 }

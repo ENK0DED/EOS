@@ -366,6 +366,12 @@ TARGETS = {
             "the curve, electricity, dew-point and frost functions of devices.heatpump",
         ),
         Target(
+            "heatpump_maps",
+            "heatpump/maps",
+            "parity.targets.heatpumpmaps",
+            "evaluate_heat_pump and get_heat_pump_operating_points of devices.heatpump",
+        ),
+        Target(
             "heatpump_models",
             "heatpump/models",
             "parity.targets.heatpumpmodels",

@@ -8,17 +8,18 @@
 //!   as the reference builds it.
 //! - [`functions`][]: the functions of the module.
 //! - [`catalog`][]: `_read_catalog`, `list_heat_pump_presets` and `get_heat_pump_preset`.
-//! - [`pyops`][]: the Python operations on lists of floats the module uses (`sorted`,
+//! - `pyops` (private): the Python operations on lists of floats the module uses (`sorted`,
 //!   `bisect_left`, `max`, `set`).
 
 pub mod classes;
 pub mod functions;
 pub mod models;
+mod pyops;
 
 pub use functions::{
-    WeatherAttributes, WeatherRecord, calculate_dew_point, evaluate_heat_pump_electricity,
-    evaluate_water_heating_curve, frost_defrost_rate_per_hour, frost_energy_per_defrost_kwh,
-    frost_physics_skip_flag,
+    WeatherAttributes, WeatherRecord, calculate_dew_point, evaluate_heat_pump,
+    evaluate_heat_pump_electricity, evaluate_water_heating_curve, frost_defrost_rate_per_hour,
+    frost_energy_per_defrost_kwh, frost_physics_skip_flag, get_heat_pump_operating_points,
 };
 
 pub use models::{
