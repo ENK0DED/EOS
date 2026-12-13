@@ -17,7 +17,9 @@
 //! key with the earlier ones by [`py_eq`], which recurses as deep as two keys agree, so a
 //! dict of two keys nested deeper than [`KEY_NESTING`] (the private attributes of a model
 //! key counted) is refused before it is built; and dropping a [`Value`] recurses, so the
-//! caller drops a result as deep as its input as it drops the input.
+//! caller drops a result as deep as its input as it drops the input. The levels and frames
+//! of the `str` and `repr` of extension objects (dates, zones, paths) are not counted, so
+//! such a key near the limits is refused ([`EXT_LEVELS`]).
 //!
 //! The three DSN patterns of the reference use look-around, which the `regex` crate (and
 //! so `eos_time::pyre`) cannot express. They are written out here as matchers with the
@@ -51,6 +53,22 @@ pub const STRIP_FRAMES: usize = 995;
 /// each, so a dict key of 9994 nested tuples is read and one of 9995 raises
 /// `RecursionError("maximum recursion depth exceeded while getting the repr of an object")`.
 pub const REPR_LEVELS: usize = 9994;
+
+/// The C levels of `repr` below [`REPR_LEVELS`] inside which a dict key may hold an
+/// extension object (a date, time, duration, zone, path, UUID).
+///
+/// The `str` and `repr` of these objects run C levels and Python frames of their own that
+/// differ by class and by value: measured with CPython 3.13 from 0 (a stdlib `date`) to 10
+/// levels (a pendulum `Interval`) and 0 to 10 frames (an EOS `Time`), a named `timezone`
+/// one level more than `timezone.utc`. This port does not count them. A key that holds
+/// one deeper than `REPR_LEVELS - EXT_LEVELS` levels of `repr`, or in a dict walked within
+/// [`EXT_FRAMES`] frames of the limit, raises `NotImplementedError`: there Python's
+/// outcome depends on what the port does not model, above it Python returns.
+pub const EXT_LEVELS: usize = 100;
+
+/// The Python frames below the limit of the walk inside which a dict key may hold an
+/// extension object (see [`EXT_LEVELS`]).
+pub const EXT_FRAMES: usize = 50;
 
 /// `sys.get_int_max_str_digits()` of CPython's default settings.
 const INT_MAX_STR_DIGITS: usize = 4300;
@@ -161,6 +179,18 @@ fn enter_level(level: usize, doing: Doing) -> Result<()> {
     })
 }
 
+/// The refusal of an extension object in a dict key whose `str` or `repr` runs at `level`
+/// and `frame` (see [`EXT_LEVELS`]).
+fn enter_ext(level: usize, frame: usize, frames: usize) -> Result<()> {
+    if level + EXT_LEVELS > REPR_LEVELS || frame.saturating_add(EXT_FRAMES) > frames {
+        return Err(Error::not_ported(format!(
+            "an extension object in a dict key within {EXT_LEVELS} levels or {EXT_FRAMES} \
+             frames of the recursion limits is not ported"
+        )));
+    }
+    Ok(())
+}
+
 /// The checks of `repr(member)` of an enum member at `level` (`Enum.__repr__`, a Python
 /// frame at `frame + 1`), as CPython 3.13 makes them, up to the call of the value's repr.
 fn enter_enum_repr(level: usize, frame: usize, frames: usize) -> Result<()> {
@@ -206,7 +236,8 @@ fn model_values(model: &ModelInstance) -> impl Iterator<Item = &Value> {
 /// run out, `ValueError` for an int of more than 4300 digits. The text itself is not
 /// needed: a tuple, set, list, dict or model never reads as a secret name.
 ///
-/// The `__repr__` of an extension object (a path, a date) counts no frames here.
+/// The `__repr__` of an extension object (a path, a date) counts no levels or frames
+/// here; near the limits it is refused ([`EXT_LEVELS`]).
 fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
     let mut todo: Vec<(&Value, usize, usize)> = vec![(root, 0, frame)];
     while let Some((value, level, frame)) = todo.pop() {
@@ -254,6 +285,7 @@ fn check_repr(root: &Value, frame: usize, frames: usize) -> Result<()> {
                         .map(|item| (item, level + 6, frame + 3)),
                 );
             }
+            Value::Ext(_) => enter_ext(level, frame, frames)?,
             _ => {}
         }
     }
@@ -281,7 +313,10 @@ fn is_secret_dict_key(key: &Value, frame: usize, frames: usize) -> Result<bool> 
         },
         Value::Int(int) => int_str(int)?,
         Value::Exception(error) => error.message.clone(),
-        Value::Ext(ext) => ext.0.str(),
+        Value::Ext(ext) => {
+            enter_ext(0, frame, frames)?;
+            ext.0.str()
+        }
         Value::None | Value::Bool(_) | Value::Float(_) | Value::Bytes(_) => return Ok(false),
         compound => {
             check_repr(compound, frame, frames)?;

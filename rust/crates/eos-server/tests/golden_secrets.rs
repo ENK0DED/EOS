@@ -608,3 +608,62 @@ fn fields_left_out_of_the_repr() {
         }
     }
 }
+
+/// `datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)`.
+fn epoch() -> Value {
+    let golden = Golden::List(vec![
+        Golden::Str("datetime".into()),
+        Golden::Str("stdlib".into()),
+        Golden::List([1970, 1, 1, 0, 0, 0, 0].map(Golden::Int).to_vec()),
+        Golden::Int(0),
+        Golden::List(vec![
+            Golden::Str("timezone".into()),
+            Golden::Int(0),
+            Golden::Null,
+        ]),
+    ]);
+    decode(&golden, &Registry::default())
+}
+
+const EXT: &str = "an extension object in a dict key within 100 levels or 50 frames of the \
+                   recursion limits is not ported";
+
+/// The `str` and `repr` of an extension object run C levels and Python frames that differ
+/// by class and value (the recorder's `extension key` cases), which this port does not
+/// count: within 100 levels of `REPR_LEVELS` or 50 frames of the walk's frames it refuses.
+#[test]
+fn extension_keys_near_the_limits() {
+    on_small_stack(|| {
+        for (function, frames) in [
+            (secrets::redact as Walk, secrets::REDACT_FRAMES),
+            (secrets::strip_masked, secrets::STRIP_FRAMES),
+        ] {
+            for (depth, refused) in [(9894, false), (9895, true), (9994, true)] {
+                let mut dict = Dict::new();
+                dict.insert(deep(depth, "", "t", &Value::None, epoch()), "item".into());
+                let got = outcome(function, Value::Dict(dict));
+                if refused {
+                    assert_eq!(got, Err(("NotImplementedError", EXT.to_owned())), "{depth}");
+                } else {
+                    assert!(got.is_ok(), "tuples {depth}: {got:?}");
+                }
+            }
+            // A dict of the key inside `depth` lists runs `is_secret_key` at frame
+            // `depth + 2`, its own walk at `depth + 1`.
+            let last = frames - 52;
+            for (depth, refused) in [(last, false), (last + 1, true)] {
+                let mut dict = Dict::new();
+                dict.insert(epoch(), 1.into());
+                let got = outcome(
+                    function,
+                    deep(depth, "", "l", &Value::None, Value::Dict(dict)),
+                );
+                if refused {
+                    assert_eq!(got, Err(("NotImplementedError", EXT.to_owned())), "{depth}");
+                } else {
+                    assert!(got.is_ok(), "lists {depth}: {got:?}");
+                }
+            }
+        }
+    });
+}

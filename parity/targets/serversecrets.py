@@ -30,11 +30,18 @@ import enum
 import functools
 from typing import Any, Callable
 
+import zoneinfo
+
 import anyio
 import anyio.to_thread
 import numpy as np
+import pendulum
+from pendulum.tz.timezone import FixedTimezone
+from pydantic_core import TzInfo
+from pydantic_extra_types import pendulum_dt
 
 from akkudoktoreos.server.rest import secrets as sec
+from akkudoktoreos.utils import datetimeutil as dtu
 from parity.case import Case
 from parity.pydantictimecodec import decode, encode
 
@@ -477,6 +484,10 @@ STRIP_FRAMES = 995
 """Python frames ``strip_masked`` may use below an endpoint of the server."""
 REPR_LEVELS = 9994
 """C levels of ``repr`` below an endpoint of the server (Python 3.13 allows 10000)."""
+EXT_LEVELS = 100
+"""Levels below ``REPR_LEVELS`` inside which the port refuses an extension object in a key."""
+EXT_FRAMES = 50
+"""Frames below the limit inside which the port refuses an extension object in a key."""
 
 
 def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
@@ -558,7 +569,43 @@ def _deep_inputs(frames: int) -> list[tuple[str, Any]]:
         out.append((f"tuple key of a plain enum below {outer} dicts",
                     {"depth": 1, "kinds": "t", "key": "a", "leaf": ["enum", "Kind", "API_TOKEN"],
                      "as_key": "x", "outer": outer}))  # fmt: skip
+    # Extension objects in keys, as deep as the port reads them: their str and repr run
+    # levels and frames of their own, which it refuses to guess nearer the limits.
+    for name, ext in _extensions():
+        depth = REPR_LEVELS - EXT_LEVELS
+        out.append((f"extension key {name}, tuples, depth {depth}",
+                    {"depth": depth, "kinds": "t", "key": "a", "leaf": _encode(ext),
+                     "as_key": "x"}))  # fmt: skip
+        depth = frames - 2 - EXT_FRAMES
+        out.append((f"extension key {name}, lists, depth {depth}",
+                    {"depth": depth, "kinds": "l", "key": "a", "leaf": _encode({ext: 1})}))  # fmt: skip
     return out
+
+
+def _extensions() -> list[tuple[str, Any]]:
+    """One object of each class of date, time, duration and zone the codec writes."""
+    epoch = datetime.datetime(1970, 1, 1, tzinfo=datetime.timezone.utc)
+    moment = pendulum.instance(epoch)
+    return [
+        ("datetime", epoch),
+        ("pendulum DateTime", moment),
+        ("pydantic DateTime", pendulum_dt.DateTime(1970, 1, 1)),
+        ("date", epoch.date()),
+        ("pendulum Date", moment.date()),
+        ("pydantic Date", pendulum_dt.Date(1970, 1, 1)),
+        ("time", epoch.time()),
+        ("pendulum Time", moment.time()),
+        ("EOS Time", dtu.Time(1, 2)),
+        ("timedelta", datetime.timedelta(days=1, microseconds=5)),
+        ("pendulum Duration", pendulum.duration(days=1, hours=2)),
+        ("pydantic Duration", pendulum_dt.Duration(days=1)),
+        ("timezone.utc", datetime.timezone.utc),
+        ("named timezone", datetime.timezone(ZERO, "x")),
+        ("ZoneInfo", zoneinfo.ZoneInfo("Europe/Berlin")),
+        ("pendulum Timezone", pendulum.timezone("Europe/Berlin")),
+        ("FixedTimezone", FixedTimezone(3600)),
+        ("TzInfo", TzInfo(0)),
+    ]
 
 
 def _keys() -> list[tuple[str, Any]]:

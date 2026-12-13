@@ -7840,6 +7840,23 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
   of the 4300 digits). Computed fields, which it yields last by calling their property,
   are not walked; a model key with a computed field of `repr=True` can differ where its
   value's `repr` raises.
+- Extension objects in keys (dates, times, durations, zones, paths, UUIDs, directly or
+  inside a tuple key): their `str` and `repr` run C levels and Python frames of their
+  own that differ by class and by value, measured with CPython 3.13 at module scope from
+  0 (a stdlib `date`, `timezone.utc`) to 10 levels (a pendulum `Interval`) and 0 to 10
+  frames (an EOS `Time`, 9 for a `Duration`); a named `timezone` takes one level more
+  than `timezone.utc`. The port does not count them; counting them per class would need
+  the sources of each `__str__`/`__repr__` and a recorded case per class and value. So
+  it refuses instead: an extension object whose `str` or `repr` would run deeper than
+  `REPR_LEVELS - EXT_LEVELS` (`EXT_LEVELS = 100`) levels of `repr`, or in a dict walked
+  within `EXT_FRAMES = 50` frames of the limit, raises `NotImplementedError("an
+  extension object in a dict key within 100 levels or 50 frames of the recursion limits
+  is not ported")`. Up to there Python returns, since the costs are ten times smaller
+  than the margins (`extension key ..., tuples, depth 9894` and `... lists, depth 942`
+  for `redact`, `943` for `strip_masked`, one object of each of 18 classes; a margin one
+  level larger makes 36 comparisons differ); one level or frame deeper is refused
+  (`extension_keys_near_the_limits`; without either margin, or without the check of a
+  key that is the object itself, it fails).
 - Leaves, which the reference returns as they are (tuples, sets, models, ...), are copied
   without recursion, so a chain of 100 000 tuples is copied under any key (`tuple leaf,
   depth 100000`, `tuples under token, depth 100000`; a recursive `clone` overflows the
