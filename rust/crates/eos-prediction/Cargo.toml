@@ -32,6 +32,7 @@ eos-timewindow-model.workspace = true
 eos-weather.workspace = true
 
 [dev-dependencies]
+eos-parity.workspace = true
 eos-commonsettings.workspace = true
 eos-devsettings.workspace = true
 eos-profile.workspace = true

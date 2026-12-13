@@ -11808,6 +11808,11 @@ timestamp. Fixed prices use 15-minute raw values in amount/Wh and the shared gro
 price calculation. Nonempty schedules are bounded at 8,192 hours, 4,096 windows per schedule and
 four million slot/window comparisons. The settings models supply the schedules.
 Empty schedules write only their zero defaults without expanding the horizon.
+The `prediction/fixed_forecasts` recording checks records and missing slots for
+the three providers together across Berlin clock changes and off-grid starts.
+Startup checks all 34 registrations. Bulk update failures of selected providers
+log errors. Forced failures of disabled providers log warnings and let the pass
+continue. Neither message includes the provider response.
 
 Outside the parity bar, build a fresh wrapper for each request. It computes the settings
 digest when constructed. It uses the registry's TTL, switch hold and forced refresh without

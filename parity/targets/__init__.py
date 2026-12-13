@@ -770,6 +770,12 @@ TARGETS = {
             "uvicorn's access log as eos.py runs uvicorn (access_log=True)",
         ),
         Target(
+            "fixed_forecasts",
+            "prediction",
+            "parity.targets.fixedforecasts",
+            "Fixed fee, price and tariff schedules in a shared prediction pass",
+        ),
+        Target(
             "optimization_comfort",
             "optimization/comfort",
             "parity.targets.optimizationcomfort",

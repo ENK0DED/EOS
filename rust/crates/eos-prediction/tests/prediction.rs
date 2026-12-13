@@ -300,6 +300,25 @@ fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
             .message
             .contains("fixed schedule")
     );
+    c.set_nested_value("prediction/hours", &Value::None)
+        .unwrap();
+    let start = datetime_utc(START)?;
+    let error = p
+        .update_provider(
+            "ElecPriceFixed",
+            &mut Inputs::new(
+                &c,
+                &mut measurement(&c),
+                Some(&start),
+                &Registry::new(),
+                &Fixtures::new(Vec::new()),
+            ),
+            false,
+            false,
+        )
+        .unwrap_err();
+    assert_eq!(error.class, "TypeError");
+    assert_eq!(error.message, "bad operand type for abs(): 'NoneType'");
     Ok(())
 }
 
@@ -605,4 +624,49 @@ fn import_refresh_keeps_the_rest_timestamp_and_respects_data_interval() -> Resul
         START - HOUR
     );
     Ok(())
+}
+
+#[test]
+fn fixed_forecasts_match_python_across_clock_changes_and_gaps() {
+    use eos_parity::{Case, Report, Value as Golden};
+    let mut report = Report::new();
+    for call in Case::load("prediction/fixed_forecasts").unwrap().calls {
+        let w = World::new("schedule");
+        let mut c = config(&w);
+        merge(&mut c, call.arg("settings").unwrap().as_str().unwrap());
+        let start = datetime_in(
+            call.arg("start").unwrap().as_i64().unwrap() * 1_000_000,
+            "Europe/Berlin",
+        )
+        .unwrap();
+        let mut p = Prediction::new(&c).unwrap();
+        let mut m = measurement(&c);
+        let cache = Registry::new();
+        let transport = Fixtures::new(Vec::new());
+        let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &transport);
+        p.update_data(&mut inputs, false, false).unwrap();
+        let mut results = Vec::new();
+        for id in ["ElecFeeFixed", "ElecPriceFixed", "FeedInTariffFixed"] {
+            let seq = &mut p.provider_by_id(id).unwrap().sequence;
+            let keys = seq.record_keys();
+            let class = seq.record_class().clone();
+            let mut rows = Vec::new();
+            for record in seq.records().unwrap() {
+                let mut row = vec![Golden::Int(
+                    record.date_time().unwrap().int_timestamp().unwrap(),
+                )];
+                for key in keys.iter().filter(|s| *s != "date_time") {
+                    row.push(match class.get(record, key).unwrap() {
+                        Value::Float(value) => Golden::Float(value),
+                        Value::None => Golden::Null,
+                        value => panic!("Unexpected {key}: {value:?}"),
+                    });
+                }
+                rows.push(Golden::list(row));
+            }
+            results.push(Golden::list(rows));
+        }
+        report.add(call.compare_result(Golden::list(results)));
+    }
+    report.finish();
 }

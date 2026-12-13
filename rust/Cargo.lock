@@ -693,6 +693,7 @@ dependencies = [
  "eos-data",
  "eos-devsettings",
  "eos-loadfeed",
+ "eos-parity",
  "eos-pricefeed",
  "eos-profile",
  "eos-providersettings",
