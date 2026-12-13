@@ -13,13 +13,16 @@ use common::*;
 use eos_pandas_time::nat::{self, NatValue};
 use eos_pandas_time::scalar::{self, BinOp, Outcome, Scalar, UnaryOp};
 
+/// `pd.Timestamp(ts_input, **kwargs)`.
+fn timestamp_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let input = arg!(call, "ts_input");
+    let kwargs = dict(arg!(call, "kwargs"));
+    Ok(new_timestamp(&input, &kwargs).map(|ts| encode_ts(ts.as_ref())))
+}
+
 #[test]
 fn timestamp() -> Result<(), Error> {
-    replay("pandastime/timestamp", |call| {
-        let input = arg!(call, "ts_input");
-        let kwargs = dict(arg!(call, "kwargs"));
-        Ok(new_timestamp(&input, &kwargs).map(|ts| encode_ts(ts.as_ref())))
-    })
+    replay("pandastime/timestamp", timestamp_replay)
 }
 
 #[test]
@@ -165,18 +168,21 @@ fn nat_attribute(name: &str) -> PdResult<Value> {
     }
 }
 
+/// `ts.<method>(*args)` of a Timestamp or `NaT`.
+fn timestamp_method_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let value = arg!(call, "ts");
+    let method = call.arg("method")?.as_str()?.to_owned();
+    let (args, kwargs) = split_kwargs(arg!(call, "args"));
+    Ok(match value {
+        Arg::Ts(ts) => timestamp_method_call(&ts, &method, &args, &kwargs),
+        Arg::NaT => nat_method_call(&method, &args, &kwargs),
+        other => return Err(err(format!("not a timestamp: {other:?}"))),
+    })
+}
+
 #[test]
 fn timestamp_method() -> Result<(), Error> {
-    replay("pandastime/timestamp_method", |call| {
-        let value = arg!(call, "ts");
-        let method = call.arg("method")?.as_str()?.to_owned();
-        let (args, kwargs) = split_kwargs(arg!(call, "args"));
-        Ok(match value {
-            Arg::Ts(ts) => timestamp_method_call(&ts, &method, &args, &kwargs),
-            Arg::NaT => nat_method_call(&method, &args, &kwargs),
-            other => return Err(err(format!("not a timestamp: {other:?}"))),
-        })
-    })
+    replay("pandastime/timestamp_method", timestamp_method_replay)
 }
 
 #[test]
@@ -284,14 +290,17 @@ fn binary_call(left: &Arg, op: &str, right: &Arg) -> PdResult<Value> {
     scalar::binary(&l, op, &r).map(encode_outcome)
 }
 
+/// `left <op> right` of two scalars.
+fn binary_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let left = arg!(call, "left");
+    let op = call.arg("op")?.as_str()?.to_owned();
+    let right = arg!(call, "right");
+    Ok(binary_call(&left, &op, &right))
+}
+
 #[test]
 fn binary() -> Result<(), Error> {
-    replay("pandastime/binary", |call| {
-        let left = arg!(call, "left");
-        let op = call.arg("op")?.as_str()?.to_owned();
-        let right = arg!(call, "right");
-        Ok(binary_call(&left, &op, &right))
-    })
+    replay("pandastime/binary", binary_replay)
 }
 
 #[test]
@@ -471,4 +480,21 @@ fn sweep() -> Result<(), Error> {
         };
         Ok(Ok(Value::list(items)))
     })
+}
+
+// ---------------------------------------------------------------- pydantic_core.TzInfo
+
+#[test]
+fn coretz_timestamp() -> Result<(), Error> {
+    replay("pandascoretz/timestamp", timestamp_replay)
+}
+
+#[test]
+fn coretz_timestamp_method() -> Result<(), Error> {
+    replay("pandascoretz/timestamp_method", timestamp_method_replay)
+}
+
+#[test]
+fn coretz_binary() -> Result<(), Error> {
+    replay("pandascoretz/binary", binary_replay)
 }

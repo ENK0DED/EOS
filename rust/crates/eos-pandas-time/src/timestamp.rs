@@ -898,7 +898,7 @@ impl Timestamp {
     /// # Errors
     ///
     /// `OutOfBoundsDatetime` where the wall time leaves the bounds of the resolution;
-    /// first the `ValueError` of a `datetime.timezone` of a day or more
+    /// first the `ValueError` of a `datetime.timezone` or `TzInfo` of a day or more
     /// ([`checked_zone`](crate::zone::checked_zone)).
     pub fn from_value_and_reso(
         value: i64,

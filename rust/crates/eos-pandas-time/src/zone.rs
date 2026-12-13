@@ -34,7 +34,12 @@ pub struct DateutilOffset {
 /// A `tzinfo` a pandas value can carry.
 #[derive(Clone, Debug)]
 pub enum Zone {
-    /// `zoneinfo.ZoneInfo`, pendulum `Timezone` and `FixedTimezone`, `datetime.timezone`.
+    /// `zoneinfo.ZoneInfo`, pendulum `Timezone` and `FixedTimezone`, `datetime.timezone`,
+    /// `pydantic_core.TzInfo`.
+    ///
+    /// pandas has no case for `TzInfo`: it is no UTC for `is_utc` (not even the singleton
+    /// `TzInfo(0)`), a fixed offset for `is_fixed_offset`, its own object for
+    /// `get_timezone`, and compared with other zones by `TzInfo.__eq__`.
     Py(Tz),
     /// `dateutil.tz.tzoffset`.
     DateutilOffset(DateutilOffset),
@@ -191,6 +196,7 @@ impl Zone {
         match self {
             Zone::Py(Tz::Std(s)) => Some(trunc_seconds(&s.offset)),
             Zone::Py(Tz::Fixed(f)) => Some(f.offset),
+            Zone::Py(Tz::Core(c)) => Some(i64::from(c.seconds)),
             Zone::DateutilOffset(o) => Some(o.offset),
             Zone::Py(Tz::Zone(_)) => None,
         }
@@ -238,12 +244,13 @@ fn std_timezone(offset: TimeDelta) -> PdResult<Zone> {
     Ok(Zone::Py(tz::std_timezone(offset, None)))
 }
 
-/// A supplied zone object as Python can hold it: `datetime.timezone` refuses an offset of
-/// a day or more when it is made, so such a `StdTz` gets that `ValueError` here.
+/// A supplied zone object as Python can hold it: `datetime.timezone` and
+/// `pydantic_core.TzInfo` refuse an offset of a day or more when they are made, so such a
+/// `StdTz` or `CoreTz` gets that `ValueError` here.
 ///
 /// # Errors
 ///
-/// The `ValueError` of `datetime.timezone(offset)`.
+/// The `ValueError` of `datetime.timezone(offset)` and of `TzInfo(seconds)`.
 pub fn checked_zone(zone: &Zone) -> PdResult<Zone> {
     check_zone(zone)?;
     Ok(zone.clone())
@@ -253,10 +260,16 @@ pub fn checked_zone(zone: &Zone) -> PdResult<Zone> {
 ///
 /// # Errors
 ///
-/// The `ValueError` of `datetime.timezone(offset)`.
+/// The `ValueError` of `datetime.timezone(offset)` and of `TzInfo(seconds)`.
 pub(crate) fn check_zone(zone: &Zone) -> PdResult<()> {
-    if let Zone::Py(Tz::Std(s)) = zone {
-        std_timezone(s.offset)?;
+    match zone {
+        Zone::Py(Tz::Std(s)) => {
+            std_timezone(s.offset)?;
+        }
+        Zone::Py(Tz::Core(c)) => {
+            tz::core_tz(c.seconds)?;
+        }
+        _ => {}
     }
     Ok(())
 }
@@ -320,6 +333,10 @@ fn timezone_keys_equal(a: &Zone, b: &Zone) -> bool {
         (TimezoneKey::Object(x), TimezoneKey::Object(y)) => match (x, y) {
             (Zone::Py(p), Zone::Py(q)) => p.py_eq(q),
             (Zone::DateutilOffset(p), Zone::DateutilOffset(q)) => p.offset == q.offset,
+            // `tzoffset.__eq__` returns `NotImplemented` for another class, and
+            // `TzInfo.__eq__` compares the offsets (whole seconds both).
+            (Zone::DateutilOffset(p), Zone::Py(Tz::Core(c)))
+            | (Zone::Py(Tz::Core(c)), Zone::DateutilOffset(p)) => i64::from(c.seconds) == p.offset,
             _ => false,
         },
         _ => false,
@@ -896,7 +913,7 @@ fn dst_hours(vals: &[i64], result_a: &[i64], result_b: &[i64], reso: Reso) -> Pd
 /// bool array of another length and for a shift that lands on a nonexistent time;
 /// `OutOfBoundsDatetime` past the range of `int64`; `NotImplementedError` where a value
 /// outside the range of `datetime` must be asked of the zone; first the `ValueError` of
-/// a `datetime.timezone` of a day or more ([`checked_zone`]).
+/// a `datetime.timezone` or `TzInfo` of a day or more ([`checked_zone`]).
 pub fn tz_localize_to_utc(
     vals: &[i64],
     zone: Option<&Zone>,

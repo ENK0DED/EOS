@@ -78,6 +78,23 @@ pub fn decode_tz(desc: &Value) -> Result<Option<Tz>, Error> {
                 .transpose()?;
             tz::std_timezone(offset, name)
         }
+        "TzInfo" => {
+            let seconds = i32::try_from(desc.get("seconds")?.as_i64()?)
+                .map_err(|_| err("TzInfo seconds beyond i32"))?;
+            let zone = tz::core_tz(seconds).map_err(py)?;
+            match (opt(desc.as_map()?, "object"), zone) {
+                // One object for every descriptor of a call with this `object` (the
+                // `_resolve` of the recorder); `TzInfo(0)` is the singleton anyway.
+                (Some(k), Tz::Core(c)) if c.id != 0 => {
+                    let k = u64::try_from(k.as_i64()?).map_err(|_| err("object below 0"))?;
+                    Tz::Core(tz::CoreTz {
+                        seconds,
+                        id: u64::MAX - k,
+                    })
+                }
+                (_, zone) => zone,
+            }
+        }
         other => return Err(err(format!("unknown zone {other}"))),
     }))
 }
@@ -419,6 +436,10 @@ pub fn encode_tz_desc(zone: Option<&Zone>) -> Value {
             ("offset_us", int(us(&t.offset))),
             ("name", s(t.default_name())),
             ("utc_singleton", Value::Bool(t.id == 0)),
+        ]),
+        Some(Zone::Py(Tz::Core(c))) => map(vec![
+            ("type", s("TzInfo")),
+            ("seconds", int(i64::from(c.seconds))),
         ]),
     }
 }

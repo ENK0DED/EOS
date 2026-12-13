@@ -352,18 +352,21 @@ fn timedeltas_method(t: &TimedeltaIndex, method: &str, args: Arg) -> PdResult<Va
     }
 }
 
+/// `index.<method>(*args)` of a DatetimeIndex or TimedeltaIndex.
+fn index_method_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let index = iarg!(call, "index");
+    let method = call.arg("method")?.as_str()?.to_owned();
+    let args = arg!(call, "args");
+    Ok(match index {
+        IArg::Datetimes(d) => datetimes_method(&d, &method, args),
+        IArg::Timedeltas(t) => timedeltas_method(&t, &method, args),
+        IArg::Other(other) => Err(PdError::not_implemented(format!("not an index: {other:?}"))),
+    })
+}
+
 #[test]
 fn index_method() -> Result<(), Error> {
-    replay("pandasindex/index_method", |call| {
-        let index = iarg!(call, "index");
-        let method = call.arg("method")?.as_str()?.to_owned();
-        let args = arg!(call, "args");
-        Ok(match index {
-            IArg::Datetimes(d) => datetimes_method(&d, &method, args),
-            IArg::Timedeltas(t) => timedeltas_method(&t, &method, args),
-            IArg::Other(other) => Err(PdError::not_implemented(format!("not an index: {other:?}"))),
-        })
-    })
+    replay("pandasindex/index_method", index_method_replay)
 }
 
 fn binary_call(left: IArg, op: &str, right: IArg) -> PdResult<Value> {
@@ -494,12 +497,15 @@ fn date_range_args(kwargs: &[(String, Arg)]) -> PdResult<DateRange> {
     Ok(args)
 }
 
+/// `pd.date_range(**kwargs)`.
+fn date_range_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let kwargs = dict(arg!(call, "kwargs"));
+    Ok(date_range_args(&kwargs).and_then(|args| encode_dti(&range::date_range(&args)?)))
+}
+
 #[test]
 fn date_range() -> Result<(), Error> {
-    replay("pandasindex/date_range", |call| {
-        let kwargs = dict(arg!(call, "kwargs"));
-        Ok(date_range_args(&kwargs).and_then(|args| encode_dti(&range::date_range(&args)?)))
-    })
+    replay("pandasindex/date_range", date_range_replay)
 }
 
 #[test]
@@ -692,18 +698,21 @@ fn encode_output(out: &Output) -> PdResult<Value> {
     })
 }
 
+/// `pd.to_datetime(arg, **kwargs)`.
+fn to_datetime_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let input = match to_datetime_input(call.arg("arg")?)? {
+        Ok(i) => i,
+        Err(e) => return Ok(Err(e)),
+    };
+    let kwargs = dict(arg!(call, "kwargs"));
+    Ok(to_datetime_options(&kwargs)
+        .and_then(|opts| todatetime::to_datetime(&input, &opts))
+        .and_then(|out| encode_output(&out)))
+}
+
 #[test]
 fn to_datetime() -> Result<(), Error> {
-    replay_warned("pandasindex/to_datetime", |call| {
-        let input = match to_datetime_input(call.arg("arg")?)? {
-            Ok(i) => i,
-            Err(e) => return Ok(Err(e)),
-        };
-        let kwargs = dict(arg!(call, "kwargs"));
-        Ok(to_datetime_options(&kwargs)
-            .and_then(|opts| todatetime::to_datetime(&input, &opts))
-            .and_then(|out| encode_output(&out)))
-    })
+    replay_warned("pandasindex/to_datetime", to_datetime_replay)
 }
 
 #[test]
@@ -970,6 +979,7 @@ fn zone_class(zone: &Zone) -> &'static str {
         Zone::Py(Tz::Zone(_)) => "zoneinfo.ZoneInfo",
         Zone::Py(Tz::Fixed(_)) => "pendulum.tz.timezone.FixedTimezone",
         Zone::Py(Tz::Std(_)) => "datetime.timezone",
+        Zone::Py(Tz::Core(_)) => "pydantic_core._pydantic_core.TzInfo",
         Zone::DateutilOffset(_) => "dateutil.tz.tz.tzoffset",
     }
 }
@@ -1044,34 +1054,206 @@ fn zone_index(
     }
 }
 
+/// The zone objects of an index made by `how` with the zone `tz`.
+fn zone_objects_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let how = call.arg("how")?.as_str()?.to_owned();
+    let tz = arg!(call, "tz");
+    let (index, values) = if how.starts_with("tz_") || how == "series" {
+        match decode_index(call.arg("values")?)? {
+            Ok(IArg::Datetimes(d)) => (Some(d), Arg::None),
+            Ok(_) => return Err(err("values must be a DatetimeIndex")),
+            Err(e) => return Ok(Err(e)),
+        }
+    } else {
+        (None, arg!(call, "values"))
+    };
+    Ok(tz_arg(&tz)
+        .and_then(|tz| zone_index(&how, &tz, index, values))
+        .and_then(|index| {
+            let first = index.get(0)?;
+            let element_tz = first.as_ref().and_then(|t| t.tz());
+            Ok(map(vec![
+                ("index", encode_dti(&index)?),
+                ("index_tz", zone_object(index.tz())?),
+                ("element_tz", zone_object(element_tz)?),
+                (
+                    "same_object",
+                    Value::Bool(same_zone(index.tz(), element_tz)?),
+                ),
+            ]))
+        }))
+}
+
 #[test]
 fn zone_objects() -> Result<(), Error> {
-    replay("pandasindex/zone_objects", |call| {
-        let how = call.arg("how")?.as_str()?.to_owned();
-        let tz = arg!(call, "tz");
-        let (index, values) = if how.starts_with("tz_") || how == "series" {
-            match decode_index(call.arg("values")?)? {
-                Ok(IArg::Datetimes(d)) => (Some(d), Arg::None),
-                Ok(_) => return Err(err("values must be a DatetimeIndex")),
-                Err(e) => return Ok(Err(e)),
+    replay("pandasindex/zone_objects", zone_objects_replay)
+}
+
+// ---------------------------------------------------------------- pydantic_core.TzInfo
+
+#[test]
+fn coretz_index_method() -> Result<(), Error> {
+    replay("pandascoretz/index_method", index_method_replay)
+}
+
+#[test]
+fn coretz_date_range() -> Result<(), Error> {
+    replay("pandascoretz/date_range", date_range_replay)
+}
+
+#[test]
+fn coretz_to_datetime() -> Result<(), Error> {
+    replay_warned("pandascoretz/to_datetime", to_datetime_replay)
+}
+
+#[test]
+fn coretz_construct() -> Result<(), Error> {
+    replay_warned("pandascoretz/construct", construct_call)
+}
+
+#[test]
+fn coretz_zone_objects() -> Result<(), Error> {
+    replay("pandascoretz/zone_objects", zone_objects_replay)
+}
+
+/// The `object` keys of the `TzInfo` descriptors in `value`, sorted, each once.
+fn object_keys(value: &Value, keys: &mut std::collections::BTreeSet<u64>) -> Result<(), Error> {
+    match value {
+        Value::List(items) => {
+            for item in items {
+                object_keys(item, keys)?;
             }
-        } else {
-            (None, arg!(call, "values"))
+        }
+        Value::Map(map) => {
+            let core = map
+                .get("type")
+                .is_some_and(|t| t.as_str().is_ok_and(|t| t == "TzInfo"));
+            if let (true, Some(k)) = (core, opt(map, "object")) {
+                keys.insert(u64::try_from(k.as_i64()?).map_err(|_| err("object below 0"))?);
+            }
+            for item in map.values() {
+                object_keys(item, keys)?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+/// The result of `zone_identity` and its zone, `None` for an object index.
+fn zone_identity_value(
+    how: &str,
+    values: Vec<Arg>,
+    tz: Option<TzArg>,
+) -> PdResult<(Value, Option<Zone>)> {
+    let elements = || {
+        values
+            .iter()
+            .cloned()
+            .map(element)
+            .collect::<PdResult<Vec<_>>>()
+    };
+    let index = |d: DatetimeIndex| -> PdResult<(Value, Option<Zone>)> {
+        Ok((encode_dti(&d)?, d.tz().cloned()))
+    };
+    let scalar = |t: Option<Timestamp>| (encode_ts(t.as_ref()), t.and_then(|t| t.tz().cloned()));
+    let first = values
+        .first()
+        .ok_or_else(|| PdError::not_implemented("zone_identity of no values"))?;
+    match how {
+        "DatetimeIndex" => index(construct::datetime_index(&elements()?, tz.as_ref())?),
+        "Index" => match construct::index(&elements()?)? {
+            IndexData::Datetimes(d) => index(d),
+            other => Ok((encode_index_data(&other)?, None)),
+        },
+        "to_datetime" | "to_datetime utc" => {
+            let opts = Options {
+                utc: how == "to_datetime utc",
+                ..Options::default()
+            };
+            match todatetime::to_datetime(&Input::List(elements()?), &opts)? {
+                Output::Index(d) => index(d),
+                _ => Err(PdError::not_implemented(
+                    "to_datetime of a list gives an index",
+                )),
+            }
+        }
+        "date_range" => index(range::date_range(&DateRange {
+            start: endpoint(first)?,
+            end: endpoint(values.get(1).unwrap_or(&Arg::None))?,
+            freq: Some(Freq::Str("h".to_owned())),
+            tz: tz.unwrap_or(TzArg::None),
+            ..DateRange::default()
+        })?),
+        "Timestamp" => {
+            let kwargs: Vec<(String, Arg)> = match tz {
+                Some(TzArg::Zone(z)) => vec![("tz".to_owned(), Arg::Zone(z))],
+                _ => Vec::new(),
+            };
+            Ok(scalar(new_timestamp(first, &kwargs)?))
+        }
+        "tz_convert" => {
+            let ts = new_timestamp(first, &[])?;
+            let target = tz.unwrap_or(TzArg::None);
+            let converted = match ts {
+                Some(ts) => ts.tz_convert(&target)?,
+                None => None,
+            };
+            Ok(scalar(converted))
+        }
+        other => Err(PdError::not_implemented(format!("zone_identity {other}"))),
+    }
+}
+
+/// Which of the `TzInfo` objects passed in (`object` 0, 1, ...) is the zone of the
+/// result: the test decoder gives the object `k` the identity `u64::MAX - k`.
+fn zone_identity_replay(call: &Call) -> Result<PdResult<Value>, Error> {
+    let how = call.arg("how")?.as_str()?.to_owned();
+    let mut keys = std::collections::BTreeSet::new();
+    object_keys(call.arg("values")?, &mut keys)?;
+    object_keys(call.arg("tz")?, &mut keys)?;
+    let Arg::List(values) = arg!(call, "values") else {
+        return Err(err("values is a list"));
+    };
+    let tz = match arg!(call, "tz") {
+        Arg::None => None,
+        other => match tz_arg(&other) {
+            Ok(tz) => Some(tz),
+            Err(e) => return Ok(Err(e)),
+        },
+    };
+    Ok(zone_identity_value(&how, values, tz).map(|(value, zone)| {
+        let is = keys
+            .iter()
+            .map(|k| {
+                Value::Bool(matches!(&zone, Some(Zone::Py(Tz::Core(c))) if c.id == u64::MAX - k))
+            })
+            .collect();
+        map(vec![("value", value), ("is", Value::List(is))])
+    }))
+}
+
+#[test]
+fn coretz_zone_identity() -> Result<(), Error> {
+    replay("pandascoretz/zone_identity", zone_identity_replay)
+}
+
+#[test]
+fn coretz_zone_facts() -> Result<(), Error> {
+    replay("pandascoretz/zone_facts", |call| {
+        let (Arg::Zone(a), Arg::Zone(b)) = (arg!(call, "a"), arg!(call, "b")) else {
+            return Err(err("a and b are zones"));
         };
-        Ok(tz_arg(&tz)
-            .and_then(|tz| zone_index(&how, &tz, index, values))
-            .and_then(|index| {
-                let first = index.get(0)?;
-                let element_tz = first.as_ref().and_then(|t| t.tz());
-                Ok(map(vec![
-                    ("index", encode_dti(&index)?),
-                    ("index_tz", zone_object(index.tz())?),
-                    ("element_tz", zone_object(element_tz)?),
-                    (
-                        "same_object",
-                        Value::Bool(same_zone(index.tz(), element_tz)?),
-                    ),
-                ]))
-            }))
+        Ok(Ok(map(vec![
+            (
+                "tz_compare",
+                Value::Bool(zone::tz_compare(Some(&a), Some(&b))),
+            ),
+            (
+                "tz_compare_reflected",
+                Value::Bool(zone::tz_compare(Some(&b), Some(&a))),
+            ),
+            ("is_utc", Value::Bool(a.is_utc())),
+        ])))
     })
 }
