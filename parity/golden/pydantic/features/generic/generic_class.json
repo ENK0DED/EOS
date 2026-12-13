@@ -148,6 +148,22 @@
      "sub": "Optional[ValueWindows]"
     }
    }
+  },
+  {
+   "label": "Constrained",
+   "args": {
+    "model": "Constrained"
+   },
+   "result": {
+    "name": "Constrained",
+    "qualname": "Constrained",
+    "fields": {
+     "x": "Optional[RecordT]",
+     "items": "list[RecordT]",
+     "mixed": "MixedT",
+     "nested": "Union[RecordT, float]"
+    }
+   }
   }
  ]
 }

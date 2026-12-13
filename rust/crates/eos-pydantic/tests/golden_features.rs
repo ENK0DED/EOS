@@ -1709,6 +1709,29 @@ fn registry() -> &'static Registry {
                 Field::default(Value::None),
             )
             .build();
+        let record_t =
+            || TypeVar::constrained("RecordT", vec![Type::Model(Arc::clone(&window)), Type::Str]);
+        let constrained = ModelBuilder::new("Constrained")
+            .field("x", Type::optional(record_t()), Field::default(Value::None))
+            .field(
+                "items",
+                Type::list(record_t()),
+                Field::default(empty_list()),
+            )
+            .field(
+                "mixed",
+                TypeVar::constrained(
+                    "MixedT",
+                    vec![Type::Model(Arc::clone(&window)), Type::Float],
+                ),
+                Field::default(1),
+            )
+            .field(
+                "nested",
+                Type::Union(vec![record_t(), Type::Float]),
+                Field::default(1),
+            )
+            .build();
         let generic_fields = ModelBuilder::new("GenericFields")
             .field(
                 "plain",
@@ -2632,6 +2655,7 @@ fn registry() -> &'static Registry {
             &pair,
             &pair_of_int_str,
             &generic_fields,
+            &constrained,
             &inf_nan_leaf_constants,
             &inf_nan_leaf_strings,
             &inf_nan_null,

@@ -4953,15 +4953,22 @@ that was made to the port, and the first call that then failed.
 - **Generic models** (`TypeVar::unbound`, `TypeVar::bound`, `TypeVar::constrained`,
   `ModelBuilder::generic_of`): a field typed by a type variable validates as `Any` when
   the variable is unbound, as its bound when it has one, and as the union of its
-  constraints; it always dumps by inference (pydantic builds `any_schema` for the
-  serializer), so an instance of a subclass of the bound dumps all its own fields. The
+  constraints (`_unsubstituted_typevar_schema`). An unbound or bound one dumps by
+  inference (pydantic sets the serializer `any`), so an instance of a subclass of the
+  bound dumps all its own fields; a constrained one dumps with the union serializer, so a
+  `ValueWindow` in `TypeVar("RecordT", Window, str)` dumps the fields of `Window` and an
+  unvalidated default `1` of `TypeVar("MixedT", Window, float)` dumps as `1.0`, also as a
+  member of another union (`Constrained`). A model inside the bound or the constraints
+  is not counted among the shared models of the recursion guard: that count matters
+  only for a chain of 255 nested models, and EOS has no constrained type variable. The
   parametrized class `Base[Rec]` is declared as its own class with `generic_of(&base)`:
   its name and qualname are "Base[Rec]", it is a subclass of `Base`, equality compares
   the generic origin (`Base() == Base[Rec]()` is true, a subclass `X(Base[Rec])` is a
   class of its own and not equal), and an instance of the origin given to a `Base[Rec]`
   field is validated again whatever `revalidate_instances` says. Cases
   `pydantic/features/generic/validate`, `generic/generic_class` and
-  `generic/equal_across` (`Windows`, `ValueWindows`, `Pair`, `GenericFields`).
+  `generic/equal_across` (`Windows`, `ValueWindows`, `Pair`, `GenericFields`,
+  `Constrained`).
 - **`RootModel`**: errors are located without `root`, the dumps return the root, and
   `model_construct` takes `root` as a required argument, also where it has a default:
   without it `TypeError` "RootModel.model_construct() missing 1 required positional

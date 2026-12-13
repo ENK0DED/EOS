@@ -400,7 +400,14 @@ fn take<'t>(value: &Value, slot: Option<&'t Type>, shared: &[Arc<ModelClass>]) -
         return Take::Inferred;
     };
     match (annotation, value) {
-        // `_unsubstituted_typevar_schema` dumps a type variable by inference.
+        // `_unsubstituted_typevar_schema`: a constrained type variable is the union of its
+        // constraints; a bound or unbound one dumps by inference.
+        (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
+            match union_choice(value, &variable.constraints) {
+                Some(choice) => take(value, Some(choice), shared),
+                None => Take::Inferred,
+            }
+        }
         (Type::Any | Type::TypeVar(_), _) => Take::Inferred,
         (Type::Annotated(inner, _) | Type::Bare(inner), _) => take(value, Some(inner), shared),
         (Type::Optional(_), Value::None) => Take::Typed(annotation),
@@ -826,6 +833,7 @@ fn retries_lax(annotation: &Type) -> bool {
         Type::Model(_) => true,
         Type::Annotated(inner, _) | Type::Bare(inner) => retries_lax(inner),
         Type::Union(choices) => choices.iter().any(retries_lax),
+        Type::TypeVar(variable) => variable.constraints.iter().any(retries_lax),
         _ => false,
     }
 }
@@ -835,6 +843,10 @@ fn retries_lax(annotation: &Type) -> bool {
 fn serializes(value: &Value, annotation: &Type, lax: bool) -> bool {
     let all = |items: &[Value], inner: &Type| items.iter().all(|item| serializes(item, inner, lax));
     match (annotation, value) {
+        (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => variable
+            .constraints
+            .iter()
+            .any(|choice| serializes(value, choice, lax)),
         (Type::Any | Type::TypeVar(_), _)
         | (Type::None, Value::None)
         | (Type::Bool | Type::StrictBool, Value::Bool(_))
@@ -928,6 +940,12 @@ fn typed_floats(
             Some(choice) => typed_floats(value, choice, mode)?,
             None => value.clone(),
         },
+        (Type::TypeVar(variable), _) if !variable.constraints.is_empty() => {
+            match union_choice(value, &variable.constraints) {
+                Some(choice) => typed_floats(value, choice, mode)?,
+                None => value.clone(),
+            }
+        }
         (Type::Float, Value::Int(int)) => match (int.to_f64(), mode) {
             (Some(float), _) => Value::Float(float),
             (None, FloatMode::Serde) => value.clone(),

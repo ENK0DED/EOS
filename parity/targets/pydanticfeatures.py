@@ -2139,6 +2139,8 @@ class ValueWindow(Window):
 WindowT = TypeVar("WindowT", bound=Window)
 AnyT = TypeVar("AnyT")
 NumT = TypeVar("NumT", int, str)
+RecordT = TypeVar("RecordT", Window, str)
+MixedT = TypeVar("MixedT", Window, float)
 
 
 class Windows(BaseModel, Generic[WindowT]):
@@ -2158,6 +2160,19 @@ class Pair(BaseModel, Generic[AnyT, NumT]):
     num: Optional[NumT] = None
 
 
+class Constrained(BaseModel, Generic[RecordT, MixedT]):
+    """A constrained type variable with a model: validated and dumped as ``Union[Window, str]``.
+
+    The union serializer dumps a ``ValueWindow`` with the fields of ``Window``, and the
+    unvalidated defaults ``1`` as the float of the choice ``float`` in its lax pass.
+    """
+
+    x: Optional[RecordT] = None
+    items: list[RecordT] = []
+    mixed: MixedT = 1  # type: ignore[assignment]
+    nested: Union[RecordT, float] = 1
+
+
 class GenericFields(BaseModel):
     """Fields of the generic classes: the origin, the alias and the subclass."""
 
@@ -2169,7 +2184,7 @@ class GenericFields(BaseModel):
 GENERIC_CLASSES: dict[str, type[BaseModel]] = {
     "Windows": Windows, "Windows[ValueWindow]": Windows[ValueWindow], "ValueWindows": ValueWindows,
     "Pair": Pair, "Pair[int, str]": Pair[int, str], "Window": Window, "ValueWindow": ValueWindow,
-    "GenericFields": GenericFields,
+    "GenericFields": GenericFields, "Constrained": Constrained,
 }  # fmt: skip
 MODELS.update(GENERIC_CLASSES)
 
@@ -3862,12 +3877,16 @@ def record() -> list[Case]:
         ("GenericFields", {"sub": Windows[ValueWindow](windows=[])}),
         ("GenericFields", {"sub": {"windows": [window]}}),
         ("GenericFields", {"alias": {"windows": [{"start": "x"}]}}),
+        ("Constrained", {"x": ValueWindow(start=1, value=2.5)}), ("Constrained", {"x": Window(start=1)}),
+        ("Constrained", {"x": {"start": 2, "value": 1.5}}), ("Constrained", {"x": "s"}),
+        ("Constrained", {"x": 1}), ("Constrained", {"items": [ValueWindow(start=3), "t", Window()]}),
     ):  # fmt: skip
         _calls(generics, generic_model, [(repr(generic_data), generic_data)])
     for generic_model, generic_text in (
         ("Windows", '{"windows": [{"start": 1, "value": 2.5}]}'),
         ("Windows[ValueWindow]", '{"windows": [{"start": 1, "value": 2.5}]}'),
         ("Pair", '{"num": "x"}'),
+        ("Constrained", '{"x": {"start": 2, "value": 1.5}, "items": ["t", {"start": 1}]}'),
     ):  # fmt: skip
         _calls(generics, generic_model, [(generic_text, generic_text)], ("json", "json_strict"))
     cases.append(generics)

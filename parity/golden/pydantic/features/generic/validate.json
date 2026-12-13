@@ -1365,6 +1365,415 @@
    }
   },
   {
+   "label": "Constrained python {'x': ValueWindow(start=1, value=2.5)}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "x": [
+      "model",
+      "ValueWindow",
+      {
+       "start": 1,
+       "value": {"$f64": "4004000000000000", "repr": "2.5"}
+      },
+      ["start", "value"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=ValueWindow(start=1, value=2.5), items=[], mixed=1, nested=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": [
+        "model",
+        "ValueWindow",
+        {
+         "start": 1,
+         "value": {"$f64": "4004000000000000", "repr": "2.5"}
+        },
+        ["start", "value"],
+        null
+       ],
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "start": 1
+       },
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "start": 1
+       },
+       "items": ["list"],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"start\":1},\"items\":[],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained python {'x': Window(start=1)}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "x": [
+      "model",
+      "Window",
+      {
+       "start": 1
+      },
+      ["start"],
+      null
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=Window(start=1), items=[], mixed=1, nested=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": [
+        "model",
+        "Window",
+        {
+         "start": 1
+        },
+        ["start"],
+        null
+       ],
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "start": 1
+       },
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "start": 1
+       },
+       "items": ["list"],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"start\":1},\"items\":[],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained python {'x': {'start': 2, 'value': 1.5}}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "x": {
+      "start": 2,
+      "value": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     }
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=Window(start=2), items=[], mixed=1, nested=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": [
+        "model",
+        "Window",
+        {
+         "start": 2
+        },
+        ["start"],
+        null
+       ],
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": ["list"],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"start\":2},\"items\":[],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained python {'x': 's'}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "x": "s"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x='s', items=[], mixed=1, nested=1)"
+     },
+     "fields_set": ["x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": "s",
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": "s",
+       "items": ["list"],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": "s",
+       "items": ["list"],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":\"s\",\"items\":[],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained python {'x': 1}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "x": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "Constrained",
+     "count": 2,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple", "x", "Window"],
+       "msg": "Input should be a valid dictionary or instance of Window",
+       "input": 1,
+       "ctx": {
+        "class_name": "Window"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      },
+      {
+       "type": "string_type",
+       "loc": ["tuple", "x", "str"],
+       "msg": "Input should be a valid string",
+       "input": 1,
+       "url": "https://errors.pydantic.dev/2.14/v/string_type"
+      }
+     ],
+     "str": "2 validation errors for Constrained\nx.Window\n  Input should be a valid dictionary or instance of Window [type=model_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type\nx.str\n  Input should be a valid string [type=string_type, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[\"x\",\"Window\"],\"msg\":\"Input should be a valid dictionary or instance of Window\",\"input\":1,\"ctx\":{\"class_name\":\"Window\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"},{\"type\":\"string_type\",\"loc\":[\"x\",\"str\"],\"msg\":\"Input should be a valid string\",\"input\":1,\"url\":\"https://errors.pydantic.dev/2.14/v/string_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "Constrained python {'items': [ValueWindow(start=3, value=None), 't', Window(start=0)]}",
+   "args": {
+    "model": "Constrained",
+    "data": {
+     "items": [
+      "list",
+      [
+       "model",
+       "ValueWindow",
+       {
+        "start": 3,
+        "value": null
+       },
+       ["start"],
+       null
+      ],
+      "t",
+      [
+       "model",
+       "Window",
+       {
+        "start": 0
+       },
+       [],
+       null
+      ]
+     ]
+    },
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=None, items=[ValueWindow(start=3, value=None), 't', Window(start=0)], mixed=1, nested=1)"
+     },
+     "fields_set": ["items"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": null,
+       "items": [
+        "list",
+        [
+         "model",
+         "ValueWindow",
+         {
+          "start": 3,
+          "value": null
+         },
+         ["start"],
+         null
+        ],
+        "t",
+        [
+         "model",
+         "Window",
+         {
+          "start": 0
+         },
+         [],
+         null
+        ]
+       ],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["items"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": null,
+       "items": [
+        "list",
+        {
+         "start": 3
+        },
+        "t",
+        {
+         "start": 0
+        }
+       ],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": null,
+       "items": [
+        "list",
+        {
+         "start": 3
+        },
+        "t",
+        {
+         "start": 0
+        }
+       ],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":null,\"items\":[{\"start\":3},\"t\",{\"start\":0}],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
    "label": "Windows json {\"windows\": [{\"start\": 1, \"value\": 2.5}]}",
    "args": {
     "model": "Windows",
@@ -1689,6 +2098,174 @@
      },
      "dump_json": {
       "ok": "{\"item\":null,\"num\":\"x\"}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained json {\"x\": {\"start\": 2, \"value\": 1.5}, \"items\": [\"t\", {\"start\": 1}]}",
+   "args": {
+    "model": "Constrained",
+    "data": "{\"x\": {\"start\": 2, \"value\": 1.5}, \"items\": [\"t\", {\"start\": 1}]}",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=Window(start=2), items=['t', Window(start=1)], mixed=1, nested=1)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": [
+        "model",
+        "Window",
+        {
+         "start": 2
+        },
+        ["start"],
+        null
+       ],
+       "items": [
+        "list",
+        "t",
+        [
+         "model",
+         "Window",
+         {
+          "start": 1
+         },
+         ["start"],
+         null
+        ]
+       ],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": [
+        "list",
+        "t",
+        {
+         "start": 1
+        }
+       ],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": [
+        "list",
+        "t",
+        {
+         "start": 1
+        }
+       ],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"start\":2},\"items\":[\"t\",{\"start\":1}],\"mixed\":1.0,\"nested\":1.0}"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "Constrained json_strict {\"x\": {\"start\": 2, \"value\": 1.5}, \"items\": [\"t\", {\"start\": 1}]}",
+   "args": {
+    "model": "Constrained",
+    "data": "{\"x\": {\"start\": 2, \"value\": 1.5}, \"items\": [\"t\", {\"start\": 1}]}",
+    "kind": "json_strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "Constrained(x=Window(start=2), items=['t', Window(start=1)], mixed=1, nested=1)"
+     },
+     "fields_set": ["items", "x"],
+     "value": [
+      "model",
+      "Constrained",
+      {
+       "x": [
+        "model",
+        "Window",
+        {
+         "start": 2
+        },
+        ["start"],
+        null
+       ],
+       "items": [
+        "list",
+        "t",
+        [
+         "model",
+         "Window",
+         {
+          "start": 1
+         },
+         ["start"],
+         null
+        ]
+       ],
+       "mixed": 1,
+       "nested": 1
+      },
+      ["items", "x"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": [
+        "list",
+        "t",
+        {
+         "start": 1
+        }
+       ],
+       "mixed": 1,
+       "nested": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "x": {
+        "start": 2
+       },
+       "items": [
+        "list",
+        "t",
+        {
+         "start": 1
+        }
+       ],
+       "mixed": {"$f64": "3ff0000000000000", "repr": "1.0"},
+       "nested": {"$f64": "3ff0000000000000", "repr": "1.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"x\":{\"start\":2},\"items\":[\"t\",{\"start\":1}],\"mixed\":1.0,\"nested\":1.0}"
      },
      "private": null
     }
