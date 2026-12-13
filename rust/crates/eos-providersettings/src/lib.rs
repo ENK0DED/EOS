@@ -30,7 +30,9 @@ use crate::prediction::{
     elecpricefixed, elecpriceimport, elecpricesmard, elecpricetibber, feedintariff,
     feedintariffakkudoktor, feedintariffdvhubonline, feedintariffenergycharts, feedintarifffixed,
     feedintariffimport, feedintariffsmard, feedintarifftibber, load, loadakkudoktor, loadimport,
-    loadvrm, weather, weatherimport,
+    loadvrm, pvakkuadapt, pvforecast, pvforecastakkudoktorlocal, pvforecastforecastsolar,
+    pvforecasthomeassistant, pvforecastimport, pvforecastpvlib, pvforecastpvnode,
+    pvforecastsolcast, pvforecastvrm, weather, weatherimport,
 };
 use crate::seams::PredictionProviderIds;
 
@@ -125,6 +127,35 @@ impl Classes {
         let weather_import = weatherimport::weather_import_common_settings();
         let weather = weather::weather_common_settings(provider_ids, &weather_import);
 
+        // PV forecast.
+        let pv_local = pvforecastakkudoktorlocal::pv_forecast_akkudoktor_local_common_settings();
+        let pv_adaptive = pvakkuadapt::pv_forecast_adaptive_akkudoktor_common_settings(&pv_local);
+        let pv_forecastsolar =
+            pvforecastforecastsolar::pv_forecast_forecast_solar_common_settings();
+        let pv_homeassistant =
+            pvforecasthomeassistant::pv_forecast_home_assistant_common_settings();
+        let pv_import = pvforecastimport::pv_forecast_import_common_settings();
+        let pv_pvlib = pvforecastpvlib::pv_forecast_pv_lib_common_settings();
+        let pv_pvnode = pvforecastpvnode::pv_forecast_pv_node_common_settings();
+        let pv_solcast = pvforecastsolcast::pv_forecast_solcast_common_settings();
+        let pv_vrm = pvforecastvrm::pv_forecast_vrm_common_settings();
+        let pv_plane = pvforecast::pv_forecast_plane_setting();
+        let pv = pvforecast::pv_forecast_common_settings(
+            provider_ids,
+            &pvforecast::Nested {
+                akkudoktor: &pv_local,
+                adaptive: &pv_adaptive,
+                pvforecastimport: &pv_import,
+                vrm: &pv_vrm,
+                homeassistant: &pv_homeassistant,
+                pvlib: &pv_pvlib,
+                pvnode: &pv_pvnode,
+                forecastsolar: &pv_forecastsolar,
+                solcast: &pv_solcast,
+                plane: &pv_plane,
+            },
+        );
+
         let models = vec![
             price_akkudoktor,
             price_energycharts,
@@ -150,6 +181,17 @@ impl Classes {
             load,
             weather_import,
             weather,
+            pv_local,
+            pv_adaptive,
+            pv_forecastsolar,
+            pv_homeassistant,
+            pv_import,
+            pv_pvlib,
+            pv_pvnode,
+            pv_solcast,
+            pv_vrm,
+            pv_plane,
+            pv,
         ];
         Self {
             energy_charts_bidding_zones: zones,

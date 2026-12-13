@@ -52,6 +52,17 @@ impl PredictionProviderIds for RecordedIds {
                 "LoadVrm",
             ],
             ProviderKind::Weather => &["BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"],
+            ProviderKind::PVForecast => &[
+                "PVForecastAkkudoktor",
+                "PVForecastAdaptiveAkkudoktor",
+                "PVForecastForecastSolar",
+                "PVForecastHomeAssistant",
+                "PVForecastImport",
+                "PVForecastPVLib",
+                "PVForecastPVNode",
+                "PVForecastSolcast",
+                "PVForecastVrm",
+            ],
         };
         ids.iter().map(|id| (*id).to_owned()).collect()
     }
@@ -65,6 +76,7 @@ pub fn kind_of(name: &str) -> ProviderKind {
         ProviderKind::FeedInTariff,
         ProviderKind::Load,
         ProviderKind::Weather,
+        ProviderKind::PVForecast,
     ]
     .into_iter()
     .find(|kind| kind.class_name() == name)

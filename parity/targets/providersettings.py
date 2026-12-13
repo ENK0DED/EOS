@@ -64,6 +64,23 @@ from akkudoktoreos.prediction.loadakkudoktor import LoadAkkudoktorCommonSettings
 from akkudoktoreos.prediction.loadimport import LoadImportCommonSettings
 from akkudoktoreos.prediction.loadvrm import LoadVrmCommonSettings
 from akkudoktoreos.prediction.prediction import prediction_provider_ids
+from akkudoktoreos.prediction.pvakkuadapt import PVForecastAdaptiveAkkudoktorCommonSettings
+from akkudoktoreos.prediction.pvforecast import PVForecastCommonSettings, PVForecastPlaneSetting
+from akkudoktoreos.prediction.pvforecastabc import PVForecastProvider
+from akkudoktoreos.prediction.pvforecastakkudoktorlocal import (
+    PVForecastAkkudoktorLocalCommonSettings,
+)
+from akkudoktoreos.prediction.pvforecastforecastsolar import (
+    PVForecastForecastSolarCommonSettings,
+)
+from akkudoktoreos.prediction.pvforecasthomeassistant import (
+    PVForecastHomeAssistantCommonSettings,
+)
+from akkudoktoreos.prediction.pvforecastimport import PVForecastImportCommonSettings
+from akkudoktoreos.prediction.pvforecastpvlib import PVForecastPVLibCommonSettings
+from akkudoktoreos.prediction.pvforecastpvnode import PVForecastPVNodeCommonSettings
+from akkudoktoreos.prediction.pvforecastsolcast import PVForecastSolcastCommonSettings
+from akkudoktoreos.prediction.pvforecastvrm import PVForecastVrmCommonSettings
 from akkudoktoreos.prediction.weather import WeatherCommonSettings
 from akkudoktoreos.prediction.weatherabc import WeatherProvider
 from akkudoktoreos.prediction.weatherimport import WeatherImportCommonSettings
@@ -106,8 +123,22 @@ LOAD_WEATHER_MODELS: list[type[BaseModel]] = [
     WeatherCommonSettings,
 ]
 
+PV_MODELS: list[type[BaseModel]] = [
+    PVForecastAkkudoktorLocalCommonSettings,
+    PVForecastAdaptiveAkkudoktorCommonSettings,
+    PVForecastForecastSolarCommonSettings,
+    PVForecastHomeAssistantCommonSettings,
+    PVForecastImportCommonSettings,
+    PVForecastPVLibCommonSettings,
+    PVForecastPVNodeCommonSettings,
+    PVForecastSolcastCommonSettings,
+    PVForecastVrmCommonSettings,
+    PVForecastPlaneSetting,
+    PVForecastCommonSettings,
+]
+
 MODELS: dict[str, type[BaseModel]] = {
-    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS
+    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS + PV_MODELS
 }
 ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
@@ -120,6 +151,7 @@ PROVIDER_KINDS: dict[str, type] = {
     "FeedInTariffProvider": FeedInTariffProvider,
     "LoadProvider": LoadProvider,
     "WeatherProvider": WeatherProvider,
+    "PVForecastProvider": PVForecastProvider,
 }
 
 # --------------------------------------------------------------------------------------
@@ -283,8 +315,8 @@ def _json_value(value: Any) -> str:
 
 
 def _field_calls(case: Case, cls: type[BaseModel], values: list[Any]) -> None:
-    """Record ``validate_field`` of every field of ``cls`` with each value, both kinds."""
-    for field in cls.model_fields:
+    """Record ``validate_field`` of the fields of ``cls`` with each value, both kinds."""
+    for field in FIELD_SUBSETS.get(cls, list(cls.model_fields)):
         for value in values:
             case.call(
                 f"{cls.__name__}.{field} python {value!r:.60}",
@@ -553,6 +585,291 @@ LOAD_WEATHER_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (WeatherCommonSettings, {"provider": "OpenMeteo"}),
 ]
 
+_LEGACY = "PVForecastAkkudoktorLocal"
+
+# The fields validated alone where a class repeats the declarations of its base: the
+# adaptive PV settings redeclare two fields of the local ones and add their own; the other
+# fields are the base's (one Rust function declares them for both), recorded on the base,
+# except those ``validate_adaptive`` reads.
+FIELD_SUBSETS: dict[type[BaseModel], list[str]] = {
+    PVForecastAdaptiveAkkudoktorCommonSettings: [
+        "backend",
+        "resolution_minutes",
+        "shift_to_interval_start",
+        "calibration_enabled",
+        "weather_models",
+        *(
+            name
+            for name in PVForecastAdaptiveAkkudoktorCommonSettings.model_fields
+            if name not in PVForecastAkkudoktorLocalCommonSettings.model_fields
+        ),
+    ],
+}
+
+PV_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
+    PVForecastAkkudoktorLocalCommonSettings: [
+        ("empty", {}),
+        ("backend local", {"backend": "local"}),
+        ("backend capital", {"backend": "Local"}),
+        ("resolution 60", {"resolution_minutes": 60}),
+        ("resolution 30", {"resolution_minutes": 30}),
+        ("resolution text", {"resolution_minutes": "15"}),
+        ("resolution float", {"resolution_minutes": 15.0}),
+        ("resolution bool", {"resolution_minutes": True}),
+        ("resolution huge", {"resolution_minutes": 10**30}),
+        ("resolution negative", {"resolution_minutes": -15}),
+        ("transposition isotropic", {"transposition_model": "isotropic"}),
+        ("transposition capital", {"transposition_model": "Perez"}),
+        ("transposition int", {"transposition_model": 5}),
+        ("both validators fail", {"resolution_minutes": 5, "transposition_model": "x"}),
+        ("forecast days", {"forecast_days": 16, "past_days": 92}),
+        ("forecast days out", {"forecast_days": 0, "past_days": 93}),
+        ("forecast days bound", {"forecast_days": 17, "past_days": -1}),
+        ("weather models empty", {"weather_models": []}),
+        ("weather models two", {"weather_models": ["icon_seamless", "gfs_seamless"]}),
+        ("weather models text", {"weather_models": "best_match"}),
+        ("weather models tuple", {"weather_models": ("a",)}),
+        ("weather models int", {"weather_models": [1]}),
+        ("albedo", {"albedo": 1.0, "inverter_efficiency": 1.0}),
+        ("albedo out", {"albedo": 1.5, "inverter_efficiency": 0}),
+        ("albedo text", {"albedo": "0.3", "inverter_efficiency": " 0.9 "}),
+        ("albedo negative zero", {"albedo": -0.0}),
+        ("calibration inverted", {"calibration_min_factor": 2.0}),
+        ("calibration equal", {"calibration_min_factor": 1.5, "calibration_max_factor": 1.5}),
+        ("calibration zero", {"calibration_min_factor": 0, "calibration_max_factor": 0.1}),
+        ("calibration nan", {"calibration_min_factor": "nan"}),
+        ("calibration inf", {"calibration_max_factor": "inf", "calibration_min_factor": "inf"}),
+        ("calibration inverted int", {"calibration_min_factor": 3, "calibration_max_factor": 2}),
+        ("calibration field and model", {"calibration_min_factor": 2.0, "calibration_days": 0}),
+        ("outage threshold", {"calibration_outage_threshold": 1.0}),
+        ("azimuth bin", {"calibration_azimuth_bin_degrees": 181}),
+        ("reference days", {"calibration_reference_days": 2}),
+        ("snow", {"snow_enabled": "true", "snow_feedback_gain": 1.0, "snow_lookback_days": 92}),
+        ("snow out", {"snow_feedback_min_fraction": 1.0, "snow_detection_ratio": 0}),
+        ("extra", {"provider": "x"}),
+    ],
+    PVForecastAdaptiveAkkudoktorCommonSettings: [
+        ("empty", {}),
+        ("backend remote", {"backend": "remote"}),
+        ("resolution 60", {"resolution_minutes": 60}),
+        ("no shift", {"shift_to_interval_start": False}),
+        ("calibration", {"calibration_enabled": True}),
+        ("training days", {"min_training_days": 14, "learning_days": 7}),
+        ("training days equal", {"min_training_days": 7, "learning_days": 7}),
+        ("validation days", {"min_validation_days": 5, "validation_days": 3}),
+        ("guard key only", {"total_learning_guard_key": "soc"}),
+        ("guard max only", {"total_learning_guard_max": 90}),
+        ("guard both", {"total_learning_guard_key": "soc", "total_learning_guard_max": 90}),
+        (
+            "guard and curtailment",
+            {
+                "total_learning_guard_key": "soc",
+                "total_learning_guard_max": 90,
+                "total_curtailment_key": "flag",
+            },
+        ),
+        ("curtailment", {"total_curtailment_key": "flag", "total_curtailment_sensitive": 1}),
+        ("guard inf", {"total_learning_guard_key": "soc", "total_learning_guard_max": "inf"}),
+        ("guard nan", {"total_learning_guard_max": float("nan")}),
+        ("regional none", {"regional_weather_model": None}),
+        ("regional other", {"regional_weather_model": "icon_eu"}),
+        ("regional empty", {"regional_weather_model": ""}),
+        ("regional only", {"weather_models": ["icon_d2"], "regional_weather_model": None}),
+        ("regional listed", {"weather_models": ["icon_d2"]}),
+        ("regional listed second", {"weather_models": ["x", "icon_d2"]}),
+        ("regional added", {"weather_models": ["icon_eu", "gfs"]}),
+        ("weather models empty", {"weather_models": []}),
+        ("horizon", {"regional_horizon_hours": 48, "max_ac_power_w": 0.5}),
+        ("horizon out", {"regional_horizon_hours": 0, "max_ac_power_w": -1}),
+        ("horizon text", {"regional_horizon_hours": "48.5"}),
+        ("correction trend", {"correction_mode": "trend"}),
+        ("correction bad", {"correction_mode": "Auto"}),
+        ("peak power", {"nominal_total_peakpower_kw": 0}),
+        ("keys", {"total_measurement_key": "", "total_curtailment_key": "a" * 129}),
+        ("keys bound", {"total_measurement_key": "a" * 128}),
+        ("samples", {"min_validation_samples": 7, "min_validation_improvement": 0.6}),
+        ("gap", {"total_learning_guard_max_gap_seconds": 3601, "training_delay_minutes": 121}),
+        ("calibration inverted", {"calibration_min_factor": 2.0}),
+        ("calibration inverted and remote", {"calibration_min_factor": 2.0, "backend": "remote"}),
+        ("archive", {"archive_retention_days": 30, "diagnostics_days": 31}),
+    ],
+    PVForecastForecastSolarCommonSettings: [
+        ("empty", {}),
+        ("key", {"api_key": "k"}),
+        ("key int", {"api_key": 5}),
+    ],
+    PVForecastHomeAssistantCommonSettings: [
+        ("empty", {}),
+        ("unit kw", {"value_unit": "kW"}),
+        ("unit lower", {"value_unit": "kw"}),
+        ("unit padded", {"value_unit": "W "}),
+        ("url", {"base_url": "http://homeassistant.local:8123", "token": "t"}),
+        ("entity none", {"entity_id": None, "attribute": 1}),
+    ],
+    PVForecastImportCommonSettings: _import_inputs(),
+    PVForecastPVLibCommonSettings: [("empty", {}), ("extra", {"model": "x"})],
+    PVForecastPVNodeCommonSettings: [
+        ("empty", {}),
+        ("days", {"forecast_days": 7, "api_key": "pvn", "site_id": "s"}),
+        ("days out", {"forecast_days": 0}),
+        ("days over", {"forecast_days": 8}),
+        ("days text", {"forecast_days": "3"}),
+        ("site int", {"site_id": 5}),
+    ],
+    PVForecastSolcastCommonSettings: [
+        ("empty", {}),
+        ("key", {"api_key": "k", "site_id": "s"}),
+        ("key none", {"api_key": None}),
+    ],
+    PVForecastVrmCommonSettings: [("empty", {}), ("site text", {"site_id": "x"})],
+    PVForecastPlaneSetting: [
+        ("empty", {}),
+        ("two axis", {"trackingtype": 2, "surface_tilt": None}),
+        ("two axis no azimuth", {"trackingtype": 2, "surface_azimuth": None}),
+        ("no tilt", {"surface_tilt": None}),
+        ("no azimuth", {"surface_azimuth": None, "trackingtype": 0}),
+        ("tracking out", {"trackingtype": 6}),
+        ("tracking text", {"trackingtype": "2", "surface_tilt": None}),
+        ("tracking bool", {"trackingtype": True}),
+        ("mounting free", {"mountingplace": "free"}),
+        ("mounting roof", {"mountingplace": "roof"}),
+        ("mounting none", {"mountingplace": None, "pvtechchoice": None}),
+        ("tech cis", {"pvtechchoice": "CIS"}),
+        ("tech lower", {"pvtechchoice": "cis", "mountingplace": "Free"}),
+        ("guard key only", {"learning_guard_key": "soc"}),
+        ("guard max only", {"learning_guard_max": 80.0}),
+        ("guard both", {"learning_guard_key": "soc", "learning_guard_max": 80}),
+        (
+            "guard and curtailment",
+            {"learning_guard_key": "soc", "learning_guard_max": 80, "curtailment_key": "c"},
+        ),
+        ("measurement is curtailment", {"measurement_key": "p", "curtailment_key": "p"}),
+        (
+            "measurement is guard",
+            {"measurement_key": "p", "learning_guard_key": "p", "learning_guard_max": 1},
+        ),
+        ("measurement empty", {"measurement_key": "", "curtailment_key": "c"}),
+        ("keys empty", {"curtailment_key": "", "correction_group": ""}),
+        ("guard inf", {"learning_guard_key": "soc", "learning_guard_max": float("inf")}),
+        ("tilt out", {"surface_tilt": 91, "surface_azimuth": -1}),
+        ("horizon", {"userhorizon": [1, "2", 3.5]}),
+        ("horizon text", {"userhorizon": "1,2"}),
+        ("values text", {"peakpower": "5", "loss": None, "optimal_surface_tilt": "yes"}),
+        ("paco huge", {"inverter_paco": 10**30}),
+        ("name int", {"name": 5}),
+        ("errors and orientation", {"surface_tilt": None, "mountingplace": "x"}),
+    ],
+    PVForecastCommonSettings: [
+        ("empty", {}),
+        ("provider akkudoktor", {"provider": "PVForecastAkkudoktor"}),
+        ("provider adaptive", {"provider": "PVForecastAdaptiveAkkudoktor"}),
+        ("provider unknown", {"provider": "PVForecastAkkudoktorRemote"}),
+        ("provider legacy", {"provider": _LEGACY}),
+        ("legacy settings", {"provider_settings": {_LEGACY: {"resolution_minutes": 60}}}),
+        (
+            "legacy and current",
+            {
+                "provider_settings": {_LEGACY: {"resolution_minutes": 60, "albedo": 0.3}},
+                "akkudoktor": {"resolution_minutes": 15},
+            },
+        ),
+        ("legacy and others", {"provider_settings": {_LEGACY: {}, "Other": {"a": 1}}}),
+        ("legacy not a dict", {"provider_settings": {_LEGACY: 5}}),
+        ("legacy none", {"provider_settings": {_LEGACY: None}}),
+        ("legacy invalid", {"provider_settings": {_LEGACY: {"resolution_minutes": 5}}}),
+        ("providers not a dict", {"provider_settings": "x", "provider": _LEGACY}),
+        ("legacy provider akkudoktor none", {"provider": _LEGACY, "akkudoktor": None}),
+        ("legacy provider akkudoktor list", {"provider": _LEGACY, "akkudoktor": [1]}),
+        (
+            "legacy provider akkudoktor instance",
+            {"provider": _LEGACY, "akkudoktor": PVForecastAkkudoktorLocalCommonSettings()},
+        ),
+        ("akkudoktor instance", {"akkudoktor": PVForecastAkkudoktorLocalCommonSettings()}),
+        (
+            "legacy backend remote",
+            {"provider": _LEGACY, "provider_settings": {_LEGACY: {"backend": "remote"}}},
+        ),
+        ("current backend remote", {"provider": _LEGACY, "akkudoktor": {"backend": "remote"}}),
+        ("akkudoktor none", {"akkudoktor": None}),
+        ("planes one", {"planes": [{}]}),
+        (
+            "planes values",
+            {
+                "planes": [
+                    {
+                        "peakpower": 5,
+                        "surface_azimuth": 90,
+                        "surface_tilt": 10,
+                        "userhorizon": [1, 2],
+                        "inverter_paco": 5000,
+                    },
+                    {"trackingtype": 2, "surface_tilt": None},
+                ]
+            },
+        ),
+        ("planes empty", {"planes": []}),
+        ("planes text", {"planes": "x"}),
+        ("planes error", {"planes": [{}, {"surface_tilt": None}]}),
+        ("planes paco huge", {"planes": [{"inverter_paco": 10**400}]}),
+        ("max planes", {"max_planes": -1}),
+        ("max planes none", {"max_planes": None}),
+        ("adaptive remote", {"adaptive": {"backend": "remote"}}),
+        ("adaptive regional", {"adaptive": {"weather_models": ["icon_d2"]}}),
+        ("nested wrong", {"vrm": None, "homeassistant": {"value_unit": "kw"}}),
+        ("list", [1]),
+    ],
+}
+
+PV_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
+    (PVForecastAkkudoktorLocalCommonSettings, {}, "resolution_minutes", 30),
+    (PVForecastAkkudoktorLocalCommonSettings, {}, "resolution_minutes", "60"),
+    (PVForecastAkkudoktorLocalCommonSettings, {}, "transposition_model", "king"),
+    (PVForecastAkkudoktorLocalCommonSettings, {}, "calibration_max_factor", 0.4),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "regional_weather_model", None),
+    (
+        PVForecastAdaptiveAkkudoktorCommonSettings,
+        {"regional_weather_model": None, "weather_models": ["x"]},
+        "regional_weather_model",
+        "icon_d2",
+    ),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "weather_models", ["icon_d2"]),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "weather_models", ["x"]),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "backend", "remote"),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "calibration_min_factor", 1.6),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}, "total_learning_guard_key", "soc"),
+    (PVForecastPlaneSetting, {}, "trackingtype", 2),
+    (PVForecastPlaneSetting, {}, "surface_azimuth", None),
+    (PVForecastPlaneSetting, {}, "mountingplace", "roof"),
+    (PVForecastCommonSettings, {}, "provider", "PVForecastVrm"),
+    (PVForecastCommonSettings, {}, "provider", _LEGACY),
+    (PVForecastCommonSettings, {}, "planes", [{"peakpower": 2}]),
+    (PVForecastCommonSettings, {}, "planes_tilt", [1.0]),
+    (PVForecastCommonSettings, {}, "adaptive", {"backend": "remote"}),
+    (PVForecastHomeAssistantCommonSettings, {}, "value_unit", "kW"),
+]
+
+PV_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (PVForecastAkkudoktorLocalCommonSettings, {}),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {}),
+    (PVForecastAdaptiveAkkudoktorCommonSettings, {"regional_weather_model": None}),
+    (PVForecastPlaneSetting, {}),
+    (PVForecastPlaneSetting, {"peakpower": 5, "userhorizon": [1, 2]}),
+    (PVForecastHomeAssistantCommonSettings, {"value_unit": "kW"}),
+    (PVForecastPVNodeCommonSettings, {"api_key": "secret"}),
+    (PVForecastCommonSettings, {}),
+    (
+        PVForecastCommonSettings,
+        {
+            "provider": _LEGACY,
+            "planes": [
+                {"peakpower": 4.5, "inverter_paco": 3000, "userhorizon": [1.0, 2.0]},
+                {"trackingtype": 2, "surface_tilt": None},
+            ],
+        },
+    ),
+    (PVForecastCommonSettings, {"planes": [{"inverter_paco": 10**400}]}),
+]
+
 DUMP_OPTIONS: list[dict[str, Any]] = [
     {},
     {"mode": "json"},
@@ -649,6 +966,22 @@ def _load_weather_field_values(cls: type[BaseModel]) -> list[Any]:
     return []
 
 
+def _pv_field_values(cls: type[BaseModel]) -> list[Any]:
+    """Return the values beyond ``FIELD_VALUES`` for the fields of a PV forecast model."""
+    fields = cls.model_fields
+    if "import_file_path" in fields:
+        return ["/etc/passwd", "/nonexistent"]
+    if "planes" in fields:
+        return ["PVForecastAkkudoktor", _LEGACY, [{}], [{"trackingtype": 2}], {"backend": "local"}]
+    if "transposition_model" in fields:
+        return ["local", 15, 60, "60", "perez", "icon_d2", ["icon_d2"], 0.5, 90, "auto"]
+    if "mountingplace" in fields:
+        return ["free", "crystSi", 2, 90.0, [1, 2], "soc"]
+    if "value_unit" in fields:
+        return ["W", "kW"]
+    return [7, "k"]
+
+
 def _provider_ids_case() -> Case:
     case = Case(
         "providersettings/provider_ids",
@@ -680,5 +1013,13 @@ def record() -> list[Case]:
             LOAD_WEATHER_ASSIGNMENTS,
             LOAD_WEATHER_DUMP_DATA,
             _load_weather_field_values,
+        ),
+        *_step_cases(
+            "pv",
+            PV_MODELS,
+            PV_INPUTS,
+            PV_ASSIGNMENTS,
+            PV_DUMP_DATA,
+            _pv_field_values,
         ),
     ]

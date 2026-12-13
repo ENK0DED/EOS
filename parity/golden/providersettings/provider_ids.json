@@ -74,6 +74,13 @@
     "kind": "WeatherProvider"
    },
    "result": ["BrightSky", "ClearOutside", "WeatherImport", "OpenMeteo"]
+  },
+  {
+   "label": "PVForecastProvider",
+   "args": {
+    "kind": "PVForecastProvider"
+   },
+   "result": ["PVForecastAkkudoktor", "PVForecastAdaptiveAkkudoktor", "PVForecastForecastSolar", "PVForecastHomeAssistant", "PVForecastImport", "PVForecastPVLib", "PVForecastPVNode", "PVForecastSolcast", "PVForecastVrm"]
   }
  ]
 }
