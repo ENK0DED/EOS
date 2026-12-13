@@ -429,6 +429,13 @@ pub fn usable(
     Ok(true)
 }
 
+/// Returns `soc[index]` of compiled code on the local states of charge: a storage index
+/// beyond the storages reaches the element at the wrapped address, as [`set_soc`] writes
+/// it.
+fn get_soc(soc: &[f64], index: usize) -> Result<f64, Error> {
+    Ok(Unchecked::slice("soc", soc).get(index)?)
+}
+
 /// Returns `soc[index] = value` of compiled code on the local states of charge.
 fn set_soc(soc: &mut [f64], index: usize, value: f64) -> Result<(), Error> {
     Ok(UncheckedMut::slice("soc", soc).set(index, value)?)
@@ -625,19 +632,19 @@ pub fn solve_single(
                 )?;
                 let total = cost
                     + extra.get((slot, action))?
-                    + interpolate(nodes, row_of(&value, slot + 1), soc[storage], false)?;
+                    + interpolate(nodes, row_of(&value, slot + 1), get_soc(&soc, storage)?, false)?;
                 if total < best {
                     best = total;
                 }
                 if track {
-                    let total_open = if soc[storage] >= flag_target - 1e-6 {
+                    let total_open = if get_soc(&soc, storage)? >= flag_target - 1e-6 {
                         total
                     } else {
                         cost + extra.get((slot, action))?
                             + interpolate(
                                 nodes,
                                 row_of(&open_value, slot + 1),
-                                soc[storage],
+                                get_soc(&soc, storage)?,
                                 false,
                             )?
                     };
@@ -700,16 +707,16 @@ pub fn solve_single(
                 single.import_penalty_per_wh,
             )?;
             cost += extra.get((slot, action))?;
-            let table = if reached || past_flag || soc[storage] >= flag_target - 1e-6 {
+            let table = if reached || past_flag || get_soc(&soc, storage)? >= flag_target - 1e-6 {
                 &value
             } else {
                 &open_value
             };
-            let total = cost + interpolate(nodes, row_of(table, slot + 1), soc[storage], false)?;
+            let total = cost + interpolate(nodes, row_of(table, slot + 1), get_soc(&soc, storage)?, false)?;
             if total < best {
                 best = total;
                 best_action = action;
-                best_state = soc[storage];
+                best_state = get_soc(&soc, storage)?;
                 best_cost = cost;
             }
         }
@@ -949,8 +956,8 @@ pub fn solve_pair(
                     cost += base_cost
                         + extra_a.get((slot, action_a))?
                         + extra_b.get((slot, action_b))?;
-                    let new_a = soc[storage_a];
-                    let new_b = soc[storage_b];
+                    let new_a = get_soc(&soc, storage_a)?;
+                    let new_b = get_soc(&soc, storage_b)?;
                     let cell_a = cell(new_a, g(0, 0)?, g(0, 1)?)?;
                     let cell_b = cell(new_b, g(1, 0)?, g(1, 1)?)?;
                     let center_a = cell(next_a, g(0, 0)?, g(0, 1)?)?;

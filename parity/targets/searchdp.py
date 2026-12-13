@@ -20,7 +20,8 @@ as the move passes it.
   columns, zero slots, label arrays for a smaller corridor, a count of heat levels above
   the width, more batteries than storages, and arrays of other dimensions (numba refuses
   them, ``TypingError``). Also corridors whose square of the width wraps to a negative
-  label count (``solve_pair_shapes``). Only calls whose every access stays inside the
+  label count (``solve_pair_shapes``) and a storage index beyond the storages that wraps
+  onto one of them (many: targets, storage 3 plus 2**61). Only calls whose every access stays inside the
   memory of its array: of the others compiled code reads or writes what the memory holds.
 - ``usable``, ``make_one_slot_arrays``: the helpers on their own.
 """
@@ -302,31 +303,46 @@ def _move_cases() -> list[Case]:
 
 
 class _First:
-    """Keeps the arguments of the first call of a planner and runs the planner."""
+    """Keeps the arguments of the first call of a planner (of a label) and runs the planner."""
 
-    def __init__(self, function: Callable[..., Any]) -> None:
+    def __init__(self, function: Callable[..., Any], label: str | None = None) -> None:
         self.function = function
+        self.label = label
         self.args: dict[str, Any] = {}
 
     def call(self, label: str, *args: Any) -> Any:
         """Run the planner; keep a copy of the arguments of the first call by name."""
-        if not self.args:
+        if not self.args and self.label in (None, label):
             bound = inspect.signature(self.function).bind(*args)
             self.args = copy.deepcopy(dict(bound.arguments))
+            if self.label is not None:
+                raise _Kept
         return self.function(*args)
 
 
-def _first_call(function: Callable[..., Any], problem: str, objective: str) -> dict[str, Any]:
-    """Return the arguments of the first call of a planner by the moves of a setup."""
-    spies = {planner: _First(planner) for planner in (solve_single, solve_pair, thermal_cost_curve)}
-    _record_moves(
-        spies[solve_single],  # type: ignore[arg-type]
-        spies[solve_pair],  # type: ignore[arg-type]
-        spies[thermal_cost_curve],  # type: ignore[arg-type]
-        problem,
-        objective,
-        "fewer",
-    )
+class _Kept(Exception):
+    """Ends the moves once a spy has kept the call of its label."""
+
+
+def _first_call(
+    function: Callable[..., Any], problem: str, objective: str, label: str | None = None
+) -> dict[str, Any]:
+    """Return the arguments of the first call (of a label) of a planner by the moves."""
+    spies = {
+        planner: _First(planner, label if planner is function else None)
+        for planner in (solve_single, solve_pair, thermal_cost_curve)
+    }
+    try:
+        _record_moves(
+            spies[solve_single],  # type: ignore[arg-type]
+            spies[solve_pair],  # type: ignore[arg-type]
+            spies[thermal_cost_curve],  # type: ignore[arg-type]
+            problem,
+            objective,
+            "fewer",
+        )
+    except _Kept:
+        pass
     return spies[function].args
 
 
@@ -412,6 +428,12 @@ def _single_shape_cases(rng: np.random.Generator) -> Case:
         ),
         "chosen of one dimension": _varied(base, chosen=np.zeros(4 * slots)),
     }
+    # A storage index beyond the storages: compiled code reaches storage 3 again at the
+    # wrapped address (2**61 elements of 8 bytes are 2**64 bytes).
+    storage_3 = _first_call(solve_single, "many", "targets", "many: targets, fewer, storage 3")
+    calls["many: targets, fewer, storage 3 plus 2**61"] = _varied(
+        storage_3, storage=storage_3["storage"] + 2**61
+    )
     for label, args in calls.items():
         case.call(label, **args)
     return case
@@ -465,6 +487,12 @@ def _pair_shape_cases() -> Case:
     }
     # Corridors whose int64 square of the width wraps to a negative label count: numba runs
     # the first label of both label loops.
+    storages_0_3 = _first_call(
+        solve_pair, "many", "targets", "many: targets, fewer, storages 0 and 3"
+    )
+    calls["many: targets, fewer, storages 0 and 3 plus 2**61"] = _varied(
+        storages_0_3, storage_b=storages_0_3["storage_b"] + 2**61
+    )
     for corridor in (2**61, 3 * 2**60):
         calls[f"corridor {corridor}, no valid action, label costs of 7"] = _varied(
             base,

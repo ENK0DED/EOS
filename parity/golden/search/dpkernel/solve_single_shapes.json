@@ -875,6 +875,47 @@
     "type": "TypingError",
     "message": "numba cannot compile the function for the types of these arguments"
    }
+  },
+  {
+   "label": "many: targets, fewer, storage 3 plus 2**61",
+   "args": {
+    "problem": "many",
+    "storage": 2305843009213693955,
+    "batteries": 3,
+    "pv": {"$nd": {"dtype": "<f8", "shape": [48], "zlib": "eNpjYICAn2ItRwLWtjqsVjJ7F8m/wWHSV071I1qrHJoM7t5zcV7lsP+9+8dLvEcdUpa/XiVVctyh5Cf/dG/xXQ7labcvXk484nA9zPKD/pWVDiWxu0ykVJc7zJLerHfUos9hznkZZuWwY9YMNAbxrvFfpLp7HdJZPzxWDV7o8DlKo9Jk1SaHOapXn3/fv8/h/rPwLHfDgw6qzpmHMiV3OOzedzX3vc9xh7jMjbPffd/soJ/z3qKodYHD+v3TNstbT3NgWCmdPkug02G7zR89wx1XaOZ+AO5OXKI="}},
+    "load": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "9oQGdONndUCXgX0qVLGIQMwT7Xlk+4ZAzSBsPjqZjUBvoKvxXcSJQJQIj7VTsnBAIKxL0C5+eUCbmlDkNX1sQInJnD63iIFAEZjrWwCxgUAiobtO1DiBQLzt1oRrMYVA96HLNOZbikBcgv687nt8QJl1AWx/mY1AvM4T/T2dgEBa4jfCulB2QDRlk6Zi+ZFAx7xdCPTKh0AbeImZ8p2SQAqlThCRgpJAzzs9IYFrcUA3THIkk2NrQBrsWkr/OXxAkD6bKDW7d0AlRtxv4hV5QDZ7Kv+SZHJAfDz0d3RHhUAly55n6k9yQPjllpsrCWxAuk7Zx3uTiUB2400vFPGPQDyixnee1oJAt1BmtDk7ikB60iC38COKQDrxAqS5wJFA7MqyWESukEAs0bAjyOaQQAKCxewXm4FAGs1PUtd/h0BTH0rDUdeAQGSw+gh3Z3BA4TJKoPfwe0ACh5wJPDiBQIuhvw9FQWhACRSonyWUdkCnOf0yPex7QJXkk63HzYFA"}},
+    "price": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "1o1n9mGSKD8EOteWsPciPy7GfRi2RiI/OboLG43QKD+D7UPhVCArP3Yyb6tA7SU/5XHgnhJ8Lj9c0h5hGDouP9Dk90IFqy8/XJB90DRXMD/4Ulkb0FQ3P+/uS1N+jDg/tI9VxhONOT8OGZu2SVI2P7jTy7KgvzQ/v4O5bO5IMz+ahjCm2RMxP83Enrdj4DI/iM9+0hHBMT8CSu8SBD4tP3e/UfiJrik/yZyb+ivZLj/JNyaecwQoP/3a5u1BbSg/robd2mPIJT8yWedKnXckP311gyjsyyE/yZ+N5amlJz8CZDmF7O0kP8ZKesk1QSs/+AApfz5TMD+9OFhu9VwxP9jPXGuNdTI/EVtPzyR0ND+bdgIk4tgzP4WDG3c9fDY/soL+OqpHOj95STm6Hso0PzqYTBRjxjU/rwcA6AJ4NT+wCgc/uLA1P5OPL8cBuTE/WDU23g0+Mj9FZ+KRUGwsP/lMLdmjqy0/CThvgYNTJj8naH+jleYrP3MdlsPhkCI/"}},
+    "tariff": {"$nd": {"dtype": "<f8", "shape": [48], "b64": "j0wIvKq3Cj96zd3X24QPP+EHNUkPpPg+UhTwhR+C0T6KUfKTTXz4vj8jcurP2gS/LtGvhHViBb8XbwIDJs8Fv2tGjI3GI+2+Q+JaL+jw2D4M1xbFOSwBP6C803DZpRA/ksyRYk2aED+YpaHzlI8QP2F28ifAVRM/sVQvHJT1Cz+UVShf4w4SPzfhznX4KhQ/Rm3HNsbnFT+/BYVUmWcTP3+SzQ7wNA8/scYgZFHBFz8jRt6Z7PoRP0M1HaEj2RA/Fk8ZiSeYET/IueFVz3cOP87fUYIVGAQ/IBDAKwye1D7LPRbvuDbtvrr9AL0KsgC/OfCE8IFGAr+hMPEh24T6vj/LBfR9x+6+Tt8FJJ8Uzz7m/UBoDPr2Pg9AHF02dgY/oBwynx3TFj8PoL5vbNYWPzymW66KwxU/dh1tv4wZED9YHhlsJXUSP4ELcHwgYxU/xrur5pzJEj+sIq+3FTkWPzsNOIvmdws/iAdyKXO1Ej/wyr3cpcESP1sg8DAG+RU/"}},
+    "available": {"$nd": {"dtype": "<f8", "shape": [5, 48], "zlib": "eNpjYACBD/YMo/QoPUqP0kOSHm5gNF5HCg0ALkP9Sw=="}},
+    "soc_path": {"$nd": {"dtype": "<f8", "shape": [5, 48], "zlib": "eNpjYAACh/UODMh0xA5UumAhhGbohNArNkLoDXsx6N2Of4QO39uKKq6wBsrfCaFn7IHTxxIXTc023wWhV+92kDu04ODCtm0QOmwPnLZpcWx2zl0JoW3XQ8QfbXN4nCtVs/LuFgg9dS+cPnbb5EfQ69UQfu0enO7FRd9s0lA4rLfV4XzLGrFHZ7c52AhviurYPgfK3wShf+4hmV62wnt6VMxuOP2wSmSde/VBB+UF1zOOTDwCp+1M1ptZbTjssK838MXdO7sd/Er05GZ4H3QQXef+sKrpONG0Q4Jzo9zZww7yX7Uqz/846NCnu9rA89MBh5R1qqI5f7c7GF2fxLWt4QCElj6G3ZxlBx3EPs3ZdDJlh8O/6EPVEkEbHfoPfdWIeb/GwQPkgbU7HZYU2HJdLzxEsvvQ6f9eL4//Btr3LWJzsbMVpju0YoA2T9kOprfW7nc4EPGp+2n+EYfS6i0pk20PO7z8lnFS7fAuB9V753Ls9+9wEMpP3zb/F2a4Ba1/ILG+4ZjDrJkgsNHBxBgIqpc7LADz6+E0AzJoaIPwE1ZAxbdg0AJ2tqbZTcsc4iVZrrCUrHDYe3FPn+XfzXB6m0XZvh79dRg0Y9CT31FvVjkwaH6q1RXbjJsGqVuyCMK/tAFCL9oMp3f9eV1noLMWp/sopW2m/lkgabrOYZ5X3YWeVxsh9KnNDhVaPx2NT611+BDyqTmtZYoDw9v8vRaXfR0y6l8fnblusoN32k+eC0oTHNQ217BlfFzhMOPMJ8kFS1sh5rLdANMPjG6B6Q/vHqLQDPsfg2mF+OdYaYaCUZoS2uH1AwdQ8l/+5CEKHdzyGJyvp394gpMuBGb75MlPHb5pxPQ3XcGkd8q1vhb8OkrjogFjiPk2"}},
+    "plan_grid": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYIAAYzB4bM+AA6SBwTO4PET9ZZzqYWDWTBB4aQ+j0c2BiO+E88+eAYE39tjNOQkVf2CPy13ogJB5MP0Q/k2c7oK5H8L7YI8uj+4e1PB8QCCcXsDNRZfhur64wJbrOlzc42GVyDr3h/byra8Dd8g9hdsDEX4FpwnFyw45kAH37CHmP4e7EyZOSD8sXGH2o5pDfDxg9+9znOEB8d8tguEKCweYvejhQsi96OkcPX/gin/s6YVY8AHDX6jpHmEuzF3o4QpLf+j5AjW+cOXbB/aE/AXTT5z/HhDM1wBwHepO"}},
+    "plan_discharge": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAGPthjp9HlCalHV4fLHmLNJaSfkD5quYtY+0gNV2LdTywgN16oFa+k+pPU8CDVHGqnX0rdR649pMqTG67kmkN8vgYA3r9S2w=="}},
+    "plan_pv": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYACBD/YMWGkYwCVPSD2p+mnlDkrto5Y/qO1Ocs0n1l5CgN7uJWQvue7CZT610x210yWt0xOx8U5q+kAAADkkg2I="}},
+    "plan_export": {"$nd": {"dtype": "<f8", "shape": [3, 48], "zlib": "eNpjYMAHHtgzkATQ1X8gUT8uQKo5lNpLK39Q252k+oPUeIW57wEOml7hARMnFF7khucHHP56QOV0R2m40dp8StPTByLTByI+ATTbI8I="}},
+    "plan_vehicle": {"$nd": {"dtype": "<f8", "shape": [2, 48], "zlib": "eNpjYACBG/ZgiuEDlIYBmPgLNHEYeIBDfBSQBtDD8QGO+MCl7wOR8fOBAJ8QwKWekP3E0h/QaHR5XOYSG06Y5gAAMZ0jWg=="}},
+    "nodes": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAG2EAAAAAAAMjZQAAAAAAAittAAAAAAABM3UAAAAAAAA7fQAAAAAAAaOBAAAAAAABJ4UAAAAAAACriQIW0ZaQCweJAAAAAAAAL40AAAAAAAOzjQAAAAAAAzeRAAAAAAACu5UB3KQjHM/flQAAAAAAAj+ZAndWjQN1b50AAAAAAAHDnQA=="}},
+    "value_end": {"$nd": {"dtype": "<f8", "shape": [17], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+    "values": {"$nd": {"dtype": "<f8", "shape": [48, 6, 4], "zlib": "eNrt1rEJACAMBMBs5v4bWFqmdAQ3MILYyNkG5HhCkoiT19u+Pop6FvV5+T//W3/y8/Pz8/Pzux/cP/z85o/8+e0v/SN/84efn5+fn9/9IP+P8u/y1//8/Pz8X/kXPrIROA=="}},
+    "valid": {"$nd": {"dtype": "|u1", "shape": [48, 6], "zlib": "eNpjZAQCBkbiSQYQGKQkqX4hggQARwwAiQ=="}},
+    "extra": {"$nd": {"dtype": "<f8", "shape": [48, 6], "zlib": "eNrtwQEBAAAAgiD/r25IQAEAfBkJAAAB"}},
+    "low_wh": {"$f64": "40d8060000000000", "repr": "24600.0"},
+    "high_wh": {"$f64": "40e7700000000000", "repr": "48000.0"},
+    "deadline": 24,
+    "penalty_target_wh": {"$f64": "40e2c102a465b485", "repr": "38408.08256802805"},
+    "penalty_per_wh": {"$f64": "3f9decb79646418e", "repr": "0.029223316714309493"},
+    "vehicle_value": {"$nd": {"dtype": "<f8", "shape": [2, 3], "b64": "hbRlpALB4kB3KQjHM/flQCtbnLEYGDc/dykIxzP35UCd1aNA3VvnQOSmf21CkTk/"}},
+    "import_penalty_per_wh": {"$f64": "3f85eb956aa85e67", "repr": "0.01070324641936722"},
+    "soc_start": {"$f64": "40d8060000000000", "repr": "24600.0"},
+    "flag_target_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "flag_last": 0,
+    "reserve_wh": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+    "reserve_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "chosen": {"$nd": {"dtype": "<f8", "shape": [48, 4], "zlib": "eNpjYBgFo2AUjIJRMBIBAAYAAAE="}}
+   },
+   "result": {"$f64": "402f5766855e7e72", "repr": "15.670704047951606"},
+   "after": {
+    "chosen": {"$nd": {"dtype": "<f8", "shape": [48, 4], "zlib": "eNpjYKAGeGBPmTyl4AMB82/Q2P5RMApGwSgYegAAeJQEhQ=="}}
+   }
   }
  ]
 }
