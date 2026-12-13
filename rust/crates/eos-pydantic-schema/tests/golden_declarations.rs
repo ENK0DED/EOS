@@ -17,6 +17,7 @@ use eos_pydantic::schema::{
 };
 use eos_pydantic::validate::CoreSchema;
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, Value};
+use eos_pydantic_schema::core::{Node, Ser, WhenUsed};
 use eos_pydantic_schema::{
     ClassInfo, Json, Mode, Options, Registry, model_json_schema, type_adapter_json_schema,
 };
@@ -58,6 +59,23 @@ impl ExtType for CelsiusType {
             ]),
         })
     }
+}
+
+/// The core schema `Celsius.__get_pydantic_core_schema__` returns, as its hook: a plain
+/// validator without an input schema, with a plain serializer that takes `info`. Both
+/// raise `PydanticInvalidForJsonSchema` when generated; `__get_pydantic_json_schema__`
+/// never asks for them.
+fn celsius_schema() -> Node {
+    Node::plain(
+        None,
+        Some("{'type': 'no-info', 'function': <function _validate at 0x?>}".to_owned()),
+    )
+    .with_serialization(Ser::FunctionPlain {
+        return_schema: None,
+        info_arg: true,
+        when_used: WhenUsed::Always,
+        function: None,
+    })
 }
 
 fn model(class: &Arc<ModelClass>) -> Type {
@@ -472,6 +490,7 @@ fn build() -> Classes {
         ("AnnotatedField", annotated_field),
     ];
     let mut registry = Registry::new();
+    registry.ext("Celsius", Arc::new(celsius_schema));
     for (_, class) in &models {
         registry.model(class);
     }

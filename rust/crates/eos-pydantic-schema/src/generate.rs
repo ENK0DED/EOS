@@ -521,16 +521,32 @@ impl Generator {
         // `get_json_schema_no_cases` calls the handler (with the updates and the extra of
         // the metadata below) with an enum schema of its own, not with the is-instance
         // schema; then `js_function` writes the enum's title and description over them.
+        // A `__get_pydantic_json_schema__` that states the schema of the mode does not call
+        // the handler it wraps, so neither the schema of the core schema nor the updates and
+        // the extra of the metadata (inner handlers of the chain) are generated.
+        let replaced = metadata.js_functions.iter().any(|f| match f {
+            JsFunction::Replace {
+                validation,
+                serialization,
+            } => match self.mode {
+                Mode::Validation => validation.is_some(),
+                Mode::Serialization => serialization.is_some(),
+            },
+            JsFunction::AddKeys(_) | JsFunction::EnumWithoutMembers { .. } => false,
+        });
         let mut json = match without_members {
+            _ if replaced => Object::new(),
             Some((name, doc)) => enum_json(name, doc.as_deref(), Vec::new()),
             None => self.handler(item)?,
         };
-        if let Some(updates) = &metadata.js_updates
+        if !replaced
+            && let Some(updates) = &metadata.js_updates
             && !updates.is_empty()
         {
             json.update(updates);
         }
-        if let Some(extra) = &metadata.js_extra
+        if !replaced
+            && let Some(extra) = &metadata.js_extra
             && !extra.is_empty()
         {
             json.update(&extra_object(&Value::Dict(extra.clone()))?);
