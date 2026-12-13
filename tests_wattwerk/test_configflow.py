@@ -35,82 +35,93 @@ def no_setup() -> Generator[None]:
 
 
 @pytest.mark.usefixtures("no_setup")
-async def test_user_flow(hass: HomeAssistant, aioclient_mock: AiohttpClientMocker) -> None:
-    """A reachable server is added with a normalized URL."""
-    answer(aioclient_mock, "get", "/v1/health", "health")
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["type"] is FlowResultType.FORM
-    assert result["step_id"] == "user"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["title"] == "Wattwerk (eos.test)"
-    assert result["data"] == {CONF_URL: BASE_URL, CONF_VERIFY_SSL: True}
+class TestUserFlow:
+    """Check user setup, validation, recovery and duplicates."""
 
-
-@pytest.mark.usefixtures("no_setup")
-@pytest.mark.parametrize(
-    ("mock_kwargs", "error"),
-    [
-        ({"status": 500, "json": {"title": "Internal Server Error"}}, "cannot_connect"),
-        ({"json": {"status": "starting"}}, "invalid_server"),
-        ({"json": ["not", "a", "dict"]}, "invalid_server"),
-    ],
-)
-async def test_user_flow_errors(
-    hass: HomeAssistant, aioclient_mock: AiohttpClientMocker, mock_kwargs: dict, error: str
-) -> None:
-    """Errors are shown in the form; the flow recovers on the next try."""
-    aioclient_mock.get(f"{BASE_URL}/v1/health", **mock_kwargs)
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
-    assert result["type"] is FlowResultType.FORM
-    assert result["errors"] == {"base": error}
-    aioclient_mock.clear_requests()
-    answer(aioclient_mock, "get", "/v1/health", "health")
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-
-
-@pytest.mark.usefixtures("no_setup")
-async def test_local_app_default(hass: HomeAssistant) -> None:
-    """Offer the local app's internal URL on supervised installations."""
-    with patch("custom_components.wattwerk.config_flow.is_hassio", return_value=True):
+    async def test_user_flow(
+        self, hass: HomeAssistant, aioclient_mock: AiohttpClientMocker
+    ) -> None:
+        """A reachable server is added with a normalized URL."""
+        answer(aioclient_mock, "get", "/v1/health", "health")
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["data_schema"]({})[CONF_URL] == "http://local-wattwerk:8503"
+        assert result["type"] is FlowResultType.FORM
+        assert result["step_id"] == "user"
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        assert result["title"] == "Wattwerk (eos.test)"
+        assert result["data"] == {CONF_URL: BASE_URL, CONF_VERIFY_SSL: True}
 
-
-@pytest.mark.parametrize(
-    "url",
-    ["ftp://", "http://[", "http://eos.test:65536", "https://ha.test/api/hassio_ingress/example/"],
-)
-async def test_user_flow_invalid_url(hass: HomeAssistant, url: str) -> None:
-    """Reject malformed addresses and temporary ingress links before sending requests."""
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"], {CONF_URL: url, CONF_VERIFY_SSL: True}
+    @pytest.mark.parametrize(
+        ("mock_kwargs", "error"),
+        [
+            ({"status": 500, "json": {"title": "Internal Server Error"}}, "cannot_connect"),
+            ({"json": {"status": "starting"}}, "invalid_server"),
+            ({"json": ["not", "a", "dict"]}, "invalid_server"),
+        ],
     )
-    assert result["errors"] == {CONF_URL: "invalid_url"}
-
-
-@pytest.mark.usefixtures("no_setup")
-async def test_user_flow_unexpected_error(hass: HomeAssistant) -> None:
-    """An unexpected error is reported as unknown."""
-    with patch("custom_components.wattwerk.config_flow.validate_server", side_effect=RuntimeError):
+    async def test_user_flow_errors(
+        self,
+        hass: HomeAssistant,
+        aioclient_mock: AiohttpClientMocker,
+        mock_kwargs: dict,
+        error: str,
+    ) -> None:
+        """Errors are shown in the form; the flow recovers on the next try."""
+        aioclient_mock.get(f"{BASE_URL}/v1/health", **mock_kwargs)
         result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
         result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
-    assert result["errors"] == {"base": "unknown"}
+        assert result["type"] is FlowResultType.FORM
+        assert result["errors"] == {"base": error}
+        aioclient_mock.clear_requests()
+        answer(aioclient_mock, "get", "/v1/health", "health")
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+        assert result["type"] is FlowResultType.CREATE_ENTRY
 
+    async def test_local_app_default(self, hass: HomeAssistant) -> None:
+        """Offer the local app's internal URL on supervised installations."""
+        with patch("custom_components.wattwerk.config_flow.is_hassio", return_value=True):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": SOURCE_USER}
+            )
+        assert result["data_schema"]({})[CONF_URL] == "http://local-wattwerk:8503"
 
-@pytest.mark.usefixtures("no_setup")
-async def test_user_flow_duplicate(
-    hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
-) -> None:
-    """The same server cannot be added twice."""
-    answer(aioclient_mock, "get", "/v1/health", "health")
-    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
-    assert result["type"] is FlowResultType.ABORT
-    assert result["reason"] == "already_configured"
+    @pytest.mark.parametrize(
+        "url",
+        [
+            "ftp://",
+            "http://[",
+            "http://eos.test:65536",
+            "https://ha.test/api/hassio_ingress/example/",
+        ],
+    )
+    async def test_user_flow_invalid_url(self, hass: HomeAssistant, url: str) -> None:
+        """Reject malformed addresses and temporary ingress links before sending requests."""
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(
+            result["flow_id"], {CONF_URL: url, CONF_VERIFY_SSL: True}
+        )
+        assert result["errors"] == {CONF_URL: "invalid_url"}
+
+    async def test_user_flow_unexpected_error(self, hass: HomeAssistant) -> None:
+        """An unexpected error is reported as unknown."""
+        with patch(
+            "custom_components.wattwerk.config_flow.validate_server", side_effect=RuntimeError
+        ):
+            result = await hass.config_entries.flow.async_init(
+                DOMAIN, context={"source": SOURCE_USER}
+            )
+            result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+        assert result["errors"] == {"base": "unknown"}
+
+    async def test_user_flow_duplicate(
+        self, hass: HomeAssistant, entry: MockConfigEntry, aioclient_mock: AiohttpClientMocker
+    ) -> None:
+        """The same server cannot be added twice."""
+        answer(aioclient_mock, "get", "/v1/health", "health")
+        result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(result["flow_id"], USER_INPUT)
+        assert result["type"] is FlowResultType.ABORT
+        assert result["reason"] == "already_configured"
 
 
 @pytest.mark.usefixtures("no_setup")

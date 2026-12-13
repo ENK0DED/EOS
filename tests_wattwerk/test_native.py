@@ -60,6 +60,7 @@ def native_url(tmp_path: Path, socket_enabled: None, configured: bool) -> Iterat
                 raise
 
 
+@pytest.mark.native_server
 class TestNativeIntegration:
     """Check the client and the production server together over loopback."""
 

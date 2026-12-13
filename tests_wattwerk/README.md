@@ -64,7 +64,10 @@ running pytest. The acceptance test builds an isolated configuration from
 integration through Home Assistant Core. It exercises all 14 actions including
 measurements, forecasts, optimization, backups, restore and absence reporting.
 It checks an entity after reload, unloads the integration and stops the server.
-It uses the live clock for both processes and only local forecast inputs.
+The separate `native_server` acceptance cases use a bounded startup check
+and the actual clock shared with the external process. They run only with
+the explicit executable setting. Ordinary unit tests use the frozen clock
+and recorded responses. Neither mode contacts household devices.
 
 ```fish
 set -gx UV_PROJECT_ENVIRONMENT /var/tmp/wattwerk-venv

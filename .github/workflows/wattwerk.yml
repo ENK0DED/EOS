@@ -44,8 +44,11 @@ jobs:
           mypy --config-file= custom_components/wattwerk
           (cd rust && cargo build --locked --release -p eos-server --bin wattwerk)
           export WATTWERK_TEST_BINARY="$PWD/rust/target/release/wattwerk"
-          TZ=UTC python -m pytest -q tests_wattwerk
-          TZ=Europe/Berlin python -m pytest -q tests_wattwerk
+          for TZ in UTC Europe/Berlin; do
+            export TZ
+            python -m pytest -q -m "not native_server" tests_wattwerk
+            python -m pytest -q -m native_server tests_wattwerk
+          done
 
       - name: Exercise dashboard and ingress against Wattwerk
         working-directory: web
