@@ -158,21 +158,26 @@ pub fn decode_replace(content: &[u8], codec: Codec) -> Result<String> {
 }
 
 /// `Response.apparent_encoding` (charset_normalizer 3.5.1) where it is ported: `ascii`
-/// for printable ASCII with tabs and line ends.
+/// for printable ASCII with tabs and line ends; `utf-8` for valid UTF-8 without a BOM
+/// whose ASCII bytes are such text (for a short body valid in several encodings the
+/// detector may name another).
 ///
 /// # Errors
 ///
 /// `Unported` for any other content.
 pub fn apparent_encoding(content: &[u8]) -> Result<&'static str> {
-    if content
-        .iter()
-        .all(|&b| matches!(b, b'\t' | b'\n' | b'\r' | 0x20..=0x7e))
-    {
+    let text = |b: u8| matches!(b, b'\t' | b'\n' | b'\r' | 0x20..=0x7e);
+    if content.iter().all(|&b| text(b)) {
         Ok("ascii")
+    } else if !content.starts_with(b"\xef\xbb\xbf")
+        && content.iter().all(|&b| b >= 0x80 || text(b))
+        && std::str::from_utf8(content).is_ok()
+    {
+        Ok("utf-8")
     } else {
         Err(Error::new(
             Class::Unported,
-            "apparent_encoding (charset_normalizer) of content that is not printable ASCII",
+            "apparent_encoding (charset_normalizer) of content that is neither printable ASCII nor UTF-8 text",
         ))
     }
 }

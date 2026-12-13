@@ -113,7 +113,7 @@ impl Response {
     ///
     /// # Errors
     ///
-    /// `Unported` for content that is not printable ASCII (see
+    /// `Unported` for content that is neither printable ASCII nor UTF-8 text (see
     /// [`codecs::apparent_encoding`]).
     pub fn apparent_encoding(&self) -> Result<&'static str> {
         codecs::apparent_encoding(&self.content)
@@ -126,7 +126,7 @@ impl Response {
     ///
     /// `ValueError` (`embedded null character`) for an encoding with a NUL; `Unported`
     /// for a codec whose decoder is not ported, or the apparent encoding of content that
-    /// is not printable ASCII.
+    /// is neither printable ASCII nor UTF-8 text.
     pub fn text(&self) -> Result<String> {
         if self.content.is_empty() {
             return Ok(String::new());

@@ -40,8 +40,9 @@
   "KMP_INIT_AT_FORK": "FALSE"
  },
  "shared": {
-  "s0": {"$bytes": "eyJ2YWx1ZXMiOiBbMCwgMSwgMiwgMywgNCwgNSwgNiwgNywgOCwgOSwgMTAsIDExLCAxMiwgMTMsIDE0LCAxNSwgMTYsIDE3LCAxOCwgMTksIDIwLCAyMSwgMjIsIDIzLCAyNCwgMjUsIDI2LCAyNywgMjgsIDI5LCAzMCwgMzEsIDMyLCAzMywgMzQsIDM1LCAzNiwgMzcsIDM4LCAzOSwgNDAsIDQxLCA0MiwgNDMsIDQ0LCA0NSwgNDYsIDQ3LCA0OCwgNDksIDUwLCA1MSwgNTIsIDUzLCA1NCwgNTUsIDU2LCA1NywgNTgsIDU5LCA2MCwgNjEsIDYyLCA2MywgNjQsIDY1LCA2NiwgNjcsIDY4LCA2OSwgNzAsIDcxLCA3MiwgNzMsIDc0LCA3NSwgNzYsIDc3LCA3OCwgNzksIDgwLCA4MSwgODIsIDgzLCA4NCwgODUsIDg2LCA4NywgODgsIDg5LCA5MCwgOTEsIDkyLCA5MywgOTQsIDk1LCA5NiwgOTcsIDk4LCA5OSwgMTAwLCAxMDEsIDEwMiwgMTAzLCAxMDQsIDEwNSwgMTA2LCAxMDcsIDEwOCwgMTA5LCAxMTAsIDExMSwgMTEyLCAxMTMsIDExNCwgMTE1LCAxMTYsIDExNywgMTE4LCAxMTksIDEyMCwgMTIxLCAxMjIsIDEyMywgMTI0LCAxMjUsIDEyNiwgMTI3LCAxMjgsIDEyOSwgMTMwLCAxMzEsIDEzMiwgMTMzLCAxMzQsIDEzNSwgMTM2LCAxMzcsIDEzOCwgMTM5LCAxNDAsIDE0MSwgMTQyLCAxNDMsIDE0NCwgMTQ1LCAxNDYsIDE0NywgMTQ4LCAxNDksIDE1MCwgMTUxLCAxNTIsIDE1MywgMTU0LCAxNTUsIDE1NiwgMTU3LCAxNTgsIDE1OSwgMTYwLCAxNjEsIDE2MiwgMTYzLCAxNjQsIDE2NSwgMTY2LCAxNjcsIDE2OCwgMTY5LCAxNzAsIDE3MSwgMTcyLCAxNzMsIDE3NCwgMTc1LCAxNzYsIDE3NywgMTc4LCAxNzksIDE4MCwgMTgxLCAxODIsIDE4MywgMTg0LCAxODUsIDE4NiwgMTg3LCAxODgsIDE4OSwgMTkwLCAxOTEsIDE5MiwgMTkzLCAxOTQsIDE5NSwgMTk2LCAxOTcsIDE5OCwgMTk5LCAyMDAsIDIwMSwgMjAyLCAyMDMsIDIwNCwgMjA1LCAyMDYsIDIwNywgMjA4LCAyMDksIDIxMCwgMjExLCAyMTIsIDIxMywgMjE0LCAyMTUsIDIxNiwgMjE3LCAyMTgsIDIxOSwgMjIwLCAyMjEsIDIyMiwgMjIzLCAyMjQsIDIyNSwgMjI2LCAyMjcsIDIyOCwgMjI5LCAyMzAsIDIzMSwgMjMyLCAyMzMsIDIzNCwgMjM1LCAyMzYsIDIzNywgMjM4LCAyMzksIDI0MCwgMjQxLCAyNDIsIDI0MywgMjQ0LCAyNDUsIDI0NiwgMjQ3LCAyNDgsIDI0OSwgMjUwLCAyNTEsIDI1MiwgMjUzLCAyNTQsIDI1NSwgMjU2LCAyNTcsIDI1OCwgMjU5LCAyNjAsIDI2MSwgMjYyLCAyNjMsIDI2NCwgMjY1LCAyNjYsIDI2NywgMjY4LCAyNjksIDI3MCwgMjcxLCAyNzIsIDI3MywgMjc0LCAyNzUsIDI3NiwgMjc3LCAyNzgsIDI3OSwgMjgwLCAyODEsIDI4MiwgMjgzLCAyODQsIDI4NSwgMjg2LCAyODcsIDI4OCwgMjg5LCAyOTAsIDI5MSwgMjkyLCAyOTMsIDI5NCwgMjk1LCAyOTYsIDI5NywgMjk4LCAyOTksIDMwMCwgMzAxLCAzMDIsIDMwMywgMzA0LCAzMDUsIDMwNiwgMzA3LCAzMDgsIDMwOSwgMzEwLCAzMTEsIDMxMiwgMzEzLCAzMTQsIDMxNSwgMzE2LCAzMTcsIDMxOCwgMzE5LCAzMjAsIDMyMSwgMzIyLCAzMjMsIDMyNCwgMzI1LCAzMjYsIDMyNywgMzI4LCAzMjksIDMzMCwgMzMxLCAzMzIsIDMzMywgMzM0LCAzMzUsIDMzNiwgMzM3LCAzMzgsIDMzOSwgMzQwLCAzNDEsIDM0MiwgMzQzLCAzNDQsIDM0NSwgMzQ2LCAzNDcsIDM0OCwgMzQ5LCAzNTAsIDM1MSwgMzUyLCAzNTMsIDM1NCwgMzU1LCAzNTYsIDM1NywgMzU4LCAzNTksIDM2MCwgMzYxLCAzNjIsIDM2MywgMzY0LCAzNjUsIDM2NiwgMzY3LCAzNjgsIDM2OSwgMzcwLCAzNzEsIDM3MiwgMzczLCAzNzQsIDM3NSwgMzc2LCAzNzcsIDM3OCwgMzc5LCAzODAsIDM4MSwgMzgyLCAzODMsIDM4NCwgMzg1LCAzODYsIDM4NywgMzg4LCAzODksIDM5MCwgMzkxLCAzOTIsIDM5MywgMzk0LCAzOTUsIDM5NiwgMzk3LCAzOTgsIDM5OSwgNDAwLCA0MDEsIDQwMiwgNDAzLCA0MDQsIDQwNSwgNDA2LCA0MDcsIDQwOCwgNDA5LCA0MTAsIDQxMSwgNDEyLCA0MTMsIDQxNCwgNDE1LCA0MTYsIDQxNywgNDE4LCA0MTksIDQyMCwgNDIxLCA0MjIsIDQyMywgNDI0LCA0MjUsIDQyNiwgNDI3LCA0MjgsIDQyOSwgNDMwLCA0MzEsIDQzMiwgNDMzLCA0MzQsIDQzNSwgNDM2LCA0MzcsIDQzOCwgNDM5LCA0NDAsIDQ0MSwgNDQyLCA0NDMsIDQ0NCwgNDQ1LCA0NDYsIDQ0NywgNDQ4LCA0NDksIDQ1MCwgNDUxLCA0NTIsIDQ1MywgNDU0LCA0NTUsIDQ1NiwgNDU3LCA0NTgsIDQ1OSwgNDYwLCA0NjEsIDQ2MiwgNDYzLCA0NjQsIDQ2NSwgNDY2LCA0NjcsIDQ2OCwgNDY5LCA0NzAsIDQ3MSwgNDcyLCA0NzMsIDQ3NCwgNDc1LCA0NzYsIDQ3NywgNDc4LCA0NzksIDQ4MCwgNDgxLCA0ODIsIDQ4MywgNDg0LCA0ODUsIDQ4NiwgNDg3LCA0ODgsIDQ4OSwgNDkwLCA0OTEsIDQ5MiwgNDkzLCA0OTQsIDQ5NSwgNDk2LCA0OTcsIDQ5OCwgNDk5LCA1MDAsIDUwMSwgNTAyLCA1MDMsIDUwNCwgNTA1LCA1MDYsIDUwNywgNTA4LCA1MDksIDUxMCwgNTExLCA1MTIsIDUxMywgNTE0LCA1MTUsIDUxNiwgNTE3LCA1MTgsIDUxOSwgNTIwLCA1MjEsIDUyMiwgNTIzLCA1MjQsIDUyNSwgNTI2LCA1MjcsIDUyOCwgNTI5LCA1MzAsIDUzMSwgNTMyLCA1MzMsIDUzNCwgNTM1LCA1MzYsIDUzNywgNTM4LCA1MzksIDU0MCwgNTQxLCA1NDIsIDU0MywgNTQ0LCA1NDUsIDU0NiwgNTQ3LCA1NDgsIDU0OSwgNTUwLCA1NTEsIDU1MiwgNTUzLCA1NTQsIDU1NSwgNTU2LCA1NTcsIDU1OCwgNTU5LCA1NjAsIDU2MSwgNTYyLCA1NjMsIDU2NCwgNTY1LCA1NjYsIDU2NywgNTY4LCA1NjksIDU3MCwgNTcxLCA1NzIsIDU3MywgNTc0LCA1NzUsIDU3NiwgNTc3LCA1NzgsIDU3OSwgNTgwLCA1ODEsIDU4MiwgNTgzLCA1ODQsIDU4NSwgNTg2LCA1ODcsIDU4OCwgNTg5LCA1OTAsIDU5MSwgNTkyLCA1OTMsIDU5NCwgNTk1LCA1OTYsIDU5NywgNTk4LCA1OTldfQ=="},
-  "s1": {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMg0KDQp7fQ=="}
+  "s0": {"$bytes": "eyJkZXRhaWwiOiJVbmfDvGx0aWdlciBXZXJ0IGbDvHIgR2Vyw6R0In0="},
+  "s1": {"$bytes": "eyJ2YWx1ZXMiOiBbMCwgMSwgMiwgMywgNCwgNSwgNiwgNywgOCwgOSwgMTAsIDExLCAxMiwgMTMsIDE0LCAxNSwgMTYsIDE3LCAxOCwgMTksIDIwLCAyMSwgMjIsIDIzLCAyNCwgMjUsIDI2LCAyNywgMjgsIDI5LCAzMCwgMzEsIDMyLCAzMywgMzQsIDM1LCAzNiwgMzcsIDM4LCAzOSwgNDAsIDQxLCA0MiwgNDMsIDQ0LCA0NSwgNDYsIDQ3LCA0OCwgNDksIDUwLCA1MSwgNTIsIDUzLCA1NCwgNTUsIDU2LCA1NywgNTgsIDU5LCA2MCwgNjEsIDYyLCA2MywgNjQsIDY1LCA2NiwgNjcsIDY4LCA2OSwgNzAsIDcxLCA3MiwgNzMsIDc0LCA3NSwgNzYsIDc3LCA3OCwgNzksIDgwLCA4MSwgODIsIDgzLCA4NCwgODUsIDg2LCA4NywgODgsIDg5LCA5MCwgOTEsIDkyLCA5MywgOTQsIDk1LCA5NiwgOTcsIDk4LCA5OSwgMTAwLCAxMDEsIDEwMiwgMTAzLCAxMDQsIDEwNSwgMTA2LCAxMDcsIDEwOCwgMTA5LCAxMTAsIDExMSwgMTEyLCAxMTMsIDExNCwgMTE1LCAxMTYsIDExNywgMTE4LCAxMTksIDEyMCwgMTIxLCAxMjIsIDEyMywgMTI0LCAxMjUsIDEyNiwgMTI3LCAxMjgsIDEyOSwgMTMwLCAxMzEsIDEzMiwgMTMzLCAxMzQsIDEzNSwgMTM2LCAxMzcsIDEzOCwgMTM5LCAxNDAsIDE0MSwgMTQyLCAxNDMsIDE0NCwgMTQ1LCAxNDYsIDE0NywgMTQ4LCAxNDksIDE1MCwgMTUxLCAxNTIsIDE1MywgMTU0LCAxNTUsIDE1NiwgMTU3LCAxNTgsIDE1OSwgMTYwLCAxNjEsIDE2MiwgMTYzLCAxNjQsIDE2NSwgMTY2LCAxNjcsIDE2OCwgMTY5LCAxNzAsIDE3MSwgMTcyLCAxNzMsIDE3NCwgMTc1LCAxNzYsIDE3NywgMTc4LCAxNzksIDE4MCwgMTgxLCAxODIsIDE4MywgMTg0LCAxODUsIDE4NiwgMTg3LCAxODgsIDE4OSwgMTkwLCAxOTEsIDE5MiwgMTkzLCAxOTQsIDE5NSwgMTk2LCAxOTcsIDE5OCwgMTk5LCAyMDAsIDIwMSwgMjAyLCAyMDMsIDIwNCwgMjA1LCAyMDYsIDIwNywgMjA4LCAyMDksIDIxMCwgMjExLCAyMTIsIDIxMywgMjE0LCAyMTUsIDIxNiwgMjE3LCAyMTgsIDIxOSwgMjIwLCAyMjEsIDIyMiwgMjIzLCAyMjQsIDIyNSwgMjI2LCAyMjcsIDIyOCwgMjI5LCAyMzAsIDIzMSwgMjMyLCAyMzMsIDIzNCwgMjM1LCAyMzYsIDIzNywgMjM4LCAyMzksIDI0MCwgMjQxLCAyNDIsIDI0MywgMjQ0LCAyNDUsIDI0NiwgMjQ3LCAyNDgsIDI0OSwgMjUwLCAyNTEsIDI1MiwgMjUzLCAyNTQsIDI1NSwgMjU2LCAyNTcsIDI1OCwgMjU5LCAyNjAsIDI2MSwgMjYyLCAyNjMsIDI2NCwgMjY1LCAyNjYsIDI2NywgMjY4LCAyNjksIDI3MCwgMjcxLCAyNzIsIDI3MywgMjc0LCAyNzUsIDI3NiwgMjc3LCAyNzgsIDI3OSwgMjgwLCAyODEsIDI4MiwgMjgzLCAyODQsIDI4NSwgMjg2LCAyODcsIDI4OCwgMjg5LCAyOTAsIDI5MSwgMjkyLCAyOTMsIDI5NCwgMjk1LCAyOTYsIDI5NywgMjk4LCAyOTksIDMwMCwgMzAxLCAzMDIsIDMwMywgMzA0LCAzMDUsIDMwNiwgMzA3LCAzMDgsIDMwOSwgMzEwLCAzMTEsIDMxMiwgMzEzLCAzMTQsIDMxNSwgMzE2LCAzMTcsIDMxOCwgMzE5LCAzMjAsIDMyMSwgMzIyLCAzMjMsIDMyNCwgMzI1LCAzMjYsIDMyNywgMzI4LCAzMjksIDMzMCwgMzMxLCAzMzIsIDMzMywgMzM0LCAzMzUsIDMzNiwgMzM3LCAzMzgsIDMzOSwgMzQwLCAzNDEsIDM0MiwgMzQzLCAzNDQsIDM0NSwgMzQ2LCAzNDcsIDM0OCwgMzQ5LCAzNTAsIDM1MSwgMzUyLCAzNTMsIDM1NCwgMzU1LCAzNTYsIDM1NywgMzU4LCAzNTksIDM2MCwgMzYxLCAzNjIsIDM2MywgMzY0LCAzNjUsIDM2NiwgMzY3LCAzNjgsIDM2OSwgMzcwLCAzNzEsIDM3MiwgMzczLCAzNzQsIDM3NSwgMzc2LCAzNzcsIDM3OCwgMzc5LCAzODAsIDM4MSwgMzgyLCAzODMsIDM4NCwgMzg1LCAzODYsIDM4NywgMzg4LCAzODksIDM5MCwgMzkxLCAzOTIsIDM5MywgMzk0LCAzOTUsIDM5NiwgMzk3LCAzOTgsIDM5OSwgNDAwLCA0MDEsIDQwMiwgNDAzLCA0MDQsIDQwNSwgNDA2LCA0MDcsIDQwOCwgNDA5LCA0MTAsIDQxMSwgNDEyLCA0MTMsIDQxNCwgNDE1LCA0MTYsIDQxNywgNDE4LCA0MTksIDQyMCwgNDIxLCA0MjIsIDQyMywgNDI0LCA0MjUsIDQyNiwgNDI3LCA0MjgsIDQyOSwgNDMwLCA0MzEsIDQzMiwgNDMzLCA0MzQsIDQzNSwgNDM2LCA0MzcsIDQzOCwgNDM5LCA0NDAsIDQ0MSwgNDQyLCA0NDMsIDQ0NCwgNDQ1LCA0NDYsIDQ0NywgNDQ4LCA0NDksIDQ1MCwgNDUxLCA0NTIsIDQ1MywgNDU0LCA0NTUsIDQ1NiwgNDU3LCA0NTgsIDQ1OSwgNDYwLCA0NjEsIDQ2MiwgNDYzLCA0NjQsIDQ2NSwgNDY2LCA0NjcsIDQ2OCwgNDY5LCA0NzAsIDQ3MSwgNDcyLCA0NzMsIDQ3NCwgNDc1LCA0NzYsIDQ3NywgNDc4LCA0NzksIDQ4MCwgNDgxLCA0ODIsIDQ4MywgNDg0LCA0ODUsIDQ4NiwgNDg3LCA0ODgsIDQ4OSwgNDkwLCA0OTEsIDQ5MiwgNDkzLCA0OTQsIDQ5NSwgNDk2LCA0OTcsIDQ5OCwgNDk5LCA1MDAsIDUwMSwgNTAyLCA1MDMsIDUwNCwgNTA1LCA1MDYsIDUwNywgNTA4LCA1MDksIDUxMCwgNTExLCA1MTIsIDUxMywgNTE0LCA1MTUsIDUxNiwgNTE3LCA1MTgsIDUxOSwgNTIwLCA1MjEsIDUyMiwgNTIzLCA1MjQsIDUyNSwgNTI2LCA1MjcsIDUyOCwgNTI5LCA1MzAsIDUzMSwgNTMyLCA1MzMsIDUzNCwgNTM1LCA1MzYsIDUzNywgNTM4LCA1MzksIDU0MCwgNTQxLCA1NDIsIDU0MywgNTQ0LCA1NDUsIDU0NiwgNTQ3LCA1NDgsIDU0OSwgNTUwLCA1NTEsIDU1MiwgNTUzLCA1NTQsIDU1NSwgNTU2LCA1NTcsIDU1OCwgNTU5LCA1NjAsIDU2MSwgNTYyLCA1NjMsIDU2NCwgNTY1LCA1NjYsIDU2NywgNTY4LCA1NjksIDU3MCwgNTcxLCA1NzIsIDU3MywgNTc0LCA1NzUsIDU3NiwgNTc3LCA1NzgsIDU3OSwgNTgwLCA1ODEsIDU4MiwgNTgzLCA1ODQsIDU4NSwgNTg2LCA1ODcsIDU4OCwgNTg5LCA1OTAsIDU5MSwgNTkyLCA1OTMsIDU5NCwgNTk1LCA1OTYsIDU5NywgNTk4LCA1OTldfQ=="},
+  "s2": {"$bytes": "SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LUxlbmd0aDogMg0KDQp7fQ=="}
  },
  "calls": [
   {
@@ -1523,6 +1524,183 @@
        ],
        "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}",
        "body": null
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "400 problem+json German detail",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNDAwIEJhZCBSZXF1ZXN0DQpDb250ZW50LVR5cGU6IGFwcGxpY2F0aW9uL3Byb2JsZW0ranNvbg0KQ29udGVudC1MZW5ndGg6IDQxDQoNCnsiZGV0YWlsIjoiVW5nw7xsdGlnZXIgV2VydCBmw7xyIEdlcsOkdCJ9"}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/eos/control_dispatch",
+    "options": {
+     "json": {
+      "pv": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "timeout": 5
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvZW9zL2NvbnRyb2xfZGlzcGF0Y2ggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEx"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJwdiI6IDEuNX0="}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 400,
+      "reason": "Bad Request",
+      "ok": false,
+      "url": "http://127.0.0.1:PORT/eos/control_dispatch",
+      "headers": [
+       ["Content-Type", "application/problem+json"],
+       ["Content-Length", "41"]
+      ],
+      "headers_repr": "{'Content-Type': 'application/problem+json', 'Content-Length': '41'}",
+      "encoding": null,
+      "content": {"$shared": "s0"},
+      "text": {
+       "value": "{\"detail\":\"Ung\u00fcltiger Wert f\u00fcr Ger\u00e4t\"}"
+      },
+      "json": {
+       "value": {
+        "detail": "Ung\u00fcltiger Wert f\u00fcr Ger\u00e4t"
+       }
+      },
+      "raise_for_status": {
+       "raised": {
+        "class": "HTTPError",
+        "isinstance": ["RequestException", "HTTPError", "OSError"],
+        "message": "400 Client Error: Bad Request for url: http://127.0.0.1:PORT/eos/control_dispatch",
+        "response_status": 400
+       }
+      },
+      "repr": "<Response [400]>",
+      "history": [],
+      "request": {
+       "method": "POST",
+       "url": "http://127.0.0.1:PORT/eos/control_dispatch",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Content-Length", "11"],
+        ["Content-Type", "application/json"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '11', 'Content-Type': 'application/json'}",
+       "body": {"$bytes": "eyJwdiI6IDEuNX0="}
+      }
+     }
+    }
+   }
+  },
+  {
+   "label": "400 no content type German detail",
+   "args": {
+    "answers": [
+     {
+      "pieces": [
+       [
+        {"$f64": "0000000000000000", "repr": "0.0"},
+        {"$bytes": "SFRUUC8xLjEgNDAwIEJhZCBSZXF1ZXN0DQpDb250ZW50LUxlbmd0aDogNDENCg0KeyJkZXRhaWwiOiJVbmfDvGx0aWdlciBXZXJ0IGbDvHIgR2Vyw6R0In0="}
+       ]
+      ],
+      "close": false
+     }
+    ],
+    "method": "POST",
+    "url": "http://127.0.0.1:{port}/eos/control_dispatch",
+    "options": {
+     "json": {
+      "pv": {"$f64": "3ff8000000000000", "repr": "1.5"}
+     },
+     "timeout": 5
+    }
+   },
+   "result": {
+    "seen": [
+     {
+      "connection": 1,
+      "head": [
+       {"$bytes": "UE9TVCAvZW9zL2NvbnRyb2xfZGlzcGF0Y2ggSFRUUC8xLjE="},
+       {"$bytes": "SG9zdDogMTI3LjAuMC4xOlBPUlQ="},
+       {"$bytes": "VXNlci1BZ2VudDogcHl0aG9uLXJlcXVlc3RzLzIuMzQuMg=="},
+       {"$bytes": "QWNjZXB0LUVuY29kaW5nOiBnemlwLCBkZWZsYXRl"},
+       {"$bytes": "QWNjZXB0OiAqLyo="},
+       {"$bytes": "Q29ubmVjdGlvbjoga2VlcC1hbGl2ZQ=="},
+       {"$bytes": "Q29udGVudC1MZW5ndGg6IDEx"},
+       {"$bytes": "Q29udGVudC1UeXBlOiBhcHBsaWNhdGlvbi9qc29u"}
+      ],
+      "body": {"$bytes": "eyJwdiI6IDEuNX0="}
+     }
+    ],
+    "outcome": {
+     "response": {
+      "status_code": 400,
+      "reason": "Bad Request",
+      "ok": false,
+      "url": "http://127.0.0.1:PORT/eos/control_dispatch",
+      "headers": [
+       ["Content-Length", "41"]
+      ],
+      "headers_repr": "{'Content-Length': '41'}",
+      "encoding": null,
+      "content": {"$shared": "s0"},
+      "text": {
+       "value": "{\"detail\":\"Ung\u00fcltiger Wert f\u00fcr Ger\u00e4t\"}"
+      },
+      "json": {
+       "value": {
+        "detail": "Ung\u00fcltiger Wert f\u00fcr Ger\u00e4t"
+       }
+      },
+      "raise_for_status": {
+       "raised": {
+        "class": "HTTPError",
+        "isinstance": ["RequestException", "HTTPError", "OSError"],
+        "message": "400 Client Error: Bad Request for url: http://127.0.0.1:PORT/eos/control_dispatch",
+        "response_status": 400
+       }
+      },
+      "repr": "<Response [400]>",
+      "history": [],
+      "request": {
+       "method": "POST",
+       "url": "http://127.0.0.1:PORT/eos/control_dispatch",
+       "headers": [
+        ["User-Agent", "python-requests/2.34.2"],
+        ["Accept-Encoding", "gzip, deflate"],
+        ["Accept", "*/*"],
+        ["Connection", "keep-alive"],
+        ["Content-Length", "11"],
+        ["Content-Type", "application/json"]
+       ],
+       "headers_repr": "{'User-Agent': 'python-requests/2.34.2', 'Accept-Encoding': 'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive', 'Content-Length': '11', 'Content-Type': 'application/json'}",
+       "body": {"$bytes": "eyJwdiI6IDEuNX0="}
       }
      }
     }
@@ -4515,7 +4693,7 @@
       ],
       "headers_repr": "{'Content-Type': 'application/json', 'Transfer-Encoding': 'chunked'}",
       "encoding": "utf-8",
-      "content": {"$shared": "s0"},
+      "content": {"$shared": "s1"},
       "text": {
        "value": "{\"values\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]}"
       },
@@ -4958,7 +5136,7 @@
       ],
       "headers_repr": "{'Content-Type': 'application/json'}",
       "encoding": "utf-8",
-      "content": {"$shared": "s0"},
+      "content": {"$shared": "s1"},
       "text": {
        "value": "{\"values\": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258, 259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 281, 282, 283, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 295, 296, 297, 298, 299, 300, 301, 302, 303, 304, 305, 306, 307, 308, 309, 310, 311, 312, 313, 314, 315, 316, 317, 318, 319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330, 331, 332, 333, 334, 335, 336, 337, 338, 339, 340, 341, 342, 343, 344, 345, 346, 347, 348, 349, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359, 360, 361, 362, 363, 364, 365, 366, 367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 380, 381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421, 422, 423, 424, 425, 426, 427, 428, 429, 430, 431, 432, 433, 434, 435, 436, 437, 438, 439, 440, 441, 442, 443, 444, 445, 446, 447, 448, 449, 450, 451, 452, 453, 454, 455, 456, 457, 458, 459, 460, 461, 462, 463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486, 487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514, 515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526, 527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538, 539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550, 551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562, 563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574, 575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586, 587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599]}"
       },
@@ -6062,7 +6240,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6136,7 +6314,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6210,7 +6388,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6288,7 +6466,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6371,7 +6549,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6443,7 +6621,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6520,7 +6698,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6605,7 +6783,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6686,7 +6864,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6764,7 +6942,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6798,7 +6976,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6832,7 +7010,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6904,7 +7082,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -6934,7 +7112,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -7006,7 +7184,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -7080,7 +7258,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -7161,7 +7339,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -7256,7 +7434,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false
@@ -7351,7 +7529,7 @@
       "pieces": [
        [
         {"$f64": "0000000000000000", "repr": "0.0"},
-        {"$shared": "s1"}
+        {"$shared": "s2"}
        ]
       ],
       "close": false

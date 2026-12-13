@@ -26,9 +26,9 @@ fn response(content: &[u8], encoding: Option<String>) -> Response {
     }
 }
 
-/// The entries whose content needs `charset_normalizer` beyond printable ASCII.
-const TEXT_REFUSED: [&str; 12] = [
-    "json utf-8: text",
+/// The entries whose content needs `charset_normalizer` beyond printable ASCII and UTF-8
+/// text (UTF-8 with a BOM, UTF-16, UTF-32, invalid UTF-8).
+const TEXT_REFUSED: [&str; 11] = [
     "json utf-8 BOM: text",
     "json utf-16 BOM: text",
     "json utf-16-le: text",

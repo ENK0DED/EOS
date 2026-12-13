@@ -1117,6 +1117,19 @@ def _record_responses() -> Case:
             url,
             {},
         )
+    # ``adapter/nodered.py`` reads ``json()`` and ``text`` of every error answer.
+    detail = '{"detail":"Ung\u00fcltiger Wert f\u00fcr Ger\u00e4t"}'.encode()
+    for label, headers in [
+        ("400 problem+json German detail", [("Content-Type", "application/problem+json")]),
+        ("400 no content type German detail", []),
+    ]:
+        case.call(
+            label,
+            [_reply(400, "Bad Request", headers, detail)],
+            "POST",
+            "http://127.0.0.1:{port}/eos/control_dispatch",
+            {"json": {"pv": 1.5}, "timeout": 5},
+        )
     for label, line in [
         ("reason empty", b"HTTP/1.1 404 \r\n"),
         ("reason missing", b"HTTP/1.1 404\r\n"),
