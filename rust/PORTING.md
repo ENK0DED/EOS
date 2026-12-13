@@ -8493,6 +8493,16 @@ named case):
 - `ThermalObservation` and `ThermalState` are still declared in the tests of
   `eos-pydantic-time` as well (that crate is in review; its tests are left as they are).
 
+### Outside the parity bar
+
+Under the parity bar the project owner set on 2026-12-13, part 2 was written before the
+bar changed and is kept as committed: it also matches Python for inputs only Python code
+builds (instances from `model_construct` with values validation refuses, assignments of
+such values, text and bool leases, a fold-0 or naive `now`, `tp_name` in operator
+messages). Nothing of part 2 was dropped. Not ported, and not needed under the bar: the
+lone-surrogate strings and the nesting limit of `json.loads` above (a typed error, no
+crash), and `planninginput.py`, which was out of scope.
+
 ## The measurement package (`eos-measurement`)
 
 `rust/crates/eos-measurement` ports `measurement/energy.py` in full (module `energy`:
@@ -10506,13 +10516,3 @@ shortcut, a true `force_update` followed by a false one), the recorder's set dis
 and its `pendulum.datetime` call, and the wording corrections of the review. Not handled: a
 cache path hook that itself creates the key a running `create` creates (both records are
 kept, the second wins); EOS's hook, `config.cache.path()`, creates no cache entry.
-
-### Outside the parity bar
-
-Under the parity bar the project owner set on 2026-12-13, part 2 was written before the
-bar changed and is kept as committed: it also matches Python for inputs only Python code
-builds (instances from `model_construct` with values validation refuses, assignments of
-such values, text and bool leases, a fold-0 or naive `now`, `tp_name` in operator
-messages). Nothing of part 2 was dropped. Not ported, and not needed under the bar: the
-lone-surrogate strings and the nesting limit of `json.loads` above (a typed error, no
-crash), and `planninginput.py`, which was out of scope.
