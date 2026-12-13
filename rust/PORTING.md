@@ -7337,8 +7337,9 @@ Diagnostics (`thermaldiagnostics/...`):
 `rust/crates/eos-measurement` ports `measurement/energy.py` in full (module `energy`:
 `EnergyInterval`, `valid_reading`, `hourly_energy_to_meter_readings`, `energy_intervals`
 and the private helpers `_timestamp` and `_date`). `measurement/quality.py`
-(`SampleQuality`) is still `eos_thermal::quality`; it moves into this crate once
-`eos-thermal` is merged, and this crate depends on `eos-thermal` until then.
+(`SampleQuality`) is still `eos_thermal::quality`, where eos-thermal declares it; moving
+it here is more than a re-export (eos-thermal's `MeasurementSample` and its learning use
+it), so it stays there and this crate depends on `eos-thermal`.
 
 Golden cases: `parity/targets/measurementenergy.py`, folder `measurement/energy`
 (`valid_reading`, `valid_reading_each`, `hourly_energy_to_meter_readings`,
@@ -7370,13 +7371,13 @@ In parentheses: a deliberate change of the port, the calls it fails or examples 
 them, and the number of comparisons with the reference that then differ, summed over the
 golden tests of the crate (the report of eos-parity names at most eight calls per test).
 
-- `valid_reading` takes a finite float, an int (also an `IntEnum` member) as its nearest
-  float, and nothing else: a bool, `None`, text and containers are `None`. An int beyond
-  the floats raises `OverflowError("int too large to convert to float")` before the
-  quality is looked at: `math.isfinite` converts it. `2**1024 - 2**970` rounds up and
-  raises, one less is the largest float (`valid_reading` `10**400, invalid`, `2**1024 -
-  2**970, no quality`; counting bools fails `False, no quality` among 8 comparisons,
-  giving the quality first fails `-2**1023 * 3, invalid` among 16).
+- `valid_reading` takes a finite float, an int (also an `int` enum member, `IntEnum` or
+  a mix-in) as its nearest float, and nothing else: a bool, `None`, text and containers
+  are `None`. An int beyond the floats raises `OverflowError("int too large to convert
+  to float")` before the quality is looked at: `math.isfinite` converts it. `2**1024 -
+  2**970` rounds up and raises, one less is the largest float (`valid_reading` `10**400,
+  invalid`, `2**1024 - 2**970, no quality`; counting bools fails `False, no quality`
+  among 8 comparisons, giving the quality first fails `-2**1023 * 3, invalid` among 16).
 - `hourly_energy_to_meter_readings` keys the hours by `timestamp()` (local time for a
   naive value, the recorder's process is UTC), so an hour given twice, also in another
   zone, keeps the place of its first occurrence and the last date and energy (`hour
@@ -7437,6 +7438,16 @@ golden tests of the crate (the report of eos-parity names at most eight calls pe
 - Powers beyond the floats give infinities and NaN totals as in Python (`powers beyond
   the floats`); readings of every kind count as `valid_reading` says (`readings of every
   kind, power`, `reading 10**400`).
+
+### Stopgaps gone with eos-pydantic part 2
+
+- `EnumKind::IntMixin` no longer stands for `IntEnum` too: `valid_reading` reads a
+  member of either kind as its int (`valid_reading` `enum, no quality`, an `IntEnum`).
+- `tests/common/mod.rs` is again a copy of `eos-thermal/tests/common/mod.rs` as
+  eos-thermal has it now.
+- Nothing of this crate waits for eos-pydantic. `energy.rs` converts an int to a float
+  with its own `int_to_float` (the `OverflowError` of `math.isfinite`), as eos-thermal's
+  new `Number::to_f64` does with eos-thermal's error type; they are not joined.
 
 ### Left out
 

@@ -126,7 +126,7 @@ fn optional_float(value: Option<f64>) -> Golden {
 #[test]
 fn valid_reading() -> Result<(), Error> {
     let mut report = Report::new();
-    let level = EnumClass::new("Level", EnumKind::IntMixin, vec![("HIGH", Value::from(7))]);
+    let level = EnumClass::new("Level", EnumKind::IntEnum, vec![("HIGH", Value::from(7))]);
     for call in &Case::load("measurement/energy/valid_reading")?.calls {
         let raw = call.arg("value")?;
         let reading = if *raw == Golden::list(["enum", "Level", "HIGH"]) {

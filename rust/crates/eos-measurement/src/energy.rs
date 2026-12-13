@@ -201,11 +201,15 @@ pub fn valid_reading(value: &Value, quality: Option<&SampleQuality>) -> Result<O
     let number = match value {
         Value::Int(int) => int_to_float(int)?,
         Value::Float(x) if x.is_finite() => *x,
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => match member.value() {
-            Value::Int(int) => int_to_float(int)?,
-            Value::Bool(flag) => f64::from(u8::from(*flag)),
-            _ => return Ok(None),
-        },
+        Value::Enum(member)
+            if matches!(member.class.kind, EnumKind::IntEnum | EnumKind::IntMixin) =>
+        {
+            match member.value() {
+                Value::Int(int) => int_to_float(int)?,
+                Value::Bool(flag) => f64::from(u8::from(*flag)),
+                _ => return Ok(None),
+            }
+        }
         _ => return Ok(None),
     };
     if let Some(quality) = quality

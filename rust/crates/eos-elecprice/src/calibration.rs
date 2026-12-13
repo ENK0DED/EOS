@@ -99,7 +99,11 @@ fn real(value: &Value) -> Result<Option<f64>> {
     match value {
         Value::Int(int) => int.to_f64().map(Some).ok_or_else(Error::int_too_large),
         Value::Float(float) => Ok(Some(*float)),
-        Value::Enum(member) if member.class.kind == EnumKind::IntMixin => real(member.value()),
+        Value::Enum(member)
+            if matches!(member.class.kind, EnumKind::IntEnum | EnumKind::IntMixin) =>
+        {
+            real(member.value())
+        }
         _ => Ok(None),
     }
 }
