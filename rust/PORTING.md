@@ -5815,7 +5815,9 @@ clock (`PerfCounter`), `solve_with_clock` takes one, and `StepClock` reads
   values than slots are cut to the slots, and 23 values or none for 24 slots raise
   `ValueError("operands could not be broadcast together with shapes (23,) () (24,) ")`.
   HiGHS answers one value per variable; only a stand-in passed to `solve_heat_with`
-  answers another length.
+  answers another length. A status other than 0 gives no plan also where a solution is
+  present (status 1 with 24 zeros, status 2 with 24 values), and so does status 0 without
+  a solution.
 
 ### Python semantics
 

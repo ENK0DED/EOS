@@ -43,7 +43,8 @@
   "s0": {"$nd": {"dtype": "<f8", "shape": [24, 5], "zlib": "eNpjYEACB5ocIPQkB+nUdZclSldA6KObHRhwqPM5NXXdYt8VEHoubnWzEzpS5e1XQOh+3Oo29nlOfyOyAkKn4FZXoi2l4pq8AkJvxq3u4nTu+TqXV0Bo5S041VlwiIt3vV4Boa1xqwuaa7iqVXIlhM7ErW5jcO3re99WQmi3rTjVaYnb57ryr4LQ8bjV6fu/T/mstQpCV+FW172Lf8Ofdasg9D/c6mZdKWtJW7oKQn/Fre6emIfoRKXVELpoG051i2Y7PLa/uwpC6+JW1y6fdWn501UQ2hS3uhZeNvXObasgNBtudf+eJGU5l66C0Edx+8PV8fb+wyyrIHQIbnUl7X6+hw6vhNDCuNUdeHLvo/C6lRD6H+50YMsg/yT+7QoIbYtb3YyFZ+99OLgCQgviVhddvH2FETDdg2lgugcABgQBYQ=="}},
   "s1": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "BQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
   "s2": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNpjYACDBgj1wX6nXOvrwB3r9ousc39YJfIOyt+3XzOm/9BXjTf2E45PNhHnvLLfQmZbasnvp/Y7lZW/8xg92N+3Y6fgs9n37Rmg5lWDDWiBmzdrJgis3A8zTwts3p79yp8/Rxx5cXl/fdM2v7cul/f7+DdL7xJ8sP+L7kmdufX39zOggA/21OLD3EctPgxA/WuPSu+D0w48notqfl2G05kZN1KKlB/AaXT3wsz5pgEKsA9wc94E7gCyPtofWBe6TCPsiv2G7KmaXaJf7V9yPc2Qq39gX9JaZNJv/wMeH8TGr+LGhCS5rCv7C5afP/fh1FN7L94PKiKTH+zPeSq/7frNeyTHr5Zc44qT/Vf2t611nvfp9eX9wVUC2ft3PNjPeOjj08tpD/aTGn4WVWevyrpehdOJ12JmCOc9hNMMtAFE+/e7S9iZ4/lX9wdfkTj04fSV/QoLn/btnfFw/7kXxzgvuT3cz0BTQLX80YAWH/tR6X1w2ujznIULrK7B6Wh/nZRpyY/gNKnpec729CPXGa/ZP38r+bG04av9UeHvbWe1Htk/6qw+nCb6k2bxS6x/z9dPfqLw6Cqc/nFbabkY9yM4TavyilaAUH67+qDrlZ30VTj9z0ZqrYnLQzhNavw+03MXqOG8ar/rtCBLvNNXe/7ua5cKjR7ad7hmv7SYSXp5dWP2Ebv52Vf2i2yam2AALK8YfwQzTp3yYP8//oi/V6/dI9m8jCCpbi6PK/vPXCva9ev2U/uJ61b6MhQ+2H9v0ZqU/7L3qV5/AADcb2E5"}},
-  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9A"}}
  },
  "calls": [
   {
@@ -105,7 +106,7 @@
     "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0A="}}
    },
    "result": [
-    {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9A"}},
+    {"$shared": "s4"},
     0
    ]
   },
@@ -150,6 +151,60 @@
     "type": "ValueError",
     "message": "operands could not be broadcast together with shapes (0,) () (24,) "
    }
+  },
+  {
+   "label": "heated, swap, status 1, 24 zeros",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 1,
+    "message": "Time limit reached. (HiGHS Status 13: model_status is Time limit reached; primal_status is None)",
+    "x": {"$shared": "s3"}
+   },
+   "result": null
+  },
+  {
+   "label": "heated, swap, status 2, 24 values of 500",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 2,
+    "message": "The problem is infeasible.",
+    "x": {"$shared": "s4"}
+   },
+   "result": null
+  },
+  {
+   "label": "heated, swap, status 0, no solution",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": null
+   },
+   "result": null
   }
  ]
 }

@@ -27,7 +27,8 @@ every call, not only the ``None`` the reference returns for all of them.
   clamped to 1 ms).
 - ``plan_heat_answered``: the ``swap`` inputs of ``heated`` device 0, solved by a stand-in
   for ``linprog`` that answers a given status, message and solution: solutions of other
-  lengths than the slots, which ``np.clip`` broadcasts with the heat limits or refuses.
+  lengths than the slots, which ``np.clip`` broadcasts with the heat limits or refuses, a
+  status other than 0 with a solution, and status 0 without one.
 """
 
 from typing import Any, Optional
@@ -435,6 +436,14 @@ def _answered_case(calls: dict[str, tuple[Any, ...]]) -> Case:
         f"status 0, {slots + 1} values of 500": (0, "OK", np.full(slots + 1, 500.0)),
         f"status 0, {slots - 1} zeros": (0, "OK", np.zeros(slots - 1)),
         "status 0, no value": (0, "OK", np.zeros(0)),
+        # A status other than 0 keeps the plan also where a solution is present.
+        f"status 1, {slots} zeros": (1, TIMED_OUT, np.zeros(slots)),
+        f"status 2, {slots} values of 500": (
+            2,
+            "The problem is infeasible.",
+            np.full(slots, 500.0),
+        ),
+        "status 0, no solution": (0, "OK", None),
     }
     for label, answer in answers.items():
         case.call(f"heated, swap, {label}", *swap, *answer)
