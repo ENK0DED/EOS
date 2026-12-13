@@ -3835,7 +3835,8 @@ index_method_sweep, 892 calls] and of 200 values in every pair of units
   the only kind the port has) [`field two dti quarter`]; of a `TimedeltaIndex` `days`,
   `seconds`, `microseconds`, `nanoseconds` (`index::TIMEDELTA_FIELDS`). A name the class
   lacks raises Python's `AttributeError` before the values are looked at, also on an
-  empty index (`tests/index_fields.rs`). `date` is `DatetimeIndex::date`: the
+  empty index; `TimedeltaIndex.components` raises its own `NotImplementedError`
+  (`tests/index_fields.rs`). `date` is `DatetimeIndex::date`: the
   `datetime.date` of each wall time (`ints_to_pydatetime(..., box="date")`), `None` for
   `NaT`, `ValueError` "year 10000 is out of range" and `OverflowError` "signed integer
   is greater than maximum" from `date()` for years outside 1..9999 and beyond a C `int`

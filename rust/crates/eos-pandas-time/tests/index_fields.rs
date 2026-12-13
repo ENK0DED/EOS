@@ -72,7 +72,7 @@ fn a_name_the_datetime_index_lacks_raises_whatever_the_values() {
 #[test]
 fn a_name_the_timedelta_index_lacks_raises_whatever_the_values() {
     for index in timedeltas() {
-        for name in ["bogus", "quarter", "year", "components"] {
+        for name in ["bogus", "quarter", "year"] {
             let err = index.field(name).err().map(|e| (e.class, e.message));
             assert_eq!(
                 err,
@@ -87,5 +87,25 @@ fn a_name_the_timedelta_index_lacks_raises_whatever_the_values() {
         for name in TIMEDELTA_FIELDS {
             assert!(index.field(name).is_ok(), "{name}");
         }
+    }
+}
+
+#[test]
+fn the_components_of_a_timedelta_index_are_not_ported() {
+    // pandas gives a `DataFrame` of the fields of `Timedelta.components`.
+    for index in timedeltas() {
+        let err = index
+            .field("components")
+            .err()
+            .map(|e| (e.class, e.message));
+        assert_eq!(
+            err,
+            Some((
+                "NotImplementedError",
+                "TimedeltaIndex.components is not ported".to_owned()
+            )),
+            "{} values",
+            index.len()
+        );
     }
 }

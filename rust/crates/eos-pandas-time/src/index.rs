@@ -1102,9 +1102,15 @@ impl TimedeltaIndex {
     ///
     /// # Errors
     ///
+    /// `NotImplementedError` for `components` (a `DataFrame` in pandas), and
     /// `AttributeError("'TimedeltaIndex' object has no attribute '{name}'")` for another
-    /// name, whatever the values (`components`, a `DataFrame`, is not ported).
+    /// name, whatever the values.
     pub fn field(&self, name: &str) -> PdResult<Field> {
+        if name == "components" {
+            return Err(PdError::not_implemented(
+                "TimedeltaIndex.components is not ported",
+            ));
+        }
         if !TIMEDELTA_FIELDS.contains(&name) {
             return Err(no_attribute("TimedeltaIndex", name));
         }
