@@ -11250,3 +11250,32 @@ Oversized service inputs get a typed error before JSON parsing at 4 MiB per body
 The limits are 64 configured planes, 4,096 horizon points, 32,768 combined
 Akkudoktor rows, 8,192 hours per horizon or slots per series, 90 Forecast.Solar
 days and 5,300,000 minutes per Solcast period. No missing days are generated.
+
+## Local PV forecasts (`eos-pvlocal`)
+
+- `pvforecastpvlib.py` asks the prediction store for aligned quarter hours from
+  local midnight, including the key `weather_preciptable_water` as spelled in EOS.
+  The caller supplies those columns, the altitude grid byte and the CEC tables.
+  `eos-pvlib` merges SAM and EMHASS CSVs and runs the plane model. Equal
+  `inverter_paco` values share a clip limit. Writes are unrounded. The archived
+  CEC fixtures differ in the last bits from today's CSVs, so `pvlocal/update_pvlib`
+  supplies the archived model rows separately and also exercises the current tables.
+- `pvforecastakkudoktorlocal.py` requests Open-Meteo in UTC, averages ensemble
+  members, computes shaded plane power at interval midpoints and writes watts to
+  one decimal place. A failed request can keep even a single future zero AC
+  reading. Errors building the frame still propagate (`pvlocal/update_local_data`).
+  An empty time list fails during zone conversion (`pvlocal/weather_frame`).
+- Calibration uses whole UTC meter slots and local calendar days. With no outage
+  days, every sampled day survives the subtraction (`pvlocal/fit_calibration`).
+  Snow feedback changes coverage from the next row (`pvlocal/simulate_snow_coverage`).
+  The caller supplies valid cumulative readings and slot conversion for meters
+  with gaps or quality rules. Continuous meters can use `meter_totals`.
+- Provider selection, request caching, update bookkeeping and the prediction and
+  measurement stores belong to the framework. The crate skips Python pickle and
+  HDF5 I/O, warning suppression and general pandas behaviour.
+- The port refuses payloads above 16 MiB or 1.5 million JSON separator and opening
+  delimiter bytes, weather blocks over 1,024 fields, keys over 512 bytes, timestamp
+  strings over 128 bytes and non-increasing or out-of-range times. It limits work
+  to 16,384 rows, 256 planes, 1,048,576 plane slots, 16,384 horizon points per
+  plane and 64 million row/point pairs. Meter inputs allow 256 keys and two
+  million total readings. Resampling slices to the meter window before expanding gaps.

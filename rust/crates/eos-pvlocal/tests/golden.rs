@@ -1,0 +1,610 @@
+//! Replay the Python reference with the same measurement, prediction and HTTP inputs.
+
+use eos_coremodel::pyjson;
+use eos_data::{
+    DataError, Result,
+    record::RecordClass,
+    sequence::DataSequence,
+    timestamp::{datetime_in, datetime_utc, instant_us},
+};
+use eos_parity::{Array, Call, Case, Exception, Map, Report, Value as G};
+use eos_pvlib::{
+    prediction::pvforecastpvlib::PvWeather,
+    times::{DatetimeIndex, Unit},
+};
+use eos_pvlocal::{
+    Settings,
+    calibration::{self, Event, Measurements, Meter},
+    local::{self, Frame, LocalInputs},
+    local_plane, pvlib, pvlib_plane, snow,
+    weather::{self, Site},
+};
+use eos_pydantic::{
+    schema::{Field, Type},
+    value::{Dict, Value},
+};
+use eos_requests::Fixtures;
+use eos_time::{
+    context::{self, Clock, Context, Environ},
+    tzdb::TzSource,
+};
+use std::{cell::RefCell, path::PathBuf};
+
+fn py(g: &G) -> Value {
+    match g {
+        G::Null => Value::None,
+        G::Str(x) => x.clone().into(),
+        G::Bool(x) => (*x).into(),
+        G::Int(x) => (*x).into(),
+        G::Float(x) => (*x).into(),
+        G::List(items) => Value::List(items.iter().map(py).collect()),
+        G::Map(d) => Value::Dict(Dict::from_str_pairs(
+            d.iter().map(|(k, v)| (k.clone(), py(v))).collect(),
+        )),
+        _ => panic!("expected a JSON value"),
+    }
+}
+fn arg<'a>(call: &'a Call, name: &str) -> &'a G {
+    call.arg(name).expect("recorded argument")
+}
+fn int(v: &G) -> i64 {
+    v.as_i64().unwrap()
+}
+fn float(v: &G) -> f64 {
+    v.as_f64().unwrap()
+}
+fn array(v: &G) -> Vec<f64> {
+    v.to_f64s().unwrap()
+}
+fn get<'a>(v: &'a G, key: &str) -> &'a G {
+    v.get(key).unwrap()
+}
+fn field<'a>(v: &'a G, key: &str) -> Option<&'a G> {
+    v.as_map().unwrap().get(key).filter(|v| !v.is_null())
+}
+fn text(v: &G) -> &str {
+    v.as_str().unwrap()
+}
+fn list(v: &G) -> &[G] {
+    v.as_list().unwrap()
+}
+fn strings(items: &[String]) -> G {
+    G::list(items.iter().cloned().map(G::from))
+}
+fn raised(e: &DataError) -> G {
+    G::list([G::from(e.class.clone()), e.py_str().into()])
+}
+
+fn replay(name: &str, run: impl Fn(&Call) -> Result<G>) {
+    let mut report = Report::new();
+    for c in &Case::load(name).unwrap().calls {
+        let now = c.args().get("now_us").map_or(0, int);
+        let ctx = Context::new(TzSource::Bundled, Environ::tz("UTC"), Clock::Frozen(now));
+        let result = context::with_context(ctx, || run(c)).map_err(|e| {
+            let class = match e.class.as_str() {
+                "ValueError" => "ValueError",
+                "TypeError" => "TypeError",
+                "ParserError" => "ParserError",
+                "KeyError" => "KeyError",
+                _ => panic!("unexpected exception {e}"),
+            };
+            Exception::new(class, e.py_str())
+        });
+        report.add(c.compare_outcome(result));
+    }
+    report.finish();
+}
+
+fn site(c: &Call) -> Site {
+    let p = arg(c, "place");
+    Site {
+        latitude: field(p, "latitude").map(float),
+        longitude: field(p, "longitude").map(float),
+        timezone: field(p, "timezone").map(|v| text(v).to_owned()),
+        altitude_raw: field(p, "altitude_raw").map(|v| int(v) as u8),
+        hours: field(p, "hours").map(int),
+        historic_hours: field(p, "historic_hours").map(int),
+    }
+}
+
+fn settings(c: &Call) -> Result<Settings> {
+    Settings::new(&py(arg(c, "settings")))
+}
+fn fixtures(c: &Call) -> Fixtures {
+    let json = pyjson::dumps(&py(arg(c, "fixtures")), &Default::default()).unwrap();
+    Fixtures::from_json(&json).unwrap()
+}
+
+fn sequence() -> DataSequence {
+    let class = RecordClass::new("PVForecastDataRecord", None, &[], |mut b| {
+        for key in ["pvforecast_dc_power", "pvforecast_ac_power"] {
+            b = b.field(
+                key,
+                Type::optional(Type::Float),
+                Field::default(Value::None),
+            );
+        }
+        b
+    });
+    DataSequence::new(class, "pv")
+}
+
+fn records(seq: &mut DataSequence) -> Result<G> {
+    let mut rows = Vec::new();
+    for r in seq.records()? {
+        let field = |key| match r.model().unwrap().get(key).unwrap() {
+            Value::Float(x) => G::Float(*x),
+            Value::None => G::Null,
+            _ => panic!("expected power"),
+        };
+        rows.push(G::list([
+            G::Int(instant_us(r.date_time().unwrap())?),
+            field("pvforecast_dc_power"),
+            field("pvforecast_ac_power"),
+        ]));
+    }
+    Ok(G::List(rows))
+}
+
+#[test]
+fn horizon_days() {
+    replay("pvlocal/horizon_days", |c| {
+        let (future, past) = weather::horizon_days(&settings(c)?, &site(c));
+        Ok(G::list([G::Int(future), G::Int(past)]))
+    });
+}
+#[test]
+fn request() {
+    replay("pvlocal/request_local_forecast", |c| {
+        let transport = fixtures(c);
+        let delays = RefCell::new(Vec::new());
+        let outcome = weather::request_local_forecast(&settings(c)?, &site(c), &transport, &|t| {
+            delays.borrow_mut().push(G::Int(t as i64))
+        });
+        let result = match outcome {
+            Ok(Value::Dict(d)) => ("keys", G::list(d.iter().map(|(k, _)| G::from(k.str())))),
+            Ok(_) => panic!("missing block"),
+            Err(e) => ("raised", raised(&e)),
+        };
+        Ok(G::map([
+            result,
+            ("outgoing", strings(&transport.outgoing())),
+            ("sleeps", G::List(delays.into_inner())),
+        ]))
+    });
+}
+#[test]
+fn weather_columns() {
+    replay("pvlocal/weather_frame", |c| {
+        let w = weather::weather_frame(&settings(c)?, &py(arg(c, "data")))?;
+        let mut m = Map::new();
+        m.insert("index", w.times);
+        for (name, column) in weather::VARIABLES.into_iter().zip(w.columns) {
+            m.insert(name, column);
+        }
+        if let Some(snow) = w.snow {
+            m.insert("snowfall_cm", snow.fall);
+            m.insert("snow_depth_cm", snow.depth);
+        }
+        Ok(m.into())
+    });
+}
+
+fn frame(f: Frame) -> G {
+    let mut m = Map::new();
+    m.insert("index", f.times);
+    m.insert("dc_power", f.dc);
+    m.insert("ac_power", f.ac);
+    m.insert("solar_elevation", f.elevation);
+    m.insert("solar_azimuth", f.azimuth);
+    if let Some(snow) = f.possible {
+        m.insert("snow_possible", Array::from_bool(&[snow.len()], &snow));
+    }
+    if let Some(snow) = f.coverage {
+        m.insert("snow_coverage", snow);
+    }
+    m.into()
+}
+
+fn event(e: Event, keys: &G) -> G {
+    match e {
+        Event::Period => G::list([
+            "keys_common_period".into(),
+            keys.clone(),
+            "PVForecastAkkudoktorLocal".into(),
+        ]),
+        Event::Resolution(a, b) => G::list([
+            "keys_valid_datetimes".into(),
+            keys.clone(),
+            a.into(),
+            b.into(),
+        ]),
+        Event::Energy(w) => G::list([
+            "meter_energy_kwh".into(),
+            keys.clone(),
+            w.start.into(),
+            w.end.into(),
+            w.step.into(),
+        ]),
+        Event::Conversion(consumer, Some(message)) => G::list([
+            G::from("report_conversion_failure"),
+            consumer.into(),
+            message.into(),
+        ]),
+        Event::Conversion(consumer, None) => {
+            G::list([G::from("clear_conversion_failure"), consumer.into()])
+        }
+    }
+}
+
+fn local_call(
+    c: &Call,
+    run: impl FnOnce(&LocalInputs<'_>, &RefCell<Vec<G>>, &RefCell<Vec<G>>) -> Result<G>,
+) -> Result<G> {
+    let keys = c
+        .args()
+        .get("keys")
+        .filter(|v| !v.is_null())
+        .cloned()
+        .unwrap_or(G::List(vec![]));
+    let meters: Vec<_> = list(&keys)
+        .iter()
+        .map(|k| {
+            let key = text(k).to_string();
+            let readings = field(arg(c, "meters"), &key)
+                .map(list)
+                .unwrap_or_default()
+                .iter()
+                .map(|row| {
+                    let pair = list(row);
+                    (int(&pair[0]), float(&pair[1]))
+                })
+                .collect();
+            Meter { key, readings }
+        })
+        .collect();
+    let planes = if let Some(one) = c.args().get("plane") {
+        vec![local_plane(&py(one))?]
+    } else {
+        list(arg(c, "planes"))
+            .iter()
+            .map(|v| local_plane(&py(v)))
+            .collect::<Result<Vec<_>>>()?
+    };
+    let calls = RefCell::new(Vec::new());
+    let delays = RefCell::new(Vec::new());
+    let inputs = LocalInputs {
+        provider: (!matches!(c.args().get("enabled"), Some(G::Bool(false))))
+            .then_some(local::PROVIDER_ID),
+        settings: &settings(c)?,
+        planes: &planes,
+        site: &site(c),
+        start: c.args().get("ems_start_us").map_or(0, int),
+        delay: &|t| delays.borrow_mut().push(G::Int(t as i64)),
+        measurements: Measurements {
+            meters: &meters,
+            notify: &|e| calls.borrow_mut().push(event(e, &keys)),
+            convert: &|meters, w| {
+                if let Some(G::Str(msg)) = c.args().get("fail") {
+                    Err(DataError::value(msg))
+                } else {
+                    calibration::meter_totals(meters, w)
+                }
+            },
+        },
+    };
+    run(&inputs, &calls, &delays)
+}
+
+#[test]
+fn plane_power() {
+    replay("pvlocal/plane_power", |c| {
+        local_call(c, |inputs, _, _| {
+            let f = local::forecast_frame(inputs, &py(arg(c, "data")), false)?;
+            Ok(G::map([("dc_power", f.dc), ("ac_power", f.ac)]))
+        })
+    });
+}
+#[test]
+fn forecast_frame() {
+    replay("pvlocal/forecast_frame", |c| {
+        local_call(c, |inputs, calls, _| {
+            let data = pyjson::loads(text(arg(c, "data"))).unwrap();
+            let f = local::forecast_frame(inputs, &data, arg(c, "calibrate").as_bool().unwrap())?;
+            Ok(G::map([
+                ("frame", frame(f)),
+                ("calls", G::List(calls.take())),
+            ]))
+        })
+    });
+}
+#[test]
+fn local_update() {
+    replay("pvlocal/update_local_data", |c| {
+        local_call(c, |inputs, calls, delays| {
+            let transport = fixtures(c);
+            let mut seq = sequence();
+            for row in list(arg(c, "records")) {
+                let r = list(row);
+                seq.update_value(
+                    &datetime_utc(int(&r[0]))?,
+                    vec![
+                        ("pvforecast_dc_power".into(), py(&r[1])),
+                        ("pvforecast_ac_power".into(), py(&r[2])),
+                    ],
+                )?;
+            }
+            let (error, updated) = match local::update(&mut seq, inputs, &transport) {
+                Ok(Some(dt)) => (G::Null, G::from(dt.isoformat('T')?)),
+                Ok(None) => (G::Null, G::Null),
+                Err(e) => (raised(&e), G::Null),
+            };
+            Ok(G::map([
+                ("raised", error),
+                ("records", records(&mut seq)?),
+                ("update_datetime", updated),
+                ("calls", G::List(calls.take())),
+                ("outgoing", strings(&transport.outgoing())),
+                ("sleeps", G::List(delays.take())),
+            ]))
+        })
+    });
+}
+
+#[test]
+fn slot_window() {
+    replay("pvlocal/slot_window", |c| {
+        let earliest: Vec<_> = list(arg(c, "earliest_us")).iter().map(int).collect();
+        Ok(calibration::slot_window(
+            int(arg(c, "interval_minutes")),
+            int(arg(c, "lookback_start_us")),
+            int(arg(c, "last_us")),
+            &earliest,
+        )
+        .map_or(G::Null, |w| G::list([G::Int(w.start), G::Int(w.end)])))
+    });
+}
+#[test]
+fn azimuth() {
+    replay("pvlocal/fit_azimuth_factors", |c| {
+        Ok(calibration::fit_azimuth_factors(
+            &settings(c)?,
+            &array(arg(c, "modelled_kwh")),
+            &array(arg(c, "measured_kwh")),
+            &array(arg(c, "azimuth")),
+            float(arg(c, "global_factor")),
+        )?
+        .into())
+    });
+    replay("pvlocal/interpolate_azimuth_factors", |c| {
+        Ok(calibration::interpolate_azimuth_factors(
+            &array(arg(c, "azimuth")),
+            &array(arg(c, "factors")),
+        )?
+        .into())
+    });
+}
+#[test]
+fn apply_calibration() {
+    replay("pvlocal/apply_calibration", |c| {
+        let mut f = Frame {
+            times: arg(c, "index_us").to_i64s().unwrap(),
+            dc: array(arg(c, "dc_power")),
+            ac: array(arg(c, "ac_power")),
+            azimuth: array(arg(c, "solar_azimuth")),
+            ..Default::default()
+        };
+        calibration::apply_calibration(
+            &mut f,
+            &array(arg(c, "factors")),
+            float(arg(c, "ac_cap_w")),
+            arg(c, "global_factor").as_optional_f64().unwrap(),
+            text(arg(c, "timezone")),
+        )?;
+        Ok(G::map([("dc_power", f.dc), ("ac_power", f.ac)]))
+    });
+}
+#[test]
+fn fit_calibration() {
+    replay("pvlocal/fit_calibration", |c| {
+        local_call(c, |inputs, calls, _| {
+            let v = arg(c, "frame");
+            let f = Frame {
+                times: get(v, "index").to_i64s().unwrap(),
+                ac: array(get(v, "ac_power")),
+                azimuth: array(get(v, "solar_azimuth")),
+                possible: field(v, "snow_possible")
+                    .map(|v| v.as_array().unwrap().to_bool().unwrap()),
+                ..Default::default()
+            };
+            let result = calibration::fit_calibration(
+                inputs.settings,
+                &f,
+                &inputs.measurements,
+                local::capacities(inputs.planes).0,
+                inputs.site.timezone.as_deref().unwrap(),
+            )?;
+            let fit = result.map_or(G::Null, |r| G::list([G::Float(r.global), r.factors.into()]));
+            Ok(G::map([("result", fit), ("calls", G::List(calls.take()))]))
+        })
+    });
+}
+#[test]
+fn snow_coverage() {
+    replay("pvlocal/simulate_snow_coverage", |c| {
+        let v = arg(c, "inputs");
+        let s = Settings::new(&Value::Dict(Dict::from_str_pairs(vec![
+            (
+                "resolution_minutes".into(),
+                ((float(get(v, "interval_hours")) * 60.0) as i64).into(),
+            ),
+            (
+                "snow_threshold_snowfall_cm_per_hour".into(),
+                py(get(v, "threshold_snowfall")),
+            ),
+            (
+                "snow_threshold_depth_cm".into(),
+                py(get(v, "threshold_depth")),
+            ),
+            (
+                "snow_feedback_memory_hours".into(),
+                py(get(v, "feedback_memory_hours")),
+            ),
+            ("snow_feedback_min_fraction".into(), 0.1.into()),
+        ])))?;
+        let temp = array(get(v, "temp_air"));
+        let w = weather::Snow {
+            fall: array(get(v, "snowfall_cm")),
+            depth: array(get(v, "snow_depth_cm")),
+        };
+        let poa = array(get(v, "poa_global"));
+        let ac = array(get(v, "clear_ac_w"));
+        let tilt = array(get(v, "surface_tilt"));
+        let n = temp.len();
+        let planes: Vec<_> = poa
+            .chunks_exact(n)
+            .zip(ac.chunks_exact(n))
+            .zip(tilt.chunks_exact(n))
+            .map(|((p, a), t)| snow::Plane {
+                clear: a.to_vec(),
+                poa: p.to_vec(),
+                tilt: t.to_vec(),
+            })
+            .collect();
+        let observations: Vec<_> = field(v, "observations")
+            .map(list)
+            .unwrap_or_default()
+            .iter()
+            .map(|r| {
+                let row = list(r);
+                (int(&row[0]) as usize, int(&row[1]) as usize, float(&row[2]))
+            })
+            .collect();
+        let r = snow::simulate_snow_coverage(
+            &s,
+            &w,
+            &temp,
+            &planes,
+            &observations,
+            float(get(v, "installed_ac_w")),
+        )?;
+        Ok(G::map([
+            (
+                "coverage",
+                G::from(Array::from_f64(&[planes.len(), n], &r.planes.concat())),
+            ),
+            ("corrections", G::Int(r.corrections as i64)),
+        ]))
+    });
+}
+
+#[test]
+fn solar_features() {
+    replay("pvlocal/solar_features", |c| {
+        let times = arg(c, "index_us").to_i64s().unwrap();
+        let pos = pvlib::solar_angles(&times, 52.52, 13.405)?;
+        let (sin, cos) = pvlib::cyclic_hours(&times, text(arg(c, "zone")))?;
+        Ok(G::map([
+            ("index", G::from(times)),
+            ("solar_elevation", pos.solar_elevation.into()),
+            ("solar_azimuth", pos.solar_azimuth.into()),
+            ("hour_sin", sin.into()),
+            ("hour_cos", cos.into()),
+        ]))
+    });
+}
+
+fn databases() -> pvlib::Databases {
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../src/akkudoktoreos/data");
+    let old = std::env::var_os("EOS_PVLIB_DATA_DIR")
+        .map(PathBuf::from)
+        .unwrap_or_else(|| {
+            PathBuf::from(std::env::var_os("HOME").unwrap())
+                .join(".cache/eos-venv/lib/python3.13/site-packages/pvlib/data")
+        });
+    let csv = |kind: &str| {
+        [
+            data.join(format!("cec_{kind}.csv")),
+            old.join(format!("sam-library-cec-{kind}-2019-03-05.csv")),
+            data.join(format!("emhass_{kind}.csv")),
+        ]
+        .map(|p| std::fs::read_to_string(p).unwrap())
+    };
+    pvlib::Databases::from_csv(
+        csv("modules").each_ref().map(String::as_str),
+        csv("inverters").each_ref().map(String::as_str),
+    )
+    .unwrap()
+}
+
+#[test]
+fn pvlib_update() {
+    let db = databases();
+    replay("pvlocal/update_pvlib", |c| {
+        let site = site(c);
+        let archive = field(arg(c, "place"), "archive").map(|v| {
+            let pair = list(v);
+            pvlib::Databases {
+                modules: eos_pvlib::sam::SamDatabase::parse(text(&pair[0])).unwrap(),
+                inverters: eos_pvlib::sam::SamDatabase::parse(text(&pair[1])).unwrap(),
+            }
+        });
+        let planes = list(arg(c, "planes"))
+            .iter()
+            .map(|v| pvlib_plane(&py(v)))
+            .collect::<Result<Vec<_>>>()?;
+        let w = arg(c, "weather");
+        let times = get(w, "index").to_i64s().unwrap();
+        let index = DatetimeIndex::new(
+            times.into_iter().map(|t| t * 1000).collect(),
+            Unit::Microsecond,
+        )
+        .unwrap();
+        let [temp_air, wind_speed, ghi, dhi, dni] = [
+            "weather_temp_air",
+            "weather_wind_speed",
+            "weather_ghi",
+            "weather_dhi",
+            "weather_dni",
+        ]
+        .map(|k| array(get(w, k)));
+        let query = RefCell::new(G::Null);
+        let read = |q: pvlib::Query| {
+            query.replace(G::list([
+                G::list(q.keys),
+                q.start.into(),
+                q.end.into(),
+                q.interval.into(),
+                q.fill.into(),
+                q.resample.into(),
+                q.dropna.into(),
+                q.boundary.into(),
+                q.align.into(),
+            ]));
+            Ok(PvWeather {
+                index: &index,
+                temp_air: &temp_air,
+                wind_speed: &wind_speed,
+                ghi: &ghi,
+                dhi: &dhi,
+                dni: &dni,
+            })
+        };
+        let inputs = pvlib::PvlibInputs {
+            start: &datetime_in(int(arg(c, "start_us")), site.timezone.as_deref().unwrap())?,
+            hours: site.hours.unwrap(),
+            latitude: site.latitude.unwrap(),
+            longitude: site.longitude.unwrap(),
+            altitude_raw: site.altitude_raw.unwrap(),
+            planes: &planes,
+            databases: archive.as_ref().unwrap_or(&db),
+            weather: &read,
+        };
+        let mut seq = sequence();
+        pvlib::update(&mut seq, &inputs, &Fixtures::from_json("[]").unwrap())?;
+        Ok(G::map([
+            ("query", query.into_inner()),
+            ("records", records(&mut seq)?),
+        ]))
+    });
+}

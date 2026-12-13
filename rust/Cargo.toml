@@ -26,6 +26,7 @@ eos-random = { path = "crates/eos-random" }
 eos-linprog = { path = "crates/eos-linprog" }
 eos-holtwinters = { path = "crates/eos-holtwinters" }
 eos-pvlib = { path = "crates/eos-pvlib" }
+eos-pvlocal = { path = "crates/eos-pvlocal" }
 eos-scipy = { path = "crates/eos-scipy" }
 eos-time = { path = "crates/eos-time" }
 eos-timewindow = { path = "crates/eos-timewindow" }

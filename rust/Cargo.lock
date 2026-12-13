@@ -543,6 +543,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-pvlocal"
+version = "0.0.0"
+dependencies = [
+ "eos-coremodel",
+ "eos-data",
+ "eos-numeric",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pvlib",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-scipy",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-pydantic"
 version = "0.0.0"
 dependencies = [
