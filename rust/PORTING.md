@@ -3163,7 +3163,7 @@ UTC.
 | `day.subtract(days=offset)`, `day.add(days=1)` of a `datetime.datetime` | `AttributeError` | `_openings` raises it for the first window ('subtract'), the loop of `_stretches` for the next day ('add'); without windows only the second. `_whole` of a stdlib value without windows works. | `order_masks_edges` "stdlib ...", `appliance/masks/openings` "stdlib" |
 | `anchor.day_of_week != window.day_of_week` | `DayOfWeek::Int` against pendulum's weekday | A weekday name is validated to its number by the window's model; a `DayOfWeek::Str` (not validated) never matches. | `order_masks_edges` "a weekday name, validated to its number" |
 | `sorted(i for i in intervals if ...)` (`_allows`) | `sort_unstable` of the pairs | Pairs of ints: equal pairs are the same, so stability does not matter. An opening of zero length is never covered unless the run is 0. | `appliance/masks/allows` |
-| `1 << cycle`, masks of any size | `Mask` (`pynum`, a bit set of 64-bit words) | 64 cycles give the mask 18446744073709551615, 70 cycles masks beyond 64 bits. A cycle of `CYCLE_BOUND` (2**29) or more raises the typed `MemoryError` of the port where its list would be kept (see "Limits" below). | `appliance/masks/order_masks_edges` "70 cycles", "70 cycles, one window for all"; `appliance/scheduling/appliance_times_wide` "64 cycles", ... |
+| `1 << cycle`, masks of any size | `Mask` (`pynum`, a bit set of 64-bit words) | 64 cycles give the mask 18446744073709551615, 70 cycles masks beyond 64 bits. Where the port keeps a list for each cycle, the list `CYCLE_BOUND` (2**29) raises the typed `MemoryError` of the port (see "Limits" below). | `appliance/masks/order_masks_edges` "70 cycles", "70 cycles, one window for all"; `appliance/scheduling/appliance_times_wide` "64 cycles", ... |
 | `_allows(intervals, start, run, ...)`: `start + run` and the ends of the intervals | ints of any size | `allows([(0, 1)], 2**127 - 1, 1, False)` is `False`; a sum beyond 128 bits is no wrap and no panic. | `appliance/masks/allows` "start 2**127 - 1, merge False", "run 2**64, ...", "merged beyond 64 bits, ..." |
 | the fields of a date-time, date or window that reach a public function | `check_moment`, `check_day`, `check_span` | A month 13 or a day 0 that the public fields of `eos-time` can hold is a `NotImplementedError` before anything else, as in `eos-timewindow` (unit test `fields_no_python_value_has_are_refused` in both test files). The fields of `OrderMasks` are private: its getters give the values the constructor computed. | — |
 
@@ -3172,8 +3172,8 @@ UTC.
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
 | `num_orders <= MAX_EXACT_CYCLES and 1 << num_orders <= MAX_ORDER_SETS` | `exact_rule_applies(&Int)` | Ints of any size (2**64, -(2**64)). Short-circuit: a negative count reaches the shift and raises `ValueError("negative shift count")`; above 8 there is no shift. | `appliance/history/exact_rule_applies` |
-| `[0] * (1 << num_orders)` (`safe_choices`) | `list_of_shift`, then a `Vec` | In the order of CPython 3.13: the shift raises first (`ValueError("negative shift count")`; for 2**63 - 1 orders its int of 307445734561825862 digits of 30 bits, 1229782938247303472 bytes, is a `MemoryError` with empty text), then the list: 63 orders and more `OverflowError("cannot fit 'int' into an index-sized integer")`, 53 to 62 orders (2**56 bytes and more, which no x86-64 machine maps) CPython's `MemoryError` with empty text, 33 to 52 orders (above `MEMORY_BOUND`, 2**35 bytes) the typed `MemoryError` of the port, before any list: whether the reference gets that memory depends on its machine. 32 orders (2**35 bytes exactly) pass the check, which does not mean the memory is there. The unit test `choices_above_the_memory_bound_are_refused_before_any_list` states the boundaries 33, 40, 52 and 53 as numbers. | `appliance/history/safe_choices` "53 orders, no memory", "60 orders, no memory", "62 orders, no memory", "1048576 orders, a list beyond Py_ssize_t" (the shift succeeds, the list raises the `OverflowError`), "9223372036854775807 orders, no memory for the shift", "63 orders", "100 orders", "negative orders" |
-| `min(unknown, num_orders)`, `[x] * unknown` | the same | A negative number of unknown runs adds none; more unknown runs than orders count as many as there are orders. | `safe_choices` "... negative count ...", "... more unknown runs than orders" |
+| `[0] * (1 << num_orders)` (`safe_choices`) | `list_of_shift`, then a `Vec` | In the order of CPython 3.13: the shift raises first (`ValueError("negative shift count")`; for 2**63 - 1 orders its int of 307445734561825862 digits of 30 bits, 1229782938247303472 bytes, is a `MemoryError` with empty text), then the list: 63 orders and more `OverflowError("cannot fit 'int' into an index-sized integer")`, 53 to 62 orders (2**56 bytes and more, which no x86-64 machine maps) CPython's `MemoryError` with empty text, 33 to 52 orders (above `MEMORY_BOUND`, 2**35 bytes) the typed `MemoryError` of the port, before any list: whether the reference gets that memory depends on its machine. 32 orders (2**35 bytes exactly) pass the check, which does not mean the memory is there: the list grows by `try_reserve`, and where the machine refuses it (31 and 32 orders under a limit of the address space) the port raises its typed `MemoryError` where Python raises one with empty text (test `memory_limit`). The unit test `choices_above_the_memory_bound_are_refused_before_any_list` states the boundaries 33, 40, 52 and 53 as numbers. | `appliance/history/safe_choices` "53 orders, no memory", "60 orders, no memory", "62 orders, no memory", "1048576 orders, a list beyond Py_ssize_t" (the shift succeeds, the list raises the `OverflowError`), "9223372036854775807 orders, no memory for the shift", "63 orders", "100 orders", "negative orders" |
+| `min(unknown, num_orders)`, `[x] * unknown` | the same, `list_of` | A negative number of unknown runs down to -2**63 adds none; below, the count does not fit `Py_ssize_t` and the first pass raises `OverflowError("cannot fit 'int' into an index-sized integer")`, after the list of `[0] * size` (`list_of` checks both ends). More unknown runs than orders count as many as there are orders. | `safe_choices` "... negative count ...", "... more unknown runs than orders", "one order, -2**63 unknown runs", "one order, -2**63 - 1 unknown runs", "one order, -2**200 unknown runs", "53 orders, -2**63 - 1 unknown runs" |
 | `_matching`: `(free & -free).bit_length() - 1`, recursion of `place` | `trailing_zeros`; the recursion is bounded by the number of orders (each level marks a new order) | Masks beyond the orders do not lie within any set of orders and drop out. | `safe_choices` "random ...", "three orders, masks beyond the orders" |
 | `[*known, possible] if unknown else known` | `unknown != 0` | A negative count is true. Masks beyond 64 bits are `Mask`s. | `appliance/history/touched_orders` "negative unknown", "masks beyond 64 bits", "unknown beyond 64 bits" |
 | `OpenOrders.allows`: `choice.bit_count() > self.left` first, then `self.safe[choice]` | `Result<bool, PyError>`; `num_orders` and `left` are `Int`s, `touched` a `Mask` | A choice beyond `safe` raises `IndexError("list index out of range")` only if it is not refused by `left` first. | `appliance/history/open_orders` |
@@ -3208,15 +3208,19 @@ Python the list `[x] * unknown` of such a count raises).
 
 Equivalent for every input (no case can find them), checked again against naive and
 aware, standard-library and pendulum values: `points[0]` for the index -1 of
-`of_samples` (the points are microseconds of `us`, so the zone and the class are gone;
-with a negative step the slice always ends at the last point, so `points[-1]` is in the
-set as the touched mask, and point 0 is the first start); the absolute addition in
+`of_samples` in the lookup `points[first]` alone (the points are microseconds of `us`,
+so the zone and the class are gone; point 0 is the first start, which every sample
+before it touches). The slice `points[-1:last]` must keep -1: from the last point it
+holds that point alone, from point 0 all of them (`order_masks_edges` "of_samples, step
+-15 from before midnight, three hourly cycles": {0, 1, 4, 7}, and 4 is lost); the absolute addition in
 `_whole` for pendulum's classes (see the table; the review compared 5008 durations across
 the spring change of Berlin in Python, `absolute.py`, and a naive pendulum value has no
 zone to change; a `datetime.datetime` keeps its wall-clock `add_td`); the highest
 instead of the lowest free order in `_matching` (a maximum matching has one size); and a
-float comparison with the cycles added to the exact one (no float lies between an int and
-its nearest float).
+float comparison with the cycles added to the exact one where the conversion of the
+cycles succeeds (no float lies between an int and its nearest float); cycles beyond the
+floats raise in the conversion, where Python converts nothing (`count_of_day` "cycles
+beyond the floats": `(1, None)` for 2**1100 cycles).
 
 ### appliancescheduling
 
@@ -3254,8 +3258,8 @@ BEST_EFFORT warning).
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
-| `resample_power_to_slot_energy` | the same, `Vec<f64>` | `int(np.ceil(total / slot - 1e-9))` slots and `int(seg_start // slot)` as Python ints of any size (`Int::ceil_f64`, `Int::trunc_f64`), `seg_start // slot` as Python's float floor division, `out[j] +=` with numpy's index compared before any narrowing (a negative index counts from the end, one beyond raises `IndexError("index j is out of bounds for axis 0 with size n")`). `np.zeros` of the slot count raises numpy's errors: 2**63 slots and more "Maximum allowed dimension exceeded", an infinite total `OverflowError("cannot convert float infinity to integer")`. The three `ValueError`s come in the order of the reference. | `appliance/scheduling/resample_power_to_slot_energy` "an interval of 1e20 s", "2**63 slots", "an infinite total", ...; `appliance_times_wide` "profile interval 2**76 s" |
-| `consumption_wh / duration_h`, `duration_h * 3600` | `Int::true_div`, `i128` | The true division of two ints is correctly rounded (not the division of two floats), with Python's `OverflowError` beyond the floats. | `appliance/scheduling/appliance_times` "washer ..."; `appliance_times_wide` "consumption 2**63 Wh", "consumption 10**400 Wh" |
+| `resample_power_to_slot_energy` | the same, `Vec<f64>` | `int(np.ceil(total / slot - 1e-9))` slots and `int(seg_start // slot)` as Python ints of any size (`Int::ceil_f64`, `Int::trunc_f64`), `seg_start // slot` as Python's float floor division, `out[j] +=` with numpy's index compared before any narrowing (a negative index counts from the end, one beyond raises `IndexError("index j is out of bounds for axis 0 with size n")`). `np.zeros` of the slot count raises numpy's errors: 2**63 slots and more "Maximum allowed dimension exceeded", 2**60 slots and more the size times the item size, from 2**56 bytes (2**53 slots), which no machine maps, numpy's `MemoryError("Unable to allocate 64.0 PiB for an array with shape (9007199254740992,) and data type float64")` (`size_to_string` of `eos-numeric`), and an infinite total `OverflowError("cannot convert float infinity to integer")`; between `MEMORY_BOUND` and 2**56 bytes the typed refusal of the port (see "Limits"). The three `ValueError`s come in the order of the reference. | `appliance/scheduling/resample_power_to_slot_energy` "an interval of 1e20 s", "2**63 slots", "2**62 slots", "2**53 slots of 15 minutes", "2**59 slots of 15 minutes", "an infinite total", ...; `appliance_times_wide` "profile interval 2**76 s" |
+| `consumption_wh / duration_h`, `duration_h * 3600` | `Int::true_div`, `i128` | The true division of two ints is correctly rounded (not the division of two floats), with Python's `OverflowError` beyond the floats: the quotient is taken as ints with the sticky bit of the remainder, for a divisor of -2**63 too (`2**1024 / -2**63` is `-2**961`, unit test `division_by_minus_two_to_the_63_divides_the_ints`). | `appliance/scheduling/appliance_times` "washer ..."; `appliance_times_wide` "consumption 2**63 Wh", "consumption 10**400 Wh", "consumption 9223372036854777601 Wh over 3 h" (1/3 above a midpoint: 3.0744573456182595e18 W) |
 | `settings.load_profile_interval_seconds or self.slot_seconds` | `Some(s) if s != 0` | 0 counts as unset. | — (validation refuses 0) |
 | `ApplianceTimes(...)` | `ApplianceTimes::new`, the settings borrowed | `ValueError`s for a slot that is not finite and positive and for more completed than configured cycles, in this order, then the profile, then `np.zeros(total_slots)` ("negative dimensions are not allowed"). | `appliance_times` "slot of 0 h", "slot of NaN h", "too many completed cycles", "no flat duration", "negative slots", "infinite cycle value" |
 | `to_duration(f"{seconds} seconds")` | `to_duration` of the float's `repr` | The regex rules of the masks (no sign, no exponent) apply. The immediate start of slot 0 calls `to_duration(duration_seconds)` of the float, which is seconds. | `appliance_times`, `household` |
@@ -3266,14 +3270,14 @@ BEST_EFFORT warning).
 | `{start.timestamp(): start for start in ...}` (`open_orders`) | a `Vec` of items found by `==` | One entry per time stamp, the last start in the place of the first. | `household` "dishwasher, the same start reported twice ..." |
 | `reported_ends: dict[float, float]` | the items of the dict (`Vec<(f64, f64)>`) | The caller builds them as the dict holds them; `get` is found by `==`. | `household` "dishwasher, one run, its end reported ..." |
 | `math.ceil(exact - 1e-9)`, `math.floor(exact + 1e-9)` (`_slot_offset`, deadline, pinned end) | `Int::ceil_f64`, `Int::floor_f64` | Ints of any size, carried through the comparisons that follow (see the table of operations below). | `appliance_times` "earliest ...", "best effort, missed"; `appliance_times_wide` "horizon end -2**63, ..." |
-| `1 << cycle`, `sum(1 << r.cycle for r in option)` | `Mask` | Masks of any size, as in the masks; a cycle of -1 raises `ValueError("negative shift count")` at its shift. | `appliance_times_wide` "64 cycles", "65 cycles", "200 cycles"; `appliance/scheduling/choose_orders` "strict, cycle -1", "exact, cycle -1" |
+| `1 << cycle`, `sum(1 << r.cycle for r in option)` | `Mask` | Masks of any size, as in the masks; a cycle of -1 raises `ValueError("negative shift count")` at its shift. The bits are added, not joined: twice cycle 63 carries to bit 64. | `appliance_times_wide` "64 cycles", "65 cycles", "200 cycles"; `appliance/scheduling/choose_orders` "strict, cycle -1", "exact, cycle -1", "strict, cycle 63 twice, bit 64 touched" |
 | `dict` by date or cycle, `setdefault` | `Vec`s in the order of the first insertion | `sorted(by_date.items())` sorts by date (the keys are unique, so the lists are never compared); `sorted(cycle_slots.items())` by cycle. | `household`, `household_sweep` |
-| `sorted(runs, key=_start_order)`, `itertools.combinations`, `min(options, key=...)` | stable `sort_by_key`, `combinations` in the order of itertools, the first of equal keys | The key of `min` is a sorted list of ints, compared as lists. | `household` "... strict False", `household_sweep` |
+| `sorted(runs, key=_start_order)`, `itertools.combinations`, `min(options, key=...)` | stable `sort_by_key`, `combinations` in the order of itertools, the first of equal keys | The key of `min` is a sorted list of ints, compared as lists. The combinations come one at a time, so the first `IndexError` of `allows` stops them, as in Python (20 of 40 runs would be C(40, 20) lists). | `household` "... strict False", `household_sweep`; `choose_orders` "exact, 20 of 40 runs, one choice" |
 | `alternative != ordered` | `ApplianceRun: PartialEq` | Dataclass equality, field by field. | `household` |
 | `bisect_left(run.allowed_starts, earliest)` | `partition_point(s < earliest)` | | `household` |
 | `run.allowed_starts[0]`, `[-1]` | `first()`, `last()`, `Result<i64>` | The reference never builds a run without starts. A caller of the public `fitting_order`, `choose_orders` or `estimate_daily_load` that passes one gets `IndexError("tuple index out of range")` where Python evaluates the lookup: when the runs are sorted (all keys first, then a stable sort; a single run is sorted too), not for a run the exact rule skips before it is sorted. | `appliance/scheduling/fitting_order` "a run without starts", ...; `choose_orders` "strict, a run without starts", "exact, a run without starts, not allowed"; `estimate_daily_load` "a planned run without starts" |
 | `plan_appliance(model, ...)` | takes the `ApplianceTimes` by value; `AppliancePlanInput::model` is it | In Python the caller keeps the same object; after the call it is `planned.model`. `allowed_start_slots` leaves `deadline_relaxed` of the last cycle on it, as in Python. | `household` |
-| `estimate[a:b] += values[:c]` | `add_slice` with Python's slices and numpy's broadcasting | Equal lengths add; a source of one value is broadcast; a target of one slot raises `ValueError("non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (s,)")`; other lengths `ValueError("operands could not be broadcast together with shapes (t,) (s,) (t,) ")` (with the trailing space). The plans of `plan_appliance` always have equal lengths; a caller that sets `run_slots` or `run_energy_wh` gets the others. | `household` "tail", "whole"; `estimate_daily_load` "one energy value for three slots", "two energy values for three slots", ... |
+| `estimate[a:b] += values[:c]` | `add_slice` with Python's slices and numpy's broadcasting | Equal lengths add; a source of one value is broadcast; a target of one slot raises `ValueError("non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (s,)")`; other lengths `ValueError("operands could not be broadcast together with shapes (t,) (s,) (t,) ")` (with the trailing space). A slice that ends before its start is empty (`estimate[1:0]`), with equal lengths and with one value. The plans of `plan_appliance` always have equal lengths; a caller that sets `run_slots` or `run_energy_wh` gets the others. | `household` "tail", "whole"; `estimate_daily_load` "one energy value for three slots", "two energy values for three slots", "-1 slots, a reversed slice", "-1 slots, a reversed slice and one value", ... |
 | `ApplianceDoesNotFitError` (a `ValueError`) | `Error::DoesNotFit`, class `ApplianceDoesNotFitError` | | `appliance_times` "does not fit, ...", "strict, missed" |
 
 ### Operations on values of the settings or of a caller (eos-appliance)
@@ -3289,7 +3293,8 @@ follows it.
 
 | Python | Python type | Rust type |
 |---|---|---|
-| `settings.effective_num_cycles`, `range(num_cycles)`, `completed_cycles > num_cycles` | int | `Int`; the loops stop at the cycles with the typed refusal of `CYCLE_BOUND` (below) |
+| `settings.effective_num_cycles`, `range(num_cycles)`, `completed_cycles > num_cycles` | int | `Int`, the counters of the loops and `completed_cycles` (constructor and field, `appliance_times_wide` "2**70 cycles, 2**70 completed") included; where a list is kept for each cycle, the typed refusal of `CYCLE_BOUND` (below) |
+| `run.cycle`, `cycle_index` (`ApplianceRun`, `allowed_start_slots`, `open_start_slots`) | int | `Int` |
 | `1 << cycle`, `mask \|= 1 << cycle`, `sum(1 << r.cycle ...)`, `planned \| ...` | int | `Mask` |
 | `min_cycle_gap_h / slot_duration_h`, `math.ceil(...)` (`gap_slots`) | float, then int | `f64` from `Int::to_f64` (`OverflowError` beyond the floats), `Int::ceil_f64` (`OverflowError` for an infinity) |
 | `run_slots + math.ceil(gap / slot_h)` (`separation_slots`), `pinned_end_slot + ...` (`next_cycle_earliest_slot`) | int | `Int` (2**63 + 4 slots for a gap of 2**61 h at 15 min) |
@@ -3317,17 +3322,34 @@ follows it.
 
 ### Limits (eos-appliance)
 
-- `CYCLE_BOUND` = `MEMORY_BOUND / 64` = 2**29 cycles: `open_orders` keeps a list of the
-  windows of each cycle, `plan_appliance` and the estimate a dict entry of start slots,
-  at least 64 bytes each in the reference. From the cycle 2**29 on the port raises its
-  typed `MemoryError`: whether the reference gets the memory depends on its machine. A
+- `CYCLE_BOUND` = `MEMORY_BOUND / 64` = 2**29 lists: `open_orders` keeps a list of the
+  windows of each cycle, `plan_appliance` a dict entry of start slots, at least 64 bytes
+  each in the reference. The port raises its typed `MemoryError` at the list 2**29:
+  whether the reference gets the memory depends on its machine. The estimate keeps a list
+  only for each day and cycle with a start and counts those lists, not the cycle index:
+  2**29 + 1 cycles of which 2**29 are completed keep one list and give `[1000.0]` in
+  Python (the review). Unit test `the_estimate_bounds_the_lists_it_keeps` checks this at a
+  bound of 4 lists, with 4, 5 and 6 cycles and one due (`[1000.0]` each in Python, as the
+  review measured); the real boundary is not run: 2**20 cycles take 3.75 s in a release
+  build, so 2**29 would take about 32 minutes. The loops that keep nothing for a cycle
+  (`daily_run_has_no_room`, `order_mask`) count with an `Int` and have no bound.
+- Below the bounds, the lists that grow with the orders, the cycles or the slots grow by
+  `try_reserve`: where the machine refuses the memory the port raises its typed
+  `MemoryError` instead of ending the process, where Python raises `MemoryError` with
+  empty text (test `memory_limit`: a child process with 64 MiB above its address space,
+  `safe_choices` of 31 and 32 orders, `open_orders` and `plan_appliance` of 2**29 - 1,
+  2**29 and 2**29 + 1 cycles, each a `MemoryError` in Python under the same room).
+  `plan_appliance` counts the cycles of a day where Python compares two sets of all
+  cycles: the keys are distinct cycles of `range(num_cycles)`, so the sets are equal
+  exactly if every key is expected and the numbers agree. A
   validated configuration has `num_cycles` without an upper bound, so validated settings
   can reach it; it stands for a reference that ends on the memory of its machine
   (`appliance_times_wide` "200 cycles" plans below it). The same holds for an array above
   `MEMORY_BOUND` bytes: a validated `load_profile_interval_seconds` has no upper bound, and
-  a profile of more than 2**32 slots is the typed `MemoryError` of the port, not the
-  `ValueError` class of `eos-numeric`'s refusal (test
-  `a_profile_beyond_the_memory_bound_is_a_memory_error`, 2**33 slots stated as a number).
+  a profile of more than 2**32 slots and less than 2**53 is the typed `MemoryError` of the
+  port, not the `ValueError` class of `eos-numeric`'s refusal (test
+  `a_profile_beyond_the_memory_bound_is_a_memory_error`, 2**33 slots stated as a number);
+  from 2**53 slots (2**56 bytes, which no machine maps) numpy's own `MemoryError`.
 - `pin_run_in_progress` never returns in the reference where a part of a run ends where
   it starts: the loop depends on `segment_start` alone, so the same pass repeats for ever.
   The review's input: 14 slots of 1/7 h (514.2857142857142 s), a run of 2 h and 1000 Wh
@@ -3343,7 +3365,9 @@ follows it.
   horizon or at the segment end (test `pinning_that_never_ends_does_not_return`, no
   recording: Python gives no result). The request layer passes only slots of 900 or
   3600 s (`request/grid.py:104`): their multiples are exact floats, `k` is always `k`,
-  and no part ends where it starts.
+  and no part ends where it starts. A `slot_seconds` of 0, set on the public field after
+  the constructor, raises Python's `ZeroDivisionError("float floor division by zero")`
+  (`appliance_times_wide` "pinning with 0 s slots").
 - Narrowings that remain, each out of reach of a validated configuration and a request:
   `slot_index` of a slot beyond 64 bits (`NotImplementedError`; no input reaches it: the
   loop runs only where `0 <= first_start <= last_start < total_slots`, an `i64`);
@@ -3411,6 +3435,22 @@ none of these cases detected; each now fails a case of its own (`appliance_times
 - Always sorting by the last start instead of the special case of two runs in
   `_fitting_order`: `fitting_order` "an earlier start that cannot be used" (Python gives
   the cycles [1, 0]; by the last start it tries [0, 1] again and gives []).
+
+The second review's fixes were each taken back once, and each change failed its case:
+the cycle index as the bound of the estimate (`the_estimate_bounds_the_lists_it_keeps`),
+an `i64` of `completed_cycles` (`appliance_times_wide` "2**70 cycles, ..."), the reversed
+slice (`estimate_daily_load` "-1 slots, a reversed slice", a panic), the eager
+combinations (`choose_orders` "exact, 20 of 40 runs, one choice", the end of the
+process), an `or` of the bits (`choose_orders` "strict, cycle 63 twice, bit 64
+touched"), negative counts below -2**63 as none (`safe_choices` "one order, -2**63 - 1
+unknown runs", unit test `lists_raise_as_cpython_does`), the conversion before the
+division by -2**63 and a quotient without the sticky bit (unit test
+`division_by_minus_two_to_the_63_divides_the_ints`, `appliance_times_wide` "consumption
+9223372036854777601 Wh over 3 h"), NaN for the floor division by 0 s
+(`appliance_times_wide` "pinning with 0 s slots"), the typed refusal for 2**53 slots
+(`resample_power_to_slot_energy` "2**53 slots of 15 minutes"), and the infallible lists
+(`memory_limit`: the children of `safe_choices`, `open_orders` and `plan_appliance` end
+with `SIGABRT`).
 
 Equivalent for every input (no case can find them), checked again against naive and
 aware origins, standard-library and pendulum values, the zones of the results, windows
