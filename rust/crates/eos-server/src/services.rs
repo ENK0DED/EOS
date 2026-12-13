@@ -117,16 +117,8 @@ impl Services for Run<'_> {
         );
         inputs.wait = &c.wait;
         self.prediction
-            .update_reporting(&mut inputs, force_enable, force_update, |_, enabled| {
-                let (level, message) = if enabled {
-                    (Level::Error, "Selected prediction provider failed")
-                } else {
-                    (
-                        Level::Warning,
-                        "Forced update of disabled prediction provider failed",
-                    )
-                };
-                c.log.log(LogRecord::loguru(level, message));
+            .update_reporting(&mut inputs, force_enable, force_update, |id, enabled| {
+                c.log.provider_failure(id, enabled);
             })
             .map_err(|error| Error::of(&error))
     }
@@ -172,8 +164,13 @@ impl Services for Run<'_> {
             ),
             _ => return Ok(()),
         };
-        for message in c.adapter.diagnostics() {
-            c.log.log(LogRecord::loguru(Level::Warning, message));
+        for index in 0..c.adapter.diagnostics().len() {
+            let (level, summary) = if c.adapter.diagnostic_is_error(index) {
+                (Level::Error, "Home Assistant entity update failed")
+            } else {
+                (Level::Warning, "Legacy Home Assistant measurement key")
+            };
+            c.log.log(LogRecord::loguru(level, summary));
         }
         result.map_err(|error| Error::of(&error))
     }

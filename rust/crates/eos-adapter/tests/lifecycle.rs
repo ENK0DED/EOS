@@ -989,5 +989,6 @@ fn acquisition_reads_live_settings_between_providers() {
         "65535"
     );
     assert_eq!(adapter.diagnostics().len(), 1);
+    assert!(adapter.diagnostic_is_error(0));
     assert!(measurement.measurement_channel("sensor.load").is_ok());
 }

@@ -279,6 +279,16 @@ impl LogSink for Logger {
         self.emit(record::level_name(record.level), source, &message);
     }
 
+    fn provider_failure(&self, id: &'static str, enabled: bool) {
+        // The integration recognizes this phrase. Never include the request or error text.
+        let level = if enabled { "ERROR" } else { "WARNING" };
+        self.emit(
+            level,
+            "prediction",
+            &format!("Provider {id} fails on update"),
+        );
+    }
+
     fn exception(&self, class: &str, _message: &str) {
         self.emit("ERROR", "loguru", record::exception_summary(class));
     }

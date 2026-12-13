@@ -81,7 +81,10 @@ fn refresh_and_read_share_the_public_registry() {
     let entries = log.take();
     assert_eq!(entries.len(), 1);
     assert_eq!(entries[0].level, Level::Error);
-    assert_eq!(entries[0].message, "Selected prediction provider failed");
+    assert_eq!(
+        entries[0].message,
+        "Provider ElecPriceFixed fails on update"
+    );
     config
         .set_nested_value("elecprice/provider", &Value::None)
         .unwrap();
@@ -101,8 +104,9 @@ fn refresh_and_read_share_the_public_registry() {
         .unwrap();
     let entries = log.take();
     assert!(!entries.is_empty());
-    assert!(entries.iter().all(|e| e.level == Level::Warning
-        && e.message == "Forced update of disabled prediction provider failed"));
+    assert!(entries.iter().all(
+        |e| e.level == Level::Warning && e.message == "Provider ElecPriceFixed fails on update"
+    ));
 }
 
 #[test]

@@ -44,6 +44,8 @@ pub(crate) fn http_summary(record: &LogRecord) -> (&'static str, Cow<'static, st
         exception_summary(class)
     } else {
         [
+            "Home Assistant entity update failed",
+            "Legacy Home Assistant measurement key",
             "Selected prediction provider failed",
             "Forced update of disabled prediction provider failed",
             "Optimization notification failed.",

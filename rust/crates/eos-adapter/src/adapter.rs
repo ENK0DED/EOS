@@ -165,6 +165,11 @@ impl Adapter {
         &self.state.diagnostics
     }
 
+    /// Classify each retained diagnostic without inspecting private entity text.
+    pub fn diagnostic_is_error(&self, index: usize) -> bool {
+        self.state.failures.binary_search(&index).is_ok()
+    }
+
     /// `AdapterContainer.update_data` called by the worker at each adapter stage.
     pub fn update_data(
         &mut self,
@@ -200,6 +205,7 @@ impl Adapter {
         force_enable: bool,
     ) -> Result<()> {
         self.state.diagnostics.clear();
+        self.state.failures.clear();
         let [ha, node] = &mut self.providers;
         if force_enable || ha.enabled(config) {
             let client = HomeAssistant::new(transport, self.token.as_deref());
@@ -225,6 +231,7 @@ impl Adapter {
         force_enable: bool,
     ) -> Result<()> {
         self.state.diagnostics.clear();
+        self.state.failures.clear();
         let resources = get_resources(plan)
             .map_err(Error::from_core)?
             .into_iter()

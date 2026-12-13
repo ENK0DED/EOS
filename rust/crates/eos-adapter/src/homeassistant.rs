@@ -236,6 +236,7 @@ fn settings(config: &ConfigEos) -> Result<&Value> {
 pub(crate) struct State {
     legacy_warning: bool,
     pub diagnostics: Vec<String>,
+    pub failures: Vec<usize>,
 }
 
 fn mapping(settings: &Value, key: &str) -> Vec<(String, String)> {
@@ -349,7 +350,11 @@ impl State {
 
     fn record(&mut self, outcome: Result<()>) {
         if let Err(error) = outcome {
+            let index = self.diagnostics.len();
             self.note(error.to_string());
+            if self.diagnostics.len() > index {
+                self.failures.push(index);
+            }
         }
     }
 

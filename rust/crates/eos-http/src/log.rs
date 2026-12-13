@@ -130,6 +130,19 @@ pub trait LogSink: Send + Sync {
     /// Write one line.
     fn log(&self, record: LogRecord);
 
+    /// Report a failure using only the static identifier from the provider registry.
+    fn provider_failure(&self, id: &'static str, enabled: bool) {
+        let level = if enabled {
+            Level::Error
+        } else {
+            Level::Warning
+        };
+        self.log(LogRecord::loguru(
+            level,
+            &format!("Provider {id} fails on update"),
+        ));
+    }
+
     /// Log an exception whose message and exception text are identical.
     /// A sink that writes immediately can borrow even a large validation log.
     fn exception(&self, class: &str, message: &str) {

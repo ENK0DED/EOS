@@ -153,9 +153,7 @@ impl Application {
             p,
             |lat, lon| Ok(eos_solar::sky(lat, lon)?.turbidity),
             move |transport, base, token_override, id| {
-                HomeAssistant::new(transport, token.as_deref())
-                    .pv_entity(base, token_override, id)
-                    .map_err(|e| DataError::runtime(e.to_string()))
+                HomeAssistant::new(transport, token.as_deref()).pv_entity(base, token_override, id)
             },
         )
         .map_err(io_error)?;
@@ -301,7 +299,7 @@ impl Application {
             prediction,
             connections: &mut self.connections,
         };
-        eos_emsrest::handle(
+        let result = eos_emsrest::handle(
             row,
             request,
             &mut eos_emsrest::State {
@@ -312,7 +310,17 @@ impl Application {
                 legacy: &mut self.legacy,
                 resources: &mut self.resources,
             },
-        )
+        );
+        if result.is_err()
+            && row.0 == "POST"
+            && matches!(
+                path,
+                "/v1/energy-management/run" | "/v1/optimize" | "/optimize"
+            )
+        {
+            self.log.ems_error(ems.stage().as_str());
+        }
+        result
     }
 
     pub(crate) fn scheduled_run(&mut self) -> eos_ems::Result<()> {
@@ -329,6 +337,7 @@ impl Application {
                 &RunOptions::default(),
             )
             .map(drop)
+            .inspect_err(|_| self.log.ems_error(self.ems.stage().as_str()))
     }
 
     pub(crate) fn finish(&mut self, generation: u64) -> io::Result<()> {
@@ -401,7 +410,7 @@ impl eos_predictionrest::Runtime for Forecast<'_> {
         self.ems
             .run_mut(c, m, &mut run, &options)
             .map(drop)
-            .map_err(|_| DataError::runtime("Prediction update failed"))
+            .map_err(|error| DataError::runtime(error.to_string()))
     }
     fn refresh_measurement(&mut self, c: &ConfigEos, m: &mut Measurement) -> eos_data::Result<()> {
         eos_measurementrest::refresh(
