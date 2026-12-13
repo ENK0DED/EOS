@@ -5153,9 +5153,14 @@ that was made to the port, and the first call that then failed.
   set or dict." (or `exclude`). `model_dump_json` wraps each in "Error serializing to
   JSON: ". Case `pydantic/features/dump`, calls 171 to 242 (as_dict taking a frozenset
   fails call 187, the error of a dict merge swallowed fails 171). A list or tuple filters
-  its items by index after `map_negative_indices`, which resolves the int keys of a dict
+  its items by index after `map_negative_indices`, which resolves the keys of a dict
   or set rule only: -1 in a frozenset, list or tuple rule names no item (calls 243 to 246;
-  resolving a frozenset fails 243).
+  resolving a frozenset fails 243). It calls `key.__mod__(len)` on every key and keeps the
+  key where that raises: an int, a bool or an int enum member becomes an int, a float a
+  float of Python's modulo (`-1.0` names the last item, `-1.5` of two items is `0.5` and
+  names none, NaN and infinities stay NaN), a str or bytes with a printf conversion is
+  formatted with `len` in Python and kept here (a str names no index either way). Calls
+  256 to 263 (int enum members kept fail 259, `fmod` without Python's sign 256).
 - **Unknown types** in the dumps raise `PydanticSerializationError` "Unable to serialize
   unknown type: <class '...'>"; `ValidationError.json()` writes their `str`. Case
   `none_any_optional/validate`.

@@ -10672,6 +10672,354 @@
    }
   },
   {
+   "label": "AnyField pairs {'include': {'x': {-1.0}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "set",
+       {"$f64": "bff0000000000000", "repr": "-1.0"}
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {-1.0: True, -0.0: True}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        {"$f64": "bff0000000000000", "repr": "-1.0"},
+        true
+       ],
+       [
+        {"$f64": "8000000000000000", "repr": "-0.0"},
+        true
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {1.0, -1.5}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "set",
+       {"$f64": "3ff0000000000000", "repr": "1.0"},
+       {"$f64": "bff8000000000000", "repr": "-1.5"}
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {<Priority.HIGH: 2>}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "set",
+       ["enum", "Priority", "HIGH"]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'exclude': {'x': {<Rank.HIGH: 2>: True}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "exclude": {
+      "x": [
+       "dict",
+       [
+        ["enum", "Rank", "HIGH"],
+        true
+       ]
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {'%d', 1}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": ["set", "%d", 1]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {0, nan}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "set",
+       0,
+       {"$f64": "7ff8000000000000", "repr": "nan"}
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 1,
+        "n": 2
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":1,\"n\":2}]}"
+    }
+   }
+  },
+  {
+   "label": "AnyField pairs {'include': {'x': {1, inf}}} by __mod__",
+   "args": {
+    "model": "AnyField",
+    "data": {
+     "x": [
+      "list",
+      {
+       "m": 1,
+       "n": 2
+      },
+      {
+       "m": 3,
+       "n": 4
+      }
+     ]
+    },
+    "options": {
+     "include": {
+      "x": [
+       "set",
+       1,
+       {"$f64": "7ff0000000000000", "repr": "inf"}
+      ]
+     }
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "x": [
+       "list",
+       {
+        "m": 3,
+        "n": 4
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"x\":[{\"m\":3,\"n\":4}]}"
+    }
+   }
+  },
+  {
    "label": "FactoryRaises {}",
    "args": {
     "model": "FactoryRaises",

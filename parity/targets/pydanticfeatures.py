@@ -4808,6 +4808,14 @@ def record() -> list[Case]:
                  {"include": {"x": [-1, 1]}}, {"exclude": {"x": (-1,)}}):  # fmt: skip
         option = {key: encode(value) for key, value in rule.items()}
         dumps.call(f"AnyField pairs {rule!r} unresolved", "AnyField", encode(pairs), option)
+    # `__mod__(len)` of every key: a float stays a float, an int enum member becomes an int,
+    # a str is formatted where it has a conversion and kept where `%` raises.
+    for rule in ({"include": {"x": {-1.0}}}, {"exclude": {"x": {-1.0: True, -0.0: True}}},
+                 {"include": {"x": {-1.5, 1.0}}}, {"include": {"x": {Priority.HIGH}}},
+                 {"exclude": {"x": {Rank.HIGH: True}}}, {"include": {"x": {"%d", 1}}},
+                 {"include": {"x": {math.nan, 0}}}, {"include": {"x": {math.inf, 1}}}):  # fmt: skip
+        option = {key: encode(value) for key, value in rule.items()}
+        dumps.call(f"AnyField pairs {rule!r} by __mod__", "AnyField", encode(pairs), option)
     for option in ({}, {"exclude_defaults": True}, {"exclude_defaults": True, "mode": "json"},
                    {"exclude_defaults": True, "exclude": encode({"x"})}):  # fmt: skip
         dumps.call(f"FactoryRaises {option!r}", "FactoryRaises", {"x": 1}, option)

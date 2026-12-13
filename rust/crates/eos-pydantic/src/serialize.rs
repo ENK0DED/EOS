@@ -649,20 +649,41 @@ fn merge_dicts(mut item: Dict, all: &Value) -> Result<Dict, PyErrorValue> {
     Ok(item)
 }
 
-/// `map_negative_indices` for a sequence of `len` items: each int key of a dict or set
-/// rule becomes `key % len` (Python's modulo: -1 is the last item, `len + 1` the second);
-/// other keys stay, as an int key does where `len` is 0 (`__mod__` raises and the key is
-/// kept).
+/// `map_negative_indices` for a sequence of `len` items: each key of a dict or set rule
+/// becomes `key.__mod__(len)`, the key itself where that raises. An int, a bool and a
+/// member of an int enum become the int `key % len` (Python's modulo: -1 is the last item,
+/// `len + 1` the second), a float the float `key % len` (`-1.0` is `len - 1.0`, which names
+/// that index); where `len` is 0 the modulo raises and the key stays. Other keys have no
+/// `__mod__` and stay, except a str or bytes key with a printf conversion, which Python
+/// formats with `len` (`"%d"` becomes `"3"`); the port keeps it, and a str names no index
+/// either way.
 fn resolve_indices(rule: Option<&Value>, len: usize) -> Option<Value> {
     let index = |key: &Value| -> Value {
-        let int = match key {
-            Value::Int(int) => int.to_big(),
-            Value::Bool(b) => BigInt::from(u8::from(*b)),
-            _ => return key.clone(),
-        };
         if len == 0 {
             return key.clone();
         }
+        let number = match key {
+            Value::Enum(member) if member.class.kind.is_int() => member.value(),
+            other => other,
+        };
+        let int = match number {
+            Value::Int(int) => int.to_big(),
+            Value::Bool(b) => BigInt::from(u8::from(*b)),
+            Value::Float(float) => {
+                #[allow(clippy::cast_precision_loss, reason = "float(len) of float.__mod__")]
+                let divisor = len as f64;
+                // `float_rem`: `fmod`, moved to the sign of the divisor; a zero is +0.0.
+                let rest = float % divisor;
+                return Value::Float(if rest == 0.0 {
+                    0.0
+                } else if rest < 0.0 {
+                    rest + divisor
+                } else {
+                    rest
+                });
+            }
+            _ => return key.clone(),
+        };
         let len = BigInt::from(len);
         Value::Int(Int::from_big(((int % &len) + &len) % &len))
     };
