@@ -134,7 +134,8 @@ pub fn exact_rule_applies(num_orders: &Int) -> Result<bool, PyError> {
 /// index-sized integer")` from 63 orders on, `MemoryError` with empty text from 53 orders
 /// on (a list of 2**56 bytes or more, which no x86-64 machine maps), and the typed
 /// `MemoryError` of the port for 33 to 52 orders (above [`MEMORY_BOUND`] bytes, which the
-/// reference gets or not depending on the memory of its machine).
+/// reference gets or not depending on the memory of its machine); then `OverflowError("cannot
+/// fit 'int' into an index-sized integer")` for fewer than `-2**63` unknown runs.
 pub fn safe_choices(
     num_orders: i64,
     known: &[BTreeSet<Mask>],
@@ -143,15 +144,12 @@ pub fn safe_choices(
 ) -> Result<Vec<bool>, PyError> {
     // `size = 1 << num_orders`, then `[0] * size`.
     let size = crate::pynum::list_of_shift(&Int::from(num_orders))?;
-    // `min(unknown, num_orders)` runs, none for a count below 1.
-    let unknown = unknown
-        .clone()
-        .min(Int::from(num_orders))
-        .to_i64()
-        .unwrap_or(0)
-        .max(0);
     #[allow(clippy::cast_possible_truncation)]
     let mut spare = vec![0_i64; size as usize];
+    // `[...] * min(unknown, num_orders)` in the first pass (`size` is at least 1, and
+    // nothing before it in the pass raises): none for a count below 1, `OverflowError`
+    // below `-2**63`.
+    let unknown = crate::pynum::list_of(&unknown.clone().min(Int::from(num_orders)))?;
     for orders in 0..size {
         let mut options: Vec<u64> = known
             .iter()

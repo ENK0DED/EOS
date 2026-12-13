@@ -456,7 +456,7 @@ fn allocation(bytes: u128, what: impl FnOnce() -> String) -> Result<(), PyError>
 }
 
 /// Checks `[x] * n` of a list of one item: the `OverflowError` of a count beyond
-/// `Py_ssize_t`, CPython's `MemoryError` with empty text for more than `PY_SSIZE_T_MAX`
+/// `Py_ssize_t` at either end (below `-2**63` too), CPython's `MemoryError` with empty text for more than `PY_SSIZE_T_MAX`
 /// bytes, and the check `allocation` of the 8 bytes of a reference per item. Returns the count,
 /// 0 for a count below 1.
 ///
@@ -465,9 +465,6 @@ fn allocation(bytes: u128, what: impl FnOnce() -> String) -> Result<(), PyError>
 /// As described.
 pub fn list_of(n: &Int) -> Result<u64, PyError> {
     if n.to_i64().is_none() {
-        if n.is_negative() {
-            return Ok(0);
-        }
         return Err(PyError::overflow(
             "cannot fit 'int' into an index-sized integer",
         ));
@@ -847,6 +844,14 @@ mod tests {
     fn lists_raise_as_cpython_does() {
         assert_eq!(list_of(&Int::from(4_i64)), Ok(4));
         assert_eq!(list_of(&Int::from(-4_i64)), Ok(0));
+        // `[0] * -2**63` is `[]`; `[0] * (-2**63 - 1)` raises (measured).
+        assert_eq!(list_of(&Int::from(i64::MIN)), Ok(0));
+        assert_eq!(
+            list_of(&Int::zero().sub(&big("9223372036854775809"))),
+            Err(PyError::overflow(
+                "cannot fit 'int' into an index-sized integer"
+            ))
+        );
         assert!(
             matches!(list_of(&Int::from(1_i64 << 33)), Err(e) if e.kind == Kind::MemoryError && !e.message.is_empty())
         );

@@ -143,7 +143,8 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
         safe_choices,
         "safe_choices of households: no history, one reported run with the masks of its "
         "whole run, start and parts, unknown runs whose masks are any start of the day, "
-        "more unknown runs than orders, masks beyond the orders, and every error.",
+        "more unknown runs than orders, masks beyond the orders, counts of unknown runs below "
+        "Py_ssize_t, and every error.",
     )
     safe.call("no orders", 0, [], 0, [0])
     safe.call("one order, no run", 1, [], 0, [0])
@@ -173,6 +174,15 @@ def _rule_cases(rng: np.random.Generator) -> list[Case]:
         [py_int(2**70), 2],
     )
     safe.call("two orders, unknown beyond 64 bits", 2, [], py_int(2**64), [1, 2])
+    # `[x] * unknown` takes a count of Py_ssize_t: below -2**63 it raises OverflowError.
+    for label, unknown in (
+        ("-2**63", -(2**63)),
+        ("-2**63 - 1", -(2**63) - 1),
+        ("-2**200", -(2**200)),
+    ):
+        safe.call(f"one order, {label} unknown runs", 1, [], py_int(unknown), [0])
+    # The list of 2**53 items fails first.
+    safe.call("53 orders, -2**63 - 1 unknown runs", 53, [], py_int(-(2**63) - 1), [0])
     for index in range(60):
         num_orders = int(rng.integers(1, 7))
         size = 1 << num_orders

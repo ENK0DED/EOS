@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "appliance/history/safe_choices",
  "function": "parity.targets.appliancehistory:safe_choices",
- "description": "safe_choices of households: no history, one reported run with the masks of its whole run, start and parts, unknown runs whose masks are any start of the day, more unknown runs than orders, masks beyond the orders, and every error.",
+ "description": "safe_choices of households: no history, one reported run with the masks of its whole run, start and parts, unknown runs whose masks are any start of the day, more unknown runs than orders, masks beyond the orders, counts of unknown runs below Py_ssize_t, and every error.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -345,6 +345,64 @@
     "possible": [1, 2]
    },
    "result": [true, false, false, false]
+  },
+  {
+   "label": "one order, -2**63 unknown runs",
+   "args": {
+    "num_orders": 1,
+    "known": [],
+    "unknown": -9223372036854775808,
+    "possible": [0]
+   },
+   "result": [true, true]
+  },
+  {
+   "label": "one order, -2**63 - 1 unknown runs",
+   "args": {
+    "num_orders": 1,
+    "known": [],
+    "unknown": {
+     "kind": "bigint",
+     "text": "-9223372036854775809"
+    },
+    "possible": [0]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "one order, -2**200 unknown runs",
+   "args": {
+    "num_orders": 1,
+    "known": [],
+    "unknown": {
+     "kind": "bigint",
+     "text": "-1606938044258990275541962092341162602522202993782792835301376"
+    },
+    "possible": [0]
+   },
+   "raises": {
+    "type": "OverflowError",
+    "message": "cannot fit 'int' into an index-sized integer"
+   }
+  },
+  {
+   "label": "53 orders, -2**63 - 1 unknown runs",
+   "args": {
+    "num_orders": 53,
+    "known": [],
+    "unknown": {
+     "kind": "bigint",
+     "text": "-9223372036854775809"
+    },
+    "possible": [0]
+   },
+   "raises": {
+    "type": "MemoryError",
+    "message": ""
+   }
   },
   {
    "label": "random 0",
