@@ -731,30 +731,32 @@ pub(crate) struct Collected<'t> {
 /// The type and metadata of a field as `FieldInfo.from_annotated_attribute` collects
 /// them (`FieldInfo._construct`): the annotation without the `Annotated` around it
 /// (nested ones flattened, as `typing` does), the metadata of the assigned `Field(...)`
-/// before those of the `Annotated`, a `Field(...)` inside the `Annotated` merged into the
-/// field (its metadata at its place, its discriminator the field's unless the assigned
-/// `Field(...)` gives one).
+/// (in pydantic's order of the keywords) before those of the `Annotated`, the metadata of
+/// a `Field(...)` inside that `Annotated` at its place.
+///
+/// The other attributes of such a `Field(...)` (default, alias, title, description,
+/// examples, `json_schema_extra`, discriminator) are merged into the field, as
+/// `ModelField::field` holds them (`eos-pydantic` merges them when the class is built);
+/// a field given unmerged takes the discriminator of the last such `Field(...)` that
+/// gives one, unless it gives one itself.
 pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
     let mut outer = Vec::new();
     let source = split_annotated(annotation, &mut outer);
-    // WAITING: `all_metadata` gives the metadata of one `Field` in the order of the
-    // builder calls; pydantic orders it by the keywords `Field` passes on
-    // (`FieldInfo._collect_metadata`).
-    let mut metadata = field.all_metadata();
+    let mut metadata: Vec<Meta> = field
+        .all_metadata()
+        .iter()
+        .flat_map(expand_grouped)
+        .collect();
     let mut discriminator = None;
     for item in outer {
         match item {
-            // WAITING: `Meta::field_info` keeps only the metadata and the discriminator of
-            // the `Field(...)`, so its default, alias and description are not merged.
-            Meta::FieldInfo(items) => {
-                for inner in items.iter().flat_map(Meta::expanded) {
-                    match inner {
-                        Meta::Discriminator(key) => discriminator = Some(key),
-                        other => metadata.push(other),
-                    }
+            Meta::FieldInfo(info) => {
+                metadata.extend(info.field().all_metadata().iter().flat_map(expand_grouped));
+                if info.field().discriminator.is_some() {
+                    discriminator.clone_from(&info.field().discriminator);
                 }
             }
-            other => metadata.extend(other.expanded()),
+            other => metadata.extend(expand_grouped(&other)),
         }
     }
     Collected {
@@ -764,15 +766,25 @@ pub(crate) fn field_metadata<'t>(annotation: &'t Type, field: &Field) -> Collect
     }
 }
 
+/// `expand_grouped_metadata`: the items of `StringConstraints` at its place; a
+/// `Field(...)` (`Meta::FieldInfo`) stays one item, applied whole (see
+/// `Session::apply_annotation`).
+fn expand_grouped(meta: &Meta) -> Vec<Meta> {
+    match meta {
+        Meta::StringConstraints(constraints) => constraints.items(),
+        other => vec![other.clone()],
+    }
+}
+
 /// The type and metadata of `Annotated[annotation, *field.metadata, Field(...)]` in the
 /// written order, as `typing` flattens it and `expand_grouped_metadata` expands it: the
-/// metadata of the annotation (a `Field(...)` inside it as its items and its
-/// discriminator at its place), then those of the field.
+/// metadata of the annotation (a `Field(...)` inside it whole, at its place), then those
+/// of the field.
 fn written_metadata<'t>(annotation: &'t Type, field: &Field) -> Collected<'t> {
     let mut outer = Vec::new();
     let source = split_annotated(annotation, &mut outer);
-    let mut metadata: Vec<Meta> = outer.iter().flat_map(Meta::expanded).collect();
-    metadata.extend(field.all_metadata());
+    let mut metadata: Vec<Meta> = outer.iter().flat_map(expand_grouped).collect();
+    metadata.extend(field.all_metadata().iter().flat_map(expand_grouped));
     Collected {
         source,
         metadata,
@@ -994,13 +1006,16 @@ impl<'r> Session<'r> {
                 lengths: Lengths::default(),
             })),
             Type::Model(class) => self.nested_model(class),
+            // `_annotated_schema`: the annotations, then the default of each `Field(...)`
+            // among them in order, the last outermost.
             Type::Annotated(..) => {
                 let mut written = Vec::new();
                 let source = split_annotated(annotation, &mut written);
-                let metadata: Vec<Meta> = written.iter().flat_map(Meta::expanded).collect();
+                let metadata: Vec<Meta> = written.iter().flat_map(expand_grouped).collect();
                 let annotations: Vec<Annotation<'_>> =
                     metadata.iter().map(Annotation::Meta).collect();
-                self.apply_annotations(source, &annotations, None)
+                let schema = self.apply_annotations(source, &annotations, None)?;
+                Ok(wrap_field_info_defaults(schema, &metadata))
             }
             // A bare `list`, `dict`, `set`, `frozenset` or `tuple` is the schema of its form
             // with `Any` (`_get_first_arg_or_any`).
@@ -1144,53 +1159,79 @@ impl<'r> Session<'r> {
         }
         schema = self.make_definition_ref(schema)?;
         for annotation in annotations {
-            schema = match annotation {
-                Annotation::Meta(Meta::Before(..)) => Node::new(Kind::FunctionBefore {
-                    schema: Box::new(schema),
-                    input: None,
-                }),
-                Annotation::Meta(Meta::After(..)) => Node::after(schema),
-                Annotation::Meta(Meta::Wrap(..)) => Node::new(Kind::FunctionWrap {
-                    schema: Box::new(schema),
-                    input: None,
-                }),
-                Annotation::Meta(Meta::Plain(func, name)) => {
-                    let function = format!(
-                        "{{'type': 'no-info', 'function': <function {name} at {:p}>}}",
-                        Arc::as_ptr(func).cast::<()>()
-                    );
-                    self.plain_validator(source, schema, function)?
-                }
-                Annotation::Validator(func, function) => match func {
-                    FieldValidatorFn::Before(_) => Node::new(Kind::FunctionBefore {
-                        schema: Box::new(schema),
-                        input: None,
-                    }),
-                    FieldValidatorFn::After(_) => Node::after(schema),
-                    FieldValidatorFn::Wrap(_) => Node::new(Kind::FunctionWrap {
-                        schema: Box::new(schema),
-                        input: None,
-                    }),
-                    FieldValidatorFn::Plain(_) => {
-                        self.plain_validator(source, schema, function.clone())?
-                    }
-                },
-                Annotation::Meta(Meta::Discriminator(key)) => {
-                    self.apply_discriminator(schema, key)?
-                }
-                Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
-                Annotation::FieldInfo(field, discriminator) => {
-                    if let Some(discriminator) = discriminator {
-                        schema = self.apply_discriminator(schema, discriminator)?;
-                    }
-                    let (updates, extra) = field_json_info(field)?;
-                    schema.metadata.update(updates, extra);
-                    schema
-                }
-            };
+            schema = self.apply_annotation(source, schema, annotation)?;
             schema = self.make_definition_ref(schema)?;
         }
         Ok(schema)
+    }
+
+    /// One annotation of `_apply_annotations` around the schema.
+    fn apply_annotation(
+        &mut self,
+        source: &Type,
+        mut schema: Node,
+        annotation: &Annotation<'_>,
+    ) -> Result<Node, SchemaError> {
+        Ok(match annotation {
+            Annotation::Meta(Meta::Before(..)) => Node::new(Kind::FunctionBefore {
+                schema: Box::new(schema),
+                input: None,
+            }),
+            Annotation::Meta(Meta::After(..)) => Node::after(schema),
+            Annotation::Meta(Meta::Wrap(..)) => Node::new(Kind::FunctionWrap {
+                schema: Box::new(schema),
+                input: None,
+            }),
+            Annotation::Meta(Meta::Plain(func, name)) => {
+                let function = format!(
+                    "{{'type': 'no-info', 'function': <function {name} at {:p}>}}",
+                    Arc::as_ptr(func).cast::<()>()
+                );
+                self.plain_validator(source, schema, function)?
+            }
+            Annotation::Validator(func, function) => match func {
+                FieldValidatorFn::Before(_) => Node::new(Kind::FunctionBefore {
+                    schema: Box::new(schema),
+                    input: None,
+                }),
+                FieldValidatorFn::After(_) => Node::after(schema),
+                FieldValidatorFn::Wrap(_) => Node::new(Kind::FunctionWrap {
+                    schema: Box::new(schema),
+                    input: None,
+                }),
+                FieldValidatorFn::Plain(_) => {
+                    self.plain_validator(source, schema, function.clone())?
+                }
+            },
+            Annotation::Meta(Meta::Discriminator(key)) => self.apply_discriminator(schema, key)?,
+            // `_apply_single_annotation` and `_apply_single_annotation_json_schema` of a
+            // `Field(...)` inside `Annotated` (below the top level of a field, or in a type
+            // adapter): its metadata in pydantic's order of the keywords, its
+            // discriminator, then its title, description, deprecated, examples and
+            // `json_schema_extra` as updates of the schema they made. (Its default is
+            // applied after all annotations, see `wrap_field_info_defaults`.)
+            Annotation::Meta(Meta::FieldInfo(info)) => {
+                let _level = depth::descend(1)?;
+                let field = info.field();
+                for item in field.all_metadata().iter().flat_map(expand_grouped) {
+                    schema = self.apply_annotation(source, schema, &Annotation::Meta(&item))?;
+                }
+                self.apply_annotation(
+                    source,
+                    schema,
+                    &Annotation::FieldInfo(field, field.discriminator.as_deref()),
+                )?
+            }
+            Annotation::Meta(meta) => apply_single_annotation(schema, meta)?,
+            Annotation::FieldInfo(field, discriminator) => {
+                if let Some(discriminator) = discriminator {
+                    schema = self.apply_discriminator(schema, discriminator)?;
+                }
+                let (updates, extra) = field_json_info(field)?;
+                schema.metadata.update(updates, extra);
+                schema
+            }
+        })
     }
 
     /// `PlainValidator.__get_pydantic_core_schema__`: a plain validator with the input
@@ -1734,6 +1775,7 @@ impl<'r> Session<'r> {
                     collected.discriminator.as_deref(),
                 ));
                 let schema = self.apply_annotations(collected.source, &annotations, None)?;
+                let schema = wrap_field_info_defaults(schema, &collected.metadata);
                 Ok(wrap_default(schema, &field.default))
             }
         }
@@ -1996,35 +2038,23 @@ fn type_eq(a: &Type, b: &Type) -> Result<bool, SchemaError> {
 /// `a == b` of two items of `Annotated` metadata in Python.
 ///
 /// A validator (`AfterValidator(f)`, ...) is a dataclass that compares its function by
-/// identity: the same `Arc` is the same function, a function of another name is another;
-/// two `Arc`s of one name may or may not be the same Python function. A constraint is an
-/// `annotated_types` object or `Strict`, a dataclass that compares its values
-/// (`Ge(1) == Ge(1.0)`), as is `StringConstraints`. A `Field(...)` inside `Annotated`
-/// (`Meta::FieldInfo`) compares by identity: two of different items are different
-/// objects, two of the same items may be one object or two. General metadata
-/// (`Meta::General`) and a discriminator stand for the metadata of a `Field(...)`, which
-/// compare by identity, or for a `Discriminator` (a dataclass).
+/// identity: an `Arc` stands for one Python function object, as in `eos-pydantic`'s
+/// `same_annotation`, so the same `Arc` is the same function and two `Arc`s are two
+/// functions, also of one name. A constraint is an `annotated_types` object or `Strict`, a
+/// dataclass that compares its values (`Ge(1) == Ge(1.0)`), as are `StringConstraints` and
+/// `Discriminator`. A `Field(...)` inside `Annotated` (`Meta::FieldInfo`) compares by
+/// identity (`FieldInfo` has no `__eq__`): the same object is equal, two equal calls of
+/// `Field(ge=1)` are not.
 ///
 /// # Errors
 ///
-/// [`SchemaError::Unsupported`] where the equality depends on what the item stands for.
+/// [`SchemaError::Unsupported`] for two general metadata items (`Meta::General`) of equal
+/// values: they stand for pydantic's `_PydanticGeneralMetadata`, which compares by identity
+/// and which no declaration in Python writes on its own (it is part of a `Field(...)`,
+/// `Meta::FieldInfo`), so whether the two are one object is not stated. Also the error of
+/// comparing two values of constraints.
 fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
-    let undecided = || {
-        Err(SchemaError::Unsupported(format!(
-            "a union of two Annotated members that may be equal in Python: {} and {}",
-            a.text(),
-            b.text()
-        )))
-    };
-    let same_function = |x: *const (), y: *const (), name_x: &str, name_y: &str| {
-        if std::ptr::addr_eq(x, y) {
-            Ok(true)
-        } else if name_x == name_y {
-            undecided()
-        } else {
-            Ok(false)
-        }
-    };
+    let same_function = |x: *const (), y: *const ()| std::ptr::addr_eq(x, y);
     let number = |x: &Value, y: &Value| {
         eos_pydantic::value::try_py_eq(x, y).map_err(|error| {
             SchemaError::Unsupported(format!(
@@ -2034,20 +2064,16 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
         })
     };
     match (a, b) {
-        (Meta::Before(x, n), Meta::Before(y, m))
-        | (Meta::After(x, n), Meta::After(y, m))
-        | (Meta::Plain(x, n), Meta::Plain(y, m)) => same_function(
+        (Meta::Before(x, _), Meta::Before(y, _))
+        | (Meta::After(x, _), Meta::After(y, _))
+        | (Meta::Plain(x, _), Meta::Plain(y, _)) => Ok(same_function(
             Arc::as_ptr(x).cast::<()>(),
             Arc::as_ptr(y).cast::<()>(),
-            n,
-            m,
-        ),
-        (Meta::Wrap(x, n), Meta::Wrap(y, m)) => same_function(
+        )),
+        (Meta::Wrap(x, _), Meta::Wrap(y, _)) => Ok(same_function(
             Arc::as_ptr(x).cast::<()>(),
             Arc::as_ptr(y).cast::<()>(),
-            n,
-            m,
-        ),
+        )),
         (Meta::Strict(x), Meta::Strict(y)) => Ok(x == y),
         (Meta::MinLen(x), Meta::MinLen(y)) | (Meta::MaxLen(x), Meta::MaxLen(y)) => Ok(x == y),
         (Meta::Gt(x), Meta::Gt(y))
@@ -2056,6 +2082,8 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
         | (Meta::Le(x), Meta::Le(y))
         | (Meta::MultipleOf(x), Meta::MultipleOf(y)) => number(x, y),
         (Meta::StringConstraints(x), Meta::StringConstraints(y)) => Ok(x == y),
+        (Meta::Discriminator(x), Meta::Discriminator(y)) => Ok(x == y),
+        (Meta::FieldInfo(x), Meta::FieldInfo(y)) => Ok(x.is_same(y)),
         (
             Meta::General {
                 pattern: p,
@@ -2067,24 +2095,17 @@ fn meta_eq(a: &Meta, b: &Meta) -> Result<bool, SchemaError> {
                 strip_whitespace: t,
                 allow_inf_nan: j,
             },
-        ) if (p, s, i) != (q, t, j) => Ok(false),
-        (Meta::Discriminator(x), Meta::Discriminator(y)) if x != y => Ok(false),
-        // WAITING: eos-pydantic gives a `FieldInfo` an identity handle (two annotations
-        // that reuse one `Field(ge=1)` hold the same object); until then two of the same
-        // items are undecided.
-        (Meta::FieldInfo(x), Meta::FieldInfo(y)) => {
-            if x.len() != y.len() {
-                return Ok(false);
+        ) => {
+            if (p, s, i) == (q, t, j) {
+                Err(SchemaError::Unsupported(format!(
+                    "a union of two Annotated members that may be equal in Python: {} and {}",
+                    a.text(),
+                    b.text()
+                )))
+            } else {
+                Ok(false)
             }
-            for (p, q) in x.iter().zip(y) {
-                if !meta_eq(p, q).unwrap_or(true) || p.text() != q.text() {
-                    return Ok(false);
-                }
-            }
-            undecided()
         }
-        (Meta::General { .. }, Meta::General { .. })
-        | (Meta::Discriminator(_), Meta::Discriminator(_)) => undecided(),
         _ => Ok(false),
     }
 }
@@ -2185,6 +2206,15 @@ fn set_unique_choice(
 }
 
 /// `wrap_default`: a field with a default (or a default factory).
+/// The default of each `Field(...)` (`Meta::FieldInfo`) of `metadata` around the schema in
+/// order (`wrap_default` in `_annotated_schema`).
+fn wrap_field_info_defaults(schema: Node, metadata: &[Meta]) -> Node {
+    metadata.iter().fold(schema, |schema, meta| match meta {
+        Meta::FieldInfo(info) => wrap_default(schema, &info.field().default),
+        _ => schema,
+    })
+}
+
 fn wrap_default(schema: Node, default: &FieldDefault) -> Node {
     match default {
         FieldDefault::Required => schema,

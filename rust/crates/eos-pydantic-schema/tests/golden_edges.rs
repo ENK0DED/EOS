@@ -642,9 +642,14 @@ fn adapter(key: &str) -> (Type, Field) {
             Type::Int,
             with_metadata(Field::required().description("Before."), vec![before()]),
         ),
+        // `Annotated[int, WrapValidator(_wrap), Field(ge=1)]`: the bound of the `Field(...)`
+        // after the validator, as written.
         "wrap_meta" => (
-            Type::Int,
-            with_metadata(Field::required(), vec![wrap()]).ge(1),
+            annotated(
+                Type::Int,
+                vec![wrap(), Meta::field_info(&Field::required().ge(1))],
+            ),
+            Field::required(),
         ),
         "after_model" => (
             model_of("Inner"),
@@ -673,8 +678,8 @@ fn adapter(key: &str) -> (Type, Field) {
             Field::required().json_schema_extra(str_dict(vec![("$ref", Value::Dict(Dict::new()))])),
         ),
         "after_huge" => (
-            Type::Str,
-            with_metadata(Field::required(), vec![same(), Meta::MaxLen(1 << 63)]),
+            annotated(Type::Str, vec![same(), Meta::MaxLen(1 << 63)]),
+            Field::required(),
         ),
         "literal_twins" => (literal_of(&[(0, "X"), (1, "X")]), Field::required()),
         "literal_twins_same" => (literal_of(&[(0, "X"), (0, "X")]), Field::required()),
@@ -1131,6 +1136,31 @@ fn a_type_nested_1000_lists_deep_is_not_ported() {
     });
 }
 
+/// A `Field(...)` whose metadata holds another, 200 deep (no Python declaration writes
+/// one: `Field` takes no metadata): the port applies each as it applies a `Field(...)` inside
+/// `Annotated`, one unit of depth each, and returns `Unsupported` past the limit on a small
+/// stack.
+#[test]
+fn a_field_info_nested_200_deep_in_another_is_not_ported() {
+    on_small_stack(|| {
+        let mut field = Field::required().ge(1);
+        for _ in 0..200 {
+            let mut outer = Field::required();
+            outer.metadata.push(Meta::field_info(&field));
+            field = outer;
+        }
+        let annotation = annotated(Type::Int, vec![Meta::field_info(&field)]);
+        let registry = Registry::new();
+        let failure = type_adapter_json_schema(&registry, &annotation, None, &Options::default())
+            .expect_err("metadata nested too deep");
+        assert_eq!(
+            eos_numeric::PyException::class_name(&failure),
+            "NotPorted",
+            "{failure}"
+        );
+    });
+}
+
 /// A chain of 100 classes built one by one, each with a field of the class before: each
 /// class is cached when the next is built, and the port still counts the depth of the
 /// cached schema, so the chain ends with `Unsupported` (Python raises `RecursionError` from
@@ -1268,54 +1298,46 @@ fn only_the_function_address_of_the_validator_error_is_masked() {
     }
 }
 
-/// Two `Annotated` members of a union whose metadata may be one Python object or two:
-/// `Field(ge=1)` inside `Annotated` compares by identity, so two of the same items are
-/// equal if one object is reused (WAITING: `eos-pydantic` gives a `FieldInfo` an identity
-/// handle); so are two functions of one name in two `Arc`s. The port returns
-/// `Unsupported`. (`annotated_types` objects compare by value: `Ge(1)` and `Ge(1.0)` merge,
-/// pydantic's case declarations "merged_bounds".)
+/// Two `Annotated` members of a union whose general metadata (`Meta::General`, pydantic's
+/// `_PydanticGeneralMetadata`, which compares by identity) have equal values may be one
+/// Python object or two: the port returns `Unsupported`. Members of different general
+/// metadata are two. (A `FieldInfo` and a function decide by their identity, a constraint
+/// by its value: the cases of `pydanticschema/fieldinfo`.)
 #[test]
 fn a_union_of_members_that_may_be_equal_in_python_is_not_ported() {
-    let ge = |bound: Value| annotated(Type::Float, vec![Meta::Ge(bound)]);
-    let field_ge = || {
+    let general = |pattern: &str| {
         annotated(
-            Type::Float,
-            vec![Meta::field_info(&Field::required().ge(1))],
+            Type::Str,
+            vec![Meta::General {
+                pattern: Some(pattern.to_owned()),
+                strip_whitespace: None,
+                allow_inf_nan: None,
+            }],
         )
     };
-    let unions = [
-        Type::Union(vec![field_ge(), field_ge()]),
-        Type::Union(vec![
-            annotated(Type::Int, vec![same()]),
-            annotated(Type::Int, vec![same()]),
-        ]),
-    ];
     let registry = Registry::new();
-    for union in &unions {
-        let failure = type_adapter_json_schema(&registry, union, None, &Options::default())
-            .expect_err("members that may be equal");
-        assert_eq!(
-            eos_numeric::PyException::class_name(&failure),
-            "NotPorted",
-            "{failure}"
-        );
-    }
-    // Members that differ are kept apart (the union of pydantic's feature case `bound`), also
-    // a `Ge(1.0)` beside a `Field(ge=1)`: the deduplication of the choices then keeps the
-    // value of the last (`minimum: 1`), where merged members would keep `1.0`.
-    let distinct = Type::Union(vec![ge(Value::from(1)), ge(Value::from(2))]);
-    let mixed = Type::Union(vec![ge(Value::from(1.0)), field_ge()]);
-    let generated =
-        type_adapter_json_schema(&registry, &mixed, None, &Options::default()).expect("a schema");
+    let failure = type_adapter_json_schema(
+        &registry,
+        &Type::Union(vec![general("a"), general("a")]),
+        None,
+        &Options::default(),
+    )
+    .expect_err("members that may be equal");
     assert_eq!(
-        Json::Object(generated.schema).dumps(),
-        r#"{"minimum": 1, "type": "number"}"#
+        eos_numeric::PyException::class_name(&failure),
+        "NotPorted",
+        "{failure}"
     );
-    let generated = type_adapter_json_schema(&registry, &distinct, None, &Options::default())
-        .expect("a schema");
+    let generated = type_adapter_json_schema(
+        &registry,
+        &Type::Union(vec![general("a"), general("b")]),
+        None,
+        &Options::default(),
+    )
+    .expect("a schema");
     assert_eq!(
         Json::Object(generated.schema).dumps(),
-        r#"{"anyOf": [{"minimum": 1, "type": "number"}, {"minimum": 2, "type": "number"}]}"#
+        r#"{"anyOf": [{"pattern": "a", "type": "string"}, {"pattern": "b", "type": "string"}]}"#
     );
 }
 
