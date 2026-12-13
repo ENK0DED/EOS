@@ -8,8 +8,9 @@
 //! `datetimeutil` and `pydantic_extra_types`), the after-validators and constraints in the
 //! order of the fields, then the model validator. They return the first failure as it is;
 //! the `ValidationError` that pydantic builds around it, the lax conversion of raw input,
-//! `model_dump`, the field metadata and the two `to_series` methods (pandas) are not
-//! ported here.
+//! `model_dump`, the field metadata and the `pd.Series` of the two `to_series` methods
+//! (which return the timestamps and values they would hand to pandas) are not ported
+//! here.
 //!
 //! Date-times keep the class of the reference ([`DtClass`]): a `datetime.datetime` has no
 //! `add`, `subtract` or `day_of_week` (`AttributeError`), and its arithmetic is that of the

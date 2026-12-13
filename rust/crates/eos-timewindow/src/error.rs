@@ -15,6 +15,9 @@ pub enum Error {
     Py(PyError),
     /// `babel.core.UnknownLocaleError(identifier)`: `str()` is `unknown locale {identifier!r}`.
     UnknownLocale(String),
+    /// `FileNotFoundError(2, "No such file or directory", filename)` of `open(filename)`:
+    /// `str()` is `[Errno 2] No such file or directory: {filename!r}`.
+    FileNotFound(String),
     /// The `ValueError` of `np.zeros` for a shape numpy refuses (or the memory bound of
     /// `eos-numeric`, which is no exception of the reference).
     Array(CreateError),
@@ -34,12 +37,30 @@ impl Error {
         Self::Py(PyError::new(kind, message))
     }
 
+    /// `errno` of an `OSError`.
+    pub fn errno(&self) -> Option<i32> {
+        matches!(self, Self::FileNotFound(_)).then_some(2)
+    }
+
+    /// `strerror` of an `OSError`: the C library's text of its `errno`.
+    pub fn strerror(&self) -> Option<&'static str> {
+        matches!(self, Self::FileNotFound(_)).then_some("No such file or directory")
+    }
+
+    /// `filename` of an `OSError`.
+    pub fn filename(&self) -> Option<&str> {
+        match self {
+            Self::FileNotFound(filename) => Some(filename),
+            _ => None,
+        }
+    }
+
     /// `except ValueError` catches it (pydantic wraps such an error of a validator in its
     /// `ValidationError`; every other exception passes through).
     pub fn is_value_error(&self) -> bool {
         match self {
             Self::Py(e) => e.is_value_error(),
-            Self::UnknownLocale(_) => false,
+            Self::UnknownLocale(_) | Self::FileNotFound(_) => false,
             Self::Array(e) => !matches!(e, CreateError::Memory { .. }),
         }
     }
@@ -64,6 +85,11 @@ impl fmt::Display for Error {
             Self::UnknownLocale(identifier) => {
                 write!(f, "unknown locale {}", pystr::repr(identifier))
             }
+            Self::FileNotFound(filename) => write!(
+                f,
+                "[Errno 2] No such file or directory: {}",
+                pystr::repr(filename)
+            ),
             Self::Array(e) => e.fmt(f),
         }
     }
@@ -76,6 +102,7 @@ impl PyException for Error {
         match self {
             Self::Py(e) => e.class_name(),
             Self::UnknownLocale(_) => "UnknownLocaleError",
+            Self::FileNotFound(_) => "FileNotFoundError",
             Self::Array(e) => e.class_name(),
         }
     }

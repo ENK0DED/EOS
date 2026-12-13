@@ -178,13 +178,29 @@ def validate_day_of_week_with_locale(
     return dtu_target._call(ctx, run)
 
 
+# How a recorded message writes Babel's folder of locale data (``localedata._dirname``).
+LOCALE_DATA = "<locale-data>"
+
+
 def day_names(ctx: dict[str, Any], locale: list[str]) -> Any:
-    """``get_day_names("wide", locale=...)`` of each locale: the 7 names, or the exception."""
+    """``get_day_names("wide", locale=...)`` of each locale: the 7 names, or the exception.
+
+    An ``OSError`` also gives ``errno``, ``strerror`` and ``filename`` relative to Babel's
+    folder of locale data; its message writes that folder as :data:`LOCALE_DATA`.
+    """
 
     def one(identifier: str) -> Any:
         try:
             names = get_day_names("wide", locale=identifier)
             return [names[i] for i in range(7)]
+        except OSError as error:
+            return {
+                "error": type(error).__name__,
+                "errno": error.errno,
+                "strerror": error.strerror,
+                "filename": os.path.relpath(error.filename, localedata._dirname),
+                "message": str(error).replace(localedata._dirname, LOCALE_DATA),
+            }
         except Exception as error:  # noqa: BLE001 - every outcome is recorded
             return {"error": type(error).__name__, "message": str(error)}
 
@@ -813,8 +829,17 @@ def _locale_identifiers() -> list[str]:
         "é",
         "deu",
         "ger",
+        # Babel accepts these through normalize_locale (strip().lower() equals a file name)
+        # and then opens the file of the identifier, which does not exist.
+        "en_US_POSIX\t",
+        "en_US_POSIX\u00a0",
+        "en_US_POSIX\n",
+        "en_US_POSIX @x",
+        "en_US_POSIX .UTF-8",
+        "EN_us_posix ",
+        "en_US_POSIX  ",
     ]
-    return stems + variants
+    return stems + variants + [f"{stem} " for stem in stems]
 
 
 def _day_names_case() -> Case:

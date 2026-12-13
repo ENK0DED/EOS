@@ -1839,7 +1839,8 @@ slot length is equivalent (see the table).
 ## eos-timewindow (time windows of the configuration)
 
 `crates/eos-timewindow` ports the time windows of `config/configabc.py` (lines 28-75 and
-83-1280 without the `to_series` methods) on top of `eos-time` and `eos-numeric`:
+83-1280; the two `to_series` methods up to the `pd.Series` they build) on top of `eos-time`
+and `eos-numeric`:
 `TimeWindow`, `ValueTimeWindow`, `TimeWindowSequence`, `ValueTimeWindowSequence`,
 `CycleTimeWindowSequence`, `ConfigSaveMode`, `ConfigScope`, `is_home_assistant_addon`
 and `runtime_environment`. `babel.rs` ports the part of Babel 2.19.0 the model validator
@@ -2032,10 +2033,17 @@ into the sequence. Errors are `eos_timewindow::Error` (`PyException`): `Py(PyErr
   runs no validator, and EOS calls it only with the defaults of the fields
   (`server/dash/carditems.py:66`, `core/pydantic.py:664`), where `day_of_week` is `None`.
 - `babel::day_names("")` is `NotImplementedError` (Babel reads the locale of the process);
-  the validator never asks for it (`if self.locale:`). A locale whose normalized name
-  matches a file that its base name does not (`en_US_POSIX ` with a space, which Python
-  answers with a `FileNotFoundError` naming the installation path) is
-  `NotImplementedError`.
+  the validator never asks for it (`if self.locale:`).
+- **A locale Babel accepts only after normalizing it** (`"en_US_POSIX "`, `"az_Arab\t"`:
+  a variant with white space after it, whose `strip().lower()` equals the lowered name of
+  a locale file) passes `Locale(...)`; reading its day names loads the parent and then
+  opens `<folder>/<identifier>.dat`, which does not exist. `babel::day_names` returns
+  `Error::FileNotFound` (`FileNotFoundError`, `errno()` 2, `strerror()` "No such file or
+  directory", `filename()`), naming the file in `babel::locale_data_dir()`:
+  `babel/locale-data` until `babel::set_locale_data_dir` sets the installation's folder
+  [`day_names`: every locale file with a space after it, and `en_US_POSIX` with a tab, a
+  no-break space, a newline, a modifier, a charset and two spaces; the target writes the
+  folder as `<locale-data>`].
 - Not ported: the `ValidationError` that pydantic builds (`InitError` gives its first
   entry), lax conversion of raw input (strings for times, dates or values), validation on
   assignment (pydantic raises but keeps the invalid value on the instance), `model_dump`

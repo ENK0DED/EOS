@@ -636,17 +636,38 @@ fn validate_day_of_week_with_locale() -> Result<(), Error> {
     })
 }
 
+/// How the target writes Babel's folder of locale data in a message (`LOCALE_DATA`).
+const LOCALE_DATA: &str = "<locale-data>";
+
 #[test]
 fn day_names() -> Result<(), Error> {
+    // The folder is the only setting of the process the replay changes; no other test reads
+    // it.
+    babel::set_locale_data_dir(LOCALE_DATA);
     replay("timewindow/day_names", |call| {
         let mut out = Vec::new();
         for locale in call.arg("locale")?.as_list()? {
             out.push(match babel::day_names(locale.as_str()?) {
                 Ok(names) => Value::list(names.map(s)),
-                Err(e) => map(vec![
-                    ("error", s(eos_numeric::PyException::class_name(&e))),
-                    ("message", s(e.to_string())),
-                ]),
+                Err(e) => {
+                    let class = s(eos_numeric::PyException::class_name(&e));
+                    match (e.errno(), e.strerror(), e.filename()) {
+                        (Some(errno), Some(strerror), Some(filename)) => {
+                            let relative = filename
+                                .strip_prefix(LOCALE_DATA)
+                                .and_then(|name| name.strip_prefix('/'))
+                                .unwrap_or(filename);
+                            map(vec![
+                                ("error", class),
+                                ("errno", Value::Int(i64::from(errno))),
+                                ("strerror", s(strerror)),
+                                ("filename", s(relative)),
+                                ("message", s(e.to_string())),
+                            ])
+                        }
+                        _ => map(vec![("error", class), ("message", s(e.to_string()))]),
+                    }
+                }
             });
         }
         Ok(Ok(Value::List(out)))

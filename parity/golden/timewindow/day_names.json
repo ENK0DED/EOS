@@ -44,7 +44,7 @@
   {
    "label": "locales",
    "sweep": {
-    "count": 1218,
+    "count": 2373,
     "args": ["locale"]
    },
    "args": {
@@ -52,7 +52,7 @@
      "local": "UTC",
      "now": 1718446830123456
     },
-    "locale": ["aa", "aa_DJ", "aa_ER", "aa_ET", "ab", "ab_GE", "ady", "ady_JO", "ady_RU", "ady_TR", "af", "af_NA", "af_ZA", "agq", "agq_CM", "ak", "ak_GH", "am", "am_ET", "an", "an_ES", "ann", "ann_NG", "apc", "apc_SY", "ar", "ar_001", "ar_AE", "ar_BH", "ar_DJ", "ar_DZ", "ar_EG", "ar_EH", "ar_ER", "ar_IL", "ar_IQ", "ar_JO", "ar_KM", "ar_KW", "ar_LB", "ar_LY", "ar_MA", "ar_MR", "ar_OM", "ar_PS", "ar_QA", "ar_SA", "ar_SD", "ar_SO", "ar_SS", "ar_SY", "ar_TD", "ar_TN", "ar_YE", "arn", "arn_CL", "ary", "ary_MA", "as", "as_IN", "asa", "asa_TZ", "ast", "ast_ES", "az", "az_Arab", "az_Arab_IQ", "az_Arab_IR", "az_Arab_TR", "az_Cyrl", "az_Cyrl_AZ", "az_Latn", "az_Latn_AZ", "ba", "ba_RU", "bal", "bal_Arab", "bal_Arab_PK", "bal_Latn", "bal_Latn_PK", "bas", "bas_CM", "be", "be_BY", "be_TARASK", "bem", "bem_ZM", "bew", "bew_ID", "bez", "bez_TZ", "bg", "bg_BG", "bgc", "bgc_IN", "bgn", "bgn_AE", "bgn_AF", "bgn_IR", "bgn_OM", "bgn_PK", "bho", "bho_IN", "blo", "blo_BJ", "blt", "blt_VN", "bm", "bm_ML", "bm_Nkoo", "bm_Nkoo_ML", "bn", "bn_BD", "bn_IN", "bo", "bo_CN", "bo_IN", "bqi", "bqi_IR", "br", "br_FR", "brh", "brh_PK", "brx", "brx_IN", "bs", "bs_Cyrl", "bs_Cyrl_BA", "bs_Latn", "bs_Latn_BA", "bss", "bss_CM", "bua", "bua_RU", "byn", "byn_ER", "ca", "ca_AD", "ca_ES", "ca_ES_VALENCIA", "ca_FR", "ca_IT", "cad", "cad_US", "cch", "cch_NG", "ccp", "ccp_BD", "ccp_IN", "ce", "ce_RU", "ceb", "ceb_PH", "cgg", "cgg_UG", "cho", "cho_US", "chr", "chr_US", "cic", "cic_US", "ckb", "ckb_IQ", "ckb_IR", "co", "co_FR", "cop", "cop_EG", "cs", "cs_CZ", "csw", "csw_CA", "cu", "cu_RU", "cv", "cv_RU", "cy", "cy_GB", "da", "da_DK", "da_GL", "dav", "dav_KE", "de", "de_AT", "de_BE", "de_CH", "de_DE", "de_IT", "de_LI", "de_LU", "dje", "dje_NE", "doi", "doi_IN", "dsb", "dsb_DE", "dua", "dua_CM", "dv", "dv_MV", "dyo", "dyo_SN", "dz", "dz_BT", "ebu", "ebu_KE", "ee", "ee_GH", "ee_TG", "el", "el_CY", "el_GR", "el_POLYTON", "en", "en_001", "en_150", "en_AE", "en_AG", "en_AI", "en_AS", "en_AT", "en_AU", "en_BB", "en_BE", "en_BI", "en_BM", "en_BS", "en_BW", "en_BZ", "en_CA", "en_CC", "en_CH", "en_CK", "en_CM", "en_CX", "en_CY", "en_CZ", "en_DE", "en_DG", "en_DK", "en_DM", "en_Dsrt", "en_Dsrt_US", "en_EE", "en_ER", "en_ES", "en_FI", "en_FJ", "en_FK", "en_FM", "en_FR", "en_GB", "en_GD", "en_GE", "en_GG", "en_GH", "en_GI", "en_GM", "en_GS", "en_GU", "en_GY", "en_HK", "en_HU", "en_ID", "en_IE", "en_IL", "en_IM", "en_IN", "en_IO", "en_IT", "en_JE", "en_JM", "en_JP", "en_KE", "en_KI", "en_KN", "en_KY", "en_LC", "en_LR", "en_LS", "en_LT", "en_LV", "en_MG", "en_MH", "en_MO", "en_MP", "en_MS", "en_MT", "en_MU", "en_MV", "en_MW", "en_MY", "en_NA", "en_NF", "en_NG", "en_NL", "en_NO", "en_NR", "en_NU", "en_NZ", "en_PG", "en_PH", "en_PK", "en_PL", "en_PN", "en_PR", "en_PT", "en_PW", "en_RO", "en_RW", "en_SB", "en_SC", "en_SD", "en_SE", "en_SG", "en_SH", "en_SI", "en_SK", "en_SL", "en_SS", "en_SX", "en_SZ", "en_Shaw", "en_Shaw_GB", "en_TC", "en_TK", "en_TO", "en_TT", "en_TV", "en_TZ", "en_UA", "en_UG", "en_UM", "en_US", "en_US_POSIX", "en_VC", "en_VG", "en_VI", "en_VU", "en_WS", "en_ZA", "en_ZM", "en_ZW", "eo", "eo_001", "es", "es_419", "es_AR", "es_BO", "es_BR", "es_BZ", "es_CL", "es_CO", "es_CR", "es_CU", "es_DO", "es_EA", "es_EC", "es_ES", "es_GQ", "es_GT", "es_HN", "es_IC", "es_MX", "es_NI", "es_PA", "es_PE", "es_PH", "es_PR", "es_PY", "es_SV", "es_US", "es_UY", "es_VE", "et", "et_EE", "eu", "eu_ES", "ewo", "ewo_CM", "fa", "fa_AF", "fa_IR", "ff", "ff_Adlm", "ff_Adlm_BF", "ff_Adlm_CM", "ff_Adlm_GH", "ff_Adlm_GM", "ff_Adlm_GN", "ff_Adlm_GW", "ff_Adlm_LR", "ff_Adlm_MR", "ff_Adlm_NE", "ff_Adlm_NG", "ff_Adlm_SL", "ff_Adlm_SN", "ff_Latn", "ff_Latn_BF", "ff_Latn_CM", "ff_Latn_GH", "ff_Latn_GM", "ff_Latn_GN", "ff_Latn_GW", "ff_Latn_LR", "ff_Latn_MR", "ff_Latn_NE", "ff_Latn_NG", "ff_Latn_SL", "ff_Latn_SN", "fi", "fi_FI", "fil", "fil_PH", "fo", "fo_DK", "fo_FO", "fr", "fr_BE", "fr_BF", "fr_BI", "fr_BJ", "fr_BL", "fr_CA", "fr_CD", "fr_CF", "fr_CG", "fr_CH", "fr_CI", "fr_CM", "fr_DJ", "fr_DZ", "fr_FR", "fr_GA", "fr_GF", "fr_GN", "fr_GP", "fr_GQ", "fr_HT", "fr_KM", "fr_LU", "fr_MA", "fr_MC", "fr_MF", "fr_MG", "fr_ML", "fr_MQ", "fr_MR", "fr_MU", "fr_NC", "fr_NE", "fr_PF", "fr_PM", "fr_RE", "fr_RW", "fr_SC", "fr_SN", "fr_SY", "fr_TD", "fr_TG", "fr_TN", "fr_VU", "fr_WF", "fr_YT", "frr", "frr_DE", "fur", "fur_IT", "fy", "fy_NL", "ga", "ga_GB", "ga_IE", "gaa", "gaa_GH", "gd", "gd_GB", "gez", "gez_ER", "gez_ET", "gl", "gl_ES", "gn", "gn_PY", "gsw", "gsw_CH", "gsw_FR", "gsw_LI", "gu", "gu_IN", "guz", "guz_KE", "gv", "gv_IM", "ha", "ha_Arab", "ha_Arab_NG", "ha_Arab_SD", "ha_GH", "ha_NE", "ha_NG", "haw", "haw_US", "he", "he_IL", "hi", "hi_IN", "hi_Latn", "hi_Latn_IN", "hnj", "hnj_Hmnp", "hnj_Hmnp_US", "hr", "hr_BA", "hr_HR", "hrx", "hrx_BR", "hsb", "hsb_DE", "ht", "ht_HT", "hu", "hu_HU", "hy", "hy_AM", "ia", "ia_001", "id", "id_ID", "ie", "ie_EE", "ig", "ig_NG", "ii", "ii_CN", "io", "io_001", "is", "is_IS", "isv", "isv_Cyrl", "isv_Cyrl_001", "isv_Latn", "isv_Latn_001", "it", "it_CH", "it_IT", "it_SM", "it_VA", "iu", "iu_CA", "iu_Latn", "iu_Latn_CA", "ja", "ja_JP", "jbo", "jbo_001", "jgo", "jgo_CM", "jmc", "jmc_TZ", "jv", "jv_ID", "ka", "ka_GE", "kaa", "kaa_Cyrl", "kaa_Cyrl_UZ", "kaa_Latn", "kaa_Latn_UZ", "kab", "kab_DZ", "kaj", "kaj_NG", "kam", "kam_KE", "kbd", "kbd_RU", "kbd_TR", "kcg", "kcg_NG", "kde", "kde_TZ", "kea", "kea_CV", "kek", "kek_GT", "ken", "ken_CM", "kgp", "kgp_BR", "khq", "khq_ML", "ki", "ki_KE", "kk", "kk_Arab", "kk_Arab_CN", "kk_Cyrl", "kk_Cyrl_KZ", "kk_KZ", "kkj", "kkj_CM", "kl", "kl_GL", "kln", "kln_KE", "km", "km_KH", "kn", "kn_IN", "ko", "ko_CN", "ko_KP", "ko_KR", "kok", "kok_Deva", "kok_Deva_IN", "kok_Latn", "kok_Latn_IN", "kpe", "kpe_GN", "kpe_LR", "ks", "ks_Arab", "ks_Arab_IN", "ks_Deva", "ks_Deva_IN", "ksb", "ksb_TZ", "ksf", "ksf_CM", "ksh", "ksh_DE", "ku", "ku_Arab", "ku_Arab_IQ", "ku_Arab_IR", "ku_Latn", "ku_Latn_IQ", "ku_Latn_SY", "ku_Latn_TR", "ku_TR", "kw", "kw_GB", "kxv", "kxv_Deva", "kxv_Deva_IN", "kxv_Latn", "kxv_Latn_IN", "kxv_Orya", "kxv_Orya_IN", "kxv_Telu", "kxv_Telu_IN", "ky", "ky_KG", "la", "la_VA", "lag", "lag_TZ", "lb", "lb_LU", "lg", "lg_UG", "lij", "lij_IT", "lkt", "lkt_US", "lld", "lld_IT", "lmo", "lmo_IT", "ln", "ln_AO", "ln_CD", "ln_CF", "ln_CG", "lo", "lo_LA", "lrc", "lrc_IQ", "lrc_IR", "lt", "lt_LT", "ltg", "ltg_LV", "lu", "lu_CD", "luo", "luo_KE", "luy", "luy_KE", "lv", "lv_LV", "lzz", "lzz_TR", "mai", "mai_IN", "mas", "mas_KE", "mas_TZ", "mdf", "mdf_RU", "mer", "mer_KE", "mfe", "mfe_MU", "mg", "mg_MG", "mgh", "mgh_MZ", "mgo", "mgo_CM", "mhn", "mhn_IT", "mi", "mi_NZ", "mic", "mic_CA", "mk", "mk_MK", "ml", "ml_IN", "mn", "mn_MN", "mn_Mong", "mn_Mong_CN", "mn_Mong_MN", "mni", "mni_Beng", "mni_Beng_IN", "mni_Mtei", "mni_Mtei_IN", "moh", "moh_CA", "mr", "mr_IN", "mrh", "mrh_IN", "mrh_MM", "ms", "ms_Arab", "ms_Arab_BN", "ms_Arab_MY", "ms_BN", "ms_ID", "ms_MY", "ms_SG", "mt", "mt_MT", "mua", "mua_CM", "mus", "mus_US", "mww", "mww_Hmnp", "mww_Hmnp_US", "my", "my_MM", "myv", "myv_RU", "mzn", "mzn_IR", "naq", "naq_NA", "nb", "nb_NO", "nb_SJ", "nd", "nd_ZW", "nds", "nds_DE", "nds_NL", "ne", "ne_IN", "ne_NP", "nl", "nl_AW", "nl_BE", "nl_BQ", "nl_CW", "nl_NL", "nl_SR", "nl_SX", "nmg", "nmg_CM", "nn", "nn_NO", "nnh", "nnh_CM", "no", "nqo", "nqo_GN", "nr", "nr_ZA", "nso", "nso_ZA", "nus", "nus_SS", "nv", "nv_US", "ny", "ny_MW", "nyn", "nyn_UG", "oc", "oc_ES", "oc_FR", "oka", "oka_CA", "oka_US", "om", "om_ET", "om_KE", "or", "or_IN", "os", "os_GE", "os_RU", "osa", "osa_US", "pa", "pa_Arab", "pa_Arab_PK", "pa_Guru", "pa_Guru_IN", "pap", "pap_AW", "pap_CW", "pcm", "pcm_NG", "pi", "pi_Latn", "pi_Latn_GB", "pis", "pis_SB", "pl", "pl_PL", "pms", "pms_IT", "prg", "prg_PL", "ps", "ps_AF", "ps_PK", "pt", "pt_AO", "pt_BR", "pt_CH", "pt_CV", "pt_GQ", "pt_GW", "pt_LU", "pt_MO", "pt_MZ", "pt_PT", "pt_ST", "pt_TL", "qu", "qu_BO", "qu_EC", "qu_PE", "quc", "quc_GT", "raj", "raj_IN", "rhg", "rhg_Rohg", "rhg_Rohg_BD", "rhg_Rohg_MM", "rif", "rif_MA", "rm", "rm_CH", "rn", "rn_BI", "ro", "ro_MD", "ro_RO", "rof", "rof_TZ", "root", "ru", "ru_BY", "ru_KG", "ru_KZ", "ru_MD", "ru_RU", "ru_UA", "rw", "rw_RW", "rwk", "rwk_TZ", "sa", "sa_IN", "sah", "sah_RU", "saq", "saq_KE", "sat", "sat_Deva", "sat_Deva_IN", "sat_Olck", "sat_Olck_IN", "sbp", "sbp_TZ", "sc", "sc_IT", "scn", "scn_IT", "sd", "sd_Arab", "sd_Arab_PK", "sd_Deva", "sd_Deva_IN", "sdh", "sdh_IQ", "sdh_IR", "se", "se_FI", "se_NO", "se_SE", "seh", "seh_MZ", "ses", "ses_ML", "sg", "sg_CF", "sgs", "sgs_LT", "shi", "shi_Latn", "shi_Latn_MA", "shi_Tfng", "shi_Tfng_MA", "shn", "shn_MM", "shn_TH", "si", "si_LK", "sid", "sid_ET", "sk", "sk_SK", "skr", "skr_PK", "sl", "sl_SI", "sma", "sma_NO", "sma_SE", "smj", "smj_NO", "smj_SE", "smn", "smn_FI", "sms", "sms_FI", "sn", "sn_ZW", "so", "so_DJ", "so_ET", "so_KE", "so_SO", "sq", "sq_AL", "sq_MK", "sq_XK", "sr", "sr_Cyrl", "sr_Cyrl_BA", "sr_Cyrl_ME", "sr_Cyrl_RS", "sr_Cyrl_XK", "sr_Latn", "sr_Latn_BA", "sr_Latn_ME", "sr_Latn_RS", "sr_Latn_XK", "ss", "ss_SZ", "ss_ZA", "ssy", "ssy_ER", "st", "st_LS", "st_ZA", "su", "su_Latn", "su_Latn_ID", "sus", "sus_GN", "sus_SL", "suz", "suz_Deva", "suz_Deva_NP", "suz_Sunu", "suz_Sunu_NP", "sv", "sv_AX", "sv_FI", "sv_SE", "sw", "sw_CD", "sw_KE", "sw_TZ", "sw_UG", "syr", "syr_IQ", "syr_SY", "szl", "szl_PL", "ta", "ta_IN", "ta_LK", "ta_MY", "ta_SG", "te", "te_IN", "teo", "teo_KE", "teo_UG", "tg", "tg_TJ", "th", "th_TH", "ti", "ti_ER", "ti_ET", "tig", "tig_ER", "tk", "tk_TM", "tn", "tn_BW", "tn_ZA", "to", "to_TO", "tok", "tok_001", "tpi", "tpi_PG", "tr", "tr_CY", "tr_TR", "trv", "trv_TW", "trw", "trw_PK", "ts", "ts_ZA", "tt", "tt_RU", "twq", "twq_NE", "tyv", "tyv_RU", "tzm", "tzm_MA", "ug", "ug_CN", "uk", "uk_UA", "ur", "ur_IN", "ur_PK", "uz", "uz_Arab", "uz_Arab_AF", "uz_Cyrl", "uz_Cyrl_UZ", "uz_Latn", "uz_Latn_UZ", "vai", "vai_Latn", "vai_Latn_LR", "vai_Vaii", "vai_Vaii_LR", "ve", "ve_ZA", "vec", "vec_IT", "vi", "vi_VN", "vmw", "vmw_MZ", "vo", "vo_001", "vun", "vun_TZ", "wa", "wa_BE", "wae", "wae_CH", "wal", "wal_ET", "wbp", "wbp_AU", "wo", "wo_SN", "xdq", "xdq_RU", "xh", "xh_ZA", "xnr", "xnr_IN", "xog", "xog_UG", "yav", "yav_CM", "yi", "yi_UA", "yo", "yo_BJ", "yo_NG", "yrl", "yrl_BR", "yrl_CO", "yrl_VE", "yue", "yue_Hans", "yue_Hans_CN", "yue_Hant", "yue_Hant_CN", "yue_Hant_HK", "yue_Hant_MO", "za", "za_CN", "zgh", "zgh_MA", "zh", "zh_Hans", "zh_Hans_CN", "zh_Hans_HK", "zh_Hans_MO", "zh_Hans_MY", "zh_Hans_SG", "zh_Hant", "zh_Hant_HK", "zh_Hant_MO", "zh_Hant_MY", "zh_Hant_TW", "zh_Latn", "zh_Latn_CN", "zu", "zu_ZA", "C", "POSIX", "c.UTF-8", "en_US.UTF-8", "de_DE@euro", "de.UTF-8@euro", "DE", "de-DE", "de ", " de", "x", "xx", "de_US", "zh_TW", "zh_HK", "zh_CN", "zh_SG", "zh_MO", "zh_Hant", "zh_Hans_TW", "und", "und_AT", "und_Cyrl", "und_Latn_RS", "sr_RS", "sr_ME", "az_AZ", "uz_UZ", "pa_PK", "iw", "in", "no", "nb_NO", "sh", "tl", "mo", "fr_FX", "en_UK", "en_GB_oed", "de_DE_1901", "sl_ROZAJ", "es_419", "ar_001", "1234", "de_", "_DE", "de__DE", "de_DE_", "de_Latn_DE_POSIX", "en_Zzzz_ZZ", "en_ZZ", "en_Zzzz", "zz_ZZ", "ca_ES_VALENCIA", "ca_ES_valencia", "en@x/de", "de/../fr", "root", "ROOT", "en_US_POSIX", "ja_JP_TRADITIONAL", "de_at", "pt_br", "sr_latn_rs", "zh_hant_tw", "es_419_x", "de_DE_1901_x", "\u00e9", "deu", "ger"]
+    "locale": ["aa", "aa_DJ", "aa_ER", "aa_ET", "ab", "ab_GE", "ady", "ady_JO", "ady_RU", "ady_TR", "af", "af_NA", "af_ZA", "agq", "agq_CM", "ak", "ak_GH", "am", "am_ET", "an", "an_ES", "ann", "ann_NG", "apc", "apc_SY", "ar", "ar_001", "ar_AE", "ar_BH", "ar_DJ", "ar_DZ", "ar_EG", "ar_EH", "ar_ER", "ar_IL", "ar_IQ", "ar_JO", "ar_KM", "ar_KW", "ar_LB", "ar_LY", "ar_MA", "ar_MR", "ar_OM", "ar_PS", "ar_QA", "ar_SA", "ar_SD", "ar_SO", "ar_SS", "ar_SY", "ar_TD", "ar_TN", "ar_YE", "arn", "arn_CL", "ary", "ary_MA", "as", "as_IN", "asa", "asa_TZ", "ast", "ast_ES", "az", "az_Arab", "az_Arab_IQ", "az_Arab_IR", "az_Arab_TR", "az_Cyrl", "az_Cyrl_AZ", "az_Latn", "az_Latn_AZ", "ba", "ba_RU", "bal", "bal_Arab", "bal_Arab_PK", "bal_Latn", "bal_Latn_PK", "bas", "bas_CM", "be", "be_BY", "be_TARASK", "bem", "bem_ZM", "bew", "bew_ID", "bez", "bez_TZ", "bg", "bg_BG", "bgc", "bgc_IN", "bgn", "bgn_AE", "bgn_AF", "bgn_IR", "bgn_OM", "bgn_PK", "bho", "bho_IN", "blo", "blo_BJ", "blt", "blt_VN", "bm", "bm_ML", "bm_Nkoo", "bm_Nkoo_ML", "bn", "bn_BD", "bn_IN", "bo", "bo_CN", "bo_IN", "bqi", "bqi_IR", "br", "br_FR", "brh", "brh_PK", "brx", "brx_IN", "bs", "bs_Cyrl", "bs_Cyrl_BA", "bs_Latn", "bs_Latn_BA", "bss", "bss_CM", "bua", "bua_RU", "byn", "byn_ER", "ca", "ca_AD", "ca_ES", "ca_ES_VALENCIA", "ca_FR", "ca_IT", "cad", "cad_US", "cch", "cch_NG", "ccp", "ccp_BD", "ccp_IN", "ce", "ce_RU", "ceb", "ceb_PH", "cgg", "cgg_UG", "cho", "cho_US", "chr", "chr_US", "cic", "cic_US", "ckb", "ckb_IQ", "ckb_IR", "co", "co_FR", "cop", "cop_EG", "cs", "cs_CZ", "csw", "csw_CA", "cu", "cu_RU", "cv", "cv_RU", "cy", "cy_GB", "da", "da_DK", "da_GL", "dav", "dav_KE", "de", "de_AT", "de_BE", "de_CH", "de_DE", "de_IT", "de_LI", "de_LU", "dje", "dje_NE", "doi", "doi_IN", "dsb", "dsb_DE", "dua", "dua_CM", "dv", "dv_MV", "dyo", "dyo_SN", "dz", "dz_BT", "ebu", "ebu_KE", "ee", "ee_GH", "ee_TG", "el", "el_CY", "el_GR", "el_POLYTON", "en", "en_001", "en_150", "en_AE", "en_AG", "en_AI", "en_AS", "en_AT", "en_AU", "en_BB", "en_BE", "en_BI", "en_BM", "en_BS", "en_BW", "en_BZ", "en_CA", "en_CC", "en_CH", "en_CK", "en_CM", "en_CX", "en_CY", "en_CZ", "en_DE", "en_DG", "en_DK", "en_DM", "en_Dsrt", "en_Dsrt_US", "en_EE", "en_ER", "en_ES", "en_FI", "en_FJ", "en_FK", "en_FM", "en_FR", "en_GB", "en_GD", "en_GE", "en_GG", "en_GH", "en_GI", "en_GM", "en_GS", "en_GU", "en_GY", "en_HK", "en_HU", "en_ID", "en_IE", "en_IL", "en_IM", "en_IN", "en_IO", "en_IT", "en_JE", "en_JM", "en_JP", "en_KE", "en_KI", "en_KN", "en_KY", "en_LC", "en_LR", "en_LS", "en_LT", "en_LV", "en_MG", "en_MH", "en_MO", "en_MP", "en_MS", "en_MT", "en_MU", "en_MV", "en_MW", "en_MY", "en_NA", "en_NF", "en_NG", "en_NL", "en_NO", "en_NR", "en_NU", "en_NZ", "en_PG", "en_PH", "en_PK", "en_PL", "en_PN", "en_PR", "en_PT", "en_PW", "en_RO", "en_RW", "en_SB", "en_SC", "en_SD", "en_SE", "en_SG", "en_SH", "en_SI", "en_SK", "en_SL", "en_SS", "en_SX", "en_SZ", "en_Shaw", "en_Shaw_GB", "en_TC", "en_TK", "en_TO", "en_TT", "en_TV", "en_TZ", "en_UA", "en_UG", "en_UM", "en_US", "en_US_POSIX", "en_VC", "en_VG", "en_VI", "en_VU", "en_WS", "en_ZA", "en_ZM", "en_ZW", "eo", "eo_001", "es", "es_419", "es_AR", "es_BO", "es_BR", "es_BZ", "es_CL", "es_CO", "es_CR", "es_CU", "es_DO", "es_EA", "es_EC", "es_ES", "es_GQ", "es_GT", "es_HN", "es_IC", "es_MX", "es_NI", "es_PA", "es_PE", "es_PH", "es_PR", "es_PY", "es_SV", "es_US", "es_UY", "es_VE", "et", "et_EE", "eu", "eu_ES", "ewo", "ewo_CM", "fa", "fa_AF", "fa_IR", "ff", "ff_Adlm", "ff_Adlm_BF", "ff_Adlm_CM", "ff_Adlm_GH", "ff_Adlm_GM", "ff_Adlm_GN", "ff_Adlm_GW", "ff_Adlm_LR", "ff_Adlm_MR", "ff_Adlm_NE", "ff_Adlm_NG", "ff_Adlm_SL", "ff_Adlm_SN", "ff_Latn", "ff_Latn_BF", "ff_Latn_CM", "ff_Latn_GH", "ff_Latn_GM", "ff_Latn_GN", "ff_Latn_GW", "ff_Latn_LR", "ff_Latn_MR", "ff_Latn_NE", "ff_Latn_NG", "ff_Latn_SL", "ff_Latn_SN", "fi", "fi_FI", "fil", "fil_PH", "fo", "fo_DK", "fo_FO", "fr", "fr_BE", "fr_BF", "fr_BI", "fr_BJ", "fr_BL", "fr_CA", "fr_CD", "fr_CF", "fr_CG", "fr_CH", "fr_CI", "fr_CM", "fr_DJ", "fr_DZ", "fr_FR", "fr_GA", "fr_GF", "fr_GN", "fr_GP", "fr_GQ", "fr_HT", "fr_KM", "fr_LU", "fr_MA", "fr_MC", "fr_MF", "fr_MG", "fr_ML", "fr_MQ", "fr_MR", "fr_MU", "fr_NC", "fr_NE", "fr_PF", "fr_PM", "fr_RE", "fr_RW", "fr_SC", "fr_SN", "fr_SY", "fr_TD", "fr_TG", "fr_TN", "fr_VU", "fr_WF", "fr_YT", "frr", "frr_DE", "fur", "fur_IT", "fy", "fy_NL", "ga", "ga_GB", "ga_IE", "gaa", "gaa_GH", "gd", "gd_GB", "gez", "gez_ER", "gez_ET", "gl", "gl_ES", "gn", "gn_PY", "gsw", "gsw_CH", "gsw_FR", "gsw_LI", "gu", "gu_IN", "guz", "guz_KE", "gv", "gv_IM", "ha", "ha_Arab", "ha_Arab_NG", "ha_Arab_SD", "ha_GH", "ha_NE", "ha_NG", "haw", "haw_US", "he", "he_IL", "hi", "hi_IN", "hi_Latn", "hi_Latn_IN", "hnj", "hnj_Hmnp", "hnj_Hmnp_US", "hr", "hr_BA", "hr_HR", "hrx", "hrx_BR", "hsb", "hsb_DE", "ht", "ht_HT", "hu", "hu_HU", "hy", "hy_AM", "ia", "ia_001", "id", "id_ID", "ie", "ie_EE", "ig", "ig_NG", "ii", "ii_CN", "io", "io_001", "is", "is_IS", "isv", "isv_Cyrl", "isv_Cyrl_001", "isv_Latn", "isv_Latn_001", "it", "it_CH", "it_IT", "it_SM", "it_VA", "iu", "iu_CA", "iu_Latn", "iu_Latn_CA", "ja", "ja_JP", "jbo", "jbo_001", "jgo", "jgo_CM", "jmc", "jmc_TZ", "jv", "jv_ID", "ka", "ka_GE", "kaa", "kaa_Cyrl", "kaa_Cyrl_UZ", "kaa_Latn", "kaa_Latn_UZ", "kab", "kab_DZ", "kaj", "kaj_NG", "kam", "kam_KE", "kbd", "kbd_RU", "kbd_TR", "kcg", "kcg_NG", "kde", "kde_TZ", "kea", "kea_CV", "kek", "kek_GT", "ken", "ken_CM", "kgp", "kgp_BR", "khq", "khq_ML", "ki", "ki_KE", "kk", "kk_Arab", "kk_Arab_CN", "kk_Cyrl", "kk_Cyrl_KZ", "kk_KZ", "kkj", "kkj_CM", "kl", "kl_GL", "kln", "kln_KE", "km", "km_KH", "kn", "kn_IN", "ko", "ko_CN", "ko_KP", "ko_KR", "kok", "kok_Deva", "kok_Deva_IN", "kok_Latn", "kok_Latn_IN", "kpe", "kpe_GN", "kpe_LR", "ks", "ks_Arab", "ks_Arab_IN", "ks_Deva", "ks_Deva_IN", "ksb", "ksb_TZ", "ksf", "ksf_CM", "ksh", "ksh_DE", "ku", "ku_Arab", "ku_Arab_IQ", "ku_Arab_IR", "ku_Latn", "ku_Latn_IQ", "ku_Latn_SY", "ku_Latn_TR", "ku_TR", "kw", "kw_GB", "kxv", "kxv_Deva", "kxv_Deva_IN", "kxv_Latn", "kxv_Latn_IN", "kxv_Orya", "kxv_Orya_IN", "kxv_Telu", "kxv_Telu_IN", "ky", "ky_KG", "la", "la_VA", "lag", "lag_TZ", "lb", "lb_LU", "lg", "lg_UG", "lij", "lij_IT", "lkt", "lkt_US", "lld", "lld_IT", "lmo", "lmo_IT", "ln", "ln_AO", "ln_CD", "ln_CF", "ln_CG", "lo", "lo_LA", "lrc", "lrc_IQ", "lrc_IR", "lt", "lt_LT", "ltg", "ltg_LV", "lu", "lu_CD", "luo", "luo_KE", "luy", "luy_KE", "lv", "lv_LV", "lzz", "lzz_TR", "mai", "mai_IN", "mas", "mas_KE", "mas_TZ", "mdf", "mdf_RU", "mer", "mer_KE", "mfe", "mfe_MU", "mg", "mg_MG", "mgh", "mgh_MZ", "mgo", "mgo_CM", "mhn", "mhn_IT", "mi", "mi_NZ", "mic", "mic_CA", "mk", "mk_MK", "ml", "ml_IN", "mn", "mn_MN", "mn_Mong", "mn_Mong_CN", "mn_Mong_MN", "mni", "mni_Beng", "mni_Beng_IN", "mni_Mtei", "mni_Mtei_IN", "moh", "moh_CA", "mr", "mr_IN", "mrh", "mrh_IN", "mrh_MM", "ms", "ms_Arab", "ms_Arab_BN", "ms_Arab_MY", "ms_BN", "ms_ID", "ms_MY", "ms_SG", "mt", "mt_MT", "mua", "mua_CM", "mus", "mus_US", "mww", "mww_Hmnp", "mww_Hmnp_US", "my", "my_MM", "myv", "myv_RU", "mzn", "mzn_IR", "naq", "naq_NA", "nb", "nb_NO", "nb_SJ", "nd", "nd_ZW", "nds", "nds_DE", "nds_NL", "ne", "ne_IN", "ne_NP", "nl", "nl_AW", "nl_BE", "nl_BQ", "nl_CW", "nl_NL", "nl_SR", "nl_SX", "nmg", "nmg_CM", "nn", "nn_NO", "nnh", "nnh_CM", "no", "nqo", "nqo_GN", "nr", "nr_ZA", "nso", "nso_ZA", "nus", "nus_SS", "nv", "nv_US", "ny", "ny_MW", "nyn", "nyn_UG", "oc", "oc_ES", "oc_FR", "oka", "oka_CA", "oka_US", "om", "om_ET", "om_KE", "or", "or_IN", "os", "os_GE", "os_RU", "osa", "osa_US", "pa", "pa_Arab", "pa_Arab_PK", "pa_Guru", "pa_Guru_IN", "pap", "pap_AW", "pap_CW", "pcm", "pcm_NG", "pi", "pi_Latn", "pi_Latn_GB", "pis", "pis_SB", "pl", "pl_PL", "pms", "pms_IT", "prg", "prg_PL", "ps", "ps_AF", "ps_PK", "pt", "pt_AO", "pt_BR", "pt_CH", "pt_CV", "pt_GQ", "pt_GW", "pt_LU", "pt_MO", "pt_MZ", "pt_PT", "pt_ST", "pt_TL", "qu", "qu_BO", "qu_EC", "qu_PE", "quc", "quc_GT", "raj", "raj_IN", "rhg", "rhg_Rohg", "rhg_Rohg_BD", "rhg_Rohg_MM", "rif", "rif_MA", "rm", "rm_CH", "rn", "rn_BI", "ro", "ro_MD", "ro_RO", "rof", "rof_TZ", "root", "ru", "ru_BY", "ru_KG", "ru_KZ", "ru_MD", "ru_RU", "ru_UA", "rw", "rw_RW", "rwk", "rwk_TZ", "sa", "sa_IN", "sah", "sah_RU", "saq", "saq_KE", "sat", "sat_Deva", "sat_Deva_IN", "sat_Olck", "sat_Olck_IN", "sbp", "sbp_TZ", "sc", "sc_IT", "scn", "scn_IT", "sd", "sd_Arab", "sd_Arab_PK", "sd_Deva", "sd_Deva_IN", "sdh", "sdh_IQ", "sdh_IR", "se", "se_FI", "se_NO", "se_SE", "seh", "seh_MZ", "ses", "ses_ML", "sg", "sg_CF", "sgs", "sgs_LT", "shi", "shi_Latn", "shi_Latn_MA", "shi_Tfng", "shi_Tfng_MA", "shn", "shn_MM", "shn_TH", "si", "si_LK", "sid", "sid_ET", "sk", "sk_SK", "skr", "skr_PK", "sl", "sl_SI", "sma", "sma_NO", "sma_SE", "smj", "smj_NO", "smj_SE", "smn", "smn_FI", "sms", "sms_FI", "sn", "sn_ZW", "so", "so_DJ", "so_ET", "so_KE", "so_SO", "sq", "sq_AL", "sq_MK", "sq_XK", "sr", "sr_Cyrl", "sr_Cyrl_BA", "sr_Cyrl_ME", "sr_Cyrl_RS", "sr_Cyrl_XK", "sr_Latn", "sr_Latn_BA", "sr_Latn_ME", "sr_Latn_RS", "sr_Latn_XK", "ss", "ss_SZ", "ss_ZA", "ssy", "ssy_ER", "st", "st_LS", "st_ZA", "su", "su_Latn", "su_Latn_ID", "sus", "sus_GN", "sus_SL", "suz", "suz_Deva", "suz_Deva_NP", "suz_Sunu", "suz_Sunu_NP", "sv", "sv_AX", "sv_FI", "sv_SE", "sw", "sw_CD", "sw_KE", "sw_TZ", "sw_UG", "syr", "syr_IQ", "syr_SY", "szl", "szl_PL", "ta", "ta_IN", "ta_LK", "ta_MY", "ta_SG", "te", "te_IN", "teo", "teo_KE", "teo_UG", "tg", "tg_TJ", "th", "th_TH", "ti", "ti_ER", "ti_ET", "tig", "tig_ER", "tk", "tk_TM", "tn", "tn_BW", "tn_ZA", "to", "to_TO", "tok", "tok_001", "tpi", "tpi_PG", "tr", "tr_CY", "tr_TR", "trv", "trv_TW", "trw", "trw_PK", "ts", "ts_ZA", "tt", "tt_RU", "twq", "twq_NE", "tyv", "tyv_RU", "tzm", "tzm_MA", "ug", "ug_CN", "uk", "uk_UA", "ur", "ur_IN", "ur_PK", "uz", "uz_Arab", "uz_Arab_AF", "uz_Cyrl", "uz_Cyrl_UZ", "uz_Latn", "uz_Latn_UZ", "vai", "vai_Latn", "vai_Latn_LR", "vai_Vaii", "vai_Vaii_LR", "ve", "ve_ZA", "vec", "vec_IT", "vi", "vi_VN", "vmw", "vmw_MZ", "vo", "vo_001", "vun", "vun_TZ", "wa", "wa_BE", "wae", "wae_CH", "wal", "wal_ET", "wbp", "wbp_AU", "wo", "wo_SN", "xdq", "xdq_RU", "xh", "xh_ZA", "xnr", "xnr_IN", "xog", "xog_UG", "yav", "yav_CM", "yi", "yi_UA", "yo", "yo_BJ", "yo_NG", "yrl", "yrl_BR", "yrl_CO", "yrl_VE", "yue", "yue_Hans", "yue_Hans_CN", "yue_Hant", "yue_Hant_CN", "yue_Hant_HK", "yue_Hant_MO", "za", "za_CN", "zgh", "zgh_MA", "zh", "zh_Hans", "zh_Hans_CN", "zh_Hans_HK", "zh_Hans_MO", "zh_Hans_MY", "zh_Hans_SG", "zh_Hant", "zh_Hant_HK", "zh_Hant_MO", "zh_Hant_MY", "zh_Hant_TW", "zh_Latn", "zh_Latn_CN", "zu", "zu_ZA", "C", "POSIX", "c.UTF-8", "en_US.UTF-8", "de_DE@euro", "de.UTF-8@euro", "DE", "de-DE", "de ", " de", "x", "xx", "de_US", "zh_TW", "zh_HK", "zh_CN", "zh_SG", "zh_MO", "zh_Hant", "zh_Hans_TW", "und", "und_AT", "und_Cyrl", "und_Latn_RS", "sr_RS", "sr_ME", "az_AZ", "uz_UZ", "pa_PK", "iw", "in", "no", "nb_NO", "sh", "tl", "mo", "fr_FX", "en_UK", "en_GB_oed", "de_DE_1901", "sl_ROZAJ", "es_419", "ar_001", "1234", "de_", "_DE", "de__DE", "de_DE_", "de_Latn_DE_POSIX", "en_Zzzz_ZZ", "en_ZZ", "en_Zzzz", "zz_ZZ", "ca_ES_VALENCIA", "ca_ES_valencia", "en@x/de", "de/../fr", "root", "ROOT", "en_US_POSIX", "ja_JP_TRADITIONAL", "de_at", "pt_br", "sr_latn_rs", "zh_hant_tw", "es_419_x", "de_DE_1901_x", "\u00e9", "deu", "ger", "en_US_POSIX\t", "en_US_POSIX\u00a0", "en_US_POSIX\n", "en_US_POSIX @x", "en_US_POSIX .UTF-8", "EN_us_posix ", "en_US_POSIX  ", "aa ", "aa_DJ ", "aa_ER ", "aa_ET ", "ab ", "ab_GE ", "ady ", "ady_JO ", "ady_RU ", "ady_TR ", "af ", "af_NA ", "af_ZA ", "agq ", "agq_CM ", "ak ", "ak_GH ", "am ", "am_ET ", "an ", "an_ES ", "ann ", "ann_NG ", "apc ", "apc_SY ", "ar ", "ar_001 ", "ar_AE ", "ar_BH ", "ar_DJ ", "ar_DZ ", "ar_EG ", "ar_EH ", "ar_ER ", "ar_IL ", "ar_IQ ", "ar_JO ", "ar_KM ", "ar_KW ", "ar_LB ", "ar_LY ", "ar_MA ", "ar_MR ", "ar_OM ", "ar_PS ", "ar_QA ", "ar_SA ", "ar_SD ", "ar_SO ", "ar_SS ", "ar_SY ", "ar_TD ", "ar_TN ", "ar_YE ", "arn ", "arn_CL ", "ary ", "ary_MA ", "as ", "as_IN ", "asa ", "asa_TZ ", "ast ", "ast_ES ", "az ", "az_Arab ", "az_Arab_IQ ", "az_Arab_IR ", "az_Arab_TR ", "az_Cyrl ", "az_Cyrl_AZ ", "az_Latn ", "az_Latn_AZ ", "ba ", "ba_RU ", "bal ", "bal_Arab ", "bal_Arab_PK ", "bal_Latn ", "bal_Latn_PK ", "bas ", "bas_CM ", "be ", "be_BY ", "be_TARASK ", "bem ", "bem_ZM ", "bew ", "bew_ID ", "bez ", "bez_TZ ", "bg ", "bg_BG ", "bgc ", "bgc_IN ", "bgn ", "bgn_AE ", "bgn_AF ", "bgn_IR ", "bgn_OM ", "bgn_PK ", "bho ", "bho_IN ", "blo ", "blo_BJ ", "blt ", "blt_VN ", "bm ", "bm_ML ", "bm_Nkoo ", "bm_Nkoo_ML ", "bn ", "bn_BD ", "bn_IN ", "bo ", "bo_CN ", "bo_IN ", "bqi ", "bqi_IR ", "br ", "br_FR ", "brh ", "brh_PK ", "brx ", "brx_IN ", "bs ", "bs_Cyrl ", "bs_Cyrl_BA ", "bs_Latn ", "bs_Latn_BA ", "bss ", "bss_CM ", "bua ", "bua_RU ", "byn ", "byn_ER ", "ca ", "ca_AD ", "ca_ES ", "ca_ES_VALENCIA ", "ca_FR ", "ca_IT ", "cad ", "cad_US ", "cch ", "cch_NG ", "ccp ", "ccp_BD ", "ccp_IN ", "ce ", "ce_RU ", "ceb ", "ceb_PH ", "cgg ", "cgg_UG ", "cho ", "cho_US ", "chr ", "chr_US ", "cic ", "cic_US ", "ckb ", "ckb_IQ ", "ckb_IR ", "co ", "co_FR ", "cop ", "cop_EG ", "cs ", "cs_CZ ", "csw ", "csw_CA ", "cu ", "cu_RU ", "cv ", "cv_RU ", "cy ", "cy_GB ", "da ", "da_DK ", "da_GL ", "dav ", "dav_KE ", "de ", "de_AT ", "de_BE ", "de_CH ", "de_DE ", "de_IT ", "de_LI ", "de_LU ", "dje ", "dje_NE ", "doi ", "doi_IN ", "dsb ", "dsb_DE ", "dua ", "dua_CM ", "dv ", "dv_MV ", "dyo ", "dyo_SN ", "dz ", "dz_BT ", "ebu ", "ebu_KE ", "ee ", "ee_GH ", "ee_TG ", "el ", "el_CY ", "el_GR ", "el_POLYTON ", "en ", "en_001 ", "en_150 ", "en_AE ", "en_AG ", "en_AI ", "en_AS ", "en_AT ", "en_AU ", "en_BB ", "en_BE ", "en_BI ", "en_BM ", "en_BS ", "en_BW ", "en_BZ ", "en_CA ", "en_CC ", "en_CH ", "en_CK ", "en_CM ", "en_CX ", "en_CY ", "en_CZ ", "en_DE ", "en_DG ", "en_DK ", "en_DM ", "en_Dsrt ", "en_Dsrt_US ", "en_EE ", "en_ER ", "en_ES ", "en_FI ", "en_FJ ", "en_FK ", "en_FM ", "en_FR ", "en_GB ", "en_GD ", "en_GE ", "en_GG ", "en_GH ", "en_GI ", "en_GM ", "en_GS ", "en_GU ", "en_GY ", "en_HK ", "en_HU ", "en_ID ", "en_IE ", "en_IL ", "en_IM ", "en_IN ", "en_IO ", "en_IT ", "en_JE ", "en_JM ", "en_JP ", "en_KE ", "en_KI ", "en_KN ", "en_KY ", "en_LC ", "en_LR ", "en_LS ", "en_LT ", "en_LV ", "en_MG ", "en_MH ", "en_MO ", "en_MP ", "en_MS ", "en_MT ", "en_MU ", "en_MV ", "en_MW ", "en_MY ", "en_NA ", "en_NF ", "en_NG ", "en_NL ", "en_NO ", "en_NR ", "en_NU ", "en_NZ ", "en_PG ", "en_PH ", "en_PK ", "en_PL ", "en_PN ", "en_PR ", "en_PT ", "en_PW ", "en_RO ", "en_RW ", "en_SB ", "en_SC ", "en_SD ", "en_SE ", "en_SG ", "en_SH ", "en_SI ", "en_SK ", "en_SL ", "en_SS ", "en_SX ", "en_SZ ", "en_Shaw ", "en_Shaw_GB ", "en_TC ", "en_TK ", "en_TO ", "en_TT ", "en_TV ", "en_TZ ", "en_UA ", "en_UG ", "en_UM ", "en_US ", "en_US_POSIX ", "en_VC ", "en_VG ", "en_VI ", "en_VU ", "en_WS ", "en_ZA ", "en_ZM ", "en_ZW ", "eo ", "eo_001 ", "es ", "es_419 ", "es_AR ", "es_BO ", "es_BR ", "es_BZ ", "es_CL ", "es_CO ", "es_CR ", "es_CU ", "es_DO ", "es_EA ", "es_EC ", "es_ES ", "es_GQ ", "es_GT ", "es_HN ", "es_IC ", "es_MX ", "es_NI ", "es_PA ", "es_PE ", "es_PH ", "es_PR ", "es_PY ", "es_SV ", "es_US ", "es_UY ", "es_VE ", "et ", "et_EE ", "eu ", "eu_ES ", "ewo ", "ewo_CM ", "fa ", "fa_AF ", "fa_IR ", "ff ", "ff_Adlm ", "ff_Adlm_BF ", "ff_Adlm_CM ", "ff_Adlm_GH ", "ff_Adlm_GM ", "ff_Adlm_GN ", "ff_Adlm_GW ", "ff_Adlm_LR ", "ff_Adlm_MR ", "ff_Adlm_NE ", "ff_Adlm_NG ", "ff_Adlm_SL ", "ff_Adlm_SN ", "ff_Latn ", "ff_Latn_BF ", "ff_Latn_CM ", "ff_Latn_GH ", "ff_Latn_GM ", "ff_Latn_GN ", "ff_Latn_GW ", "ff_Latn_LR ", "ff_Latn_MR ", "ff_Latn_NE ", "ff_Latn_NG ", "ff_Latn_SL ", "ff_Latn_SN ", "fi ", "fi_FI ", "fil ", "fil_PH ", "fo ", "fo_DK ", "fo_FO ", "fr ", "fr_BE ", "fr_BF ", "fr_BI ", "fr_BJ ", "fr_BL ", "fr_CA ", "fr_CD ", "fr_CF ", "fr_CG ", "fr_CH ", "fr_CI ", "fr_CM ", "fr_DJ ", "fr_DZ ", "fr_FR ", "fr_GA ", "fr_GF ", "fr_GN ", "fr_GP ", "fr_GQ ", "fr_HT ", "fr_KM ", "fr_LU ", "fr_MA ", "fr_MC ", "fr_MF ", "fr_MG ", "fr_ML ", "fr_MQ ", "fr_MR ", "fr_MU ", "fr_NC ", "fr_NE ", "fr_PF ", "fr_PM ", "fr_RE ", "fr_RW ", "fr_SC ", "fr_SN ", "fr_SY ", "fr_TD ", "fr_TG ", "fr_TN ", "fr_VU ", "fr_WF ", "fr_YT ", "frr ", "frr_DE ", "fur ", "fur_IT ", "fy ", "fy_NL ", "ga ", "ga_GB ", "ga_IE ", "gaa ", "gaa_GH ", "gd ", "gd_GB ", "gez ", "gez_ER ", "gez_ET ", "gl ", "gl_ES ", "gn ", "gn_PY ", "gsw ", "gsw_CH ", "gsw_FR ", "gsw_LI ", "gu ", "gu_IN ", "guz ", "guz_KE ", "gv ", "gv_IM ", "ha ", "ha_Arab ", "ha_Arab_NG ", "ha_Arab_SD ", "ha_GH ", "ha_NE ", "ha_NG ", "haw ", "haw_US ", "he ", "he_IL ", "hi ", "hi_IN ", "hi_Latn ", "hi_Latn_IN ", "hnj ", "hnj_Hmnp ", "hnj_Hmnp_US ", "hr ", "hr_BA ", "hr_HR ", "hrx ", "hrx_BR ", "hsb ", "hsb_DE ", "ht ", "ht_HT ", "hu ", "hu_HU ", "hy ", "hy_AM ", "ia ", "ia_001 ", "id ", "id_ID ", "ie ", "ie_EE ", "ig ", "ig_NG ", "ii ", "ii_CN ", "io ", "io_001 ", "is ", "is_IS ", "isv ", "isv_Cyrl ", "isv_Cyrl_001 ", "isv_Latn ", "isv_Latn_001 ", "it ", "it_CH ", "it_IT ", "it_SM ", "it_VA ", "iu ", "iu_CA ", "iu_Latn ", "iu_Latn_CA ", "ja ", "ja_JP ", "jbo ", "jbo_001 ", "jgo ", "jgo_CM ", "jmc ", "jmc_TZ ", "jv ", "jv_ID ", "ka ", "ka_GE ", "kaa ", "kaa_Cyrl ", "kaa_Cyrl_UZ ", "kaa_Latn ", "kaa_Latn_UZ ", "kab ", "kab_DZ ", "kaj ", "kaj_NG ", "kam ", "kam_KE ", "kbd ", "kbd_RU ", "kbd_TR ", "kcg ", "kcg_NG ", "kde ", "kde_TZ ", "kea ", "kea_CV ", "kek ", "kek_GT ", "ken ", "ken_CM ", "kgp ", "kgp_BR ", "khq ", "khq_ML ", "ki ", "ki_KE ", "kk ", "kk_Arab ", "kk_Arab_CN ", "kk_Cyrl ", "kk_Cyrl_KZ ", "kk_KZ ", "kkj ", "kkj_CM ", "kl ", "kl_GL ", "kln ", "kln_KE ", "km ", "km_KH ", "kn ", "kn_IN ", "ko ", "ko_CN ", "ko_KP ", "ko_KR ", "kok ", "kok_Deva ", "kok_Deva_IN ", "kok_Latn ", "kok_Latn_IN ", "kpe ", "kpe_GN ", "kpe_LR ", "ks ", "ks_Arab ", "ks_Arab_IN ", "ks_Deva ", "ks_Deva_IN ", "ksb ", "ksb_TZ ", "ksf ", "ksf_CM ", "ksh ", "ksh_DE ", "ku ", "ku_Arab ", "ku_Arab_IQ ", "ku_Arab_IR ", "ku_Latn ", "ku_Latn_IQ ", "ku_Latn_SY ", "ku_Latn_TR ", "ku_TR ", "kw ", "kw_GB ", "kxv ", "kxv_Deva ", "kxv_Deva_IN ", "kxv_Latn ", "kxv_Latn_IN ", "kxv_Orya ", "kxv_Orya_IN ", "kxv_Telu ", "kxv_Telu_IN ", "ky ", "ky_KG ", "la ", "la_VA ", "lag ", "lag_TZ ", "lb ", "lb_LU ", "lg ", "lg_UG ", "lij ", "lij_IT ", "lkt ", "lkt_US ", "lld ", "lld_IT ", "lmo ", "lmo_IT ", "ln ", "ln_AO ", "ln_CD ", "ln_CF ", "ln_CG ", "lo ", "lo_LA ", "lrc ", "lrc_IQ ", "lrc_IR ", "lt ", "lt_LT ", "ltg ", "ltg_LV ", "lu ", "lu_CD ", "luo ", "luo_KE ", "luy ", "luy_KE ", "lv ", "lv_LV ", "lzz ", "lzz_TR ", "mai ", "mai_IN ", "mas ", "mas_KE ", "mas_TZ ", "mdf ", "mdf_RU ", "mer ", "mer_KE ", "mfe ", "mfe_MU ", "mg ", "mg_MG ", "mgh ", "mgh_MZ ", "mgo ", "mgo_CM ", "mhn ", "mhn_IT ", "mi ", "mi_NZ ", "mic ", "mic_CA ", "mk ", "mk_MK ", "ml ", "ml_IN ", "mn ", "mn_MN ", "mn_Mong ", "mn_Mong_CN ", "mn_Mong_MN ", "mni ", "mni_Beng ", "mni_Beng_IN ", "mni_Mtei ", "mni_Mtei_IN ", "moh ", "moh_CA ", "mr ", "mr_IN ", "mrh ", "mrh_IN ", "mrh_MM ", "ms ", "ms_Arab ", "ms_Arab_BN ", "ms_Arab_MY ", "ms_BN ", "ms_ID ", "ms_MY ", "ms_SG ", "mt ", "mt_MT ", "mua ", "mua_CM ", "mus ", "mus_US ", "mww ", "mww_Hmnp ", "mww_Hmnp_US ", "my ", "my_MM ", "myv ", "myv_RU ", "mzn ", "mzn_IR ", "naq ", "naq_NA ", "nb ", "nb_NO ", "nb_SJ ", "nd ", "nd_ZW ", "nds ", "nds_DE ", "nds_NL ", "ne ", "ne_IN ", "ne_NP ", "nl ", "nl_AW ", "nl_BE ", "nl_BQ ", "nl_CW ", "nl_NL ", "nl_SR ", "nl_SX ", "nmg ", "nmg_CM ", "nn ", "nn_NO ", "nnh ", "nnh_CM ", "no ", "nqo ", "nqo_GN ", "nr ", "nr_ZA ", "nso ", "nso_ZA ", "nus ", "nus_SS ", "nv ", "nv_US ", "ny ", "ny_MW ", "nyn ", "nyn_UG ", "oc ", "oc_ES ", "oc_FR ", "oka ", "oka_CA ", "oka_US ", "om ", "om_ET ", "om_KE ", "or ", "or_IN ", "os ", "os_GE ", "os_RU ", "osa ", "osa_US ", "pa ", "pa_Arab ", "pa_Arab_PK ", "pa_Guru ", "pa_Guru_IN ", "pap ", "pap_AW ", "pap_CW ", "pcm ", "pcm_NG ", "pi ", "pi_Latn ", "pi_Latn_GB ", "pis ", "pis_SB ", "pl ", "pl_PL ", "pms ", "pms_IT ", "prg ", "prg_PL ", "ps ", "ps_AF ", "ps_PK ", "pt ", "pt_AO ", "pt_BR ", "pt_CH ", "pt_CV ", "pt_GQ ", "pt_GW ", "pt_LU ", "pt_MO ", "pt_MZ ", "pt_PT ", "pt_ST ", "pt_TL ", "qu ", "qu_BO ", "qu_EC ", "qu_PE ", "quc ", "quc_GT ", "raj ", "raj_IN ", "rhg ", "rhg_Rohg ", "rhg_Rohg_BD ", "rhg_Rohg_MM ", "rif ", "rif_MA ", "rm ", "rm_CH ", "rn ", "rn_BI ", "ro ", "ro_MD ", "ro_RO ", "rof ", "rof_TZ ", "root ", "ru ", "ru_BY ", "ru_KG ", "ru_KZ ", "ru_MD ", "ru_RU ", "ru_UA ", "rw ", "rw_RW ", "rwk ", "rwk_TZ ", "sa ", "sa_IN ", "sah ", "sah_RU ", "saq ", "saq_KE ", "sat ", "sat_Deva ", "sat_Deva_IN ", "sat_Olck ", "sat_Olck_IN ", "sbp ", "sbp_TZ ", "sc ", "sc_IT ", "scn ", "scn_IT ", "sd ", "sd_Arab ", "sd_Arab_PK ", "sd_Deva ", "sd_Deva_IN ", "sdh ", "sdh_IQ ", "sdh_IR ", "se ", "se_FI ", "se_NO ", "se_SE ", "seh ", "seh_MZ ", "ses ", "ses_ML ", "sg ", "sg_CF ", "sgs ", "sgs_LT ", "shi ", "shi_Latn ", "shi_Latn_MA ", "shi_Tfng ", "shi_Tfng_MA ", "shn ", "shn_MM ", "shn_TH ", "si ", "si_LK ", "sid ", "sid_ET ", "sk ", "sk_SK ", "skr ", "skr_PK ", "sl ", "sl_SI ", "sma ", "sma_NO ", "sma_SE ", "smj ", "smj_NO ", "smj_SE ", "smn ", "smn_FI ", "sms ", "sms_FI ", "sn ", "sn_ZW ", "so ", "so_DJ ", "so_ET ", "so_KE ", "so_SO ", "sq ", "sq_AL ", "sq_MK ", "sq_XK ", "sr ", "sr_Cyrl ", "sr_Cyrl_BA ", "sr_Cyrl_ME ", "sr_Cyrl_RS ", "sr_Cyrl_XK ", "sr_Latn ", "sr_Latn_BA ", "sr_Latn_ME ", "sr_Latn_RS ", "sr_Latn_XK ", "ss ", "ss_SZ ", "ss_ZA ", "ssy ", "ssy_ER ", "st ", "st_LS ", "st_ZA ", "su ", "su_Latn ", "su_Latn_ID ", "sus ", "sus_GN ", "sus_SL ", "suz ", "suz_Deva ", "suz_Deva_NP ", "suz_Sunu ", "suz_Sunu_NP ", "sv ", "sv_AX ", "sv_FI ", "sv_SE ", "sw ", "sw_CD ", "sw_KE ", "sw_TZ ", "sw_UG ", "syr ", "syr_IQ ", "syr_SY ", "szl ", "szl_PL ", "ta ", "ta_IN ", "ta_LK ", "ta_MY ", "ta_SG ", "te ", "te_IN ", "teo ", "teo_KE ", "teo_UG ", "tg ", "tg_TJ ", "th ", "th_TH ", "ti ", "ti_ER ", "ti_ET ", "tig ", "tig_ER ", "tk ", "tk_TM ", "tn ", "tn_BW ", "tn_ZA ", "to ", "to_TO ", "tok ", "tok_001 ", "tpi ", "tpi_PG ", "tr ", "tr_CY ", "tr_TR ", "trv ", "trv_TW ", "trw ", "trw_PK ", "ts ", "ts_ZA ", "tt ", "tt_RU ", "twq ", "twq_NE ", "tyv ", "tyv_RU ", "tzm ", "tzm_MA ", "ug ", "ug_CN ", "uk ", "uk_UA ", "ur ", "ur_IN ", "ur_PK ", "uz ", "uz_Arab ", "uz_Arab_AF ", "uz_Cyrl ", "uz_Cyrl_UZ ", "uz_Latn ", "uz_Latn_UZ ", "vai ", "vai_Latn ", "vai_Latn_LR ", "vai_Vaii ", "vai_Vaii_LR ", "ve ", "ve_ZA ", "vec ", "vec_IT ", "vi ", "vi_VN ", "vmw ", "vmw_MZ ", "vo ", "vo_001 ", "vun ", "vun_TZ ", "wa ", "wa_BE ", "wae ", "wae_CH ", "wal ", "wal_ET ", "wbp ", "wbp_AU ", "wo ", "wo_SN ", "xdq ", "xdq_RU ", "xh ", "xh_ZA ", "xnr ", "xnr_IN ", "xog ", "xog_UG ", "yav ", "yav_CM ", "yi ", "yi_UA ", "yo ", "yo_BJ ", "yo_NG ", "yrl ", "yrl_BR ", "yrl_CO ", "yrl_VE ", "yue ", "yue_Hans ", "yue_Hans_CN ", "yue_Hant ", "yue_Hant_CN ", "yue_Hant_HK ", "yue_Hant_MO ", "za ", "za_CN ", "zgh ", "zgh_MA ", "zh ", "zh_Hans ", "zh_Hans_CN ", "zh_Hans_HK ", "zh_Hans_MO ", "zh_Hans_MY ", "zh_Hans_SG ", "zh_Hant ", "zh_Hant_HK ", "zh_Hant_MO ", "zh_Hant_MY ", "zh_Hant_TW ", "zh_Latn ", "zh_Latn_CN ", "zu ", "zu_ZA "]
    },
    "result": [
     ["Etleeni", "Talaata", "Arbaqa", "Kamiisi", "Gumqata", "Sabti", "Acaada"],
@@ -1332,7 +1332,4882 @@
      "message": "unknown locale '\u00e9'"
     },
     ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
-    ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+    ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"],
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX\t.dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX\\t.dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX\u00a0.dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX\\xa0.dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX\n.dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX\\n.dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX  .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX  .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'aa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'aa_DJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'aa_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'aa_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ab '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ab_GE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ady '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ady_JO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ady_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ady_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'af '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'af_NA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'af_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'agq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'agq_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ak '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ak_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'am '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'am_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'an '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'an_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ann '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ann_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'apc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'apc_SY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ar '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ar_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ar_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_AE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_BH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_DJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_DZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_EG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_EH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_IL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_JO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_KM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_KW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_LB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_LY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_MR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_OM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_PS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_QA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_SA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_SD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_SO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_SS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_SY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_TD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_TN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ar_YE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'arn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'arn_CL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ary '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ary_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'as '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'as_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'asa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'asa_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ast '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ast_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'az '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "az_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/az_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'az_Arab_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'az_Arab_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'az_Arab_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "az_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/az_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'az_Cyrl_AZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "az_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/az_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'az_Latn_AZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ba '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ba_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bal '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "bal_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/bal_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bal_Arab_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "bal_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/bal_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bal_Latn_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bas '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bas_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'be '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'be_BY ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "be_TARASK .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/be_TARASK .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bem '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bem_ZM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bew '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bew_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bez '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bez_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bg_BG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bgc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgc_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bgn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgn_AE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgn_AF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgn_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgn_OM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bgn_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bho '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bho_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'blo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'blo_BJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'blt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'blt_VN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bm '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bm_ML ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "bm_NKOO .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/bm_NKOO .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bm_Nkoo_ML ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bn_BD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bn_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bo_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bo_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bqi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bqi_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'br '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'br_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'brh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'brh_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'brx '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'brx_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bs '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "bs_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/bs_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bs_Cyrl_BA ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "bs_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/bs_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bs_Latn_BA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bss '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bss_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'bua '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'bua_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'byn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'byn_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ca '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ca_AD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ca_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ca_ES_VALENCIA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ca_ES_VALENCIA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ca_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ca_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cad '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cad_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cch '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cch_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ccp '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ccp_BD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ccp_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ce '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ce_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ceb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ceb_PH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cgg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cgg_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cho '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cho_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'chr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'chr_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cic '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cic_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ckb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ckb_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ckb_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'co '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'co_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cop '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cop_EG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cs '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cs_CZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'csw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'csw_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cu_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cv_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'cy '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'cy_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'da '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'da_DK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'da_GL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dav '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dav_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'de '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_AT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_BE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_LI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'de_LU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dje '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dje_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'doi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'doi_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dsb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dsb_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dua '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dua_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dv_MV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dyo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dyo_SN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'dz '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'dz_BT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ebu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ebu_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ee '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ee_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ee_TG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'el '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'el_CY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'el_GR ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "el_POLYTON .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/el_POLYTON .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'en '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_001 .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_150 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_150 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_AU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_BZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CX ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_CZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_DG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_DK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_DM ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_DSRT .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_DSRT .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_Dsrt_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_EE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_FJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_FK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_FM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_GY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_HK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_HU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_JE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_JM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_JP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_KI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_KN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_KY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_LC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_LS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_LT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_LV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_NZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_PW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_RO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_RW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SX ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_SZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_SHAW .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_SHAW .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_Shaw_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_UA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_UM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "en_US_POSIX .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/en_US_POSIX .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_VC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_VG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_VI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_VU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_WS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ZM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'en_ZW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'eo '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "eo_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/eo_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'es '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "es_419 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/es_419 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_AR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_BO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_BR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_BZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_CL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_CO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_CR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_CU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_DO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_EA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_EC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_GQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_GT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_HN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_IC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_MX ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_NI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_PA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_PE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_PH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_PR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_PY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_SV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_UY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'es_VE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'et '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'et_EE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'eu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'eu_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ewo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ewo_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fa_AF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fa_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ff '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ff_ADLM .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ff_ADLM .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_BF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_GM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_GW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_MR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_SL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Adlm_SN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ff_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ff_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_BF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_GM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_GW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_MR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_SL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ff_Latn_SN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fi_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fil '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fil_PH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fo_DK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fo_FO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_BE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_BF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_BI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_BJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_BL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_DJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_DZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_GA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_GF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_GP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_GQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_HT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_KM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_LU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_ML ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_MU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_NC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_PF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_PM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_RE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_RW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_SC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_SN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_SY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_TD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_TG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_TN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_VU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_WF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fr_YT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'frr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'frr_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fur '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fur_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'fy '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'fy_NL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ga '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ga_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ga_IE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gaa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gaa_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gd '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gd_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gez '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gez_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gez_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gl_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gn_PY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gsw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gsw_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gsw_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gsw_LI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gu_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'guz '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'guz_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'gv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'gv_IM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ha '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ha_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ha_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ha_Arab_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ha_Arab_SD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ha_GH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ha_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ha_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'haw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'haw_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'he '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'he_IL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hi_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "hi_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/hi_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hi_Latn_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hnj '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "hnj_HMNP .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/hnj_HMNP .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hnj_Hmnp_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hr_BA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hr_HR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hrx '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hrx_BR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hsb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hsb_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ht '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ht_HT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hu_HU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'hy '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'hy_AM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ia '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ia_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ia_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'id '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'id_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ie '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ie_EE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ig '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ig_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ii '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ii_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'io '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "io_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/io_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'is '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'is_IS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'isv '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "isv_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/isv_CYRL .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "isv_Cyrl_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/isv_Cyrl_001 .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "isv_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/isv_LATN .dat'"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "isv_Latn_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/isv_Latn_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'it '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'it_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'it_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'it_SM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'it_VA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'iu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'iu_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "iu_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/iu_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'iu_Latn_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ja '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ja_JP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'jbo '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "jbo_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/jbo_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'jgo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'jgo_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'jmc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'jmc_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'jv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'jv_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ka '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ka_GE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kaa '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kaa_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kaa_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kaa_Cyrl_UZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kaa_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kaa_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kaa_Latn_UZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kab '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kab_DZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kaj '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kaj_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kam '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kam_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kbd '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kbd_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kbd_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kcg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kcg_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kde '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kde_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kea '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kea_CV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kek '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kek_GT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ken '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ken_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kgp '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kgp_BR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'khq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'khq_ML ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ki '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ki_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kk '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kk_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kk_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kk_Arab_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kk_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kk_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kk_Cyrl_KZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kk_KZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kkj '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kkj_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kl_GL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kln '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kln_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'km '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'km_KH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kn_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ko '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ko_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ko_KP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ko_KR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kok '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kok_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kok_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kok_Deva_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kok_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kok_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kok_Latn_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kpe '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kpe_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kpe_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ks '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ks_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ks_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ks_Arab_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ks_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ks_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ks_Deva_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ksb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ksb_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ksf '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ksf_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ksh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ksh_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ku '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ku_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ku_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_Arab_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_Arab_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ku_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ku_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_Latn_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_Latn_SY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_Latn_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ku_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kw_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'kxv '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kxv_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kxv_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kxv_Deva_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kxv_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kxv_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kxv_Latn_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kxv_ORYA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kxv_ORYA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kxv_Orya_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "kxv_TELU .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/kxv_TELU .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'kxv_Telu_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ky '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ky_KG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'la '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'la_VA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lag '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lag_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lb_LU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lg_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lij '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lij_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lkt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lkt_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lld '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lld_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lmo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lmo_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ln '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ln_AO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ln_CD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ln_CF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ln_CG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lo_LA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lrc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lrc_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lrc_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lt_LT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ltg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ltg_LV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lu_CD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'luo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'luo_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'luy '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'luy_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lv_LV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'lzz '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'lzz_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mai '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mai_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mas '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mas_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mas_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mdf '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mdf_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mer '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mer_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mfe '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mfe_MU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mg_MG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mgh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mgh_MZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mgo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mgo_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mhn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mhn_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mi_NZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mic '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mic_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mk '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mk_MK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ml '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ml_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mn_MN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "mn_MONG .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/mn_MONG .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mn_Mong_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mn_Mong_MN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mni '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "mni_BENG .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/mni_BENG .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mni_Beng_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "mni_MTEI .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/mni_MTEI .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mni_Mtei_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'moh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'moh_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mr_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mrh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mrh_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mrh_MM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ms '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "ms_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/ms_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_Arab_BN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_Arab_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_BN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ms_SG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mt_MT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mua '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mua_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mus '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mus_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mww '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "mww_HMNP .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/mww_HMNP .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mww_Hmnp_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'my '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'my_MM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'myv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'myv_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'mzn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'mzn_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'naq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'naq_NA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nb '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nb_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nb_SJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nd '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nd_ZW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nds '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nds_DE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nds_NL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ne '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ne_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ne_NP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_AW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_BE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_BQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_CW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_NL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_SR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nl_SX ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nmg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nmg_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nn_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nnh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nnh_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'no '"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nqo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nqo_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nr_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nso '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nso_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nus '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nus_SS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nv_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ny '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ny_MW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'nyn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'nyn_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'oc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'oc_ES ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'oc_FR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'oka '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'oka_CA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'oka_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'om '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'om_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'om_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'or '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'or_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'os '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'os_GE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'os_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'osa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'osa_US ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pa '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "pa_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/pa_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pa_Arab_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "pa_GURU .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/pa_GURU .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pa_Guru_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pap '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pap_AW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pap_CW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pcm '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pcm_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pi '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "pi_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/pi_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pi_Latn_GB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pis '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pis_SB ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pl_PL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pms '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pms_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'prg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'prg_PL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ps '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ps_AF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ps_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'pt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_AO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_BR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_CV ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_GQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_GW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_LU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_MO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_MZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_PT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_ST ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'pt_TL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'qu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'qu_BO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'qu_EC ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'qu_PE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'quc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'quc_GT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'raj '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'raj_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rhg '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "rhg_ROHG .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/rhg_ROHG .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rhg_Rohg_BD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rhg_Rohg_MM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rif '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rif_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rm '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rm_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rn_BI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ro '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ro_MD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ro_RO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rof '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rof_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'root '"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ru '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_BY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_KG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_KZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_MD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ru_UA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rw_RW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'rwk '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'rwk_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sa_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sah '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sah_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'saq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'saq_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sat '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sat_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sat_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sat_Deva_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sat_OLCK .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sat_OLCK .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sat_Olck_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sbp '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sbp_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sc '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sc_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'scn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'scn_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sd '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sd_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sd_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sd_Arab_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sd_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sd_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sd_Deva_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sdh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sdh_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sdh_IR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'se '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'se_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'se_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'se_SE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'seh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'seh_MZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ses '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ses_ML ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sg_CF ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sgs '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sgs_LT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'shi '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "shi_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/shi_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'shi_Latn_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "shi_TFNG .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/shi_TFNG .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'shi_Tfng_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'shn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'shn_MM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'shn_TH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'si '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'si_LK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sid '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sid_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sk '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sk_SK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'skr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'skr_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sl_SI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sma '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sma_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sma_SE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'smj '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'smj_NO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'smj_SE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'smn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'smn_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sms '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sms_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sn_ZW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'so '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'so_DJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'so_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'so_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'so_SO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sq_AL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sq_MK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sq_XK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sr '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sr_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sr_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Cyrl_BA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Cyrl_ME ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Cyrl_RS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Cyrl_XK ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "sr_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/sr_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Latn_BA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Latn_ME ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Latn_RS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sr_Latn_XK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ss '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ss_SZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ss_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ssy '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ssy_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'st '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'st_LS ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'st_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'su '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "su_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/su_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'su_Latn_ID ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sus '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sus_GN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sus_SL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'suz '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "suz_DEVA .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/suz_DEVA .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'suz_Deva_NP ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "suz_SUNU .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/suz_SUNU .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'suz_Sunu_NP ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sv_AX ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sv_FI ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sv_SE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'sw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sw_CD ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sw_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sw_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'sw_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'syr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'syr_IQ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'syr_SY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'szl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'szl_PL ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ta '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ta_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ta_LK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ta_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ta_SG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'te '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'te_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'teo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'teo_KE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'teo_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tg '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tg_TJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'th '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'th_TH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ti '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ti_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ti_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tig '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tig_ER ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tk '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tk_TM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tn '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tn_BW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tn_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'to '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'to_TO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tok '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "tok_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/tok_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tpi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tpi_PG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tr_CY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tr_TR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'trv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'trv_TW ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'trw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'trw_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ts '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ts_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tt '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tt_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'twq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'twq_NE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tyv '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tyv_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'tzm '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'tzm_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ug '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ug_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'uk '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'uk_UA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'ur '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ur_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ur_PK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'uz '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "uz_ARAB .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/uz_ARAB .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'uz_Arab_AF ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "uz_CYRL .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/uz_CYRL .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'uz_Cyrl_UZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "uz_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/uz_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'uz_Latn_UZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vai '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "vai_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/vai_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vai_Latn_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "vai_VAII .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/vai_VAII .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vai_Vaii_LR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 've '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'ve_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vec '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vec_IT ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vi_VN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vmw '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vmw_MZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vo '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "vo_001 .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/vo_001 .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'vun '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'vun_TZ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'wa '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'wa_BE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'wae '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'wae_CH ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'wal '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'wal_ET ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'wbp '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'wbp_AU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'wo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'wo_SN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'xdq '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'xdq_RU ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'xh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'xh_ZA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'xnr '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'xnr_IN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'xog '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'xog_UG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'yav '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yav_CM ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'yi '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yi_UA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'yo '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yo_BJ ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yo_NG ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'yrl '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yrl_BR ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yrl_CO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yrl_VE ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'yue '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "yue_HANS .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/yue_HANS .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yue_Hans_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "yue_HANT .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/yue_HANT .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yue_Hant_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yue_Hant_HK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'yue_Hant_MO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'za '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'za_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'zgh '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zgh_MA ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'zh '"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "zh_HANS .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/zh_HANS .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hans_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hans_HK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hans_MO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hans_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hans_SG ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "zh_HANT .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/zh_HANT .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hant_HK ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hant_MO ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hant_MY ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Hant_TW ' is not a valid locale identifier"
+    },
+    {
+     "error": "FileNotFoundError",
+     "errno": 2,
+     "strerror": "No such file or directory",
+     "filename": "zh_LATN .dat",
+     "message": "[Errno 2] No such file or directory: '<locale-data>/zh_LATN .dat'"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zh_Latn_CN ' is not a valid locale identifier"
+    },
+    {
+     "error": "ValueError",
+     "message": "expected only letters, got 'zu '"
+    },
+    {
+     "error": "ValueError",
+     "message": "'zu_ZA ' is not a valid locale identifier"
+    }
    ]
   }
  ]

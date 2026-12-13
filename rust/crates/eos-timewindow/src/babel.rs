@@ -8,13 +8,18 @@
 //! `tools/generate.py` (`babel_tables.rs`): the day names of every file, merged with the
 //! data it inherits, and the alias and likely-subtag tables of `babel/global.dat`.
 //!
-//! Not ported (`NotImplementedError`): an identifier that `localedata.exists` accepts only
-//! through `normalize_locale` (case or white space that differs from a file name, as the
-//! variant `"POSIX "` of `"en_US_POSIX "`): babel then opens a file that does not exist,
-//! and the `FileNotFoundError` names the path of the installation; `normalize_locale` also
-//! reads the names the process loaded before (`localedata._cache`). And the empty
-//! identifier, which babel replaces by the locale of the process (`LC_TIME`); the
-//! validator never passes it (`if self.locale:`).
+//! An identifier that `localedata.exists` accepts only through `normalize_locale` (its
+//! `strip().lower()` equals the lowered name of a file, as for the variant `"POSIX "` of
+//! `"en_US_POSIX "`) makes Babel load the data of the parent and then open the file of the
+//! identifier itself, which does not exist: `FileNotFoundError` naming
+//! `<folder>/<identifier>.dat`, the folder being [`locale_data_dir`].
+//! `normalize_locale` also compares the names in `localedata._cache`, but only data whose
+//! file was opened go there, so they are names of files as well.
+//!
+//! Not ported (`NotImplementedError`): the empty identifier, which Babel replaces by the
+//! locale of the process (`LC_TIME`); the validator never passes it (`if self.locale:`).
+
+use std::sync::RwLock;
 
 use eos_time::error::Kind;
 use eos_time::pystr;
@@ -189,6 +194,43 @@ pub fn get_locale_identifier(parts: &Parts) -> String {
     }
 }
 
+/// The default of [`locale_data_dir`]: where `babel/locale-data` lies relative to the
+/// `site-packages` folder of a Python installation.
+pub const DEFAULT_LOCALE_DATA_DIR: &str = "babel/locale-data";
+
+static LOCALE_DATA_DIR: RwLock<Option<String>> = RwLock::new(None);
+
+/// The folder of Babel's locale data (`localedata._dirname`), which the `FileNotFoundError`
+/// of a missing locale file names: [`DEFAULT_LOCALE_DATA_DIR`] until
+/// [`set_locale_data_dir`] sets another one.
+pub fn locale_data_dir() -> String {
+    LOCALE_DATA_DIR
+        .read()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+        .clone()
+        .unwrap_or_else(|| DEFAULT_LOCALE_DATA_DIR.to_owned())
+}
+
+/// Set the folder of Babel's locale data for the whole process (the absolute path of the
+/// installation's `babel/locale-data` gives the message of Python).
+pub fn set_locale_data_dir(dir: impl Into<String>) {
+    *LOCALE_DATA_DIR
+        .write()
+        .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(dir.into());
+}
+
+/// `localedata.resolve_locale_filename(name)`: `os.path.join(folder, f"{base}.dat")` of the
+/// base name of `name`.
+fn locale_filename(name: &str) -> String {
+    let base = name.rsplit('/').next().unwrap_or(name);
+    let dir = locale_data_dir();
+    if dir.is_empty() || dir.ends_with('/') {
+        format!("{dir}{base}.dat")
+    } else {
+        format!("{dir}/{base}.dat")
+    }
+}
+
 /// What `localedata.exists(name)` and a later `load(name)` give.
 enum Exists {
     /// No data.
@@ -212,14 +254,8 @@ fn exists(name: &str) -> Result<Exists> {
         .iter()
         .any(|(k, _)| *k != "root" && pystr::lower(k) == normalized);
     if matches {
-        return Err(Error::new(
-            Kind::NotImplementedError,
-            format!(
-                "babel accepts the locale {} only through normalize_locale and then opens \
-                 a file of its installation that does not exist: not ported",
-                pystr::repr(name)
-            ),
-        ));
+        // `Locale` takes `name`; reading `.days` loads the parent, then opens `name.dat`.
+        return Err(Error::FileNotFound(locale_filename(name)));
     }
     Ok(Exists::No)
 }
@@ -322,8 +358,9 @@ fn parse(identifier: &str) -> Result<usize> {
 ///
 /// # Errors
 ///
-/// The `ValueError` of `parse_locale`, `UnknownLocaleError`, and `NotImplementedError` for
-/// the identifiers listed in the module documentation.
+/// The `ValueError` of `parse_locale`, `UnknownLocaleError`, the `FileNotFoundError` of an
+/// identifier that only `normalize_locale` accepts, and `NotImplementedError` for the empty
+/// identifier.
 pub fn day_names(locale: &str) -> Result<[&'static str; 7]> {
     Ok(DAY_NAMES[parse(locale)?])
 }
