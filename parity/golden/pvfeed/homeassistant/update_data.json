@@ -1,0 +1,1401 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/homeassistant/update_data",
+ "function": "parity.targets.pvfeed:update_data",
+ "description": "PVForecastHomeAssistant._update_data: the forecast list of an entity attribute of the Home Assistant REST API, kW or W, the active window cleared first.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "|u1", "shape": [4686], "zlib": "eNqFWF1rW1cQ/CtBr00O+/2R31HoQynGbRTwg+1gyw0l+L93bvuavQeEkK6kYe/s7swc/bhcn24Pt3/uHr5cPn+4vF6fXp9f1re/+e7b8/fry93T8/fLR1y/3d+uxxdY1I4L97fby8Ofb7frK67+uHx9frn+df96w5vff1y+4Mu3h8f/fiAk8YnqE9evFJ+J8PiFBM8HynfAHADCvdo5iYOVPSzfP344w2H/KY5yASeFtLskZIOiQzUZvCzNUlvFdVeM/bwYNuMVJkmVhaL4vJycyWFZodWWEZ5RucGZyHHzxQFiJAxk8w5noIdJllWxqQVxK/cGZ+BHCjQna3ai56qnKDWyU5yrWcLFUFKXb3B4qoZsiWF00jXceQMzkFNBIEepJFnaNhzXxI1RLlJ10krLtPNqeiQni5aiV54VyptqeuKGiwKTQ2oGggIzvcEZyEGrV4lWYCWILWwDM5ADfVigWFUjKDNOO840kmPUy7vajYjcKTc4015V+cIUCtj20uQNzESOpi2G4hy9Is7awAzkRORi1mCycPTtnByeyOFDkoGhh+54tm5gRkHuAMeShhWV7F01o+QcBlEuIhYdwjucgRw1TKBzwxo6iPp0jlkmclSNoBUFnyA33XAs41oZ6+po7SyphDRvcKbJYSwEmGlGRXksxgZnYidKF7dZQbowQpuF0IkeV1nYBoYISmvZDmaaHbJc6jAIQq+EQzc4Ez3hvYQL8geq9dwgADPZuSNcIJ7gprDsxnW+oDbKjjRmObDkgYWoHT020XMUI+SJYKHtm82yMesgWyALIOqUQU3B9gZnYAcxYEFHURDBzt3jFMZH2XEhZB2kHdgNEhxvYAZukCUXJbwBOQd+pbKBGYOg0/I6QODFx7JvcKak03zYcGAAESx606s5JUP3Fpe6QIDaKjYw014hwq+AkGq0KxZLNzjTXnUrYvJhVcgp5LtyJnIQIReabQ6CiFVOUwHnLMqZGMFGVZhDbFlscEbLwvBgaiiq0St13eCM9FSvDKgplgs+3LnBmdIOZEeQBB1A6PsmF8w5+RBTiE57ITLBK2KDM04PcoHHcUqDH+M0soGZHB3ELoPEY4rQLtugTJrM9L9cYAyxXUA7xRlzcsL4QvRIX0kamRuYydDFY8HUsVKR2LDz2M49xx2Hg3Incmnq8WKDM9EDv1t2nEBFHKZ+fnKUMSmjAFtoksOxoF91rqdC8xmrauHQCDNOVdRjG5xJl3FbSgj+fMh7I/JucCbpMRyPCATBhsvhyef3NYZlJAxaQNAWeGBs+iVjWmZI+yLwi2NEHAlhV880P4epw/YObWcoR/oGZ+In+jhMQDCOcgg0/4FP354ebnfPX+8er/evby/Xx+vT8bfP5bfL+/u/BmFwyQ=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [64], "zlib": "eNodxVkowwEcB/AtGrWyWjRXJJEzWrQHR7TSsPE3f9bUlrV4mNBqWSRltSxCKHKEJlkhq0lWc5WURa4cD5Rj5ah5oJWjRr/v5+XDcYqUFWoehzPp6cMW3RZu4X1idjmtki5itDg1MIYFU4f4q/gPPzzlyWmvzYBd2fN45vwSW818Bd0WX4pVex24pHkFp/MfsdApqqJ/WQX2fVvw8ewm3pC+47mX5GraNqjGRvEwbrjex9LuH5yVlMvQUQdNOGiYxs+CM3y6zquh3epCbA8a8cDCEjbJ7rDGL1TSZaMynCPpwdG3LsztfcVvKYm19IWXxZ72frwYuYuH3AFs1maydGOIDpc7xrFYcYTjPrh1dOiEBPsLWvHVvR3vWG+wIyOinh45keIuUyfWx6xh+bYP5+tjVXRCOIPDVq30P8Tlig0="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpjYACBH/UMo/SIpAHsJF3B"}},
+  "s3": {"$nd": {"dtype": "|b1", "shape": [64], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [64], "zlib": "eNpLSwOCumyH/kNfNWLeFzvYcl1f/GHSUofDQG5/2zSHh1Ui69wbFzgsKbDlCt+0GqJufqRD0A651uzoZQ5A6vVF5mUOQFUPq14sBau7/rgLwi+oBOs/vmOpQyHIYIs5Dq2vA3fI7S2H8Jc1OhiDwOVFEH70Ooh9MascqkEG3GhxADkvjWeygwdQQu/nCrC9r+/3O1xfDLRIf7UDAxA0SEDVi08Du79gxwowP/HYGodvQG8cWtoAtmfzueUQ+WlrIPSu6RD/fl8I9keghSLEHROyIHyZXkg4HJoOoXf0OsSAAqB2KcRfe5ZBwsNvoQPIOFvXlRDzjNY7yIOMU17oMGvmzJmSyasg/HkrHN4Avd+qvR7iD8MGiHlv8iDmTyoBq9thOw/CN5rooAlSUNMBcdfCyRB/Fk2A+Mt3ngMomEVuzIOYN2EZhH6ZCxFPWAxxZ+saSDgqTIXEi0oMxL1CSx0AZ0nuSw=="}},
+  "s5": {"$nd": {"dtype": "|b1", "shape": [64], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "sixteen hours of quarters",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [
+     [
+      ["2026-08-18T04:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4026000000000000", "repr": "11.0"}
+      }
+     ],
+     [
+      ["2026-08-18T05:30:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4028000000000000", "repr": "12.0"},
+       "pvforecast_dc_power": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     ],
+     [
+      ["2026-08-19T05:10:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "402a000000000000", "repr": "13.0"}
+      }
+     ],
+     [
+      ["2026-08-19T06:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "402c000000000000", "repr": "14.0"}
+      }
+     ]
+    ],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [68], "zlib": "eNodxWkow2EAB+AtGrVCi+aKJHJGi/bBEa20sTHzR1Nb1iJNrNUikrJaFiEUOUJDVsgyyWpzlJRluXJ8QI7lqiFaOWp4f8+Xh1b3NsOXMmi0K+e9gGxmSwrJI7ZOrFPYcT3jA1PzCUXkHLEcx3sGceDoLv7M/cU3dxlCssOgwpbUKTx+dIL1zUwRuTEyH1duNeG82gWcyLzFLDO7mPxDibDrS4edE2t4lfeCJx9jS8iGHinWcPpw1dk25rV945SYdDE5ZKcGe1Vj+CHwEB+sMErJVmk2Nno1uHt6Dmv5l1jmZknIBQN8nMZtx6EXFkzveMLPcdFl5GMHhW3qLjwbvIl7rR7cLE+myNU+CiwwDWGOaA9HvNPLyb7DXOzOasCn10a8oT/HpqSACnL/Pg+3aluwMmwJC9ddOFMZXkmO8hdjv0U9Xo6yy8hBr2r5/3/aLpRd"}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [68], "zlib": "eNpjYACBH/UMEODAgMIfpUc6DQBxR2Jm"}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [68], "b64": "AQABAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [68], "zlib": "eNpjYAABNQcwxfCjPg0E6rId+g991Yh5X+xgy3V98YdJSx0OA7n9bdMcHlaJrHNvXOCwpMCWK3zTaoi6+ZEOQTvkWrOjlzkAqdcXmZc5AFU9rHqxFKzu+uMuCL+gEqz/+I6lDoUggy3mOLS+Dtwht7ccwl/W6GAMApcXQfjR6yD2xaxyqAYZcKPFAew+nskOHkAJvZ8rwPa+vt/vcH0x0CL91WB/NEhA1YtPA7u/YMcKMD/x2BqHb0BvHFraALZn87nlEPlpayD0rukQ/35fCPZHoIUixB0TsiB8mV5IOByaDqF39DrEgAKgdinEX3uWQcLDb6EDyDhb15UQ84zWO8iDjFNe6DBr5syZksmrIPx5KxzeAL3fqr0e4g/DBoh5b/Ig5k8qAavbYTsPwjea6KAJUlDTAXHXwskQfxZNgPjLd54DKJhFbsyDmDdhGYR+mQsRT1gMcWfrGkg4KkyFxItKDMS9Qkuh6UALSus4AAAvnfD+"}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [68], "b64": "AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "kW, other keys and attribute",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token",
+      "attribute": "pv",
+      "datetime_key": "t",
+      "value_key": "v",
+      "value_unit": "kW"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [511], "zlib": "eNp1kbtOBDEMRX9llJbdyNd2/NjvoEMUIFHQIRhoRvPva+pNpMh24aOj6xztbd+/P99/94+fdtuO9vVX7eVoe7XGxHaluCKeyW5E9Z6Iq7bL1v4XqTMyB5xgEAxTPy/blMaY0ILI4UySGWy8YuXRzN0N6qouKTxk6dVHL7oqTNkpPEqPOeuzxNwBNolUNxtuMVbwJLD0oQNWWdlqcNgKltmtQawRUFEjZN1uRU8ycw8roXh6/ZNw+vl6nnc2FW4a"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "ALAXUkpZBgAAmbyHSlkGAACCYb1KWQYAAGsG80pZBgAAVKsoS1kGAAA9UF5LWQYAACb1k0tZBgAAD5rJS1kGAA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AQEBAQEBAQE="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "ZmZmZmZ+a0CPwvUoXO9zQD0K16PwkqVAw/UoXI+GlkDhehSuR4GgQKRwPQpXsqtAj8L1KFyfWUBSuB6Fa1umQA=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "supervisor with token",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": null,
+      "token": null
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://supervisor/core/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {
+     "SUPERVISOR_TOKEN": "supervisor-token"
+    }
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$shared": "s5"}
+     }
+    },
+    "outgoing": ["GET http://supervisor/core/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "supervisor without token",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": null,
+      "token": "ignored"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://supervisor/core/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "No Home Assistant access token available. Set 'pvforecast.homeassistant.token' (and 'base_url') when EOS is not running as a Home Assistant add-on."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "base url without token",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": null
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "No Home Assistant access token available. Set 'pvforecast.homeassistant.token' (and 'base_url') when EOS is not running as a Home Assistant add-on."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "base url with slashes",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123//",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$shared": "s5"}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "status 401",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 401,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast entity 'sensor.pv1_power_now' from Home Assistant"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "no network",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "error": "connection"
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast entity 'sensor.pv1_power_now' from Home Assistant"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "body not JSON",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [6], "b64": "PGh0bWw+"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "body a list",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [3], "b64": "WzFd"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["AttributeError", "'list' object has no attribute 'get'"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "no attributes",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [14], "b64": "eyJzdGF0ZSI6ICIxIn0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attributes a list",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [19], "b64": "eyJhdHRyaWJ1dGVzIjogWzFdfQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["AttributeError", "'list' object has no attribute 'get'"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attribute missing",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [18], "b64": "eyJhdHRyaWJ1dGVzIjoge319"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attribute empty",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [32], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6IFtdfX0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' has no 'forecast' attribute or it is empty."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attribute a number",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [31], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6IDV9fQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["TypeError", "'int' object is not iterable"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attribute a string",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [35], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6ICJhYmMifX0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "attribute a dict",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [38], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6IHsiYSI6IDF9fX0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "malformed entries",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [586], "zlib": "eNqFkEsKwjAQQK8SZqsNk8Q0wXO4K11EjSJohXSKSundjYIY+xNCYIb35teCIwqnbUO+hjVr4XANfudqikHRwt6Rp9PFxwgkyjxDmwm7wXyNGN8CZfxhyeAWy7wKCI6ouyWbU4X+qm/0IyuOA/XowtYdfdpjNYL9dlDYGws0F1LDH22lR3eC+7xopo5RNedz3xTGGlTSIiYghcaPg8ogcp2ghSj7ZEwlQD68zmuOhDBvAqorMVcxX1F4xKnV3Ip2asVM8tzoruy6JyYMoMA="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "ALAXUkpZBgAAgmG9SlkGAAD4Pv9LWQYAAn3N8YFiBgA="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQEBAQ=="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA8D97FK5H4XoUQFyPwvUoXAXAAAAAAAAAHEA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "no usable entry",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [63], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6IFt7ImRhdGV0aW1lIjogIngiLCAid2F0dHMiOiAxLjB9XX19"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Entity 'sensor.pv1_power_now' attribute 'forecast' contained no usable forecast entries."],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "value too large for a float",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [91], "b64": "eyJhdHRyaWJ1dGVzIjogeyJmb3JlY2FzdCI6IFt7ImRhdGV0aW1lIjogIjIwMjYtMDgtMThUMDY6MDA6MDArMDI6MDAiLCAid2F0dHMiOiAiMWU0MDAifV19fQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "ALAXUkpZBgA="}},
+     "zones": ["Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA+H8="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AQ=="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAAAA8H8="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [1], "b64": "AA=="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "change of the clock (autumn)",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-10-25T00:30:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 4,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [1180], "zlib": "eNqN0k0KwjAQhuGrlNnaykzSP3sOd+KiaoQuRGgjLkLvburSdvwCITCLJ8MLCdR7Pw6Xl3cTdVmg+3N0137ycTgFuvXe+eHh4kSGTV0IF6Y6Mnffs2MTb8ozesdnlgd4z3Oe/YNSbUKB0G5vNBCW2xstgKI1lhAqjRWESmMNodLYAGi0xhZCpfEAodIoDKUSKZJaKb/SpGaupE3tXMkytXMl0f+xamcNpdbZQKl1tlBqncsfOs/zB8EMJ/A="}}
+     }
+    ],
+    "before": [
+     [
+      ["2026-10-25T03:30:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4022000000000000", "repr": "9.0"}
+      }
+     ]
+    ],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [20], "b64": "AFjXN51eBgAAQXxtnV4GAAAqIaOdXgYAABPG2J1eBgAA/GoOnl4GAADlD0SeXgYAAM60eZ5eBgAAt1mvnl4GAACg/uSeXgYAAImjGp9eBgAAckhQn14GAABb7YWfXgYAAESSu59eBgAALTfxn14GAAAW3CagXgYAAP+AXKBeBgAA6CWSoF4GAADRysegXgYAALpv/aBeBgAAoxQzoV4GAA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fwAAAAAAAPh/AAAAAAAA+H8AAAAAAAD4fw=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [20], "b64": "AQEBAQEBAQEBAQEBAQEBAQEBAQE="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAACBAAAAAAAAAIkAAAAAAAAAkQAAAAAAAACZAAAAAAAAAKEAAAAAAAAAqQAAAAAAAACxAAAAAAAAALkAAAAAAAAAwQAAAAAAAADFAAAAAAAAAMkAAAAAAAAAzQA=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [20], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "no start of the energy management",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": null,
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Cannot update PV forecast without a valid prediction window"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  },
+  {
+   "label": "zero hours",
+   "args": {
+    "provider": "PVForecastHomeAssistant",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2026-08-18T05:10:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 0,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastHomeAssistant",
+     "homeassistant": {
+      "entity_id": "sensor.pv1_power_now",
+      "base_url": "http://homeassistant.local:8123",
+      "token": "dummy-token"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "http://homeassistant.local:8123/api/states/sensor.pv1_power_now",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [
+     [
+      ["2026-08-18T04:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4026000000000000", "repr": "11.0"}
+      }
+     ],
+     [
+      ["2026-08-18T05:30:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "4028000000000000", "repr": "12.0"},
+       "pvforecast_dc_power": {"$f64": "4000000000000000", "repr": "2.0"}
+      }
+     ],
+     [
+      ["2026-08-19T05:10:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "402a000000000000", "repr": "13.0"}
+      }
+     ],
+     [
+      ["2026-08-19T06:00:00", "Europe/Berlin"],
+      {
+       "pvforecast_ac_power": {"$f64": "402c000000000000", "repr": "14.0"}
+      }
+     ]
+    ],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Cannot update PV forecast without a valid prediction window"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AGjwpEhZBgAA3s3mSVkGAACyHr1dWQYAABDvb15ZBgA="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAA+H8AAAAAAAAAQAAAAAAAAPh/AAAAAAAA+H8="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AQABAQ=="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAJkAAAAAAAAAoQAAAAAAAACpAAAAAAAAALEA="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     }
+    },
+    "outgoing": ["GET http://homeassistant.local:8123/api/states/sensor.pv1_power_now"]
+   }
+  }
+ ]
+}

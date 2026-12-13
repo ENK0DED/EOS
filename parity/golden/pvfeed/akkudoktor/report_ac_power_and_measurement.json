@@ -1,0 +1,140 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/akkudoktor/report_ac_power_and_measurement",
+ "function": "parity.targets.pvfeed:report_ac_power_and_measurement",
+ "description": "AC measurement overrides and current formatting of legacy report values.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "first day",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "rows": [
+     ["2024-10-06 00:00:00", null, null, null],
+     ["2024-10-06 01:00:00", null, null, null],
+     ["2024-10-06 02:00:00", null, null, null],
+     ["2024-10-06 03:00:00", null, null, null],
+     ["2024-10-06 04:00:00", null, null, null],
+     ["2024-10-06 05:00:00", null, null, null],
+     ["2024-10-06 06:00:00", null, null, null],
+     ["2024-10-06 07:00:00", null, null, null],
+     [
+      "2024-10-06 08:00:00",
+      {"$f64": "403d147ae147ae14", "repr": "29.08"},
+      {"$f64": "4037451eb851eb85", "repr": "23.27"},
+      null
+     ],
+     [
+      "2024-10-06 09:00:00",
+      {"$f64": "4082df5c28f5c28f", "repr": "603.92"},
+      {"$f64": "407e32147ae147ae", "repr": "483.13"},
+      null
+     ],
+     [
+      "2024-10-06 10:00:00",
+      {"$f64": "4092ca47ae147ae1", "repr": "1202.57"},
+      {"$f64": "408e107ae147ae14", "repr": "962.06"},
+      null
+     ],
+     [
+      "2024-10-06 11:00:00",
+      {"$f64": "40acc1570a3d70a4", "repr": "3680.67"},
+      {"$f64": "40a701147ae147ae", "repr": "2944.54"},
+      null
+     ],
+     [
+      "2024-10-06 12:00:00",
+      {"$f64": "40b295599999999a", "repr": "4757.35"},
+      {"$f64": "40adbbc28f5c28f6", "repr": "3805.88"},
+      {"$f64": "0000000000000000", "repr": "0.0"}
+     ],
+     [
+      "2024-10-06 13:00:00",
+      {"$f64": "40b37011eb851eb8", "repr": "4976.07"},
+      {"$f64": "40af19b851eb851f", "repr": "3980.86"},
+      {"$f64": "405edd2f1a9fbe77", "repr": "123.456"}
+     ],
+     [
+      "2024-10-06 14:00:00",
+      {"$f64": "40b2353851eb851f", "repr": "4661.22"},
+      {"$f64": "40ad21f5c28f5c29", "repr": "3728.98"},
+      null
+     ],
+     [
+      "2024-10-06 15:00:00",
+      {"$f64": "40aed5999999999a", "repr": "3946.8"},
+      {"$f64": "40a8aae147ae147b", "repr": "3157.44"},
+      null
+     ],
+     [
+      "2024-10-06 16:00:00",
+      {"$f64": "40a1860000000000", "repr": "2243.0"},
+      {"$f64": "409c09999999999a", "repr": "1794.4"},
+      null
+     ],
+     [
+      "2024-10-06 17:00:00",
+      {"$f64": "409f46d70a3d70a4", "repr": "2001.71"},
+      {"$f64": "4099057ae147ae14", "repr": "1601.37"},
+      null
+     ],
+     [
+      "2024-10-06 18:00:00",
+      {"$f64": "4090a370a3d70a3d", "repr": "1064.86"},
+      {"$f64": "408a9f1eb851eb85", "repr": "851.89"},
+      null
+     ],
+     [
+      "2024-10-06 19:00:00",
+      {"$f64": "406ab428f5c28f5c", "repr": "213.63"},
+      {"$f64": "40655ccccccccccd", "repr": "170.9"},
+      null
+     ],
+     ["2024-10-06 20:00:00", null, null, null],
+     ["2024-10-06 21:00:00", null, null, null],
+     ["2024-10-06 22:00:00", null, null, null],
+     ["2024-10-06 23:00:00", null, null, null]
+    ]
+   },
+   "result": "Date&Time: 2024-10-06 00:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 01:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 02:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 03:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 04:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 05:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 06:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 07:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 08:00:00+02:00, DC: 29.08, AC: 23.27, AC sampled: N/A, AC any: 23.27\nDate&Time: 2024-10-06 09:00:00+02:00, DC: 603.92, AC: 483.13, AC sampled: N/A, AC any: 483.13\nDate&Time: 2024-10-06 10:00:00+02:00, DC: 1202.57, AC: 962.06, AC sampled: N/A, AC any: 962.06\nDate&Time: 2024-10-06 11:00:00+02:00, DC: 3680.67, AC: 2944.54, AC sampled: N/A, AC any: 2944.54\nDate&Time: 2024-10-06 12:00:00+02:00, DC: 4757.35, AC: 3805.88, AC sampled: 0.0, AC any: 0.0\nDate&Time: 2024-10-06 13:00:00+02:00, DC: 4976.07, AC: 3980.86, AC sampled: 123.46, AC any: 123.46\nDate&Time: 2024-10-06 14:00:00+02:00, DC: 4661.22, AC: 3728.98, AC sampled: N/A, AC any: 3728.98\nDate&Time: 2024-10-06 15:00:00+02:00, DC: 3946.8, AC: 3157.44, AC sampled: N/A, AC any: 3157.44\nDate&Time: 2024-10-06 16:00:00+02:00, DC: 2243.0, AC: 1794.4, AC sampled: N/A, AC any: 1794.4\nDate&Time: 2024-10-06 17:00:00+02:00, DC: 2001.71, AC: 1601.37, AC sampled: N/A, AC any: 1601.37\nDate&Time: 2024-10-06 18:00:00+02:00, DC: 1064.86, AC: 851.89, AC sampled: N/A, AC any: 851.89\nDate&Time: 2024-10-06 19:00:00+02:00, DC: 213.63, AC: 170.9, AC sampled: N/A, AC any: 170.9\nDate&Time: 2024-10-06 20:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 21:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 22:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A\nDate&Time: 2024-10-06 23:00:00+02:00, DC: N/A, AC: N/A, AC sampled: N/A, AC any: N/A"
+  }
+ ]
+}

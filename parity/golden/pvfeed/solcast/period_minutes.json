@@ -1,0 +1,163 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/solcast/period_minutes",
+ "function": "akkudoktoreos.prediction.pvforecastsolcast:PVForecastSolcast._period_minutes",
+ "description": "PVForecastSolcast._period_minutes of the ISO 8601 periods Solcast sends and others.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "'PT30M'",
+   "args": {
+    "period": "PT30M"
+   },
+   "result": 30
+  },
+  {
+   "label": "'PT1H'",
+   "args": {
+    "period": "PT1H"
+   },
+   "result": 60
+  },
+  {
+   "label": "'PT1H30M'",
+   "args": {
+    "period": "PT1H30M"
+   },
+   "result": 90
+  },
+  {
+   "label": "'PT5M'",
+   "args": {
+    "period": "PT5M"
+   },
+   "result": 5
+  },
+  {
+   "label": "'PT0M'",
+   "args": {
+    "period": "PT0M"
+   },
+   "result": 0
+  },
+  {
+   "label": "'PT'",
+   "args": {
+    "period": "PT"
+   },
+   "result": 0
+  },
+  {
+   "label": "''",
+   "args": {
+    "period": ""
+   },
+   "result": 0
+  },
+  {
+   "label": "None",
+   "args": {
+    "period": null
+   },
+   "result": 0
+  },
+  {
+   "label": "'P1D'",
+   "args": {
+    "period": "P1D"
+   },
+   "result": 0
+  },
+  {
+   "label": "'PT30S'",
+   "args": {
+    "period": "PT30S"
+   },
+   "result": 0
+  },
+  {
+   "label": "'pt30m'",
+   "args": {
+    "period": "pt30m"
+   },
+   "result": 0
+  },
+  {
+   "label": "'PT30M\\n'",
+   "args": {
+    "period": "PT30M\n"
+   },
+   "result": 30
+  },
+  {
+   "label": "'PT30M\\n\\n'",
+   "args": {
+    "period": "PT30M\n\n"
+   },
+   "result": 0
+  },
+  {
+   "label": "' PT30M'",
+   "args": {
+    "period": " PT30M"
+   },
+   "result": 0
+  },
+  {
+   "label": "'PT030M'",
+   "args": {
+    "period": "PT030M"
+   },
+   "result": 30
+  },
+  {
+   "label": "'PT\u0663\u0660M'",
+   "args": {
+    "period": "PT\u0663\u0660M"
+   },
+   "result": 30
+  },
+  {
+   "label": "'PT99999999999H'",
+   "args": {
+    "period": "PT99999999999H"
+   },
+   "result": 5999999999940
+  }
+ ]
+}

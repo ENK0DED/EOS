@@ -1,0 +1,819 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/vrm/update_data",
+ "function": "parity.targets.pvfeed:update_data",
+ "description": "PVForecastVrm._update_data: the solar yield forecast of the VRM stats answer, DC rounded to 2 digits and AC = round(DC * 0.96, 2).",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "|u1", "shape": [2308], "zlib": "eNp9VttqXEkM/BXjZ9Po3tL+SjDGOA4EnMzisQNL8L9vddandZ52XmY4p1CXSlXq+X17fX96er5eb/+6eXt9f767uX19frq8fl0Pft9eLy+Prw//fH9++frw7YI3j9c3vPjyhad6ZNCfz91NlQ0zY1POlElxf3fzian4xJhpjVB1l5hRahtTKp8Y1bQhzjTJa5prYyKPOjR9sAQZRU1O2YUm4dl/oElDZKZocKSLSWPsIC2MQhpe4EJOEd6gebBmExrFjNoSbmW5QcwHbasaFlPxeLowcWPsoM01YyhOIksp4mpMHqyl3IczQGVkoL4xIgdrdbIRhgI8TZNqNsi31hw80H7gGVTKlkjqIM1LI2gIyWN9cWukcrAWdARUEX6Y2zxh4mCd6aPMnTF4MZc9tPkp9SKkHIMYg6fCUdSETA/SQjyHly/yBAZxAs3NGuINFJlJCiW5GuTUWgNEOSsZVuKTRG52nhmmbwIlk71n5rm1LoCE7c97krIeCIZztA+FSEUiZzpztYvCZbeGeXBBM1GcRy1j5JZacNiEzrxEV60+bMrBells4CQJyQk1T5ho1kTwNaN2xNKyLTurfc0y2NAHOV5kNih3HDF4HUh1UXkJAt6YHUevZWt1HIq8gtXG1E5jJWScoomog9OJdXUa0eOwhKtniM5T99VhDJoDJhKsGYVGTSipwyiiI10LssHtPbMk6x1CaKzSvZQc4TqBdhqNEH0qnZMD9q7eD8kdRzAdUWsNmRd7F+KdRsXAhiDVqIztcDqMO40051DEFcbmgJ26NdlpNAxrMHw2scac84SJdojLKEeAGMuBUvZgU6lZI/yhoROzRXfUrenOI8PVI4VS02vhGnOKIzCINNKxdLL2GmTcFsHUJrbsxA0hiGP3bx3H5aOMCQxGkL1o0jqOk3iYFNxf2P/QfIN8xxFxXevIfN08LBWzQd60bSDcKJMMv1t2/74DqRP7SA0SrSVqvY4ydh7RUSAhvFhjhCezxc6jJByCvhXOxIlajenLEYMaCCIma+i+Wuu502iI2SgCxVhW4+Y8dxpxCDivrEEg6NW3LNraFnHHdQ2z5tqf7CfT5s4jjiicZrVo+ulOA71tbApkVmvVnii6Nz9ivHeIIo4IsSqSZavBBllLjdZo1SkgKXuJZnUecS0OXlnEVmeshXuAbn+9/nh4uvy8vv/4++375efDt6f1B+X+A6/eLm+PL//7R4YHfXz8C6ae6aU="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [60], "zlib": "eNodxUsow3EAB/D/SprssMPkQKaI5bTGgVhRph2WdlDmcVBbkUZy8CiyRIkdVqPGHmaGbWa22Zg9GIbRiqJIikySx5LQFMX397l8qGBfXFOUSlEtDP80TjGqZrCluFWLRYd8HX5rZOnxZOKJXDq8Y8DXGZpZrLB2GnE+XzCHo6dZJiyXvZOZyeg89kzMmrGE3bOAf9yiRWysyVvC1Vff5MeOUwtW0pasmDs1aMPnnLpl3BcssuNsMW0Fh+MXZFmvw4Hp6aOr2G5ocmIxj+fCH/t0N9Y03JArXr1r+Fah9OARltSLOZaydRwrZ27grpMHMksa8mHfl3oTN4+3+zGVUxXAZldmEAsFCfLLZSSEVXLtFi6hurfxpVoYxgOF7B2cG/gkR2pju7jtzrSHGT39EexME+/jOn3BAU5yf8m6yNkhrpTYovj+WXGEx4bqj///Aw2cjoE="}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNp7E7hDrlW436FaZJ37wvCNDgxA0FCwyuGbRky/07X1DvKtrwN39AU6cF1fXLD33wKHQlsgy3iawxuQPvN6ByD5OvDhPDCfVXy5w8MqoEGJq8H0cccNDh5ggVSIuUlLHWbNBIL13RD1dzY4pIFA23wHkLEF0+Y49B/6qhGjMs8ByLPlApofBLQg22492H5bjS6wOxOlFjhoxvQfKv2+EMI/vQLizop1EPMFpoHddbFqMcS9i5ocYkAGv+pzACp/+KthIcRdMjPB6m/WbwC7j8F9PVhcL2M9xNyVayH2nFsD1ld1dQLYnQacEHc/W7gC4t/StRBaeQLEPwvmOJw9AwR76h1Azrr3ZSPYX3derQGb+/DwAog8T7qDMRBs5loLdl+Gw0YHkDUirwoh9NP1YPEXbzdAwpl3KsT9R1ZD7P++EWLei+UQ/6kvAptnrLUWbK+c5UYHAOq74Ok="}},
+  "s3": {"$nd": {"dtype": "|b1", "shape": [60], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNotUT1IAmEYbmpwdgiKagptKEhqE19osFGnFhch3IRuik4KGqQfsnO4oLKOM3/OPO88cWkJwqagG0NoO4KGDFqylqje+56e5YX3e77n5/s8OWjHHwvUr6xHA3WHPkMppZe+ooC/KNqU42PvKUFT+UHyOqGT5/MTx1Rlev9ri/z1ZO2CmCWrs3XKMF5WmmKvLbWhl12jN6bld6uCF1QPhG563qGzU8ayBn2phPl+TkpvGEqxvm8v/1hCNzOxT2GWG75q2MfKmK5BEUaXLJI4VmUO+Va7l8j5vAMfqyB63bg68oyfkPvAsNrwHbXRY8aGzmYL+oaJnuEi/O9t8kejZqBnvIVe30d4n1wJvhvbNOIj2oFvzxQ5I2M69KczxCkGSc8UvFvFoTuurSxI8NVske+Q/v9lUYVfo4l3jnXwbx91+GbLuP9rgr/n0B8lv+aN"}},
+  "s5": {"$nd": {"dtype": "|b1", "shape": [30], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s6": {"$nd": {"dtype": "|b1", "shape": [10], "b64": "AAAAAAAAAAAAAA=="}}
+ },
+ "calls": [
+  {
+   "label": "sixty hours",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "status 401",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 401,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from VRM API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "no network",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "error": "connection"
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from VRM API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "body not JSON",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [6], "b64": "PGh0bWw+"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Field: \nError: Invalid JSON: expected value at line 1 column 1\nType: json_invalid"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "records missing",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [31], "b64": "eyJzdWNjZXNzIjogdHJ1ZSwgInRvdGFscyI6IHt9fQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Field: records\nError: Field required\nType: missing"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "success a string",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [2309], "zlib": "eNp9VttqXEkM/BUzz6HRvaX9lWCMcRwIOJnF4yyE4H/f6qxP6zztvMxwTqEularU8/ty+/n09Hy7Xf66u/x6vl0+3V1en5+ur1/Wk9+X2/Xl8fXh17fnly8PX69483h7w4vPn3mqRwb9+Xy6q7JhZmzKmTIp7j/dfWAqPjBmWiNU3SVmlNrGlMoHRjVtiDNN8prm2pjIow5NHyxBRlGTU3ahSXj2H2jSEJkpGhzpYtIYO0gLo5CGF7iQU4Q3aB6s2YRGMaO2hFtZbhDzQduqhsVUPJ4uTNwYO2hzzRiKk8hSirgakwdrKffhDFAZGahvjMjBWp1shKEAT9Okmg3yrTUHD7QfeAaVsiWSOkjz0ggaQvJYX9waqRysBR0BVYQf5jZPmDhYZ/ooc2cMXsxlD21+SL0IKccgxuCpcBQ1IdODtBDP4eWLPIFBnEBzs4Z4A0VmkkJJrgY5tdYAUc5KhpX4JJGbnWeG6ZtAyWTvmXlurQsgYfvznqSsB4LhHO1DIVKRyJnOXO2icNmtYR5c0EwU51HLGLmlFhw2oTMv0VWrD5tysF4WGzhJQnJCzRMmmjURfM2oHbG0bMvOal+zDDb0QY4XmQ3KHUcMXgdSXVRegoA3ZsfRa9laHYcir2C1MbXTWAkZp2gi6uB0Yl2dRvQ4LOHqGaLz1H11GIPmgIkEa0ahURNK6jCK6EjXgmxwe88syXqHEBqrdC8lR7hOoJ1GI0SfSufkgL2r90NyxxFMR9RaQ+bF3oV4p1ExsCFINSpjO5wO404jzTkUcYWxOWCnbk12Gg3DGgyfTawx5zxhoh3iMsoRIMZyoJQ92FRq1gh/aOjEbNEddWu688hw9Uih1PRauMac4ggMIo10LJ2svQYZt0UwtYktO3FDCOLY/VvHcfkoYwKDEWQvmrSO4yQeJgX3F/Y/NN8g33FEXNc6Ml83D0vFbJA3bRsIN8okw++W3b/vQOrEPlKDRGuJWq+jjJ1HdBRICC/WGOHJbLHzKAmHoG+FM3GiVmP6csSgBoKIyRq6r9Z67jQaYjaKQDGW1bg5z51GHALOK2sQCHr1LYu2tkXccV3DrLn2J/vJtLnziCMKp1ktmn6600BvG5sCmdVatSeK7s2PGO8doogjQqyKZNlqsEHWUqM1WnUKSMpeolmdR1yLg1cWsdUZa+EeoMs/r98fnq4/bj+///327frj4evT+oNy/45Xb9e3x5f//SPDg97f/wUp9ul6"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "totals a list",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [2281], "zlib": "eNpNVu1qHEkMfBXj36bRd0v3KsEY4zgQcLKHd31whHv3q048rdk/Xs8U6lKpSr2/7q8fLy+v1+v9X3e394/Xh7v799eXy/vX9eDX/fXy9vz+9O/317evT98uePN8veHFly881SODfn8e7qpsmBmbcqZMiseHu09MxSfGTGuEqrvEjFLbmFL5xKimDXGmSV7TXBsTedSh6YMlyChqcsouNAnP/oAmDZGZosGRLiaNsYO0MAppeIELOUV4g+bBmk1oFDNqS7iV5QYxH7StalhMxePpwsSNsYM214yhOIkspYirMXmwlnIfzgCVkYH6xogcrNXJRhgK8DRNqtkg31pz8ED7gWdQKVsiqYM0L42gISSP9YdbI5WDtaAjoIrwxdzmCRMH60wfZe6MwYu57KHNT6kXIeUYxBg8FY6iJmR6kBbiObx8kScwiBNobtYQb6DITFIoydUgp9YaIMpZybASnyRys/PMMH0TKJnsPTPPrXUBJGy/35OU9UAwnKN9KEQqEjnTmatdFC67NcyDC5qJ4jxqGSO31ILDJnTmJbpq9WFTDtbLYgMnSUhOqHnCRLMmgq8ZtSOWlm3ZWe1rlsGGPsjxIrNBueOIwetAqovKSxDwxuw4ei1bq+NQ5BWsNqZ2Gish4xRNRB2cTqyr04gehyVcPUN0nrqvDmPQHDCRYM0oNGpCSR1GER3pWpANbu+ZJVnvEEJjle6l5AjXCbTTaIToU+mcHLB39X5I7jiC6Yhaa8i82LsQ7zQqBjYEqUZlbIfTYdxppDmHIq4wNgfs1K3JTqNhWIPhs4k15pwnTLRDXEY5AsRYDpSyB5tKzRrhDw2dmC26o25Ndx4Zrh4plJpeC9eYUxyBQaSRjqWTtdcg47YIpjaxZSduCEEcu3/rOC4fZUxgMILsRZPWcZzEw6Tg/sL+h+Yb5DuOiOtaR+br5mGpmA3ypm0D4UaZZPjdsvv3HUid2EdqkGgtUet1lLHziI4CCeHFGiM8mS12HiXhEPStcCZO1GpMX44Y1EAQMVlD99Vaz51GQ8xGESjGsho357nTiEPAeWUNAkGvvmXR1raIO65rmDXX/mQ/mTZ3HnFE4TSrRdNPdxrobWNTILNaq/ZE0b35EeO9QxRxRIhVkSxbDTbIWmq0RqtOAUnZSzSr84hrcfDKIrY6Yy08AnT/z/uPp5fLz+vHj79v3y8/n769rB8oj//h1e1ye367/vn3f3ca3+s="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Field: totals\nError: Input should be an object\nType: dict_type"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "rows of other shapes",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [2219], "zlib": "eNp9Vl1PHEkM/CurfUYtf7bt+ysRQogQKRJhTyxEd4r476khTHvu5faFZabULper3PvrfH17eHi8Xs9/nV5f3h5vTueXx4fLy9ftwa/z9fJ0/3L37/fHp6933y54c399xYsvXzjUZ076+NycqmyYGZtypgTN25vTJ6bmJ8ZMa0xVd5kxS21hSuUTo5o2xJmCvMJcPzA3J8Gr7ev5n/PNiQd9PHbqz6B+jiOD4k/Z4f99zryXen57eurHlp+PuWIOVSOylCKuxqR9YqTchzNAZWSTV7chsiuiTjam4QAO06SKBvmShCePSOghTrPSGlM7Tw4aYjShzNz+sCyQys5aQgOoInwxtzhg5s4600eZO2M+Yi66MEY7a8xvDmLMhwqlqAmZ7qSFOIaXb+QJDOYBFIs1xBs4JJIUSnI1yKm1BogyKhkT54NEbjtrqxqo7SZQMtm5Mbm0LoCE7eM9SVkPBMPZ24dCpCIzI525vDEuqzXMgwuaiaIetYwzl9SCYgGdeRNdtbpYyM5a8f9AJZmSATUPmNmsYU+djLPn3LTMBq3QoCkZbOiDHC8yG5QrNRi8DoSvqLwEOWzM3Gl7bbZWR1HECqwWpmhnXQkZQzSRSHA6sC6j1b7RsISrY4rGofuKRXpSDJhIsA0UGjWhpJU/E9GRrgXZ4PaeWdIKI6qisUr3UnKE6wBaaTQSxL80gifsXXNNNrnjCKZjwkGQx4u9D+KVRsXAhiDVOFmYDsW400gRQxFXGJsn7NStyUqjYViD4bMIiM15wMx2iMsoR4AYy4FS1mBTqVkj/FOnBmaL7qhb05VHhqtHCqWm14ZrzCGOwCDSSMemk7XXIOOyCKYWBSGxyAVx7P6t47j5KGcAgxFkL5q0jmMQD5OC+0smQfMF8hVHxHVbR+bbBcFSMxrkTdsGwo1jkuF3y+7fVyA1sI/UING2RK3XUc6VR3Q0kRDeWGOEB7PNlUdJOAR9K5yJilqN6TsMgxoIIiZr6L5a61hpNMRsFIHi3KzGzTlWGlEEnLesQSDo1Zch2loWccetCrPmtj/ZD6bNlUeUKFSz2mhi+zWjXHlUmsis1nZ24NC1+RHjtUMUcUSIVZEs2xpskLXUaI22cwpIyl6iWZ1HXIuDtyxiqzPWwi1A558vP+4eLs/Xtx9/v36/PN99e9h+R9y+49Xr5fX+6X9/b+AGf3//DTD62GY="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "Field: records -> solar_yield_forecast -> 3\nError: Tuple should have at most 2 items after validation, not 3\nType: too_long\nField: records -> solar_yield_forecast -> 4 -> 0\nError: Input should be a valid integer, unable to parse string as an integer\nType: int_parsing\nField: records -> solar_yield_forecast -> 6 -> 0\nError: Input should be a valid integer, got a number with a fractional part\nType: int_from_float\nField: records -> solar_yield_forecast -> 7 -> 1\nError: Input should be a valid number\nType: float_type"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "rows as strings, bools and floats",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [2274], "zlib": "eNp9Vt1KpUkMfBU519Lkt5Psq4iIOA4MOOPiz8Iy+O5brfN1vqv1Ruku05VKVc75fXl9f3h4fH29/HX19vL+eH11eXl8eH75tg5+X16fn+5f7v798fj07e77M27uX99wcXNz4VCfOenz54J/Yxlqfrm9vrr5uquvy+vPuvu4VD6PBy6iT2f+ARuFD5ZJRrOCU+wABeHsCxQ0RCJFJ890MWnMFwQYYRTS6VVq5DSnNygOamxCo5hRW6ZbWW4QsxyUqobNUByHCxM3xg7aXDGH4iWylCKuxuTBWsp9OANURgbqGyNysFYnG9NQgMM0qaJBfrA2njzQ/sQZVMqWSOogzUsjaKhpc/3i1kjlYC3oCKgi/GFuccLMg3WmjzJ3liAxF92YP1IvQspzEE/oWniKmpDpQVqIY3j5Ik9gME+g2Kwh3kCRSFIoydUgp9YaIMqoZKbgk0Rudp4Zpm8CJZO9Z+a5tS6AhO3znqSsB4LhHO1DIVKRmZHOXO2i6bJbwzy4oJko3qOWceaWWvBYQGdeoqtWPxZysF4WG3hJpmRAzRNmNmuEB8ZH7TmXlm3ZqPY14siGPshxkdmg1E3bSocxxl9eYtZa546j17K1Oh41h3Fa69pprISMIZoINzidWFenET0OS7g6pmicuq8O46QYMJEop0KjJpTUYRTRka4F2eD2nlmS9Q4hNFbpXkqOcJ1AO41GiD6VRvCEvav3Q3LHEUzHrLWGzIu9C/FOo2JgQ5BqVMZ2OD3GnUaKGIq4wtg8YaduTXYaDcMaDJ8F1phznjCzHeIyyhEgxnKglD3YVGrWCP/UqYHZojvq1nTnkeHqkUKp6bVwjTnFERhEGulYOll7DTJui2BqgS0bBtMhjt2/dRyXj3IGMBhB9qJJ6zgG8TApuL+w/6H5BvmOI+K61pH5+nhhqRkN8qZtA+FGmWT43bL79x1IDewjNUi0lqj1Osq584iOJhLCizVGeDLb3HmUhEPQt8KZeFGrMTuOEEsGgojJGrqv1jp2Gg0xG0WgOJfVuDnHTiMeAeeVNQgEvbRJ546juhvczzjD/mQ/mTZ3HvFE4TWrRdNPn2mgt41NE5nVWrUDRffmR4z3DlHEESFWRbJsNdgga6nRGq06BSRlL9GsziM+FgevLGKrM9bCLUCXf15+3j08/3p9//n324/nX3ffH9bXj9sPXL09v90//e/XFB708fEfWQHjSg=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNozNgaCzRoODGDwwR5Cyzh804jpd7q23kG+9XXgjr5AB67riwv2/lvgUGgLZBlPc3gTuEOu1bzeAUi+Dnw4D8xnFV/u8LBKZJ174mowfdxxg4MHWCAVbH5D0lKHWTOBYH03RP2dDQ5pINA23wFkbMG0OQ79h75qxKjMcwDybLmA5gcBLci2Ww+231ajy6EaZLzUAgfNmP5Dpd8XQvinV0DcWbEOYr7ANLC7LlYthrh3UZNDDMjgV30OQOUPfzUshLhLZiZY/c36DRD/u68Hi+tlrIeYu3ItxJ5za8D6qq5OALvTgBPi7mcLV0D8W7oWQitPgPhnwRyHs2eAYE+9A8hZ975sBPvrzqs1YHMfHl4AkedJdwAHP9dasPsyHDY6gKwReVUIoZ+uB4u/eLsBEs68UyHuP7IaYv/3jRDzXiyH+E99Edg8Y621YHvlLDc6AACNjNvN"}},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [60], "zlib": "eNrbIdf6OnCHusMOMP3O/mGVyDr3h1IOXNcXF9hOWOdQDeLeCnCQB0kHLHAAywdMdVhSYMt1/XutA0hYbulcB6CqqilayxzSgOCZxyqw+Dyz9Q7fNGL6D+WmOLwBKmttXwJWJzKlC2xuov4Gh1kzgcB5HsT8wtkQ+v0ch/5DXzVigOaDrK/6txZsbppMp4Mm0Livr+ZBxO0XQuizyx2MgWCzw1qHQqCzFutB3Be+eRHEnY8bIfas7QX7a+/ZBRD3SM9wOHsGCNauh9jLtg7iD7V1EHMq10DMX74a4k/NCRD7T65zAFErli6H+NN9DcRff/og4VM9G2JveZ0DAwjYboTYe2g12J3GEgsg5iukQcL94WqwugP9GxwOA73db1QIsXfeOrD7ehw2QMLRdArEvhWrIOFsv9EBFE1cX5ZB7M1dCNH/fzVEfccGBwAHPOZ8"}},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "no rows",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [125], "b64": "eyJzdWNjZXNzIjogdHJ1ZSwgInJlY29yZHMiOiB7InNvbGFyX3lpZWxkX2ZvcmVjYXN0IjogW10sICJ2cm1fY29uc3VtcHRpb25fZmMiOiBbXX0sICJ0b3RhbHMiOiB7InNvbGFyX3lpZWxkX2ZvcmVjYXN0IjogMS4wfX0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "rounding halves, quarter hours",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [318], "zlib": "eNp90N0KgyAYBuBbEU/XQi01u5UICTMIKoc/gxHd+2wU1sm+w+eF72+FLiilnYM18DboDECrlbH9Dit0Zuqs/Ix66uVgYtI5H4OmwbygrGLoVxlAOUK0zcDpIjm+OK+Sk4tX/HB87yPY4SRnPLlA9PDnfbDA5dlIPzBLTorTSZGXlLUxgm87S2UWF+aXH80iB7Wf1m4x8sZ3098XxE237Qs9WFNs"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "ALx445gqBgAApR0ZmSoGAACOwk6ZKgYAAHdnhJkqBgAAYAy6mSoGAABJse+ZKgYAADJWJZoqBgAAG/tamioGAA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "exSuR+F6hD97FK5H4XqEP7gehetRuJ4/AAAAAAAA8D9cj8L1KFwFQHsUrkfheoS/AIDgN3nDQUM9CtejcN1eQA=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "exSuR+F6hD97FK5H4XqEP7gehetRuJ4/uB6F61G47j97FK5H4XoEQHsUrkfheoS/AADsFpMNQUPhehSuR6FdQA=="}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "change of the clock (autumn)",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2024-10-27T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [1216], "zlib": "eNp9lN1KY0EQhF8l5FqG6f/ufRWRIDGCoGZJ4sIivvvWQc/MudpcZr50V3dV53N//TgeT9fr/tfudvk43e32l9PxfHlavvjcX8+vj5fD35fT69Ph+YyXx+sND/f3FFyV/ftzt5PybJkipM4R6g93ux9GfGVErCl1TSEWzdxAwT8QiTZFXUaV3kMzBlQ9V0irNwvUDi02Lp2Q6touqHVDv4oy9eANlEO3ZG9FCYA1VFW+IcErrcI5JRvqBotwJW0YW3ULhzXz7CWWxd1sQjl0Q3gT62EmFrmtRLzqZi9vER7QZF14Ir6q1opsrssgLupSk6lVtHUYUl7JTKikMnux8JiMsxEZduQuaBAT8lU1E0brANyJifosJH0smxMMVxh0A6VZSHTItojmhCosZhU6mVhlq1A0jArp2tU3G1Iau3ZCs3J4kWRuPhkdol2pJWOybjDDZy/NVTTc5tZ7WcCRgGuD+bF1YUiaLWMSId1scy4UXXuhLyAWxFjgvWygGsHW7g0mi2FYYd2ods5hLCrVEjEPRZBmiNzHquFUI1fGtoOoZrMY54hAW3MEKajjCacwoXGP8LMZp/ISSPi3YcY5ajlu1nHT2ZMwz2ByXKMS0tiR/wgjgXeTmceIXzdfjj46Vh2UD6D2fy5vh+P5/frx9vv2cn4/PB+XP5eHLzzdzrfH1//+CeG8v77+AUaJCdk="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [30], "b64": "AFheW2glBgAA/PExaSUGAACghQhqJQYAAEQZ32olBgAA6Ky1ayUGAACMQIxsJQYAADDUYm0lBgAA1Gc5biUGAAB4+w9vJQYAAByP5m8lBgAAwCK9cCUGAABktpNxJQYAAAhKanIlBgAArN1AcyUGAABQcRd0JQYAAPQE7nQlBgAAmJjEdSUGAAA8LJt2JQYAAOC/cXclBgAAhFNIeCUGAAAo5x55JQYAAMx69XklBgAAcA7MeiUGAAAUoqJ7JQYAALg1eXwlBgAAXMlPfSUGAAAAXSZ+JQYAAKTw/H4lBgAASITTfyUGAADsF6qAJQYA"}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "9ihcj8IBr0C4HoXr0Q6qQI/C9Shcz2BAuB6F61FKl0DNzMzMzDB3QKRwPQrXaapAexSuR+EspkBxPQrXI5epQGZmZmZm9ZFAw/UoXI8RpUBmZmZmpnKzQGZmZmZmzn9ACtejcD0YpkBcj8L1KP6gQMP1KFwPqqlAhetRuJ7hsUDsUbgeBd2wQDMzMzMzPqxAXI/C9aijpED2KFyPAlCxQAAAAAAA2HlAAAAAAADyn0ApXI/C9fiVQAAAAAAAUbNAuB6F61GerEBI4XoUrv6cQArXo3A91IRAH4XrUXhls0DhehSuB1KwQPYoXI9CE6hA"}},
+      "none": {"$shared": "s5"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [30], "b64": "CtejcD3ErUAUrkfh+gOpQDMzMzMzI2BApHA9CtdblkCPwvUoXEN2QI/C9ShcW6lAzczMzMxJpUCamZmZGZGoQOxRuB6FPZFAuB6F69E5pEAAAAAAgKuyQHE9CtejiH5AAAAAAAA2pUBcj8L1KFCgQPYoXI9Co6hA7FG4HoUqsUCkcD0KVzCwQAAAAAAAHatAuB6F61HQo0AUrkfhup6wQI/C9Shcz3hAexSuR+GqnkApXI/C9ReVQDMzMzMzi7JA9ihcj0J5q0D2KFyPwtWbQClcj8L1/oNAmpmZmdmeskC4HoXr0VWvQB+F61G4HKdA"}},
+      "none": {"$shared": "s5"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1729980000&end=1730152800&interval=hours"]
+   }
+  },
+  {
+   "label": "out of order and repeated",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T10:20:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [522], "zlib": "eNp9kduKwkAMQH+l9FmG3DPZXxEpUisIape2Cov47ztlrd0n5zE5yZwkj3q8tW03jvVXNQ23blPVQ9f2w2EOPOqxP++H5ufUnQ/NsS+Z/TiVxHaLzuqYBea3qShUkyILhIAY2m5TvRjJLwbDLXFBQDIFYKwM0ouRiCTmXMKuhIBvBtyWPkKQAtEByFRC8gr9+cxC6JrYNKJ8qGCmKwSLtUMi8kxchLOS0MJY2GItUBohWSmyKBOTrBAv2sxZEimCg4aL8pvJsWiLcCRjViXzUrv2ybZYR0gSERTGnMnh3xo/rLpA9X24NG1/HW+X7+nUX5tjO59p9yypqZ/254/nxATP5y/46Hzo"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [10], "b64": "ALx445gqBgAAYAy6mSoGAAAEoJCaKgYAAKgzZ5sqBgAATMc9nCoGAADwWhSdKgYAAJTu6p0qBgAAOILBnioGAADcFZifKgYAAICpbqAqBgA="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "7FG4HoUTj0B7FK5HoVexQAAAAACAcKpA9ihcj0LWr0AfhetRuI5RQArXo3C9/qBAcT0K16MzlkDsUbgehTd/QLgehetR4Z5A7FG4HgUXp0A="}},
+      "none": {"$shared": "s6"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [10], "b64": "4XoUrkfVjUDXo3A9CqawQPYoXI/CYalACtejcD2QrkB7FK5H4dpQQB+F61G4UKBA4XoUrkdQlUCkcD0K1/d9QIXrUbgepZ1ArkfhepQqpkA="}},
+      "none": {"$shared": "s6"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735686000&end=1735896000&interval=hours"]
+   }
+  },
+  {
+   "label": "start in UTC",
+   "args": {
+    "provider": "PVForecastVrm",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T23:59:59", "UTC"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 24,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastVrm",
+     "vrm": {
+      "token": "dummy-token",
+      "site_id": 12345
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://vrmapi.victronenergy.com/v2/installations/12345/stats",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://vrmapi.victronenergy.com/v2/installations/12345/stats?type=forecast&start=1735689600&end=1735862399&interval=hours"]
+   }
+  }
+ ]
+}

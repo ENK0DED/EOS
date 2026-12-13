@@ -1,0 +1,1505 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/pvnode/update_data",
+ "function": "parity.targets.pvfeed:update_data",
+ "description": "PVForecastPVNode._update_data: saved site (GET) or inline planes (POST), the canonical and the tolerated shapes of the V2 answer.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "|u1", "shape": [11888], "zlib": "eNqdmctqJkcMhV9l8HpSkY5KtywDeYPsQgiz8GLAc2EuCSTk3aN2ttW/QMYYg/s/rqNWSaqv/nn69v7D89+fPj4//fTm6ZfvXz59fv7x5+cvL+8/Pr198/Tnu5fvz1/rT7/98/rg12/vPny+ngRBfyCu71+Jfnr9vp7//Ocfnz/99fylHvn4/eXl37dvHn6OdfY5Gf6/Pfp/PPTHQ3889MdDfxj6w9Afhv4w9CdDfzL0J0N/MvS3h/720N8e+ttDfzr0p0N/OvSnQ3829GdDfzb0Z0N/PvTnQ39+9CcsvsRZtiicmDuRk1lOsaXiigwKcvHHKnG0DgldQubOmeymncgpDmDBkjCiNBKK3J3KKSq2c3EwiJQ2q3IncoyKSC73HVpeUEtqlpLHqEg5WmKStEPSwzqRY1SIaW3nesVgCO3sVE5R0YqJp4uqRoRBO5FTVCR5kcIotjrvlIcifJ6iuLJkSap67uDQtE7lGBWr0PIWMWNLQnQixw2kHAtSkdGQnb69UzlFJcMWE3ts09zMzVLOs1ftn1hZOcKxawc1e5nPg5huWn7liGatx8Q6kVNQoBJLagUV1I0d4Z3KKSjwLWsbIyv5t3CXK+eJDZUelbilQV47kSg6lWNYgKVgc+zKFt7WiZzC4plrC3kid/2encZx/7yKVDwArqxFI3Ke8qro+6o3bR6B2kRAp3KKSZAurYhUiTI1bkoTnwdAuHCVJgmBVWxJpFM519r0VdmqVWwjzexxreV9U2shC7r3rrLiVeg6kVNUpMJaFa56D6dXaLtUOc+NvAmrdl9tpKopUEanck6WyJWofhpMWtXpsch5pHwtcB7Y1U+hlp3GOShGi6iSt4aEKpPcidxUlapNUlZSq2z3IsdM4SqSNRZwtcLaRV2inKdQVpOlVaZBEbUL2TqVY1DcbOWubupXtlhIp3KKSi6YBVd13FdLzehEjlEhVFuujK01ZS/iN5U2fFG9Ya6OWr1IrVM5RqUGnVWDaNQrpmtU0U7lFJWoVIFo1kiaNav47kRGQzzHbIjnmA3xHLNDCsfQXw795dBfDv3lzB+GkA5DSIchpMMQ0mEI6TCEdBhCOgwhHYaQDkNIhyGkwxDSYQjpMIR0GEI6jCAdhpAcQ0iOISTHEJJjCMkxhOQYQnIMITmGkBxDSI4hJMcQkmMIyTGE5BhCcgwhOYaQHENIjiEkxxCSYwjJMYTkGEJyDCE5hpAcQ0iOISTHEJJjCMkxhOS4g+RsrnWaiFc+x/QQ5OIOkiP2dQT2OpL/Dwofi8QN4su96vRJeZ3S7CFoxx0jF+hKFqUtJUTaruR4GGfNVUZcuI7k2a/kyCcMdaK/TowVEN0azVLuEHkdxuvcWWdgE5BzJ3IMCu9laUEgrQA9hMG4I+QWWBaJrBzJ2JBO5BiUgC3eF2Oon/vxQu4AuUmulErXiwk0uXaDx3nrhSvTLams+JZO5ZgndfxeGk4GzjBr7RzxOOvyTabXTqzM08ciN3i8vpa4bPZKFGXvRM7MhssOOwAnsQzpVM4kC7k4sSlUBNaKnIIStheyclVLjSmbl4y7m5RcUjYi/SpO3qqc75eui4fK23pSU6iLyh0e90W8t17bTyijEzlfGpivVL0uHyjZmpJyA8ivCrBYpN4xh4WldCrHsCjnwlalcIuLK3cqx+4TvjyoKtxOVNVW71ROcXlljQm2Wk968uMieQfIoxohVznwyv7qH91GvCHkuiu4ntdV4hZ16UTOF9c7FoKtlkH08BoEd3i81lDNVOvTtZfcYXiscp4mOa8rZ/LcqK5OrJ3Iua6kLL8uNCsg15VZJ3IuK6GL9OrtjCt326Uc+w8sFqVmJUq9HJPm/djNDiJfV3HKqjBVGB7CYNwhcohUuXVT8yovNSZ0IsdUKS/VggLsVgsC0KmcwmIlQhxc0b2Gni71z5NrMpYj9GpAlXZdS70h5HZVhGs8qEexhTuR8701Va7U3Fa9tVp0bexOZTTBzwg5hoQcQ0KOISHHkJBjSMgxJOQYEnIMCTmGhBxDQo4hIceQkGNIyDEk5BgScgwJOYaEHENCjiEhx5CQY0jIMSTkeEjIf//3PwnukNc="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [192], "zlib": "eNodxXk4FgYcwPG3MVm6mM2jpFGePJolqTFlqSyU7ixpOlTvw6NpKklTpsO6UFbJFTnfGLklR0zSui0jyzSWh4w0KxPLnt/3889HURrQFmWmoVCkTNK/IIdVLeO9ysO8aXQJO+W8YEtXk2h54uB6Vk+I4O5FNfxr5yBXhM2MkdNnKfl0YywHBtWxp7FmrLz05jye7bOLDbVVPLLwd+5drxsnPx524qrkg5zhVMA/9DznoMiP4uXt1q68vPkEW4dUstG0fh515+OLct/OLfzkgyi+UXKXszaqJcjn1W04WPU1ey1L5lV9j9k2alyiPHWeA49pDeTXR69wy/R2rn0w8ZKcs2clR08I5UMVpeyz9W9e+55pkmyX9RVPWx3J4/+t5YHYt9xqb5Us32734vwTFznOop6P1o9KkX0D5/O6yf5sX53BZl5/8Ptj9VLlodyl/OzLEL43VMRFid2c8MWUNPlY1zr2iwhj99nVvKhpgM0PzkiXP5y6jYdro7ljxwN+qKOhkkuKbDlpwzd8ckQa70l9wh5LdC7Li3sXs8XZINb/LI/faengrkOGGfIj0zVcdvcYp/pVcLjeKw4oNcuUN2/exM4a53hWxm02WDHiR/ndV3O454IPN9hd4uttDaz6fkyWfMZ8Ie+vC+Cte7PYxeBPnlOpny1P3r6cNbWO8MvsEm5a08s/DZhckTPj3fnswtN8oKOGlaeGeIWlZY5s06Bk42/jWMvoF/7nhmau3OxtxzXjdnN2voqj3Fr4u7e6ebJ3kjOvdgzmud0FbHKmi8d+apQv9//myk+DT/ItkyrO/bmfY3zNC+TDup6842oUu3rc48/V1Atl03Qb1nbx5Tcvk7ntXBPfsR1fJBc8deD4I/s51CyHd95vZ7fdBsXyAv1VPL08lHU9y/i/kX3cnml6Vb6/0oOLX0dyYswtPj5/mHc9syqRNxz3ZocZCfzJo3rW26d1TVYY2nNnlT/XKTP52uhWTs7RK5VPubqw/2AIb0woZkeHHp75fEqZPCHcjdWswvmvxmquD3rD5cYW5XLazW0c4RPD+7Qf8pZCjQp5iftctlL48aSUNNZwbuYXPTrX5cZIR660PsCXm/M4MqRT/h+GGMVY"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [192], "zlib": "eNrtkztLw3AUxYuTCDo56SIOTkW0Lo5BUHD3gYuDQ5TgA7GDgkORViOWWsRKUh8tSVuTpsnmFxDcWuwgOLooFBdxE1xs+7t+CB93OZxzz7384X9uKPS3qlZt1p6jtMnElZI1m2VZSlt38vDpuDLWqrdT9D4Xv5aDV3vxbW6Dfhq/VlDUVu16+Oop5oYCfC8x8MFG3yjinyvBZ2Ls+dSZD3z0/Qw8fAifL+J7zLBv2IVflNn3Kv5zHx6JMdfpwe9s5vpP0NcN/Gs+ujkIbxyzNyXvq1/Tf5d3/NfPzH84y/+NlMjDagAuRvnfp+87qOAbj5IDbwt9NgF/lrzkTLB2hr4gOblMkqOuMnu6JY+3NthxhO8mTX9AAxs6mJecr7j4A8ntzjL9jwP0KXl/xaNvOHBVZX5U7tz24ZECqLvoPXI/k5bcfcB+I04/kQTvK/SXvF+T/y8EnAzl"}},
+  "s3": {"$nd": {"dtype": "|b1", "shape": [192], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s4": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "ALx445gqBgAApR0ZmSoGAACOwk6ZKgYAAHdnhJkqBgAAYAy6mSoGAABJse+ZKgYAADJWJZoqBgAAG/tamioGAA=="}},
+  "s5": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s6": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s7": {"$nd": {"dtype": "<f8", "shape": [9], "b64": "AAAAAAAAAEAAAAAAAABZQDMzMzMzA2lAmpmZmZnBckAAAAAAAAAAAAAAAAAAAPA/AAAAAAAAAAAzMzMzMzPTP5qZmZmZmbm/"}},
+  "s8": {"$nd": {"dtype": "<f8", "shape": [12], "b64": "AAAAAAAAAAAAAAAAAADwPwAAAAAAAABAAAAAAAAACEAAAAAAAAAQQAAAAAAAABRAAAAAAAAAGEAAAAAAAAAcQAAAAAAAAChAAAAAAAAAKkAAAAAAAAAsQAAAAAAAAC5A"}},
+  "s9": {"$nd": {"dtype": "|b1", "shape": [12], "b64": "AAAAAAAAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "saved site, two days",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "site id with characters to quote",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": " a/b c?\u00e4 ",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/a%2Fb%20c%3F%C3%A4",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/a%2Fb%20c%3F%C3%A4?forecast_days=2"]
+   }
+  },
+  {
+   "label": "inline planes",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": null,
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "POST",
+      "url": "https://api.pvnode.com/v2/forecast/inline",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+   }
+  },
+  {
+   "label": "inline planes, empty site id",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "  ",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "POST",
+      "url": "https://api.pvnode.com/v2/forecast/inline",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+   }
+  },
+  {
+   "label": "inline, some planes incomplete",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": null,
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": null
+      },
+      {
+       "surface_tilt": {"$f64": "4029000000000000", "repr": "12.5"},
+       "surface_azimuth": {"$f64": "4057d00000000000", "repr": "95.25"},
+       "peakpower": {"$f64": "4010cccccccccccd", "repr": "4.2"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "POST",
+      "url": "https://api.pvnode.com/v2/forecast/inline",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["POST https://api.pvnode.com/v2/forecast/inline?forecast_days=2"]
+   }
+  },
+  {
+   "label": "inline, no complete plane",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": null,
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "POST",
+      "url": "https://api.pvnode.com/v2/forecast/inline",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "PVForecastPVNode inline mode needs at least one pvforecast.planes entry with peakpower, surface_tilt and surface_azimuth"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "inline, latitude None",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": null,
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": null,
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "POST",
+      "url": "https://api.pvnode.com/v2/forecast/inline",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "PVForecastPVNode inline mode needs general.latitude/longitude (or set pvforecast.pvnode.site_id)"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "no api key",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "PVForecastPVNode requires pvforecast.pvnode.api_key"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "forecast days 7",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 7
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s1"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$shared": "s3"}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=7"]
+   }
+  },
+  {
+   "label": "status 401",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 401,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s0"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from pvnode API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "no network",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "error": "connection"
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from pvnode API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "body not JSON",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [4], "b64": "bm9wZQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "body a list of rows",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [448], "zlib": "eNqLrlYqycxNLS5JzC1QslJQMjIwMtU1MASiEAMDKzBS0lFQKiiLL8gvTy0CKskrzcmp1VHAq8/QlDx9xmTaZ0KWfYZk+s+QTP8Zkuk/Q9z+iwUAjV5/hQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s4"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "rows under forecasts",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [463], "zlib": "eNqrVkrLL0pNTiwuKVayUoiuVirJzE0tLknMLQBylYwMjEx1DQyBKMTAwAqMlHQUlArK4gvyy1OLgErySnNyanUU8OozNCVPnzGZ9pmQZZ8hmf4zJNN/hmT6zxC3/2JrAceVhOU="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s4"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "rows under data, timezone a number",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [473], "zlib": "eNqrVirJzE2tys9LVbJSMNZRUEpJLEkEMqOrwRLFJYm5BUCukpGBkamugSEQhRgYWIGRElB1QVl8QX55ahFQSV5pTk6tjgJefYam5OkzJtM+E7LsMyTTf4Zk+s+QTP8Z4vZfbC0AINyHPQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s4"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "rows under forecast",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [481], "zlib": "eNqrVirJzE2tys9LVbJSUAoNcVbSUVBKyy9KTU4sLgEKRVeDFRSXJOYWgFQYGRiZ6hoYAlGIgYEVGIF0FJTFF+SXpxYBleSV5uTU6ijg1WdoSp4+YzLtMyHLPkMy/WdIpv8MyfSfIW7/xdYCADF0ifc="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AGAMupkqBgAASbHvmSoGAAAyViWaKgYAABv7WpoqBgAABKCQmioGAADtRMaaKgYAANbp+5oqBgAAv44xmyoGAA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s5"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "values not a list",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [254], "b64": "eyJ2YWx1ZXMiOiB7ImEiOiAxfSwgImRhdGEiOiBbeyJ0aW1lc3RhbXAiOiAiMjAyNS0wMS0wMVQwMDowMDowMCIsICJwdl9wb3dlciI6IG51bGx9LCB7InRpbWVzdGFtcCI6ICIyMDI1LTAxLTAxVDAwOjE1OjAwIiwgInB2X3Bvd2VyIjogbnVsbH0sIHsidGltZXN0YW1wIjogIjIwMjUtMDEtMDFUMDA6MzA6MDAiLCAicHZfcG93ZXIiOiBudWxsfSwgeyJ0aW1lc3RhbXAiOiAiMjAyNS0wMS0wMVQwMDo0NTowMCIsICJwdl9wb3dlciI6IG51bGx9XX0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "ALx445gqBgAApR0ZmSoGAACOwk6ZKgYAAHdnhJkqBgA="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s6"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s6"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "no rows",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [29], "b64": "eyJ0aW1lem9uZSI6ICJFdXJvcGUvQmVybGluIn0="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "body a string",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [6], "b64": "InRleHQi"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "tolerated row shapes",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [689], "zlib": "eNqdkUFqwzAQRa8itE3ijCSrUC8LvUFXDcWo6RACiWVkOYYY370auSGuZRooaDfv/T+Deu6PZ7zaCnnB+GvrbI3bF3SnY8XXjF/MqcUmjHZ9BAmSIPUGRHhvAgqgR2htO3RlFwgBkEE+rFlwmtQQemqM8yA88R+jbP1+ZsFzoajnnbTO+BiryNJR+jIel9fLqWwF4lZ5KW+tMNYFq/HmXJNKxFKMmFx5D/CuxTTjtzfeGqmJqTMq55X1zDBnO56kHIz7NAecNYosXVpIlevH2GSvWaj8m6Yr1ML1kEn9P0899HKdepv42R/DN1xHu8o="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [9], "b64": "ALx445gqBgAAJD1FoSoGAAAN4nqhKgYAAPaGsKEqBgAA3yvmoSoGAADI0BuiKgYAALF1UaIqBgAAmhqHoioGAACDv7yiKgYA"}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s7"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [9], "b64": "AAAAAAAAAAAA"}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s7"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [9], "b64": "AAAAAAAAAAAA"}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "power not a number",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [67], "b64": "eyJ2YWx1ZXMiOiBbeyJ0aW1lc3RhbXAiOiAiMjAyNS0wMS0wMVQxMDowMDowMCIsICJwdl9wb3dlciI6ICJ4In1dfQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "could not convert string to float: 'x'"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "power a list",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [67], "b64": "eyJ2YWx1ZXMiOiBbeyJ0aW1lc3RhbXAiOiAiMjAyNS0wMS0wMVQxMDowMDowMCIsICJwdl9wb3dlciI6IFsxXX1dfQ=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["TypeError", "float() argument must be a string or a real number, not 'list'"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  },
+  {
+   "label": "change of the clock (autumn)",
+   "args": {
+    "provider": "PVForecastPVNode",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2024-10-27T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastPVNode",
+     "pvnode": {
+      "api_key": "dummy-key",
+      "site_id": "test-site-123",
+      "forecast_days": 2
+     },
+     "planes": [
+      {
+       "surface_tilt": {"$f64": "403e000000000000", "repr": "30.0"},
+       "surface_azimuth": {"$f64": "4066800000000000", "repr": "180.0"},
+       "peakpower": {"$f64": "4014000000000000", "repr": "5.0"}
+      }
+     ]
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.pvnode.com/v2/forecast/test-site-123",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [927], "zlib": "eNqd0k0KwjAQhuGrhKxbnUlSq10K3sCdiHSRRaFtQvojWHp3m24dHAhkl+8lPJBFjk1nP663shLyNgXn7fFqQ9v0MhNyrtvJDtvVY9mHw1h3Pi4VKJMj5Kq8A1T7iXs/v7x727BN4ABrJv5mWPxmyGeaeE3xmSFe01yGpM3wGWUr+IyynfiMspVcpkjbmc8o24XPKBsC31E4xDQdqjQe6kSfSfTFv/Jcv/Z1+2U="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [12], "b64": "AFheW2glBgAAQQORaCUGAAAqqMZoJQYAABNN/GglBgAA/PExaSUGAADllmdpJQYAAM47nWklBgAAt+DSaSUGAABEGd9qJQYAAC2+FGslBgAAFmNKayUGAAD/B4BrJQYA"}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s8"},
+      "none": {"$shared": "s9"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s8"},
+      "none": {"$shared": "s9"}
+     }
+    },
+    "outgoing": ["GET https://api.pvnode.com/v2/forecast/test-site-123?forecast_days=2"]
+   }
+  }
+ ]
+}

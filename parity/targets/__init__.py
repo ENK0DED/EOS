@@ -710,5 +710,7 @@ TARGETS = {
             "parity.targets.weather",
             "weather provider requests, records and derived fields",
         ),
+        Target("pvfeed", "pvfeed", "parity.targets.pvfeed", "remote PV forecast providers"),
+        Target("loadfeed", "loadfeed", "parity.targets.loadfeed", "load forecast providers"),
     )
 }

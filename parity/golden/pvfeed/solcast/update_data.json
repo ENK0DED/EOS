@@ -1,0 +1,652 @@
+{
+ "format": "eos-golden/3",
+ "case": "pvfeed/solcast/update_data",
+ "function": "parity.targets.pvfeed:update_data",
+ "description": "PVForecastSolcast._update_data: rooftop site forecasts, kW to W, the time stamp moved to the start of the period.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [144], "zlib": "eNpjYBgYMGsmEKxb4nD2DBDEb4TQDZ0OxiAgOcUhDQSehUJo4wUQ8YolEPr7YghttAAiL1fsADbPsRhizr+JEDplDUSeayNE/f7VEHFHqHnMTRB9DGsh6jomOzCMEAD2r8EUSDi8gsaD8ypIOEzqhNAVEyB09kKwus1LN0DC6+tSiPi39RB9GbMg/G5oOAvXQcRN6iDh6bMSQjukQ9TxLQDzG8o2QMRZ1kLV94+Y8AeHUzkkXI1frIaE6+RVkHDYkwvhf6yB8HtCIOFmCU3/losh4kkrIepYVkHo2omQeDLYAJFfkwxRXzoNEq4r10DE7yRA1K9dB5Fn74LwgfmL3uEAAGi1yRc="}},
+  "s1": {"$nd": {"dtype": "|b1", "shape": [144], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [4], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+  "s3": {"$nd": {"dtype": "|u1", "shape": [17], "b64": "eyJmb3JlY2FzdHMiOiBbXX0="}},
+  "s4": {"$nd": {"dtype": "<f8", "shape": [8], "b64": "AAAAAAAgjEAAAAAAAMCCQAAAAAAAMJFAAAAAAABAj0AAAAAAAOBeQAAAAAAAwHJAAAAAAABAn0AAAAAAAAB5QA=="}}
+ },
+ "calls": [
+  {
+   "label": "three days of half hours",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [16547], "zlib": "eNq9m82KHFcMhV/F9NppJB3pSpp3CGThVUIwJp6AF4mDx2Rj/O5R2ZBkmTkOanoYKGr661NX9++rmk+3X99/ePzlzdPHp9vDi58+3f748/Xj08d3v735+DgH5C4vX/z7mMo/Rx8/vHv/9vXj72/n0M3E4jvReb8SeYA8yJz19fXj7e+zrzN/eAX5/vb55Yv/B6ZDWoQtJrPNZLaZDJvJsJnMN5P5ZrLYTBabyc5msrOZLDeTJZfM7scTcKksyQoQ6OJy+t09S3HCyz3yUGiyPUuPqpRAxBKlBLu52Hq3OnPFT3f6yTYKzZZx5dE4NeASKyPgKlxuu0siPeYbpIhqBcVmq9zkam+Eh8kxotZU2dwxr7YpNSRMOTToSy4hmTl9G0mQ6VXQcKvnkrvDQg6FBosuOW413Tq7wbDB9m0NneEUfQrmx5RiU7lxP3AfqB5vCWda29mRHMfQWV1SYdYUmkwdcQ1oNsktTJ1p7aBHtJLWmb/QU2rwoNhklc+E6dPMkmf6GYSpNHLphXuqQV1cZnCZ5g6KDXL2DFHMRe+ZvebqEwsW3VyYaS4uObU2k9Vmst5M1ovJTBaT2aYcsk05ZJtyyDblkG3KIduUQ7Ynh+yV7PUz25SwtilhbVPC2qaEtU0Ja5sS1jYlrG1KWNuUsLYpYW1TwtqmhLVNCWubEtZoCTubmp6tazlSMzKzCXaxm9hz2aH20pptFaHGjNawuONoe1qLx0k83z4brWEvBVwAwtKBFjTFJtt7Nu5qeVQdYp71fDavYWfDfnI+SLJOh1NocJrIzqVJvHvqzDOCYNMWtlRKo62nm0UqhSZjS6v29Cwpq84k0Mb6yNNi6Ai5bOj0MYpNxvZWd7/uKsVBGoGmF0kzmmmrHS+ROJUUGywb1iE9BTdfQsDAnTVzhhJ4eDuUJJOxtY6ITQ+TL7+IaeQbPGyEXanzhLhRZHZEUw+zmboCMrMJgf4GCesyrSxHEkXNnUqvxLorvt5JPDjtxNypmwuzRQlrmxLWNiWsbUpY25SwtilhbVPC2qaEtU0Ja5sS1jYlrG1KWNuUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsNiUsPiGJ2FtdnGdx3P2kJYCgl3sZi7SVOcvWuwYTlBsUsK6aF1P4mp7ZTmBpvcFhmz3qppN7PGToOCsqDlQSFh5QTotnw9Xfj1TZlZWFY3ZyXdQcLLSoyot9HT0ZagINK1h/chxpOj8FEcmy9y+SDEPkezzfD8F2sLiDsgUWsMjL/3sFJu81XB1a5sGj5xhJZWpM7CPhap7esuMLtomHJrVkZE+gWc8nW6WrgTbWenu14PedQoqIXWSYrMPAZ8KtfCI6xYP1bfpFZbCrzsd80amBzOLsSYW97a54FXmiYymhhZ6AXYZf4MjfCo+SDb/nw1W3V1agSgCvbk6WzSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx2DSx/h9N7M+f/wIja00G"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [144], "zlib": "eNod0/kvFgAcB+BX2TvJJJFIRJKZzETkCImZZCYTkoiQpDKjRMyQJJQytzfEize57zt3b7yuSKRkkmQiElL7fn56/oKH4SxUm6zMZDDUbQ+nkPysePju2wZkH/NIJQODB6BFp34aKbM7Hy46iKWTrTkh8OnCHHTXts0gtcNaoCBXJZMcF0+CRZe2s8jQfB9ovfweKuibPCdXI4thF29/FpkidR96uy3Bk0UXs0mRtS44ZaSRQ5Y/zISRw4IvSDtZf6h89TPcLLXIJXs3qyDL9FAe6RsfC0+P/YF7Fa6wydnrPFhbpZtPxvDlQaczogWk2rNguG1yFg4p2RSSub5N8Ha9Moc0ZyZCaSu+l+RCsjds/jICnxw1LiLdAorg8RbJV6TAzgg4ZrMIORkXisl7sx3QSl29hJQPSoe/2gVKyY5dfjDJfhJ6ZZuXkXo/KqCwllw5+Sk0Bpb2/IbhYq4VpK1TL1Rin6gk13/mQK6uSBWZEXEX3uybgackratJMdcGOMNRqiGrVxNgtOE/6BjtVUuqDg1DhoxRHTngwYE5JRL1pP9GGDQzWYBScfYN5PxoG2yUV2sk471T4eVKZhOpwfCFTPMJOJpg1kwWTJTBoCOyLaTlrWh4sG4FLvG7tJJtllyYmKT1mvScyoI6KsJtpJD/HfixaRoW77BqJ8PO1UGbdMUOUvHrY7im9hf2BHp2kmltg9BH2KCLNLQrgKJZ4t3k9PdQWKk5D6NCzveQDt2tUGWP6htyyzEZ8nL5uWTW4g3op/MBmoabviX39ZbAOYkDvWS9SxSMLVyGzitOffhv0AP5H2jy8H+ABdnSQv347x4ALYqnoMz62QH8N66BrY8UBvF/JA66y21A7WvuQ/hf0Q/Ht/SG8d+MTf4HbfFZEA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s0"},
+      "none": {"$shared": "s1"}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s0"},
+      "none": {"$shared": "s1"}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "site id with characters to quote",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "a b/c"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/a%20b%2Fc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [451], "zlib": "eNqrVkrLL0pNTiwuKVayUoiuViooi08tLsnMTSxJBQoY6BnoKCCLGRogRFOLMvNT4lPzUoBCSkYGRqa6BoZAFGJgYGVsYGUAVAUBUUpw1SCVASHGBr5KtToK1LHMEGgTHS2jo8+MiPFZbC0A1c97xw=="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [4], "b64": "AGAMupkqBgAAMlYlmioGAAAEoJCaKgYAANbp+5oqBgA="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s2"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [4], "b64": "AAAAAA=="}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/a%20b%2Fc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "no api key",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s3"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "PVForecastSolcast requires api_key and site_id"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "no site id",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": ""
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites//forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s3"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "PVForecastSolcast requires api_key and site_id"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": []
+   }
+  },
+  {
+   "label": "status 403",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 403,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$shared": "s3"}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from Solcast API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "no network",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "error": "connection"
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["RuntimeError", "Failed to fetch pvforecast from Solcast API"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "body not JSON",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [6], "b64": "PGh0bWw+"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["JSONDecodeError", "Expecting value: line 1 column 1 (char 0)"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "body a list",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [6], "b64": "WzEsIDJd"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "forecasts missing",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [12], "b64": "eyJvdGhlciI6IDF9"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "row variants",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [974], "zlib": "eNqN0ztrwzAQAOC/Im5tKu70sBPPHboEOmTqA6M2SgikdpCVdgj575VrCDQ+qxFGg3T6fCdOJ9i0wX+4LnZQiZcTHL5q38Xdp4s+LZBUMwEHH3btuvbNOi2BQmXvkdK3IlVprBAlDuMZLtF95NNK4xLOM/GHrS8BKG1W14muGJUeR2jaaI77/T+cHjjmMMry+mzvsZHz0V+2Lry7refhRTYpM9R4h5TmcaHcBfZ7JAmyrp24O8t6MRx9lit4jh74mklpY4usWE4kyIH5JpxPtYldvjZ8fvoapFLb0hqDeEMH/xImm9OCy0ljkqBpo3AitN/AscUt741/Z2/nH+MaEz4="}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [8], "b64": "AD6uXaMqBgAAEPjIoyoGAABZ0TqmKgYAAKBGI6cqBgAARNr5pyoGAAAWJGWoKgYAAP/ImqgqBgAAjAGnqSoGAA=="}},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "pvforecast_dc_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$shared": "s4"},
+      "none": {"$nd": {"dtype": "|b1", "shape": [8], "b64": "AAAAAAAAAAA="}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  },
+  {
+   "label": "estimate not a number",
+   "args": {
+    "provider": "PVForecastSolcast",
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-01T00:00:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a400000000000", "repr": "52.5"},
+     "longitude": {"$f64": "402acccccccccccd", "repr": "13.4"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "settings": {
+     "provider": "PVForecastSolcast",
+     "solcast": {
+      "api_key": "dummy-key",
+      "site_id": "site-abc"
+     }
+    },
+    "fixtures": [
+     {
+      "method": "GET",
+      "url": "https://api.solcast.com.au/rooftop_sites/site-abc/forecasts",
+      "status": 200,
+      "headers": [
+       ["content-type", "application/json"]
+      ],
+      "body": {"$nd": {"dtype": "|u1", "shape": [75], "b64": "eyJmb3JlY2FzdHMiOiBbeyJwdl9lc3RpbWF0ZSI6ICJ4IiwgInBlcmlvZF9lbmQiOiAiMjAyNS0wMS0wMVQxMjozMDowMFoifV19"}}
+     }
+    ],
+    "before": [],
+    "draws": [],
+    "environ": {}
+   },
+   "result": {
+    "outcome": ["ValueError", "could not convert string to float: 'x'"],
+    "records": {
+     "instants": {"$nd": {"dtype": "<i8", "shape": [0], "b64": ""}},
+     "zones": [],
+     "pvforecast_dc_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     },
+     "pvforecast_ac_power": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}},
+      "none": {"$nd": {"dtype": "|b1", "shape": [0], "b64": ""}}
+     }
+    },
+    "outgoing": ["GET https://api.solcast.com.au/rooftop_sites/site-abc/forecasts?format=json&hours=72"]
+   }
+  }
+ ]
+}
