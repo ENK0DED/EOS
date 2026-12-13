@@ -107,3 +107,40 @@ fn scopes_of_other_threads_run_one_after_the_other() {
         Some(OsString::from("second"))
     );
 }
+
+#[test]
+fn a_competing_scope_waits_through_the_outer_exit_after_a_nested_scope_returned() {
+    let (inner_done, wait_inner_done) = mpsc::channel();
+    let (release, wait_release) = mpsc::channel::<()>();
+    let owner = std::thread::spawn(move || {
+        runtime::scoped(marked("outer"), || {
+            runtime::scoped(marked("inner"), || ());
+            inner_done.send(()).expect("the test waits");
+            wait_release.recv().expect("the test releases");
+            mark()
+        })
+    });
+    wait_inner_done
+        .recv()
+        .expect("the owner returned from its nested scope");
+    let (done, wait_done) = mpsc::channel();
+    let competitor = std::thread::spawn(move || {
+        let seen = runtime::scoped(marked("competitor"), mark);
+        done.send(()).expect("the test waits");
+        seen
+    });
+    // The owner is back at depth 1, its outer closure still runs: the competitor waits.
+    assert!(wait_done.recv_timeout(Duration::from_millis(300)).is_err());
+    release.send(()).expect("the owner waits");
+    assert_eq!(
+        owner.join().expect("no panic"),
+        Some(OsString::from("outer"))
+    );
+    wait_done
+        .recv_timeout(Duration::from_secs(5))
+        .expect("the competitor ran after the outer exit");
+    assert_eq!(
+        competitor.join().expect("no panic"),
+        Some(OsString::from("competitor"))
+    );
+}
