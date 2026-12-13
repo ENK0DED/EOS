@@ -25,6 +25,9 @@ every call, not only the ``None`` the reference returns for all of them.
   whether HiGHS itself reaches a limit of 1 ms depends on the speed of the machine, so no case
   solves with a limit it may reach. The stand-in records the limit it got (smaller limits are
   clamped to 1 ms).
+- ``plan_heat_answered``: the ``swap`` inputs of ``heated`` device 0, solved by a stand-in
+  for ``linprog`` that answers a given status, message and solution: solutions of other
+  lengths than the slots, which ``np.clip`` broadcasts with the heat limits or refuses.
 """
 
 from typing import Any, Optional
@@ -166,6 +169,49 @@ def plan_heat_timed_out(
     return {"plan": found, "time_limit": got.get("time_limit")}
 
 
+def plan_heat_answered(
+    problem: str,
+    device: int,
+    levels: np.ndarray,
+    counts: np.ndarray,
+    curve: np.ndarray,
+    comfort_price: float,
+    protection_price: float,
+    heat_value_per_wh: float,
+    time_limit_s: Optional[float],
+    status: int,
+    message: str,
+    x: Optional[np.ndarray],
+) -> Any:
+    """Call ``heatplan.plan_heat`` with a stand-in for ``linprog`` that answers ``status``,
+    ``message`` and the solution ``x`` (a copy of it, or None).
+
+    Returns:
+        What ``plan_heat`` returned.
+    """
+
+    def stand_in(*args: Any, **kwargs: Any) -> OptimizeResult:
+        result: OptimizeResult = OptimizeResult()
+        solution = None if x is None else np.array(x, dtype=float)
+        result.update(x=solution, status=status, message=message, success=status == 0)
+        return result
+
+    heatplan.linprog = stand_in  # type: ignore[assignment]
+    try:
+        return _PLAN_HEAT(
+            ss.problem(problem).thermal[device],
+            levels,
+            counts,
+            curve,
+            comfort_price=comfort_price,
+            protection_price=protection_price,
+            heat_value_per_wh=heat_value_per_wh,
+            time_limit_s=time_limit_s,
+        )
+    finally:
+        heatplan.linprog = _LINPROG
+
+
 # The factors of the curve of ``heated`` device 0 whose optimum depends on the order of the
 # comfort rows (iteration 468 of a search for such a curve): the curve is ``slope`` times the
 # levels times 1e-4 without a start, plus ``start`` with one.
@@ -287,12 +333,9 @@ def _plan_heat_case(calls: dict[str, tuple[Any, ...]]) -> Case:
     return case
 
 
-def _input_calls(case: Case, heated: tuple[Any, ...]) -> None:
-    """Record ``plan_heat`` of ``heated`` device 0 with inputs of other dimensions and lengths.
-
-    The levels and counts of ``heat_levels`` and the ``swap`` curve (see ``SWAP_SLOPE``),
-    solved with a comfort price of 1 and no other price.
-    """
+def _swap(heated: tuple[Any, ...]) -> tuple[Any, ...]:
+    """Return the call of ``heated`` device 0 with the ``swap`` curve (see ``SWAP_SLOPE``), the
+    levels and counts of ``heat_levels``, a comfort price of 1 and no other price."""
     levels, counts = heatplan.heat_levels(ss.problem("heated").thermal[0])
     curve = np.zeros((*levels.shape, 2))
     curve[:, :, 0] = np.asarray(SWAP_SLOPE)[:, None] * levels * 1e-4
@@ -300,7 +343,17 @@ def _input_calls(case: Case, heated: tuple[Any, ...]) -> None:
     swap = _changed(
         heated, levels=levels, counts=counts, curve=curve, comfort_price=1.0, protection_price=0.0
     )
-    swap = _changed(swap, heat_value_per_wh=0.0, time_limit_s=None)
+    return _changed(swap, heat_value_per_wh=0.0, time_limit_s=None)
+
+
+def _input_calls(case: Case, heated: tuple[Any, ...]) -> None:
+    """Record ``plan_heat`` of ``heated`` device 0 with inputs of other dimensions and lengths.
+
+    The levels and counts of ``heat_levels`` and the ``swap`` curve (see ``SWAP_SLOPE``),
+    solved with a comfort price of 1 and no other price.
+    """
+    swap = _swap(heated)
+    levels, counts, curve = swap[2], swap[3], swap[4]
     zero = np.zeros_like(counts)
     inputs: dict[str, dict[str, Any]] = {
         "swap": {},
@@ -364,6 +417,27 @@ def _timed_out_case(calls: dict[str, tuple[Any, ...]]) -> Case:
                 f"quarter, device {args[1]}, time limit {limit!r} s",
                 *_changed(args, time_limit_s=limit),
             )
+    return case
+
+
+def _answered_case(calls: dict[str, tuple[Any, ...]]) -> Case:
+    case = Case(
+        "search/heatplan/plan_heat_answered",
+        plan_heat_answered,
+        "heatplan.plan_heat of the swap inputs of heated device 0, solved by a stand-in for "
+        "linprog that answers a given status, message and solution.",
+    )
+    swap = _swap(calls["heated: thermal, default, device 0"])
+    slots = len(swap[3])
+    answers: dict[str, tuple[int, str, Optional[np.ndarray]]] = {
+        f"status 0, {slots} zeros": (0, "OK", np.zeros(slots)),
+        "status 0, one value of 1e9": (0, "OK", np.array([1e9])),
+        f"status 0, {slots + 1} values of 500": (0, "OK", np.full(slots + 1, 500.0)),
+        f"status 0, {slots - 1} zeros": (0, "OK", np.zeros(slots - 1)),
+        "status 0, no value": (0, "OK", np.zeros(0)),
+    }
+    for label, answer in answers.items():
+        case.call(f"heated, swap, {label}", *swap, *answer)
     return case
 
 
@@ -431,4 +505,10 @@ def record() -> list[Case]:
     """Return the cases of the heat plan."""
     calls: dict[str, tuple[Any, ...]] = {}
     plan_heat_case = _plan_heat_case(calls)
-    return [_levels_case(), *_hull_cases(), plan_heat_case, _timed_out_case(calls)]
+    return [
+        _levels_case(),
+        *_hull_cases(),
+        plan_heat_case,
+        _timed_out_case(calls),
+        _answered_case(calls),
+    ]

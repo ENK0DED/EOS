@@ -5808,6 +5808,14 @@ clock (`PerfCounter`), `solve_with_clock` takes one, and `StepClock` reads
   there (the reviewer measured 48 of 48 on the same machine); a faster solver can finish.
   The real solver runs in `search/heatplan/plan_heat` without a time limit, with a NaN
   limit, and with 600 s (calls "(not hit)").
+- **Solutions a stand-in answers** (`search/heatplan/plan_heat_answered`, a stand-in that
+  returns a given status, message and solution). The heat is `np.clip(x[q0 : q0 + slots],
+  0.0, top)`: the slice ends with the solution, and `np.clip` broadcasts it with the
+  limits of the slots. One value counts for every slot (1e9 is cut to each limit), more
+  values than slots are cut to the slots, and 23 values or none for 24 slots raise
+  `ValueError("operands could not be broadcast together with shapes (23,) () (24,) ")`.
+  HiGHS answers one value per variable; only a stand-in passed to `solve_heat_with`
+  answers another length.
 
 ### Python semantics
 

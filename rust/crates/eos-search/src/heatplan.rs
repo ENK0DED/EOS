@@ -356,7 +356,9 @@ fn start_price(rank: usize, energy: &[f64], no_start: &[f64]) -> Result<f64, Err
 /// and `curve[slot, n - 1, 1]` of a slot that may run (below -2^63 `n - 1` is no index).
 /// Arrays of more dimensions fail as in the reference: `TypeError` of `float` for the
 /// first point of the hull, numpy's `ValueError`s of the start price of a slot without
-/// levels. Then the errors of [`lower_hull`], [`hull_segments`] and
+/// levels. Then the errors of [`lower_hull`], [`hull_segments`], numpy's `ValueError` of
+/// `np.clip` for a solution whose part of the heat is neither one value nor one per slot
+/// (only a stand-in of [`solve_heat_with`] answers one), and those of
 /// [`clip_heat_plan`]. The `ValueError` of a device without its
 /// protection minimum or fixed power cannot occur: [`ThermalParams`] always has both.
 pub fn solve_heat(
@@ -664,10 +666,21 @@ pub fn solve_heat_with(
             plan: None,
         });
     };
-    let heat: Vec<f64> = x[q0..q0 + slots]
-        .iter()
-        .zip(&top)
-        .map(|(&value, &high)| np::clip_arrays(value, 0.0, high))
+    // np.clip(result.x[q0 : q0 + slots], 0.0, top): the slice ends with the solution, and
+    // np.clip broadcasts it with the limits (one value counts for every slot).
+    let part = &x[q0.min(x.len())..(q0 + slots).min(x.len())];
+    let Ok(length) = broadcast::length1(part.len(), top.len()) else {
+        return Err(Error::value(format!(
+            "operands could not be broadcast together with shapes ({},) () ({},) ",
+            part.len(),
+            top.len()
+        )));
+    };
+    let heat: Vec<f64> = (0..length)
+        .map(|position| {
+            let (value, high) = (broadcast::at1(part, position), broadcast::at1(&top, position));
+            np::clip_arrays(value, 0.0, high)
+        })
         .map(|value| if value < DUST_HEAT_W { 0.0 } else { value })
         .collect();
     let clipped = clip_heat_plan(unit, &heat)?;

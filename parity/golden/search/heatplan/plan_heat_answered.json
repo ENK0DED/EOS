@@ -1,0 +1,155 @@
+{
+ "format": "eos-golden/3",
+ "case": "search/heatplan/plan_heat_answered",
+ "function": "parity.targets.searchheat:plan_heat_answered",
+ "description": "heatplan.plan_heat of the swap inputs of heated device 0, solved by a stand-in for linprog that answers a given status, message and solution.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [24, 5], "zlib": "eNpjYEACB5ocIPQkB+nUdZclSldA6KObHRhwqPM5NXXdYt8VEHoubnWzEzpS5e1XQOh+3Oo29nlOfyOyAkKn4FZXoi2l4pq8AkJvxq3u4nTu+TqXV0Bo5S041VlwiIt3vV4Boa1xqwuaa7iqVXIlhM7ErW5jcO3re99WQmi3rTjVaYnb57ryr4LQ8bjV6fu/T/mstQpCV+FW172Lf8Ofdasg9D/c6mZdKWtJW7oKQn/Fre6emIfoRKXVELpoG051i2Y7PLa/uwpC6+JW1y6fdWn501UQ2hS3uhZeNvXObasgNBtudf+eJGU5l66C0Edx+8PV8fb+wyyrIHQIbnUl7X6+hw6vhNDCuNUdeHLvo/C6lRD6H+50YMsg/yT+7QoIbYtb3YyFZ+99OLgCQgviVhddvH2FETDdg2lgugcABgQBYQ=="}},
+  "s1": {"$nd": {"dtype": "<i8", "shape": [24], "b64": "BQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAABQAAAAAAAAAFAAAAAAAAAAUAAAAAAAAA"}},
+  "s2": {"$nd": {"dtype": "<f8", "shape": [24, 5, 2], "zlib": "eNpjYACDBgj1wX6nXOvrwB3r9ousc39YJfIOyt+3XzOm/9BXjTf2E45PNhHnvLLfQmZbasnvp/Y7lZW/8xg92N+3Y6fgs9n37Rmg5lWDDWiBmzdrJgis3A8zTwts3p79yp8/Rxx5cXl/fdM2v7cul/f7+DdL7xJ8sP+L7kmdufX39zOggA/21OLD3EctPgxA/WuPSu+D0w48notqfl2G05kZN1KKlB/AaXT3wsz5pgEKsA9wc94E7gCyPtofWBe6TCPsiv2G7KmaXaJf7V9yPc2Qq39gX9JaZNJv/wMeH8TGr+LGhCS5rCv7C5afP/fh1FN7L94PKiKTH+zPeSq/7frNeyTHr5Zc44qT/Vf2t611nvfp9eX9wVUC2ft3PNjPeOjj08tpD/aTGn4WVWevyrpehdOJ12JmCOc9hNMMtAFE+/e7S9iZ4/lX9wdfkTj04fSV/QoLn/btnfFw/7kXxzgvuT3cz0BTQLX80YAWH/tR6X1w2ujznIULrK7B6Wh/nZRpyY/gNKnpec729CPXGa/ZP38r+bG04av9UeHvbWe1Htk/6qw+nCb6k2bxS6x/z9dPfqLw6Cqc/nFbabkY9yM4TavyilaAUH67+qDrlZ30VTj9z0ZqrYnLQzhNavw+03MXqOG8ar/rtCBLvNNXe/7ua5cKjR7ad7hmv7SYSXp5dWP2Ebv52Vf2i2yam2AALK8YfwQzTp3yYP8//oi/V6/dI9m8jCCpbi6PK/vPXCva9ev2U/uJ61b6MhQ+2H9v0ZqU/7L3qV5/AADcb2E5"}},
+  "s3": {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}}
+ },
+ "calls": [
+  {
+   "label": "heated, swap, status 0, 24 zeros",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": {"$shared": "s3"}
+   },
+   "result": [
+    {"$shared": "s3"},
+    0
+   ]
+  },
+  {
+   "label": "heated, swap, status 0, one value of 1e9",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": {"$nd": {"dtype": "<f8", "shape": [1], "b64": "AAAAAGXNzUE="}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [24], "b64": "G2Wu0xjFs0BMypWuo52zQJtgiGUfj7NAsY5Jl+xks0B0KxokRbOzQNGXC58sI7RAOAgXF4o7tEBSnTGqhWm0QLFTfeveRrVAKhc/bUVftUAvT+9k83q1QIu6D7D8/rVAmtR2hGb1tUDeFkgVkXK2QKKbQOM/LbZAhx9q0qc1tkCEDQYniQa2QP7kYmpDxbVARUHbv8NUtUB0h05NwhO1QMDk3vET/rRAPQAf5F89tECYoc3e8BG0QFtzt6gys7NA"}},
+    0
+   ]
+  },
+  {
+   "label": "heated, swap, status 0, 25 values of 500",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": {"$nd": {"dtype": "<f8", "shape": [25], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0A="}}
+   },
+   "result": [
+    {"$nd": {"dtype": "<f8", "shape": [24], "b64": "AAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9AAAAAAABAf0AAAAAAAEB/QAAAAAAAQH9A"}},
+    0
+   ]
+  },
+  {
+   "label": "heated, swap, status 0, 23 zeros",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": {"$nd": {"dtype": "<f8", "shape": [23], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (23,) () (24,) "
+   }
+  },
+  {
+   "label": "heated, swap, status 0, no value",
+   "args": {
+    "problem": "heated",
+    "device": 0,
+    "levels": {"$shared": "s0"},
+    "counts": {"$shared": "s1"},
+    "curve": {"$shared": "s2"},
+    "comfort_price": {"$f64": "3ff0000000000000", "repr": "1.0"},
+    "protection_price": {"$f64": "0000000000000000", "repr": "0.0"},
+    "heat_value_per_wh": {"$f64": "0000000000000000", "repr": "0.0"},
+    "time_limit_s": null,
+    "status": 0,
+    "message": "OK",
+    "x": {"$nd": {"dtype": "<f8", "shape": [0], "b64": ""}}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "operands could not be broadcast together with shapes (0,) () (24,) "
+   }
+  }
+ ]
+}

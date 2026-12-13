@@ -188,6 +188,47 @@ fn plan_heat_that_reaches_its_time_limit_matches_python() -> Result<(), Error> {
     })
 }
 
+/// Returns the result of `linprog` with a status, a message and a solution.
+fn answered(status: i64, message: &str, x: Option<Vec<f64>>) -> OptimizeResult {
+    OptimizeResult {
+        x,
+        status,
+        success: status == 0,
+        message: message.to_owned(),
+        ..timed_out()
+    }
+}
+
+/// A stand-in for `linprog` that answers the recorded status, message and solution:
+/// solutions of other lengths than the slots, which `np.clip` broadcasts with the heat
+/// limits or refuses.
+#[test]
+fn plan_heat_of_given_answers_matches_python() -> Result<(), Error> {
+    let mut search = Search::load()?;
+    replay("search/heatplan/plan_heat_answered", |call, report| {
+        let status = call.arg("status")?.as_i64()?;
+        let message = call.arg("message")?.as_str()?.to_owned();
+        let x = match call.arg("x")? {
+            Value::Null => None,
+            value => Some(value.to_f64s()?),
+        };
+        let mut stand_in = |_: &eos_linprog::Problem<'_>, _: &eos_linprog::Options| {
+            Ok(answered(status, &message, x.clone()))
+        };
+        let outcome = solve_by(&mut search, call, &mut stand_in)?;
+        let actual = outcome.map(|outcome| match outcome {
+            HeatOutcome::Solved { plan, .. } => {
+                plan.map_or(Value::Null, |(heat, clipped)| {
+                    Value::List(vec![Value::from(heat), Value::from(clipped as i64)])
+                })
+            }
+            other => panic!("{}: the solver was not called: {other:?}", call.place()),
+        });
+        report.add(compare_outcome(call, actual));
+        Ok(())
+    })
+}
+
 /// The calls of the moves with a time limit that is not hit give what they give
 /// without one (the recorded results are equal too, both are compared to them).
 #[test]
