@@ -30,3 +30,9 @@ eos-time.workspace = true
 eos-timewindow.workspace = true
 eos-timewindow-model.workspace = true
 eos-weather.workspace = true
+
+[dev-dependencies]
+eos-commonsettings.workspace = true
+eos-devsettings.workspace = true
+eos-profile.workspace = true
+serde_json.workspace = true

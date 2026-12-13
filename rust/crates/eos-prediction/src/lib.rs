@@ -1,6 +1,8 @@
 //! Forecast providers of `prediction/prediction.py` and `prediction/predictionabc.py`.
 //! The caller owns the registry and passes its current services to each update.
 
+mod fixed;
+mod import;
 mod prediction;
 mod predictionabc;
 mod registry;

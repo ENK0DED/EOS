@@ -11820,3 +11820,28 @@ in progress even if its caller disconnects.
 After building the web app, run the optional loopback check from `rust/` with
 `cargo test -p eos-server --test worker -- --include-ignored`. It compares the
 page and every asset received over HTTP to the built files.
+
+## Forecast registry (`eos-prediction`)
+
+`Prediction` owns the 34 record sequences of `prediction.py`. Use `with_stores`
+for persistence, register the remaining provider families with `set_updater`,
+then borrow the current configuration, measurements, EMS start, cache and transport
+in `Inputs` for each pass. A handler sees earlier writes through `Update.others`,
+even after a provider error. Forced updates do not change the active selection.
+The elapsed lookback includes provider-specific minima. The forecast end follows
+the DST correction in `predictionabc.py`. Fixed schedules use elapsed hours instead.
+
+The six imports and three fixed schedules run in the registry. File imports precede
+inline data. The feed-in file branch reproduces Python's erroneous top-level
+`feedintariffimport` lookup. Neither fixed nor configured imports change the refresh
+timestamp. Fixed prices use 15-minute raw values in amount/Wh and the shared gross
+price calculation. Work is bounded at 8,192 hours, 4,096 windows per schedule and
+four million slot/window comparisons. The settings models supply the schedules.
+On the earlier base without those fields, only runtime overrides can supply them.
+
+Outside the parity bar, the request wrapper recalculates the settings digest per
+invocation. It uses the registry's TTL, switch hold and forced refresh without
+retaining a configuration identity. The port omits Python tracebacks, singletons,
+unused decorator options and the unused database load hint referring to a missing
+configuration attribute. The store loads its namespace on first access. Offline
+tests include the provider list in REST case `a/prediction`.

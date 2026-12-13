@@ -129,6 +129,8 @@ impl Prediction {
             }
         }
         let mut prediction = Self { data, handlers };
+        crate::fixed::register(&mut prediction)?;
+        crate::import::register(&mut prediction)?;
         prediction.configure(config)?;
         Ok(prediction)
     }
@@ -239,6 +241,7 @@ impl Prediction {
         // Restore the exact position and all partial writes even when a provider fails.
         let mut provider = self.data.providers.remove(index);
         let mut active = Active {
+            id,
             provider: provider.as_mut(),
             handler: &mut handler,
             others: self,
@@ -264,7 +267,10 @@ impl Prediction {
                 if let Err(e) = self.run(id, inputs, force_enable, force_update)
                     && selected(inputs.config, section) == Some(id)
                 {
-                    errors.push(format!("Provider {id} fails on update - enabled=True, force_enable={}, force_update={}:\n{}",flag(force_enable),flag(force_update),e.py_str()));
+                    errors.push(format!(
+                        "Provider {id} fails on update - enabled=True, force_enable={}, force_update={}:\n{}",
+                        flag(force_enable), flag(force_update), e.py_str()
+                    ));
                 }
             }
         }
@@ -354,6 +360,7 @@ impl Prediction {
 }
 
 struct Active<'a> {
+    id: &'static str,
     provider: &'a mut dyn DataProvider<ConfigEos>,
     handler: &'a mut Handler,
     others: &'a mut Prediction,
@@ -361,7 +368,7 @@ struct Active<'a> {
 
 impl DataProvider<Inputs<'_>> for Active<'_> {
     fn provider_id(&self) -> &str {
-        self.provider.provider_id()
+        self.id
     }
     fn enabled(&self, inputs: &Inputs<'_>) -> bool {
         self.provider.enabled(inputs.config)
@@ -373,12 +380,11 @@ impl DataProvider<Inputs<'_>> for Active<'_> {
         self.provider.base_mut()
     }
     fn update_records(&mut self, inputs: &mut Inputs<'_>, force_update: bool) -> Result<()> {
-        let id = self.provider_id().to_owned();
-        let window = Window::new(inputs.config, inputs.start, historic_hours_min(&id))?;
+        let window = Window::new(inputs.config, inputs.start, historic_hours_min(self.id))?;
         self.sequence_mut()
             .delete_by_datetime(None, window.keep_datetime.as_ref())?;
         (self.handler.update)(&mut Update {
-            id: &id,
+            id: self.id,
             base: self.provider.base_mut(),
             inputs,
             window,

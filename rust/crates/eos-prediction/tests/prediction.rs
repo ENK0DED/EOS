@@ -1,0 +1,575 @@
+//! Offline registry through the same configuration, measurement and sequences as the EMS.
+
+#[path = "../../eos-config/tests/support/mod.rs"]
+mod support;
+
+use eos_cache::{
+    cache_in_file::{Control, Function, Signature},
+    coreabc::Registry,
+    filestore::set_tempdir,
+};
+use eos_config::config::ConfigEos;
+use eos_coremodel::pyjson;
+use eos_data::{
+    DataError, Result,
+    measurement::Measurement,
+    sequence::SeriesQuery,
+    store::{MemoryStore, RecordStore},
+    timestamp::{DbTimestamp, datetime_in, datetime_utc, instant_us, parse_datetime},
+};
+use eos_prediction::{
+    Inputs, Prediction, ProviderIds, Window, cache_request, historic_hours_min,
+    prediction_provider_ids, request_config_context,
+};
+
+use eos_pricefeed::elecpriceabc::{KEYS, KWH};
+use eos_providersettings::seams::{PredictionProviderIds, ProviderKind};
+use eos_pydantic::value::{Dict, Value};
+use eos_requests::Fixtures;
+use eos_tarifffeed::common::duration_seconds;
+use eos_time::context::{Clock, Context, Environ, with_context};
+use eos_time::tzdb::TzSource;
+use std::{cell::Cell, sync::Arc};
+use support::World;
+
+const HOUR: i64 = 3_600_000_000;
+const START: i64 = 1_767_225_600_000_000;
+
+fn config(w: &World) -> ConfigEos {
+    let mut sections = support::sections(&w.root);
+    sections.providers.prediction_provider_ids = Arc::new(ProviderIds);
+    sections.providers.record_attributes = Arc::new(eos_data::settings::DataRecordAttributes);
+    let inputs = w.inputs(
+        vec![
+            ("EOS_DIR".into(), w.text.clone()),
+            ("EOS_CONFIG_DIR".into(), w.text.clone()),
+        ],
+        Dict::new(),
+    );
+    let host = Arc::new(support::FixedClock {
+        temporary: format!("{}/temporary", w.text),
+    });
+    ConfigEos::new(
+        inputs,
+        sections,
+        host,
+        eos_commonsettings::runtime::Runtime::system(),
+        &Dict::new(),
+    )
+    .unwrap()
+}
+fn merge(c: &mut ConfigEos, text: &str) {
+    let Value::Dict(settings) = pyjson::loads(text).unwrap() else {
+        panic!("settings object")
+    };
+    c.merge_settings_from_dict(&settings).unwrap();
+}
+fn measurement(c: &ConfigEos) -> Measurement {
+    Measurement::new(c.section("measurement").unwrap(), &[]).unwrap()
+}
+fn refresh(p: &mut Prediction, c: &ConfigEos) -> Result<()> {
+    let t = Fixtures::new(Vec::new());
+    let result = p.update_data(
+        &mut Inputs::new(
+            c,
+            &mut measurement(c),
+            Some(&datetime_utc(START)?),
+            &Registry::new(),
+            &t,
+        ),
+        false,
+        false,
+    );
+    assert!(t.outgoing().is_empty());
+    result
+}
+fn values(p: &mut Prediction, c: &ConfigEos, key: &str) -> Vec<f64> {
+    p.key_to_raw_series(c, key, None, None, true)
+        .unwrap()
+        .values
+        .as_floats()
+}
+
+#[test]
+fn providers_match_rest_and_settings_and_dynamic_presence() -> Result<()> {
+    let w = World::new("registry");
+    let mut c = config(&w);
+    let mut p = Prediction::new(&c)?;
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../parity/rest/golden/a/prediction.json"
+    ))
+    .unwrap();
+    let exchange = &fixture["exchanges"][0];
+    assert_eq!(exchange["request"]["target"], "/v1/prediction/providers");
+    let mut ids = p.provider_ids();
+    assert_eq!(&ids[..4], eos_weather::weather::weather_provider_ids());
+    assert_eq!(ids.last(), Some(&"PresenceHistory"));
+    ids.sort_unstable();
+    assert_eq!(
+        serde_json::to_string(&ids).unwrap(),
+        exchange["response"]["body"]["text"]
+    );
+    for kind in [
+        ProviderKind::Weather,
+        ProviderKind::ElecFee,
+        ProviderKind::ElecPrice,
+        ProviderKind::FeedInTariff,
+        ProviderKind::Load,
+        ProviderKind::PVForecast,
+    ] {
+        assert_eq!(
+            prediction_provider_ids(kind),
+            support::ReferenceIds.prediction_provider_ids(kind)
+        );
+    }
+    assert!(p.enabled_provider_ids(&c).is_empty());
+    assert!(p.record_keys(&c).is_empty());
+    assert!(p.provider_by_id("Unknown").is_err());
+    assert!(
+        p.key_to_array(&c, "weather_temp_air", &SeriesQuery::default())
+            .unwrap_err()
+            .is_key_error()
+    );
+    assert!(
+        p.provider_by_id("PVForecastAdaptiveAkkudoktor")?
+            .sequence
+            .record_class()
+            .has_key("pvforecast_adaptive_raw_ac_power")
+    );
+    assert!(
+        p.provider_by_id("LoadAkkudoktorAdjusted")?
+            .sequence
+            .record_class()
+            .has_key(eos_loadfeed::loadakkudoktor::MEAN)
+    );
+    merge(
+        &mut c,
+        r#"{"measurement":{"channels":{"occupied":{"quantity":"presence","unit":"1"}}},"presence":{"zones":{"hall":{"measurement_key":"occupied"}},"provider":"PresenceHistory"}}"#,
+    );
+    p.configure(&c)?;
+    assert!(
+        p.record_keys(&c)
+            .contains(&"presence_probability_hall".to_owned())
+    );
+    Ok(())
+}
+
+#[test]
+fn all_imports_and_queries() -> Result<()> {
+    let w = World::new("imports");
+    let mut c = config(&w);
+    let mut p = Prediction::new(&c)?;
+    merge(
+        &mut c,
+        r#"{
+        "weather":{"provider":"WeatherImport","weatherimport":{"import_json":"{\"weather_temp_air\":[-1,2]}"}},
+        "elecfee":{"provider":"ElecFeeImport","elecfeeimport":{"import_json":"{\"elecfee_consumption_amt_wh\":[0.00005,0.00006]}"}},
+        "elecprice":{"provider":"ElecPriceImport","elecpriceimport":{"import_json":"{\"elecprice_marketprice_wh\":[0.00025,0.0005]}"}},
+        "feedintariff":{"provider":"FeedInTariffImport","feedintariffimport":{"import_json":"{\"feed_in_tariff_wh\":[0.0001,0.0002]}"}},
+        "load":{"provider":"LoadImport","loadimport":{"import_json":"{\"loadforecast_power_w\":[300,400]}"}},
+        "pvforecast":{"provider":"PVForecastImport","pvforecastimport":{"import_json":"{\"pvforecast_ac_power\":[125,0]}"}}
+    }"#,
+    );
+    refresh(&mut p, &c)?;
+    assert_eq!(
+        p.enabled_provider_ids(&c),
+        [
+            "WeatherImport",
+            "ElecFeeImport",
+            "ElecPriceImport",
+            "FeedInTariffImport",
+            "LoadImport",
+            "PVForecastImport"
+        ]
+    );
+    for (key, expected) in [
+        ("weather_temp_air", [-1., 2.]),
+        ("elecfee_consumption_amt_wh", [0.00005, 0.00006]),
+        (KWH, [0.25, 0.5]),
+        ("feed_in_tariff_wh", [0.0001, 0.0002]),
+        (eos_loadfeed::POWER, [300., 400.]),
+        (eos_pvfeed::AC, [125., 0.]),
+    ] {
+        let series = p.key_to_raw_series(&c, key, None, None, true)?;
+        assert_eq!(series.index, [START, START + HOUR], "{key}");
+        assert_eq!(series.values.as_floats(), expected, "{key}");
+    }
+    assert!(!p.record_keys_writable(&c).contains(&KWH.to_owned()));
+    let q = SeriesQuery {
+        start: Some(datetime_utc(START)?),
+        end: Some(datetime_utc(START + 2 * HOUR)?),
+        ..Default::default()
+    };
+    let keys = vec![eos_loadfeed::POWER.to_owned(), eos_pvfeed::AC.to_owned()];
+    let frame = p.keys_to_dataframe(&c, &keys, &q)?;
+    assert_eq!(frame.columns[0].values.as_floats(), [300., 400.]);
+    assert_eq!(p.key_to_array(&c, &keys[1], &q)?.as_floats(), [125., 0.]);
+    assert!(p.provider_by_id("LoadImport")?.update_datetime.is_none());
+    p.key_delete_by_datetime(&c, eos_pvfeed::AC, None, Some(&datetime_utc(START + HOUR)?))?;
+    assert_eq!(values(&mut p, &c, eos_pvfeed::AC), [0.]);
+    Ok(())
+}
+
+#[test]
+fn file_then_inline_and_error_paths() -> Result<()> {
+    let w = World::new("files");
+    let mut c = config(&w);
+    let file = w.root.join("load.json");
+    std::fs::write(&file, r#"{"loadforecast_power_w":[1,2,3]}"#).unwrap();
+    merge(&mut c,&w.rooted_in(r#"{"load":{"provider":"LoadImport","loadimport":{"import_file_path":"<root>/load.json","import_json":"{\"loadforecast_power_w\":[4,null]}"}}}"#));
+    let mut p = Prediction::new(&c)?;
+    refresh(&mut p, &c)?;
+    assert_eq!(values(&mut p, &c, eos_loadfeed::POWER), [4., 2., 3.]);
+    merge(&mut c,&w.rooted_in(r#"{"feedintariff":{"provider":"FeedInTariffImport","feedintariffimport":{"import_file_path":"<root>/load.json"}},"pvforecast":{"provider":"PVForecastImport","pvforecastimport":{"import_json":""}}}"#));
+    std::fs::remove_file(file).unwrap();
+    let e = refresh(&mut p, &c).unwrap_err();
+    assert_eq!(e.class, "RuntimeError");
+    assert!(e.message.contains("no attribute 'feedintariffimport'"));
+    assert!(e.message.contains("No such file or directory"));
+    assert!(e.message.contains("Invalid JSON string ''"));
+    Ok(())
+}
+
+#[test]
+fn fixed_quarters_charge_before_tax_and_deduct_after_percentage() -> Result<()> {
+    let w = World::new("fixed");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{
+        "prediction":{"hours":1},
+        "elecfee":{"provider":"ElecFeeFixed","elecfeefixed":{
+            "consumption_amt_kwh":{"windows":[{"start_time":"00:00","duration":"24 hours","value":0.04}]},
+            "consumption_percent_amt":{"windows":[{"start_time":"00:00","duration":"24 hours","value":19}]},
+            "feedin_amt_kwh":{"windows":[{"start_time":"00:00","duration":"24 hours","value":0.01}]},
+            "feedin_percent_amt":{"windows":[{"start_time":"00:00","duration":"24 hours","value":10}]}
+        }},
+        "feedintariff":{"provider":"FeedInTariffFixed","feedintarifffixed":{"feed_in_tariff_amt_kwh":{"windows":[{"start_time":"00:00","duration":"24 hours","value":0.15}]}}},
+        "elecprice":{"provider":"ElecPriceFixed","elecpricefixed":{"elecprice_marketprice_amt_kwh":{"windows":[
+            {"start_time":"00:00","duration":"30 minutes","value":0.1},
+            {"start_time":"00:30","duration":"30 minutes","value":0.25}
+        ]}}}
+    }"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    refresh(&mut p, &c)?;
+    let prices = [0.1, 0.1, 0.25, 0.25].map(|v| v / 1000.);
+    assert_eq!(values(&mut p, &c, KEYS.raw), prices);
+    assert_eq!(
+        values(&mut p, &c, KEYS.gross),
+        prices.map(|v| (v + 0.04 / 1000.) * 119. / 100.)
+    );
+    assert_eq!(
+        values(&mut p, &c, "feed_in_tariff_wh"),
+        [0.15 / 1000. * 90. / 100. - 0.01 / 1000.; 4]
+    );
+    assert_eq!(
+        instant_us(p.highest_orig_datetime("ElecPriceFixed").unwrap())?,
+        START + HOUR * 3 / 4
+    );
+    let q = SeriesQuery {
+        start: Some(datetime_utc(START)?),
+        end: Some(datetime_utc(START + HOUR)?),
+        interval: Some(duration_seconds(900)?),
+        ..Default::default()
+    };
+    assert_eq!(
+        p.key_to_series(&c, KEYS.raw, &q)?.values.as_floats(),
+        prices
+    );
+    Ok(())
+}
+
+#[test]
+fn fixed_empty_defaults_and_bounded_schedule() -> Result<()> {
+    let w = World::new("zero");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"elecprice":{"provider":"ElecPriceFixed"},"elecfee":{"provider":"ElecFeeFixed"},"feedintariff":{"provider":"FeedInTariffFixed"}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    refresh(&mut p, &c)?;
+    for key in [KEYS.raw, KEYS.gross, "feed_in_tariff_wh"] {
+        assert_eq!(values(&mut p, &c, key), [0., 0.]);
+    }
+    assert_eq!(p.provider_by_id("ElecFeeFixed")?.sequence.len(), 1);
+    merge(&mut c, r#"{"prediction":{"hours":500000}}"#);
+    assert!(
+        refresh(&mut p, &c)
+            .unwrap_err()
+            .message
+            .contains("fixed schedule")
+    );
+    Ok(())
+}
+
+#[test]
+fn dst_and_provider_lookback() -> Result<()> {
+    let w = World::new("dst");
+    let mut c = config(&w);
+    merge(&mut c, r#"{"prediction":{"hours":24,"historic_hours":1}}"#);
+    for (date, elapsed) in [("2026-03-28T23:00:00Z", 23), ("2026-10-24T22:00:00Z", 25)] {
+        let start = datetime_in(instant_us(&parse_datetime(date)?)?, "Europe/Berlin")?;
+        let window = Window::new(
+            &c,
+            Some(&start),
+            historic_hours_min("ElecPriceResidualLoad"),
+        )?;
+        assert_eq!(window.total_hours, Some(elapsed));
+        assert_eq!(
+            instant_us(window.keep_datetime.as_ref().unwrap())?,
+            instant_us(&start)? - 840 * HOUR
+        );
+        assert_eq!(window.keep_hours, Some(840));
+    }
+    let missing = Window::new(&c, None, 0)?;
+    assert!(missing.keep_datetime.is_none() && missing.end_datetime.is_none());
+    merge(
+        &mut c,
+        r#"{"prediction":{"hours":0,"historic_hours":null}}"#,
+    );
+    let zero = Window::new(&c, Some(&datetime_utc(START)?), 0)?;
+    assert!(zero.end_datetime.is_none());
+    assert_eq!(zero.keep_hours, Some(0));
+    Ok(())
+}
+
+#[test]
+fn persistence_roundtrip_and_vacuum_include_disabled_providers() -> Result<()> {
+    let w = World::new("store");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"database":{"keep_duration_h":2},"load":{"provider":"LoadImport","loadimport":{"import_json":"{\"loadforecast_power_w\":[1,2,3]}"}}}"#,
+    );
+    let mut p = Prediction::with_stores(&c, |_| Ok(Some(Box::new(MemoryStore::new()))))?;
+    refresh(&mut p, &c)?;
+    p.save()?;
+    let seq = &mut p.provider_by_id("LoadImport")?.sequence;
+    assert_eq!(seq.db_count_records()?, 3);
+    seq.update_value(
+        &datetime_utc(START)?,
+        vec![(eos_loadfeed::POWER.into(), 100.0.into())],
+    )?;
+    p.load()?;
+    assert_eq!(values(&mut p, &c, eos_loadfeed::POWER), [100., 2., 3.]);
+    merge(&mut c, r#"{"load":{"provider":null}}"#);
+    p.configure(&c)?;
+    p.db_vacuum()?;
+    assert_eq!(
+        p.provider_by_id("LoadImport")?
+            .sequence
+            .db_count_records()?,
+        2
+    );
+    assert!(matches!(p.db_get_stats()?,Value::Dict(d) if d.len()==34));
+    Ok(())
+}
+
+#[test]
+fn pass_exposes_partial_writes_and_borrowed_measurement_after_error() -> Result<()> {
+    let w = World::new("order");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"weather":{"provider":"BrightSky"},"pvforecast":{"provider":"PVForecastPVLib"},"prediction":{"historic_hours":1}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    let start = datetime_utc(START)?;
+    let m = &mut measurement(&c);
+    let cache = Registry::new();
+    let transport = Fixtures::new(Vec::new());
+    let mut inputs = Inputs::new(&c, m, Some(&start), &cache, &transport);
+    for hour in [-2, -1] {
+        p.provider_by_id("BrightSky")?.sequence.update_value(
+            &datetime_utc(START + hour * HOUR)?,
+            vec![("weather_temp_air".into(), 10.0.into())],
+        )?;
+    }
+    p.set_updater("BrightSky", |u| {
+        assert!(u.force_update);
+        assert_eq!(u.base.sequence.records()?.len(), 1);
+        let date = u.inputs.start.unwrap();
+        u.base
+            .sequence
+            .update_value(date, vec![("weather_temp_air".into(), 11.0.into())])?;
+        u.base.update_datetime = Some(date.clone());
+        Err(DataError::value("weather failed"))
+    })?;
+    p.set_updater("PVForecastPVLib", |u| {
+        assert!(u.force_update);
+        let weather =
+            u.others
+                .key_to_raw_series(u.inputs.config, "weather_temp_air", None, None, true)?;
+        assert_eq!(weather.index, [START - HOUR, START]);
+        assert_eq!(weather.values.as_floats(), [10., 11.]);
+        assert_eq!(
+            instant_us(
+                u.others
+                    .provider_by_id("BrightSky")?
+                    .update_datetime
+                    .as_ref()
+                    .unwrap()
+            )?,
+            START
+        );
+        u.inputs
+            .measurement
+            .sequence
+            .update_value(u.inputs.start.unwrap(), vec![])?;
+        Err(DataError::value("PV failed"))
+    })?;
+    let error = p.update_data(&mut inputs, false, true).unwrap_err();
+    assert_eq!(error.class, "RuntimeError");
+    assert_eq!(
+        error.message,
+        "Provider BrightSky fails on update - enabled=True, force_enable=False, force_update=True:\nweather failed\nProvider PVForecastPVLib fails on update - enabled=True, force_enable=False, force_update=True:\nPV failed"
+    );
+    assert_eq!(inputs.measurement.sequence.len(), 1);
+    assert_eq!(p.provider_ids().len(), 34);
+    assert_eq!(p.provider_ids()[0], "BrightSky");
+    Ok(())
+}
+
+#[test]
+fn forcing_disabled_provider_does_not_change_selection() -> Result<()> {
+    let w = World::new("force");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"load":{"loadimport":{"import_json":"{\"loadforecast_power_w\":[55]}"}}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    let start = datetime_utc(START)?;
+    let cache = Registry::new();
+    let mut m = measurement(&c);
+    let t = Fixtures::new(Vec::new());
+    let mut inputs = Inputs::new(&c, &mut m, Some(&start), &cache, &t);
+    p.update_provider("LoadImport", &mut inputs, false, true)?;
+    assert!(p.provider_by_id("LoadImport")?.sequence.is_empty());
+    p.update_provider("LoadImport", &mut inputs, true, false)?;
+    assert_eq!(p.provider_by_id("LoadImport")?.sequence.len(), 1);
+    assert!(p.enabled_provider_ids(&c).is_empty());
+    assert!(
+        p.key_to_raw_series(&c, eos_loadfeed::POWER, None, None, true)
+            .unwrap_err()
+            .is_key_error()
+    );
+    p.set_updater("LoadImport", |_| Err(DataError::value("forced failure")))?;
+    assert_eq!(
+        p.update_provider("LoadImport", &mut inputs, true, true)
+            .unwrap_err()
+            .message,
+        "forced failure"
+    );
+    // All forced failures belong to disabled providers and are ignored by bulk update.
+    p.update_data(&mut inputs, true, true)?;
+    Ok(())
+}
+
+#[test]
+fn cache_holds_a_second_change_until_forced_or_expired() -> Result<()> {
+    let w = World::new("cache");
+    let mut c = config(&w);
+    let registry = Registry::new();
+    set_tempdir(&registry, Some(w.root.clone()));
+    let calls = Cell::new(0);
+    let invoke = |config: &ConfigEos, hour: i64, force: bool| -> Result<String> {
+        with_context(
+            Context::new(
+                TzSource::Bundled,
+                Environ::tz("UTC"),
+                Clock::Frozen(START + hour * HOUR),
+            ),
+            || {
+                let wrapper = cache_request(
+                    config,
+                    &["prediction/hours"],
+                    Function {
+                        name: "request".into(),
+                        qualname: "Forecast.request".into(),
+                        signature: Signature::default(),
+                        code_hash: "forecast-v1".into(),
+                    },
+                    None,
+                )?;
+                let result = wrapper
+                    .call(
+                        &registry,
+                        &[],
+                        &[],
+                        &Control {
+                            force_update: Some(force),
+                            ..Default::default()
+                        },
+                        |_, _| {
+                            calls.set(calls.get() + 1);
+                            Ok(Value::from(format!("fetch {}", calls.get())))
+                        },
+                    )
+                    .map_err(DataError::from_core)?;
+                Ok(result.as_str_like().unwrap().to_owned())
+            },
+        )
+    };
+    assert!(request_config_context(&c, &[]).is_err());
+    assert_eq!(
+        request_config_context(&c, &["prediction/hours", "prediction/historic_hours"])?,
+        request_config_context(&c, &["prediction/historic_hours", "prediction/hours"])?
+    );
+    assert_eq!(invoke(&c, 0, false)?, "fetch 1");
+    merge(&mut c, r#"{"prediction":{"historic_hours":36}}"#);
+    assert_eq!(invoke(&c, 0, false)?, "fetch 1");
+    merge(&mut c, r#"{"prediction":{"hours":24}}"#);
+    assert_eq!(invoke(&c, 0, false)?, "fetch 2");
+    merge(&mut c, r#"{"prediction":{"hours":12}}"#);
+    assert_eq!(invoke(&c, 0, false)?, "fetch 2");
+    assert_eq!(invoke(&c, 0, true)?, "fetch 3");
+    assert_eq!(invoke(&c, 0, false)?, "fetch 3");
+    assert_eq!(invoke(&c, 2, false)?, "fetch 4");
+    assert_eq!(calls.get(), 4);
+    Ok(())
+}
+
+#[test]
+fn existing_store_loads_only_its_own_namespace() -> Result<()> {
+    let w = World::new("load-store");
+    let mut c = config(&w);
+    merge(&mut c, r#"{"load":{"provider":"LoadImport"}}"#);
+    let mut saved = MemoryStore::new();
+    let row = pyjson::loads(r#"{"date_time":"2026-01-01T00:00:00Z","loadforecast_power_w":251}"#)
+        .unwrap();
+    saved.save_records("LoadImport", vec![(DbTimestamp::from_instant(START), row)])?;
+    let mut p = Prediction::with_stores(&c, |_| Ok(Some(Box::new(saved.clone()))))?;
+    p.load()?;
+    assert_eq!(values(&mut p, &c, eos_loadfeed::POWER), [251.]);
+    assert!(p.provider_by_id("LoadVrm")?.sequence.records()?.is_empty());
+    Ok(())
+}
+
+#[test]
+fn import_refresh_keeps_the_rest_timestamp_and_respects_data_interval() -> Result<()> {
+    let w = World::new("dated");
+    let mut c = config(&w);
+    merge(
+        &mut c,
+        r#"{"load":{"provider":"LoadImport","loadimport":{"import_json":"{\"start_datetime\":\"2026-01-01T01:00:00Z\",\"interval\":\"15 minutes\",\"loadforecast_power_w\":[55,98]}"}}}"#,
+    );
+    let mut p = Prediction::new(&c)?;
+    p.provider_by_id("LoadImport")?.update_datetime = Some(datetime_utc(START - HOUR)?);
+    refresh(&mut p, &c)?;
+    let series = p.key_to_raw_series(&c, eos_loadfeed::POWER, None, None, true)?;
+    assert_eq!(series.index, [START + HOUR, START + 5 * HOUR / 4]);
+    assert_eq!(series.values.as_floats(), [55., 98.]);
+    assert_eq!(
+        instant_us(
+            p.provider_by_id("LoadImport")?
+                .update_datetime
+                .as_ref()
+                .unwrap()
+        )?,
+        START - HOUR
+    );
+    Ok(())
+}

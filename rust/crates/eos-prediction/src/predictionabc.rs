@@ -123,7 +123,10 @@ pub fn cache_request(
     ttl: Option<Input>,
 ) -> Result<CacheInFile> {
     let context = request_config_context(config, paths)?;
-    let ttl = ttl.unwrap_or_else(|| Input::Str("1 hour".into()));
+    let ttl = match ttl {
+        None | Some(Input::None) => Input::Str("1 hour".into()),
+        Some(ttl) => ttl,
+    };
     CacheInFile::new(
         function,
         Options {

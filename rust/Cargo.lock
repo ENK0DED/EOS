@@ -504,12 +504,15 @@ name = "eos-prediction"
 version = "0.0.0"
 dependencies = [
  "eos-cache",
+ "eos-commonsettings",
  "eos-config",
  "eos-core",
  "eos-coremodel",
  "eos-data",
+ "eos-devsettings",
  "eos-loadfeed",
  "eos-pricefeed",
+ "eos-profile",
  "eos-providersettings",
  "eos-pvadapt",
  "eos-pvfeed",
@@ -521,6 +524,7 @@ dependencies = [
  "eos-timewindow",
  "eos-timewindow-model",
  "eos-weather",
+ "serde_json",
 ]
 
 [[package]]
