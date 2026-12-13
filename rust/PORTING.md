@@ -5097,14 +5097,18 @@ that was made to the port, and the first call that then failed.
   generic class has one variable (`git grep -nE 'TypeVar\(|Generic\[' src/akkudoktoreos`).
 - Recursive models (forward and self references), `from_attributes`, `strict` per call
   except `model_validate(strict=True)`, `model_validate_json(strict=True)` and the
-  adapter's, validation context, JSON schema generation, `__get_pydantic_json_schema__`:
-  EOS uses none of them. Outside `server/dash/`, `git grep -nE
+  adapter's, validation context: EOS uses none of them. JSON Schema is no exclusion: EOS
+  calls `model_json_schema()` (`server/rest/profile.py:77–80`, `GET /{kind}/schema`), and
+  the crate `eos-pydantic-schema` generates it from the declarations of this crate (the
+  hooks `ExtType::json_schema` and `core_schema_description` carry what
+  `__get_pydantic_json_schema__` gives). Outside `server/dash/`, `git grep -nE
   'from_attributes|info\.context|model_rebuild|update_forward_refs' src/akkudoktoreos`
   finds nothing, no call of `model_validate*` or `validate_python/json/strings` passes
   `strict=` or `context=` (the hits of `context=` are `cache_in_file(key_context=...)` and
-  `errors(include_context=False)`, which the port has), and of the 504 classes of
-  `src/akkudoktoreos` none reaches itself through the annotations of its fields (an `ast`
-  scan of every class body, the strings of `Literal[...]` left out).
+  `errors(include_context=False)`, which the port has), and of the 507 class bodies (504
+  distinct class names) in `src/akkudoktoreos` outside `server/dash/` none reaches itself
+  through the annotations of its fields (an `ast` scan of every class body, the strings of
+  `Literal[...]` left out).
 - The warnings of the serializer (`PydanticSerializationUnexpectedValue`): a dump returns
   what Python returns, but warns of nothing. The one dump of EOS that sets `warnings`
   turns them off (`server/eos.py`, `dump_json(response, by_alias=True, warnings=False)`).
