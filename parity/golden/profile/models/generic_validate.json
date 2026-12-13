@@ -1,0 +1,3022 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/models/generic_validate",
+ "function": "parity.targets.profilemodels:generic_validate",
+ "description": "model_validate of instances of the generic classes and of the two settings models, of dicts and None, by each generic class: a subclass instance is kept, an instance of the generic origin (another parametrization too) is validated again and keeps its fields set.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ProfileDocument of ProfileDocument",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "ProfileDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of ProfileDocument[BatteryProfile]",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of ProfileDocument[InverterProfile]",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of ProfileDocument[Any]",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of OwnDocument",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "OwnDocument",
+    "document": null
+   },
+   "result": {
+    "type": "OwnDocument",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "OwnDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OwnDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of battery",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": {
+    "type": "BatteryProfileSettings",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))"
+     },
+     "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+     "value": [
+      "model",
+      "BatteryProfileSettings",
+      {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fee666666666666", "repr": "0.95"},
+          {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+         ],
+         "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency"],
+        null
+       ],
+       "discharge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fee666666666666", "repr": "0.95"},
+          {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+         ],
+         "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency"],
+        null
+       ],
+       "units": [
+        "model",
+        "Units",
+        {
+         "temperature": "degC",
+         "soc": "percent",
+         "limit": "C-rate"
+        },
+        ["limit"],
+        null
+       ],
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": [
+        "model",
+        "Axes",
+        {
+         "temperature_degC": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4024000000000000", "repr": "10.0"},
+          {"$f64": "4039000000000000", "repr": "25.0"}
+         ],
+         "soc_percent": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4049000000000000", "repr": "50.0"},
+          {"$f64": "4059000000000000", "repr": "100.0"}
+         ]
+        },
+        ["soc_percent", "temperature_degC"],
+        null
+       ],
+       "charge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3fb999999999999a", "repr": "0.1"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "discharge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3fb999999999999a", "repr": "0.1"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "hard_cutoffs": [
+        "model",
+        "HardCutoffs",
+        {
+         "description": null,
+         "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+         "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+         "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+         "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        },
+        ["charge_allowed_above_degC", "charge_allowed_below_degC", "discharge_allowed_above_degC", "discharge_allowed_below_degC"],
+        null
+       ]
+      },
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "bilinear",
+       "out_of_range_behavior": "clamp_to_nearest",
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of inverter",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "inverter",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": {
+    "type": "InverterProfileSettings",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "InverterProfileSettings(schema_version='1.0', inverter_model='inv', nominal_power_w=None, max_ac_charge_power_w=None, ac_charge_limits_total_charge=False, dc_to_ac_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), ac_to_dc_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), power_derating=None)"
+     },
+     "fields_set": ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+     "value": [
+      "model",
+      "InverterProfileSettings",
+      {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": [
+        "model",
+        "InverterEfficiencyCurve",
+        {
+         "description": null,
+         "load_fraction": [
+          "list",
+          {"$f64": "3fa999999999999a", "repr": "0.05"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+          {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+         ]
+        },
+        ["efficiency", "load_fraction"],
+        null
+       ],
+       "ac_to_dc_efficiency": [
+        "model",
+        "InverterEfficiencyCurve",
+        {
+         "description": null,
+         "load_fraction": [
+          "list",
+          {"$f64": "3fa999999999999a", "repr": "0.05"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+          {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+         ]
+        },
+        ["efficiency", "load_fraction"],
+        null
+       ],
+       "power_derating": null
+      },
+      ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of empty dict",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "empty dict",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of dict with a key",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "dict with a key",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument of None",
+   "args": {
+    "model": "ProfileDocument",
+    "given": "None",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "ProfileDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ProfileDocument",
+       "input": null,
+       "ctx": {
+        "class_name": "ProfileDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ProfileDocument\n  Input should be a valid dictionary or instance of ProfileDocument [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ProfileDocument\",\"input\":null,\"ctx\":{\"class_name\":\"ProfileDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of ProfileDocument",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "ProfileDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of ProfileDocument[BatteryProfile]",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of ProfileDocument[InverterProfile]",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of ProfileDocument[Any]",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of OwnDocument",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "OwnDocument",
+    "document": null
+   },
+   "result": {
+    "type": "OwnDocument",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "OwnDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OwnDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of battery",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": {
+    "type": "BatteryProfileSettings",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "BatteryProfileSettings(schema_version='1.1', battery_model='small', chemistry=None, nominal_voltage_v=None, nominal_capacity_wh=None, max_charge_power_w=None, max_discharge_power_w=None, technical_min_soc_percent=5.0, technical_max_soc_percent=95.0, full_charge_interval_days=None, full_charge_detect_percentage=99, charge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), discharge_efficiency=EfficiencyCurve(description=None, c_rate=[0.1, 0.5, 1.0], efficiency=[0.9, 0.95, 0.92], interpolation=<CurveInterpolation.LINEAR: 'linear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>), units=Units(temperature='degC', soc='percent', limit='C-rate'), interpolation=<Interpolation.BILINEAR: 'bilinear'>, out_of_range_behavior=<OutOfRangeBehavior.CLAMP_TO_NEAREST: 'clamp_to_nearest'>, axes=Axes(temperature_degC=[0.0, 10.0, 25.0], soc_percent=[0.0, 50.0, 100.0]), charge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), discharge_limit_crate=ChargeDischargeLimitMap(description=None, values=[[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]), hard_cutoffs=HardCutoffs(description=None, charge_allowed_below_degC=-2.0, charge_allowed_above_degC=27.5, discharge_allowed_below_degC=-4.5, discharge_allowed_above_degC=30.0))"
+     },
+     "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+     "value": [
+      "model",
+      "BatteryProfileSettings",
+      {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fee666666666666", "repr": "0.95"},
+          {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+         ],
+         "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency"],
+        null
+       ],
+       "discharge_efficiency": [
+        "model",
+        "EfficiencyCurve",
+        {
+         "description": null,
+         "c_rate": [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fee666666666666", "repr": "0.95"},
+          {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+         ],
+         "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+        },
+        ["c_rate", "efficiency"],
+        null
+       ],
+       "units": [
+        "model",
+        "Units",
+        {
+         "temperature": "degC",
+         "soc": "percent",
+         "limit": "C-rate"
+        },
+        ["limit"],
+        null
+       ],
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": [
+        "model",
+        "Axes",
+        {
+         "temperature_degC": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4024000000000000", "repr": "10.0"},
+          {"$f64": "4039000000000000", "repr": "25.0"}
+         ],
+         "soc_percent": [
+          "list",
+          {"$f64": "0000000000000000", "repr": "0.0"},
+          {"$f64": "4049000000000000", "repr": "50.0"},
+          {"$f64": "4059000000000000", "repr": "100.0"}
+         ]
+        },
+        ["soc_percent", "temperature_degC"],
+        null
+       ],
+       "charge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3fb999999999999a", "repr": "0.1"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "discharge_limit_crate": [
+        "model",
+        "ChargeDischargeLimitMap",
+        {
+         "description": null,
+         "values": [
+          "list",
+          [
+           "list",
+           {"$f64": "3fb999999999999a", "repr": "0.1"},
+           {"$f64": "3fc999999999999a", "repr": "0.2"},
+           {"$f64": "3fd3333333333333", "repr": "0.3"}
+          ],
+          [
+           "list",
+           {"$f64": "3fd999999999999a", "repr": "0.4"},
+           {"$f64": "3fe0000000000000", "repr": "0.5"},
+           {"$f64": "3fe3333333333333", "repr": "0.6"}
+          ],
+          [
+           "list",
+           {"$f64": "3fe6666666666666", "repr": "0.7"},
+           {"$f64": "3fe999999999999a", "repr": "0.8"},
+           {"$f64": "3feccccccccccccd", "repr": "0.9"}
+          ]
+         ]
+        },
+        ["values"],
+        null
+       ],
+       "hard_cutoffs": [
+        "model",
+        "HardCutoffs",
+        {
+         "description": null,
+         "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+         "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+         "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+         "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+        },
+        ["charge_allowed_above_degC", "charge_allowed_below_degC", "discharge_allowed_above_degC", "discharge_allowed_below_degC"],
+        null
+       ]
+      },
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+        "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": ["enum", "Interpolation", "BILINEAR"],
+       "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.1",
+       "battery_model": "small",
+       "chemistry": null,
+       "nominal_voltage_v": null,
+       "nominal_capacity_wh": null,
+       "max_charge_power_w": null,
+       "max_discharge_power_w": null,
+       "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+       "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+       "full_charge_interval_days": null,
+       "full_charge_detect_percentage": 99,
+       "charge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "discharge_efficiency": {
+        "description": null,
+        "c_rate": [
+         "list",
+         {"$f64": "3fb999999999999a", "repr": "0.1"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fee666666666666", "repr": "0.95"},
+         {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+        ],
+        "interpolation": "linear",
+        "out_of_range_behavior": "clamp_to_nearest"
+       },
+       "units": {
+        "temperature": "degC",
+        "soc": "percent",
+        "limit": "C-rate"
+       },
+       "interpolation": "bilinear",
+       "out_of_range_behavior": "clamp_to_nearest",
+       "axes": {
+        "temperature_degC": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4024000000000000", "repr": "10.0"},
+         {"$f64": "4039000000000000", "repr": "25.0"}
+        ],
+        "soc_percent": [
+         "list",
+         {"$f64": "0000000000000000", "repr": "0.0"},
+         {"$f64": "4049000000000000", "repr": "50.0"},
+         {"$f64": "4059000000000000", "repr": "100.0"}
+        ]
+       },
+       "charge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "discharge_limit_crate": {
+        "description": null,
+        "values": [
+         "list",
+         [
+          "list",
+          {"$f64": "3fb999999999999a", "repr": "0.1"},
+          {"$f64": "3fc999999999999a", "repr": "0.2"},
+          {"$f64": "3fd3333333333333", "repr": "0.3"}
+         ],
+         [
+          "list",
+          {"$f64": "3fd999999999999a", "repr": "0.4"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3fe3333333333333", "repr": "0.6"}
+         ],
+         [
+          "list",
+          {"$f64": "3fe6666666666666", "repr": "0.7"},
+          {"$f64": "3fe999999999999a", "repr": "0.8"},
+          {"$f64": "3feccccccccccccd", "repr": "0.9"}
+         ]
+        ]
+       },
+       "hard_cutoffs": {
+        "description": null,
+        "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+        "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+        "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+        "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+       }
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of inverter",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "inverter",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of empty dict",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "empty dict",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of dict with a key",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "dict with a key",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[BatteryProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[BatteryProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[BatteryProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] of None",
+   "args": {
+    "model": "ProfileDocument[BatteryProfile]",
+    "given": "None",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "ProfileDocument[BatteryProfile]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ProfileDocument[BatteryProfile]",
+       "input": null,
+       "ctx": {
+        "class_name": "ProfileDocument[BatteryProfile]"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ProfileDocument[BatteryProfile]\n  Input should be a valid dictionary or instance of ProfileDocument[BatteryProfile] [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ProfileDocument[BatteryProfile]\",\"input\":null,\"ctx\":{\"class_name\":\"ProfileDocument[BatteryProfile]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of ProfileDocument",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "ProfileDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of ProfileDocument[BatteryProfile]",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of ProfileDocument[InverterProfile]",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of ProfileDocument[Any]",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of OwnDocument",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "OwnDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of battery",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of inverter",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "inverter",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": {
+    "type": "InverterProfileSettings",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "InverterProfileSettings(schema_version='1.0', inverter_model='inv', nominal_power_w=None, max_ac_charge_power_w=None, ac_charge_limits_total_charge=False, dc_to_ac_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), ac_to_dc_efficiency=InverterEfficiencyCurve(description=None, load_fraction=[0.05, 0.5, 1.0], efficiency=[0.9, 0.97, 0.96]), power_derating=None)"
+     },
+     "fields_set": ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+     "value": [
+      "model",
+      "InverterProfileSettings",
+      {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": [
+        "model",
+        "InverterEfficiencyCurve",
+        {
+         "description": null,
+         "load_fraction": [
+          "list",
+          {"$f64": "3fa999999999999a", "repr": "0.05"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+          {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+         ]
+        },
+        ["efficiency", "load_fraction"],
+        null
+       ],
+       "ac_to_dc_efficiency": [
+        "model",
+        "InverterEfficiencyCurve",
+        {
+         "description": null,
+         "load_fraction": [
+          "list",
+          {"$f64": "3fa999999999999a", "repr": "0.05"},
+          {"$f64": "3fe0000000000000", "repr": "0.5"},
+          {"$f64": "3ff0000000000000", "repr": "1.0"}
+         ],
+         "efficiency": [
+          "list",
+          {"$f64": "3feccccccccccccd", "repr": "0.9"},
+          {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+          {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+         ]
+        },
+        ["efficiency", "load_fraction"],
+        null
+       ],
+       "power_derating": null
+      },
+      ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "schema_version": "1.0",
+       "inverter_model": "inv",
+       "nominal_power_w": null,
+       "max_ac_charge_power_w": null,
+       "ac_charge_limits_total_charge": false,
+       "dc_to_ac_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "ac_to_dc_efficiency": {
+        "description": null,
+        "load_fraction": [
+         "list",
+         {"$f64": "3fa999999999999a", "repr": "0.05"},
+         {"$f64": "3fe0000000000000", "repr": "0.5"},
+         {"$f64": "3ff0000000000000", "repr": "1.0"}
+        ],
+        "efficiency": [
+         "list",
+         {"$f64": "3feccccccccccccd", "repr": "0.9"},
+         {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+         {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+        ]
+       },
+       "power_derating": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of empty dict",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "empty dict",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of dict with a key",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "dict with a key",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[InverterProfile]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[InverterProfile]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[InverterProfile]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] of None",
+   "args": {
+    "model": "ProfileDocument[InverterProfile]",
+    "given": "None",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "ProfileDocument[InverterProfile]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ProfileDocument[InverterProfile]",
+       "input": null,
+       "ctx": {
+        "class_name": "ProfileDocument[InverterProfile]"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ProfileDocument[InverterProfile]\n  Input should be a valid dictionary or instance of ProfileDocument[InverterProfile] [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ProfileDocument[InverterProfile]\",\"input\":null,\"ctx\":{\"class_name\":\"ProfileDocument[InverterProfile]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of ProfileDocument",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "ProfileDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of ProfileDocument[BatteryProfile]",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of ProfileDocument[InverterProfile]",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of ProfileDocument[Any]",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of OwnDocument",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "OwnDocument",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of battery",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of inverter",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "inverter",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of empty dict",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "empty dict",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of dict with a key",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "dict with a key",
+    "document": null
+   },
+   "result": {
+    "type": "ProfileDocument[Any]",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "ProfileDocument[Any]()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "ProfileDocument[Any]",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "ProfileDocument[Any] of None",
+   "args": {
+    "model": "ProfileDocument[Any]",
+    "given": "None",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "ProfileDocument[Any]",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of ProfileDocument[Any]",
+       "input": null,
+       "ctx": {
+        "class_name": "ProfileDocument[Any]"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for ProfileDocument[Any]\n  Input should be a valid dictionary or instance of ProfileDocument[Any] [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of ProfileDocument[Any]\",\"input\":null,\"ctx\":{\"class_name\":\"ProfileDocument[Any]\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of ProfileDocument",
+   "args": {
+    "model": "OwnDocument",
+    "given": "ProfileDocument",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "ProfileDocument",
+        {},
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=ProfileDocument(), input_type=ProfileDocument]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of ProfileDocument[BatteryProfile]",
+   "args": {
+    "model": "OwnDocument",
+    "given": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "ProfileDocument[BatteryProfile]",
+        {},
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=ProfileDocument[BatteryProfile](), input_type=ProfileDocument[BatteryProfile]]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of ProfileDocument[InverterProfile]",
+   "args": {
+    "model": "OwnDocument",
+    "given": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "ProfileDocument[InverterProfile]",
+        {},
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=ProfileDocument[InverterProfile](), input_type=ProfileDocument[InverterProfile]]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of ProfileDocument[Any]",
+   "args": {
+    "model": "OwnDocument",
+    "given": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "ProfileDocument[Any]",
+        {},
+        [],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=ProfileDocument[Any](), input_type=ProfileDocument[Any]]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of OwnDocument",
+   "args": {
+    "model": "OwnDocument",
+    "given": "OwnDocument",
+    "document": null
+   },
+   "result": {
+    "type": "OwnDocument",
+    "same": true,
+    "ok": {
+     "repr": {
+      "ok": "OwnDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OwnDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of battery",
+   "args": {
+    "model": "OwnDocument",
+    "given": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "BatteryProfileSettings",
+        {
+         "schema_version": "1.1",
+         "battery_model": "small",
+         "chemistry": null,
+         "nominal_voltage_v": null,
+         "nominal_capacity_wh": null,
+         "max_charge_power_w": null,
+         "max_discharge_power_w": null,
+         "technical_min_soc_percent": {"$f64": "4014000000000000", "repr": "5.0"},
+         "technical_max_soc_percent": {"$f64": "4057c00000000000", "repr": "95.0"},
+         "full_charge_interval_days": null,
+         "full_charge_detect_percentage": 99,
+         "charge_efficiency": [
+          "model",
+          "EfficiencyCurve",
+          {
+           "description": null,
+           "c_rate": [
+            "list",
+            {"$f64": "3fb999999999999a", "repr": "0.1"},
+            {"$f64": "3fe0000000000000", "repr": "0.5"},
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           "efficiency": [
+            "list",
+            {"$f64": "3feccccccccccccd", "repr": "0.9"},
+            {"$f64": "3fee666666666666", "repr": "0.95"},
+            {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+           ],
+           "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+           "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+          },
+          ["c_rate", "efficiency"],
+          null
+         ],
+         "discharge_efficiency": [
+          "model",
+          "EfficiencyCurve",
+          {
+           "description": null,
+           "c_rate": [
+            "list",
+            {"$f64": "3fb999999999999a", "repr": "0.1"},
+            {"$f64": "3fe0000000000000", "repr": "0.5"},
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           "efficiency": [
+            "list",
+            {"$f64": "3feccccccccccccd", "repr": "0.9"},
+            {"$f64": "3fee666666666666", "repr": "0.95"},
+            {"$f64": "3fed70a3d70a3d71", "repr": "0.92"}
+           ],
+           "interpolation": ["enum", "CurveInterpolation", "LINEAR"],
+           "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"]
+          },
+          ["c_rate", "efficiency"],
+          null
+         ],
+         "units": [
+          "model",
+          "Units",
+          {
+           "temperature": "degC",
+           "soc": "percent",
+           "limit": "C-rate"
+          },
+          ["limit"],
+          null
+         ],
+         "interpolation": ["enum", "Interpolation", "BILINEAR"],
+         "out_of_range_behavior": ["enum", "OutOfRangeBehavior", "CLAMP_TO_NEAREST"],
+         "axes": [
+          "model",
+          "Axes",
+          {
+           "temperature_degC": [
+            "list",
+            {"$f64": "0000000000000000", "repr": "0.0"},
+            {"$f64": "4024000000000000", "repr": "10.0"},
+            {"$f64": "4039000000000000", "repr": "25.0"}
+           ],
+           "soc_percent": [
+            "list",
+            {"$f64": "0000000000000000", "repr": "0.0"},
+            {"$f64": "4049000000000000", "repr": "50.0"},
+            {"$f64": "4059000000000000", "repr": "100.0"}
+           ]
+          },
+          ["soc_percent", "temperature_degC"],
+          null
+         ],
+         "charge_limit_crate": [
+          "model",
+          "ChargeDischargeLimitMap",
+          {
+           "description": null,
+           "values": [
+            "list",
+            [
+             "list",
+             {"$f64": "3fb999999999999a", "repr": "0.1"},
+             {"$f64": "3fc999999999999a", "repr": "0.2"},
+             {"$f64": "3fd3333333333333", "repr": "0.3"}
+            ],
+            [
+             "list",
+             {"$f64": "3fd999999999999a", "repr": "0.4"},
+             {"$f64": "3fe0000000000000", "repr": "0.5"},
+             {"$f64": "3fe3333333333333", "repr": "0.6"}
+            ],
+            [
+             "list",
+             {"$f64": "3fe6666666666666", "repr": "0.7"},
+             {"$f64": "3fe999999999999a", "repr": "0.8"},
+             {"$f64": "3feccccccccccccd", "repr": "0.9"}
+            ]
+           ]
+          },
+          ["values"],
+          null
+         ],
+         "discharge_limit_crate": [
+          "model",
+          "ChargeDischargeLimitMap",
+          {
+           "description": null,
+           "values": [
+            "list",
+            [
+             "list",
+             {"$f64": "3fb999999999999a", "repr": "0.1"},
+             {"$f64": "3fc999999999999a", "repr": "0.2"},
+             {"$f64": "3fd3333333333333", "repr": "0.3"}
+            ],
+            [
+             "list",
+             {"$f64": "3fd999999999999a", "repr": "0.4"},
+             {"$f64": "3fe0000000000000", "repr": "0.5"},
+             {"$f64": "3fe3333333333333", "repr": "0.6"}
+            ],
+            [
+             "list",
+             {"$f64": "3fe6666666666666", "repr": "0.7"},
+             {"$f64": "3fe999999999999a", "repr": "0.8"},
+             {"$f64": "3feccccccccccccd", "repr": "0.9"}
+            ]
+           ]
+          },
+          ["values"],
+          null
+         ],
+         "hard_cutoffs": [
+          "model",
+          "HardCutoffs",
+          {
+           "description": null,
+           "charge_allowed_below_degC": {"$f64": "c000000000000000", "repr": "-2.0"},
+           "charge_allowed_above_degC": {"$f64": "403b800000000000", "repr": "27.5"},
+           "discharge_allowed_below_degC": {"$f64": "c012000000000000", "repr": "-4.5"},
+           "discharge_allowed_above_degC": {"$f64": "403e000000000000", "repr": "30.0"}
+          },
+          ["charge_allowed_above_degC", "charge_allowed_below_degC", "discharge_allowed_above_degC", "discharge_allowed_below_degC"],
+          null
+         ]
+        },
+        ["axes", "battery_model", "charge_efficiency", "charge_limit_crate", "discharge_efficiency", "discharge_limit_crate", "hard_cutoffs", "technical_max_soc_percent", "technical_min_soc_percent", "units"],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=BatteryProfileSettings(sc...llowed_above_degC=30.0)), input_type=BatteryProfileSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{\"schema_version\":\"1.1\",\"battery_model\":\"small\",\"chemistry\":null,\"nominal_voltage_v\":null,\"nominal_capacity_wh\":null,\"max_charge_power_w\":null,\"max_discharge_power_w\":null,\"technical_min_soc_percent\":5.0,\"technical_max_soc_percent\":95.0,\"full_charge_interval_days\":null,\"full_charge_detect_percentage\":99,\"charge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"discharge_efficiency\":{\"description\":null,\"c_rate\":[0.1,0.5,1.0],\"efficiency\":[0.9,0.95,0.92],\"interpolation\":\"linear\",\"out_of_range_behavior\":\"clamp_to_nearest\"},\"units\":{\"temperature\":\"degC\",\"soc\":\"percent\",\"limit\":\"C-rate\"},\"interpolation\":\"bilinear\",\"out_of_range_behavior\":\"clamp_to_nearest\",\"axes\":{\"temperature_degC\":[0.0,10.0,25.0],\"soc_percent\":[0.0,50.0,100.0]},\"charge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"discharge_limit_crate\":{\"description\":null,\"values\":[[0.1,0.2,0.3],[0.4,0.5,0.6],[0.7,0.8,0.9]]},\"hard_cutoffs\":{\"description\":null,\"charge_allowed_below_degC\":-2.0,\"charge_allowed_above_degC\":27.5,\"discharge_allowed_below_degC\":-4.5,\"discharge_allowed_above_degC\":30.0}},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of inverter",
+   "args": {
+    "model": "OwnDocument",
+    "given": "inverter",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": [
+        "model",
+        "InverterProfileSettings",
+        {
+         "schema_version": "1.0",
+         "inverter_model": "inv",
+         "nominal_power_w": null,
+         "max_ac_charge_power_w": null,
+         "ac_charge_limits_total_charge": false,
+         "dc_to_ac_efficiency": [
+          "model",
+          "InverterEfficiencyCurve",
+          {
+           "description": null,
+           "load_fraction": [
+            "list",
+            {"$f64": "3fa999999999999a", "repr": "0.05"},
+            {"$f64": "3fe0000000000000", "repr": "0.5"},
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           "efficiency": [
+            "list",
+            {"$f64": "3feccccccccccccd", "repr": "0.9"},
+            {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+            {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+           ]
+          },
+          ["efficiency", "load_fraction"],
+          null
+         ],
+         "ac_to_dc_efficiency": [
+          "model",
+          "InverterEfficiencyCurve",
+          {
+           "description": null,
+           "load_fraction": [
+            "list",
+            {"$f64": "3fa999999999999a", "repr": "0.05"},
+            {"$f64": "3fe0000000000000", "repr": "0.5"},
+            {"$f64": "3ff0000000000000", "repr": "1.0"}
+           ],
+           "efficiency": [
+            "list",
+            {"$f64": "3feccccccccccccd", "repr": "0.9"},
+            {"$f64": "3fef0a3d70a3d70a", "repr": "0.97"},
+            {"$f64": "3feeb851eb851eb8", "repr": "0.96"}
+           ]
+          },
+          ["efficiency", "load_fraction"],
+          null
+         ],
+         "power_derating": null
+        },
+        ["ac_to_dc_efficiency", "dc_to_ac_efficiency", "inverter_model"],
+        null
+       ],
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=InverterProfileSettings(s...]), power_derating=None), input_type=InverterProfileSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":{\"schema_version\":\"1.0\",\"inverter_model\":\"inv\",\"nominal_power_w\":null,\"max_ac_charge_power_w\":null,\"ac_charge_limits_total_charge\":false,\"dc_to_ac_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"ac_to_dc_efficiency\":{\"description\":null,\"load_fraction\":[0.05,0.5,1.0],\"efficiency\":[0.9,0.97,0.96]},\"power_derating\":null},\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of empty dict",
+   "args": {
+    "model": "OwnDocument",
+    "given": "empty dict",
+    "document": null
+   },
+   "result": {
+    "type": "OwnDocument",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "OwnDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OwnDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of dict with a key",
+   "args": {
+    "model": "OwnDocument",
+    "given": "dict with a key",
+    "document": null
+   },
+   "result": {
+    "type": "OwnDocument",
+    "same": false,
+    "ok": {
+     "repr": {
+      "ok": "OwnDocument()"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "OwnDocument",
+      {},
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {}
+     },
+     "dump_json_mode": {
+      "ok": {}
+     },
+     "dump_json": {
+      "ok": "{}"
+     }
+    }
+   }
+  },
+  {
+   "label": "OwnDocument of None",
+   "args": {
+    "model": "OwnDocument",
+    "given": "None",
+    "document": null
+   },
+   "result": {
+    "error": {
+     "title": "OwnDocument",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "model_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid dictionary or instance of OwnDocument",
+       "input": null,
+       "ctx": {
+        "class_name": "OwnDocument"
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/model_type"
+      }
+     ],
+     "str": "1 validation error for OwnDocument\n  Input should be a valid dictionary or instance of OwnDocument [type=model_type, input_value=None, input_type=NoneType]\n    For further information visit https://errors.pydantic.dev/2.14/v/model_type",
+     "json": {
+      "ok": "[{\"type\":\"model_type\",\"loc\":[],\"msg\":\"Input should be a valid dictionary or instance of OwnDocument\",\"input\":null,\"ctx\":{\"class_name\":\"OwnDocument\"},\"url\":\"https://errors.pydantic.dev/2.14/v/model_type\"}]"
+     }
+    }
+   }
+  }
+ ]
+}

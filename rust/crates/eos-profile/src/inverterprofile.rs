@@ -8,12 +8,13 @@ use eos_pydantic::value::Value;
 use crate::Error;
 use crate::batteryprofile::{refuse_self_option, sorted_names_repr};
 use crate::declare::{
-    after, extra, field, floats, floats_field, floats_value, model_after, optional_float_field,
-    profile_model, required, str_field, value_error,
+    INVERTERPROFILE_MODULE, after, extra, field, floats, floats_field, floats_value, model_after,
+    optional_float_field, profile_model, required, str_field, value_error,
 };
 use crate::profilecurve::{
     CurveInterpolation, OutOfRangeBehavior, PrecomputedCurve, validate_curve_points,
 };
+use crate::profilestore::parametrized_profile_document;
 
 // --------------------------------------------------------------------------------------
 // Runtime form
@@ -101,7 +102,7 @@ fn description_field(example: &str) -> Field {
 pub fn inverter_efficiency_curve() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("InverterEfficiencyCurve")
+        profile_model(INVERTERPROFILE_MODULE, "InverterEfficiencyCurve")
             .field(
                 "description",
                 Type::optional(Type::Str),
@@ -168,7 +169,7 @@ pub fn inverter_efficiency_curve() -> &'static Arc<ModelClass> {
 pub fn power_derating_curve() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("PowerDeratingCurve")
+        profile_model(INVERTERPROFILE_MODULE, "PowerDeratingCurve")
             .field(
                 "description",
                 Type::optional(Type::Str),
@@ -234,13 +235,21 @@ fn positive_finite(description: &str, example: f64) -> Field {
         ))
 }
 
-/// `InverterProfileSettings`: the inverter profile document (kind `inverter`).
+/// `ProfileDocument[InverterProfile]`, the base of [`inverter_profile_settings`].
+pub fn profile_document_of_inverter_profile() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| parametrized_profile_document("InverterProfile", INVERTERPROFILE_MODULE))
+}
+
+/// `InverterProfileSettings(ProfileBaseModel, ProfileDocument[InverterProfile])`: the
+/// inverter profile document (kind `inverter`).
 pub fn inverter_profile_settings() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
         let curve =
             |description: &str| Field::required().json_schema_extra(extra(description, None));
-        profile_model("InverterProfileSettings")
+        profile_model(INVERTERPROFILE_MODULE, "InverterProfileSettings")
+            .subclass_of(profile_document_of_inverter_profile())
             .field(
                 "schema_version",
                 Type::Str,

@@ -12,7 +12,7 @@ store target).
 
 import enum
 import json
-from typing import Any
+from typing import Any, Optional
 
 from pydantic import BaseModel, ValidationError
 
@@ -24,14 +24,15 @@ from akkudoktoreos.devices.profile.batteryprofile import (
     HardCutoffs,
     Units,
 )
-from akkudoktoreos.devices.profile.batteryprofileruntime import Interpolation
+from akkudoktoreos.devices.profile.batteryprofileruntime import BatteryProfile, Interpolation
 from akkudoktoreos.devices.profile.inverterprofile import (
     InverterEfficiencyCurve,
+    InverterProfile,
     InverterProfileSettings,
     PowerDeratingCurve,
 )
 from akkudoktoreos.devices.profile.profilecurve import CurveInterpolation, OutOfRangeBehavior
-from akkudoktoreos.devices.profile.profilestore import ProfileEntry
+from akkudoktoreos.devices.profile.profilestore import ProfileDocument, ProfileEntry
 from parity.case import Case
 from parity.pydanticcodec import decode, encode, error_outcome, instance_outcome
 from parity.targets.pydanticmodels import describe_class
@@ -572,6 +573,130 @@ def _digits_case() -> Case:
     return case
 
 
+class OwnDocument(ProfileDocument[BatteryProfile]):
+    """A subclass of a parametrized ``ProfileDocument``: a class of its own, no generic."""
+
+
+# ``ProfileDocument`` (``Generic[CompiledT]``), the parametrized classes that exist once the
+# package is imported (``ProfileDocument[Any]`` by the bound of ``DocumentT``), and a subclass
+# of one of them.
+GENERIC_CLASSES: dict[str, type[BaseModel]] = {
+    cls.__name__: cls
+    for cls in (
+        ProfileDocument,
+        ProfileDocument[BatteryProfile],
+        ProfileDocument[InverterProfile],
+        ProfileDocument[Any],
+        OwnDocument,
+    )
+}
+
+
+def generic_class(name: str) -> dict[str, Any]:
+    """Return what a caller sees of the class ``name`` of the generic profile documents.
+
+    Its names, module and ``repr``, the class it parametrizes, ``issubclass`` of every
+    class of ``GENERIC_CLASSES`` and ``MODELS`` (in that order), and ``describe_class``.
+    """
+    cls = {**GENERIC_CLASSES, **MODELS}[name]
+    origin = cls.__pydantic_generic_metadata__["origin"]
+    return {
+        "name": cls.__name__,
+        "qualname": cls.__qualname__,
+        "module": cls.__module__,
+        "repr": repr(cls),
+        "origin": None if origin is None else origin.__name__,
+        "subclass_of": [
+            other for other, base in {**GENERIC_CLASSES, **MODELS}.items() if issubclass(cls, base)
+        ],
+        "describe": describe_class(cls),
+    }
+
+
+def _generic_input(given: str, document: Optional[str]) -> Any:
+    """Return the input named ``given``: an instance of a generic class, a document or a value.
+
+    ``battery`` and ``inverter`` validate the JSON text ``document`` with the settings
+    model of that kind, ``empty dict``, ``dict with a key`` and ``None`` are values.
+    """
+    if given in GENERIC_CLASSES:
+        return GENERIC_CLASSES[given]()
+    if given == "battery":
+        return BatteryProfileSettings.model_validate_json(document or "")
+    if given == "inverter":
+        return InverterProfileSettings.model_validate_json(document or "")
+    return {"empty dict": {}, "dict with a key": {"a": 1}, "None": None}[given]
+
+
+def generic_validate(model: str, given: str, document: Optional[str]) -> dict[str, Any]:
+    """Return ``model_validate`` of the input ``given`` by the generic class ``model``.
+
+    ``type`` is the class of the result and ``same`` whether it is the input itself; an
+    instance of a subclass is kept, one of the generic origin is validated again.
+    """
+    value = _generic_input(given, document)
+    try:
+        instance = GENERIC_CLASSES[model].model_validate(value)
+    except ValidationError as error:
+        return {"error": error_outcome(error)}
+    return {
+        "type": type(instance).__name__,
+        "same": instance is value,
+        "ok": instance_outcome(instance, private=False),
+    }
+
+
+def generic_equal(left: str, right: str, document: Optional[str]) -> bool:
+    """Return ``==`` of the inputs ``left`` and ``right`` (see ``_generic_input``)."""
+    if left in ("battery", "inverter") and right in ("battery", "inverter"):
+        raise ValueError("one document per call")
+    return bool(_generic_input(left, document) == _generic_input(right, document))
+
+
+def _generic_cases() -> list[Case]:
+    """Return the cases of the generic ``ProfileDocument`` and its parametrized classes."""
+    classes = Case(
+        "profile/models/generic_class",
+        generic_class,
+        "ProfileDocument(BaseModel, Generic[CompiledT]) and its parametrized classes "
+        "ProfileDocument[BatteryProfile], [InverterProfile] and [Any]: names, the module "
+        "where each was parametrized, repr, origin, issubclass and their declaration; a "
+        "subclass of ProfileDocument[BatteryProfile] and the ten models of the package.",
+    )
+    for name in [*GENERIC_CLASSES, *MODELS]:
+        classes.call(name, name)
+    documents = {"battery": json.dumps(BATTERY), "inverter": json.dumps(INVERTER)}
+    inputs = [*GENERIC_CLASSES, "battery", "inverter", "empty dict", "dict with a key", "None"]
+    validate = Case(
+        "profile/models/generic_validate",
+        generic_validate,
+        "model_validate of instances of the generic classes and of the two settings models, "
+        "of dicts and None, by each generic class: a subclass instance is kept, an instance "
+        "of the generic origin (another parametrization too) is validated again and keeps "
+        "its fields set.",
+    )
+    for model in GENERIC_CLASSES:
+        for given in inputs:
+            validate.call(f"{model} of {given}", model, given, documents.get(given))
+    equal = Case(
+        "profile/models/generic_equal",
+        generic_equal,
+        "== of instances of the generic classes: BaseModel.__eq__ compares the generic "
+        "origin, so parametrizations of one class are equal; a subclass is not.",
+    )
+    pairs = [(left, right) for left in GENERIC_CLASSES for right in GENERIC_CLASSES]
+    pairs += [
+        ("battery", "ProfileDocument[BatteryProfile]"),
+        ("ProfileDocument[BatteryProfile]", "battery"),
+        ("battery", "ProfileDocument"),
+        ("inverter", "ProfileDocument[InverterProfile]"),
+    ]
+    for left, right in pairs:
+        kind = next((given for given in (left, right) if given in documents), "")
+        equal.call(f"{left} == {right}", left, right, documents.get(kind))
+    return [classes, validate, equal]
+
+
 def _describe_case() -> Case:
     """Return the case of ``describe``: the field descriptions of every model."""
     case = Case(
@@ -594,4 +719,5 @@ def record() -> list[Case]:
         _text_case(),
         _digits_case(),
         _describe_case(),
+        *_generic_cases(),
     ]

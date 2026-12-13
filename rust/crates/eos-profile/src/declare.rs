@@ -30,9 +30,17 @@ pub(crate) fn profile_base_config() -> Config {
 /// "Device profiles", "Documents and models").
 pub const UUID_PLACEHOLDER: &str = "00000000-0000-4000-8000-000000000000";
 
-/// A model of `ProfileBaseModel`: its configuration and the private `_uuid`.
-pub(crate) fn profile_model(name: &str) -> ModelBuilder {
+/// `__module__` of the classes of `profilestore.py`.
+pub const PROFILESTORE_MODULE: &str = "akkudoktoreos.devices.profile.profilestore";
+/// `__module__` of the classes of `batteryprofile.py`.
+pub const BATTERYPROFILE_MODULE: &str = "akkudoktoreos.devices.profile.batteryprofile";
+/// `__module__` of the classes of `inverterprofile.py`.
+pub const INVERTERPROFILE_MODULE: &str = "akkudoktoreos.devices.profile.inverterprofile";
+
+/// A model of `ProfileBaseModel` in `module`: its configuration and the private `_uuid`.
+pub(crate) fn profile_model(module: &str, name: &str) -> ModelBuilder {
     ModelBuilder::new(name)
+        .module(module)
         .config(profile_base_config())
         .private_attr("_uuid", || Value::from(UUID_PLACEHOLDER))
 }

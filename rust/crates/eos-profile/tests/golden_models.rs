@@ -11,10 +11,10 @@ use eos_profile::batteryprofile as battery;
 use eos_profile::batteryprofileruntime::Interpolation;
 use eos_profile::inverterprofile as inverter;
 use eos_profile::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
-use eos_profile::profilestore::profile_entry;
+use eos_profile::profilestore::{profile_document, profile_document_of_any, profile_entry};
 use eos_profile::pyjson;
 use eos_pydantic::model;
-use eos_pydantic::schema::ModelClass;
+use eos_pydantic::schema::{ModelBuilder, ModelClass};
 use eos_pydantic::serialize::{self, DumpOptions, SerializationError};
 use eos_pydantic::value::{Dict, EnumClass, EnumKind, Int, Value};
 
@@ -182,6 +182,141 @@ fn declarations_match_the_field_descriptions() -> Result<(), Error> {
     for call in &Case::load("profile/models/describe")?.calls {
         let class = class(call.arg("model")?.as_str()?);
         report.add(call.compare_result(common::describe::description(class)));
+    }
+    report.finish();
+    Ok(())
+}
+
+// --------------------------------------------------------------------------------------
+// The generic ProfileDocument
+// --------------------------------------------------------------------------------------
+
+/// `ProfileDocument`, its three parametrized classes and the target's `OwnDocument`, in the
+/// order of `GENERIC_CLASSES`.
+fn generic_classes() -> &'static [Arc<ModelClass>] {
+    static CLASSES: OnceLock<Vec<Arc<ModelClass>>> = OnceLock::new();
+    CLASSES.get_or_init(|| {
+        let battery_base = battery::profile_document_of_battery_profile();
+        vec![
+            Arc::clone(profile_document()),
+            Arc::clone(battery_base),
+            Arc::clone(inverter::profile_document_of_inverter_profile()),
+            Arc::clone(profile_document_of_any()),
+            // `class OwnDocument(ProfileDocument[BatteryProfile])` of the target.
+            ModelBuilder::new("OwnDocument")
+                .module("parity.targets.profilemodels")
+                .subclass_of(battery_base)
+                .build(),
+        ]
+    })
+}
+
+/// A class of `GENERIC_CLASSES` or `MODELS` by name.
+fn any_class(name: &str) -> &'static Arc<ModelClass> {
+    generic_classes()
+        .iter()
+        .find(|class| class.name == name)
+        .unwrap_or_else(|| class(name))
+}
+
+/// `_generic_input(given, document)` of the target.
+fn generic_input(given: &str, document: &Golden) -> Value {
+    let document = || document.as_str().expect("a document");
+    let validated = |class: &Arc<ModelClass>, text: &str| {
+        model::model_validate_json(class, text, None).expect("a valid document")
+    };
+    match given {
+        "battery" => validated(battery::battery_profile_settings(), document()),
+        "inverter" => validated(inverter::inverter_profile_settings(), document()),
+        "empty dict" => Value::Dict(Dict::new()),
+        "dict with a key" => Value::Dict(Dict::from_str_pairs(vec![(
+            "a".to_owned(),
+            Value::from(1_i64),
+        )])),
+        "None" => Value::None,
+        // `cls()`: validation of no keywords.
+        name => model::model_validate(any_class(name), &Value::Dict(Dict::new()), None)
+            .expect("an instance without fields"),
+    }
+}
+
+#[test]
+fn generic_profile_document_classes() -> Result<(), Error> {
+    let mut report = Report::new();
+    let case = Case::load("profile/models/generic_class")?;
+    // The order of `[*GENERIC_CLASSES, *MODELS]`: the names of the calls.
+    let names: Vec<&str> = case.calls.iter().map(|call| call.label.as_str()).collect();
+    for call in &case.calls {
+        let class = any_class(call.arg("name")?.as_str()?);
+        let subclass_of = names
+            .iter()
+            .filter(|other| class.inherits(any_class(other)))
+            .map(|other| Golden::Str((*other).to_owned()))
+            .collect();
+        report.add(
+            call.compare_result(Golden::map([
+                ("name", Golden::Str(class.name.clone())),
+                ("qualname", Golden::Str(class.qualified_name().to_owned())),
+                (
+                    "module",
+                    Golden::Str(class.module.clone().unwrap_or_default()),
+                ),
+                ("repr", Golden::Str(class.repr())),
+                (
+                    "origin",
+                    class
+                        .generic_origin
+                        .as_ref()
+                        .map_or(Golden::Null, |origin| Golden::Str(origin.name.clone())),
+                ),
+                ("subclass_of", Golden::List(subclass_of)),
+                ("describe", common::describe::description(class)),
+            ])),
+        );
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn validation_by_the_generic_profile_documents() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("profile/models/generic_validate")?.calls {
+        let class = any_class(call.arg("model")?.as_str()?);
+        let given = generic_input(call.arg("given")?.as_str()?, call.arg("document")?);
+        let outcome = match model::model_validate(class, &given, None) {
+            Ok(instance) => {
+                let Value::Model(result) = &instance else {
+                    panic!("not a model: {}", instance.repr());
+                };
+                // An instance comes back as it is or as a new instance of `class`; it is the
+                // input itself where its class is the input's.
+                let same = matches!(&given, Value::Model(input) if Arc::ptr_eq(&input.class, &result.class));
+                Golden::map([
+                    ("type", Golden::Str(result.class.name.clone())),
+                    ("same", Golden::Bool(same)),
+                    ("ok", common::instance_outcome(&instance, registry())),
+                ])
+            }
+            Err(model::Error::Validation(error)) => {
+                Golden::map([("error", common::error_outcome(&error))])
+            }
+            Err(model::Error::Raised(error)) => panic!("{}: {}", error.class, error.message),
+        };
+        report.add(call.compare_result(outcome));
+    }
+    report.finish();
+    Ok(())
+}
+
+#[test]
+fn equality_of_the_generic_profile_documents() -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load("profile/models/generic_equal")?.calls {
+        let document = call.arg("document")?;
+        let left = generic_input(call.arg("left")?.as_str()?, document);
+        let right = generic_input(call.arg("right")?.as_str()?, document);
+        report.add(call.compare_result(Golden::Bool(eos_pydantic::value::py_eq(&left, &right))));
     }
     report.finish();
     Ok(())

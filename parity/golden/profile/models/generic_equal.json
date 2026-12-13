@@ -1,0 +1,305 @@
+{
+ "format": "eos-golden/3",
+ "case": "profile/models/generic_equal",
+ "function": "parity.targets.profilemodels:generic_equal",
+ "description": "== of instances of the generic classes: BaseModel.__eq__ compares the generic origin, so parametrizations of one class are equal; a subclass is not.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "ProfileDocument == ProfileDocument",
+   "args": {
+    "left": "ProfileDocument",
+    "right": "ProfileDocument",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "ProfileDocument",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "ProfileDocument",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument == ProfileDocument[Any]",
+   "args": {
+    "left": "ProfileDocument",
+    "right": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument == OwnDocument",
+   "args": {
+    "left": "ProfileDocument",
+    "right": "OwnDocument",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == ProfileDocument",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "ProfileDocument",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == ProfileDocument[Any]",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == OwnDocument",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "OwnDocument",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] == ProfileDocument",
+   "args": {
+    "left": "ProfileDocument[InverterProfile]",
+    "right": "ProfileDocument",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "ProfileDocument[InverterProfile]",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "ProfileDocument[InverterProfile]",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] == ProfileDocument[Any]",
+   "args": {
+    "left": "ProfileDocument[InverterProfile]",
+    "right": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[InverterProfile] == OwnDocument",
+   "args": {
+    "left": "ProfileDocument[InverterProfile]",
+    "right": "OwnDocument",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "ProfileDocument[Any] == ProfileDocument",
+   "args": {
+    "left": "ProfileDocument[Any]",
+    "right": "ProfileDocument",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[Any] == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "ProfileDocument[Any]",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[Any] == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "ProfileDocument[Any]",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[Any] == ProfileDocument[Any]",
+   "args": {
+    "left": "ProfileDocument[Any]",
+    "right": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "ProfileDocument[Any] == OwnDocument",
+   "args": {
+    "left": "ProfileDocument[Any]",
+    "right": "OwnDocument",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "OwnDocument == ProfileDocument",
+   "args": {
+    "left": "OwnDocument",
+    "right": "ProfileDocument",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "OwnDocument == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "OwnDocument",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "OwnDocument == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "OwnDocument",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "OwnDocument == ProfileDocument[Any]",
+   "args": {
+    "left": "OwnDocument",
+    "right": "ProfileDocument[Any]",
+    "document": null
+   },
+   "result": false
+  },
+  {
+   "label": "OwnDocument == OwnDocument",
+   "args": {
+    "left": "OwnDocument",
+    "right": "OwnDocument",
+    "document": null
+   },
+   "result": true
+  },
+  {
+   "label": "battery == ProfileDocument[BatteryProfile]",
+   "args": {
+    "left": "battery",
+    "right": "ProfileDocument[BatteryProfile]",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": false
+  },
+  {
+   "label": "ProfileDocument[BatteryProfile] == battery",
+   "args": {
+    "left": "ProfileDocument[BatteryProfile]",
+    "right": "battery",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": false
+  },
+  {
+   "label": "battery == ProfileDocument",
+   "args": {
+    "left": "battery",
+    "right": "ProfileDocument",
+    "document": "{\"battery_model\": \"small\", \"technical_min_soc_percent\": 5.0, \"technical_max_soc_percent\": 95.0, \"units\": {\"limit\": \"C-rate\"}, \"axes\": {\"temperature_degC\": [0.0, 10.0, 25.0], \"soc_percent\": [0.0, 50.0, 100.0]}, \"charge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"discharge_limit_crate\": {\"values\": [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]}, \"charge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"discharge_efficiency\": {\"c_rate\": [0.1, 0.5, 1.0], \"efficiency\": [0.9, 0.95, 0.92]}, \"hard_cutoffs\": {\"charge_allowed_below_degC\": -2.0, \"charge_allowed_above_degC\": 27.5, \"discharge_allowed_below_degC\": -4.5, \"discharge_allowed_above_degC\": 30.0}}"
+   },
+   "result": false
+  },
+  {
+   "label": "inverter == ProfileDocument[InverterProfile]",
+   "args": {
+    "left": "inverter",
+    "right": "ProfileDocument[InverterProfile]",
+    "document": "{\"inverter_model\": \"inv\", \"dc_to_ac_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}, \"ac_to_dc_efficiency\": {\"load_fraction\": [0.05, 0.5, 1.0], \"efficiency\": [0.9, 0.97, 0.96]}}"
+   },
+   "result": false
+  }
+ ]
+}

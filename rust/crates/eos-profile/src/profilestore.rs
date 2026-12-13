@@ -11,18 +11,18 @@ use std::collections::HashMap;
 use std::ffi::OsStr;
 use std::os::unix::ffi::OsStrExt;
 use std::path::{Path, PathBuf};
-use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, PoisonError};
 use std::time::{Duration, Instant};
 
 use eos_pydantic::model;
-use eos_pydantic::schema::{Field, ModelClass, Type};
+use eos_pydantic::schema::{Field, ModelBuilder, ModelClass, Type};
 use eos_pydantic::serialize::{self, DumpOptions};
 use eos_pydantic::value::{Dict, Value};
 
 use crate::Error;
 use crate::batteryprofile::{BatteryDocument, battery_profile_settings, refuse_self_option};
 use crate::batteryprofileruntime::{BatteryProfile, compile_battery_profile};
-use crate::declare::{extra, literal};
+use crate::declare::{PROFILESTORE_MODULE, extra, literal};
 use crate::inverterprofile::{self, InverterProfile, inverter_profile_settings};
 use crate::pyjson;
 use crate::pyos;
@@ -78,6 +78,44 @@ pub fn validated_kind(kind: &Value, owner: &str) -> Result<Value, Error> {
 /// The text of a validated kind (a str or a member of a str enum).
 fn kind_text(kind: &Value) -> &str {
     kind.as_str_like().unwrap_or_default()
+}
+
+/// `ProfileDocument(BaseModel, Generic[CompiledT])`: the base of the profile documents,
+/// generic over their compiled form (`CompiledT`, the return type of `compile_profile`).
+///
+/// It has no field and the configuration of `BaseModel`. Its parametrized classes are
+/// classes of their own ([`parametrized_profile_document`]): `ProfileDocument[BatteryProfile]`
+/// ([`crate::batteryprofile::profile_document_of_battery_profile`]),
+/// `ProfileDocument[InverterProfile]`
+/// ([`crate::inverterprofile::profile_document_of_inverter_profile`]) and
+/// `ProfileDocument[Any]` ([`profile_document_of_any`]).
+pub fn profile_document() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| {
+        ModelBuilder::new("ProfileDocument")
+            .module(PROFILESTORE_MODULE)
+            .build()
+    })
+}
+
+/// `ProfileDocument[compiled]`, as pydantic creates it where it is first written (`module`).
+///
+/// Its name and qualname are `ProfileDocument[{compiled}]`; it is a subclass of
+/// [`profile_document`], and `==` and validation take that as its generic origin: an
+/// instance of it equals one of the origin or of another parametrization with the same
+/// fields, and an instance of the origin is validated again where this class is expected.
+#[must_use]
+pub fn parametrized_profile_document(compiled: &str, module: &str) -> Arc<ModelClass> {
+    ModelBuilder::new(&format!("ProfileDocument[{compiled}]"))
+        .module(module)
+        .generic_of(profile_document())
+        .build()
+}
+
+/// `ProfileDocument[Any]`, which `profilestore.py` creates for the bound of `DocumentT`.
+pub fn profile_document_of_any() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| parametrized_profile_document("Any", PROFILESTORE_MODULE))
 }
 
 /// A profile type (a `ProfileDocument` subclass) as far as the registry sees it.
@@ -305,17 +343,12 @@ impl DocumentType {
     /// The class as the registry sees it.
     #[must_use]
     pub fn profile_class(self) -> ProfileClass {
-        let (module, qualname) = match self {
-            Self::Battery => (
-                "akkudoktoreos.devices.profile.batteryprofile",
-                "BatteryProfileSettings",
-            ),
-            Self::Inverter => (
-                "akkudoktoreos.devices.profile.inverterprofile",
-                "InverterProfileSettings",
-            ),
-        };
-        ProfileClass::new(module, qualname, Some(Value::from(self.kind())))
+        let class = self.class();
+        ProfileClass::new(
+            class.module.as_deref().unwrap_or_default(),
+            class.qualified_name(),
+            Some(Value::from(self.kind())),
+        )
     }
 
     /// The signature of `compile_profile`.
@@ -386,7 +419,8 @@ pub enum Compiled {
 pub fn profile_entry() -> &'static Arc<ModelClass> {
     static CLASS: std::sync::OnceLock<Arc<ModelClass>> = std::sync::OnceLock::new();
     CLASS.get_or_init(|| {
-        eos_pydantic::schema::ModelBuilder::new("ProfileEntry")
+        ModelBuilder::new("ProfileEntry")
+            .module(PROFILESTORE_MODULE)
             .field(
                 "name",
                 Type::Str,

@@ -17,11 +17,12 @@ use crate::batteryprofileruntime::{
     reference_max_discharge_crate,
 };
 use crate::declare::{
-    after, extra, field, float_field, float_of, floats, floats_field, floats_value, ints_value,
-    items, literal, model_after, optional_float_field, optional_str_field, profile_model, required,
-    str_field, value_error,
+    BATTERYPROFILE_MODULE, after, extra, field, float_field, float_of, floats, floats_field,
+    floats_value, ints_value, items, literal, model_after, optional_float_field,
+    optional_str_field, profile_model, required, str_field, value_error,
 };
 use crate::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
+use crate::profilestore::parametrized_profile_document;
 
 // --------------------------------------------------------------------------------------
 // The models
@@ -31,7 +32,7 @@ use crate::profilecurve::{CurveInterpolation, OutOfRangeBehavior};
 pub fn units() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("Units")
+        profile_model(BATTERYPROFILE_MODULE, "Units")
             .field(
                 "temperature",
                 literal(&["degC"]),
@@ -65,7 +66,7 @@ pub fn units() -> &'static Arc<ModelClass> {
 pub fn efficiency_curve() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("EfficiencyCurve")
+        profile_model(BATTERYPROFILE_MODULE, "EfficiencyCurve")
             .field(
                 "description",
                 Type::optional(Type::Str),
@@ -157,7 +158,7 @@ pub fn efficiency_curve() -> &'static Arc<ModelClass> {
 pub fn axes() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("Axes")
+        profile_model(BATTERYPROFILE_MODULE, "Axes")
             .field(
                 "temperature_degC",
                 Type::list(Type::Float),
@@ -207,7 +208,7 @@ pub fn axes() -> &'static Arc<ModelClass> {
 pub fn charge_discharge_limit_map() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
     CLASS.get_or_init(|| {
-        profile_model("ChargeDischargeLimitMap")
+        profile_model(BATTERYPROFILE_MODULE, "ChargeDischargeLimitMap")
             .field(
                 "description",
                 Type::optional(Type::Str),
@@ -255,7 +256,7 @@ pub fn hard_cutoffs() -> &'static Arc<ModelClass> {
             Field::required()
                 .json_schema_extra(extra(description, Some(vec![Value::from(example)])))
         };
-        profile_model("HardCutoffs")
+        profile_model(BATTERYPROFILE_MODULE, "HardCutoffs")
             .field(
                 "description",
                 Type::optional(Type::Str),
@@ -328,7 +329,14 @@ fn positive_optional(finite: bool, description: &str, examples: Vec<Value>) -> F
     field.json_schema_extra(extra(description, Some(examples)))
 }
 
-/// `BatteryProfileSettings`: the battery profile document (kind `battery`).
+/// `ProfileDocument[BatteryProfile]`, the base of [`battery_profile_settings`].
+pub fn profile_document_of_battery_profile() -> &'static Arc<ModelClass> {
+    static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
+    CLASS.get_or_init(|| parametrized_profile_document("BatteryProfile", BATTERYPROFILE_MODULE))
+}
+
+/// `BatteryProfileSettings(ProfileBaseModel, ProfileDocument[BatteryProfile])`: the battery
+/// profile document (kind `battery`).
 #[allow(clippy::too_many_lines)]
 pub fn battery_profile_settings() -> &'static Arc<ModelClass> {
     static CLASS: OnceLock<Arc<ModelClass>> = OnceLock::new();
@@ -341,7 +349,8 @@ pub fn battery_profile_settings() -> &'static Arc<ModelClass> {
         };
         let described =
             |description: &str| Field::required().json_schema_extra(extra(description, None));
-        profile_model("BatteryProfileSettings")
+        profile_model(BATTERYPROFILE_MODULE, "BatteryProfileSettings")
+            .subclass_of(profile_document_of_battery_profile())
             .field(
                 "schema_version",
                 Type::Str,
