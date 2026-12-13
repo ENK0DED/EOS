@@ -158,7 +158,29 @@ fn terminal_energy_and_load_match_python() -> Result<(), Error> {
         let chosen = plan(call.arg("plan")?)?;
         let sim = setup.simulate(&chosen);
         let without = call.arg("without_thermal")?.as_optional_usize()?;
-        report.add(call.compare_result(setup.context().load(&sim, without)));
+        report.add(compare_outcome(call, setup.context().load(&sim, without)));
+        Ok(())
+    })?;
+    replay("search/moves/load_from", |call, report| {
+        let setup = Setup::of(&mut search, call, Some("default"))?;
+        let chosen = plan(call.arg("plan")?)?;
+        let initial = call
+            .arg("initial_soc_wh")?
+            .as_list()?
+            .iter()
+            .map(number)
+            .collect::<Result<Vec<_>, Error>>()?;
+        let sim = simulate(
+            setup.problem,
+            &chosen,
+            index(call, "start_slot")?,
+            Some(&initial),
+            None,
+            None,
+        )
+        .expect("the simulation of a plan");
+        let without = call.arg("without_thermal")?.as_optional_usize()?;
+        report.add(compare_outcome(call, setup.context().load(&sim, without)));
         Ok(())
     })?;
     replay("search/moves/add_end_value", |call, report| {

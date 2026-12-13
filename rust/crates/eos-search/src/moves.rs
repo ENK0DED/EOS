@@ -15,6 +15,7 @@ use eos_objective::objective::{
 };
 
 use crate::actions::{ActionTable, battery_actions, vehicle_actions};
+use crate::broadcast;
 use crate::dpkernel::{
     self, HeatLevels, House, Kern, Labels, Pair, Single, solve_pair, solve_single,
 };
@@ -69,7 +70,7 @@ fn axis_index(index: i64, axis: usize, size: usize) -> Result<usize, Error> {
 fn row_of(array: &NdArray<f64>, row: usize) -> Result<&[f64], Error> {
     let (rows, width) = (array.shape()[0], array.shape()[1]);
     if row >= rows {
-        return Err(Error::numpy_index(row as i64, 0, rows));
+        return Err(Error::numpy_position(row, 0, rows));
     }
     Ok(&array.as_slice()[row * width..(row + 1) * width])
 }
@@ -144,28 +145,34 @@ impl<'a> MoveContext<'a> {
     }
 
     /// Returns the load of the house: base, appliances and the thermal devices'
-    /// electricity (`_load`). `without_thermal` leaves out one thermal device.
-    #[must_use]
-    pub fn load(&self, sim: &SimulationResult, without_thermal: Option<usize>) -> Vec<f64> {
-        let mut load: Vec<f64> = self
-            .problem
-            .load_wh
-            .iter()
-            .zip(&sim.appliance_wh)
-            .map(|(base, appliance)| base + appliance)
-            .collect();
+    /// electricity (`_load`). `without_thermal` leaves out one thermal device. The series
+    /// are added as numpy adds them: a series of one value stands for every slot.
+    ///
+    /// # Errors
+    ///
+    /// numpy's `ValueError` for series whose lengths do not broadcast, in the order of the
+    /// reference.
+    pub fn load(
+        &self,
+        sim: &SimulationResult,
+        without_thermal: Option<usize>,
+    ) -> Result<Vec<f64>, Error> {
+        let mut load = broadcast::map1(
+            &self.problem.load_wh,
+            &sim.appliance_wh,
+            |base, appliance| base + appliance,
+        )?;
         if let Some(thermal) = &sim.thermal {
             let electric = thermal.electric_wh();
             for device in 0..electric.shape()[0] {
                 if Some(device) != without_thermal {
-                    let row = row_of(electric, device).expect("a row of the array");
-                    load.iter_mut()
-                        .zip(row)
-                        .for_each(|(load, electric)| *load += electric);
+                    load = broadcast::map1(&load, row_of(electric, device)?, |load, electric| {
+                        load + electric
+                    })?;
                 }
             }
         }
-        load
+        Ok(load)
     }
 
     /// Returns the lowest and highest state of charge a storage can reach, `None` if it
@@ -309,7 +316,7 @@ impl<'a> MoveContext<'a> {
             let size = final_soc.len();
             *final_soc
                 .get_mut(storage)
-                .ok_or_else(|| Error::numpy_index(storage as i64, 0, size))? = value;
+                .ok_or_else(|| Error::numpy_position(storage, 0, size))? = value;
         }
         Ok(-self.objective.terminal_credit(&final_soc)?)
     }
@@ -404,7 +411,7 @@ impl<'a> MoveContext<'a> {
             if !reserve_wh.is_empty() {
                 let end = *reserve_wh
                     .get(slots)
-                    .ok_or_else(|| Error::numpy_index(slots as i64, 0, reserve_wh.len()))?;
+                    .ok_or_else(|| Error::numpy_position(slots, 0, reserve_wh.len()))?;
                 *value += py::max(end - node, 0.0) * reserve_per_wh;
             }
         }
@@ -414,7 +421,7 @@ impl<'a> MoveContext<'a> {
         } else {
             -1
         };
-        let load = self.load(sim, None);
+        let load = self.load(sim, None)?;
         let start = row_of(&sim.soc_wh, storage)?[0];
         let single = Single {
             storage,
@@ -477,7 +484,7 @@ impl<'a> MoveContext<'a> {
         let storages = sim.soc_wh.shape()[0];
         let mut final_soc =
             NdArray::try_filled(&[problem.slots(), levels.shape()[1], 2, storages], 0.0)?;
-        let load = self.load(sim, None);
+        let load = self.load(sim, None)?;
         let data = unit.arrays();
         let heat = HeatLevels {
             data: &data,
@@ -513,35 +520,61 @@ impl<'a> MoveContext<'a> {
             return Ok(None); // the simulation cannot take it: no candidate
         }
         let mut candidate = plan.copy();
-        let slots = candidate.thermal_heat_w.shape()[1];
-        candidate.thermal_heat_w.as_mut_slice()[device * slots..(device + 1) * slots]
-            .copy_from_slice(&heat);
+        let (shape, row) = broadcast::item_mut(&mut candidate.thermal_heat_w, device)?;
+        broadcast::assign((&shape, row), (&[heat.len()], &heat))?;
         Ok(Some(candidate))
     }
 
     /// Adds the end value of the battery energy to the computed (finite) entries of a heat
-    /// cost curve (`_add_end_value`), in the order of the entries.
+    /// cost curve (`_add_end_value`), in the order of the entries:
+    /// `curve[computed] -= terminal_credit_many(final_soc[computed])` with the boolean mask
+    /// `computed = np.isfinite(curve)` of the leading axes of `final_soc`.
     ///
     /// # Errors
     ///
-    /// Those of [`Objective::terminal_credit_many`].
+    /// numpy's `IndexError`s of the mask (more axes than `final_soc` has, an axis whose
+    /// length differs), those of [`Objective::terminal_credit_many`], and numpy's
+    /// `ValueError` for credits that do not broadcast to the computed entries.
     pub fn add_end_value(
         &self,
         curve: &mut NdArray<f64>,
         final_soc: &NdArray<f64>,
     ) -> Result<(), Error> {
-        let storages = final_soc.shape()[final_soc.shape().len() - 1];
+        let masked = curve.shape().len();
+        let rank = final_soc.shape().len();
+        if masked > rank {
+            return Err(broadcast::too_many_indices(rank, masked));
+        }
+        for (axis, (&length, &size)) in curve.shape().iter().zip(final_soc.shape()).enumerate() {
+            if length != size {
+                return Err(Error::index(format!(
+                    "boolean index did not match indexed array along axis {axis}; size of axis \
+                     is {size} but size of corresponding boolean axis is {length}"
+                )));
+            }
+        }
+        let rest = &final_soc.shape()[masked..];
+        let width: usize = if rest.contains(&0) {
+            0
+        } else {
+            rest.iter().product()
+        };
         let computed: Vec<usize> = (0..curve.len())
             .filter(|&entry| curve.as_slice()[entry].is_finite())
             .collect();
-        let mut rows = Vec::with_capacity(computed.len() * storages);
+        let mut rows = Vec::with_capacity(computed.len() * width);
         for &entry in &computed {
-            rows.extend_from_slice(&final_soc.as_slice()[entry * storages..(entry + 1) * storages]);
+            rows.extend_from_slice(&final_soc.as_slice()[entry * width..(entry + 1) * width]);
         }
-        let rows = NdArray::from_vec(&[computed.len(), storages], rows).expect("shape of the rows");
+        let mut shape = vec![computed.len()];
+        shape.extend_from_slice(rest);
+        let rows = NdArray::from_vec(&shape, rows).expect("shape of the rows");
         let credit = self.objective.terminal_credit_many(&rows)?;
-        for (&entry, &credit) in computed.iter().zip(credit.as_slice()) {
-            curve.as_mut_slice()[entry] -= credit;
+        let target = [computed.len()];
+        broadcast::in_place(&target, credit.shape())?;
+        for (position, &entry) in broadcast::positions(&target).zip(&computed) {
+            curve.as_mut_slice()[entry] -=
+                credit.as_slice()[broadcast::offset(&position, credit.shape())];
         }
         Ok(())
     }
@@ -639,7 +672,7 @@ impl<'a> MoveContext<'a> {
             back_action_b: NdArray::try_filled_signed(&shape, 0)?,
         };
         let labels = found.cost.shape()[1];
-        let load = self.load(sim, None);
+        let load = self.load(sim, None)?;
         let pair = Pair {
             storage_a: first,
             storage_b: second,
@@ -734,7 +767,7 @@ impl<'a> MoveContext<'a> {
                 |array: &mut NdArray<f64>, row: usize, values: Vec<f64>| -> Result<(), Error> {
                     let (rows, width) = (array.shape()[0], array.shape()[1]);
                     if row >= rows {
-                        return Err(Error::numpy_index(row as i64, 0, rows));
+                        return Err(Error::numpy_position(row, 0, rows));
                     }
                     array.as_mut_slice()[row * width..(row + 1) * width].copy_from_slice(&values);
                     Ok(())

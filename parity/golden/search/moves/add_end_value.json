@@ -39,6 +39,9 @@
   "KMP_DUPLICATE_LIB_OK": "True",
   "KMP_INIT_AT_FORK": "FALSE"
  },
+ "shared": {
+  "s0": {"$nd": {"dtype": "<f8", "shape": [3, 2], "b64": "AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/AAAAAAAA8D8AAAAAAADwPwAAAAAAAPA/"}}
+ },
  "calls": [
   {
    "label": "quarter: thermal, fewer",
@@ -84,6 +87,58 @@
    "result": null,
    "after": {
     "curve": {"$nd": {"dtype": "<f8", "shape": [36, 5, 2], "zlib": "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"}}
+   }
+  },
+  {
+   "label": "small: fixed, a mask longer than the states",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAAAAAAAAAAAAAAAA=="}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [1, 1], "b64": "AAAAAAAA8D8="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "boolean index did not match indexed array along axis 0; size of axis is 1 but size of corresponding boolean axis is 2"
+   }
+  },
+  {
+   "label": "small: fixed, a mask of more dimensions than the states",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [2, 2], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
+    "final_soc": {"$nd": {"dtype": "<f8", "shape": [2], "b64": "AAAAAAAA8D8AAAAAAADwPw=="}}
+   },
+   "raises": {
+    "type": "IndexError",
+    "message": "too many indices for array: array is 1-dimensional, but 2 were indexed"
+   }
+  },
+  {
+   "label": "small: fixed, a curve of no dimension",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [], "b64": "AAAAAAAAAAA="}},
+    "final_soc": {"$shared": "s0"}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "non-broadcastable output operand with shape (1,) doesn't match the broadcast shape (1,3)"
+   }
+  },
+  {
+   "label": "small: fixed, states of two storages",
+   "args": {
+    "problem": "small",
+    "objective": "fixed",
+    "curve": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
+    "final_soc": {"$shared": "s0"}
+   },
+   "result": null,
+   "after": {
+    "curve": {"$nd": {"dtype": "<f8", "shape": [3], "b64": "LTKg2caJJr8tMqDZxokmvy0yoNnGiSa/"}}
    }
   }
  ]

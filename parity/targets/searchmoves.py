@@ -11,8 +11,10 @@ also with the idle plan.
 - ``storage_range``, ``target_penalty``, ``reserve``, ``vehicle_value``, ``actions``: every
   storage of the setups, the action tables thinned and not; one storage too many.
 - ``terminal_energy``: replaced states in order, a storage twice (the later wins).
-- ``load``: with and without each thermal device.
-- ``add_end_value``: random curves with infinite entries; the curve is changed.
+- ``load``: with and without each thermal device; ``load_from``: simulations from a later
+  slot, whose series numpy broadcasts or refuses.
+- ``add_end_value``: random curves with infinite entries; the curve is changed. Also masks
+  that do not fit the states.
 - ``plan_single``, ``plan_pair``, ``plan_thermal``: every storage, every pair (also a storage
   paired with itself) and every thermal device of the setups.
 - ``plan_pair_settings``: corridors whose number of labels numpy refuses (too many bytes, a
@@ -97,6 +99,20 @@ def load(problem: str, objective: str, plan: Plan, without_thermal: Optional[int
     return ctx._load(simulate(ctx.problem, plan), without_thermal)
 
 
+def load_from(
+    problem: str,
+    objective: str,
+    plan: Plan,
+    start_slot: int,
+    initial_soc_wh: list[float],
+    without_thermal: Optional[int],
+) -> np.ndarray:
+    """Call ``MoveContext._load`` with a simulation of ``plan`` from a later slot."""
+    ctx = _context(problem, objective, "default")
+    sim = simulate(ctx.problem, plan, start_slot, np.asarray(initial_soc_wh))
+    return ctx._load(sim, without_thermal)
+
+
 def add_end_value(problem: str, objective: str, curve: np.ndarray, final_soc: np.ndarray) -> None:
     """Call ``MoveContext._add_end_value``; ``curve`` is changed."""
     _context(problem, objective, "default")._add_end_value(curve, final_soc)
@@ -179,6 +195,11 @@ def _cases() -> list[Case]:
             ("actions", actions, "MoveContext.actions of every storage, thinned and not."),
             ("terminal_energy", terminal_energy, "MoveContext.terminal_energy."),
             ("load", load, "MoveContext._load with and without each thermal device."),
+            (
+                "load_from",
+                load_from,
+                "MoveContext._load of simulations from a later slot (shorter series).",
+            ),
             ("add_end_value", add_end_value, "MoveContext._add_end_value of random curves."),
             ("plan_single", plan_single, "MoveContext.plan_single of every storage."),
             (
@@ -273,6 +294,17 @@ def _cases() -> list[Case]:
             1,
         )
     small = ss.plan("small", None)
+    for start in (1, 5):
+        cases["load_from"].call(
+            f"small: fixed, idle, from {start}", "small", "fixed", small, start, [3000.0], None
+        )
+    for curve, final_soc, label in (
+        (np.zeros(2), np.ones((1, 1)), "a mask longer than the states"),
+        (np.zeros((2, 2)), np.ones(2), "a mask of more dimensions than the states"),
+        (np.zeros(()), np.ones((3, 2)), "a curve of no dimension"),
+        (np.zeros(3), np.ones((3, 2)), "states of two storages"),
+    ):
+        cases["add_end_value"].call(f"small: fixed, {label}", "small", "fixed", curve, final_soc)
     # numpy's arange of the count: empty from 2**63 - 512 on (y[-1] fails), too big from a
     # length of 2**60 (as a float) on.
     for count in (2**63 - 1, 2**63 - 512, 2**63 - 513, 2**60, 2**60 - 64):
