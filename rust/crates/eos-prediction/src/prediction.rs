@@ -76,7 +76,7 @@ pub struct Update<'a, 'b> {
 type Updater = Box<dyn FnMut(&mut Update<'_, '_>) -> Result<()>>;
 struct Handler {
     highest: Option<DateTime>,
-    update: Updater,
+    update: Option<Updater>,
 }
 
 /// Ordered, caller-owned prediction registry. The data container needs only
@@ -118,12 +118,7 @@ impl Prediction {
                     id,
                     Handler {
                         highest: None,
-                        update: Box::new(|u| {
-                            Err(DataError::not_implemented(format!(
-                                "No updater registered for {}",
-                                u.id
-                            )))
-                        }),
+                        update: None,
                     },
                 );
             }
@@ -164,7 +159,22 @@ impl Prediction {
         self.handlers
             .get_mut(id)
             .ok_or_else(|| DataError::value(format!("Unknown provider id: '{id}'.")))?
-            .update = Box::new(update);
+            .update = Some(Box::new(update));
+        Ok(())
+    }
+
+    /// Check the full installation after registering all provider families.
+    ///
+    /// # Errors
+    /// The first provider without an update function.
+    pub fn check_registration(&self) -> Result<()> {
+        for (id, handler) in &self.handlers {
+            if handler.update.is_none() {
+                return Err(DataError::not_implemented(format!(
+                    "No updater registered for {id}"
+                )));
+            }
+        }
         Ok(())
     }
 
@@ -259,14 +269,32 @@ impl Prediction {
         force_enable: bool,
         force_update: bool,
     ) -> Result<()> {
+        self.update_reporting(inputs, force_enable, force_update, |_, _| {})
+    }
+
+    /// Report each failed provider and its enabled flag. A forced update of
+    /// a disabled provider warrants a warning but does not fail the pass.
+    ///
+    /// # Errors
+    /// Returns configuration errors or the combined errors of enabled providers.
+    pub fn update_reporting(
+        &mut self,
+        inputs: &mut Inputs<'_>,
+        force_enable: bool,
+        force_update: bool,
+        mut failure: impl FnMut(&'static str, bool),
+    ) -> Result<()> {
         self.configure(inputs.config)?;
         let mut errors = Vec::new();
         let flag = |b| if b { "True" } else { "False" };
         for &(section, ids) in GROUPS {
             for &id in ids {
-                if let Err(e) = self.run(id, inputs, force_enable, force_update)
-                    && selected(inputs.config, section) == Some(id)
-                {
+                if let Err(e) = self.run(id, inputs, force_enable, force_update) {
+                    let enabled = selected(inputs.config, section) == Some(id);
+                    failure(id, enabled);
+                    if !enabled {
+                        continue;
+                    }
                     errors.push(format!(
                         "Provider {id} fails on update - enabled=True, force_enable={}, force_update={}:\n{}",
                         flag(force_enable), flag(force_update), e.py_str()
@@ -383,7 +411,10 @@ impl DataProvider<Inputs<'_>> for Active<'_> {
         let window = Window::new(inputs.config, inputs.start, historic_hours_min(self.id))?;
         self.sequence_mut()
             .delete_by_datetime(None, window.keep_datetime.as_ref())?;
-        (self.handler.update)(&mut Update {
+        let update = self.handler.update.as_mut().ok_or_else(|| {
+            DataError::not_implemented(format!("No updater registered for {}", self.id))
+        })?;
+        update(&mut Update {
             id: self.id,
             base: self.provider.base_mut(),
             inputs,

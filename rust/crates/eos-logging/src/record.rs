@@ -44,6 +44,10 @@ pub(crate) fn http_summary(record: &LogRecord) -> (&'static str, Cow<'static, st
         exception_summary(class)
     } else {
         [
+            "Selected prediction provider failed",
+            "Forced update of disabled prediction provider failed",
+            "Optimization notification failed.",
+            "Optimization notification works again.",
             "Waiting for application startup.",
             "Application startup complete.",
             "Application startup failed. Exiting.",

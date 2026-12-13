@@ -495,6 +495,7 @@ fn forcing_disabled_provider_does_not_change_selection() -> Result<()> {
             .message,
         "forced failure"
     );
+    assert!(p.check_registration().is_err());
     // All forced failures belong to disabled providers and are ignored by bulk update.
     p.update_data(&mut inputs, true, true)?;
     Ok(())

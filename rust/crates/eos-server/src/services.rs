@@ -117,7 +117,17 @@ impl Services for Run<'_> {
         );
         inputs.wait = &c.wait;
         self.prediction
-            .update_data(&mut inputs, force_enable, force_update)
+            .update_reporting(&mut inputs, force_enable, force_update, |_, enabled| {
+                let (level, message) = if enabled {
+                    (Level::Error, "Selected prediction provider failed")
+                } else {
+                    (
+                        Level::Warning,
+                        "Forced update of disabled prediction provider failed",
+                    )
+                };
+                c.log.log(LogRecord::loguru(level, message));
+            })
             .map_err(|error| Error::of(&error))
     }
 

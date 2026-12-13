@@ -224,6 +224,14 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         "private".into(),
     ]);
     log.ems_error("private");
+    app.log.log(LogRecord::loguru(
+        Level::Error,
+        "Selected prediction provider failed",
+    ));
+    app.log.log(LogRecord::loguru(
+        Level::Warning,
+        "Forced update of disabled prediction provider failed",
+    ));
     log.event(Level::Info, "café 🦀");
     let file = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
     let response = get(&config, "/v1/logging/log");
@@ -234,6 +242,8 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         assert!(text.contains("GET request - HTTP 200"));
         assert!(text.contains("Request validation failed"));
         assert!(text.contains("Prediction update failed"));
+        assert!(text.contains("Selected prediction provider failed"));
+        assert!(text.contains("Forced update of disabled prediction provider failed"));
         assert!(text.contains("Adapter update failed"));
         assert!(text.contains("Tail forecast shortened"));
         assert!(text.contains("café 🦀"));
@@ -242,7 +252,7 @@ fn sensitive_details_never_reach_the_sinks_or_readback() {
         .lines()
         .map(|line| serde_json::from_str(line).unwrap())
         .collect();
-    assert_eq!(records.len(), 11);
+    assert_eq!(records.len(), 13);
     assert_eq!(
         serde_json::from_str::<Vec<Json>>(&returned).unwrap(),
         records

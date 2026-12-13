@@ -42,7 +42,7 @@ fn refresh_and_read_share_the_public_registry() {
         cache: Arc::new(Registry::new()),
         transport: transport.clone(),
         notifications: Notifications::with_sender(log.clone(), |_| false).unwrap(),
-        log,
+        log: log.clone(),
         wait: |_| panic!("unexpected retry"),
     };
     let mut run = Run {
@@ -67,6 +67,42 @@ fn refresh_and_read_share_the_public_registry() {
         2
     );
     assert!(transport.outgoing().is_empty());
+    prediction
+        .set_updater("ElecPriceFixed", |_| {
+            Err(eos_data::DataError::value("private"))
+        })
+        .unwrap();
+    let mut run = Run {
+        prediction: &mut prediction,
+        connections: &mut connections,
+    };
+    run.update_prediction_with_config(&config, &start, &mut measurement, false, false)
+        .unwrap_err();
+    let entries = log.take();
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0].level, Level::Error);
+    assert_eq!(entries[0].message, "Selected prediction provider failed");
+    config
+        .set_nested_value("elecprice/provider", &Value::None)
+        .unwrap();
+    // Stub the rest of the registry so a forced pass cannot fetch or retry.
+    for id in run
+        .prediction
+        .provider_ids()
+        .into_iter()
+        .map(str::to_owned)
+        .collect::<Vec<_>>()
+    {
+        if id != "ElecPriceFixed" {
+            run.prediction.set_updater(&id, |_| Ok(())).unwrap();
+        }
+    }
+    run.update_prediction_with_config(&config, &start, &mut measurement, true, true)
+        .unwrap();
+    let entries = log.take();
+    assert!(!entries.is_empty());
+    assert!(entries.iter().all(|e| e.level == Level::Warning
+        && e.message == "Forced update of disabled prediction provider failed"));
 }
 
 #[test]

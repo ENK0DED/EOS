@@ -160,6 +160,7 @@ impl Application {
         )
         .map_err(io_error)?;
         eos_presencerest::register(p, ems.presence.clone()).map_err(io_error)?;
+        p.check_registration().map_err(io_error)?;
         if offline {
             eos_presencerest::open_fixture_store(&config, &ems.presence).map_err(io_error)?;
         }
