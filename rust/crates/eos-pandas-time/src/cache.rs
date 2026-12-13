@@ -13,7 +13,8 @@
 //! string of a list that ends in NUL, whose unique value numpy stored without it.
 //!
 //! A `float("nan")` is taken for one object (`np.nan`, and the `NaN` of `json`), as the
-//! `set` of `should_cache` sees it. Numeric arrays are not cached: their conversion goes
+//! `set` of `should_cache` sees it; distinct `NaN` objects, which that `set` keeps apart,
+//! are not modelled (`PORTING.md`). Numeric arrays are not cached: their conversion goes
 //! value by value, so the cache gives the same values and errors.
 
 use std::collections::HashMap;

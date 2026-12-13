@@ -4099,6 +4099,13 @@ and where the values come from) and the case of that form:
   not hold, so it is `NaT`; an `Index` finds it by `==` and gives 00:30 UTC for both
   [`cache berlin fold datetimes 51 ...`]. The clock is read once per unique `"now"` [`cache now 51 list `, `cache share
   three of five`, `four of five`, `first 500 of 6000`, `cache unit now 51 list unit=s`].
+  A `NaN` is one object in the port: `np.nan`, the `NaN` of `json.loads` (one constant)
+  and of the recorder's wire, which carries no object identity. Python's `set` takes
+  distinct `float("nan")` objects for distinct values (`nan != nan`, the identity check
+  fails), so `to_datetime([float("nan") for _ in range(3)] + ["now"] * 48, utc=True)`
+  sees 4 distinct of 5, converts without the cache and reads the clock 48 times, where the
+  port, with one `NaN`, sees 2, caches and reads it once; one `NaN` object repeated gives
+  the port's result.
   `unit=` and an ISO format leave the cache out [`cache format now 51 list
   format=%Y-%m-%d %H:%M`]. An `OutOfBoundsDatetime` of the cache of a list or an array
   with `errors="coerce"` leaves the cache out. Sensitivity: of 23 breaks of `cache.rs`
