@@ -1745,6 +1745,11 @@ def _cache_patterns() -> dict[str, list[Any]]:
         "one string": ["14 March 2024"],
         "offset strings": ["2024-01-01T10:15+01:00", "2024-01-01T10:15Z"],
         "date and string": [{"kind": "date", "class": "stdlib", "fields": [2024, 1, 1]}, "x"],
+        # `np.array` of a list drops the NULs that end a string; the lookup keeps them.
+        "string ending in nul": ["2024-01-01\x00"],
+        "strings with and without nul": ["2024-01-01", "2024-01-01\x00\x00"],
+        "string with inner nul": ["2024-01-01\x00x", "2024-01-02"],
+        "nul and string": ["\x00", "2024-01-01"],
     }
 
 

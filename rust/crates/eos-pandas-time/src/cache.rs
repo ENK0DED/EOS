@@ -9,7 +9,8 @@
 //! `hash()` (`unique`). The lookup goes by the dtype pandas infers for the index of the
 //! unique values (for an `Index` the object dtype it keeps): a list and an array are
 //! converted to that dtype first (`Series(arg, dtype=...)`), a `Series` is looked up as
-//! `Index.get_indexer` reads its values. A value the lookup does not find is `NaT`.
+//! `Index.get_indexer` reads its values. A value the lookup does not find is `NaT`: a
+//! string of a list that ends in NUL, whose unique value numpy stored without it.
 //!
 //! A `float("nan")` is taken for one object (`np.nan`, and the `NaN` of `json`), as the
 //! `set` of `should_cache` sees it. Numeric arrays are not cached: their conversion goes
@@ -188,7 +189,8 @@ impl NpArray {
 }
 
 /// `np.array(list)`: objects next to `None`, `NaT` or a date-time, strings next to a
-/// string (numbers written as `str()` writes them), else the widest numeric dtype.
+/// string (numbers written as `str()` writes them, NULs at the end of a string dropped:
+/// numpy's fixed-width strings are padded with them), else the widest numeric dtype.
 fn np_array(elements: &[Element]) -> NpArray {
     let any = |f: fn(&Element) -> bool| elements.iter().any(f);
     if any(|e| {
@@ -204,11 +206,12 @@ fn np_array(elements: &[Element]) -> NpArray {
         return NpArray::Objects(elements.to_vec());
     }
     if any(|e| matches!(e, Element::Str(_))) {
+        // A `<U` element is read back without the NULs that end it.
         return NpArray::Strs(
             elements
                 .iter()
                 .map(|e| match e {
-                    Element::Str(s) => s.clone(),
+                    Element::Str(s) => s.trim_end_matches('\0').to_owned(),
                     other => number_str(other),
                 })
                 .collect(),

@@ -4052,7 +4052,11 @@ and where the values come from) and the case of that form:
   units 51 list `]; the index of the cache takes the dtype pandas infers for them (an
   `Index` stays object), drops its repeated values, and a list or an array is converted
   to that dtype (`Series(arg, dtype=...)`) before the lookup, a `Series` looked up by
-  `get_indexer` on its inferred values; a value not found is `NaT`. A `datetime` with
+  `get_indexer` on its inferred values; a value not found is `NaT`. So is a string of a
+  list that ends in NUL: `np.array` keeps its unique value without the NULs (numpy pads
+  `<U` strings with them), which converts, and the lookup of the string with them finds
+  nothing; an array, an `Index` and a `Series` keep the objects [`cache string ending in
+  nul 51 list `, `cache strings with and without nul 51 list `]. A `datetime` with
   `fold=1` equals the one with `fold=0` (`datetime.__eq__` ignores the fold within one
   zone object) and is no unique value of its own: a list, an array and a `Series`
   convert it to the dtype of the cache index, 01:30 UTC, which the index (00:30 UTC) does
