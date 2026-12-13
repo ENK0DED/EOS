@@ -1,0 +1,1125 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/measurement/assign",
+ "function": "parity.targets.providersettings:assign",
+ "description": "Assignment with validate_assignment: validators, nested models, computed fields and unknown attributes.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "MeasurementCommonSettings channels={'pv': {'quantity': 'power', 'unit': 'W', 'integration_method': 'hold', 'max_gap_seconds': 60}}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "channels",
+    "value": {
+     "pv": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    }
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={'pv': MeasurementChannelSettings(quantity='power', unit='W', integration_method='hold', max_gap_seconds=60, interval_seconds=None, timestamp_reference=None)}, household=None, energy_context_seconds=86400, load_emr_keys=None, grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['pv'])"
+     },
+     "fields_set": ["channels"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {
+        "pv": [
+         "model",
+         "MeasurementChannelSettings",
+         {
+          "quantity": "power",
+          "unit": "W",
+          "integration_method": "hold",
+          "max_gap_seconds": 60,
+          "interval_seconds": null,
+          "timestamp_reference": null
+         },
+         ["integration_method", "max_gap_seconds", "quantity", "unit"],
+         null
+        ]
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["channels"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "pv": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "pv"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "pv": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "pv"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{\"pv\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":60,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"pv\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings channels={'_pv': {'quantity': 'power', 'unit': 'W', 'integration_method': 'hold', 'max_gap_seconds': 60}}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "channels",
+    "value": {
+     "_pv": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    }
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Invalid or reserved measurement channel key: '_pv'",
+       "input": [
+        "model",
+        "MeasurementCommonSettings",
+        {
+         "historic_hours": 17520,
+         "channels": {
+          "_pv": [
+           "model",
+           "MeasurementChannelSettings",
+           {
+            "quantity": "power",
+            "unit": "W",
+            "integration_method": "hold",
+            "max_gap_seconds": 60,
+            "interval_seconds": null,
+            "timestamp_reference": null
+           },
+           ["integration_method", "max_gap_seconds", "quantity", "unit"],
+           null
+          ]
+         },
+         "household": null,
+         "energy_context_seconds": 86400,
+         "load_emr_keys": null,
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800
+        },
+        ["channels"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Invalid or reserved measurement channel key: '_pv'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Invalid or reserved measurement channel key: '_pv' [type=value_error, input_value=MeasurementCommonSettings...nds=10800, keys=['_pv']), input_type=MeasurementCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Invalid or reserved measurement channel key: '_pv'\",\"input\":{\"historic_hours\":17520,\"channels\":{\"_pv\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":60,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"_pv\"]},\"ctx\":{\"error\":\"Invalid or reserved measurement channel key: '_pv'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={'_pv': MeasurementChannelSettings(quantity='power', unit='W', integration_method='hold', max_gap_seconds=60, interval_seconds=None, timestamp_reference=None)}, household=None, energy_context_seconds=86400, load_emr_keys=None, grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['_pv'])"
+     },
+     "fields_set": ["channels"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {
+        "_pv": [
+         "model",
+         "MeasurementChannelSettings",
+         {
+          "quantity": "power",
+          "unit": "W",
+          "integration_method": "hold",
+          "max_gap_seconds": 60,
+          "interval_seconds": null,
+          "timestamp_reference": null
+         },
+         ["integration_method", "max_gap_seconds", "quantity", "unit"],
+         null
+        ]
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["channels"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "_pv": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "_pv"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "_pv": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "_pv"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{\"_pv\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":60,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"_pv\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings load_emr_keys=['m'] on {'channels': {'m': {'quantity': 'cumulative_energy', 'unit': 'kWh'}}}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "m": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      }
+     }
+    },
+    "field": "load_emr_keys",
+    "value": ["list", "m"]
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={'m': MeasurementChannelSettings(quantity='cumulative_energy', unit='kWh', integration_method=None, max_gap_seconds=None, interval_seconds=None, timestamp_reference=None)}, household=None, energy_context_seconds=86400, load_emr_keys=['m'], grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['m'])"
+     },
+     "fields_set": ["channels", "load_emr_keys"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {
+        "m": [
+         "model",
+         "MeasurementChannelSettings",
+         {
+          "quantity": "cumulative_energy",
+          "unit": "kWh",
+          "integration_method": null,
+          "max_gap_seconds": null,
+          "interval_seconds": null,
+          "timestamp_reference": null
+         },
+         ["quantity", "unit"],
+         null
+        ]
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["channels", "load_emr_keys"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "m": {
+         "quantity": "cumulative_energy",
+         "unit": "kWh",
+         "integration_method": null,
+         "max_gap_seconds": null,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "m"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "m": {
+         "quantity": "cumulative_energy",
+         "unit": "kWh",
+         "integration_method": null,
+         "max_gap_seconds": null,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "m"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{\"m\":{\"quantity\":\"cumulative_energy\",\"unit\":\"kWh\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"m\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"m\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings load_emr_keys=['m'] on {'channels': {'m': {'quantity': 'power', 'unit': 'W', 'integration_method': 'hold', 'max_gap_seconds': 60}}}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "m": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     }
+    },
+    "field": "load_emr_keys",
+    "value": ["list", "m"]
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Legacy meter key 'm' must remain cumulative_energy in kWh.",
+       "input": [
+        "model",
+        "MeasurementCommonSettings",
+        {
+         "historic_hours": 17520,
+         "channels": {
+          "m": [
+           "model",
+           "MeasurementChannelSettings",
+           {
+            "quantity": "power",
+            "unit": "W",
+            "integration_method": "hold",
+            "max_gap_seconds": 60,
+            "interval_seconds": null,
+            "timestamp_reference": null
+           },
+           ["integration_method", "max_gap_seconds", "quantity", "unit"],
+           null
+          ]
+         },
+         "household": null,
+         "energy_context_seconds": 86400,
+         "load_emr_keys": ["list", "m"],
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800
+        },
+        ["channels", "load_emr_keys"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Legacy meter key 'm' must remain cumulative_energy in kWh."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Legacy meter key 'm' must remain cumulative_energy in kWh. [type=value_error, input_value=MeasurementCommonSettings...conds=10800, keys=['m']), input_type=MeasurementCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Legacy meter key 'm' must remain cumulative_energy in kWh.\",\"input\":{\"historic_hours\":17520,\"channels\":{\"m\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":60,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"m\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"m\"]},\"ctx\":{\"error\":\"Legacy meter key 'm' must remain cumulative_energy in kWh.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={'m': MeasurementChannelSettings(quantity='power', unit='W', integration_method='hold', max_gap_seconds=60, interval_seconds=None, timestamp_reference=None)}, household=None, energy_context_seconds=86400, load_emr_keys=['m'], grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=['m'])"
+     },
+     "fields_set": ["channels", "load_emr_keys"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {
+        "m": [
+         "model",
+         "MeasurementChannelSettings",
+         {
+          "quantity": "power",
+          "unit": "W",
+          "integration_method": "hold",
+          "max_gap_seconds": 60,
+          "interval_seconds": null,
+          "timestamp_reference": null
+         },
+         ["integration_method", "max_gap_seconds", "quantity", "unit"],
+         null
+        ]
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["channels", "load_emr_keys"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "m": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "m"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {
+        "m": {
+         "quantity": "power",
+         "unit": "W",
+         "integration_method": "hold",
+         "max_gap_seconds": 60,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        }
+       },
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": ["list", "m"],
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list", "m"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{\"m\":{\"quantity\":\"power\",\"unit\":\"W\",\"integration_method\":\"hold\",\"max_gap_seconds\":60,\"interval_seconds\":null,\"timestamp_reference\":null}},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":[\"m\"],\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[\"m\"]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings household={'topology': 'direct', 'inputs': [{'key': 'site', 'branch': 'main', 'role': 'site'}]}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "household",
+    "value": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    }
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Unknown household measurement key: 'site'",
+       "input": [
+        "model",
+        "MeasurementCommonSettings",
+        {
+         "historic_hours": 17520,
+         "channels": {},
+         "household": [
+          "model",
+          "HouseholdSettings",
+          {
+           "topology": "direct",
+           "inputs": [
+            "list",
+            [
+             "model",
+             "HouseholdInput",
+             {
+              "key": "site",
+              "branch": "main",
+              "role": "site",
+              "polarity": 1
+             },
+             ["branch", "key", "role"],
+             null
+            ]
+           ]
+          },
+          ["inputs", "topology"],
+          null
+         ],
+         "energy_context_seconds": 86400,
+         "load_emr_keys": null,
+         "grid_export_emr_keys": null,
+         "grid_import_emr_keys": null,
+         "pv_production_emr_keys": null,
+         "emr_max_gap_seconds": 10800
+        },
+        ["household"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Unknown household measurement key: 'site'"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\n  Value error, Unknown household measurement key: 'site' [type=value_error, input_value=MeasurementCommonSettings..._seconds=10800, keys=[]), input_type=MeasurementCommonSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Unknown household measurement key: 'site'\",\"input\":{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[]},\"ctx\":{\"error\":\"Unknown household measurement key: 'site'\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={}, household=HouseholdSettings(topology='direct', inputs=[HouseholdInput(key='site', branch='main', role='site', polarity=1)]), energy_context_seconds=86400, load_emr_keys=None, grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=[])"
+     },
+     "fields_set": ["household"],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": [
+        "model",
+        "HouseholdSettings",
+        {
+         "topology": "direct",
+         "inputs": [
+          "list",
+          [
+           "model",
+           "HouseholdInput",
+           {
+            "key": "site",
+            "branch": "main",
+            "role": "site",
+            "polarity": 1
+           },
+           ["branch", "key", "role"],
+           null
+          ]
+         ]
+        },
+        ["inputs", "topology"],
+        null
+       ],
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      ["household"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": {
+        "topology": "direct",
+        "inputs": [
+         "list",
+         {
+          "key": "site",
+          "branch": "main",
+          "role": "site",
+          "polarity": 1
+         }
+        ]
+       },
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]},\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings keys=['x']",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "keys",
+    "value": ["list", "x"]
+   },
+   "raises": {
+    "type": "AttributeError",
+    "message": "property 'keys' of 'MeasurementCommonSettings' object has no setter"
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings energy_context_seconds=60.0",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "field": "energy_context_seconds",
+    "value": {"$f64": "404e000000000000", "repr": "60.0"}
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementCommonSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple", "energy_context_seconds"],
+       "msg": "Input should be a valid integer",
+       "input": {"$f64": "404e000000000000", "repr": "60.0"},
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for MeasurementCommonSettings\nenergy_context_seconds\n  Input should be a valid integer [type=int_type, input_value=60.0, input_type=float]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[\"energy_context_seconds\"],\"msg\":\"Input should be a valid integer\",\"input\":60.0,\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MeasurementCommonSettings(historic_hours=17520, channels={}, household=None, energy_context_seconds=86400, load_emr_keys=None, grid_export_emr_keys=None, grid_import_emr_keys=None, pv_production_emr_keys=None, emr_max_gap_seconds=10800, keys=[])"
+     },
+     "fields_set": [],
+     "value": [
+      "model",
+      "MeasurementCommonSettings",
+      {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800
+      },
+      [],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list"]
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "historic_hours": 17520,
+       "channels": {},
+       "household": null,
+       "energy_context_seconds": 86400,
+       "load_emr_keys": null,
+       "grid_export_emr_keys": null,
+       "grid_import_emr_keys": null,
+       "pv_production_emr_keys": null,
+       "emr_max_gap_seconds": 10800,
+       "keys": ["list"]
+      }
+     },
+     "dump_json": {
+      "ok": "{\"historic_hours\":17520,\"channels\":{},\"household\":null,\"energy_context_seconds\":86400,\"load_emr_keys\":null,\"grid_export_emr_keys\":null,\"grid_import_emr_keys\":null,\"pv_production_emr_keys\":null,\"emr_max_gap_seconds\":10800,\"keys\":[]}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings unit='Wh' on {'quantity': 'cumulative_energy', 'unit': 'kWh'}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "cumulative_energy",
+     "unit": "kWh"
+    },
+    "field": "unit",
+    "value": "Wh"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "MeasurementChannelSettings(quantity='cumulative_energy', unit='Wh', integration_method=None, max_gap_seconds=None, interval_seconds=None, timestamp_reference=None)"
+     },
+     "fields_set": ["quantity", "unit"],
+     "value": [
+      "model",
+      "MeasurementChannelSettings",
+      {
+       "quantity": "cumulative_energy",
+       "unit": "Wh",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      },
+      ["quantity", "unit"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "quantity": "cumulative_energy",
+       "unit": "Wh",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "quantity": "cumulative_energy",
+       "unit": "Wh",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"quantity\":\"cumulative_energy\",\"unit\":\"Wh\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings unit='W' on {'quantity': 'cumulative_energy', 'unit': 'kWh'}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "cumulative_energy",
+     "unit": "kWh"
+    },
+    "field": "unit",
+    "value": "W"
+   },
+   "result": {
+    "error": {
+     "title": "MeasurementChannelSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, Energy channels require Wh or kWh.",
+       "input": [
+        "model",
+        "MeasurementChannelSettings",
+        {
+         "quantity": "cumulative_energy",
+         "unit": "W",
+         "integration_method": null,
+         "max_gap_seconds": null,
+         "interval_seconds": null,
+         "timestamp_reference": null
+        },
+        ["quantity", "unit"],
+        null
+       ],
+       "ctx": {
+        "error": ["exception", "ValueError", "Energy channels require Wh or kWh."]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for MeasurementChannelSettings\n  Value error, Energy channels require Wh or kWh. [type=value_error, input_value=MeasurementChannelSetting...imestamp_reference=None), input_type=MeasurementChannelSettings]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, Energy channels require Wh or kWh.\",\"input\":{\"quantity\":\"cumulative_energy\",\"unit\":\"W\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null},\"ctx\":{\"error\":\"Energy channels require Wh or kWh.\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "MeasurementChannelSettings(quantity='cumulative_energy', unit='W', integration_method=None, max_gap_seconds=None, interval_seconds=None, timestamp_reference=None)"
+     },
+     "fields_set": ["quantity", "unit"],
+     "value": [
+      "model",
+      "MeasurementChannelSettings",
+      {
+       "quantity": "cumulative_energy",
+       "unit": "W",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      },
+      ["quantity", "unit"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "quantity": "cumulative_energy",
+       "unit": "W",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "quantity": "cumulative_energy",
+       "unit": "W",
+       "integration_method": null,
+       "max_gap_seconds": null,
+       "interval_seconds": null,
+       "timestamp_reference": null
+      }
+     },
+     "dump_json": {
+      "ok": "{\"quantity\":\"cumulative_energy\",\"unit\":\"W\",\"integration_method\":null,\"max_gap_seconds\":null,\"interval_seconds\":null,\"timestamp_reference\":null}"
+     }
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings power_key='' on {'power_key': 'p', 'positive_power': 'charging'}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "field": "power_key",
+    "value": ""
+   },
+   "result": {
+    "error": {
+     "title": "BatteryCapacityEstimationSettings",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "string_too_short",
+       "loc": ["tuple", "power_key"],
+       "msg": "String should have at least 1 character",
+       "input": "",
+       "ctx": {
+        "min_length": 1
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/string_too_short"
+      }
+     ],
+     "str": "1 validation error for BatteryCapacityEstimationSettings\npower_key\n  String should have at least 1 character [type=string_too_short, input_value='', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/string_too_short",
+     "json": {
+      "ok": "[{\"type\":\"string_too_short\",\"loc\":[\"power_key\"],\"msg\":\"String should have at least 1 character\",\"input\":\"\",\"ctx\":{\"min_length\":1},\"url\":\"https://errors.pydantic.dev/2.14/v/string_too_short\"}]"
+     }
+    },
+    "state": {
+     "repr": {
+      "ok": "BatteryCapacityEstimationSettings(power_key='p', positive_power='charging', measurement_boundary='battery_dc', min_soc_change_percentage=20, max_duration_hours=168)"
+     },
+     "fields_set": ["positive_power", "power_key"],
+     "value": [
+      "model",
+      "BatteryCapacityEstimationSettings",
+      {
+       "power_key": "p",
+       "positive_power": "charging",
+       "measurement_boundary": "battery_dc",
+       "min_soc_change_percentage": 20,
+       "max_duration_hours": 168
+      },
+      ["positive_power", "power_key"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "power_key": "p",
+       "positive_power": "charging",
+       "measurement_boundary": "battery_dc",
+       "min_soc_change_percentage": 20,
+       "max_duration_hours": 168
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "power_key": "p",
+       "positive_power": "charging",
+       "measurement_boundary": "battery_dc",
+       "min_soc_change_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+       "max_duration_hours": {"$f64": "4065000000000000", "repr": "168.0"}
+      }
+     },
+     "dump_json": {
+      "ok": "{\"power_key\":\"p\",\"positive_power\":\"charging\",\"measurement_boundary\":\"battery_dc\",\"min_soc_change_percentage\":20.0,\"max_duration_hours\":168.0}"
+     }
+    }
+   }
+  },
+  {
+   "label": "HouseholdInput role='grid' on {'key': 'site', 'branch': 'main', 'role': 'site'}",
+   "args": {
+    "model": "HouseholdInput",
+    "data": {
+     "key": "site",
+     "branch": "main",
+     "role": "site"
+    },
+    "field": "role",
+    "value": "grid"
+   },
+   "result": {
+    "ok": true,
+    "state": {
+     "repr": {
+      "ok": "HouseholdInput(key='site', branch='main', role='grid', polarity=1)"
+     },
+     "fields_set": ["branch", "key", "role"],
+     "value": [
+      "model",
+      "HouseholdInput",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "grid",
+       "polarity": 1
+      },
+      ["branch", "key", "role"],
+      null
+     ],
+     "dump": {
+      "ok": {
+       "key": "site",
+       "branch": "main",
+       "role": "grid",
+       "polarity": 1
+      }
+     },
+     "dump_json_mode": {
+      "ok": {
+       "key": "site",
+       "branch": "main",
+       "role": "grid",
+       "polarity": 1
+      }
+     },
+     "dump_json": {
+      "ok": "{\"key\":\"site\",\"branch\":\"main\",\"role\":\"grid\",\"polarity\":1}"
+     }
+    }
+   }
+  }
+ ]
+}

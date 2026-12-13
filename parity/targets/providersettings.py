@@ -24,12 +24,24 @@ import enum
 import inspect
 import json
 import math
-from collections.abc import Callable
+import socket
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ValidationError
 
+from akkudoktoreos.adapter.adapter import AdapterCommonSettings, adapter_providers
+from akkudoktoreos.adapter.homeassistant import HomeAssistantAdapterCommonSettings
+from akkudoktoreos.adapter.nodered import NodeREDAdapterCommonSettings
+from akkudoktoreos.core.dataabc import DataRecord
+from akkudoktoreos.measurement.batterycapacity import BatteryCapacityEstimationSettings
+from akkudoktoreos.measurement.household import HouseholdInput, HouseholdSettings
+from akkudoktoreos.measurement.measurement import (
+    MeasurementChannelSettings,
+    MeasurementCommonSettings,
+)
 from akkudoktoreos.prediction.elecfee import ElecFeeCommonSettings
 from akkudoktoreos.prediction.elecfeeabc import ElecFeeProvider
 from akkudoktoreos.prediction.elecfeefixed import ElecFeeFixedCommonSettings
@@ -149,8 +161,28 @@ PREDICTION_MODELS: list[type[BaseModel]] = [
     PresenceCommonSettings,
 ]
 
+MEASUREMENT_MODELS: list[type[BaseModel]] = [
+    HouseholdInput,
+    HouseholdSettings,
+    MeasurementChannelSettings,
+    MeasurementCommonSettings,
+    BatteryCapacityEstimationSettings,
+]
+
+ADAPTER_MODELS: list[type[BaseModel]] = [
+    HomeAssistantAdapterCommonSettings,
+    NodeREDAdapterCommonSettings,
+    AdapterCommonSettings,
+]
+
 MODELS: dict[str, type[BaseModel]] = {
-    cls.__name__: cls for cls in PRICE_MODELS + LOAD_WEATHER_MODELS + PV_MODELS + PREDICTION_MODELS
+    cls.__name__: cls
+    for cls in PRICE_MODELS
+    + LOAD_WEATHER_MODELS
+    + PV_MODELS
+    + PREDICTION_MODELS
+    + MEASUREMENT_MODELS
+    + ADAPTER_MODELS
 }
 ENUMS: dict[str, type[enum.Enum]] = {
     "EnergyChartsBiddingZones": EnergyChartsBiddingZones,
@@ -276,6 +308,55 @@ def describe(model: str) -> dict[str, Any]:
         "fields_without_factory_values": without,
         "doc": inspect.cleandoc(cls.__doc__ or ""),
     }
+
+
+def record_attribute(key: str) -> bool:
+    """Return ``hasattr(DataRecord, key) or key in DataRecord.model_fields``.
+
+    The test of ``MeasurementCommonSettings.validate_channels`` for a reserved channel key;
+    ``hasattr`` raises what a class property raises (``config`` before the configuration).
+    """
+    return hasattr(DataRecord, key) or key in DataRecord.model_fields
+
+
+def adapter_provider_ids() -> list[str]:
+    """Return the ids of ``adapter_providers()``, which ``AdapterCommonSettings`` checks."""
+    return [provider.provider_id() for provider in adapter_providers()]
+
+
+class _Resolver:
+    """A stand-in of ``socket`` for ``server.validate_ip_or_hostname``: no name lookup.
+
+    ``gethostbyname`` resolves ``localhost`` in any case to ``127.0.0.1`` and raises
+    ``socket.gaierror(-2, "Name or service not known")`` for every other name, so that a
+    recording sends no name to a resolver. The Rust stand-in of the seam does the same.
+    """
+
+    @staticmethod
+    def gethostbyname(name: str) -> str:
+        if name.lower() == "localhost":
+            return "127.0.0.1"
+        raise socket.gaierror(-2, "Name or service not known")
+
+
+@contextmanager
+def _offline() -> Iterator[None]:
+    """Keep the adapter recording on this machine; restore the module state after.
+
+    ``server.validate_ip_or_hostname`` gets the stand-in resolver, and the Home Assistant
+    adapter no ``SUPERVISOR_TOKEN``, so that ``homeassistant_entity_ids`` raises (and
+    answers ``[]``) before it sends a request to the supervisor.
+    """
+    from akkudoktoreos.adapter import homeassistant
+    from akkudoktoreos.server import server
+
+    saved_socket, saved_token = server.socket, homeassistant.TOKEN
+    server.socket = _Resolver  # type: ignore[assignment]
+    homeassistant.TOKEN = None
+    try:
+        yield
+    finally:
+        server.socket, homeassistant.TOKEN = saved_socket, saved_token
 
 
 def provider_ids(kind: str) -> list[str]:
@@ -1001,6 +1082,368 @@ PREDICTION_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
     (PresenceCommonSettings, {"provider": "PresenceHistory", "zones": {"a": _ZONE}}),
 ]
 
+
+def _channel(**fields: Any) -> dict[str, Any]:
+    return dict(fields)
+
+
+_POWER = _channel(quantity="power", unit="W", integration_method="hold", max_gap_seconds=60)
+_METER = _channel(quantity="cumulative_energy", unit="kWh")
+_INTERVAL = _channel(
+    quantity="interval_energy", unit="Wh", interval_seconds=900, timestamp_reference="start"
+)
+_SITE = {"key": "site", "branch": "main", "role": "site"}
+
+MEASUREMENT_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
+    HouseholdInput: [
+        ("empty", {}),
+        ("site", _SITE),
+        ("polarity", {**_SITE, "polarity": -1}),
+        ("polarity two", {**_SITE, "polarity": 2}),
+        ("polarity text", {**_SITE, "polarity": "1"}),
+        ("polarity float", {**_SITE, "polarity": 1.0}),
+        ("polarity bool", {**_SITE, "polarity": True}),
+        ("branch empty", {**_SITE, "branch": ""}),
+        ("role", {**_SITE, "role": "Site"}),
+        ("key int", {**_SITE, "key": 1}),
+        ("extra", {**_SITE, "x": 1}),
+    ],
+    HouseholdSettings: [
+        ("empty", {}),
+        ("direct", {"topology": "direct", "inputs": [_SITE]}),
+        (
+            "direct with ev",
+            {"topology": "direct", "inputs": [_SITE, {"key": "ev", "branch": "b", "role": "ev"}]},
+        ),
+        ("direct with grid", {"topology": "direct", "inputs": [{**_SITE, "role": "grid"}]}),
+        (
+            "separate",
+            {
+                "topology": "separate_ac",
+                "inputs": [
+                    {"key": "g", "branch": "g", "role": "grid"},
+                    {"key": "p", "branch": "p", "role": "pv"},
+                ],
+            },
+        ),
+        ("separate without grid", {"topology": "separate_ac", "inputs": [{**_SITE, "role": "pv"}]}),
+        (
+            "hybrid",
+            {
+                "topology": "hybrid_ac",
+                "inputs": [
+                    {"key": "g", "branch": "g", "role": "grid"},
+                    {"key": "i", "branch": "i", "role": "inverter"},
+                ],
+            },
+        ),
+        (
+            "hybrid without inverter",
+            {"topology": "hybrid_ac", "inputs": [{**_SITE, "role": "grid"}]},
+        ),
+        (
+            "duplicate key",
+            {"topology": "direct", "inputs": [_SITE, {**_SITE, "branch": "other", "role": "ev"}]},
+        ),
+        (
+            "duplicate branch",
+            {"topology": "direct", "inputs": [_SITE, {**_SITE, "key": "other", "role": "ev"}]},
+        ),
+        ("inputs empty", {"topology": "direct", "inputs": []}),
+        ("topology", {"topology": "Direct", "inputs": [_SITE]}),
+        ("extra", {"topology": "direct", "inputs": [_SITE], "x": 1}),
+        ("input extra", {"topology": "direct", "inputs": [{**_SITE, "x": 1}]}),
+    ],
+    MeasurementChannelSettings: [
+        ("empty", {}),
+        ("power", _POWER),
+        ("power kw linear", {**_POWER, "unit": "kW", "integration_method": "linear"}),
+        ("power wh", {**_POWER, "unit": "Wh"}),
+        ("power without method", {"quantity": "power", "unit": "W", "max_gap_seconds": 60}),
+        ("power without gap", {"quantity": "power", "unit": "W", "integration_method": "hold"}),
+        ("power interval", {**_POWER, "interval_seconds": 900}),
+        ("meter", _METER),
+        ("meter gap", {**_METER, "max_gap_seconds": 3600}),
+        ("meter method", {**_METER, "integration_method": "hold"}),
+        ("meter w", {**_METER, "unit": "W"}),
+        ("meter interval", {**_METER, "interval_seconds": 900}),
+        ("meter reference", {**_METER, "timestamp_reference": "end"}),
+        ("interval", _INTERVAL),
+        ("interval without reference", {**_INTERVAL, "timestamp_reference": None}),
+        ("interval gap", {**_INTERVAL, "max_gap_seconds": 60}),
+        ("temperature", {"quantity": "temperature", "unit": "degC"}),
+        ("temperature w", {"quantity": "temperature", "unit": "W"}),
+        ("temperature gap", {"quantity": "temperature", "unit": "degC", "max_gap_seconds": 1}),
+        ("presence", {"quantity": "presence", "unit": "1"}),
+        ("presence degc", {"quantity": "presence", "unit": "degC"}),
+        ("presence reference", {"quantity": "presence", "unit": "1", "timestamp_reference": "end"}),
+        ("strict text", {**_POWER, "max_gap_seconds": "60"}),
+        ("strict float", {**_POWER, "max_gap_seconds": 60.0}),
+        ("strict bool", {**_POWER, "max_gap_seconds": True}),
+        ("strict zero", {**_POWER, "max_gap_seconds": 0}),
+        ("unit lower", {**_METER, "unit": "kwh"}),
+        ("quantity", {"quantity": "energy", "unit": "kWh"}),
+        ("extra", {**_METER, "x": 1}),
+    ],
+    MeasurementCommonSettings: [
+        ("empty", {}),
+        ("hours", {"historic_hours": -1}),
+        ("hours none", {"historic_hours": None}),
+        (
+            "channels",
+            {"channels": {"pv_power": _POWER, "temp": {"quantity": "temperature", "unit": "degC"}}},
+        ),
+        ("channel wrong", {"channels": {"pv_power": {"quantity": "power", "unit": "W"}}}),
+        ("channel key empty", {"channels": {"": _METER}}),
+        ("channel key padded", {"channels": {" a": _METER}}),
+        ("channel key separator", {"channels": {"a\x1f": _METER}}),
+        ("channel key private", {"channels": {"_a": _METER}}),
+        ("channel key keys", {"channels": {"keys": _METER}}),
+        ("channel key model dump", {"channels": {"model_dump": _METER}}),
+        ("channel key mro", {"channels": {"mro": _METER}}),
+        ("channel key date time", {"channels": {"date_time": _METER}}),
+        ("channel key configured data", {"channels": {"configured_data": _METER}}),
+        ("channel key sample quality", {"channels": {"sample_quality": _METER}}),
+        ("channel key config", {"channels": {"config": _METER}}),
+        ("channel key ems", {"channels": {"ems": _METER}}),
+        ("channel keys second bad", {"channels": {"ok": _METER, "": _METER}}),
+        (
+            "legacy meter",
+            {"load_emr_keys": ["load0_emr"], "channels": {"load0_emr": _METER}},
+        ),
+        (
+            "legacy meter wh",
+            {"load_emr_keys": ["load0_emr"], "channels": {"load0_emr": {**_METER, "unit": "Wh"}}},
+        ),
+        (
+            "legacy meter power",
+            {"pv_production_emr_keys": ["pv"], "channels": {"pv": _POWER}},
+        ),
+        (
+            "keys",
+            {
+                "channels": {"b": _METER, "a": _METER},
+                "load_emr_keys": ["c", "a"],
+                "grid_import_emr_keys": [],
+                "pv_production_emr_keys": ["Z"],
+            },
+        ),
+        ("household unknown", {"household": {"topology": "direct", "inputs": [_SITE]}}),
+        (
+            "household channel",
+            {"household": {"topology": "direct", "inputs": [_SITE]}, "channels": {"site": _POWER}},
+        ),
+        (
+            "household meter key",
+            {
+                "household": {"topology": "direct", "inputs": [_SITE]},
+                "grid_export_emr_keys": ["site"],
+            },
+        ),
+        ("household bad", {"household": {"topology": "direct", "inputs": []}}),
+        ("household none", {"household": None}),
+        ("context", {"energy_context_seconds": 604800}),
+        ("context out", {"energy_context_seconds": 604801}),
+        ("context text", {"energy_context_seconds": "86400"}),
+        ("gap none", {"emr_max_gap_seconds": None}),
+        ("gap zero", {"emr_max_gap_seconds": 0}),
+        ("gap text", {"emr_max_gap_seconds": "10"}),
+        ("meter keys text", {"grid_export_emr_keys": "x"}),
+        ("extra", {"x": 1}),
+    ],
+    BatteryCapacityEstimationSettings: [
+        ("empty", {}),
+        ("charging", {"power_key": "bat_p", "positive_power": "charging"}),
+        ("key empty", {"power_key": "", "positive_power": "discharging"}),
+        ("power", {"power_key": "p", "positive_power": "charge"}),
+        (
+            "boundary",
+            {"power_key": "p", "positive_power": "charging", "measurement_boundary": "ac"},
+        ),
+        (
+            "bounds",
+            {
+                "power_key": "p",
+                "positive_power": "charging",
+                "min_soc_change_percentage": 100,
+                "max_duration_hours": 744,
+            },
+        ),
+        (
+            "bounds out",
+            {
+                "power_key": "p",
+                "positive_power": "charging",
+                "min_soc_change_percentage": 0,
+                "max_duration_hours": 745,
+            },
+        ),
+        (
+            "bounds text",
+            {"power_key": "p", "positive_power": "charging", "min_soc_change_percentage": "20.5"},
+        ),
+    ],
+}
+
+_HOSTS: list[str] = [
+    "127.0.0.1",
+    "0.0.0.0",  # noqa: S104 - a host text to validate, not an address to bind
+    "::1",
+    "::",
+    "fe80::1%eth0",
+    "fe80::1%",
+    "fe80::1%a%b",
+    "1.2.3",
+    "1.2.3.4.5",
+    "01.2.3.4",
+    "256.0.0.1",
+    "1.2.3.4/24",
+    "\u0661.2.3.4",
+    "1:2:3:4:5:6:7:8",
+    "1:2:3:4:5:6:7:8:9",
+    "1::2::3",
+    "::ffff:1.2.3.4",
+    "::ffff:1.2.3",
+    "1:2:3:4:5:6:1.2.3.4",
+    ":1::",
+    "1::",
+    "1:::2",
+    "12345::",
+    "g::1",
+    "1:2:3:4:5:6:7::",
+    "::1:2:3:4:5:6:7:8",
+    "a" * 46 + "::",
+    "localhost",
+    "LOCALHOST",
+    "example",
+    "eos.example",
+    "-bad",
+    "bad-",
+    "a..b",
+    "a.",
+    ".",
+    "",
+    "x" * 254,
+    "a" * 64,
+    "a" * 63,
+    ".".join(["a" * 63] * 4),
+    "under_score",
+    "\u00fcber",
+    "\u212a",
+    "\u0130",
+    "\u0131",
+    "\u017f",
+    "\u0661\u0662",
+    "a\n",
+    " localhost",
+]
+
+ADAPTER_INPUTS: dict[type[BaseModel], list[tuple[str, Any]]] = {
+    HomeAssistantAdapterCommonSettings: [
+        ("empty", {}),
+        ("config ids", {"config_entity_ids": {"devices/batteries/b1/x": "sensor.x"}}),
+        ("config ids list", {"config_entity_ids": ["sensor.x"]}),
+        ("config ids int", {"config_entity_ids": {"a": 1}}),
+        ("solution", {"solution_entity_ids": ["sensor.eos_battery1_idle_op_mode"]}),
+        ("solution prefix", {"solution_entity_ids": ["sensor.eos_", "sensor.x"]}),
+        ("solution empty", {"solution_entity_ids": [""]}),
+        ("solution upper", {"solution_entity_ids": ["SENSOR.EOS_X"]}),
+        ("instruction", {"device_instruction_entity_ids": ["sensor.eos_battery1"]}),
+        ("instruction prefix", {"device_instruction_entity_ids": ["switch.eos_b"]}),
+        ("both prefixes", {"device_instruction_entity_ids": ["x"], "solution_entity_ids": ["y"]}),
+        ("measurement ids", {"device_measurement_entity_ids": {"ev11-soc-factor": "sensor.x"}}),
+        ("measurement ids int", {"device_measurement_entity_ids": {"k": 5}}),
+        ("meter ids text", {"load_emr_entity_ids": "sensor.x"}),
+        (
+            "meter ids",
+            {"pv_production_emr_entity_ids": ["sensor.pv"], "grid_import_emr_entity_ids": []},
+        ),
+    ],
+    NodeREDAdapterCommonSettings: [
+        ("empty", {}),
+        *[(f"host {host!r}", {"host": host}) for host in _HOSTS],
+        ("host none", {"host": None}),
+        ("host int", {"host": 5}),
+        ("host bytes", {"host": b"localhost"}),
+        ("port", {"port": 1024}),
+        ("port top", {"port": 49151}),
+        ("port low", {"port": 1023}),
+        ("port high", {"port": 49152}),
+        ("port text", {"port": "1880"}),
+        ("port none", {"port": None}),
+        ("host and port", {"host": "-x", "port": 1}),
+    ],
+    AdapterCommonSettings: [
+        ("empty", {}),
+        ("provider", {"provider": ["HomeAssistant"]}),
+        ("providers", {"provider": ["HomeAssistant", "NodeRED"]}),
+        ("provider unknown", {"provider": ["HomeAssistant", "HA"]}),
+        ("provider lower", {"provider": ["nodered"]}),
+        ("provider empty", {"provider": []}),
+        ("provider text", {"provider": "HomeAssistant"}),
+        ("provider none", {"provider": None}),
+        ("nested", {"homeassistant": {"solution_entity_ids": ["x"]}, "nodered": {"port": 80}}),
+        ("nested host", {"nodered": {"host": "localhost"}}),
+        ("nested wrong", {"nodered": None}),
+    ],
+}
+
+MEASUREMENT_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
+    (MeasurementCommonSettings, {}, "channels", {"pv": _POWER}),
+    (MeasurementCommonSettings, {}, "channels", {"_pv": _POWER}),
+    (MeasurementCommonSettings, {"channels": {"m": _METER}}, "load_emr_keys", ["m"]),
+    (MeasurementCommonSettings, {"channels": {"m": _POWER}}, "load_emr_keys", ["m"]),
+    (MeasurementCommonSettings, {}, "household", {"topology": "direct", "inputs": [_SITE]}),
+    (MeasurementCommonSettings, {}, "keys", ["x"]),
+    (MeasurementCommonSettings, {}, "energy_context_seconds", 60.0),
+    (MeasurementChannelSettings, _METER, "unit", "Wh"),
+    (MeasurementChannelSettings, _METER, "unit", "W"),
+    (
+        BatteryCapacityEstimationSettings,
+        {"power_key": "p", "positive_power": "charging"},
+        "power_key",
+        "",
+    ),
+    (HouseholdInput, _SITE, "role", "grid"),
+]
+
+ADAPTER_ASSIGNMENTS: list[tuple[type[BaseModel], dict[str, Any], str, Any]] = [
+    (NodeREDAdapterCommonSettings, {}, "host", "localhost"),
+    (NodeREDAdapterCommonSettings, {}, "host", "bad host"),
+    (NodeREDAdapterCommonSettings, {}, "host", "example"),
+    (NodeREDAdapterCommonSettings, {}, "port", 80),
+    (AdapterCommonSettings, {}, "provider", ["NodeRED"]),
+    (AdapterCommonSettings, {}, "provider", ["x"]),
+    (AdapterCommonSettings, {}, "providers", []),
+    (HomeAssistantAdapterCommonSettings, {}, "solution_entity_ids", ["sensor.eos_a"]),
+    (HomeAssistantAdapterCommonSettings, {}, "solution_entity_ids", ["a"]),
+    (HomeAssistantAdapterCommonSettings, {}, "homeassistant_entity_ids", []),
+]
+
+MEASUREMENT_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (HouseholdSettings, {"topology": "direct", "inputs": [_SITE]}),
+    (MeasurementChannelSettings, _POWER),
+    (MeasurementCommonSettings, {}),
+    (
+        MeasurementCommonSettings,
+        {
+            "channels": {"b": _METER, "site": _POWER},
+            "load_emr_keys": ["b", "a"],
+            "household": {"topology": "direct", "inputs": [_SITE]},
+        },
+    ),
+    (BatteryCapacityEstimationSettings, {"power_key": "p", "positive_power": "charging"}),
+]
+
+ADAPTER_DUMP_DATA: list[tuple[type[BaseModel], dict[str, Any]]] = [
+    (HomeAssistantAdapterCommonSettings, {}),
+    (HomeAssistantAdapterCommonSettings, {"solution_entity_ids": ["sensor.eos_x"]}),
+    (NodeREDAdapterCommonSettings, {}),
+    (NodeREDAdapterCommonSettings, {"host": "localhost", "port": None}),
+    (AdapterCommonSettings, {}),
+    (AdapterCommonSettings, {"provider": ["NodeRED"]}),
+]
+
 DUMP_OPTIONS: list[dict[str, Any]] = [
     {},
     {"mode": "json"},
@@ -1128,6 +1571,62 @@ def _prediction_field_values(cls: type[BaseModel]) -> list[Any]:
     return [48, "48"]
 
 
+def _measurement_field_values(cls: type[BaseModel]) -> list[Any]:
+    """Return the values beyond ``FIELD_VALUES`` for the measurement settings."""
+    fields = cls.model_fields
+    if "channels" in fields:
+        return [{"pv": _POWER}, {"": _METER}, {"config": _METER}, ["pv"], 86400, 604801]
+    if "quantity" in fields:
+        return ["power", "kWh", "hold", 60, "start"]
+    if "inputs" in fields:
+        return ["direct", [_SITE]]
+    if "polarity" in fields:
+        return ["site", "ev"]
+    return ["charging", "battery_dc", 20, 744]
+
+
+def _adapter_field_values(cls: type[BaseModel]) -> list[Any]:
+    """Return the values beyond ``FIELD_VALUES`` for the adapter settings."""
+    fields = cls.model_fields
+    if "host" in fields:
+        return ["127.0.0.1", "localhost", "::1", 1880, 49152]
+    if "provider" in fields:
+        return [["HomeAssistant"], ["x"], {"port": 1024}]
+    return [["sensor.eos_a"], ["b"], {"a": "sensor.b"}]
+
+
+def _record_attribute_case() -> Case:
+    """``record_attribute`` of every name ``hasattr`` can find on ``DataRecord``.
+
+    The names of ``dir(DataRecord)`` and of its metaclass, the fields, and the channel
+    keys of the cases: the Rust stand-in of the seam answers from these calls, ``False``
+    for any other name (``hasattr`` of a pydantic model class finds no name outside
+    ``dir`` but private attributes, which start with ``_``).
+    """
+    case = Case(
+        "providersettings/record_attribute",
+        record_attribute,
+        "hasattr(DataRecord, key) or key in DataRecord.model_fields for every name of "
+        "dir(DataRecord), of its metaclass and of its fields, and the channel keys of the "
+        "cases: the answers of the Rust stand-in of that seam.",
+    )
+    extra = {"pv", "pv_power", "site", "x", "_a", "", "sample_quality", "ems_start_datetime"}
+    names = set(dir(DataRecord)) | set(dir(type(DataRecord))) | set(DataRecord.model_fields)
+    for key in sorted(names | extra):
+        case.call(repr(key), key)
+    return case
+
+
+def _adapter_provider_ids_case() -> Case:
+    case = Case(
+        "providersettings/adapter_provider_ids",
+        adapter_provider_ids,
+        "The ids of adapter_providers(), which the Rust stand-in of that seam returns.",
+    )
+    case.call("ids")
+    return case
+
+
 def _provider_ids_case() -> Case:
     case = Case(
         "providersettings/provider_ids",
@@ -1142,6 +1641,15 @@ def _provider_ids_case() -> Case:
 
 def record() -> list[Case]:
     """Record the cases of the provider settings."""
+    with _offline():
+        adapter_cases = _step_cases(
+            "adapter",
+            ADAPTER_MODELS,
+            ADAPTER_INPUTS,
+            ADAPTER_ASSIGNMENTS,
+            ADAPTER_DUMP_DATA,
+            _adapter_field_values,
+        )
     return [
         _provider_ids_case(),
         *_step_cases(
@@ -1176,4 +1684,15 @@ def record() -> list[Case]:
             PREDICTION_DUMP_DATA,
             _prediction_field_values,
         ),
+        *_step_cases(
+            "measurement",
+            MEASUREMENT_MODELS,
+            MEASUREMENT_INPUTS,
+            MEASUREMENT_ASSIGNMENTS,
+            MEASUREMENT_DUMP_DATA,
+            _measurement_field_values,
+        ),
+        _record_attribute_case(),
+        _adapter_provider_ids_case(),
+        *adapter_cases,
     ]

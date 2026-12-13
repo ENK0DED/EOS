@@ -16,7 +16,9 @@
 //! `parity/targets/providersettings.py`. `rust/PORTING.md` (section
 //! `eos-providersettings`) has the rules.
 
+pub mod adapter;
 pub mod base;
+pub mod measurement;
 pub mod prediction;
 pub mod seams;
 
@@ -25,6 +27,8 @@ use std::sync::Arc;
 use eos_pydantic::schema::ModelClass;
 use eos_pydantic::value::EnumClass;
 
+use crate::adapter::{homeassistant, nodered};
+use crate::measurement::{batterycapacity, household};
 use crate::prediction::{
     elecfee, elecfeefixed, elecfeeimport, elecprice, elecpriceakkudoktor, elecpriceenergycharts,
     elecpricefixed, elecpriceimport, elecpricesmard, elecpricetibber, feedintariff,
@@ -34,7 +38,7 @@ use crate::prediction::{
     pvforecasthomeassistant, pvforecastimport, pvforecastpvlib, pvforecastpvnode,
     pvforecastsolcast, pvforecastvrm, weather, weatherimport,
 };
-use crate::seams::PredictionProviderIds;
+use crate::seams::Seams;
 
 /// The fields whose types or validators hold dates, times, durations or time windows,
 /// which wait for
@@ -70,7 +74,8 @@ pub struct Classes {
 impl Classes {
     /// Builds every class, with the seams the validators and computed fields ask.
     #[must_use]
-    pub fn new(provider_ids: &Arc<dyn PredictionProviderIds>) -> Self {
+    pub fn new(seams: &Seams) -> Self {
+        let provider_ids = &seams.prediction_provider_ids;
         let zones = elecpriceenergycharts::energy_charts_bidding_zones();
 
         // Electricity price.
@@ -170,6 +175,27 @@ impl Classes {
         let presence_absence = presence::presence_absence();
         let presence = presence::presence_common_settings(&presence_zone, &presence_absence);
 
+        // Measurements.
+        let household_input = household::household_input();
+        let household = household::household_settings(&household_input);
+        let channel = measurement::measurement::measurement_channel_settings();
+        let measurement = measurement::measurement::measurement_common_settings(
+            &channel,
+            &household,
+            &seams.record_attributes,
+        );
+        let battery_capacity = batterycapacity::battery_capacity_estimation_settings();
+
+        // Adapters.
+        let adapter_homeassistant =
+            homeassistant::home_assistant_adapter_common_settings(&seams.homeassistant);
+        let adapter_nodered = nodered::node_red_adapter_common_settings(&seams.host_resolver);
+        let adapter = adapter::adapter::adapter_common_settings(
+            &seams.adapter_provider_ids,
+            &adapter_homeassistant,
+            &adapter_nodered,
+        );
+
         let models = vec![
             price_akkudoktor,
             price_energycharts,
@@ -210,6 +236,14 @@ impl Classes {
             presence_zone,
             presence_absence,
             presence,
+            household_input,
+            household,
+            channel,
+            measurement,
+            battery_capacity,
+            adapter_homeassistant,
+            adapter_nodered,
+            adapter,
         ];
         Self {
             energy_charts_bidding_zones: zones,

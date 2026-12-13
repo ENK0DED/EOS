@@ -6,16 +6,21 @@
 
 #![allow(dead_code)] // each test file uses some of them
 
+use std::collections::HashMap;
 use std::sync::{Arc, OnceLock};
 
 use eos_coremodel::pydantic::{self as core, DumpArgs};
 use eos_coremodel::pyjson::Indent;
 use eos_parity::{Call, Case, Error, Report, Value as Golden};
-use eos_providersettings::seams::{PredictionProviderIds, ProviderKind};
+use eos_providersettings::seams::{
+    AdapterProviderIds, HomeAssistantRuntime, HostResolver, PredictionProviderIds, ProviderKind,
+    RecordAttributes, Seams,
+};
 use eos_providersettings::{Classes, DATE_FIELDS_WAITING, DATE_MODELS_WAITING};
 use eos_pydantic::json::{self as pyjson, JsonValue};
 use eos_pydantic::model::{self, Error as ModelError};
 use eos_pydantic::schema::{ModelClass, Type};
+use eos_pydantic::serialize;
 use eos_pydantic::value::{Dict, PyErrorValue, Value};
 
 use crate::common::{self, Registry, attempt, decode, encode, error_outcome, instance_outcome};
@@ -84,12 +89,103 @@ pub fn kind_of(name: &str) -> ProviderKind {
     .unwrap_or_else(|| panic!("no provider kind {name}"))
 }
 
-/// The classes of the crate, built once with [`RecordedIds`].
+/// `hasattr(DataRecord, key) or key in DataRecord.model_fields` as the case
+/// `providersettings/record_attribute` recorded it for every name `hasattr` can find,
+/// `False` for any other: a stand-in of the seam, checked against that case.
+pub struct RecordedAttributes {
+    answers: HashMap<String, Result<bool, PyErrorValue>>,
+}
+
+impl RecordedAttributes {
+    /// The answers of the recording (read without registering its calls).
+    fn load() -> Self {
+        let case = Case::inspect("providersettings/record_attribute").expect("the golden case");
+        let mut answers = HashMap::new();
+        for call in &case.calls {
+            let key = str_arg(call, "key").expect("a key").to_owned();
+            let answer = match (call.result(), call.raised()) {
+                (Some(result), _) => Ok(result.as_bool().expect("a bool")),
+                (None, Some(raised)) => Err(PyErrorValue {
+                    class: raised.kind.clone(),
+                    message: raised.message.clone(),
+                }),
+                (None, None) => panic!("a call without outcome"),
+            };
+            answers.insert(key, answer);
+        }
+        Self { answers }
+    }
+}
+
+impl RecordAttributes for RecordedAttributes {
+    fn record_attribute(&self, key: &str) -> Result<bool, PyErrorValue> {
+        self.answers.get(key).cloned().unwrap_or(Ok(false))
+    }
+}
+
+/// The stand-in resolver of the recording (`parity/targets/providersettings.py:_Resolver`):
+/// `localhost` in any case is `127.0.0.1`, every other name raises
+/// `socket.gaierror(-2, "Name or service not known")`. No name leaves the machine.
+pub struct StandInResolver;
+
+impl HostResolver for StandInResolver {
+    fn gethostbyname(&self, name: &str) -> Result<Option<String>, PyErrorValue> {
+        if name.eq_ignore_ascii_case("localhost") {
+            return Ok(Some("127.0.0.1".to_owned()));
+        }
+        Err(PyErrorValue {
+            class: "gaierror".to_owned(),
+            message: "[Errno -2] Name or service not known".to_owned(),
+        })
+    }
+}
+
+/// The ids of `adapter_providers()` in the reference, checked against the case
+/// `providersettings/adapter_provider_ids`.
+pub struct RecordedAdapterIds;
+
+impl AdapterProviderIds for RecordedAdapterIds {
+    fn adapter_provider_ids(&self) -> Vec<String> {
+        vec!["HomeAssistant".to_owned(), "NodeRED".to_owned()]
+    }
+}
+
+/// The Home Assistant runtime of the recording: no adapter state, no supervisor token,
+/// so each computed field is `[]`.
+pub struct NoHomeAssistant;
+
+impl HomeAssistantRuntime for NoHomeAssistant {
+    fn homeassistant_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        Ok(Vec::new())
+    }
+
+    fn eos_solution_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        Ok(Vec::new())
+    }
+
+    fn eos_device_instruction_entity_ids(&self) -> Result<Vec<String>, PyErrorValue> {
+        Ok(Vec::new())
+    }
+}
+
+/// The record stand-in, loaded once.
+fn recorded_attributes() -> &'static Arc<RecordedAttributes> {
+    static ATTRIBUTES: OnceLock<Arc<RecordedAttributes>> = OnceLock::new();
+    ATTRIBUTES.get_or_init(|| Arc::new(RecordedAttributes::load()))
+}
+
+/// The classes of the crate, built once with the stand-ins of the seams.
 pub fn classes() -> &'static Classes {
     static CLASSES: OnceLock<Classes> = OnceLock::new();
     CLASSES.get_or_init(|| {
-        let ids: Arc<dyn PredictionProviderIds> = Arc::new(RecordedIds);
-        Classes::new(&ids)
+        let record_attributes: Arc<RecordedAttributes> = Arc::clone(recorded_attributes());
+        Classes::new(&Seams {
+            prediction_provider_ids: Arc::new(RecordedIds),
+            record_attributes,
+            host_resolver: Arc::new(StandInResolver),
+            adapter_provider_ids: Arc::new(RecordedAdapterIds),
+            homeassistant: Arc::new(NoHomeAssistant),
+        })
     })
 }
 
@@ -261,8 +357,10 @@ impl eos_numeric::PyException for Raised {
 }
 
 /// The classes the validators of the crate let through.
-const CLASSES: [&str; 8] = [
+const CLASSES: [&str; 10] = [
     "ValueError",
+    "RuntimeError",
+    "gaierror",
     "TypeError",
     "AttributeError",
     "OSError",
@@ -470,6 +568,10 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
                 other => panic!("unknown option {other}"),
             }
         }
+        if PLAIN_MODELS.contains(&class.name.as_str()) {
+            plain_dump(call, &instance, &args, &mut report)?;
+            continue;
+        }
         let python = core::model_dump(&instance, &args).map(|value| encode(&value));
         let json = core::model_dump_json(&instance, &args, indent).map(Golden::Str);
         report.add(call.compare_result(Golden::map([
@@ -478,6 +580,48 @@ pub fn replay_dump(name: &str) -> Result<(), Error> {
         ])));
     }
     report.finish();
+    Ok(())
+}
+
+/// The models that are plain pydantic `BaseModel`s, without the dumps of
+/// `PydanticBaseModel` (`measurement/household.py`).
+const PLAIN_MODELS: [&str; 2] = ["HouseholdInput", "HouseholdSettings"];
+
+/// The reason of a dump entry skipped for a keyword the plain `BaseModel` method does not
+/// take.
+const PLAIN_KEYWORD: &str = "a keyword the plain BaseModel dump does not take: the TypeError \
+     of the Python call, no behaviour of the model";
+
+/// The dumps of a plain `BaseModel` (`eos_pydantic::serialize`): `model_dump` takes no
+/// `include_computed_fields`, `model_dump_json` neither that nor `mode`.
+fn plain_dump(
+    call: &Call,
+    instance: &Value,
+    args: &DumpArgs,
+    report: &mut Report,
+) -> Result<(), Error> {
+    let options = call.arg("options")?.as_map()?;
+    let computed = options.contains_key("include_computed_fields");
+    let mut dump = args.options.clone();
+    dump.exclude_computed_fields = args.exclude_computed_fields.unwrap_or(false);
+    if computed {
+        call.skip_result_entry("python", PLAIN_KEYWORD);
+    } else {
+        let python = if args.json_mode {
+            serialize::model_dump_json_mode(instance, &dump)
+        } else {
+            serialize::model_dump(instance, &dump)
+        };
+        report
+            .add(call.compare_result_entry("python", attempt(python.map(|value| encode(&value)))));
+    }
+    if computed || options.contains_key("mode") {
+        call.skip_result_entry("json", PLAIN_KEYWORD);
+    } else {
+        let width = options.get("indent").map(Golden::as_usize).transpose()?;
+        let json = serialize::model_dump_json(instance, &dump, width);
+        report.add(call.compare_result_entry("json", attempt(json.map(Golden::Str))));
+    }
     Ok(())
 }
 
@@ -536,6 +680,29 @@ pub fn replay_provider_ids(name: &str) -> Result<(), Error> {
     let mut report = Report::new();
     for call in &Case::load(name)?.calls {
         let ids = RecordedIds.prediction_provider_ids(kind_of(str_arg(call, "kind")?));
+        report.add(call.compare_result(Golden::List(ids.into_iter().map(Golden::Str).collect())));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `record_attribute(key)` against [`RecordedAttributes`].
+pub fn replay_record_attribute(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    let attributes = recorded_attributes();
+    for call in &Case::load(name)?.calls {
+        let answer = attributes.record_attribute(str_arg(call, "key")?);
+        report.add(call.compare_outcome(answer.map(Golden::Bool).map_err(|error| raised(&error))));
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays `adapter_provider_ids()` against [`RecordedAdapterIds`].
+pub fn replay_adapter_provider_ids(name: &str) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let ids = RecordedAdapterIds.adapter_provider_ids();
         report.add(call.compare_result(Golden::List(ids.into_iter().map(Golden::Str).collect())));
     }
     report.finish();

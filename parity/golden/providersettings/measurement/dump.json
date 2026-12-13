@@ -1,0 +1,1995 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/measurement/dump",
+ "function": "parity.targets.providersettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel with the options callers pass: mode, by_alias, exclude_unset, exclude_defaults, exclude_none, include_computed_fields, indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HouseholdSettings #0 {}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'mode': 'json'}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'mode'"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'by_alias': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'exclude_unset': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\"}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'exclude_defaults': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\"}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'exclude_none': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\"topology\":\"direct\",\"inputs\":[{\"key\":\"site\",\"branch\":\"main\",\"role\":\"site\",\"polarity\":1}]}"
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'include_computed_fields': False}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "BaseModel.model_dump() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "raised": ["TypeError", "BaseModel.model_dump() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'include_computed_fields'. Did you mean 'exclude_computed_fields'?"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "json": {
+     "raised": ["TypeError", "BaseModel.model_dump_json() got an unexpected keyword argument 'mode'"]
+    }
+   }
+  },
+  {
+   "label": "HouseholdSettings #0 {'indent': 2}",
+   "args": {
+    "model": "HouseholdSettings",
+    "data": {
+     "topology": "direct",
+     "inputs": [
+      "list",
+      {
+       "key": "site",
+       "branch": "main",
+       "role": "site"
+      }
+     ]
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site",
+        "polarity": 1
+       }
+      ]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"topology\": \"direct\",\n  \"inputs\": [\n    {\n      \"key\": \"site\",\n      \"branch\": \"main\",\n      \"role\": \"site\",\n      \"polarity\": 1\n    }\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60
+     }
+    },
+    "json": {
+     "ok": "{\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementChannelSettings #1 {'indent': 2}",
+   "args": {
+    "model": "MeasurementChannelSettings",
+    "data": {
+     "quantity": "power",
+     "unit": "W",
+     "integration_method": "hold",
+     "max_gap_seconds": 60
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "quantity": "power",
+      "unit": "W",
+      "integration_method": "hold",
+      "max_gap_seconds": 60,
+      "interval_seconds": null,
+      "timestamp_reference": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"quantity\": \"power\",\n  \"unit\": \"W\",\n  \"integration_method\": \"hold\",\n  \"max_gap_seconds\": 60,\n  \"interval_seconds\": null,\n  \"timestamp_reference\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'mode': 'json'}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'by_alias': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'exclude_unset': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'exclude_defaults': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'exclude_none': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "energy_context_seconds": 86400,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"energy_context_seconds\": 86400, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {}, \"household\": null, \"energy_context_seconds\": 86400, \"load_emr_keys\": null, \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"keys\": []}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #2 {'indent': 2}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {},
+      "household": null,
+      "energy_context_seconds": 86400,
+      "load_emr_keys": null,
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"historic_hours\": 17520,\n  \"channels\": {},\n  \"household\": null,\n  \"energy_context_seconds\": 86400,\n  \"load_emr_keys\": null,\n  \"grid_export_emr_keys\": null,\n  \"grid_import_emr_keys\": null,\n  \"pv_production_emr_keys\": null,\n  \"emr_max_gap_seconds\": 10800,\n  \"keys\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\", \"integration_method\": null, \"max_gap_seconds\": null, \"interval_seconds\": null, \"timestamp_reference\": null}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'mode': 'json'}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\", \"integration_method\": null, \"max_gap_seconds\": null, \"interval_seconds\": null, \"timestamp_reference\": null}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'by_alias': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\", \"integration_method\": null, \"max_gap_seconds\": null, \"interval_seconds\": null, \"timestamp_reference\": null}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'exclude_unset': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh"
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site"
+        }
+       ]
+      },
+      "load_emr_keys": ["list", "b", "a"],
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\"}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\"}]}, \"load_emr_keys\": [\"b\", \"a\"], \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'exclude_defaults': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh"
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site"
+        }
+       ]
+      },
+      "load_emr_keys": ["list", "b", "a"],
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\"}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\"}]}, \"load_emr_keys\": [\"b\", \"a\"], \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'exclude_none': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh"
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\"}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"emr_max_gap_seconds\": 10800, \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\", \"integration_method\": null, \"max_gap_seconds\": null, \"interval_seconds\": null, \"timestamp_reference\": null}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"historic_hours\": 17520, \"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\", \"integration_method\": null, \"max_gap_seconds\": null, \"interval_seconds\": null, \"timestamp_reference\": null}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60, \"interval_seconds\": null, \"timestamp_reference\": null}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\", \"polarity\": 1}]}, \"energy_context_seconds\": 86400, \"load_emr_keys\": [\"b\", \"a\"], \"grid_export_emr_keys\": null, \"grid_import_emr_keys\": null, \"pv_production_emr_keys\": null, \"emr_max_gap_seconds\": 10800, \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh"
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site"
+        }
+       ]
+      },
+      "load_emr_keys": ["list", "b", "a"],
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\"channels\": {\"b\": {\"quantity\": \"cumulative_energy\", \"unit\": \"kWh\"}, \"site\": {\"quantity\": \"power\", \"unit\": \"W\", \"integration_method\": \"hold\", \"max_gap_seconds\": 60}}, \"household\": {\"topology\": \"direct\", \"inputs\": [{\"key\": \"site\", \"branch\": \"main\", \"role\": \"site\"}]}, \"load_emr_keys\": [\"b\", \"a\"], \"keys\": [\"a\", \"b\", \"site\"]}"
+    }
+   }
+  },
+  {
+   "label": "MeasurementCommonSettings #3 {'indent': 2}",
+   "args": {
+    "model": "MeasurementCommonSettings",
+    "data": {
+     "channels": {
+      "b": {
+       "quantity": "cumulative_energy",
+       "unit": "kWh"
+      },
+      "site": {
+       "quantity": "power",
+       "unit": "W",
+       "integration_method": "hold",
+       "max_gap_seconds": 60
+      }
+     },
+     "load_emr_keys": ["list", "b", "a"],
+     "household": {
+      "topology": "direct",
+      "inputs": [
+       "list",
+       {
+        "key": "site",
+        "branch": "main",
+        "role": "site"
+       }
+      ]
+     }
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "historic_hours": 17520,
+      "channels": {
+       "b": {
+        "quantity": "cumulative_energy",
+        "unit": "kWh",
+        "integration_method": null,
+        "max_gap_seconds": null,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       },
+       "site": {
+        "quantity": "power",
+        "unit": "W",
+        "integration_method": "hold",
+        "max_gap_seconds": 60,
+        "interval_seconds": null,
+        "timestamp_reference": null
+       }
+      },
+      "household": {
+       "topology": "direct",
+       "inputs": [
+        "list",
+        {
+         "key": "site",
+         "branch": "main",
+         "role": "site",
+         "polarity": 1
+        }
+       ]
+      },
+      "energy_context_seconds": 86400,
+      "load_emr_keys": ["list", "b", "a"],
+      "grid_export_emr_keys": null,
+      "grid_import_emr_keys": null,
+      "pv_production_emr_keys": null,
+      "emr_max_gap_seconds": 10800,
+      "keys": ["list", "a", "b", "site"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"historic_hours\": 17520,\n  \"channels\": {\n    \"b\": {\n      \"quantity\": \"cumulative_energy\",\n      \"unit\": \"kWh\",\n      \"integration_method\": null,\n      \"max_gap_seconds\": null,\n      \"interval_seconds\": null,\n      \"timestamp_reference\": null\n    },\n    \"site\": {\n      \"quantity\": \"power\",\n      \"unit\": \"W\",\n      \"integration_method\": \"hold\",\n      \"max_gap_seconds\": 60,\n      \"interval_seconds\": null,\n      \"timestamp_reference\": null\n    }\n  },\n  \"household\": {\n    \"topology\": \"direct\",\n    \"inputs\": [\n      {\n        \"key\": \"site\",\n        \"branch\": \"main\",\n        \"role\": \"site\",\n        \"polarity\": 1\n      }\n    ]\n  },\n  \"energy_context_seconds\": 86400,\n  \"load_emr_keys\": [\n    \"b\",\n    \"a\"\n  ],\n  \"grid_export_emr_keys\": null,\n  \"grid_import_emr_keys\": null,\n  \"pv_production_emr_keys\": null,\n  \"emr_max_gap_seconds\": 10800,\n  \"keys\": [\n    \"a\",\n    \"b\",\n    \"site\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20, \"max_duration_hours\": 168}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": {"$f64": "4034000000000000", "repr": "20.0"},
+      "max_duration_hours": {"$f64": "4065000000000000", "repr": "168.0"}
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20.0, \"max_duration_hours\": 168.0}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20, \"max_duration_hours\": 168}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging"
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\"}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging"
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\"}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20, \"max_duration_hours\": 168}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20, \"max_duration_hours\": 168}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\", \"measurement_boundary\": \"battery_dc\", \"min_soc_change_percentage\": 20, \"max_duration_hours\": 168}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging"
+     }
+    },
+    "json": {
+     "ok": "{\"power_key\": \"p\", \"positive_power\": \"charging\"}"
+    }
+   }
+  },
+  {
+   "label": "BatteryCapacityEstimationSettings #4 {'indent': 2}",
+   "args": {
+    "model": "BatteryCapacityEstimationSettings",
+    "data": {
+     "power_key": "p",
+     "positive_power": "charging"
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "power_key": "p",
+      "positive_power": "charging",
+      "measurement_boundary": "battery_dc",
+      "min_soc_change_percentage": 20,
+      "max_duration_hours": 168
+     }
+    },
+    "json": {
+     "ok": "{\n  \"power_key\": \"p\",\n  \"positive_power\": \"charging\",\n  \"measurement_boundary\": \"battery_dc\",\n  \"min_soc_change_percentage\": 20,\n  \"max_duration_hours\": 168\n}"
+    }
+   }
+  }
+ ]
+}

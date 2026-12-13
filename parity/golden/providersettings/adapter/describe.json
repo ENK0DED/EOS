@@ -1,0 +1,954 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/adapter/describe",
+ "function": "parity.targets.providersettings:describe",
+ "description": "model_fields and model_computed_fields of each model: defaults, factories, constraints, descriptions, examples and json_schema_extra, validators by name.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HomeAssistantAdapterCommonSettings",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "config_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Mapping of EOS config keys to Home Assistant entity IDs.\nThe config key has to be given by a \u2018/\u2019-separated path\ne.g. devices/batteries/battery1/profile_adjustment/nominal_capacity_wh\nDevices are addressed by their device_id. The setting must exist.",
+       "examples": [
+        "list",
+        {
+         "devices/batteries/battery1/profile_adjustment/nominal_capacity_wh": "sensor.battery1_capacity"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[dict[str, str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "load_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of load energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.load_energy_total_kwh"],
+        ["list", "sensor.load_emr1_kwh", "sensor.load_emr2_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "grid_export_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of export to grid energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.grid_export_energy_total_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "grid_import_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of import from grid energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.grid_import_energy_total_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "pv_production_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of PV production energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.pv_energy_total_kwh"],
+        ["list", "sensor.pv_emr1_kwh", "sensor.pv_emr2_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "device_measurement_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Mapping of EOS device measurement keys to Home Assistant entity IDs. Registered keys such as 'battery1-soc-factor' are accepted; legacy underscore spellings are resolved when they uniquely match a registered key.",
+       "examples": [
+        "list",
+        {
+         "ev11-soc-factor": "sensor.ev11_soc_factor",
+         "battery1-soc-factor": "sensor.battery1_soc_factor"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[dict[str, str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "device_instruction_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity IDs for device (resource) instructions to be updated by EOS.\nThe device ids (resource ids) have to be prepended by 'sensor.eos_' to build the entity_id.\nE.g. The instruction for device id 'battery1' becomes the entity_id 'sensor.eos_battery1'.",
+       "examples": [
+        "list",
+        ["list", "sensor.eos_battery1"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "solution_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity IDs for optimization solution keys to be updated by EOS.\nThe solution keys have to be prepended by 'sensor.eos_' to build the entity_id.\nE.g. solution key 'battery1_idle_op_mode' becomes the entity_id 'sensor.eos_battery1_idle_op_mode'.",
+       "examples": [
+        "list",
+        ["list", "sensor.eos_battery1_idle_mode_mode"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "homeassistant_entity_ids",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Entity IDs available at Home Assistant.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "eos_solution_entity_ids",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Entity IDs for optimization solution available at EOS.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     },
+     {
+      "name": "eos_device_instruction_entity_ids",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Entity IDs for energy management instructions available at EOS.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_solution_entity_ids",
+      "fields": ["solution_entity_ids"],
+      "mode": "after"
+     },
+     {
+      "name": "validate_device_instruction_entity_ids",
+      "fields": ["device_instruction_entity_ids"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "config_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Mapping of EOS config keys to Home Assistant entity IDs.\nThe config key has to be given by a \u2018/\u2019-separated path\ne.g. devices/batteries/battery1/profile_adjustment/nominal_capacity_wh\nDevices are addressed by their device_id. The setting must exist.",
+       "examples": [
+        "list",
+        {
+         "devices/batteries/battery1/profile_adjustment/nominal_capacity_wh": "sensor.battery1_capacity"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[dict[str, str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "load_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of load energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.load_energy_total_kwh"],
+        ["list", "sensor.load_emr1_kwh", "sensor.load_emr2_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "grid_export_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of export to grid energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.grid_export_energy_total_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "grid_import_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of import from grid energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.grid_import_energy_total_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "pv_production_emr_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity ID(s) of PV production energy meter readings [kWh]",
+       "examples": [
+        "list",
+        ["list", "sensor.pv_energy_total_kwh"],
+        ["list", "sensor.pv_emr1_kwh", "sensor.pv_emr2_kwh"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "device_measurement_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Mapping of EOS device measurement keys to Home Assistant entity IDs. Registered keys such as 'battery1-soc-factor' are accepted; legacy underscore spellings are resolved when they uniquely match a registered key.",
+       "examples": [
+        "list",
+        {
+         "ev11-soc-factor": "sensor.ev11_soc_factor",
+         "battery1-soc-factor": "sensor.battery1_soc_factor"
+        }
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[dict[str, str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "device_instruction_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity IDs for device (resource) instructions to be updated by EOS.\nThe device ids (resource ids) have to be prepended by 'sensor.eos_' to build the entity_id.\nE.g. The instruction for device id 'battery1' becomes the entity_id 'sensor.eos_battery1'.",
+       "examples": [
+        "list",
+        ["list", "sensor.eos_battery1"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "solution_entity_ids",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Entity IDs for optimization solution keys to be updated by EOS.\nThe solution keys have to be prepended by 'sensor.eos_' to build the entity_id.\nE.g. solution key 'battery1_idle_op_mode' becomes the entity_id 'sensor.eos_battery1_idle_op_mode'.",
+       "examples": [
+        "list",
+        ["list", "sensor.eos_battery1_idle_mode_mode"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for the home assistant adapter."
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "host",
+      "required": false,
+      "default": "127.0.0.1",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Node-RED server IP address. Defaults to 127.0.0.1.",
+       "examples": ["list", "127.0.0.1", "localhost"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "port",
+      "required": false,
+      "default": 1880,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Node-RED server IP port number. Defaults to 1880.",
+       "examples": ["list", 1880]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_server_host",
+      "fields": ["host"],
+      "mode": "before"
+     },
+     {
+      "name": "validate_server_port",
+      "fields": ["port"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "host",
+      "required": false,
+      "default": "127.0.0.1",
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Node-RED server IP address. Defaults to 127.0.0.1.",
+       "examples": ["list", "127.0.0.1", "localhost"]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[str]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "port",
+      "required": false,
+      "default": 1880,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Node-RED server IP port number. Defaults to 1880.",
+       "examples": ["list", 1880]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[int]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Common settings for the NodeRED adapter.\n\nThe Node-RED adapter sends to HTTP IN nodes.\n\nThis is the example flow:\n\n`[HTTP In <URL>] -> [Function (parse payload)] -> [Debug] -> [HTTP Response]`\n\nThere are two URLs that are used:\n\n- GET /eos/data_aquisition\n  The GET is issued before the optimization.\n- POST /eos/control_dispatch\n  The POST is issued after the optimization."
+   }
+  },
+  {
+   "label": "AdapterCommonSettings",
+   "args": {
+    "model": "AdapterCommonSettings"
+   },
+   "result": {
+    "fields": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of adapter provider id(s) of provider(s) to be used.",
+       "examples": [
+        "list",
+        ["list", "HomeAssistant"],
+        ["list", "HomeAssistant", "NodeRED"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "homeassistant",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "HomeAssistantAdapterCommonSettings",
+       {
+        "config_entity_ids": null,
+        "load_emr_entity_ids": null,
+        "grid_export_emr_entity_ids": null,
+        "grid_import_emr_entity_ids": null,
+        "pv_production_emr_entity_ids": null,
+        "device_measurement_entity_ids": null,
+        "device_instruction_entity_ids": null,
+        "solution_entity_ids": null
+       },
+       [],
+       null
+      ],
+      "factory_name": "HomeAssistantAdapterCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Home Assistant adapter settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "HomeAssistantAdapterCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "nodered",
+      "required": false,
+      "default": null,
+      "factory": [
+       "model",
+       "NodeREDAdapterCommonSettings",
+       {
+        "host": "127.0.0.1",
+        "port": 1880
+       },
+       [],
+       null
+      ],
+      "factory_name": "NodeREDAdapterCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "NodeRED adapter settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "NodeREDAdapterCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "computed": [
+     {
+      "name": "providers",
+      "return_type": "list[str]",
+      "alias": null,
+      "alias_priority": null,
+      "title": null,
+      "description": "Available adapter provider ids.",
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": null,
+      "repr": true
+     }
+    ],
+    "config": {
+     "validate_assignment": true,
+     "use_enum_values": true,
+     "arbitrary_types_allowed": true
+    },
+    "field_validators": [
+     {
+      "name": "validate_provider",
+      "fields": ["provider"],
+      "mode": "after"
+     }
+    ],
+    "model_validators": [],
+    "field_serializers": [],
+    "fields_without_factory_values": [
+     {
+      "name": "provider",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": null,
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "List of adapter provider id(s) of provider(s) to be used.",
+       "examples": [
+        "list",
+        ["list", "HomeAssistant"],
+        ["list", "HomeAssistant", "NodeRED"]
+       ]
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "Optional[list[str]]",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "homeassistant",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "HomeAssistantAdapterCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "Home Assistant adapter settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "HomeAssistantAdapterCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     },
+     {
+      "name": "nodered",
+      "required": false,
+      "default": null,
+      "factory": null,
+      "factory_name": "NodeREDAdapterCommonSettings",
+      "alias": null,
+      "validation_alias": [],
+      "validation_alias_repr": "None",
+      "serialization_alias": null,
+      "title": null,
+      "description": null,
+      "examples": null,
+      "deprecated": null,
+      "json_schema_extra": {
+       "description": "NodeRED adapter settings."
+      },
+      "exclude": false,
+      "frozen": false,
+      "repr": true,
+      "annotation": "NodeREDAdapterCommonSettings",
+      "metadata": [],
+      "discriminator": null,
+      "validate_default": null
+     }
+    ],
+    "doc": "Adapter Configuration."
+   }
+  }
+ ]
+}

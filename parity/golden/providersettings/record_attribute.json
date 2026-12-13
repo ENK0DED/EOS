@@ -1,0 +1,1341 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/record_attribute",
+ "function": "parity.targets.providersettings:record_attribute",
+ "description": "hasattr(DataRecord, key) or key in DataRecord.model_fields for every name of dir(DataRecord), of its metaclass and of its fields, and the channel keys of the cases: the answers of the Rust stand-in of that seam.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "''",
+   "args": {
+    "key": ""
+   },
+   "result": false
+  },
+  {
+   "label": "'_MutableMapping__marker'",
+   "args": {
+    "key": "_MutableMapping__marker"
+   },
+   "result": true
+  },
+  {
+   "label": "'__abstractmethods__'",
+   "args": {
+    "key": "__abstractmethods__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__annotations__'",
+   "args": {
+    "key": "__annotations__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__base__'",
+   "args": {
+    "key": "__base__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__bases__'",
+   "args": {
+    "key": "__bases__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__basicsize__'",
+   "args": {
+    "key": "__basicsize__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__call__'",
+   "args": {
+    "key": "__call__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__class__'",
+   "args": {
+    "key": "__class__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__class_getitem__'",
+   "args": {
+    "key": "__class_getitem__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__class_vars__'",
+   "args": {
+    "key": "__class_vars__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__contains__'",
+   "args": {
+    "key": "__contains__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__copy__'",
+   "args": {
+    "key": "__copy__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__dataclass_transform__'",
+   "args": {
+    "key": "__dataclass_transform__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__deepcopy__'",
+   "args": {
+    "key": "__deepcopy__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__delattr__'",
+   "args": {
+    "key": "__delattr__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__delitem__'",
+   "args": {
+    "key": "__delitem__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__dict__'",
+   "args": {
+    "key": "__dict__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__dictoffset__'",
+   "args": {
+    "key": "__dictoffset__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__dir__'",
+   "args": {
+    "key": "__dir__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__doc__'",
+   "args": {
+    "key": "__doc__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__eq__'",
+   "args": {
+    "key": "__eq__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__fields__'",
+   "args": {
+    "key": "__fields__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__fields_set__'",
+   "args": {
+    "key": "__fields_set__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__firstlineno__'",
+   "args": {
+    "key": "__firstlineno__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__flags__'",
+   "args": {
+    "key": "__flags__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__format__'",
+   "args": {
+    "key": "__format__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__ge__'",
+   "args": {
+    "key": "__ge__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__get_pydantic_core_schema__'",
+   "args": {
+    "key": "__get_pydantic_core_schema__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__get_pydantic_json_schema__'",
+   "args": {
+    "key": "__get_pydantic_json_schema__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__getattr__'",
+   "args": {
+    "key": "__getattr__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__getattribute__'",
+   "args": {
+    "key": "__getattribute__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__getitem__'",
+   "args": {
+    "key": "__getitem__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__getstate__'",
+   "args": {
+    "key": "__getstate__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__gt__'",
+   "args": {
+    "key": "__gt__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__hash__'",
+   "args": {
+    "key": "__hash__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__init__'",
+   "args": {
+    "key": "__init__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__init_subclass__'",
+   "args": {
+    "key": "__init_subclass__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__instancecheck__'",
+   "args": {
+    "key": "__instancecheck__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__itemsize__'",
+   "args": {
+    "key": "__itemsize__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__iter__'",
+   "args": {
+    "key": "__iter__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__le__'",
+   "args": {
+    "key": "__le__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__len__'",
+   "args": {
+    "key": "__len__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__lt__'",
+   "args": {
+    "key": "__lt__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__module__'",
+   "args": {
+    "key": "__module__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__mro__'",
+   "args": {
+    "key": "__mro__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__name__'",
+   "args": {
+    "key": "__name__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__ne__'",
+   "args": {
+    "key": "__ne__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__new__'",
+   "args": {
+    "key": "__new__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__or__'",
+   "args": {
+    "key": "__or__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__prepare__'",
+   "args": {
+    "key": "__prepare__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pretty__'",
+   "args": {
+    "key": "__pretty__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__private_attributes__'",
+   "args": {
+    "key": "__private_attributes__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_complete__'",
+   "args": {
+    "key": "__pydantic_complete__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_computed_fields__'",
+   "args": {
+    "key": "__pydantic_computed_fields__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_core_schema__'",
+   "args": {
+    "key": "__pydantic_core_schema__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_custom_init__'",
+   "args": {
+    "key": "__pydantic_custom_init__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_decorators__'",
+   "args": {
+    "key": "__pydantic_decorators__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_extra__'",
+   "args": {
+    "key": "__pydantic_extra__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_extra_info__'",
+   "args": {
+    "key": "__pydantic_extra_info__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_fields__'",
+   "args": {
+    "key": "__pydantic_fields__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_fields_complete__'",
+   "args": {
+    "key": "__pydantic_fields_complete__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_fields_set__'",
+   "args": {
+    "key": "__pydantic_fields_set__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_generic_metadata__'",
+   "args": {
+    "key": "__pydantic_generic_metadata__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_init_subclass__'",
+   "args": {
+    "key": "__pydantic_init_subclass__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_on_complete__'",
+   "args": {
+    "key": "__pydantic_on_complete__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_parent_namespace__'",
+   "args": {
+    "key": "__pydantic_parent_namespace__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_post_init__'",
+   "args": {
+    "key": "__pydantic_post_init__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_private__'",
+   "args": {
+    "key": "__pydantic_private__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_root_model__'",
+   "args": {
+    "key": "__pydantic_root_model__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_serializer__'",
+   "args": {
+    "key": "__pydantic_serializer__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_setattr_handlers__'",
+   "args": {
+    "key": "__pydantic_setattr_handlers__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__pydantic_validator__'",
+   "args": {
+    "key": "__pydantic_validator__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__qualname__'",
+   "args": {
+    "key": "__qualname__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__reduce__'",
+   "args": {
+    "key": "__reduce__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__reduce_ex__'",
+   "args": {
+    "key": "__reduce_ex__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__replace__'",
+   "args": {
+    "key": "__replace__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__repr__'",
+   "args": {
+    "key": "__repr__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__repr_args__'",
+   "args": {
+    "key": "__repr_args__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__repr_name__'",
+   "args": {
+    "key": "__repr_name__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__repr_recursion__'",
+   "args": {
+    "key": "__repr_recursion__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__repr_str__'",
+   "args": {
+    "key": "__repr_str__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__reversed__'",
+   "args": {
+    "key": "__reversed__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__rich_repr__'",
+   "args": {
+    "key": "__rich_repr__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__ror__'",
+   "args": {
+    "key": "__ror__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__setattr__'",
+   "args": {
+    "key": "__setattr__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__setitem__'",
+   "args": {
+    "key": "__setitem__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__setstate__'",
+   "args": {
+    "key": "__setstate__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__signature__'",
+   "args": {
+    "key": "__signature__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__sizeof__'",
+   "args": {
+    "key": "__sizeof__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__slots__'",
+   "args": {
+    "key": "__slots__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__static_attributes__'",
+   "args": {
+    "key": "__static_attributes__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__str__'",
+   "args": {
+    "key": "__str__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__subclasscheck__'",
+   "args": {
+    "key": "__subclasscheck__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__subclasses__'",
+   "args": {
+    "key": "__subclasses__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__subclasshook__'",
+   "args": {
+    "key": "__subclasshook__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__text_signature__'",
+   "args": {
+    "key": "__text_signature__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__type_params__'",
+   "args": {
+    "key": "__type_params__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__weakref__'",
+   "args": {
+    "key": "__weakref__"
+   },
+   "result": true
+  },
+  {
+   "label": "'__weakrefoffset__'",
+   "args": {
+    "key": "__weakrefoffset__"
+   },
+   "result": true
+  },
+  {
+   "label": "'_a'",
+   "args": {
+    "key": "_a"
+   },
+   "result": false
+  },
+  {
+   "label": "'_abc_caches_clear'",
+   "args": {
+    "key": "_abc_caches_clear"
+   },
+   "result": true
+  },
+  {
+   "label": "'_abc_impl'",
+   "args": {
+    "key": "_abc_impl"
+   },
+   "result": true
+  },
+  {
+   "label": "'_abc_registry_clear'",
+   "args": {
+    "key": "_abc_registry_clear"
+   },
+   "result": true
+  },
+  {
+   "label": "'_calculate_keys'",
+   "args": {
+    "key": "_calculate_keys"
+   },
+   "result": true
+  },
+  {
+   "label": "'_collect_bases_data'",
+   "args": {
+    "key": "_collect_bases_data"
+   },
+   "result": true
+  },
+  {
+   "label": "'_copy_and_set_values'",
+   "args": {
+    "key": "_copy_and_set_values"
+   },
+   "result": true
+  },
+  {
+   "label": "'_dump_registry'",
+   "args": {
+    "key": "_dump_registry"
+   },
+   "result": true
+  },
+  {
+   "label": "'_field_extra_dict'",
+   "args": {
+    "key": "_field_extra_dict"
+   },
+   "result": true
+  },
+  {
+   "label": "'_get_key_types'",
+   "args": {
+    "key": "_get_key_types"
+   },
+   "result": true
+  },
+  {
+   "label": "'_get_value'",
+   "args": {
+    "key": "_get_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'_initialize_value'",
+   "args": {
+    "key": "_initialize_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'_iter'",
+   "args": {
+    "key": "_iter"
+   },
+   "result": true
+  },
+  {
+   "label": "'_set_nested_value'",
+   "args": {
+    "key": "_set_nested_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'_setattr_handler'",
+   "args": {
+    "key": "_setattr_handler"
+   },
+   "result": true
+  },
+  {
+   "label": "'_validate_key_writable'",
+   "args": {
+    "key": "_validate_key_writable"
+   },
+   "result": true
+  },
+  {
+   "label": "'_validate_path_structure'",
+   "args": {
+    "key": "_validate_path_structure"
+   },
+   "result": true
+  },
+  {
+   "label": "'clear'",
+   "args": {
+    "key": "clear"
+   },
+   "result": true
+  },
+  {
+   "label": "'config'",
+   "args": {
+    "key": "config"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "Config access before init."
+   }
+  },
+  {
+   "label": "'configured_data'",
+   "args": {
+    "key": "configured_data"
+   },
+   "result": true
+  },
+  {
+   "label": "'configured_data_keys'",
+   "args": {
+    "key": "configured_data_keys"
+   },
+   "result": true
+  },
+  {
+   "label": "'construct'",
+   "args": {
+    "key": "construct"
+   },
+   "result": true
+  },
+  {
+   "label": "'copy'",
+   "args": {
+    "key": "copy"
+   },
+   "result": true
+  },
+  {
+   "label": "'date_time'",
+   "args": {
+    "key": "date_time"
+   },
+   "result": true
+  },
+  {
+   "label": "'dict'",
+   "args": {
+    "key": "dict"
+   },
+   "result": true
+  },
+  {
+   "label": "'ems'",
+   "args": {
+    "key": "ems"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "EMS access before init."
+   }
+  },
+  {
+   "label": "'ems_start_datetime'",
+   "args": {
+    "key": "ems_start_datetime"
+   },
+   "raises": {
+    "type": "RuntimeError",
+    "message": "EMS access before init."
+   }
+  },
+  {
+   "label": "'field_deprecated'",
+   "args": {
+    "key": "field_deprecated"
+   },
+   "result": true
+  },
+  {
+   "label": "'field_description'",
+   "args": {
+    "key": "field_description"
+   },
+   "result": true
+  },
+  {
+   "label": "'field_examples'",
+   "args": {
+    "key": "field_examples"
+   },
+   "result": true
+  },
+  {
+   "label": "'from_dict'",
+   "args": {
+    "key": "from_dict"
+   },
+   "result": true
+  },
+  {
+   "label": "'from_json'",
+   "args": {
+    "key": "from_json"
+   },
+   "result": true
+  },
+  {
+   "label": "'from_orm'",
+   "args": {
+    "key": "from_orm"
+   },
+   "result": true
+  },
+  {
+   "label": "'get'",
+   "args": {
+    "key": "get"
+   },
+   "result": true
+  },
+  {
+   "label": "'get_nested_value'",
+   "args": {
+    "key": "get_nested_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'init_configured_field_like_data'",
+   "args": {
+    "key": "init_configured_field_like_data"
+   },
+   "result": true
+  },
+  {
+   "label": "'items'",
+   "args": {
+    "key": "items"
+   },
+   "result": true
+  },
+  {
+   "label": "'json'",
+   "args": {
+    "key": "json"
+   },
+   "result": true
+  },
+  {
+   "label": "'key_from_description'",
+   "args": {
+    "key": "key_from_description"
+   },
+   "result": true
+  },
+  {
+   "label": "'keys'",
+   "args": {
+    "key": "keys"
+   },
+   "result": true
+  },
+  {
+   "label": "'keys_from_descriptions'",
+   "args": {
+    "key": "keys_from_descriptions"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_computed_fields'",
+   "args": {
+    "key": "model_computed_fields"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_config'",
+   "args": {
+    "key": "model_config"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_construct'",
+   "args": {
+    "key": "model_construct"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_copy'",
+   "args": {
+    "key": "model_copy"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_dump'",
+   "args": {
+    "key": "model_dump"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_dump_json'",
+   "args": {
+    "key": "model_dump_json"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_extra'",
+   "args": {
+    "key": "model_extra"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_fields'",
+   "args": {
+    "key": "model_fields"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_fields_set'",
+   "args": {
+    "key": "model_fields_set"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_json_schema'",
+   "args": {
+    "key": "model_json_schema"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_parametrized_name'",
+   "args": {
+    "key": "model_parametrized_name"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_post_init'",
+   "args": {
+    "key": "model_post_init"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_rebuild'",
+   "args": {
+    "key": "model_rebuild"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_validate'",
+   "args": {
+    "key": "model_validate"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_validate_json'",
+   "args": {
+    "key": "model_validate_json"
+   },
+   "result": true
+  },
+  {
+   "label": "'model_validate_strings'",
+   "args": {
+    "key": "model_validate_strings"
+   },
+   "result": true
+  },
+  {
+   "label": "'mro'",
+   "args": {
+    "key": "mro"
+   },
+   "result": true
+  },
+  {
+   "label": "'parse_file'",
+   "args": {
+    "key": "parse_file"
+   },
+   "result": true
+  },
+  {
+   "label": "'parse_obj'",
+   "args": {
+    "key": "parse_obj"
+   },
+   "result": true
+  },
+  {
+   "label": "'parse_raw'",
+   "args": {
+    "key": "parse_raw"
+   },
+   "result": true
+  },
+  {
+   "label": "'pop'",
+   "args": {
+    "key": "pop"
+   },
+   "result": true
+  },
+  {
+   "label": "'popitem'",
+   "args": {
+    "key": "popitem"
+   },
+   "result": true
+  },
+  {
+   "label": "'pv'",
+   "args": {
+    "key": "pv"
+   },
+   "result": false
+  },
+  {
+   "label": "'pv_power'",
+   "args": {
+    "key": "pv_power"
+   },
+   "result": false
+  },
+  {
+   "label": "'record_keys'",
+   "args": {
+    "key": "record_keys"
+   },
+   "result": true
+  },
+  {
+   "label": "'record_keys_writable'",
+   "args": {
+    "key": "record_keys_writable"
+   },
+   "result": true
+  },
+  {
+   "label": "'register'",
+   "args": {
+    "key": "register"
+   },
+   "result": true
+  },
+  {
+   "label": "'reset_to_defaults'",
+   "args": {
+    "key": "reset_to_defaults"
+   },
+   "result": true
+  },
+  {
+   "label": "'sample_quality'",
+   "args": {
+    "key": "sample_quality"
+   },
+   "result": false
+  },
+  {
+   "label": "'schema'",
+   "args": {
+    "key": "schema"
+   },
+   "result": true
+  },
+  {
+   "label": "'schema_json'",
+   "args": {
+    "key": "schema_json"
+   },
+   "result": true
+  },
+  {
+   "label": "'set_nested_value'",
+   "args": {
+    "key": "set_nested_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'setdefault'",
+   "args": {
+    "key": "setdefault"
+   },
+   "result": true
+  },
+  {
+   "label": "'site'",
+   "args": {
+    "key": "site"
+   },
+   "result": false
+  },
+  {
+   "label": "'to_dict'",
+   "args": {
+    "key": "to_dict"
+   },
+   "result": true
+  },
+  {
+   "label": "'to_json'",
+   "args": {
+    "key": "to_json"
+   },
+   "result": true
+  },
+  {
+   "label": "'track_nested_value'",
+   "args": {
+    "key": "track_nested_value"
+   },
+   "result": true
+  },
+  {
+   "label": "'transform_to_datetime'",
+   "args": {
+    "key": "transform_to_datetime"
+   },
+   "result": true
+  },
+  {
+   "label": "'update'",
+   "args": {
+    "key": "update"
+   },
+   "result": true
+  },
+  {
+   "label": "'update_forward_refs'",
+   "args": {
+    "key": "update_forward_refs"
+   },
+   "result": true
+  },
+  {
+   "label": "'validate'",
+   "args": {
+    "key": "validate"
+   },
+   "result": true
+  },
+  {
+   "label": "'values'",
+   "args": {
+    "key": "values"
+   },
+   "result": true
+  },
+  {
+   "label": "'x'",
+   "args": {
+    "key": "x"
+   },
+   "result": false
+  }
+ ]
+}

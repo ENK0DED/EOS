@@ -1,0 +1,1717 @@
+{
+ "format": "eos-golden/3",
+ "case": "providersettings/adapter/dump",
+ "function": "parity.targets.providersettings:dump",
+ "description": "The overridden model_dump and model_dump_json of PydanticBaseModel with the options callers pass: mode, by_alias, exclude_unset, exclude_defaults, exclude_none, include_computed_fields, indent.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null,
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'mode': 'json'}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null,
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'by_alias': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null,
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'exclude_unset': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'exclude_defaults': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'exclude_none': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'include_computed_fields': False}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null,
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #0 {'indent': 2}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": null,
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"config_entity_ids\": null,\n  \"load_emr_entity_ids\": null,\n  \"grid_export_emr_entity_ids\": null,\n  \"grid_import_emr_entity_ids\": null,\n  \"pv_production_emr_entity_ids\": null,\n  \"device_measurement_entity_ids\": null,\n  \"device_instruction_entity_ids\": null,\n  \"solution_entity_ids\": null,\n  \"homeassistant_entity_ids\": [],\n  \"eos_solution_entity_ids\": [],\n  \"eos_device_instruction_entity_ids\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'mode': 'json'}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'by_alias': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'exclude_unset': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'exclude_defaults': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'exclude_none': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'include_computed_fields': False}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": [\"sensor.eos_x\"]}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\"solution_entity_ids\": [\"sensor.eos_x\"], \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}"
+    }
+   }
+  },
+  {
+   "label": "HomeAssistantAdapterCommonSettings #1 {'indent': 2}",
+   "args": {
+    "model": "HomeAssistantAdapterCommonSettings",
+    "data": {
+     "solution_entity_ids": ["list", "sensor.eos_x"]
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "config_entity_ids": null,
+      "load_emr_entity_ids": null,
+      "grid_export_emr_entity_ids": null,
+      "grid_import_emr_entity_ids": null,
+      "pv_production_emr_entity_ids": null,
+      "device_measurement_entity_ids": null,
+      "device_instruction_entity_ids": null,
+      "solution_entity_ids": ["list", "sensor.eos_x"],
+      "homeassistant_entity_ids": ["list"],
+      "eos_solution_entity_ids": ["list"],
+      "eos_device_instruction_entity_ids": ["list"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"config_entity_ids\": null,\n  \"load_emr_entity_ids\": null,\n  \"grid_export_emr_entity_ids\": null,\n  \"grid_import_emr_entity_ids\": null,\n  \"pv_production_emr_entity_ids\": null,\n  \"device_measurement_entity_ids\": null,\n  \"device_instruction_entity_ids\": null,\n  \"solution_entity_ids\": [\n    \"sensor.eos_x\"\n  ],\n  \"homeassistant_entity_ids\": [],\n  \"eos_solution_entity_ids\": [],\n  \"eos_device_instruction_entity_ids\": []\n}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'mode': 'json'}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'by_alias': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'exclude_unset': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'exclude_defaults': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'exclude_none': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'include_computed_fields': False}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"127.0.0.1\", \"port\": 1880}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {}
+    },
+    "json": {
+     "ok": "{}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #2 {'indent': 2}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "127.0.0.1",
+      "port": 1880
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": \"127.0.0.1\",\n  \"port\": 1880\n}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'mode': 'json'}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'by_alias': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'exclude_unset': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'exclude_defaults': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'exclude_none': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost"
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\"}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'include_computed_fields': False}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\", \"port\": null}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost"
+     }
+    },
+    "json": {
+     "ok": "{\"host\": \"localhost\"}"
+    }
+   }
+  },
+  {
+   "label": "NodeREDAdapterCommonSettings #3 {'indent': 2}",
+   "args": {
+    "model": "NodeREDAdapterCommonSettings",
+    "data": {
+     "host": "localhost",
+     "port": null
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "host": "localhost",
+      "port": null
+     }
+    },
+    "json": {
+     "ok": "{\n  \"host\": \"localhost\",\n  \"port\": null\n}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'mode': 'json'}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'by_alias': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'exclude_unset': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'exclude_defaults': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {},
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'exclude_none': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'include_computed_fields': False}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": null, \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {},
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #4 {'indent': 2}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {},
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": null,
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": null,\n  \"homeassistant\": {\n    \"config_entity_ids\": null,\n    \"load_emr_entity_ids\": null,\n    \"grid_export_emr_entity_ids\": null,\n    \"grid_import_emr_entity_ids\": null,\n    \"pv_production_emr_entity_ids\": null,\n    \"device_measurement_entity_ids\": null,\n    \"device_instruction_entity_ids\": null,\n    \"solution_entity_ids\": null,\n    \"homeassistant_entity_ids\": [],\n    \"eos_solution_entity_ids\": [],\n    \"eos_device_instruction_entity_ids\": []\n  },\n  \"nodered\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 1880\n  },\n  \"providers\": [\n    \"HomeAssistant\",\n    \"NodeRED\"\n  ]\n}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {}
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'mode': 'json'}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "mode": "json"
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'by_alias': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "by_alias": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'exclude_unset': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "exclude_unset": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'exclude_defaults': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "exclude_defaults": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {},
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'exclude_none': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'include_computed_fields': False}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      }
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'exclude_computed_fields': False, 'include_computed_fields': False}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "exclude_computed_fields": false,
+     "include_computed_fields": false
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"config_entity_ids\": null, \"load_emr_entity_ids\": null, \"grid_export_emr_entity_ids\": null, \"grid_import_emr_entity_ids\": null, \"pv_production_emr_entity_ids\": null, \"device_measurement_entity_ids\": null, \"device_instruction_entity_ids\": null, \"solution_entity_ids\": null, \"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {\"host\": \"127.0.0.1\", \"port\": 1880}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'mode': 'json', 'exclude_defaults': True, 'exclude_none': True}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "mode": "json",
+     "exclude_defaults": true,
+     "exclude_none": true
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {},
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\"provider\": [\"NodeRED\"], \"homeassistant\": {\"homeassistant_entity_ids\": [], \"eos_solution_entity_ids\": [], \"eos_device_instruction_entity_ids\": []}, \"nodered\": {}, \"providers\": [\"HomeAssistant\", \"NodeRED\"]}"
+    }
+   }
+  },
+  {
+   "label": "AdapterCommonSettings #5 {'indent': 2}",
+   "args": {
+    "model": "AdapterCommonSettings",
+    "data": {
+     "provider": ["list", "NodeRED"]
+    },
+    "options": {
+     "indent": 2
+    }
+   },
+   "result": {
+    "python": {
+     "ok": {
+      "provider": ["list", "NodeRED"],
+      "homeassistant": {
+       "config_entity_ids": null,
+       "load_emr_entity_ids": null,
+       "grid_export_emr_entity_ids": null,
+       "grid_import_emr_entity_ids": null,
+       "pv_production_emr_entity_ids": null,
+       "device_measurement_entity_ids": null,
+       "device_instruction_entity_ids": null,
+       "solution_entity_ids": null,
+       "homeassistant_entity_ids": ["list"],
+       "eos_solution_entity_ids": ["list"],
+       "eos_device_instruction_entity_ids": ["list"]
+      },
+      "nodered": {
+       "host": "127.0.0.1",
+       "port": 1880
+      },
+      "providers": ["list", "HomeAssistant", "NodeRED"]
+     }
+    },
+    "json": {
+     "ok": "{\n  \"provider\": [\n    \"NodeRED\"\n  ],\n  \"homeassistant\": {\n    \"config_entity_ids\": null,\n    \"load_emr_entity_ids\": null,\n    \"grid_export_emr_entity_ids\": null,\n    \"grid_import_emr_entity_ids\": null,\n    \"pv_production_emr_entity_ids\": null,\n    \"device_measurement_entity_ids\": null,\n    \"device_instruction_entity_ids\": null,\n    \"solution_entity_ids\": null,\n    \"homeassistant_entity_ids\": [],\n    \"eos_solution_entity_ids\": [],\n    \"eos_device_instruction_entity_ids\": []\n  },\n  \"nodered\": {\n    \"host\": \"127.0.0.1\",\n    \"port\": 1880\n  },\n  \"providers\": [\n    \"HomeAssistant\",\n    \"NodeRED\"\n  ]\n}"
+    }
+   }
+  }
+ ]
+}
