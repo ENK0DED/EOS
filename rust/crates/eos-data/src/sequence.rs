@@ -25,7 +25,7 @@ use crate::error::{DataError, Result};
 use crate::record::{DATE_TIME, DataRecord, RecordClass};
 use crate::resample;
 use crate::series::{Column, Series};
-use crate::store::RecordStore;
+use crate::store::{MAX_RANGE_BYTES, RecordStore, batch_size, range_too_large};
 use crate::timestamp::{
     Bound, DbTimestamp, TimeWindow, datetime_utc, floor_div, instant_us, iso_string, now,
     search_window, to_local,
@@ -146,6 +146,8 @@ pub struct DataSequence {
     store: Option<Box<dyn RecordStore>>,
     // Most recent complete database window, including confirmed empty space.
     loaded: Option<(Bound, Bound)>,
+    // A measurement restart deferred history that could not fit in one range.
+    deferred_history: bool,
     // Out-of-order writes append to an indexed tail. Merge it before ordered reads.
     pending: BTreeMap<DbTimestamp, usize>,
     metadata: Vec<(String, String)>,
@@ -199,6 +201,7 @@ impl DataSequence {
             new: BTreeSet::new(),
             store: None,
             loaded: None,
+            deferred_history: false,
             pending: BTreeMap::new(),
             metadata: Vec::new(),
             settings: SequenceSettings::default(),
@@ -224,7 +227,8 @@ impl DataSequence {
     }
 
     /// Save to the previous backend and switch stores without discarding in-memory data.
-    /// The next save copies the retained records into the new backend.
+    /// The next save copies the retained records into the new backend. If
+    /// startup deferred an oversized history, stream its uncached rows first.
     ///
     /// # Errors
     /// If saving fails, the current store stays attached.
@@ -232,6 +236,9 @@ impl DataSequence {
         self.db_save_records()?;
         let mut new = BTreeSet::new();
         if let Some(target) = store.as_mut() {
+            if self.deferred_history {
+                self.transfer_history(target.as_mut())?;
+            }
             let empty = target.count_records(&self.namespace, Bound::Start, Bound::End)? == 0;
             for &ts in &self.timestamps {
                 if empty
@@ -245,10 +252,34 @@ impl DataSequence {
                 }
             }
         }
+        self.deferred_history &= store.is_some();
         self.attach_store(store);
         self.deleted.clear();
         self.new = new;
         self.dirty.extend(self.timestamps.iter().copied());
+        Ok(())
+    }
+
+    fn transfer_history(&mut self, target: &mut dyn RecordStore) -> Result<()> {
+        let batch = batch_size(target.config().as_ref());
+        let mut rows = Vec::new();
+        let mut bytes = 0usize;
+        self.visit_stored(Bound::Start, Bound::End, |seq, ts, dump, cost| {
+            if seq.position(ts).is_some() {
+                return Ok(());
+            }
+            seq.validate_stored(ts, &dump)?;
+            bytes = bytes.saturating_add(cost);
+            rows.push((ts, dump));
+            if rows.len() == batch || bytes >= 16 << 20 {
+                target.save_records(&seq.namespace, std::mem::take(&mut rows))?;
+                bytes = 0;
+            }
+            Ok(())
+        })?;
+        if !rows.is_empty() {
+            target.save_records(&self.namespace, rows)?;
+        }
         Ok(())
     }
 
@@ -337,34 +368,79 @@ impl DataSequence {
         Ok(())
     }
 
-    fn fetch(&mut self, start: Bound, end: Bound) -> Result<()> {
-        if start >= end || self.loaded.is_some_and(|(lo, hi)| lo <= start && end <= hi) {
-            return Ok(());
+    fn validate_stored(&self, ts: DbTimestamp, dump: &Value) -> Result<DataRecord> {
+        let record = self.class.validate(dump)?;
+        if DbTimestamp::from_datetime(&self.require_date_time(&record)?)? != ts {
+            return Err(DataError::value(
+                "Stored timestamp does not match record date_time",
+            ));
         }
-        let Some(store) = self.store.as_mut() else {
+        Ok(record)
+    }
+
+    // Let the visitor update the index without borrowing the store twice.
+    // Restore the handle before propagating any error from a page or visitor.
+    fn visit_stored(
+        &mut self,
+        start: Bound,
+        end: Bound,
+        mut visit: impl FnMut(&mut Self, DbTimestamp, Value, usize) -> Result<()>,
+    ) -> Result<()> {
+        let Some(mut store) = self.store.take() else {
             return Ok(());
         };
-        let rows = store.load_range(&self.namespace, start, end)?;
-        let mut additions = Vec::new();
-        for (ts, dump) in rows {
-            if self.deleted.contains(&ts) || self.position(ts).is_some() {
-                continue;
-            }
-            let record = self.class.validate(&dump)?;
-            if DbTimestamp::from_datetime(&self.require_date_time(&record)?)? != ts {
-                return Err(DataError::value(
-                    "Stored timestamp does not match record date_time",
-                ));
-            }
-            additions.push((ts, record));
+        let namespace = self.namespace.clone();
+        let result = store.visit_range(&namespace, start, end, &mut |ts, dump, cost| {
+            visit(self, ts, dump, cost)
+        });
+        self.store = Some(store);
+        result
+    }
+
+    fn fetch(&mut self, start: Bound, end: Bound) -> Result<()> {
+        if self.store.is_none()
+            || start >= end
+            || self.loaded.is_some_and(|(lo, hi)| lo <= start && end <= hi)
+        {
+            return Ok(());
         }
-        for (ts, record) in additions {
-            self.append(ts, record);
+        // Only append while scanning. A late I/O or validation error can then
+        // roll back the entire request without staging another history in RAM.
+        let before = self.records.len();
+        let mut remaining = MAX_RANGE_BYTES;
+        let result = self.visit_stored(start, end, |seq, ts, dump, cost| {
+            remaining = remaining.checked_sub(cost).ok_or_else(range_too_large)?;
+            if seq.deleted.contains(&ts) || seq.position(ts).is_some() {
+                return Ok(());
+            }
+            let record = seq.validate_stored(ts, &dump)?;
+            seq.append(ts, record);
+            Ok(())
+        });
+        if let Err(error) = result {
+            self.records.truncate(before);
+            for ts in self.timestamps.drain(before..) {
+                self.pending.remove(&ts);
+            }
+            return Err(error);
         }
         self.loaded = Some(match self.loaded {
             Some((lo, hi)) if lo <= end && start <= hi => (lo.min(start), hi.max(end)),
             _ => (start, end),
         });
+        if self.loaded == Some((Bound::Start, Bound::End)) {
+            self.deferred_history = false;
+        }
+        Ok(())
+    }
+
+    /// Keep a measurement database available after a full read exceeded the
+    /// range budget. Never label the partial cache as a complete history.
+    pub(crate) fn defer_history(&mut self) -> Result<()> {
+        if let Some(ts) = self.stored_edge(Bound::Start, Bound::End, true)? {
+            self.fetch_point(ts)?;
+        }
+        self.deferred_history = true;
         Ok(())
     }
 
@@ -1409,41 +1485,54 @@ impl DataSequence {
     ///
     /// # Errors
     ///
-    /// An error of the store.
+    /// An error of the store or record serialization. Only committed batches
+    /// are cleared, so a retry resumes with the failed batch.
     pub fn db_save_records(&mut self) -> Result<usize> {
-        if self.store.is_none() {
+        let Some(mut store) = self.store.take() else {
             return Ok(0);
-        }
-        let mut rows = Vec::new();
-        for ts in &self.dirty {
-            if let Some(pos) = self.position(*ts)
-                && let Some(record) = self.records.get(pos)
-            {
+        };
+        let result = self.flush_records(store.as_mut());
+        self.store = Some(store);
+        result
+    }
+
+    fn flush_records(&mut self, store: &mut dyn RecordStore) -> Result<usize> {
+        let batch = batch_size(store.config().as_ref());
+        let mut saved = 0;
+        while !self.dirty.is_empty() {
+            let mut rows = Vec::new();
+            for &ts in self.dirty.iter().take(batch) {
+                let record = self
+                    .position(ts)
+                    .and_then(|pos| self.records.get(pos))
+                    .ok_or_else(|| DataError::runtime("Missing dirty record"))?;
                 let current = DbTimestamp::from_datetime(&self.require_date_time(record)?)?;
-                if current != *ts {
+                if current != ts {
                     return Err(DataError::runtime(format!(
                         "Record date_time was mutated after insertion (index key '{ts}' != current '{current}'); use delete_by_datetime()+insert_by_datetime() to re-time a record."
                     )));
                 }
-                rows.push((*ts, self.class.dump(record)?));
+                rows.push((ts, self.class.dump(record)?));
+            }
+            let count = rows.len();
+            store.save_records(&self.namespace, rows)?;
+            for _ in 0..count {
+                if let Some(ts) = self.dirty.pop_first() {
+                    self.new.remove(&ts);
+                }
+            }
+            saved += count;
+        }
+        while !self.deleted.is_empty() {
+            let deleted: Vec<_> = self.deleted.iter().take(batch).copied().collect();
+            store.delete_records(&self.namespace, &deleted)?;
+            saved += deleted.len();
+            for ts in deleted {
+                self.deleted.remove(&ts);
+                self.new.remove(&ts);
             }
         }
-        let deleted: Vec<DbTimestamp> = self.deleted.iter().copied().collect();
-        let Some(store) = self.store.as_mut() else {
-            return Ok(0);
-        };
-        let saved = rows.len();
-        if saved > 0 {
-            store.save_records(&self.namespace, rows)?;
-        }
-        self.dirty.clear();
-        self.new.retain(|ts| self.deleted.contains(ts));
-        if !deleted.is_empty() {
-            store.delete_records(&self.namespace, &deleted)?;
-        }
-        self.deleted.clear();
-        self.new.clear();
-        Ok(saved + deleted.len())
+        Ok(saved)
     }
 
     /// `save()`: whether records were written (`False` without a store).

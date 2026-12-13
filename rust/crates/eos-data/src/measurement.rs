@@ -498,12 +498,26 @@ impl Measurement {
     }
 
     /// Measurement.load validates the entire file before inserting any records.
+    /// If a database history exceeds the materialization budget, keep its
+    /// newest reading available and fetch older windows on demand.
     ///
     /// # Errors
     /// Store or path lookup errors. Invalid files return false.
     pub fn load(&mut self, fs: &Fs, folder: Option<&PyPath>) -> Result<bool> {
-        if self.sequence.load()? {
-            return Ok(true);
+        const DEFERRED: &str = "measurement-history-deferred";
+        match self.sequence.load() {
+            Err(error) if error == crate::store::range_too_large() => {
+                self.sequence.defer_history()?;
+                self.warnings.insert(DEFERRED.into());
+                return Ok(true);
+            }
+            Err(error) => return Err(error),
+            Ok(loaded) => {
+                self.warnings.remove(DEFERRED);
+                if loaded {
+                    return Ok(true);
+                }
+            }
         }
         let Some(path) = folder.map(|p| p.join("measurement.json")) else {
             return Ok(false);

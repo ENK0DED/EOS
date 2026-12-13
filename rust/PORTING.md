@@ -12064,3 +12064,21 @@ validation copies. The data layer's import dtype and resampling limits apply.
 Unexpected failures omit Python tracebacks and input documents. The offline
 tests use the same CSV inputs as `eos-pvlocal`, with the old SAM tables under
 `EOS_PVLIB_DATA_DIR` or the shared Python environment's pvlib data directory.
+
+## Long measurement histories (eos-data)
+
+This supersedes the row and range limits in “Persistent records”. SQLite and
+LMDB stream up to 64 rows per page. A failed scan rolls back its additions.
+Full reads retain the requested records, with a 2 GiB conversion budget per
+range (raw bytes plus expanded values, up to 128 MiB of expansion per record).
+The 1 MiB stored and uncompressed limits still apply. If the range is too
+large, `Measurement::load` loads the newest reading, exposes
+`measurement-history-deferred` in `reported_warnings()` and keeps older ranges
+available on demand. Explicit full reads return an error instead of a partial
+result. Switching between enabled stores also streams any deferred history.
+
+Writes and deletions commit in configured batches of 1–128 rows. Retry a
+failed save on the same sequence to finish pending batches. A failed deferred
+copy keeps the source attached and can safely overwrite partial copies on
+retry. The separate `long_measurement_history_survives_restart_and_transfer`
+test covers SQLite restart and compressed LMDB transfer beyond both old limits.

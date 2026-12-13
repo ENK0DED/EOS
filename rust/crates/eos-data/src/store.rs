@@ -9,8 +9,24 @@ use std::collections::{BTreeMap, HashMap};
 use eos_pydantic::value::Value;
 
 pub use crate::database::DatabaseStore;
-use crate::error::Result;
+use crate::error::{DataError, Result};
 use crate::timestamp::{Bound, DbTimestamp};
+
+/// Keep one transaction bounded even for very large configured batches.
+pub(crate) fn batch_size(config: Option<&eos_database::backend::DatabaseConfig>) -> usize {
+    config.map_or(100, |c| c.batch_size.clamp(1, 128) as usize)
+}
+
+// Limit conversions that retain the whole result. A streaming transfer can
+// discard each batch and keep walking the key range.
+pub(crate) const MAX_RANGE_BYTES: usize = 2 << 30;
+
+pub(crate) fn range_too_large() -> DataError {
+    DataError::new(
+        "MemoryError",
+        "Database range too large to materialize. Request a shorter range.",
+    )
+}
 
 /// The records of one namespace in a store.
 pub trait RecordStore {
@@ -25,6 +41,25 @@ pub trait RecordStore {
         start: Bound,
         end: Bound,
     ) -> Result<Vec<(DbTimestamp, Value)>>;
+
+    /// Visit the same records as [`Self::load_range`] without retaining every dump.
+    /// Persistent stores stream pages and pass the raw plus expanded byte cost
+    /// as the third argument. The default uses already materialized rows.
+    ///
+    /// # Errors
+    /// The first error from the store or visitor stops the scan.
+    fn visit_range(
+        &mut self,
+        namespace: &str,
+        start: Bound,
+        end: Bound,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<()>,
+    ) -> Result<()> {
+        for (ts, record) in self.load_range(namespace, start, end)? {
+            visit(ts, record, 0)?;
+        }
+        Ok(())
+    }
 
     /// First (or last in reverse) timestamp in a half-open range.
     ///
@@ -68,7 +103,8 @@ pub trait RecordStore {
     ///
     /// # Errors
     ///
-    /// An error of the backend.
+    /// An error of the backend. Earlier batches may have committed. Repeating
+    /// an insert or replacement with the same timestamp and value is safe.
     fn save_records(
         &mut self,
         namespace: &str,

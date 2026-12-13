@@ -19,7 +19,7 @@ use eos_time::datetime::DtClass;
 use crate::{
     DataError, Result,
     sequence::{SequenceSettings, parse_db_timestamp},
-    store::RecordStore,
+    store::{MAX_RANGE_BYTES, RecordStore, batch_size, range_too_large},
     timestamp::{Bound, DbTimestamp, iso_string, now},
 };
 
@@ -137,14 +137,12 @@ fn stat(value: Stat) -> Value {
     }
 }
 
-// One conversion budget per request, including repeated references inside a pickle.
-// Never expand aliases, cycles or very large collections without charging each element.
-const MAX_LOAD_BYTES: usize = 256 << 20;
-const MAX_LOAD_ROWS: usize = 250_000;
+// Bound single-record expansion, including repeated references inside a pickle.
+const MAX_DECODE_BYTES: usize = 128 << 20;
 const MAX_DEPTH: usize = 32;
 
 fn too_large() -> DataError {
-    DataError::not_supported("Database record or range exceeds the loading budget")
+    DataError::not_supported("Database record exceeds the loading budget")
 }
 
 fn charge(left: &mut usize, bytes: usize) -> Result<()> {
@@ -186,7 +184,7 @@ fn decode(value: &Pickled, depth: usize, left: &mut usize) -> Result<Value> {
                 let key = key
                     .as_str()
                     .ok_or_else(|| DataError::type_error("Expected string database key"))?;
-                charge(left, key.len())?;
+                charge(left, std::mem::size_of::<Value>() + key.len())?;
                 out.insert(Value::from(key), decode(value, depth + 1, left)?);
             }
             Value::Dict(out)
@@ -281,24 +279,34 @@ impl RecordStore for Handle {
         start: Bound,
         end: Bound,
     ) -> Result<Vec<(DbTimestamp, Value)>> {
-        let mut db = self.0.borrow_mut();
         let mut rows = Vec::new();
-        let mut remaining = MAX_LOAD_BYTES;
+        let mut remaining = MAX_RANGE_BYTES;
+        self.visit_range(ns, start, end, &mut |ts, record, cost| {
+            remaining = remaining.checked_sub(cost).ok_or_else(range_too_large)?;
+            rows.push((ts, record));
+            Ok(())
+        })?;
+        Ok(rows)
+    }
+
+    fn visit_range(
+        &mut self,
+        ns: &str,
+        start: Bound,
+        end: Bound,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> Result<()>,
+    ) -> Result<()> {
         let mut next = start;
-        let page_size = usize::try_from(db.config.database.batch_size.clamp(1, 64)).unwrap_or(64);
+        let page_size = batch_size(self.config().as_ref()).min(64);
         while next < end {
-            let page = db.ensure_open(Some(ns))?.get_mut().record_page(
-                key(next).as_ref(),
-                key(end).as_ref(),
-                ns,
-                false,
-                page_size,
-            )?;
+            let page = self
+                .0
+                .borrow_mut()
+                .ensure_open(Some(ns))?
+                .get_mut()
+                .record_page(key(next).as_ref(), key(end).as_ref(), ns, false, page_size)?;
             let finished = page.len() < page_size;
             for (k, bytes) in page {
-                if rows.len() >= MAX_LOAD_ROWS {
-                    return Err(too_large());
-                }
                 let ts = timestamp(&k)?;
                 if Bound::At(ts) < next || Bound::At(ts) >= end {
                     return Err(DataError::value("Unordered database timestamp"));
@@ -309,15 +317,15 @@ impl RecordStore for Handle {
                 } else {
                     bytes
                 };
-                charge(&mut remaining, raw.len())?;
-                let record = decode(&pickle::loads_record(&raw)?, 0, &mut remaining)?;
-                rows.push((ts, record));
+                let mut left = MAX_DECODE_BYTES;
+                let record = decode(&pickle::loads_record(&raw)?, 0, &mut left)?;
+                visit(ts, record, raw.len() + MAX_DECODE_BYTES - left)?;
             }
             if finished {
                 break;
             }
         }
-        Ok(rows)
+        Ok(())
     }
 
     fn edge(
@@ -343,18 +351,25 @@ impl RecordStore for Handle {
 
     fn save_records(&mut self, ns: &str, records: Vec<(DbTimestamp, Value)>) -> Result<usize> {
         let mut db = self.0.borrow_mut();
+        let batch = batch_size(Some(&db.config.database));
+        let mut saved = 0;
         let mut rows = Vec::new();
-        let mut remaining = MAX_LOAD_BYTES;
         for (ts, record) in records {
             let raw = dump(&record, pickle::HIGHEST_PROTOCOL)?;
-            charge(&mut remaining, raw.len())?;
             let bytes = db.serialize_data(&raw)?;
             if bytes.len() > MAX_RECORD_BYTES {
                 return Err(too_large());
             }
             rows.push((ts.to_string().into_bytes(), bytes));
+            if rows.len() == batch {
+                saved += count(db.save_records(&rows, Some(ns))?)?;
+                rows.clear();
+            }
         }
-        count(db.save_records(&rows, Some(ns))?)
+        if !rows.is_empty() {
+            saved += count(db.save_records(&rows, Some(ns))?)?;
+        }
+        Ok(saved)
     }
 
     fn delete_records(&mut self, ns: &str, timestamps: &[DbTimestamp]) -> Result<usize> {

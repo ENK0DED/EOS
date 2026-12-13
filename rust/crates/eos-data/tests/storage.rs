@@ -421,20 +421,25 @@ fn disabled_and_bad_storage_return_explicit_results() -> TestResult {
     Ok(())
 }
 
-#[test]
-fn failed_sqlite_transactions_leave_writes_and_tombstones_retryable() -> TestResult {
-    use eos_database::sqlite3::Connection;
+fn sqlite_connection(
+    dir: &Folder,
+) -> Result<eos_database::sqlite3::Connection, Box<dyn std::error::Error>> {
     use std::os::unix::ffi::OsStrExt;
-    let dir = Folder::new();
-    let env = dir.env("SQLite");
-    let db = DatabaseStore::new(env.clone())?;
-    let mut p = provider(&db)?;
-    let mut conn = Connection::connect(
-        env.data_folder_path
+    Ok(eos_database::sqlite3::Connection::connect(
+        dir.env("SQLite")
+            .data_folder_path
             .join("db/sqlitedatabase/data.db")
             .as_os_str()
             .as_bytes(),
-    )?;
+    )?)
+}
+
+#[test]
+fn failed_sqlite_transactions_leave_writes_and_tombstones_retryable() -> TestResult {
+    let dir = Folder::new();
+    let db = DatabaseStore::new(dir.env("SQLite"))?;
+    let mut p = provider(&db)?;
+    let mut conn = sqlite_connection(&dir)?;
     let dt = datetime("2026-03-04T11:00Z", "UTC")?;
     p.update_value(&dt, vec![("power_w".into(), 4.0.into())])?;
     conn.execute("CREATE TRIGGER reject_insert BEFORE INSERT ON records BEGIN SELECT RAISE(ABORT, 'insert failed'); END", &[])?;
@@ -448,6 +453,60 @@ fn failed_sqlite_transactions_leave_writes_and_tombstones_retryable() -> TestRes
     conn.execute("DROP TRIGGER reject_delete", &[])?;
     assert_eq!(p.db_save_records()?, 1);
     assert_eq!(provider(&db)?.db_count_records()?, 0);
+    Ok(())
+}
+
+#[test]
+fn failed_later_batches_resume_without_double_counting() -> TestResult {
+    let dir = Folder::new();
+    let db = DatabaseStore::new(dir.env("SQLite"))?;
+    let mut conn = sqlite_connection(&dir)?;
+    let mut p = provider(&db)?;
+    let times = (0..6)
+        .map(|h| datetime(&format!("2025-01-01T0{h}:00Z"), "UTC"))
+        .collect::<Result<Vec<_>, _>>()?;
+    for i in [3, 0, 4, 1, 2] {
+        p.update_value(&times[i], vec![("power_w".into(), Value::Float(i as f64))])?;
+    }
+    // Fail on row four, rolling back row three in the same transaction.
+    conn.execute(
+        "CREATE TRIGGER reject_insert BEFORE INSERT ON records
+         WHEN CAST(NEW.key AS TEXT) = '20250101T030000Z'
+         BEGIN SELECT RAISE(ABORT, 'insert failed'); END",
+        &[],
+    )?;
+    assert_eq!(p.db_save_records().unwrap_err().message, "insert failed");
+    assert_eq!(provider(&db)?.db_count_records()?, 2);
+    assert_eq!(p.db_count_records()?, 5);
+    conn.execute("DROP TRIGGER reject_insert", &[])?;
+    assert_eq!(p.db_save_records()?, 3);
+    assert_eq!(provider(&db)?.db_count_records()?, 5);
+    assert_eq!(p.delete_by_datetime(Some(&times[0]), Some(&times[5]))?, 5);
+    conn.execute(
+        "CREATE TRIGGER reject_delete BEFORE DELETE ON records
+         WHEN CAST(OLD.key AS TEXT) = '20250101T030000Z'
+         BEGIN SELECT RAISE(ABORT, 'delete failed'); END",
+        &[],
+    )?;
+    assert_eq!(p.db_save_records().unwrap_err().message, "delete failed");
+    assert_eq!(provider(&db)?.db_count_records()?, 3);
+    assert_eq!(p.db_count_records()?, 0);
+    // Reinsert one committed delete and one still pending delete.
+    for i in [0, 3] {
+        p.update_value(&times[i], vec![("power_w".into(), 9.0.into())])?;
+    }
+    assert_eq!(p.db_count_records()?, 2);
+    conn.execute("DROP TRIGGER reject_delete", &[])?;
+    assert_eq!(p.db_save_records()?, 4);
+    assert_eq!(p.db_save_records()?, 0);
+    let mut cold = provider(&db)?;
+    assert_eq!(cold.db_count_records()?, 2);
+    for i in [0, 3] {
+        assert!(py_eq(
+            &cold.key_to_value("power_w", &times[i], None)?,
+            &9.0.into()
+        ));
+    }
     Ok(())
 }
 
@@ -524,7 +583,8 @@ fn sqlite_compaction_persists_cutoffs_and_skips_already_compacted_windows() -> T
 #[test]
 fn corrupt_record_does_not_partially_populate_the_cache() -> TestResult {
     let dir = Folder::new();
-    let env = dir.env("SQLite");
+    let mut env = dir.env("SQLite");
+    env.database.batch_size = 1;
     let db = DatabaseStore::new(env.clone())?;
     let mut p = provider(&db)?;
     let t = datetime("2025-01-01T00:00Z", "UTC")?;
@@ -541,7 +601,16 @@ fn corrupt_record_does_not_partially_populate_the_cache() -> TestResult {
         let mut cold = provider(&db)?;
         assert!(cold.load().is_err());
         assert!(cold.is_empty());
+        let later = datetime("2026-01-01T00:00Z", "UTC")?;
+        cold.update_value(&later, vec![("power_w".into(), 5.0.into())])?;
+        assert!(cold.load().is_err());
+        assert_eq!(cold.len(), 1);
+        assert!(py_eq(
+            &cold.key_to_value("power_w", &later, None)?,
+            &5.0.into()
+        ));
         assert!(cold.get_by_datetime(&t, None)?.is_some());
+        assert_eq!(cold.len(), 2);
     }
     disk.set_metadata(Some(b"broken"), Some("LoadImport"))?;
     assert!(db.store("LoadImport").is_err());
@@ -577,5 +646,234 @@ fn first_and_last_measurements_skip_unrelated_history() -> TestResult {
     );
     assert_eq!(m.sequence.len(), 2);
     assert_eq!(m.sequence.db_count_records()?, 3);
+    Ok(())
+}
+
+#[test]
+#[ignore = "on-disk stress test, run separately with --ignored and TMPDIR under /var/tmp"]
+fn long_measurement_history_survives_restart_and_transfer() -> TestResult {
+    use eos_pydantic::value::Dict;
+    use eos_pydantic_time::objects::from_datetime;
+
+    const COUNT: usize = 250_001;
+    let dir = Folder::new();
+    let env = |backend: &str| {
+        let mut env = dir.env(backend);
+        env.database.keep_duration_h = None;
+        env.database.batch_size = 100;
+        env.database.compression_level = if backend == "SQLite" { 0 } else { 1 };
+        env
+    };
+    let start = DbTimestamp::from_datetime(&datetime("2023-01-01T00:00Z", "UTC")?)?;
+    let time = |i: usize| DbTimestamp(start.0 + i as i64 * 300);
+    // The raw values alone exceed the former 256 MiB save limit. Seed in
+    // chunks so even the old writer can build the database for the regression.
+    let tag = "meter-".repeat(180);
+    {
+        let db = DatabaseStore::new(env("SQLite"))?;
+        let mut store = db.store("Measurement")?.unwrap();
+        let mut rows = Vec::new();
+        for i in 0..COUNT {
+            let ts = time(i);
+            let values = Dict::from_str_pairs(vec![
+                ("meter".into(), Value::Float(i as f64)),
+                ("tag".into(), Value::Str(tag.clone())),
+            ]);
+            rows.push((
+                ts,
+                Value::Dict(Dict::from_str_pairs(vec![
+                    ("date_time".into(), from_datetime(ts.to_datetime()?)),
+                    ("configured_data".into(), Value::Dict(values)),
+                    ("sample_quality".into(), Value::Dict(Dict::new())),
+                ])),
+            ));
+            if rows.len() == 1000 || i + 1 == COUNT {
+                assert_eq!(
+                    store.save_records("Measurement", std::mem::take(&mut rows))?,
+                    (i % 1000) + 1
+                );
+            }
+        }
+        db.close()?;
+    }
+    let fs = Fs::current()?;
+    {
+        let db = DatabaseStore::new(env("SQLite"))?;
+        let mut m = measurement(&db)?;
+        assert!(m.load(&fs, None)?);
+        assert_eq!(m.sequence.records()?.len(), COUNT);
+        let destination = DatabaseStore::new(env("LMDB"))?;
+        m.sequence
+            .replace_store(destination.store("Measurement")?)?;
+        assert_eq!(m.sequence.db_count_records()?, COUNT);
+        assert_eq!(m.sequence.db_save_records()?, COUNT);
+        assert_eq!(m.sequence.db_save_records()?, 0);
+        destination.close()?;
+    }
+    let db = DatabaseStore::new(env("LMDB"))?;
+    let mut m = measurement(&db)?;
+    assert_eq!(m.sequence.db_count_records()?, COUNT);
+    let at = time(100_000).to_datetime()?;
+    assert!(py_eq(
+        &m.sequence.key_to_value("meter", &at, None)?,
+        &100_000.0.into()
+    ));
+    assert_eq!(m.sequence.len(), 1);
+    m.sequence
+        .update_value(&at, vec![("meter".into(), (-1.0).into())])?;
+    let rows = m.sequence.records()?;
+    assert_eq!(rows.len(), COUNT);
+    for (i, row) in rows.iter().enumerate() {
+        assert_eq!(
+            DbTimestamp::from_datetime(row.date_time().unwrap())?,
+            time(i)
+        );
+        let expected = if i == 100_000 { -1.0 } else { i as f64 };
+        assert!(py_eq(
+            row.configured_value("meter").unwrap(),
+            &expected.into()
+        ));
+        assert_eq!(
+            row.configured_value("tag").and_then(Value::as_str_like),
+            Some(tag.as_str())
+        );
+    }
+    assert_eq!(m.sequence.db_save_records()?, 1);
+    db.close()?;
+    let db = DatabaseStore::new(env("LMDB"))?;
+    assert!(py_eq(
+        &measurement(&db)?
+            .sequence
+            .key_to_value("meter", &at, None)?,
+        &(-1.0).into()
+    ));
+    Ok(())
+}
+
+// Exercise the range budget without allocating a multi-gigabyte result.
+#[derive(Default)]
+struct HighCostStore(MemoryStore);
+
+impl RecordStore for HighCostStore {
+    fn load_range(
+        &mut self,
+        ns: &str,
+        start: Bound,
+        end: Bound,
+    ) -> eos_data::Result<Vec<(DbTimestamp, Value)>> {
+        self.0.load_range(ns, start, end)
+    }
+
+    fn visit_range(
+        &mut self,
+        ns: &str,
+        start: Bound,
+        end: Bound,
+        visit: &mut dyn FnMut(DbTimestamp, Value, usize) -> eos_data::Result<()>,
+    ) -> eos_data::Result<()> {
+        self.0.visit_range(ns, start, end, &mut |ts, dump, _| {
+            visit(ts, dump, 128 << 20)
+        })
+    }
+
+    fn save_records(
+        &mut self,
+        ns: &str,
+        rows: Vec<(DbTimestamp, Value)>,
+    ) -> eos_data::Result<usize> {
+        self.0.save_records(ns, rows)
+    }
+
+    fn delete_records(&mut self, ns: &str, keys: &[DbTimestamp]) -> eos_data::Result<usize> {
+        self.0.delete_records(ns, keys)
+    }
+
+    fn count_records(&mut self, ns: &str, start: Bound, end: Bound) -> eos_data::Result<usize> {
+        self.0.count_records(ns, start, end)
+    }
+
+    fn metadata(&mut self, ns: &str, key: &str) -> eos_data::Result<Option<String>> {
+        self.0.metadata(ns, key)
+    }
+
+    fn set_metadata(&mut self, ns: &str, key: &str, text: &str) -> eos_data::Result<()> {
+        self.0.set_metadata(ns, key, text)
+    }
+
+    fn backend_name(&self) -> &'static str {
+        "HighCostStore"
+    }
+}
+
+#[test]
+fn oversized_restart_defers_history_and_transfers_uncached_rows() -> TestResult {
+    let dir = Folder::new();
+    let db = DatabaseStore::new(dir.env("SQLite"))?;
+    let mut m = Measurement::new(&meter(), &[])?;
+    let start = DbTimestamp::from_datetime(&datetime("2023-01-01T00:00Z", "UTC")?)?;
+    let mut store = HighCostStore::default();
+    let mut times = Vec::new();
+    for i in 0..20 {
+        let ts = DbTimestamp(start.0 + i * 300);
+        let dt = ts.to_datetime()?;
+        let class = m.sequence.record_class();
+        let record = class.create(vec![
+            (
+                "date_time".into(),
+                eos_pydantic_time::objects::from_datetime(dt.clone()),
+            ),
+            ("meter".into(), Value::Float(i as f64)),
+        ])?;
+        store.save_records("Measurement", vec![(ts, class.dump(&record)?)])?;
+        times.push(dt);
+    }
+    m.sequence = m.sequence.with_store(Box::new(store));
+    assert!(m.load(&Fs::current()?, None)?);
+    assert!(
+        m.reported_warnings()
+            .contains("measurement-history-deferred")
+    );
+    assert_eq!(m.sequence.len(), 1);
+    assert_eq!(m.sequence.db_count_records()?, 20);
+    assert!(py_eq(
+        &m.sequence.key_to_value("meter", &times[19], None)?,
+        &19.0.into()
+    ));
+    assert_eq!(m.sequence.len(), 1);
+    assert!(m.sequence.records().is_err());
+    assert_eq!(m.sequence.len(), 1);
+    m.sequence
+        .update_value(&times[0], vec![("meter".into(), (-1.0).into())])?;
+    assert_eq!(m.sequence.len(), 2);
+    let mut conn = sqlite_connection(&dir)?;
+    conn.execute(
+        "CREATE TRIGGER reject_copy BEFORE INSERT ON records
+         WHEN CAST(NEW.key AS TEXT) = '20230101T005000Z'
+         BEGIN SELECT RAISE(ABORT, 'copy failed'); END",
+        &[],
+    )?;
+    assert_eq!(
+        m.sequence
+            .replace_store(db.store("Measurement")?)
+            .unwrap_err()
+            .message,
+        "copy failed"
+    );
+    assert_eq!(measurement(&db)?.sequence.db_count_records()?, 9);
+    assert_eq!(m.sequence.db_count_records()?, 20);
+    conn.execute("DROP TRIGGER reject_copy", &[])?;
+    m.sequence.replace_store(db.store("Measurement")?)?;
+    assert_eq!(m.sequence.db_count_records()?, 20);
+    assert_eq!(m.sequence.db_save_records()?, 2);
+    let mut fresh = measurement(&db)?;
+    let rows = fresh.sequence.records()?;
+    assert_eq!(rows.len(), 20);
+    for (i, row) in rows.iter().enumerate() {
+        let expected = if i == 0 { -1.0 } else { i as f64 };
+        assert!(py_eq(
+            row.configured_value("meter").unwrap(),
+            &expected.into()
+        ));
+    }
     Ok(())
 }
