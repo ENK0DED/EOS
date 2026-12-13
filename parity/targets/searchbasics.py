@@ -30,7 +30,7 @@ Plans are passed whole: the idle plan, random plans of the kernel cases, those p
 """
 
 import json
-import subprocess
+import subprocess  # noqa: S404 - runs Python with a fixed script
 import sys
 from dataclasses import replace
 from typing import Any, Optional
@@ -153,7 +153,7 @@ def joint_rows_from_script(allowed: list[np.ndarray], gap: int, cycles: int) -> 
         RecursionError: with the message of the script's.
     """
     given = {"allowed": [window.tolist() for window in allowed], "gap": gap, "cycles": cycles}
-    run = subprocess.run(
+    run = subprocess.run(  # noqa: S603 - fixed arguments, no shell
         [sys.executable, "-c", _JOINT_ROWS_SCRIPT],
         input=json.dumps(given),
         capture_output=True,

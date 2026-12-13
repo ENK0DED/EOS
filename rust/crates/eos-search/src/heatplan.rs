@@ -719,7 +719,10 @@ pub fn solve_heat_with(
     };
     let heat: Vec<f64> = (0..length)
         .map(|position| {
-            let (value, high) = (broadcast::at1(part, position), broadcast::at1(&top, position));
+            let (value, high) = (
+                broadcast::at1(part, position),
+                broadcast::at1(&top, position),
+            );
             np::clip_arrays(value, 0.0, high)
         })
         .map(|value| if value < DUST_HEAT_W { 0.0 } else { value })

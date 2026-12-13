@@ -632,7 +632,12 @@ pub fn solve_single(
                 )?;
                 let total = cost
                     + extra.get((slot, action))?
-                    + interpolate(nodes, row_of(&value, slot + 1), get_soc(&soc, storage)?, false)?;
+                    + interpolate(
+                        nodes,
+                        row_of(&value, slot + 1),
+                        get_soc(&soc, storage)?,
+                        false,
+                    )?;
                 if total < best {
                     best = total;
                 }
@@ -712,7 +717,13 @@ pub fn solve_single(
             } else {
                 &open_value
             };
-            let total = cost + interpolate(nodes, row_of(table, slot + 1), get_soc(&soc, storage)?, false)?;
+            let total = cost
+                + interpolate(
+                    nodes,
+                    row_of(table, slot + 1),
+                    get_soc(&soc, storage)?,
+                    false,
+                )?;
             if total < best {
                 best = total;
                 best_action = action;

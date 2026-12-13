@@ -187,8 +187,10 @@ def plan_heat_answered(
     message: str,
     x: Optional[np.ndarray],
 ) -> Any:
-    """Call ``heatplan.plan_heat`` with a stand-in for ``linprog`` that answers ``status``,
-    ``message`` and the solution ``x`` (a copy of it, or None).
+    """Call ``heatplan.plan_heat`` with a stand-in for ``linprog`` that answers as given.
+
+    The stand-in returns ``status``, ``message`` and the solution ``x`` (a copy of it, or
+    None).
 
     Returns:
         What ``plan_heat`` returned.
@@ -338,8 +340,11 @@ def _plan_heat_case(calls: dict[str, tuple[Any, ...]]) -> Case:
 
 
 def _swap(heated: tuple[Any, ...]) -> tuple[Any, ...]:
-    """Return the call of ``heated`` device 0 with the ``swap`` curve (see ``SWAP_SLOPE``), the
-    levels and counts of ``heat_levels``, a comfort price of 1 and no other price."""
+    """Return the call of ``heated`` device 0 with the ``swap`` curve (see ``SWAP_SLOPE``).
+
+    The call has the levels and counts of ``heat_levels``, a comfort price of 1 and no other
+    price.
+    """
     levels, counts = heatplan.heat_levels(ss.problem("heated").thermal[0])
     curve = np.zeros((*levels.shape, 2))
     curve[:, :, 0] = np.asarray(SWAP_SLOPE)[:, None] * levels * 1e-4

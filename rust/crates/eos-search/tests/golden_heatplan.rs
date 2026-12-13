@@ -107,12 +107,12 @@ enum By<'a, 's> {
     SolveHeat,
 }
 
+/// What the port returns for a `plan_heat` call.
+type Outcome = Result<HeatOutcome, eos_search::Error>;
+
 /// Solves a recorded `plan_heat` call with `linprog` through [`solve_heat`], the path of
 /// the search; returns the outcome and the time limit option of each solve that ran.
-fn solve(
-    search: &mut Search,
-    call: &Call,
-) -> Result<(Result<HeatOutcome, eos_search::Error>, Vec<Option<f64>>), Error> {
+fn solve(search: &mut Search, call: &Call) -> Result<(Outcome, Vec<Option<f64>>), Error> {
     let limits = Rc::new(RefCell::new(Vec::new()));
     let seen = Rc::clone(&limits);
     let outcome = observe_solver_options(
@@ -124,11 +124,7 @@ fn solve(
 }
 
 /// Solves a recorded `plan_heat` call with a solver.
-fn solve_by(
-    search: &mut Search,
-    call: &Call,
-    by: By<'_, '_>,
-) -> Result<Result<HeatOutcome, eos_search::Error>, Error> {
+fn solve_by(search: &mut Search, call: &Call, by: By<'_, '_>) -> Result<Outcome, Error> {
     let problem = search.problem(call.arg("problem")?.as_str()?)?;
     let unit = &problem.thermal[call.arg("device")?.as_usize()?];
     let levels = call.arg("levels")?.to_ndarray_f64()?;
@@ -245,11 +241,9 @@ fn plan_heat_of_given_answers_matches_python() -> Result<(), Error> {
         };
         let outcome = solve_by(&mut search, call, By::StandIn(&mut stand_in))?;
         let actual = outcome.map(|outcome| match outcome {
-            HeatOutcome::Solved { plan, .. } => {
-                plan.map_or(Value::Null, |(heat, clipped)| {
-                    Value::List(vec![Value::from(heat), Value::from(clipped as i64)])
-                })
-            }
+            HeatOutcome::Solved { plan, .. } => plan.map_or(Value::Null, |(heat, clipped)| {
+                Value::List(vec![Value::from(heat), Value::from(clipped as i64)])
+            }),
             other => panic!("{}: the solver was not called: {other:?}", call.place()),
         });
         report.add(compare_outcome(call, actual));

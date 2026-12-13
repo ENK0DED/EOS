@@ -106,7 +106,9 @@ pub(crate) fn check_operation<R>(joint: &[usize]) -> Result<(), Error> {
     let length = |length: usize| i64::try_from(length).ok();
     let mut size: Option<i64> = Some(1);
     for &axis in joint {
-        size = size.zip(length(axis)).and_then(|(size, axis)| size.checked_mul(axis));
+        size = size
+            .zip(length(axis))
+            .and_then(|(size, axis)| size.checked_mul(axis));
     }
     if size.is_none() {
         return Err(Error::value("iterator is too large"));
@@ -114,7 +116,9 @@ pub(crate) fn check_operation<R>(joint: &[usize]) -> Result<(), Error> {
     let item = i64::try_from(std::mem::size_of::<R>().max(1)).ok();
     let mut bytes = item;
     for &axis in joint.iter().filter(|&&axis| axis != 0) {
-        bytes = bytes.zip(length(axis)).and_then(|(bytes, axis)| bytes.checked_mul(axis));
+        bytes = bytes
+            .zip(length(axis))
+            .and_then(|(bytes, axis)| bytes.checked_mul(axis));
     }
     if bytes.is_none() {
         return Err(Error::value(
