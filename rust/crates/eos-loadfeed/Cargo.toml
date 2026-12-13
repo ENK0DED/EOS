@@ -1,0 +1,22 @@
+[package]
+name = "eos-loadfeed"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+eos-data.workspace = true
+eos-numeric.workspace = true
+eos-pydantic.workspace = true
+eos-requests.workspace = true
+eos-time.workspace = true
+eos-scipy.workspace = true
+
+[dev-dependencies]
+eos-providersettings.workspace = true
+eos-parity.workspace = true

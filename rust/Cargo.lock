@@ -365,6 +365,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "eos-loadfeed"
+version = "0.0.0"
+dependencies = [
+ "eos-data",
+ "eos-numeric",
+ "eos-parity",
+ "eos-providersettings",
+ "eos-pydantic",
+ "eos-requests",
+ "eos-scipy",
+ "eos-time",
+]
+
+[[package]]
 name = "eos-measurement"
 version = "0.0.0"
 dependencies = [

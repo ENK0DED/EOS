@@ -58,6 +58,7 @@ eos-pricefeed = { path = "crates/eos-pricefeed" }
 eos-residualload = { path = "crates/eos-residualload" }
 eos-tarifffeed = { path = "crates/eos-tarifffeed" }
 eos-weather = { path = "crates/eos-weather" }
+eos-loadfeed = { path = "crates/eos-loadfeed" }
 
 base64 = "0.22"
 cc = "1"

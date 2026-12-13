@@ -48,15 +48,17 @@
   "s5": {"$nd": {"dtype": "|b1", "shape": [54], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"}},
   "s6": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "/hP5j8A8b0AMx5nYJiduQDAoVPpndW1A8/EiUqogbkAdgQ9KngVzQCvYFlfwSXhA0/3N655beUDOWBLLeeR8QHvHh+/iLIBA9I6IzD4ngUBdr0dI/eqBQIi993BCa4JAVkOEACoEg0BeIAklJ3WBQFms/1OUS4FAF8wDf8DzgkAUuD+KP1iGQMXoS3P574dACl9M3Sy4hkCquEgJ+E2EQCnvzlwMH4FAxo5qm92Ge0ABg1BEVVd1QDIYmLVST3FAt7PDp247b0DuqOmZiiFuQNlF06vDbW1A2UXTq8NtbUAVSeFBDu1tQCKRu1945HJA4gHJL3ZReEDtHT1Gc1F5QGrxknCK0nxAIY4G4jssgEBgfuQr4SWBQIXR1dro6oFAMTNNoqNugkAu+Q4ueBmDQHwR7JVVhYFA03R1kl1TgUCUI1iGlAODQCF3SgfHZoZAPxphwef8h0BrIQZGAs2GQC1Brb7VaYRAV+THJIU3gUC5e1Lyv7J7QJ3wf6NRb3VAEeUPHtJWcUBvU46/HDpvQNOKOVvuG25Ag2NSXR9mbUA6oJ8xcrltQCuhZ3VSw3JAmSt7CPxYeEAJPqygR0d5QAiKExabwHxAxFSF1JQrgEDLbUCLgySBQKzzY23U6oFA2aii0wRygkAGr5lbxi6DQA=="}},
   "s7": {"$nd": {"dtype": "|b1", "shape": [62], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}},
-  "s8": {"$nd": {"dtype": "<f8", "shape": [52], "b64": "COyzhn3Fb0BjxW7RIVRuQGkNREcxd21Ay1JnbzKWbUCesFTu4ytyQIaB9TdBBHhA4PVMd5LReEBRU03xcr9/QHivbbCVpoFAeGTMHg0Dg0BKdpI8rxqEQKkwv4rxQYRA2k9Q58kGhECLACtDVISBQDys2Lu2aYFATAX3ubZigkACgZjJCRSEQMri/o7jtoZApXT2NWK2h0DW16p3z6KEQGp2Kx3ohYFAHTM/S262fEBvF7WWCd52QPyIOlgIunJA+WL+r2ipb0CgtscTDEZuQJtMELnrZW1Ak8RfbbK2bUDxMDZUnTxyQB+yJS+T5HdAJoaGm6X4eEA26CUs2wmAQEU+S9KazIFApiY6mf4gg0D+nsysSz6EQCpD4aTeVYRA/Zhdk2X1g0CaUnNaa4OBQOEAJQu0aYFATllS7ot6gkBo5wa+4AmEQHlG66o6f4ZAobtyMeiKh0CMUgzbuX6EQG09/J9ubYFA6SM2CplufEBrUakegaJ2QO6AZIsxq3JAMmYQuFicb0AjBFmcZTtuQNBlStV6YG1A9VZ0guLXbUA="}},
-  "s9": {"$nd": {"dtype": "|b1", "shape": [52], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
-  "s10": {"$nd": {"dtype": "<i8", "shape": [62], "zlib": "eNodxUsow3EAB/D/YXnUCnFQVqQ1jzRzUMhh4aA8WnktSSOJUMqIWuygTJRnkVcSS0IURXbYbBhmxmbD2GZm2OYxpijE9/e5fChRTKQi3o+iorY+yKp8zTausc8oMb2lTYVXAnk7uHCStYs/OT/kCZV+D3P5C2rscIv3saSj5AAnhLIPsU5K02Bhmpkcrl09wrIKiRYLPsqPMa07WYfnGfQTnLtiJ79mbp7iYVOfHqfUVRvw1W/6GRYPhhoxk+UiqzflJlyfN3KOg28aLvCaMOsS8wMizPh73EueTlRf4Szl1DV+KG624F5XjhVz2qNt2BDyRW6dO77BjFSpHcs1oltcJShw4ABf3B1e7KKcmBdhIvuWl+7xaEbnA043lj5iW22SC3f++Ltx7ICFrGGue3DjRs8TDsutfMYb1pQXXNYU9Iopfyd5dkzmxdnsoTfsUdS+4/4iru//P8cTnGQ="}},
-  "s11": {"$nd": {"dtype": "<f8", "shape": [62], "zlib": "eNpjYBgFIwkAAAHwAAE="}},
-  "s12": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "obESHOHdAMATP9l+dy4AwMzrVO7MBv+/7ygqAb4R/r94CaYlwXYCwMhqg2ixCwnAwxCuEyKbB8DZg2dEo70LwK8n4N740Q7AceSEKsf2EMDT62Kcke0RwI56E4NluBLAO6X+ruViFMAfHnjLKf0SwMXfcCfUHhLAhSTJTfNiE8Cu4R9X410XwIFHipMp8xjAk+XFjMb5F8BSayFrNikVwJYKoO9gghHAu8ehe5uCDcAwzPqMF2oHwE2f6veSZQLA+ZtK9WzYAMD79UXltCUAwBi8dSL3/f6/T+ps+QEN/r/DP72ItnMCwD8wHvHmDAnAxDkZP8miB8CrorgG2r4LwHgTKCNx0g7AjpZt3YH4EMDjJdHU7OoRwHHty2putxLAPl21iDNbFMA8OFVxDusSwLlC2a12ERLAum+9M9hME8Af2nS60kMXwFPhly5e7RjA40ZztdT1F8BDTZp5DyUVwPU7bFKofxHAli/rNDeEDcAhk7fwxW4HwG9Km+SZYwLAUoaCzvjSAMDkrLJL8hwAwGSMllYh9f6/rauv8UUI/r8OdtTrq3ACwLX1uHkcDgnAxmKEanCqB8B9wQnJEMALwEH/b2fp0g7Aq0hWkDz6EMDzXz8NSOgRwFVghFJ3thLAQRVsYoFTFMBYUjIX89gSwA=="}},
-  "s13": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "syM+fcqRcUAK98zOEdtwQHrldhHgKHBAUJU2QXtSb0CI9IzcsztzQOU53szYFnpAdVHVKe6WeEAD1OsRiuV8QKsUaklcDYBASsOfIbqrgUD8CucCzayCQKmfiWgUgINAyJae61k8hUC2dPIztseDQBfpav4c4IJAYNsGcb0xhEBq4GslIleIQNBfBU9L/YlAJc/4J4T5iEB1eu0E7gqGQAYLnPkkPYJAudod9mG9fkAH6i+I2GN4QEW76WzOKXNAzrctKhyMcUA74CjE8dFwQPdRnQxGJHBAaMkmuYxNb0AWzW/OiDhzQOwcKjsbGHpALZwP9+aeeEAdVADHzeZ8QM80+uyaDYBA1HynRoetgUDN3FkIDKqCQKtslAQTf4NAdpZnrlU0hUCUGg622bSDQIGlF/Uw0oJAt6k6i7YahECLuDmC+zuIQLaKMxtC94lALL8CPWj1iEB6EFbJmgaGQB5p21VPOoJA56Yf1w6/fkBCOb/auGh4QN3CIU7AJ3NA60sd122GcUBtyYS50chwQHS+wwesH3BAfv0WMZ5Ib0CkpVLAXTVzQPL/daldGXpA5OZJxN+meEA31BR8Eeh8QPJUipDZDYBAXTava1SvgUCdrswNS6eCQK05n6ARfoNAJJYwcVEshUBxwCk4/aGDQA=="}},
-  "s14": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "Z+db7d/lQ0CpWmLHkDNAQPj5+66L1ThAmgONXyKQLUBrbmkxRRlBQGjQFHMwKldAn07RRAHtT0Agfdn5mkFNQMiRwR1Oh1RAhecxhNiuWED7y0iur8NeQB43z8RM4V9AVlO/I3OoW0Baln5sj89XQA0WSQd2T1NA8qr0XQS4VkBqNsOSG99XQDhhopxxTFdAebatDbtNU0AFV28AeDhRQMc5ziKd9UdAFFbgr1euS0BlxYNz/g9HQJE9VrlOUUBAoQRzM4iKQ0DSrpKRSKo/QJvds8eiUjhA00aMITeQLUCKS2ghKChBQPdO0q9DPldA3Ehra470T0AHLA08W2hNQKkxieUmoVRAmLPfwp/RWECBPWoEWWdeQIdpyYdKlV9AvQoRxEF3W0DHOXAzxMJXQDSsur7UOVNAHXWldguJVkAULf32jhhYQF/ekBg5MVdApz9t9Q12U0C2Sc/gRTxRQEx4OudY6kdALkcfOUZWS0Cg/wqoHvpGQOWdCA8RS0BA3CGKeTAvQ0BSqGCUb+0+QDzBa+C5zzdADYqL40uQLUCqKGcRCzdBQIjNj+xWUldAGUMFkhv8T0Dv2kB+G49NQIrRUK3/ulRArX+NAWf0WEAHr4taAgteQPGbw0pISV9AI8JiZBBGW0Az3WH6+LVXQA=="}},
-  "s15": {"$nd": {"dtype": "<f8", "shape": [180], "zlib": "eNpF030w1AkcBvCtq+zcdZlE6WojnZJeSQ6VZ09SjoyTOsmJHEJ1KCQqovKS886eK+W99ig1XpK3rZQltCmst7XYV8vuZpEorptpfr7/f2ae+c7zkEj/3+Tl2rS32XcXicCgLXb2ezWMJ46s9+1yGcj7NQKlHtX4ELS1Y63lIGKMhdEXyQKQvrqYSUljcC8PZY8dxtfkdOMuqdt244kRmGoklOVd6YbB6vSB0TIW3Aw9Q6Iv8AnHyBMohyt60bSz4cGAXz1uuNyXV9pzoKe0pMjTQwpN7cP1qrFs+Hi13Pe/KSKc97vApaelbKRUkKzHvQYwFqARrF5fjw3VmWatllKkNczuN7MZhnq42rMOTTHhFoe4vi81aMHNqD2pI3oyuMW/9E2KF4JbRNkTblUDaY5S4PydPZgouPfILbmPcCXqlxmceA5OrkhfHimoB1OeLX9I6wL1qLPy+5QKUKPtjH+tasfd/IX3Os3n3GZ6dHOo2pfcyuW2Cs8wFE9OkKO4r0HpUS/aWM6Hxy5Gc/DnN6BO2TV9FjcQjn2L7TG0tBSCv1o/XJoSgTcmuWO6jIncJfpkukEdMuwlrjZbh8EIfbOuJKiacKFhbXELSjtw4qI2fTysExORSskL4luhU7l2mq9Uiagx0+NpjvVQr2q/F6T1inDK7k9+SrQWwMhilUnydC0KSjjHg+MGsZrbSWf2iJFUc3Le6fNdCLN2uMZxiSDcd7EFr1ObZKC6pjssiuEg6GazjrexEKbJFm5HNAaxSGIYvlO/B3sPrpRRqcOEIxUtp1iThUj6NMSb2jKIZO2+SLMBIYpBWWU1w4HF+KGx66v6UVlq7KHnNtcX8VndR1lqQyDJ5fNskmiQr3EPNVgoBmuW5u84WwEuzVDEvFWC3YZeZ0441xHOkbxlxEa/G6RQ5nP++UL0yVpo2l9yNuYc7N+lyUPz8Mre8W0iTET94qJqySEcbYjpuqP7Kaz28g+ikA9FT/m+io9iJAgUpw41sSFgJXBonTI83l51ynWgnHBMI+2fEyKeguqTW3fUohzbE31Nzm2ug6iGYfIyhQuOoMCAUiWGUfZvLjpLawmX9aKF8SBfAq7wElv3m2yMeYb6189I4P2xzHYmqh0XVMJzM/ZJ0Xg7+0gtuuf+6dNnsuZFCQqlE2Lj5VI87k/9nR7ci3WDZ9/YJojguH16/Xp7GQRnVVXtdWWEuxMwcWyQ3gUW66G5lgMd42rfU0KeCRAo5On47ngHUcYFLX2nLhxwoeXfnlc5t9viOjuVwgGYr749nWfdCXrVluuKvhHkv/B12pAshdGyjMysWDEc/xntp1mxCZeSSY2o0R0EeabD3mvlIxwxa50N2NMFbn8SM3GWjvOH/zxgZ14H5vh8dvqttrmcrT+2dUbUYgnjzOgzNRkyIsPGPNayEeKmoH6K4yF3ndxvvwcPJCsGNXkynHDnptVG47d+6Q9TsenjjSa42PmX57inIZ9a5Ehy6ABP8c6yyK8ZkwHcnKeCxrndKjtRKE7dCHDXvOp5QIwP1vo9KpoCyFLPvN3G6MduxdUVlcUSkLz5fZHVSYT7IaBlgdYmFqg7Ihti/GtQ4/R3W6JECJagyVllegR+V3uuXFcRY0J+rOvOt/2Ey7tyrSZuio8//rXQ83n+FrJNsV7WvjxkSoTHs8gj+A+TJahx"}},
-  "s16": {"$nd": {"dtype": "|b1", "shape": [56], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
+  "s8": {"$nd": {"dtype": "<i8", "shape": [52], "zlib": "eNpjuCN9xFqfjYGhYf0sGxCt4lxoC6JPXHO3A9E5WXL2IFrg3xcwvWXiaQcQHaG6yBFE/9lR4QSiF/j4O4NolweqLiD6RfEfMN3DftkVRBvMXukGoq/oNbiD6IpDYR4gWiZM1xNEH3jJ7AWiU2pvgWkOwY3eIHrNknYfEB1gEecLor+cNvED0TPiuf1BtM3nh2D6QduOABDdItUfCKI11qUGgegzjjbBILrgqlAIiBbJfAmmd/zZHwqiYyZMCwPRDCq54SB6yXbnCBDt4S0VCaLf3PsApicUHY8C0SZs86JB9I2ZJTEgukbXOxZEKxxUjAPRR0J+gOmMF+fiQTRPzdIEEL2BvyYRRIcsDkoC0T/MNJNB9JxT/8G0Q9y1FBD95OOaVBDd0dqcBqQBkD9qww=="}},
+  "s9": {"$nd": {"dtype": "<f8", "shape": [52], "b64": "COyzhn3Fb0BjxW7RIVRuQGkNREcxd21Ay1JnbzKWbUCesFTu4ytyQIaB9TdBBHhA4PVMd5LReEBRU03xcr9/QHivbbCVpoFAeGTMHg0Dg0BKdpI8rxqEQKkwv4rxQYRA2k9Q58kGhECLACtDVISBQDys2Lu2aYFATAX3ubZigkACgZjJCRSEQMri/o7jtoZApXT2NWK2h0DW16p3z6KEQGp2Kx3ohYFAHTM/S262fEBvF7WWCd52QPyIOlgIunJA+WL+r2ipb0CgtscTDEZuQJtMELnrZW1Ak8RfbbK2bUDxMDZUnTxyQB+yJS+T5HdAJoaGm6X4eEA26CUs2wmAQEU+S9KazIFApiY6mf4gg0D+nsysSz6EQCpD4aTeVYRA/Zhdk2X1g0CaUnNaa4OBQOEAJQu0aYFATllS7ot6gkBo5wa+4AmEQHlG66o6f4ZAobtyMeiKh0CMUgzbuX6EQG09/J9ubYFA6SM2CplufEBrUakegaJ2QO6AZIsxq3JAMmYQuFicb0AjBFmcZTtuQNBlStV6YG1A9VZ0guLXbUA="}},
+  "s10": {"$nd": {"dtype": "|b1", "shape": [52], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=="}},
+  "s11": {"$nd": {"dtype": "<f8", "shape": [52], "b64": "gmb+qbhcL0CHOTtHUtkpQDUTCObWux1Ahh5t0CVTJECBymkopmo5QJXIgcpTKFBAVBbJ2IEOT0C79Y89oUNTQA2jTq5IplVAYtJez6wWXEAyJWvCUf5aQH8S9I+v4FpAKsGwhcWvVkB5p1UqhSJYQFkQXKUJB1ZADveTl/TPVUC7/kOIbYRPQMdqnCQZP1NAFpcAQ8TkVUDX3awUyihSQMisPkfbnEtAcqPAytNkREAez/LExRhFQBfVxBE+ejZAkUagNi11LkBi+xUA2KwpQAwkSOk+QB1A1W/x6DZjJEBRn5tlb3U5QH4aHSbNDk9AA4n6sA4IT0C/0lgVXnxTQAm6EiDcklVAAZ9MKR3hW0CbZj+h5UJbQGlGpXprGltAxpPS+Xu8VkDoZ8/+YiBYQEQVWlX0WlZAsO22UEEYVkABD+EdZT9OQK+o6czxOFNAHY01bTmbVUBq8nRGq/9RQPQaK2asx0tA0SdUeFJGREDsBhbNeelEQGEZJsVcBDZA3R6uS0oFLkCqWZpMOEcpQEKHXylsgh1AUDnxOOoCJUA="}},
+  "s12": {"$nd": {"dtype": "<i8", "shape": [62], "zlib": "eNodxUsow3EAB/D/YXnUCnFQVqQ1jzRzUMhh4aA8WnktSSOJUMqIWuygTJRnkVcSS0IURXbYbBhmxmbD2GZm2OYxpijE9/e5fChRTKQi3o+iorY+yKp8zTausc8oMb2lTYVXAnk7uHCStYs/OT/kCZV+D3P5C2rscIv3saSj5AAnhLIPsU5K02Bhmpkcrl09wrIKiRYLPsqPMa07WYfnGfQTnLtiJ79mbp7iYVOfHqfUVRvw1W/6GRYPhhoxk+UiqzflJlyfN3KOg28aLvCaMOsS8wMizPh73EueTlRf4Szl1DV+KG624F5XjhVz2qNt2BDyRW6dO77BjFSpHcs1oltcJShw4ABf3B1e7KKcmBdhIvuWl+7xaEbnA043lj5iW22SC3f++Ltx7ICFrGGue3DjRs8TDsutfMYb1pQXXNYU9Iopfyd5dkzmxdnsoTfsUdS+4/4iru//P8cTnGQ="}},
+  "s13": {"$nd": {"dtype": "<f8", "shape": [62], "zlib": "eNpjYBgFIwkAAAHwAAE="}},
+  "s14": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "obESHOHdAMATP9l+dy4AwMzrVO7MBv+/7ygqAb4R/r94CaYlwXYCwMhqg2ixCwnAwxCuEyKbB8DZg2dEo70LwK8n4N740Q7AceSEKsf2EMDT62Kcke0RwI56E4NluBLAO6X+ruViFMAfHnjLKf0SwMXfcCfUHhLAhSTJTfNiE8Cu4R9X410XwIFHipMp8xjAk+XFjMb5F8BSayFrNikVwJYKoO9gghHAu8ehe5uCDcAwzPqMF2oHwE2f6veSZQLA+ZtK9WzYAMD79UXltCUAwBi8dSL3/f6/T+ps+QEN/r/DP72ItnMCwD8wHvHmDAnAxDkZP8miB8CrorgG2r4LwHgTKCNx0g7AjpZt3YH4EMDjJdHU7OoRwHHty2putxLAPl21iDNbFMA8OFVxDusSwLlC2a12ERLAum+9M9hME8Af2nS60kMXwFPhly5e7RjA40ZztdT1F8BDTZp5DyUVwPU7bFKofxHAli/rNDeEDcAhk7fwxW4HwG9Km+SZYwLAUoaCzvjSAMDkrLJL8hwAwGSMllYh9f6/rauv8UUI/r8OdtTrq3ACwLX1uHkcDgnAxmKEanCqB8B9wQnJEMALwEH/b2fp0g7Aq0hWkDz6EMDzXz8NSOgRwFVghFJ3thLAQRVsYoFTFMBYUjIX89gSwA=="}},
+  "s15": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "syM+fcqRcUAK98zOEdtwQHrldhHgKHBAUJU2QXtSb0CI9IzcsztzQOU53szYFnpAdVHVKe6WeEAD1OsRiuV8QKsUaklcDYBASsOfIbqrgUD8CucCzayCQKmfiWgUgINAyJae61k8hUC2dPIztseDQBfpav4c4IJAYNsGcb0xhEBq4GslIleIQNBfBU9L/YlAJc/4J4T5iEB1eu0E7gqGQAYLnPkkPYJAudod9mG9fkAH6i+I2GN4QEW76WzOKXNAzrctKhyMcUA74CjE8dFwQPdRnQxGJHBAaMkmuYxNb0AWzW/OiDhzQOwcKjsbGHpALZwP9+aeeEAdVADHzeZ8QM80+uyaDYBA1HynRoetgUDN3FkIDKqCQKtslAQTf4NAdpZnrlU0hUCUGg622bSDQIGlF/Uw0oJAt6k6i7YahECLuDmC+zuIQLaKMxtC94lALL8CPWj1iEB6EFbJmgaGQB5p21VPOoJA56Yf1w6/fkBCOb/auGh4QN3CIU7AJ3NA60sd122GcUBtyYS50chwQHS+wwesH3BAfv0WMZ5Ib0CkpVLAXTVzQPL/daldGXpA5OZJxN+meEA31BR8Eeh8QPJUipDZDYBAXTava1SvgUCdrswNS6eCQK05n6ARfoNAJJYwcVEshUBxwCk4/aGDQA=="}},
+  "s16": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "Z+db7d/lQ0CpWmLHkDNAQPj5+66L1ThAmgONXyKQLUBrbmkxRRlBQGjQFHMwKldAn07RRAHtT0Agfdn5mkFNQMiRwR1Oh1RAhecxhNiuWED7y0iur8NeQB43z8RM4V9AVlO/I3OoW0Baln5sj89XQA0WSQd2T1NA8qr0XQS4VkBqNsOSG99XQDhhopxxTFdAebatDbtNU0AFV28AeDhRQMc5ziKd9UdAFFbgr1euS0BlxYNz/g9HQJE9VrlOUUBAoQRzM4iKQ0DSrpKRSKo/QJvds8eiUjhA00aMITeQLUCKS2ghKChBQPdO0q9DPldA3Ehra470T0AHLA08W2hNQKkxieUmoVRAmLPfwp/RWECBPWoEWWdeQIdpyYdKlV9AvQoRxEF3W0DHOXAzxMJXQDSsur7UOVNAHXWldguJVkAULf32jhhYQF/ekBg5MVdApz9t9Q12U0C2Sc/gRTxRQEx4OudY6kdALkcfOUZWS0Cg/wqoHvpGQOWdCA8RS0BA3CGKeTAvQ0BSqGCUb+0+QDzBa+C5zzdADYqL40uQLUCqKGcRCzdBQIjNj+xWUldAGUMFkhv8T0Dv2kB+G49NQIrRUK3/ulRArX+NAWf0WEAHr4taAgteQPGbw0pISV9AI8JiZBBGW0Az3WH6+LVXQA=="}},
+  "s17": {"$nd": {"dtype": "<f8", "shape": [180], "zlib": "eNpF030w1AkcBvCtq+zcdZlE6WojnZJeSQ6VZ09SjoyTOsmJHEJ1KCQqovKS886eK+W99ig1XpK3rZQltCmst7XYV8vuZpEorptpfr7/f2ae+c7zkEj/3+Tl2rS32XcXicCgLXb2ezWMJ46s9+1yGcj7NQKlHtX4ELS1Y63lIGKMhdEXyQKQvrqYSUljcC8PZY8dxtfkdOMuqdt244kRmGoklOVd6YbB6vSB0TIW3Aw9Q6Iv8AnHyBMohyt60bSz4cGAXz1uuNyXV9pzoKe0pMjTQwpN7cP1qrFs+Hi13Pe/KSKc97vApaelbKRUkKzHvQYwFqARrF5fjw3VmWatllKkNczuN7MZhnq42rMOTTHhFoe4vi81aMHNqD2pI3oyuMW/9E2KF4JbRNkTblUDaY5S4PydPZgouPfILbmPcCXqlxmceA5OrkhfHimoB1OeLX9I6wL1qLPy+5QKUKPtjH+tasfd/IX3Os3n3GZ6dHOo2pfcyuW2Cs8wFE9OkKO4r0HpUS/aWM6Hxy5Gc/DnN6BO2TV9FjcQjn2L7TG0tBSCv1o/XJoSgTcmuWO6jIncJfpkukEdMuwlrjZbh8EIfbOuJKiacKFhbXELSjtw4qI2fTysExORSskL4luhU7l2mq9Uiagx0+NpjvVQr2q/F6T1inDK7k9+SrQWwMhilUnydC0KSjjHg+MGsZrbSWf2iJFUc3Le6fNdCLN2uMZxiSDcd7EFr1ObZKC6pjssiuEg6GazjrexEKbJFm5HNAaxSGIYvlO/B3sPrpRRqcOEIxUtp1iThUj6NMSb2jKIZO2+SLMBIYpBWWU1w4HF+KGx66v6UVlq7KHnNtcX8VndR1lqQyDJ5fNskmiQr3EPNVgoBmuW5u84WwEuzVDEvFWC3YZeZ0441xHOkbxlxEa/G6RQ5nP++UL0yVpo2l9yNuYc7N+lyUPz8Mre8W0iTET94qJqySEcbYjpuqP7Kaz28g+ikA9FT/m+io9iJAgUpw41sSFgJXBonTI83l51ynWgnHBMI+2fEyKeguqTW3fUohzbE31Nzm2ug6iGYfIyhQuOoMCAUiWGUfZvLjpLawmX9aKF8SBfAq7wElv3m2yMeYb6189I4P2xzHYmqh0XVMJzM/ZJ0Xg7+0gtuuf+6dNnsuZFCQqlE2Lj5VI87k/9nR7ci3WDZ9/YJojguH16/Xp7GQRnVVXtdWWEuxMwcWyQ3gUW66G5lgMd42rfU0KeCRAo5On47ngHUcYFLX2nLhxwoeXfnlc5t9viOjuVwgGYr749nWfdCXrVluuKvhHkv/B12pAshdGyjMysWDEc/xntp1mxCZeSSY2o0R0EeabD3mvlIxwxa50N2NMFbn8SM3GWjvOH/zxgZ14H5vh8dvqttrmcrT+2dUbUYgnjzOgzNRkyIsPGPNayEeKmoH6K4yF3ndxvvwcPJCsGNXkynHDnptVG47d+6Q9TsenjjSa42PmX57inIZ9a5Ehy6ABP8c6yyK8ZkwHcnKeCxrndKjtRKE7dCHDXvOp5QIwP1vo9KpoCyFLPvN3G6MduxdUVlcUSkLz5fZHVSYT7IaBlgdYmFqg7Ihti/GtQ4/R3W6JECJagyVllegR+V3uuXFcRY0J+rOvOt/2Ey7tyrSZuio8//rXQ83n+FrJNsV7WvjxkSoTHs8gj+A+TJahx"}},
+  "s18": {"$nd": {"dtype": "|b1", "shape": [56], "b64": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="}}
  },
  "calls": [
   {
@@ -240,19 +242,59 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$nd": {"dtype": "<i8", "shape": [52], "zlib": "eNpjuCN9xFqfjYGhYf0sGxCt4lxoC6JPXHO3A9E5WXL2IFrg3xcwvWXiaQcQHaG6yBFE/9lR4QSiF/j4O4NolweqLiD6RfEfMN3DftkVRBvMXukGoq/oNbiD6IpDYR4gWiZM1xNEH3jJ7AWiU2pvgWkOwY3eIHrNknYfEB1gEecLor+cNvED0TPiuf1BtM3nh2D6QduOABDdItUfCKI11qUGgegzjjbBILrgqlAIiBbJfAmmd/zZHwqiYyZMCwPRDCq54SB6yXbnCBDt4S0VCaLf3PsApicUHY8C0SZs86JB9I2ZJTEgukbXOxZEKxxUjAPRR0J+gOmMF+fiQTRPzdIEEL2BvyYRRIcsDkoC0T/MNJNB9JxT/8G0Q9y1FBD95OOaVBDd0dqcBqQBkD9qww=="}},
+     "instants": {"$shared": "s8"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s8"},
-      "none": {"$shared": "s9"}
+      "float": {"$shared": "s9"},
+      "none": {"$shared": "s10"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s8"},
-      "none": {"$shared": "s9"}
+      "float": {"$shared": "s9"},
+      "none": {"$shared": "s10"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$nd": {"dtype": "<f8", "shape": [52], "b64": "gmb+qbhcL0CHOTtHUtkpQDUTCObWux1Ahh5t0CVTJECBymkopmo5QJXIgcpTKFBAVBbJ2IEOT0C79Y89oUNTQA2jTq5IplVAYtJez6wWXEAyJWvCUf5aQH8S9I+v4FpAKsGwhcWvVkB5p1UqhSJYQFkQXKUJB1ZADveTl/TPVUC7/kOIbYRPQMdqnCQZP1NAFpcAQ8TkVUDX3awUyihSQMisPkfbnEtAcqPAytNkREAez/LExRhFQBfVxBE+ejZAkUagNi11LkBi+xUA2KwpQAwkSOk+QB1A1W/x6DZjJEBRn5tlb3U5QH4aHSbNDk9AA4n6sA4IT0C/0lgVXnxTQAm6EiDcklVAAZ9MKR3hW0CbZj+h5UJbQGlGpXprGltAxpPS+Xu8VkDoZ8/+YiBYQEQVWlX0WlZAsO22UEEYVkABD+EdZT9OQK+o6czxOFNAHY01bTmbVUBq8nRGq/9RQPQaK2asx0tA0SdUeFJGREDsBhbNeelEQGEZJsVcBDZA3R6uS0oFLkCqWZpMOEcpQEKHXylsgh1AUDnxOOoCJUA="}},
-      "none": {"$shared": "s9"}
+      "float": {"$shared": "s11"},
+      "none": {"$shared": "s10"}
+     }
+    },
+    "outgoing": [],
+    "events": []
+   }
+  },
+  {
+   "label": "2025-03-01T04:00:00.250000",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-03-01T04:00:00.250000", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "energy": {"$f64": "40af943f359ff4fd", "repr": "4042.123456"},
+    "meter": null
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s8"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "loadforecast_power_w": {
+      "float": {"$shared": "s9"},
+      "none": {"$shared": "s10"}
+     },
+     "loadakkudoktor_mean_power_w": {
+      "float": {"$shared": "s9"},
+      "none": {"$shared": "s10"}
+     },
+     "loadakkudoktor_std_power_w": {
+      "float": {"$shared": "s11"},
+      "none": {"$shared": "s10"}
      }
     },
     "outgoing": [],
@@ -320,18 +362,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s11"},
+      "float": {"$shared": "s13"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s11"},
+      "float": {"$shared": "s13"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s11"},
+      "float": {"$shared": "s13"},
       "none": {"$shared": "s7"}
      }
     },
@@ -360,14 +402,14 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s12"},
+      "float": {"$shared": "s14"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s12"},
+      "float": {"$shared": "s14"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
@@ -400,18 +442,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -442,18 +484,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -490,18 +532,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -535,24 +577,24 @@
     "meter": {
      "first": "2024-12-20T08:13:00",
      "last": "2025-01-03T12:44:00",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "ZPo6wBZxZUAq2BdRpppuQNoxJ1EPq3pA7pKGMUvpc0CsfsK3ixB7QAehF3a+C4RAZlAUE+R1e0Bwy8NH4/6FQAeRH2koLoFAjy47Cc8PgEDA0v0msjeCQI3P/drsFHJAK6kfvs1icEBqASyt0vF9QNFa5cL3cXtAy8TYwixBgEC+UebsHyZ9QFg+corTaIxA7qNj5v/Se0CsmP3C9siDQF+PLgC+rnpARjOwrZK8cUBbJk9UJ0V3QDt5xEcEVH9AidY1cbmAd0CiDp2ejO55QGAMTNurMnpAWuvnMonucEBAv9wfbKRxQGzZ1gY27X9ApjxrOfDejUCcPmUXX9yBQCfdxQrT5HNALAceRnena0CjTxTI2Zh/QLabVk5n03dAyJN/g2owaEDBjYcU/VqNQJDGeUTmA3pAQmHyTod7hkDYcM2G9rxhQAzgVB24dWNATRHmiUUmjEDfLp+0F2x3QGwGX2kuKFVAENv3CuyDd0AYuGl+XIp6QCw4D1VTL3FApmolHgt7d0DU9/iTbOV5QN54ctYRLnpAZQXg7hHscEDOl78RQaFxQHK8InV47n9AAmIIoOzijUCpfu/xAN2BQG0d5lFQ5XNAUO082quua0BD8/nSV5N/QLo1bIZk0XdAgJKjjlkQaECeM6OWIEiNQA=="}},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -592,18 +634,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [62], "zlib": "eNpjYICCgo+v0zqf2DMYcIueTXpkz+AxzWqb5GF7hufBisK/P9ofyFE7ZDxb1IFhuoFhmOgXe4bBBtS/8ggGCDkcUG2/w+7P69Dwh69YestHe4fAjWwBFyUdLjybvceI2daB4a6Y8GoLcYfB5vyG4vfJfBwCDg4pe/NZmbgdGPiDrq2rfGd/oCS9vodN0sFAPGphpLitw4GulYn3zCTJdj8AIdo2Hg=="}},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -637,24 +679,24 @@
     "meter": {
      "first": "2025-01-01T10:01:00",
      "last": "2025-01-03T12:44:00",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "vOdWZZbBdUAjH//EHfl5QPUnHyad0GtAy9lABVGdckAeZFmIBDp+QIikJXaisI1Ant0gb/Stg0AYRsROuVtwQNwuwdhEIW9ADW82RKcygkAI1hADgbF3QP6pLAMkm2hAFHYj8KEWi0DJKKK7BrSLQM14o7g3r4pAyHCXghZGW0Ar5yTkCBt2QIiN9Zo4c4tAD9grFxn+hkAuBXtfR3hyQBorXvm3VHtArWEmfQzZg0D1XGd5Vud6QLpOtezPU3lAzrctKhyMcUA74CjE8dFwQPdRnQxGJHBAaMkmuYxNb0AWzW/OiDhzQOwcKjsbGHpALZwP9+aeeEAdVADHzeZ8QM80+uyaDYBA1HynRoetgUDN3FkIDKqCQKtslAQTf4NAdpZnrlU0hUCUGg622bSDQIGlF/Uw0oJAt6k6i7YahECLuDmC+zuIQLaKMxtC94lALL8CPWj1iEB6EFbJmgaGQB5p21VPOoJA56Yf1w6/fkBCOb/auGh4QN3CIU7AJ3NA60sd122GcUBtyYS50chwQHS+wwesH3BAfv0WMZ5Ib0CkpVLAXTVzQPL/daldGXpA5OZJxN+meEA31BR8Eeh8QPJUipDZDYBAXTava1SvgUCdrswNS6eCQK05n6ARfoNAJJYwcVEshUBxwCk4/aGDQA=="}},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -665,6 +707,57 @@
       "LoadAkkudoktorAdjusted"
      ],
      ["2025-01-01 11:00:00+01:00", "2025-01-03 12:00:00+01:00", 3600],
+     ["LoadAkkudoktorAdjusted"]
+    ]
+   }
+  },
+  {
+   "label": "fractional first",
+   "args": {
+    "ctx": {
+     "local": "Europe/Berlin",
+     "now": 1728165600000000
+    },
+    "setup": {
+     "timezone": "Europe/Berlin",
+     "ems_start": ["2025-01-03T13:15:00", "Europe/Berlin"],
+     "latitude": {"$f64": "404a428f5c28f5c3", "repr": "52.52"},
+     "longitude": {"$f64": "402acf5c28f5c28f", "repr": "13.405"},
+     "hours": 48,
+     "historic_hours": 48
+    },
+    "energy": {"$f64": "40b0680000000000", "repr": "4200.0"},
+    "meter": {
+     "first": "2025-01-01T10:00:00.250000",
+     "last": "2025-01-03T12:44:00",
+     "values": {"$shared": "s17"}
+    }
+   },
+   "result": {
+    "outcome": null,
+    "records": {
+     "instants": {"$shared": "s12"},
+     "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
+     "loadforecast_power_w": {
+      "float": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "Ix//xB35eUBt0EIimc1rQEb1+sSanHJA8nlgdkA6fkBOH/G3a66NQKsh+QnWrINATDQmrPVdcEDcLsHYRCFvQJbmY24iMoJALht0bYq0d0C6BWI6z5hoQO775blyIItAJZhs/BnKi0BmBeLHoaiKQAhSJkrE11tAYyKKMggmdkCBdMpbEVeLQO0SUM4r/IZAh0op4dp4ckBBwHZkvlB7QK4Bzwwn1INA4VZMlu/gekA6rinZDV15QH7AUa29wHVAzrctKhyMcUA74CjE8dFwQPdRnQxGJHBAaMkmuYxNb0AWzW/OiDhzQOwcKjsbGHpALZwP9+aeeEAdVADHzeZ8QM80+uyaDYBA1HynRoetgUDN3FkIDKqCQKtslAQTf4NAdpZnrlU0hUCUGg622bSDQIGlF/Uw0oJAt6k6i7YahECLuDmC+zuIQLaKMxtC94lALL8CPWj1iEB6EFbJmgaGQB5p21VPOoJA56Yf1w6/fkBCOb/auGh4QN3CIU7AJ3NA60sd122GcUBtyYS50chwQHS+wwesH3BAfv0WMZ5Ib0CkpVLAXTVzQPL/daldGXpA5OZJxN+meEA31BR8Eeh8QPJUipDZDYBAXTava1SvgUCdrswNS6eCQK05n6ARfoNAJJYwcVEshUBxwCk4/aGDQA=="}},
+      "none": {"$shared": "s7"}
+     },
+     "loadakkudoktor_mean_power_w": {
+      "float": {"$shared": "s15"},
+      "none": {"$shared": "s7"}
+     },
+     "loadakkudoktor_std_power_w": {
+      "float": {"$shared": "s16"},
+      "none": {"$shared": "s7"}
+     }
+    },
+    "outgoing": [],
+    "events": [
+     [
+      ["meter"],
+      "LoadAkkudoktorAdjusted"
+     ],
+     ["2025-01-01 10:00:00+01:00", "2025-01-03 12:00:00+01:00", 3600],
      ["LoadAkkudoktorAdjusted"]
     ]
    }
@@ -693,18 +786,18 @@
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -736,24 +829,24 @@
     "meter": {
      "first": "2024-12-20T08:13:00",
      "last": "2024-12-27T13:14:59",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -785,24 +878,24 @@
     "meter": {
      "first": "2024-12-20T08:13:00",
      "last": "2024-12-27T13:15:00",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
     "outcome": null,
     "records": {
-     "instants": {"$shared": "s10"},
+     "instants": {"$shared": "s12"},
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [62], "b64": "lDhwmnSqfkB8HyFRxDBmQFaL9DN7Bm9A6NG/r0i4ekB+MaBvdFt0QOBl4KLi7HxAZ20B26Xsg0DblugT2qZ6QFp+q9fspYRA2Rs1GwiFgEChl7bhKst9QPzV5Zq1KoFAyC0CW7yQckBPL/tEhCpwQMZhu+GSMnxAUUlunAbOd0C/AoUf6dB/QDUkMYrno3tApXqQPKrwi0DprFBd+956QOTbHOfr2oJAXc/vgaCEeUDc1rrmtNxwQJKi80bIynZAuVQvBdjCekATIRgO8Pp3QErotFsH8HlA4Kww3TQQekCs7byRW1xxQKv5JgNobXNA8ctkNqiGfkDQwbZ+e0aNQO4XbQhmpYBAQISXOsBPdEDQCVWDWD1pQDpCNOKLYX9AF6AoxJYEekB41LkSi4FnQFZ3IvJ3c4xA5Il21OpNd0AdKCt0Q8mGQOwcPWGe82FAQHxivtPLZEAGs2i1vwOMQMAdKG7UWXZA2BdQMomNVUDQfJOvp9l3QHgoijkpdXpA1ugesim9ekBFCnQD0PF3QMZU21Zt63lA68Yomb0NekA6xp+DMFlxQLHccnGqbnNAqBafA6GOfkDcAUFZHUeNQBE4/aukpYBAUvemhFpTdEAQUSCZVDJpQD7cSRqJX39Ac5+6SY70eUDsaygbGTZnQA=="}},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_mean_power_w": {
-      "float": {"$shared": "s13"},
+      "float": {"$shared": "s15"},
       "none": {"$shared": "s7"}
      },
      "loadakkudoktor_std_power_w": {
-      "float": {"$shared": "s14"},
+      "float": {"$shared": "s16"},
       "none": {"$shared": "s7"}
      }
     },
@@ -836,7 +929,7 @@
     "meter": {
      "first": "2024-03-01T00:00:00",
      "last": "2024-04-02T08:00:00",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
@@ -846,15 +939,15 @@
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "uioEvNdyekDw13rpTUSLQIGOi+E/K4JAfB9IlL9IgkAY5EzfINOAQGqOF+nYpIFAFX+PwTEhg0D2I4qF64NnQJxh9VaysntA6igob3YZdUAuJ3N8mup+QODpqLzigHxAUnqHKjpqZkBiNYZqIxiMQAxoHS2R0HlATP/UQqTHgkAGLbkteBiBQBYrMNMc/21AImrDnMTQfECSO6eNZE6AQEKIu9Nwk3RAVAYjTcGDVEC/kck/XZp5QLnCEbj16nBA3hUDrxlyekC3msuYDUWLQJx5AVXLK4JAGOhxL5pKgkBIytezK9OAQABFu9q2oIFADB1i9woZg0D2+cHx3ExnQDBl8SVdk3tAEoS+/6T2dEDorQ9PHcx+QKIsIMZLYHxAAqa75A47ZkCe6Mg57gyMQPQqfUFawnlAhs/gCrS2gkAGdrfpcgmBQJIkHyjnwW1AXuCKZ5mvfEBozmQYTkCAQOoDlf7jiHRAuGdcBkBuVEAf2LKVQpp5QPPSC49/6nBAAgEColtxekB/XRxIzUWLQLZkd8hWLIJAtbCbynRMgkB6sGKINtOAQJX7XsyUnIFAA7s0LeQQg0Dyz/ldzhVnQA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      },
      "loadakkudoktor_mean_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "jmlRktdLb0BVJscOwC5uQEbnSr2e5m1AYMHHYZN8cUBbhDnQXv90QKsvQx1ViXdA3NbC39DmfUDXHJCwK5mBQARltBTBUoJAVejBGo17g0Dlm2i71wuEQNLTZ/JT/4NAo3YKSwOZgUDgPef1cv+AQDXS2bolgYBAnlSLhAIEg0Cg/RJxrYSEQKdUdnSfDYRAAVGr8NvNgkCnZaQGRw6BQCBcmD0/BX1AirnQ9rsBd0ByEWMpy6xyQI8fBRksg3BA1z9PeFtKb0BxMQrMvjFuQLGTIovM6G1AmVIbmEiAcUC8UE95dP90QNacigARgXdAyRJoS4PWfUBXEp4LaIuBQM5mMnwWQ4JA6RUNYyRqg0BC37YkmfyDQDN1I3cI74NAj4GXeTiNgUAc8SnFPfSAQKmzCUUKeoBA2CSXTBLzgkCgRhEtqHWEQAYTsglS/oNAHwwPVka9gkB9+GGRMACBQMnXcWiy+nxA4xEfpVv8dkDSV0x/sKxyQMkv/++1gnBAHxZNXt9Ib0CQPE2JvTRuQBtA+lj66m1A0+Nuzv2DcUAeHWUiiv90QAEK0uPMeHdAuE4NtzXGfUDWB6xmpH2BQA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      },
      "loadakkudoktor_std_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "FJ2jtk4ZI0D4GG7b3iYfQLYsgzqIzyNA+cJL/LYSNUCIR3zq4T9JQKYSZjAvGExA8Thq86U3UEDdB5CHIFZUQC28DeEAmlVAACyXoFoAVUDt1EH4MkNVQPGw/qDntllAzTejiIVAVkDitTjhhw9TQHEyM6JYu1RA3Mu/MqsgVUAaQJeQzlZYQFWA+ci54FNAFo/aTVj5TkAZrhqTrI1GQGT7H+ALGkZAGVJVFFC/NkDsHYw9BXM6QGMgQJpTfzhAVTTs9vKiI0Cl/fwfRDYgQHi7ljNoGiRAKh6BVcVzNUCeSV2rUjhJQCGgkgTP3UtAqgK1GFI2UEDq81s9E09UQGIZ3mOafFVAIakgvXIAVUBkKWe0ZzFVQMWVa+yufFlADXzUYrohVkB4kpBLx/FSQGIU1irLhVRADZVGHrERVUD100RYHEpYQDcho+bZ3lNA5aKyLOn3TkCMqOzsKq9GQPWVuqV1SEZAo/CqM+lEN0APQcXowko6QHxLOn7/SzhAlss0N5csJEDO7kLSGNkgQDpKqixIZSRAWXm2rtPUNUCzSz5swzBJQJwtv9huo0tAY8z/Pf40UED43yfzBUhUQA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      }
     },
     "outgoing": [],
@@ -887,7 +980,7 @@
     "meter": {
      "first": "2024-03-01T00:00:00",
      "last": "2024-10-29T08:00:00",
-     "values": {"$shared": "s15"}
+     "values": {"$shared": "s17"}
     }
    },
    "result": {
@@ -897,15 +990,15 @@
      "zones": ["Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin", "Europe/Berlin"],
      "loadforecast_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "AizyCVZDekC+n47xdbqFQMjIaRZCGn9Aj/qKNsPthEB00YDWoEeFQId6iLBtUoBAah+Vg/mPf0DaOWQaCuhqQDZ+sxko6XVATsxdLlX0aUAiWTJuDG1/QJbNWT07QIJAEYaIUDAJeEAokjeQ35yIQLiK2QxWR3ZAV9qRMhqMhkApBh+9ji6CQNhDc1aePmlAlHBUbwUSfECmXr/+NaiDQFKyEggBfnRAoNR4PSheXEBXZLugbkd6QOTYz9CpCGtANzmCfKZCekAk7LPbALmFQNqdzLpJFn9AWUFGMFvghEB9n9coaDaFQIHq9ThWVoBA5JKqLGiFf0A42VG9xMJqQDJZCfLM53VAkodgDKjuaUCiPc764Wx/QClukzm+Q4JAA4IdunY1eECbxY3Mr62IQHKA4D2EV3ZA+pdVfYychkDDNpiApz2CQDgVIbtcdGlAzDkx4FA9fEBCcK9UKsWDQMboo/jbsHRA9AngwIwUXUD0uUjUWmB6QC5CUJE+GGtAa0YS7/ZBekCJONnFi7eFQOxyL19REn9AJIgBKvPShECGbS57LyWFQHxaY8E+WoBAXgbA1dZ6f0CaeD9gf51qQA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      },
      "loadakkudoktor_mean_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "N+gImXw4cECPzvwYKENvQBHvE90ihG5A9/9JcgetbkCg9IKSfFxzQCQeVns/VHlAD9qqVnc5ekALWHimdc19QPS9QhyWzIBAfngrJYDOgUCPnykC5p2CQJ1s41j2LYNAFwbhbrcEhEDY7MAHJlaCQBXU0hvIEIJAi/5EFZfig0DJuOJ29WSHQNGrKaegB4lA0vem0Ejch0C/JVmC2m+FQKCC7wGGFoJAMaZDNuUifUCyXDKpfHd2QCqmS8PFE3JAbPWYC803cEAmAJLBUz1vQDSZ2SUyfG5AIRs3WWd3bkCykDA3CzpzQBn+MIwQXHlAiU3A/+UuekC6J+/30rp9QHKrbYjoy4BATyes3BTNgUDPkXfI0J2CQDANHVV5MYNAEISro9oahEBLIBdE9maCQPJOVjTfGIJALrwIYAnzg0Bj6Vs6DnSHQCkgVUAQFYlAblwVie7xh0BbN0nYzoyFQNodOHrzL4JAhnMdV35QfUBPsr/caJB2QM/aiyOQG3JAoAIpfh03cEC7MSdqfzdvQFhDn25BdG5ATjYkQMdBbkDFLN7bmRdzQA7eC53hY3lAA8HVqFQkekBr92VJMKh9QA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      },
      "loadakkudoktor_std_power_w": {
       "float": {"$nd": {"dtype": "<f8", "shape": [56], "b64": "PJDJxBMGMEAAUkONkMwlQP4OXZyr1yBAnAXCq5kYJUCbvmfy/D1AQE/GTNnGHUxAeuST2C+bSkCf3r8XTz1LQFQtO9ej21BAbiMOjs8GUUDe9+3bgn1SQOnC5CYXmVNAVAFD73lkUUDCL0fvw/xQQJ14kO1xI09Ab4Khq2gTVEAjwMmdBPFUQG6WDDNjFVJArDO7DC7jS0AyPU+VSOpGQDqsVj/sPkRAGV6MKIGaRUCxWSssMvhAQO6rCXQ6BDdAOqYjoLAhMECG34UrO9UlQHhgeF4+pCBAXOyKHqbNI0Bj5EtGejM/QC+ESk/INExAzhozanWmSkARbB0RqfZKQNBl/MBttlBAO8Wy/brlUEByE4MkDnRSQCc9wAxbp1NAmCxj6JhpUUAarcAajP1QQMb0HXULC09ACQFDUyEyVEDK0bY9vvFUQJ1q7iZEJVJAdE9oI9fAS0BBvH+IKspGQI1g+Uq5IkRAiVK3SSWoRUBZuFnrBgxBQPbHZ7tdMzdANLx9e009MEALbcjJ5d0lQPSxkyDRcCBAL9NTkbKCIkCkS8in+uo9QAxCSMXJS0xAIFHS+7qxSkCJ+XoKA7BKQA=="}},
-      "none": {"$shared": "s16"}
+      "none": {"$shared": "s18"}
      }
     },
     "outgoing": [],

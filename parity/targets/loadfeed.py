@@ -163,6 +163,7 @@ def record() -> list[Case]:
         "2024-03-30T06:00:00",
         "2024-10-26T14:00:00",
         "2025-03-01T04:00:00",
+        "2025-03-01T04:00:00.250000",
     ]:
         forecast.call(start, _ctx(), _setup(start), 4042.123456, None)
     setup = _setup("2025-01-03T13:15:00")
@@ -178,6 +179,7 @@ def record() -> list[Case]:
         ("full week", {**period, "values": values}),
         ("zero meter", {**period, "values": np.zeros(180)}),
         ("short", {**period, "first": "2025-01-01T10:01:00", "values": values}),
+        ("fractional first", {**period, "first": "2025-01-01T10:00:00.250000", "values": values}),
         ("less than an hour", {**period, "first": "2025-01-03T11:55:00"}),
         ("stale", {**period, "last": "2024-12-27T13:14:59", "values": values}),
         ("seven days", {**period, "last": "2024-12-27T13:15:00", "values": values}),
