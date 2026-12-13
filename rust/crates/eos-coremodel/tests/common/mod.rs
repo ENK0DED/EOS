@@ -432,7 +432,7 @@ fn build_registry() -> Registry {
             "nonempty",
             Type::optional(Type::annotated(
                 Type::list(Type::Int),
-                vec![Meta::FieldInfo(vec![Meta::MinLen(1)])],
+                vec![Meta::field_info(&Field::required().min_length(1))],
             )),
             Field::default(Value::None),
         )
@@ -1310,10 +1310,7 @@ fn eosdash_plan_settings() -> Arc<ModelClass> {
     };
     let line_width = Type::annotated(
         Type::Int,
-        vec![Meta::FieldInfo(vec![
-            Meta::Ge(Value::from(1)),
-            Meta::Le(Value::from(5)),
-        ])],
+        vec![Meta::field_info(&Field::required().ge(1).le(5))],
     );
     let extra = |description: &str, example: Option<Value>| {
         let mut pairs = vec![("description".to_owned(), Value::from(description))];
