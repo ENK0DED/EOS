@@ -58,6 +58,13 @@ TIMER = LEAF["Timer"][1]
 ENERGY = LEAF["EnergyMeasurement"][1]
 FORECAST_VALUE = LEAF["PowerForecastValue"][1]
 
+# The items of the recorded sets, as lists: a set display of constants is a constant of
+# the module, and CPython builds it again when it loads the module from its cache file,
+# which can order colliding items (100 and 36, 16 and 8) differently from the first run.
+# A set built from a list at run time iterates the same way in every run.
+_SET_NUMBERS = [5, 1, 2, -10, 100, 36]
+_FROZENSET_NUMBERS = [16, 8, 2, 0, -1, 2**61]
+
 
 def _range(start: float, end: float) -> dict[str, Any]:
     return {"start_of_range": start, "end_of_range": end}
@@ -912,8 +919,8 @@ def _resource_id_case() -> Case:
             {"a": [1, (2,), {3}, frozenset({4}), set(), frozenset(), (), [], {}], (1, 2): "b"},
         ),
         # A set writes its items in the order it iterates them (by their hashes).
-        ("set of numbers", {5, 1, 2, -10, 100, 36}),
-        ("frozenset of numbers in a list", [frozenset({16, 8, 2, 0, -1, 2**61})]),
+        ("set of numbers", set(_SET_NUMBERS)),
+        ("frozenset of numbers in a list", [frozenset(_FROZENSET_NUMBERS)]),
         ("scalars in a list", ["it's", 'say "x"', "\n\t\u00e9", b"x'", 1.5, 1e16, None, True]),
         ("non-finite floats", [float("nan"), float("inf"), -float("inf")]),
         ("objects in a tuple", (emplan.CommodityQuantity.ELECTRIC_POWER_L1, day_after, power)),
