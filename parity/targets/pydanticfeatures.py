@@ -1595,6 +1595,10 @@ def _same_pet(value: Any) -> Any:
     return value
 
 
+# `None` as the default of a field whose annotation does not admit it (not validated).
+_NO_PET: Any = None
+
+
 def _cat_from_c(value: Any) -> Any:
     """Turn ``"c"`` into a cat's data: a before validator."""
     return {"kind": "cat"} if value == "c" else value
@@ -1608,19 +1612,19 @@ class TaggedAfterMetadata(BaseModel):
     """
 
     after_assigned: Annotated[Union[Cat, Dog], AfterValidator(_same_pet)] = Field(
-        None, discriminator="kind"
+        _NO_PET, discriminator="kind"
     )
     after_inner: Annotated[
         Union[Cat, Dog], AfterValidator(_same_pet), Field(None, discriminator="kind")
     ]
     max_len: Annotated[Union[Cat, Dog], annotated_types.MaxLen(1)] = Field(
-        None, discriminator="kind"
+        _NO_PET, discriminator="kind"
     )
     optional_after: Annotated[Optional[Union[Cat, Dog]], AfterValidator(_same_pet)] = Field(
         None, discriminator="kind"
     )
     before: Annotated[Union[Cat, Dog], BeforeValidator(_cat_from_c)] = Field(
-        None, discriminator="kind"
+        _NO_PET, discriminator="kind"
     )
 
 
@@ -2306,7 +2310,7 @@ def _annotated_default_and_factory() -> object:
 
 def _tagged_strict() -> object:
     class Declared(BaseModel):
-        pet: Annotated[Union[Cat, Dog], Strict()] = Field(None, discriminator="kind")
+        pet: Annotated[Union[Cat, Dog], Strict()] = Field(_NO_PET, discriminator="kind")
 
     return Declared
 
@@ -4099,17 +4103,17 @@ def record() -> list[Case]:
         ("y=' ab'", {"y": " ab"}), ("y='  abcd  '", {"y": "  abcd  "}), ("y='ab'", {"y": "ab"}),
         ("y=' ba '", {"y": " ba "}),
     ]  # fmt: skip
-    tagged_inputs: list[tuple[str, Any]] = [
+    tag_order_inputs: list[tuple[str, Any]] = [
         (f"{field}={label}", {field: value})
         for field in ("after_assigned", "after_inner", "max_len", "optional_after", "before")
         for label, value in (("dog", {"kind": "dog"}), ("bird", {"kind": "bird"}), ("{}", {}),
                              ("'x'", "x"), ("None", None))
     ]  # fmt: skip
-    _calls(metadata, "TaggedAfterMetadata", tagged_inputs, ("python",))
+    _calls(metadata, "TaggedAfterMetadata", tag_order_inputs, ("python",))
     _calls(
         metadata,
         "TaggedAfterMetadata",
-        [(label, json.dumps(v)) for label, v in tagged_inputs],
+        [(label, json.dumps(v)) for label, v in tag_order_inputs],
         ("json",),
     )
     root_inputs: list[tuple[str, Any]] = [("1", 1), ("2", 2), ("'x'", "x")]
