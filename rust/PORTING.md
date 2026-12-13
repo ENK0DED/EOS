@@ -9167,7 +9167,8 @@ raises the same `ZeroDivisionError` right after.
 ### Performance maps and operating points
 
 The golden cases are recorded by the target `heatpump_maps` (`parity/golden/heatpump/maps/`):
-125 single calls and 21 seeded sweeps with 8,250 calls (catalog presets, profiles of the
+138 single calls (92 of `evaluate_heat_pump`, 46 of the operating points) and 21 seeded
+sweeps with 8,250 calls (catalog presets, profiles of the
 target, seeded random operating-point grids, both defrost modes).
 
 | Python | Rust form | What to know | Case |
@@ -9182,7 +9183,7 @@ target, seeded random operating-point grids, both defrost modes).
 | `frost_physics` | the same chain | A load of 5e-324 makes the electricity 0: with no defrost energy `electric / (electric + extra)` is `ZeroDivisionError`. | "frost tiny load, warm", "frost tiny load", "frost energy", "frost zero load" |
 | `HeatPumpPerformance(cop=..., min_electric_power_w=minimum / effective_cop, ...)` | `Validated::new` in the keyword order | A COP of 0 divides by 0 before validation; NaN and negative ratings are its `ValidationError`. | "constructed cop zero", "constructed cop nan", "constructed electric overflow", "constructed negative energy" |
 | `get_heat_pump_operating_points`: the exact slice | the profile's points, `sort_by_float` | The struct holds the fields; the replay compares the field values, not `model_fields_set`. | "exact slice", "exact slice at -0.0", "constructed nan exact" |
-| `bracket(values, value)`: `sorted(set(values))` | `pyops::sorted_set`, `SetOrders` | Of equal values the first is kept; NaNs alone are levels that enclose nothing. A NaN together with numbers: Python's set order follows the NaN's hash, its address, and `sorted` with a NaN keeps whatever order the comparisons leave (`[3, nan, 1]` stays). The port runs the interpolation once for every result `sorted` gives for any order of each such set (up to seven items, at most 4096 combinations) and returns the result if all runs return the same points or raise the same class and text; otherwise `Error::Unported`. | "zero sinks", "zero sinks at -0.0", "constructed all nan sinks", "constructed all nan sources", "constructed nan sink, query below", "constructed nan sink, query above"; inverse "constructed nan sink"; `address_dependent_inputs_are_refused` |
+| `bracket(values, value)`: `sorted(set(values))` | `pyops::sorted_set`, `SetOrders` | Of equal values the first is kept; NaNs alone are levels that enclose nothing. A NaN together with numbers: Python's set order follows the NaN's hash, its address, and `sorted` with a NaN keeps whatever order the comparisons leave (`[3, nan, 1]` stays). The port runs the interpolation once for every result `sorted` gives for any order of each such set (up to seven items, at most 4096 combinations) and returns the result if all runs return the same points or raise the same class and text; otherwise `Error::Unported`. | "zero sinks", "zero sinks at -0.0", "constructed all nan sinks", "constructed all nan sources", "constructed nan sink, query below", "constructed nan sink, query above", "constructed nan load, both orders", "constructed nan source, both orders", "constructed nan sink, seven items"; inverse "constructed nan sink"; `address_dependent_inputs_are_refused`; "set table: ..." (skipped, see below) |
 | `lower = max(...)`, `upper = min(...)`, `loads = sorted({lower, upper, *heats})` | `max_of`, `min_of`, `common_loads` | A NaN bound comes from the first corner (a later NaN never replaces). Two NaN bounds are one item when they are one point; a NaN bound with a number goes through every order as in `bracket`. -0.0 and 0.0 are one load, the first kept. | "disjoint loads", "one common load", "constructed two nan heats", "constructed zero loads" |
 | `electric_power_w=sum(weight * _linear(...)[0] ...)` | `py::sum` (Neumaier's summation of Python 3.12+) | The terms in the order of the corners. | `get_heat_pump_operating_points_sweep` |
 | `quality_flags=tuple(sorted({...}))` | `BTreeSet<String>` | Code point order. | "one common load" |
@@ -9208,9 +9209,10 @@ raises, whatever follows).
 ### The inverse and the catalog
 
 The golden cases are recorded by the targets `heatpump_inverse`
-(`parity/golden/heatpump/inverse/`: 53 single calls, 8 seeded sweeps with 4,800 calls) and
+(`parity/golden/heatpump/inverse/`: 68 single calls, 8 seeded sweeps with 4,800 calls) and
 `heatpump_catalog` (`parity/golden/heatpump/catalog/`: the package catalog, every preset and
-unknown identifiers, and 144 calls on catalog files of the cases).
+unknown identifiers, and 171 calls on catalog files of the cases: 144 in `read_catalog`,
+27 in `read_catalog_limits`).
 
 | Python | Rust form | What to know | Case |
 |---|---|---|---|
@@ -9260,9 +9262,12 @@ identifiers (`read_catalog`, `list_heat_pump_presets`).
   Refused, each seen in Python with fresh NaNs or derived from the source: deliveries 35, 45
   and NaN (source 5, heat 1, electric 300) at (5, 40) give one point or none; a NaN source
   beside 10 at (5, 35) gives `()` or `IndexError`; the loads `{NaN, 800}` give one
-  `ValidationError` (800 first) or two (the NaN first). In the last case the recorder's
-  CPython put 800 first every time (the hashes of 20,000 fresh NaNs all fell into odd slots
-  of a set of eight, 800 takes slot 0), but the order is still one of addresses.
+  `ValidationError` for `electric_power_w` (800 first) or `ZeroDivisionError("float
+  division by zero")` (the NaN first: its load at the single-point 10 °C corner divides by
+  800 - 800 before any validation). With the default allocator the recorder's CPython put
+  800 first every time (the hashes of 20,000 fresh NaNs all fell into odd slots of a set of
+  eight, 800 takes slot 0); with `PYTHONMALLOC=malloc` the review found NaNs in every slot,
+  slot 0 included, and saw the `ZeroDivisionError`.
 - The port does not model the table of CPython's `set`. Which orders of a set Python can
   produce depends on the order of insertion, the hashes of the numbers and the size of the
   table (a number that takes its slot before the NaN is inserted keeps it), and only the

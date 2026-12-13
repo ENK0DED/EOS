@@ -10792,7 +10792,7 @@
      null
     ],
     "temp_air": {"$f64": "0000000000000000", "repr": "0.0"},
-    "delivery_temperature_c": {"$f64": "403e000000000000", "repr": "30.0"},
+    "delivery_temperature_c": {"$f64": "4044000000000000", "repr": "40.0"},
     "source_temperature_c": null
    },
    "result": []

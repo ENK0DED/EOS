@@ -361,8 +361,9 @@ pub fn frost_physics_skip_flag(
 /// first sample decides, at or above the last x the last one. A NaN `value` (an
 /// interpolated load of NaN) fails both end tests and `bisect_left` gives 0, so Python's
 /// `samples[right - 1]` is the last sample and `samples[right]` the first: the divisor is
-/// the first x minus the last x, which raises `ZeroDivisionError` when they are equal
-/// numbers (one finite sample) and is NaN otherwise.
+/// the first x minus the last x. It raises `ZeroDivisionError` when they are equal numbers
+/// (one finite sample, or (1, 1), (1, 2)); otherwise the quotient is NaN, whether the
+/// divisor is finite ((1, 2), (3, 4) give 1 - 3 = -2) or NaN.
 ///
 /// # Errors
 ///

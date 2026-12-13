@@ -180,8 +180,9 @@ fn address_dependent_inputs_are_refused() -> Result<(), Error> {
             35.0,
         ),
         // A NaN lower load bound and the number 800 as the upper: the set {NaN, 800} gives
-        // one `ValidationError` (800 first) or two (the NaN first). The recorder's CPython put
-        // 800 first every time (fresh NaNs fell only into odd slots, 800 takes slot 0).
+        // one `ValidationError` (800 first) or `ZeroDivisionError` (the NaN first, at the
+        // single-point 10 °C corner). With the default allocator CPython put 800 first every
+        // time; with `PYTHONMALLOC=malloc` the NaN can take slot 0 and come first.
         (
             vec![
                 point(0.0, 35.0, f64::NAN),
