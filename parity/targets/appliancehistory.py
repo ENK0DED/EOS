@@ -389,7 +389,7 @@ def _count_cases() -> list[Case]:
         count_of_day,
         "count_of_day of reported values: valid counts, invalid ones replaced by the last "
         "valid one, counts above the cycles, bools, strings read with float(), NaN, "
-        "infinities, negative zero, fractions, ints beyond the floats, and empty lists.",
+        "infinities, negative zero, fractions, ints and cycles beyond the floats, and empty lists.",
     )
     for label, values, num_cycles in (
         ("empty", [], 2),
@@ -431,6 +431,8 @@ def _count_cases() -> list[Case]:
         ("an int beyond 64 bits within the cycles", [_bigint(2**64 + 1)], _bigint(2**70)),
         ("an int beyond 64 bits above the cycles", [_bigint(2**64 + 1)], _bigint(2**64)),
         ("a float just above the cycles beyond 2**53", [float(2**53 + 4)], 2**53 + 3),
+        # The comparison with cycles that no float holds is exact, and converts nothing.
+        ("cycles beyond the floats", [1], _bigint(2**1100)),
     ):
         count.call(label, values, num_cycles)
     return [count]

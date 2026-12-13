@@ -2,7 +2,7 @@
  "format": "eos-golden/3",
  "case": "appliance/history/count_of_day",
  "function": "parity.targets.appliancehistory:count_of_day",
- "description": "count_of_day of reported values: valid counts, invalid ones replaced by the last valid one, counts above the cycles, bools, strings read with float(), NaN, infinities, negative zero, fractions, ints beyond the floats, and empty lists.",
+ "description": "count_of_day of reported values: valid counts, invalid ones replaced by the last valid one, counts above the cycles, bools, strings read with float(), NaN, infinities, negative zero, fractions, ints and cycles beyond the floats, and empty lists.",
  "reference": {
   "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
   "python": "3.13.13",
@@ -440,6 +440,17 @@
     "num_cycles": 9007199254740995
    },
    "result": [9007199254740995, "above the configured cycles"]
+  },
+  {
+   "label": "cycles beyond the floats",
+   "args": {
+    "values": [1],
+    "num_cycles": {
+     "kind": "bigint",
+     "text": "13582985290493858492773514283592667786034938469317445497485196697278130927542418487205392083207560592298578262953847383475038725543234929971155548342800628721885763499406390331782864144164680730766837160526223176512798435772129956553355286032203080380775759732320198985094884004069116123084147875437183658467465148948790552744165376"
+    }
+   },
+   "result": [1, null]
   }
  ]
 }
