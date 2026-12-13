@@ -56259,6 +56259,260 @@
    }
   },
   {
+   "label": "day arguments aware 02:15 nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711761300000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": ["NaT"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 02:15 nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711761300000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 02:15 nonexistent 5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711761300000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": 5
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 02:15 nonexistent NaT",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711761300000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": "NaT"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AA06fNYUBgAAAAAAAAAAgAApVeH9FAYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments aware 02:15 ambiguous [True] nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711761300000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "ambiguous": [true],
+     "nonexistent": "x"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Length of ambiguous bool-array must be the same size as vals"
+   }
+  },
+  {
+   "label": "day arguments aware 01:00 nonexistent [NaT]",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711756800000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": ["NaT"]
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 01:00 nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711756800000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": "wrong"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 01:00 nonexistent 5",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711756800000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": 5
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "nonexistent must be one of {'NaT', 'raise', 'shift_forward', 'shift_backward'} or a timedelta object"
+   }
+  },
+  {
+   "label": "day arguments aware 01:00 nonexistent NaT",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711756800000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "nonexistent": "NaT"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [3], "b64": "AIABcNUUBgAA4NiN6RQGAACcHNX8FAYA"}},
+    "unit": "us",
+    "tz": {
+     "type": "ZoneInfo",
+     "key": "Europe/Berlin"
+    },
+    "dtype": "datetime64[us, Europe/Berlin]"
+   }
+  },
+  {
+   "label": "day arguments aware 01:00 ambiguous [True] nonexistent wrong",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "kwargs": {
+     "start": {
+      "kind": "RawTimestamp",
+      "value": 1711756800000000,
+      "unit": "us",
+      "tz": "Europe/Berlin"
+     },
+     "periods": 3,
+     "freq": "D",
+     "ambiguous": [true],
+     "nonexistent": "x"
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "Length of ambiguous bool-array must be the same size as vals"
+   }
+  },
+  {
    "label": "descending off grid -1h both None",
    "args": {
     "ctx": {

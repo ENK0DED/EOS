@@ -1303,6 +1303,27 @@ def _date_range_case() -> Case:
                 ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
             )
         ],
+        # An aware endpoint is not localized as a point: `tz_localize_to_utc` of the range
+        # checks `ambiguous` (its length) and then `nonexistent`, before the wall times.
+        *[
+            (
+                f"day arguments aware {wall} {text}",
+                {
+                    "start": _raw_ts(_ts_value(utc, "us", "UTC"), "us", "Europe/Berlin"),
+                    "periods": 3,
+                    "freq": "D",
+                    **kwargs,
+                },
+            )
+            for wall, utc in [("02:15", "2024-03-30 01:15"), ("01:00", "2024-03-30 00:00")]
+            for text, kwargs in _named_kwargs(
+                ("nonexistent [NaT]", {"nonexistent": ["NaT"]}),
+                ("nonexistent wrong", {"nonexistent": "wrong"}),
+                ("nonexistent 5", {"nonexistent": 5}),
+                ("nonexistent NaT", {"nonexistent": "NaT"}),
+                ("ambiguous [True] nonexistent wrong", {"ambiguous": [True], "nonexistent": "x"}),
+            )
+        ],
         # A descending range whose end is off the grid: `(end - start) // stride` floors.
         *[
             (

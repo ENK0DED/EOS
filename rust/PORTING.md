@@ -3575,7 +3575,12 @@ below.
   `DatetimeIndex.tz_localize` and `date_range` raise "The nonexistent argument must be
   one of 'raise', 'NaT', 'shift_forward', 'shift_backward' or a timedelta object" where
   they raise it for an unknown string [timestamp_method `tz_localize ... ['NaT']`,
-  index_method `... nonexistent ['NaT']`, date_range `tick nonexistent [NaT]`].
+  index_method `... nonexistent ['NaT']`, date_range `tick nonexistent [NaT]`]. The
+  `tz_localize_to_utc` of a `Day` range whose endpoints are aware (no point is
+  localized then) raises its own text, "nonexistent must be one of {'NaT', 'raise',
+  'shift_forward', 'shift_backward'} or a timedelta object", after the length of a bool
+  array `ambiguous` and before any wall time [date_range `day arguments aware 02:15
+  nonexistent [NaT]`, `day arguments aware 01:00 ambiguous [True] nonexistent wrong`].
 - `as_unit(unit)` parses numpy's datetime metadata (`[<n>]<unit>[/<den>]`, `strtol` with
   C whitespace and a sign, `μs`, `generic`, the divisor tables of
   `convert_datetime_divisor_to_multiple`) with numpy's texts for empty and bad metadata

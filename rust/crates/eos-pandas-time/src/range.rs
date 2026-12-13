@@ -322,13 +322,19 @@ fn generate_range(
             };
             if let (Some(zone), None) = (&tz, endpoint_tz) {
                 if !zone.is_utc() {
-                    values = tz_localize_to_utc(
-                        &values,
-                        Some(zone),
-                        &ambiguous_for(&args.ambiguous, values.len()),
-                        &nonexistent_for(&args.nonexistent),
-                        reso,
-                    )?;
+                    let ambiguous = ambiguous_for(&args.ambiguous, values.len());
+                    // `tz_localize_to_utc` checks `nonexistent` after its fast path for
+                    // no values and after the length of a bool array `ambiguous`, whose
+                    // error it raises first.
+                    let wrong_length =
+                        matches!(&ambiguous, Ambiguous::Bools(f) if f.len() != values.len());
+                    let nonexistent = if values.is_empty() || wrong_length {
+                        Nonexistent::Raise
+                    } else {
+                        nonexistent_for(&args.nonexistent)?
+                    };
+                    values =
+                        tz_localize_to_utc(&values, Some(zone), &ambiguous, &nonexistent, reso)?;
                 }
                 let relocalize = |t: Timestamp| -> PdResult<Option<Timestamp>> {
                     t.tz_localize(
@@ -438,17 +444,26 @@ fn ambiguous_for(arg: &AmbiguousArg, n: usize) -> Ambiguous {
     }
 }
 
-fn nonexistent_for(arg: &NonexistentArg) -> Nonexistent {
-    match arg {
+/// The `nonexistent` of `tz_localize_to_utc`.
+///
+/// # Errors
+///
+/// Its `ValueError` for a value other than `"NaT"`, `"shift_forward"`,
+/// `"shift_backward"`, `"raise"` and a timedelta.
+fn nonexistent_for(arg: &NonexistentArg) -> PdResult<Nonexistent> {
+    Ok(match arg {
         NonexistentArg::Timedelta(td) => Nonexistent::Shift(td.clone()),
-        NonexistentArg::Str(s) => match s.as_str() {
-            "NaT" => Nonexistent::NaT,
-            "shift_forward" => Nonexistent::ShiftForward,
-            "shift_backward" => Nonexistent::ShiftBackward,
-            _ => Nonexistent::Raise,
-        },
-        NonexistentArg::Other(_) => Nonexistent::Raise,
-    }
+        NonexistentArg::Str(s) if s == "NaT" => Nonexistent::NaT,
+        NonexistentArg::Str(s) if s == "shift_forward" => Nonexistent::ShiftForward,
+        NonexistentArg::Str(s) if s == "shift_backward" => Nonexistent::ShiftBackward,
+        NonexistentArg::Str(s) if s == "raise" => Nonexistent::Raise,
+        NonexistentArg::Str(_) | NonexistentArg::Other(_) => {
+            return Err(PdError::value(
+                "nonexistent must be one of {'NaT', 'raise', 'shift_forward', \
+                 'shift_backward'} or a timedelta object",
+            ));
+        }
+    })
 }
 
 /// `generate_regular_range(start, end, periods, freq, unit)`.
