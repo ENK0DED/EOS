@@ -1,6 +1,6 @@
 //! The thermal model of EOS, ported from `src/akkudoktoreos/thermal/` with exact parity:
 //! the declared models, the hydraulic distribution, the causal state estimate and fit,
-//! the emitter estimate and the diagnostics, the reported absences, the comfort bands, the measurement sample
+//! the emitter estimate and the diagnostics, the reported absences, the comfort bands, the tracking pilot, the measurement sample
 //! quality of `measurement/quality.py` and the presence models of `prediction/presence.py`
 //! that thermal planning reads.
 
@@ -18,6 +18,7 @@ pub mod thermaldistribution;
 pub mod thermaldistributionlearning;
 pub mod thermallearning;
 pub mod thermalmodels;
+pub mod thermaltracking;
 
 pub use error::{Error, Result};
 pub use number::{Number, saturating_i64};

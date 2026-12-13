@@ -270,6 +270,12 @@ TARGETS = {
             "akkudoktoreos.thermal.thermalcomfort: comfort bands from presence and windows",
         ),
         Target(
+            "thermaltracking",
+            "thermaltracking",
+            "parity.targets.thermaltracking",
+            "akkudoktoreos.thermal.thermaltracking: the tracking pilot and its policy",
+        ),
+        Target(
             "datetimeutil",
             "datetimeutil",
             "parity.targets.datetimeutil",

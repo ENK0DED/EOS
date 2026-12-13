@@ -8009,7 +8009,8 @@ stand-ins are removed:
 `thermal/thermaldistribution.py`, `thermal/thermallearning.py`,
 `thermal/thermaldistributionlearning.py`, `thermal/thermaldiagnostics.py` and
 `measurement/quality.py` (module `quality`; it moves to a measurement crate when one
-exists), and of part 2 `thermal/thermalabsences.py`, `thermal/thermalcomfort.py` and the presence models
+exists), and of part 2 `thermal/thermalabsences.py`, `thermal/thermalcomfort.py`,
+`thermal/thermaltracking.py` and the presence models
 `PresenceAbsence`, `PresenceCorrection` and `PresenceEstimate` of `prediction/presence.py`
 (module `presence`). `thermaldiagnostics` also holds `calculate_dew_point` and `_finite` of
 `devices/heatpump.py` until a heat-pump crate exists. The models are declared on
@@ -8021,7 +8022,8 @@ Golden cases, one target per Python module: `parity/targets/thermalmodels.py`
 their descriptions by `describe_class` of `parity/targets/pydanticmodels.py`), `thermaldistribution.py`, `thermallearning.py`,
 `thermaldistributionlearning.py`, `thermaldiagnostics.py` and `thermalabsences.py`
 (`thermalabsences/store`, `thermalabsences/resolve`; the five models of part 2 are in
-`thermalmodels/...`) and `thermalcomfort.py` (`thermalcomfort/...`). Every replayed call matches
+`thermalmodels/...`), `thermalcomfort.py` (`thermalcomfort/...`) and `thermaltracking.py`
+(`thermaltracking/...`; its six models are in `thermalmodels/...`). Every replayed call matches
 bit for bit, the RC2 fit included: the fit's cases are named `thermallearning/...` and
 could use `Exempt::ThermalModelFitting`, but no replay uses a tolerance. Eight recorded
 calls are skipped with a reason, all listed under "Left out": they pass a value that no
@@ -8348,10 +8350,74 @@ Comfort bands (`thermalcomfort/apply_comfort_windows`, `.../comfort_bands_from_p
   minimum loses to `min` (`NaN minimum`); a text one is `min`'s `TypeError` (`text
   minimum`).
 
+Tracking (`thermaltracking/propose`, `.../maximum_for_target`, `.../current_interval`; the
+six models in `thermalmodels/...`; the deliberate changes were each caught by the named
+case):
+
+- `ThermalTrackingPolicy` keeps the eleven attributes of the reference as the values it
+  stores (`state()`, recorded after every step; the stored power is the source's
+  `electric_power_w` as given: `constructed request: power list`, `power None`). Each step
+  of a call passes its own clock `now`. A denial clears both plans and the absence timer
+  (`a denial clears the plans`, `a denial resets the absence timer`); a zone change clears
+  the stamps (`zone change resets the stamps`), an operator revision the plans and the timer
+  (`revision change drops a pending plan`).
+- Order of the checks, each the first denial (one call per reason, `disabled by default` to
+  `bounds disjoint`): the deadline only in the pilot and inclusive (`pilot expiring now`,
+  `continuous without a deadline`); ages as `-30 <= age <= maximum` of float seconds
+  (`operator seen 30 s and a microsecond ahead`, `operator seen 90 s ago`, `source issued
+  1800 s ago`); a repeated stamp must have the same `model_dump_json` SHA-256 (`same stamp,
+  other content`), an older one is refused (`older stamp after a newer one`), the stamp is
+  stored before the age check; `optimal` and `feasible` succeed (`feasible source`); the
+  cold guard `<` and the ceiling `>=` only in the pilot (`room 20.75 ...`, `room 21.5 ...`,
+  `recovery active, continuous`); an equal plan revision is fine, a lower one refused
+  (`one source while the clock moves`, `plan revision going back`); a plan lease ending at
+  `now` is expired (`plan lease ends now`).
+- Presence: fresh is `valid`, a `verified_at` and its age in range; an absence needs
+  `present is False` (`constructed request: presence 0 present, continuous`) and, in the
+  pilot, `require_comfort is False`. The timer starts at the first verified absence and
+  restarts after a gap above the presence age (`absence timer`: 90 s keeps it, 91 s
+  restarts it); it is ready at `>=` the delay. An attested `absent_since` decides instead,
+  if `absent_since <= verified_at <= now` (`absence attested after the verification`). A
+  correction holds for `issued_at <= now < valid_until` of its zone (`correction at its
+  end`): `comfort` requires comfort (`comfort correction over a verified absence`), `away`
+  satisfies the delay only in continuous operation and unless present (`away correction
+  while present`).
+- Plans: a pending plan whose interval has begun becomes active with its power, the pending
+  power reset (`pending promoted while a later plan waits`); a plan with a current interval
+  becomes active, another replaces the pending one if that is expired, of another zone or
+  revision, too old, or starts no earlier (`... replaced by the same start`). The active
+  plan is dropped when expired, superseded or older than the source age (`active plan older
+  than the source age`; `>=` fails it).
+- The target: in the pilot `max(16.0, band minimum, manual - max_decrease)` (`pilot absent
+  at manual 16: floor 16`), in continuous operation `max(minimum, band minimum)`
+  (`continuous minimum above the band, away`); comfort raises it to `manual - tolerance`,
+  0 in the pilot (`pilot: granted`). `maximum_for_target` is `min(30.0, max(manual,
+  preheat), manual + increase)` (`default, 30.6`). In continuous operation with power the
+  band's heating is allowed above 1 W or below the minimum (`continuous power exactly 1 W`,
+  not in the pilot: `pilot power is reported`); the power is `power[intervals.index(band)]`
+  (`continuous power at the second interval`), `IndexError` for a short tuple.
+- The lease is `min(to_datetime(clock, "UTC").add(seconds=lease), deadline or plan lease,
+  plan lease, band end, correction end)` (`lease cut at the band end`, `... pilot deadline`,
+  `... plan lease`); pendulum's `add` takes a bool or float lease and raises for others
+  (`constructed settings: lease True`, `lease text`, `lease NaN`, `lease 10**15 s`). A
+  lease not after `now` is a denial (`lease 0 s`).
+- The proposal id is `tracking-` and 24 hex digits of the SHA-256 of
+  `zone:revision:now.isoformat():reason` with `now` as given (`pilot: now in Berlin`, `pilot:
+  now in the autumn fold`); a naive `now` is the `ValueError`, a text one the
+  `AttributeError` of `.tzinfo`. The quiet mode allows fan 2 (`quiet mode`). Operator errors
+  name classes by `tp_name` (`'datetime.datetime'`, `'DateTime'`: `constructed request:
+  text operator time`, `text pilot deadline`), the operands in order (`text tolerance`).
+
 ### Left out
 
-- `thermaltracking.py`, `planninginput.py` and `thermalsettings.py` (not yet ported). They call the ported functions with validated models and settings,
-  which the typed arguments here accept.
+- `planninginput.py` (not in scope) and `thermalsettings.py` (not yet ported). They call
+  the ported functions with validated models and settings, which the typed arguments here
+  accept.
+- `eos-pydantic`'s `try_py_compare` orders no two date-times of `eos-pydantic-time` (its
+  `TypeError` for `datetime` and `datetime`) and names a standard-library date-time
+  `datetime` where Python's `TypeError` says `datetime.datetime`. `pyops::compare` orders
+  date-times by `DateTime::py_cmp` and rewrites that message with `tp_name`; `pyops::equals`
+  compares them by `DateTime::eq`.
 - `PresenceAbsence` is also declared in `eos-providersettings`, without the date fields.
   This crate's declaration is the complete one; the two are to be joined once both crates
   are merged. `PydanticBaseModel` and `SettingsBaseModel` are stand-ins here (`// WAITING

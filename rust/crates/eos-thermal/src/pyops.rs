@@ -5,7 +5,7 @@
 use std::cmp::Ordering;
 
 use eos_pydantic::value::{CompareOp, Int, Value, try_py_compare, try_py_eq};
-use eos_pydantic_time::objects::as_datetime;
+use eos_pydantic_time::objects::{self, as_datetime};
 use eos_time::datetime::{DateTime, Units};
 use eos_time::timedelta::Num;
 
@@ -36,7 +36,35 @@ pub(crate) fn compare(a: &Value, b: &Value, op: CompareOp) -> Result<bool> {
             CompareOp::Ge => order != Ordering::Less,
         });
     }
-    try_py_compare(a, b, op).map_err(|e| Error::raised(&e))
+    try_py_compare(a, b, op).map_err(|e| {
+        // `eos-pydantic` names the class by `__name__`; Python's message names it by its
+        // `tp_name` (`datetime.datetime`).
+        let unqualified = format!(
+            "'{}' not supported between instances of '{}' and '{}'",
+            op.symbol(),
+            a.type_name(),
+            b.type_name()
+        );
+        if e.class == "TypeError" && e.message == unqualified {
+            Error::Type(format!(
+                "'{}' not supported between instances of '{}' and '{}'",
+                op.symbol(),
+                tp_name(a),
+                tp_name(b)
+            ))
+        } else {
+            Error::raised(&e)
+        }
+    })
+}
+
+/// The `tp_name` of the class of a value, as Python's `TypeError`s of operators name it:
+/// `datetime.datetime` for a date-time of the standard library.
+pub(crate) fn tp_name(value: &Value) -> String {
+    match value {
+        Value::Ext(ext) => objects::tp_name(ext.0.as_ref()),
+        other => other.type_name(),
+    }
 }
 
 /// `a == b` as Python evaluates it; a naive and an aware date-time are unequal.
@@ -87,15 +115,23 @@ pub(crate) fn truth(value: &Value) -> bool {
 }
 
 /// The number of an operand of `+` or `-`: an int, a float or a bool (an int).
-fn operand(value: &Value, symbol: char, other: &Value) -> Result<Number> {
+fn operand(value: &Value) -> Option<Number> {
     match value {
-        Value::Float(float) => Ok(Number::Float(*float)),
-        Value::Int(int) => Ok(Number::Int(int.clone())),
-        Value::Bool(flag) => Ok(Number::Int(Int::Small(i64::from(*flag)))),
+        Value::Float(float) => Some(Number::Float(*float)),
+        Value::Int(int) => Some(Number::Int(int.clone())),
+        Value::Bool(flag) => Some(Number::Int(Int::Small(i64::from(*flag)))),
+        _ => None,
+    }
+}
+
+/// The two numbers of `a <symbol> b`, or the `TypeError` naming both operands.
+fn operands(a: &Value, b: &Value, symbol: char) -> Result<(Number, Number)> {
+    match (operand(a), operand(b)) {
+        (Some(x), Some(y)) => Ok((x, y)),
         _ => Err(Error::Type(format!(
             "unsupported operand type(s) for {symbol}: '{}' and '{}'",
-            value.type_name(),
-            other.type_name()
+            tp_name(a),
+            tp_name(b)
         ))),
     }
 }
@@ -109,8 +145,31 @@ fn number_value(number: Number) -> Value {
 
 /// `a + b`.
 pub(crate) fn add(a: &Value, b: &Value) -> Result<Value> {
-    let (x, y) = (operand(a, '+', b)?, operand(b, '+', a)?);
+    let (x, y) = operands(a, b, '+')?;
     Ok(number_value(x.add(&y)?))
+}
+
+/// `a - b`.
+pub(crate) fn sub(a: &Value, b: &Value) -> Result<Value> {
+    let (x, y) = operands(a, b, '-')?;
+    Ok(number_value(x.sub(&y)?))
+}
+
+/// `start.add(seconds=seconds)` of pendulum for the value of a field: an `int` (a bool is
+/// one), a `float`, or the `TypeError` of `abs()` that pendulum's `add_duration` raises.
+pub(crate) fn add_seconds_value(start: &DateTime, seconds: &Value) -> Result<DateTime> {
+    match seconds {
+        Value::Int(int) => add_seconds(start, int),
+        Value::Bool(flag) => add_seconds(start, &Int::Small(i64::from(*flag))),
+        Value::Float(float) => Ok(start.add(&Units {
+            seconds: Num::Float(*float),
+            ..Units::default()
+        })?),
+        other => Err(Error::Type(format!(
+            "bad operand type for abs(): '{}'",
+            other.type_name()
+        ))),
+    }
 }
 
 /// `start.add(seconds=seconds)` of pendulum for an `int` of any size: beyond 64 bits

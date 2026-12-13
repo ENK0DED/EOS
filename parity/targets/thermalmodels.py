@@ -13,7 +13,9 @@
 - ``measurement/quality.py``: ``SampleQuality`` and ``MeasurementSample``;
 - ``thermal/thermalabsences.py``: ``AbsenceInput`` and ``AbsenceRecord``;
 - ``prediction/presence.py``: ``PresenceAbsence``, ``PresenceCorrection`` and
-  ``PresenceEstimate``.
+  ``PresenceEstimate``;
+- ``thermal/thermaltracking.py``: the settings, operator, presence, source, request and
+  proposal of the tracking pilot.
 
 Each input is validated with ``model_validate`` (lax and strict, in UTC and in Berlin) and
 ``model_validate_json`` (lax and strict), with the errors, dumps and ``repr``. ``describe``
@@ -48,6 +50,14 @@ from akkudoktoreos.thermal.thermaldistribution import (
 )
 from akkudoktoreos.thermal.thermaldistributionlearning import ThermalEmitterEstimate
 from akkudoktoreos.thermal.thermallearning import ThermalFitResult
+from akkudoktoreos.thermal.thermaltracking import (
+    ThermalTrackingOperator,
+    ThermalTrackingPresence,
+    ThermalTrackingProposal,
+    ThermalTrackingRequest,
+    ThermalTrackingSettings,
+    ThermalTrackingSource,
+)
 from akkudoktoreos.thermal.thermalmodels import (
     TemperatureInterval,
     ThermalBuildingRC2Parameters,
@@ -99,6 +109,12 @@ MODELS: dict[str, type[BaseModel]] = {
         PresenceAbsence,
         PresenceCorrection,
         PresenceEstimate,
+        ThermalTrackingSettings,
+        ThermalTrackingOperator,
+        ThermalTrackingPresence,
+        ThermalTrackingSource,
+        ThermalTrackingRequest,
+        ThermalTrackingProposal,
     )
 }
 
@@ -564,6 +580,152 @@ def _state() -> list[tuple[str, Any]]:
     ]
 
 
+def _tracking() -> dict[str, list[tuple[str, Any]]]:
+    """Inputs of the six models of ``thermaltracking``."""
+    at = "2026-12-13T06:00:00Z"
+    interval = {
+        "start_datetime": at,
+        "end_datetime": "2026-12-13T06:15:00Z",
+        "min_temperature_c": 20.0,
+        "target_temperature_c": 21.0,
+        "max_temperature_c": 22.0,
+    }
+    plan = {
+        "zone_id": "living",
+        "plan_id": "p1",
+        "source": "eos",
+        "revision": 1,
+        "basis_control_revision": 7,
+        "issued_at": at,
+        "valid_until": "2026-12-13T06:10:00Z",
+        "intervals": [interval],
+    }
+    operator = {
+        "master_power": "On",
+        "control_mode": "mpc",
+        "target_temperature_c": 21.0,
+        "control_revision": 7,
+        "observed_at": at,
+    }
+    source = {"status": "optimal", "issued_at": at, "plan": plan}
+    request = {
+        "zone_id": "living",
+        "operator": operator,
+        "room_temperature_c": 21.0,
+        "room_observed_at": at,
+        "source": source,
+        "pilot_expires_at": None,
+    }
+    proposal = {
+        "pilot_tracking_allowed": False,
+        "proposal_kind": "manual_fallback",
+        "proposal_id": "tracking-x",
+        "zone_id": "living",
+        "basis_control_revision": 7,
+        "manual_target_c": 21.0,
+        "target_temperature_c": 21.0,
+        "min_temperature_c": 21.0,
+        "max_temperature_c": 21.0,
+        "issued_at": at,
+        "require_comfort": True,
+        "quiet_max_fan": 3,
+        "reason": "pilot_disabled",
+    }
+    correction = {
+        "zone_id": "living",
+        "kind": "away",
+        "issued_at": at,
+        "valid_until": "2026-12-13T07:00:00Z",
+    }
+    return {
+        "ThermalTrackingSettings": [
+            ("default", {}),
+            ("enabled with a zone", {"enabled": True, "zone_id": "living"}),
+            ("enabled without a zone", {"enabled": True}),
+            ("enabled text", {"enabled": "true", "zone_id": "living"}),
+            ("enabled 1", {"enabled": 1, "zone_id": "living"}),
+            ("continuous", {"operation": "continuous"}),
+            ("other operation", {"operation": "eco"}),
+            ("minimum 5", {"minimum_temperature_c": 5}),
+            ("minimum 4.999", {"minimum_temperature_c": 4.999}),
+            ("minimum 30.000000000000004", {"minimum_temperature_c": 30.000000000000004}),
+            ("increase 3.0", {"max_increase_c": 3.0}),
+            ("increase 3.0000000000000004", {"max_increase_c": 3.0000000000000004}),
+            ("decrease 0.5000000000000001", {"max_decrease_c": 0.5000000000000001}),
+            ("ceiling 0", {"measured_room_ceiling_above_manual_c": 0}),
+            ("ceiling 5e-324", {"measured_room_ceiling_above_manual_c": 5e-324}),
+            ("lease 300", {"lease_seconds": 300}),
+            ("lease 301", {"lease_seconds": 301}),
+            ("lease 0", {"lease_seconds": 0}),
+            ("lease 150.0", {"lease_seconds": 150.0}),
+            ("lease text", {"lease_seconds": "150"}),
+            ("lease bool", {"lease_seconds": True}),
+            ("ages 1", {"operator_max_age_seconds": 1, "room_max_age_seconds": 1,
+                        "presence_max_age_seconds": 1, "source_max_age_seconds": 1,
+                        "absence_delay_seconds": 1}),
+            ("delay 0", {"absence_delay_seconds": 0}),
+            ("big age", {"source_max_age_seconds": 10**30}),
+            ("nan tolerance", {"occupied_tolerance_c": float("nan")}),
+            ("text tolerance", {"occupied_tolerance_c": "0.3"}),
+            ("blank zone", {"zone_id": " "}),
+            ("extra", {"note": 1}),
+        ],
+        "ThermalTrackingOperator": [
+            ("valid", operator),
+            ("target 15.9", {**operator, "target_temperature_c": 15.9}),
+            ("target 30", {**operator, "target_temperature_c": 30}),
+            ("direct", {**operator, "control_mode": "direct"}),
+            ("off lowercase", {**operator, "master_power": "off"}),
+            ("naive time", {**operator, "observed_at": "2026-12-13T06:00:00"}),
+            ("Berlin time", {**operator, "observed_at": "2026-12-13T07:00:00+01:00"}),
+            ("negative revision", {**operator, "control_revision": -1}),
+            ("missing", {}),
+        ],
+        "ThermalTrackingPresence": [
+            ("default", {}),
+            ("full", {"valid": True, "present": False, "require_comfort": False,
+                      "verified_at": at, "absent_since": "2026-12-13T05:00:00Z"}),
+            ("valid text", {"valid": "true"}),
+            ("present 1", {"present": 1}),
+            ("naive", {"verified_at": "2026-12-13T06:00:00"}),
+        ],
+        "ThermalTrackingSource": [
+            ("valid", source),
+            ("no plan", {"status": "failed", "issued_at": at}),
+            ("issue time differs", {**source, "issued_at": "2026-12-13T06:00:01Z"}),
+            ("same instant in Berlin", {**source, "issued_at": "2026-12-13T07:00:00+01:00"}),
+            ("power matches", {**source, "electric_power_w": [0.0]}),
+            ("negative zero power", {**source, "electric_power_w": [-0.0]}),
+            ("power too long", {**source, "electric_power_w": [0.0, 1.0]}),
+            ("negative power", {**source, "electric_power_w": [-1e-300]}),
+            ("power without a plan", {"status": "x", "issued_at": at, "electric_power_w": [1.0]}),
+            ("shadow false", {**source, "shadow_only": False}),
+            ("execution true", {**source, "execution_allowed": True}),
+            ("empty status", {**source, "status": ""}),
+        ],
+        "ThermalTrackingRequest": [
+            ("valid", request),
+            ("no deadline key", {k: v for k, v in request.items() if k != "pilot_expires_at"}),
+            ("room 85.00000000000001", {**request, "room_temperature_c": 85.00000000000001}),
+            ("correction", {**request, "presence_correction": correction}),
+            ("presence given", {**request, "presence": {"valid": True}}),
+        ],
+        "ThermalTrackingProposal": [
+            ("minimal", proposal),
+            ("granted", {**proposal, "pilot_tracking_allowed": True, "proposal_kind": "tracking",
+                         "plan_id": "p1", "plan_revision": 1, "valid_until": at,
+                         "interval_start": at, "interval_end": at, "plan_issued_at": at,
+                         "absence_delay_satisfied": True, "operation": "continuous",
+                         "heating_allowed": False, "electric_power_w": 0}),
+            ("negative power", {**proposal, "electric_power_w": -1.0}),
+            ("NaN power", {**proposal, "electric_power_w": float("nan")}),
+            ("fan 4", {**proposal, "quiet_max_fan": 4}),
+            ("execution true", {**proposal, "execution_allowed": True}),
+            ("source other", {**proposal, "source": "user"}),
+        ],
+    }  # fmt: skip
+
+
 def _inputs() -> dict[str, list[tuple[str, Any]]]:
     return {
         "ThermalModel": [
@@ -591,6 +753,7 @@ def _inputs() -> dict[str, list[tuple[str, Any]]]:
         "PresenceAbsence": _absence_bounds(),
         "PresenceCorrection": _presence_correction(),
         "PresenceEstimate": _presence_estimate(),
+        **_tracking(),
     }
 
 

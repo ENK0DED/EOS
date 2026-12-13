@@ -1,6 +1,6 @@
 //! Replays the golden cases of `parity/targets/thermalmodels.py`: validation, errors,
 //! dumps and field descriptions of the thermal models, the sample quality, the absence
-//! models and the presence models.
+//! models, the presence models and the tracking models.
 
 mod common;
 // `describe` of `parity/targets/pydanticmodels.py`, as eos-pydantic replays it.
@@ -64,6 +64,12 @@ fn registry() -> &'static Registry {
             eos_thermal::presence::presence_absence(),
             eos_thermal::presence::presence_correction(),
             eos_thermal::presence::presence_estimate(),
+            eos_thermal::thermaltracking::thermal_tracking_settings(),
+            eos_thermal::thermaltracking::thermal_tracking_operator(),
+            eos_thermal::thermaltracking::thermal_tracking_presence(),
+            eos_thermal::thermaltracking::thermal_tracking_source(),
+            eos_thermal::thermaltracking::thermal_tracking_request(),
+            eos_thermal::thermaltracking::thermal_tracking_proposal(),
         ]);
         registry
     })

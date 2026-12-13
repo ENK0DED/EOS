@@ -435,6 +435,7 @@ dependencies = [
  "eos-time",
  "num-bigint",
  "num-traits",
+ "sha2",
 ]
 
 [[package]]
