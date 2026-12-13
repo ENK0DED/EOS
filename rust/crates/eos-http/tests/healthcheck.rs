@@ -1,0 +1,162 @@
+//! Replays the golden cases of `parity/targets/healthcheck.py`: the container probe
+//! against a small HTTP server that answers with the recorded status (as Python's
+//! `http.server` writes it), and the publication of the port.
+
+use std::io::{Read, Write};
+use std::net::TcpListener;
+use std::path::{Path, PathBuf};
+
+use eos_http::healthcheck::{main, publish_port};
+use eos_http::status;
+use eos_parity::{Case, Error, Report, Value as Golden};
+use num_bigint::BigInt;
+
+/// A new empty folder below the target folder of the tests.
+fn folder(name: &str) -> PathBuf {
+    let path = Path::new(env!("CARGO_TARGET_TMPDIR"))
+        .join(format!("healthcheck-{name}-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&path);
+    std::fs::create_dir_all(&path).unwrap_or_else(|error| panic!("{error}"));
+    path
+}
+
+/// A server on 127.0.0.1 that answers one request with `status`; its port.
+fn serve(status: u16) -> (u16, std::thread::JoinHandle<()>) {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap_or_else(|error| panic!("{error}"));
+    let port = listener
+        .local_addr()
+        .unwrap_or_else(|error| panic!("{error}"))
+        .port();
+    let thread = std::thread::spawn(move || {
+        if let Ok((mut stream, _)) = listener.accept() {
+            let mut head = Vec::new();
+            let mut byte = [0u8; 1];
+            while !head.ends_with(b"\r\n\r\n") && stream.read(&mut byte).unwrap_or(0) == 1 {
+                head.push(byte[0]);
+            }
+            let phrase = status::phrase(status).unwrap_or_default();
+            let answer = format!(
+                "HTTP/1.0 {status} {phrase}\r\nServer: BaseHTTP/0.6 Python/3.13.13\r\n\
+                 Date: Thu, 01 Jan 2026 00:00:00 GMT\r\nContent-Length: 0\r\n\r\n"
+            );
+            let _ = stream.write_all(answer.as_bytes());
+        }
+    });
+    (port, thread)
+}
+
+/// A port nothing listens on.
+fn free_port() -> u16 {
+    TcpListener::bind("127.0.0.1:0")
+        .and_then(|listener| listener.local_addr())
+        .map(|address| address.port())
+        .unwrap_or_else(|error| panic!("{error}"))
+}
+
+fn text(value: &Golden) -> String {
+    match value {
+        Golden::Str(text) => text.clone(),
+        other => panic!("not a str: {}", other.describe()),
+    }
+}
+
+#[test]
+fn probe() -> Result<(), Error> {
+    let mut report = Report::new();
+    for (number, call) in Case::load("http/healthcheck/main")?
+        .calls
+        .iter()
+        .enumerate()
+    {
+        let dir = folder(&format!("probe-{number}"));
+        let (port, server) = match call.arg("status")? {
+            Golden::Int(code) => {
+                let (port, thread) = serve(u16::try_from(*code).unwrap_or(500));
+                (port, Some(thread))
+            }
+            _ => (free_port(), None),
+        };
+        let path = dir.join("port");
+        if let Golden::Bytes(content) = call.arg("content")? {
+            let filled = String::from_utf8_lossy(content).replace("{port}", &port.to_string());
+            let bytes = if content.is_ascii() {
+                filled.into_bytes()
+            } else {
+                content.clone()
+            };
+            std::fs::write(&path, bytes).unwrap_or_else(|error| panic!("{error}"));
+        }
+        let named = match text(call.arg("variable")?).as_str() {
+            "unset" => None,
+            "folder" => Some(dir.to_string_lossy().into_owned()),
+            _ => Some(path.to_string_lossy().into_owned()),
+        };
+        let outcome = main(named.as_deref());
+        if let Some(server) = server {
+            let _ = server.join();
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+        report.add(call.compare_result(Golden::map([
+            ("status", Golden::Int(i64::from(outcome.status))),
+            (
+                "stderr",
+                Golden::Str(outcome.stderr.replace(&*dir.to_string_lossy(), "@DIR@")),
+            ),
+        ])));
+    }
+    report.finish();
+    Ok(())
+}
+
+fn files(root: &Path, dir: &Path, found: &mut Vec<Golden>) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            files(root, &path, found);
+        } else {
+            let relative = path
+                .strip_prefix(root)
+                .map(|part| part.to_string_lossy().into_owned())
+                .unwrap_or_default();
+            let content = std::fs::read_to_string(&path).unwrap_or_default();
+            found.push(Golden::List(vec![
+                Golden::Str(relative),
+                Golden::Str(content),
+            ]));
+        }
+    }
+}
+
+#[test]
+fn publication() -> Result<(), Error> {
+    let mut report = Report::new();
+    for (number, call) in Case::load("http/healthcheck/publish_port")?
+        .calls
+        .iter()
+        .enumerate()
+    {
+        let dir = folder(&format!("publish-{number}"));
+        let port = match call.arg("port")? {
+            Golden::Int(port) => BigInt::from(*port),
+            other => panic!("not an int: {}", other.describe()),
+        };
+        let named = match call.arg("name")? {
+            Golden::Str(name) => Some(dir.join(name).to_string_lossy().into_owned()),
+            _ => None,
+        };
+        publish_port(&port, named.as_deref()).unwrap_or_else(|error| panic!("{error}"));
+        let mut found = Vec::new();
+        files(&dir, &dir, &mut found);
+        found.sort_by_key(|entry| match entry {
+            Golden::List(parts) => text(&parts[0]),
+            _ => String::new(),
+        });
+        let _ = std::fs::remove_dir_all(&dir);
+        report.add(call.compare_result(Golden::map([("files", Golden::List(found))])));
+    }
+    report.finish();
+    Ok(())
+}

@@ -745,5 +745,23 @@ TARGETS = {
             "parity.targets.httpcontrol",
             "the control routes of the REST cases (parity/rest/harness.py, _add_control)",
         ),
+        Target(
+            "http_cli",
+            "http/cli",
+            "parity.targets.restcli",
+            "server/rest/cli.py: argparse's parse_known_args, its errors, help and layout",
+        ),
+        Target(
+            "http_healthcheck",
+            "http/healthcheck",
+            "parity.targets.healthcheck",
+            "server/containerhealthcheck.py: the probe and the publication of the port",
+        ),
+        Target(
+            "http_lifespan",
+            "http/lifespan",
+            "parity.targets.lifespan",
+            "lifespan(app) of server/eos.py: the order of its steps and jobs",
+        ),
     )
 }

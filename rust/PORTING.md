@@ -11358,6 +11358,11 @@ reply and answers what is raised.
 - **Framework tests** (`tests/framework.rs`): the rules of Starlette that the catch-all
   routes of EOS hide (`redirect_slashes`, the 404 of the router), on small
   applications.
+- **Golden cases of the layer** (`parity/targets/`, replayed in process by the tests of
+  the same name): `http/requests` (`httprequests.py`), `http/responses`
+  (`httpresponses.py`), `http/retention` (`retention.py`), `http/control`
+  (`httpcontrol.py`), `http/cli` (`restcli.py`), `http/healthcheck` (`healthcheck.py`),
+  `http/lifespan` (`lifespan.py`). Every recorded call matches.
 
 ### Rules of the server
 
@@ -11540,6 +11545,50 @@ requests of the REST cases `e/sequence` and `c/first_step` in `tests/rest.rs`.
 | `POST /__parity/step` (`async`, response model `dict[str, list[str]]`) runs each job once in the order of registration with `_run_job`, skipping `supervise_eosdash` and jobs whose interval is `None` (a falsy setting runs with its fallback); answers `{"ran": [...]}`, a failed job as `"<name>: failed"`; with no retention manager `{"ran": []}`. A hook that raises ends the step as that unexpected exception (500), the jobs after it not run. A body is ignored. | `answer_step`, `rest::c_first_step_step_requests_match_with_stand_in_jobs` |
 | Fixtures: a JSON list of `{"method", "url", "status", "headers", "body"}` or `{"method", "url", "error"}`, as `Fixture.from_json` reads them. | `parity::tests::fixtures_of_the_set_up` |
 
+### Rules of the command line (`server/rest/cli.py`)
+
+`eos_http::cli::cli_parse_args(argv0, argv, terminal)`: `cli_argument_parser()` and
+`parse_known_args` of Python 3.13's argparse for this parser (seven optionals, no
+positionals). Proof: the golden case `http/cli/cli_parse_args`
+(`parity/targets/restcli.py`, 94 calls) replayed by `tests/cli.rs`; every call matches.
+
+| Rule | Proof (calls of `http/cli/cli_parse_args`) |
+|---|---|
+| Options and defaults: `--host` (`str`, `None`), `--port` (`int`, `None`), `--log_level` (`str`, `"none"`), `--reload` (`str2bool`, `False`), `--startup_eosdash` (`str2bool`, `None`), `--run_as_user` (`str`, `None`), `-h/--help`; the last of a repeated option wins. | `no arguments`, `all options`, `repeated port` |
+| `--opt value` and `--opt=value` (also empty, also with `=` in the value); a long option abbreviated to any unique prefix; an ambiguous one is the error `ambiguous option: <arg> could match <options>` in the order of the parser (`--help, --host`). | `port with equals`, `empty host with equals`, `host with equals in value`, `abbreviated *`, `ambiguous *` |
+| An argument starting with `-` is an option unless it is a negative number (`-5`, `-.5`, `-1.5`) or holds a space; an option without its argument is `argument --port: expected one argument`; `--` makes the rest arguments. | `host like *`, `host with a space`, `port without value`, `port before an option`, `host before double dash`, `double dash *` |
+| Unknown arguments (positionals, unknown options with or without `=`, `-`, `---port`, `-p`, everything after `--` with the `--`) are returned in their order. | `unknown *`, `positionals around`, `two double dashes`, `single dash`, `triple dash`, `short p`, `negative number alone` |
+| `int`: Python's `int(str)`: white space around (Unicode white space, ASCII control separators not), a sign, decimal digits of any script, single underscores between digits, at most 4300 digits, any size; else `argument --port: invalid int value: '<arg>'`. `str2bool`: `yes y true t 1 on` / `no n false f 0 off` after `strip().lower()`; else `invalid str2bool value: '<arg>'`. Conversions happen in the order of the arguments: the first error wins. | `port *`, `reload *`, `startup *`, `first error wins`, `error after unknown` |
+| An error prints the usage and `<prog>: error: <message>` to stderr and ends with status 2; `-h`, `--help` and its abbreviations print the help to stdout and end with status 0, at the point where they are read (an earlier error wins, a later one is not reached). `-hx` is `-h` with the unknown `-x`; `-h-x`, `-h=1`, `--help=1`, `--help=` are `argument -h/--help: ignored explicit argument '...'`. | `help *`, `error before help`, `long help with value` |
+| Layout: the program is `basename(argv0)` (also empty); the width is `COLUMNS` (Python `int`, else 0) minus 2, `COLUMNS` not positive asks the terminal of stdout, else 80. The usage is wrapped by `HelpFormatter._format_usage` (indent after the program, or the parts below a program longer than three quarters of the width); the help column is `min(24, max(width - 20, 4))`, the texts are wrapped by `textwrap` (hyphenated words broken after the hyphen, long words cut). | `help * columns`, `help module path`, `help long program*`, `help program at three quarters`, `help non-ascii program`, `help program ending in slash`, `error 40 columns` |
+
+### Rules of the container health check (`server/containerhealthcheck.py`)
+
+`eos_http::healthcheck::{main, publish_port}`. Proof: the golden cases
+`http/healthcheck/main` (17 calls, a small HTTP server of the recorder answering with
+the recorded status) and `http/healthcheck/publish_port` (3 calls), replayed by
+`tests/healthcheck.rs`; every call matches.
+
+| Rule | Proof |
+|---|---|
+| The probe reads `EOS_HEALTHCHECK_PORT_FILE` (`KeyError: 'EOS_HEALTHCHECK_PORT_FILE'`), the file as UTF-8 (`[Errno 2] No such file or directory: '<path>'`, `[Errno 21] Is a directory`, the `UnicodeDecodeError` text), `int()` of its text (`invalid literal for int() with base 10: <repr cut to 200 characters>`, the digit limit), a port in 1–65535 (`Invalid server port: <n>`). | `main`: `variable unset`, `no port file`, `port file is a folder`, `not utf-8`, `not a number`, `long text`, `empty file`, `port *`, `too many digits` |
+| It asks `GET http://127.0.0.1:<port>/v1/health` without a proxy, 3 s timeout: 200 is status 0; another success status 1 without text; an error status `HTTP Error <code>: <reason>`; no listener `<urlopen error [Errno 111] Connection refused>`. Every failure prints `EOS healthcheck failed: <error>` to stderr, status 1. | `main`: `healthy*`, `another success`, `not found`, `unavailable`, `nothing listens` |
+| `publish_port` writes nothing without the variable; else it makes the folders, writes `str(port)` to a new temporary file in the folder of the file and moves it over the file; no temporary file is left. | `publish_port` |
+
+### Rules of the lifespan (`lifespan(app)` of `server/eos.py`)
+
+`eos_http::lifespan`: the steps come from the crates of the handlers (`Lifespan`), the
+module runs them in the order of the reference and owns the retention manager. Proof:
+the golden case `http/lifespan/lifespan` (`parity/targets/lifespan.py`, the real
+`lifespan` with stand-in steps, 8 calls) replayed by `tests/lifespan.rs`; every call
+matches.
+
+| Rule | Proof |
+|---|---|
+| Startup: `setup_eos_config` only when `config_initialized()` is false, then `set_cache_folder` (its argument is computed by the hook: `None` or `<cache path>/numba`), `singletons_init`, `load_eos_state`; the manager with `shutdown_timeout=10`; the six jobs in the order `supervise_eosdash` (`server/eosdash_supervise_interval_sec`, fallback 5.0), `autosave_config`, `cache_clear`, `save_eos_database`, `compact_eos_database`, `manage_energy` (function `ems_manage_energy`), fallback 300.0, no hooks; the tick loop with `tick_interval=5.0`, `activation_check_interval=5.0`, `activation_condition=config_eos_ready`, started when the startup yields. | `configuration made by run_eos`, `configuration made here` |
+| Shutdown: the tick loop cancelled and awaited (`tick loop cancelled, shutting down...`), then `save_eos_state`, then `stop_eosdash`. A failing step ends the startup or the shutdown there with its exception. | every call, `* fails` |
+| uvicorn around it (`serve_with_lifespan`): `Waiting for application startup.`, `Application startup complete.` or the exception and `Application startup failed. Exiting.` with exit status 3 (`STARTUP_FAILURE`) before the server starts; after the server `Waiting for application shutdown.` and `Application shutdown complete.` or `Application shutdown failed. Exiting.`. With `Pins` the manager goes to the control routes and its loop does not run. | `lifespan::serve_with_lifespan` (from `uvicorn/lifespan/on.py` and `server.py`, not recorded) |
+
 ### Deliberate changes and the case that catches them
 
 Each change was made in the source, `cargo test -p eos-http` run, and the file restored.
@@ -11575,6 +11624,16 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
 | The step runs jobs whose interval is `None` | `control::step_route` (`jobs`) |
 | A failed job named `"<name>: error"` | `control::step_route` (`jobs`) |
 | An instant without offset accepted | `parity::tests::instants_of_the_set_up`, `control::clock_route` (`refused`) |
+| No abbreviations of long options | `cli::command_line` |
+| No underscores in an `int` | `cli::command_line` (`port with underscore`) |
+| Hyphenated words not broken after the hyphen | `cli::command_line` (`help 1 column`) |
+| The program on its own line above 0.8 of the width instead of 0.75 | `cli::command_line` (`help program at three quarters`) |
+| 100 columns without a terminal instead of 80 | `cli::command_line` (`help unset columns`) |
+| The repr of an invalid port file not cut at 200 characters | `healthcheck::probe` (`long text`) |
+| 204 counted healthy | `healthcheck::probe` (`another success`) |
+| `save_eos_state` before the tick loop is cancelled | `lifespan::order_of_the_lifespan` |
+| Fallback of `supervise_eosdash` 300.0 | `lifespan::order_of_the_lifespan` |
+| `setup_eos_config` also when the configuration exists | `lifespan::order_of_the_lifespan` (`configuration made by run_eos`) |
 
 ### Left out
 
@@ -11610,6 +11669,24 @@ Each change was made in the source, `cargo test -p eos-http` run, and the file r
   reference as in the port, so no scenario records one. The names of the jobs still
   running at a shutdown timeout come from a `set` in the reference (an order that varies
   for more than one); the scenario has one.
+- The command line: the size of the terminal on stdout (`os.get_terminal_size`) needs a
+  system call the port does not make (`unsafe` or a new dependency):
+  `Terminal::of_process` takes stdout for no terminal, so without `COLUMNS` the layout
+  is that of 80 columns, as in a container or a pipe. `textwrap` is ported for ASCII:
+  the texts it wraps are the constant helps and description. Translating the parsed
+  arguments into settings (`lazy_config_cli_settings`) is `config.py`, not this crate.
+- The health check: redirects are not followed (urllib follows 301, 302, 303, 307 and
+  308 with a `Location`; `/v1/health` of EOS answers 200), they are reported as
+  `HTTP Error`; a status line that is no HTTP (`BadStatusLine`, a traceback and status 1
+  in the reference) is reported as `BadStatusLine: '<line>'`, status 1; the read
+  timeout (`timed out`) and connect timeout (`<urlopen error timed out>`) are not
+  recorded (3 s each). The temporary file of `publish_port` is named `tmp` and 8
+  characters as `tempfile` names it, from another random source.
+- The lifespan: a cancellation reaches the tick loop at its next sleep (the reference
+  can also cancel inside an `async` activation condition, which `config_eos_ready` is
+  not); the traceback that Starlette's `lifespan.startup.failed` carries is logged as
+  `<class>: <text>`. The server binary of EOS that puts the lifespan, the handlers and
+  `wire::serve` together is `eos-server`, not this crate.
 - The endpoint context of `str(RequestValidationError)` and `str(ResponseValidationError)`:
   `Endpoint: <METHOD> <path>` where the reference names the file, line and function of
   the Python handler (the cases cut it off).

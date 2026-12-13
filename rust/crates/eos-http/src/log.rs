@@ -82,6 +82,16 @@ impl LogRecord {
         }
     }
 
+    /// `self.logger.<level>(message)` of uvicorn.
+    pub fn uvicorn(level: Level, message: &str) -> Self {
+        Self {
+            logger: "uvicorn.error",
+            level,
+            message: message.to_owned(),
+            exception: None,
+        }
+    }
+
     /// `self.logger.warning(message)` of uvicorn.
     pub fn uvicorn_warning(message: &str) -> Self {
         Self {
