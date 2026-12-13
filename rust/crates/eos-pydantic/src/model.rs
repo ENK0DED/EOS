@@ -13,7 +13,7 @@ use crate::schema::{
     AliasChoice, AliasPath, Default, Extra, ModelClass, ModelField, ModelValidatorFn, PathItem,
     Revalidate,
 };
-use crate::validate::{Exactness, Handler, Input, State, json_to_value, validate};
+use crate::validate::{Exactness, FnError, Handler, Input, State, json_to_value, validate};
 use crate::value::{Dict, ModelInstance, PyErrorValue, Value};
 
 /// What a call on a model raises.
@@ -195,6 +195,54 @@ fn new_private(class: &ModelClass) -> Result<Option<Vec<(String, Value)>>, PyErr
         .map(Some)
 }
 
+/// The private attributes of an instance validated from `input` (`model_post_init` called by
+/// the model validator): a factory's `ValueError` or `AssertionError` becomes the
+/// `value_error` or `assertion_error` of the input, as pydantic-core converts what
+/// `model_post_init` raises; other exceptions propagate.
+fn validated_private(
+    class: &ModelClass,
+    input: &Input<'_>,
+) -> ValResult<Option<Vec<(String, Value)>>> {
+    new_private(class).map_err(|error| match error.class.as_str() {
+        "ValueError" => FnError::Value(error.message).into_val_error(&input.to_value()),
+        "AssertionError" => FnError::Assertion(error.message).into_val_error(&input.to_value()),
+        _ => ValError::Raised(error),
+    })
+}
+
+/// The before model validators of the class (`apply_model_validators(..., 'inner')`), in the
+/// order of the declaration.
+fn before_validators(class: &ModelClass) -> Vec<&crate::validate::ValidatorFn> {
+    class
+        .model_validators
+        .iter()
+        .filter_map(|v| match &v.func {
+            ModelValidatorFn::Before(func) => Some(func),
+            _ => None,
+        })
+        .collect()
+}
+
+/// The root of a root model: the before model validators around the root's schema, the
+/// one defined last running first.
+fn validate_root(
+    field: &ModelField,
+    before: &[&crate::validate::ValidatorFn],
+    input: Input<'_>,
+    state: &mut State,
+) -> ValResult<Value> {
+    let Some((last, rest)) = before.split_last() else {
+        let old_field_name = state.field_name.replace("root".to_owned());
+        let output = validate(&field.schema, input, state);
+        state.field_name = old_field_name;
+        return output;
+    };
+    let value = input.to_value();
+    let output =
+        last(&value, &crate::validate::Info::default()).map_err(|e| fn_error(e, &value))?;
+    validate_root(field, rest, Input::Py(&output), state)
+}
+
 /// Validates an input as the model: the after and wrap model validators around the model
 /// itself (`apply_model_validators(..., 'outer')`).
 pub(crate) fn validate_model(
@@ -299,33 +347,24 @@ fn construct(
 ) -> ValResult<Value> {
     // `ModelBuilder::root` declares the one field `root`; a class marked root without a
     // field validates as a model without fields.
+    let before = before_validators(class);
     if let (true, Some(field)) = (class.root, class.fields.first()) {
-        let old_field_name = state.field_name.replace("root".to_owned());
-        let output = validate(&field.schema, input, state);
-        state.field_name = old_field_name;
+        let root = validate_root(field, &before, input, state)?;
         return Ok(Value::Model(Box::new(ModelInstance {
             class: Arc::clone(class),
-            dict: vec![("root".to_owned(), output?)],
+            dict: vec![("root".to_owned(), root)],
             fields_set: vec!["root".to_owned()],
             extra: None,
-            private: None,
+            private: validated_private(class, &input)?,
         })));
     }
-    let before: Vec<_> = class
-        .model_validators
-        .iter()
-        .filter_map(|v| match &v.func {
-            ModelValidatorFn::Before(func) => Some(func),
-            _ => None,
-        })
-        .collect();
     let (dict, extra, fields_set) = validate_inner(class, &before, input, state)?;
     Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
         dict,
         fields_set: existing_fields_set.unwrap_or(fields_set),
         extra,
-        private: new_private(class).map_err(ValError::Raised)?,
+        private: validated_private(class, &input)?,
     })))
 }
 
@@ -1277,6 +1316,24 @@ pub fn model_construct(
     class: &Arc<ModelClass>,
     values: Vec<(String, Value)>,
 ) -> Result<Value, PyErrorValue> {
+    model_construct_with_fields_set(class, values, None)
+}
+
+/// `Model.model_construct(_fields_set=fields_set, **values)` (`RootModel.model_construct(
+/// root, _fields_set=...)` for a root model): `fields_set` replaces the fields set the
+/// values give, where it is given. The factories of the private attributes run, then a
+/// private name among the values the fields did not take sets its attribute (and stays in
+/// the extra of a model with `extra="allow"`), as `model_construct` updates
+/// `__pydantic_private__` after `model_post_init`.
+///
+/// # Errors
+///
+/// As [`model_construct`].
+pub fn model_construct_with_fields_set(
+    class: &Arc<ModelClass>,
+    values: Vec<(String, Value)>,
+    fields_set: Option<Vec<String>>,
+) -> Result<Value, PyErrorValue> {
     // `RootModel.model_construct(cls, root, _fields_set=None)`: `root` is a required
     // argument, also where the root has a default, and the only keyword it takes.
     if class.root {
@@ -1305,7 +1362,7 @@ pub fn model_construct(
             .map(|p| values.remove(p).1)
     };
     let mut dict: Vec<(String, Value)> = Vec::new();
-    let mut fields_set: Vec<String> = Vec::new();
+    let mut fields_set_of_values: Vec<String> = Vec::new();
     for field in &class.fields {
         let mut found = None;
         if let Some(alias) = &field.field.alias {
@@ -1336,7 +1393,7 @@ pub fn model_construct(
         match found {
             Some(value) => {
                 dict.push((field.name.clone(), value));
-                fields_set.push(field.name.clone());
+                fields_set_of_values.push(field.name.clone());
             }
             None => match &field.field.default {
                 Default::Required => {}
@@ -1345,13 +1402,23 @@ pub fn model_construct(
             },
         }
     }
+    let mut private = new_private(class)?;
+    if let Some(private) = private.as_mut() {
+        for (key, value) in &values {
+            if let Some(slot) = private.iter_mut().find(|(name, _)| name == key) {
+                slot.1 = value.clone();
+            }
+        }
+    }
+    let given = fields_set;
+    let fields_set = given.unwrap_or(fields_set_of_values);
     let extra = (class.config.extra == Extra::Allow && !class.root).then_some(values);
     Ok(Value::Model(Box::new(ModelInstance {
         class: Arc::clone(class),
         dict,
         fields_set,
         extra,
-        private: new_private(class)?,
+        private,
     })))
 }
 
@@ -1392,6 +1459,14 @@ pub fn model_copy(instance: &Value, update: Option<Vec<(String, Value)>>, deep: 
 /// computed values; `__repr_str__` writes the reprs in that order. So an exception of a
 /// computed field comes before one of a value's repr.
 fn repr_str(model: &ModelInstance, separator: &str) -> Result<String, PyErrorValue> {
+    // `RootModel.__repr_args__` yields `root` alone, whatever its `repr` and the computed
+    // fields.
+    if model.class.root {
+        return match model.dict.first() {
+            Some((key, value)) => Ok(format!("{key}={}", value.object_repr()?)),
+            None => Ok(String::new()),
+        };
+    }
     let computed: Vec<(&str, Value)> = model
         .class
         .computed

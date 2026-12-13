@@ -1289,6 +1289,15 @@ pub fn try_model_eq(x: &ModelInstance, y: &ModelInstance) -> Result<bool, PyErro
         Ok(true)
     }
     let empty: Vec<(String, Value)> = Vec::new();
+    // `RootModel.__eq__` compares the annotations of the roots first (`RootModel[int](1) !=
+    // RootModel[float](1)`).
+    if x.class.root
+        && y.class.root
+        && let (Some(one), Some(other)) = (x.class.fields.first(), y.class.fields.first())
+        && !crate::schema::same_annotation(&one.annotation, &other.annotation)
+    {
+        return Ok(false);
+    }
     // `BaseModel.__eq__` compares the generic origin of a parametrized class.
     let origin = |class: &Arc<crate::schema::ModelClass>| {
         Arc::as_ptr(class.generic_origin.as_ref().unwrap_or(class))

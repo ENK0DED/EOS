@@ -1128,6 +1128,175 @@
     "type": "TypeError",
     "message": "RootModel.model_construct() got an unexpected keyword argument 'x'"
    }
+  },
+  {
+   "label": "PrivateOverride {'x': 5, '_id': 9}",
+   "args": {
+    "model": "PrivateOverride",
+    "values": {
+     "x": 5,
+     "_id": 9
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "PrivateOverride(x=5, _id=9)"
+    },
+    "fields_set": ["x"],
+    "value": [
+     "model",
+     "PrivateOverride",
+     {
+      "x": 5
+     },
+     ["x"],
+     {
+      "_id": 9
+     }
+    ],
+    "dump": {
+     "ok": {
+      "x": 5,
+      "_id": 9
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "x": 5,
+      "_id": 9
+     }
+    },
+    "dump_json": {
+     "ok": "{\"x\":5,\"_id\":9}"
+    },
+    "private": {
+     "_id": 9
+    }
+   }
+  },
+  {
+   "label": "PrivateOverride {'_id': 9, '_other': 1}",
+   "args": {
+    "model": "PrivateOverride",
+    "values": {
+     "_id": 9,
+     "_other": 1
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "PrivateOverride(x=1, _id=9, _other=1)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "PrivateOverride",
+     {
+      "x": 1
+     },
+     [],
+     {
+      "_id": 9,
+      "_other": 1
+     }
+    ],
+    "dump": {
+     "ok": {
+      "x": 1,
+      "_id": 9,
+      "_other": 1
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "x": 1,
+      "_id": 9,
+      "_other": 1
+     }
+    },
+    "dump_json": {
+     "ok": "{\"x\":1,\"_id\":9,\"_other\":1}"
+    },
+    "private": {
+     "_id": 9
+    }
+   }
+  },
+  {
+   "label": "RootPrivate {'root': 1}",
+   "args": {
+    "model": "RootPrivate",
+    "values": {
+     "root": 1
+    }
+   },
+   "result": {
+    "repr": {
+     "ok": "RootPrivate(root=1)"
+    },
+    "fields_set": ["root"],
+    "value": [
+     "model",
+     "RootPrivate",
+     {
+      "root": 1,
+      "__pydantic_private__": {
+       "_x": 5
+      }
+     },
+     ["root"],
+     null
+    ],
+    "dump": {
+     "ok": 1
+    },
+    "dump_json_mode": {
+     "ok": 1
+    },
+    "dump_json": {
+     "ok": "1"
+    },
+    "private": {
+     "_x": 5
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises {'root': 1}",
+   "args": {
+    "model": "RootPrivateRaises",
+    "values": {
+     "root": 1
+    }
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "private"
+   }
+  },
+  {
+   "label": "PrivateValueError {}",
+   "args": {
+    "model": "PrivateValueError",
+    "values": {}
+   },
+   "raises": {
+    "type": "ValueError",
+    "message": "private"
+   }
+  },
+  {
+   "label": "PrivateAssertionError {'n': 1}",
+   "args": {
+    "model": "PrivateAssertionError",
+    "values": {
+     "n": 1
+    }
+   },
+   "raises": {
+    "type": "AssertionError",
+    "message": "private"
+   }
   }
  ]
 }

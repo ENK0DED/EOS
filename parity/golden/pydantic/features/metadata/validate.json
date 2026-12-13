@@ -41,6 +41,1672 @@
  },
  "calls": [
   {
+   "label": "RootBefore python 1",
+   "args": {
+    "model": "RootBefore",
+    "data": 1,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=9)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 9
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 9
+     },
+     "dump_json_mode": {
+      "ok": 9
+     },
+     "dump_json": {
+      "ok": "9"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore strict 1",
+   "args": {
+    "model": "RootBefore",
+    "data": 1,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=9)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 9
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 9
+     },
+     "dump_json_mode": {
+      "ok": 9
+     },
+     "dump_json": {
+      "ok": "9"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore python 2",
+   "args": {
+    "model": "RootBefore",
+    "data": 2,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore strict 2",
+   "args": {
+    "model": "RootBefore",
+    "data": 2,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore python 'x'",
+   "args": {
+    "model": "RootBefore",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootBefore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootBefore\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootBefore strict 'x'",
+   "args": {
+    "model": "RootBefore",
+    "data": "x",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootBefore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for RootBefore\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootBefore json 1",
+   "args": {
+    "model": "RootBefore",
+    "data": "1",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=9)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 9
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 9
+     },
+     "dump_json_mode": {
+      "ok": 9
+     },
+     "dump_json": {
+      "ok": "9"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore json 2",
+   "args": {
+    "model": "RootBefore",
+    "data": "2",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootBefore(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootBefore",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootBefore json 'x'",
+   "args": {
+    "model": "RootBefore",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootBefore",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootBefore\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootRepr python 1",
+   "args": {
+    "model": "RootRepr",
+    "data": 1,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 1
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr strict 1",
+   "args": {
+    "model": "RootRepr",
+    "data": 1,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 1
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr python 2",
+   "args": {
+    "model": "RootRepr",
+    "data": 2,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr strict 2",
+   "args": {
+    "model": "RootRepr",
+    "data": 2,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr python 'x'",
+   "args": {
+    "model": "RootRepr",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootRepr",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootRepr\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootRepr strict 'x'",
+   "args": {
+    "model": "RootRepr",
+    "data": "x",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootRepr",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for RootRepr\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootRepr json 1",
+   "args": {
+    "model": "RootRepr",
+    "data": "1",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 1
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr json 2",
+   "args": {
+    "model": "RootRepr",
+    "data": "2",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootRepr(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootRepr",
+      {
+       "root": 2
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": null
+    }
+   }
+  },
+  {
+   "label": "RootRepr json 'x'",
+   "args": {
+    "model": "RootRepr",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootRepr",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootRepr\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate python 1",
+   "args": {
+    "model": "RootPrivate",
+    "data": 1,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 1,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate strict 1",
+   "args": {
+    "model": "RootPrivate",
+    "data": 1,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 1,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate python 2",
+   "args": {
+    "model": "RootPrivate",
+    "data": 2,
+    "kind": "python"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 2,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate strict 2",
+   "args": {
+    "model": "RootPrivate",
+    "data": 2,
+    "kind": "strict"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 2,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate python 'x'",
+   "args": {
+    "model": "RootPrivate",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivate",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootPrivate\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate strict 'x'",
+   "args": {
+    "model": "RootPrivate",
+    "data": "x",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivate",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for RootPrivate\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate json 1",
+   "args": {
+    "model": "RootPrivate",
+    "data": "1",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=1)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 1,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 1
+     },
+     "dump_json_mode": {
+      "ok": 1
+     },
+     "dump_json": {
+      "ok": "1"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate json 2",
+   "args": {
+    "model": "RootPrivate",
+    "data": "2",
+    "kind": "json"
+   },
+   "result": {
+    "ok": {
+     "repr": {
+      "ok": "RootPrivate(root=2)"
+     },
+     "fields_set": ["root"],
+     "value": [
+      "model",
+      "RootPrivate",
+      {
+       "root": 2,
+       "__pydantic_private__": {
+        "_x": 5
+       }
+      },
+      ["root"],
+      null
+     ],
+     "dump": {
+      "ok": 2
+     },
+     "dump_json_mode": {
+      "ok": 2
+     },
+     "dump_json": {
+      "ok": "2"
+     },
+     "private": {
+      "_x": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate json 'x'",
+   "args": {
+    "model": "RootPrivate",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivate",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootPrivate\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises python 1",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": 1,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 1,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":1,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises strict 1",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": 1,
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 1,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":1,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises python 2",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": 2,
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 2,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":2,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises strict 2",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": 2,
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 2,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":2,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises python 'x'",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": "x",
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises strict 'x'",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": "x",
+    "kind": "strict"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_type",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_type"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Input should be a valid integer [type=int_type, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_type",
+     "json": {
+      "ok": "[{\"type\":\"int_type\",\"loc\":[],\"msg\":\"Input should be a valid integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_type\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises json 1",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": "1",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 1,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=1, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":1,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises json 2",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": "2",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": 2,
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Value error, private [type=value_error, input_value=2, input_type=int]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":2,\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivateRaises json 'x'",
+   "args": {
+    "model": "RootPrivateRaises",
+    "data": "\"x\"",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "RootPrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for RootPrivateRaises\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError python {}",
+   "args": {
+    "model": "PrivateValueError",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\n  Value error, private [type=value_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":{},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError python n='x'",
+   "args": {
+    "model": "PrivateValueError",
+    "data": {
+     "n": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError python n=1",
+   "args": {
+    "model": "PrivateValueError",
+    "data": {
+     "n": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\n  Value error, private [type=value_error, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":{\"n\":1},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError json {}",
+   "args": {
+    "model": "PrivateValueError",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\n  Value error, private [type=value_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":{},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError json n='x'",
+   "args": {
+    "model": "PrivateValueError",
+    "data": "{\"n\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateValueError json n=1",
+   "args": {
+    "model": "PrivateValueError",
+    "data": "{\"n\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateValueError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "value_error",
+       "loc": ["tuple"],
+       "msg": "Value error, private",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "error": ["exception", "ValueError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/value_error"
+      }
+     ],
+     "str": "1 validation error for PrivateValueError\n  Value error, private [type=value_error, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error",
+     "json": {
+      "ok": "[{\"type\":\"value_error\",\"loc\":[],\"msg\":\"Value error, private\",\"input\":{\"n\":1},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/value_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError python {}",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": {},
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple"],
+       "msg": "Assertion failed, private",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "AssertionError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\n  Assertion failed, private [type=assertion_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, private\",\"input\":{},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError python n='x'",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": {
+     "n": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError python n=1",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": {
+     "n": 1
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple"],
+       "msg": "Assertion failed, private",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "error": ["exception", "AssertionError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\n  Assertion failed, private [type=assertion_error, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, private\",\"input\":{\"n\":1},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError json {}",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": "{}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple"],
+       "msg": "Assertion failed, private",
+       "input": {},
+       "ctx": {
+        "error": ["exception", "AssertionError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\n  Assertion failed, private [type=assertion_error, input_value={}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, private\",\"input\":{},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError json n='x'",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": "{\"n\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateAssertionError json n=1",
+   "args": {
+    "model": "PrivateAssertionError",
+    "data": "{\"n\": 1}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateAssertionError",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "assertion_error",
+       "loc": ["tuple"],
+       "msg": "Assertion failed, private",
+       "input": {
+        "n": 1
+       },
+       "ctx": {
+        "error": ["exception", "AssertionError", "private"]
+       },
+       "url": "https://errors.pydantic.dev/2.14/v/assertion_error"
+      }
+     ],
+     "str": "1 validation error for PrivateAssertionError\n  Assertion failed, private [type=assertion_error, input_value={'n': 1}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/assertion_error",
+     "json": {
+      "ok": "[{\"type\":\"assertion_error\",\"loc\":[],\"msg\":\"Assertion failed, private\",\"input\":{\"n\":1},\"ctx\":{\"error\":\"private\"},\"url\":\"https://errors.pydantic.dev/2.14/v/assertion_error\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateRaises python {}",
+   "args": {
+    "model": "PrivateRaises",
+    "data": {},
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
+  },
+  {
+   "label": "PrivateRaises python n='x'",
+   "args": {
+    "model": "PrivateRaises",
+    "data": {
+     "n": "x"
+    },
+    "kind": "python"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateRaises\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateRaises python n=1",
+   "args": {
+    "model": "PrivateRaises",
+    "data": {
+     "n": 1
+    },
+    "kind": "python"
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
+  },
+  {
+   "label": "PrivateRaises json {}",
+   "args": {
+    "model": "PrivateRaises",
+    "data": "{}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
+  },
+  {
+   "label": "PrivateRaises json n='x'",
+   "args": {
+    "model": "PrivateRaises",
+    "data": "{\"n\": \"x\"}",
+    "kind": "json"
+   },
+   "result": {
+    "error": {
+     "title": "PrivateRaises",
+     "count": 1,
+     "errors": [
+      "list",
+      {
+       "type": "int_parsing",
+       "loc": ["tuple", "n"],
+       "msg": "Input should be a valid integer, unable to parse string as an integer",
+       "input": "x",
+       "url": "https://errors.pydantic.dev/2.14/v/int_parsing"
+      }
+     ],
+     "str": "1 validation error for PrivateRaises\nn\n  Input should be a valid integer, unable to parse string as an integer [type=int_parsing, input_value='x', input_type=str]\n    For further information visit https://errors.pydantic.dev/2.14/v/int_parsing",
+     "json": {
+      "ok": "[{\"type\":\"int_parsing\",\"loc\":[\"n\"],\"msg\":\"Input should be a valid integer, unable to parse string as an integer\",\"input\":\"x\",\"url\":\"https://errors.pydantic.dev/2.14/v/int_parsing\"}]"
+     }
+    }
+   }
+  },
+  {
+   "label": "PrivateRaises json n=1",
+   "args": {
+    "model": "PrivateRaises",
+    "data": "{\"n\": 1}",
+    "kind": "json"
+   },
+   "raises": {
+    "type": "OSError",
+    "message": "no random source"
+   }
+  },
+  {
    "label": "MetadataOrder python union='abc'",
    "args": {
     "model": "MetadataOrder",

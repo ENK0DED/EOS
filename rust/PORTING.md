@@ -4792,7 +4792,11 @@ that was made to the port, and the first call that then failed.
   (`Chained`, `OtherThenMark`, `WrapCopy`, `FailWrap`, `ReturnsOther`).
 - **Default factories that raise** (`Field::try_factory`, `ModelBuilder::try_private_attr`,
   the `OSError` of a random source): the exception leaves validation, `model_construct`
-  (now `Result<Value, PyErrorValue>`) and `init_private_attributes` as it is, and ends a
+  (now `Result<Value, PyErrorValue>`) and `init_private_attributes` as it is (a private
+  attribute's `ValueError` or `AssertionError` during validation excepted: pydantic-core
+  converts what `model_post_init` raises into the `value_error` or `assertion_error` of the
+  model's input, after the fields validated; cases `PrivateValueError` and
+  `PrivateAssertionError` of `metadata/validate`, raw in `construct`), and ends a
   dump with `exclude_defaults`, which calls the factory of each field it keeps
   (`PydanticSerializationError` "Error serializing to JSON: OSError: ..." in
   `model_dump_json`). Cases `pydantic/features/factories/validate`, `construct` and `dump`
@@ -4941,7 +4945,23 @@ that was made to the port, and the first call that then failed.
   without it `TypeError` "RootModel.model_construct() missing 1 required positional
   argument: 'root'", with another keyword "RootModel.model_construct() got an unexpected
   keyword argument 'x'". Cases `pydantic/features/root/validate`, `construct` and `equal`
-  (`Numbers`, `Series`).
+  (`Numbers`, `Series`). The before model validators run around the root in Python and
+  JSON input (`RootBefore`); the private attributes' factories run after the root
+  validated, a `ValueError` becoming a `value_error` of the input (`RootPrivate`,
+  `RootPrivateRaises`); `repr` and `str` show `root` alone (`RootModel.__repr_args__`,
+  whatever `repr=False` and computed fields, `RootRepr`; all three in
+  `metadata/validate`). An `extra` other than `ignore` in the config raises
+  `PydanticUserError` "`RootModel` does not support setting `model_config['extra']`"
+  (case `declared`); an explicit `extra="ignore"`, which Python refuses as well, is
+  `Config`'s default and cannot be told apart. Equality compares the annotations of the
+  roots before the generic origin (`RootModel[int](1) != RootModel[float](1)`,
+  `RootModel(1) != RootModel[int](1)`; `schema::same_annotation`, case `direct`).
+- **`model_construct_with_fields_set`** is `model_construct(_fields_set=..., **values)`
+  (`RootModel.model_construct(root, _fields_set=...)`): the given fields set replaces the
+  one of the values. In both, the factories of the private attributes run, then a private
+  name among the values the fields did not take sets its attribute, and stays in the
+  extra where `extra="allow"` (`PrivateOverride`). Cases `construct` and
+  `construct_fields_set`.
 - **`model_construct`, `model_copy`, equality, `repr`**: cases `construct`, `copy`,
   `equal`. `repr` and `str` fetch every computed field with `repr` before they write
   a field's repr (`BaseModel.__repr_args__` builds the computed list first), so a

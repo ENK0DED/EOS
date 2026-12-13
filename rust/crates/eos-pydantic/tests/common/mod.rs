@@ -279,7 +279,18 @@ pub fn encode(value: &Value) -> Golden {
             "model",
             [
                 Golden::Str(model.class.name.clone()),
-                str_map(&model.dict),
+                // The `__slots__` of `RootModel` leave `__pydantic_private__` to `__dict__`.
+                match (&model.private, model.class.root) {
+                    (Some(private), true) => {
+                        let mut dict = model.dict.clone();
+                        dict.push((
+                            "__pydantic_private__".to_owned(),
+                            Value::Dict(Dict::from_str_pairs(private.clone())),
+                        ));
+                        str_map(&dict)
+                    }
+                    _ => str_map(&model.dict),
+                },
                 Golden::List(
                     model
                         .fields_set_sorted()
@@ -775,6 +786,48 @@ pub fn replay_construct(name: &str, registry: &Registry) -> Result<(), Error> {
         let class = registry.model(str_arg(call, "model")?);
         match model::model_construct(class, decode_pairs(call.arg("values")?, registry)) {
             Ok(instance) => report.add(call.compare_result(instance_outcome(&instance, registry))),
+            Err(error) => report.add(call.compare_raised(&raised(&error))),
+        }
+    }
+    report.finish();
+    Ok(())
+}
+
+/// Replays a case of `construct_fields_set(model, values, fields_set)`: the outcome of the
+/// instance and its `model_dump(exclude_unset=True)`.
+///
+/// # Errors
+///
+/// A case that does not load.
+pub fn replay_construct_fields_set(name: &str, registry: &Registry) -> Result<(), Error> {
+    let mut report = Report::new();
+    for call in &Case::load(name)?.calls {
+        let class = registry.model(str_arg(call, "model")?);
+        let fields_set = call
+            .arg("fields_set")?
+            .as_list()?
+            .iter()
+            .map(|name| name.as_str().map(str::to_owned))
+            .collect::<Result<Vec<String>, Error>>()?;
+        match model::model_construct_with_fields_set(
+            class,
+            decode_pairs(call.arg("values")?, registry),
+            Some(fields_set),
+        ) {
+            Ok(instance) => {
+                let Golden::Map(mut outcome) = instance_outcome(&instance, registry) else {
+                    panic!("an outcome is a map");
+                };
+                let unset = serialize::model_dump(
+                    &instance,
+                    &DumpOptions {
+                        exclude_unset: true,
+                        ..DumpOptions::default()
+                    },
+                );
+                outcome.insert("dump_unset".to_owned(), attempt(unset.map(|v| encode(&v))));
+                report.add(call.compare_result(Golden::Map(outcome)));
+            }
             Err(error) => report.add(call.compare_raised(&raised(&error))),
         }
     }

@@ -27,7 +27,7 @@ use crate::validate::{
     CoreSchema, FloatBounds, FnError, Handler, InPlaceFn, IntBounds, Lengths, RefusedSchema,
     StrConstraints, ValidatorFn, WrapFn, enum_value,
 };
-use crate::value::{EnumClass, Int, ModelInstance, PyErrorValue, Value};
+use crate::value::{EnumClass, Int, ModelInstance, PyErrorValue, Value, py_eq};
 
 /// An annotation: the type of a field as Python writes it.
 #[derive(Clone)]
@@ -1866,8 +1866,9 @@ impl ModelBuilder {
         self.try_private_attr(name, move || Ok(factory()))
     }
 
-    /// A private attribute whose default factory can raise: validation and
-    /// `model_construct` raise its exception (`init_private_attributes`).
+    /// A private attribute whose default factory can raise: `model_construct` raises its
+    /// exception (`init_private_attributes`), validation too, except a `ValueError` or
+    /// `AssertionError`, which becomes the `value_error` or `assertion_error` of the input.
     #[must_use]
     pub fn try_private_attr(
         mut self,
@@ -1899,13 +1900,21 @@ impl ModelBuilder {
     ///
     /// # Errors
     ///
-    /// The exception of a declaration pydantic refuses: `PydanticUserError` for a validator
+    /// The exception of a declaration pydantic refuses: `PydanticUserError` for a root model
+    /// with an `extra` other than `ignore` in its config, for a validator
     /// of an unknown field or for `validate_by_alias` and `validate_by_name` both false,
     /// `RuntimeError` for a constraint the type cannot take (pydantic's
     /// `apply_known_metadata`), `SchemaError` for an invalid pattern or bound, the errors of
     /// a discriminator, `TypeError` for a default and a default factory of one field
     /// (from two `Field(...)`).
     pub fn try_build(self) -> Result<Arc<ModelClass>, PyErrorValue> {
+        // `RootModel.__init_subclass__`, before anything else of the class.
+        if self.root && self.config.extra != Extra::Ignore {
+            return Err(user_error(
+                "root-model-extra",
+                "`RootModel` does not support setting `model_config['extra']`".into(),
+            ));
+        }
         if self.config.validate_by() == (false, false) {
             return Err(user_error(
                 "validate-by-alias-and-name-false",
@@ -2069,6 +2078,109 @@ fn field_schema(
         schema = apply_discriminator(schema, discriminator)?;
     }
     Ok(schema)
+}
+
+/// `a == b` of two annotations in Python (`RootModel.__eq__` compares the roots'): the same
+/// builtin, the same model, enum, extension type or type variable object, unions as sets
+/// of members (`Optional[X]` is `Union[X, None]`), `Annotated` with equal metadata
+/// (validators by the identity of the function, a `FieldInfo` by its identity).
+#[must_use]
+pub fn same_annotation(a: &Type, b: &Type) -> bool {
+    fn members(annotation: &Type) -> Option<Vec<&Type>> {
+        match annotation {
+            Type::Optional(inner) => {
+                let mut members = members(inner).unwrap_or_else(|| vec![inner.as_ref()]);
+                members.push(&Type::None);
+                Some(members)
+            }
+            Type::Union(items) => Some(
+                items
+                    .iter()
+                    .flat_map(|item| members(item).unwrap_or_else(|| vec![item]))
+                    .collect(),
+            ),
+            _ => None,
+        }
+    }
+    let same_set = |x: &[&Type], y: &[&Type]| {
+        x.iter().all(|p| y.iter().any(|q| same_annotation(p, q)))
+            && y.iter().all(|q| x.iter().any(|p| same_annotation(p, q)))
+    };
+    if let (Some(x), Some(y)) = (members(a), members(b)) {
+        return same_set(&x, &y);
+    }
+    match (a, b) {
+        (Type::Any, Type::Any)
+        | (Type::None, Type::None)
+        | (Type::Bool, Type::Bool)
+        | (Type::StrictBool, Type::StrictBool)
+        | (Type::Int, Type::Int)
+        | (Type::Float, Type::Float)
+        | (Type::Str, Type::Str)
+        | (Type::Bytes, Type::Bytes) => true,
+        (Type::Literal(x), Type::Literal(y)) => {
+            x.iter().all(|v| y.iter().any(|w| py_eq(v, w)))
+                && y.iter().all(|w| x.iter().any(|v| py_eq(v, w)))
+        }
+        (Type::Enum(x), Type::Enum(y)) => Arc::ptr_eq(x, y),
+        (Type::Model(x), Type::Model(y)) => Arc::ptr_eq(x, y),
+        (Type::TypeVar(x), Type::TypeVar(y)) => Arc::ptr_eq(x, y),
+        (Type::Ext(x), Type::Ext(y)) => std::ptr::addr_eq(Arc::as_ptr(x), Arc::as_ptr(y)),
+        (Type::List(x), Type::List(y))
+        | (Type::TupleOf(x), Type::TupleOf(y))
+        | (Type::Set(x), Type::Set(y))
+        | (Type::FrozenSet(x), Type::FrozenSet(y))
+        | (Type::Bare(x), Type::Bare(y)) => same_annotation(x, y),
+        (Type::Tuple(x), Type::Tuple(y)) => {
+            x.len() == y.len() && x.iter().zip(y).all(|(p, q)| same_annotation(p, q))
+        }
+        (Type::Dict(k, v), Type::Dict(l, w)) => same_annotation(k, l) && same_annotation(v, w),
+        (Type::Annotated(x, m), Type::Annotated(y, n)) => {
+            same_annotation(x, y)
+                && m.len() == n.len()
+                && m.iter().zip(n).all(|(p, q)| same_meta(p, q))
+        }
+        _ => false,
+    }
+}
+
+/// `a == b` of two items of `Annotated` metadata: constraints by value, validators by the
+/// identity of the function, a `FieldInfo` by its identity.
+fn same_meta(a: &Meta, b: &Meta) -> bool {
+    let same_fn = |x: *const (), y: *const ()| std::ptr::addr_eq(x, y);
+    match (a, b) {
+        (Meta::Strict(x), Meta::Strict(y)) => x == y,
+        (Meta::Gt(x), Meta::Gt(y))
+        | (Meta::Ge(x), Meta::Ge(y))
+        | (Meta::Lt(x), Meta::Lt(y))
+        | (Meta::Le(x), Meta::Le(y))
+        | (Meta::MultipleOf(x), Meta::MultipleOf(y)) => py_eq(x, y),
+        (Meta::MinLen(x), Meta::MinLen(y)) | (Meta::MaxLen(x), Meta::MaxLen(y)) => x == y,
+        (
+            Meta::General {
+                pattern: p,
+                strip_whitespace: s,
+                allow_inf_nan: i,
+            },
+            Meta::General {
+                pattern: q,
+                strip_whitespace: t,
+                allow_inf_nan: j,
+            },
+        ) => (p, s, i) == (q, t, j),
+        (Meta::Before(x, _), Meta::Before(y, _))
+        | (Meta::After(x, _), Meta::After(y, _))
+        | (Meta::Plain(x, _), Meta::Plain(y, _)) => {
+            same_fn(Arc::as_ptr(x).cast::<()>(), Arc::as_ptr(y).cast::<()>())
+        }
+        (Meta::Wrap(x, _), Meta::Wrap(y, _)) => {
+            same_fn(Arc::as_ptr(x).cast::<()>(), Arc::as_ptr(y).cast::<()>())
+        }
+        (Meta::Discriminator(x), Meta::Discriminator(y)) => x == y,
+        (Meta::FieldInfo(x), Meta::FieldInfo(y)) => x.is_same(y),
+        (Meta::StringConstraints(x), Meta::StringConstraints(y)) => x == y,
+        _ => false,
+    }
 }
 
 /// The core schema of an annotation (`generate_schema`).

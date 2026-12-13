@@ -965,6 +965,83 @@ class PrivatesFrozen(BaseModel):
     _cache: int = PrivateAttr(default=0)
 
 
+def _five() -> int:
+    """Return 5: a private attribute's factory."""
+    return 5
+
+
+def _two() -> int:
+    """Return 2: a private attribute's factory."""
+    return 2
+
+
+def _private_value_error() -> int:
+    """Raise ``ValueError``: a private attribute's factory."""
+    raise ValueError("private")
+
+
+def _private_assertion_error() -> int:
+    """Raise ``AssertionError``: a private attribute's factory."""
+    raise AssertionError("private")
+
+
+class RootBefore(RootModel[int]):
+    """A ``RootModel`` with a before model validator."""
+
+    @model_validator(mode="before")
+    @classmethod
+    def nine(cls, data: Any) -> Any:
+        """Turn 1 into 9."""
+        return 9 if data == 1 else data
+
+
+class RootRepr(RootModel[int]):
+    """A ``RootModel`` whose root has ``repr=False`` and a computed field."""
+
+    root: int = Field(repr=False)
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def extra(self) -> int:
+        """Return 5."""
+        return 5
+
+
+class RootPrivate(RootModel[int]):
+    """A ``RootModel`` with a private attribute's factory."""
+
+    _x: int = PrivateAttr(default_factory=_five)
+
+
+class RootPrivateRaises(RootModel[int]):
+    """A ``RootModel`` whose private attribute's factory raises ``ValueError``."""
+
+    _x: int = PrivateAttr(default_factory=_private_value_error)
+
+
+class PrivateValueError(BaseModel):
+    """A private attribute's factory that raises ``ValueError``."""
+
+    n: int = 0
+    _token: int = PrivateAttr(default_factory=_private_value_error)
+
+
+class PrivateAssertionError(BaseModel):
+    """A private attribute's factory that raises ``AssertionError``."""
+
+    n: int = 0
+    _token: int = PrivateAttr(default_factory=_private_assertion_error)
+
+
+class PrivateOverride(BaseModel):
+    """A private attribute with a factory, extra allowed: ``model_construct`` may name it."""
+
+    model_config = ConfigDict(extra="allow")
+
+    x: int = 1
+    _id: int = PrivateAttr(default_factory=_two)
+
+
 class ConfigDefaults(BaseModel):
     """``validate_default=True``, ``allow_inf_nan=False`` and ``arbitrary_types_allowed``."""
 
@@ -1552,6 +1629,8 @@ MODELS: dict[str, type[BaseModel]] = {
         ChildSubclass, ParentFields, DepthInner, DepthLeaf, DepthOnce, DepthTwice, DepthTop,
         InfNanLeafConstants, InfNanLeafStrings, InfNanNull, InfNanConstants, InfNanStrings,
         MetadataOrder, AnnotatedReprs, AnnotatedFieldInfo, GroupedAfterValidator,
+        RootBefore, RootRepr, RootPrivate, RootPrivateRaises, PrivateValueError,
+        PrivateAssertionError, PrivateOverride,
     )
 }  # fmt: skip
 
@@ -1912,6 +1991,13 @@ DIRECT: dict[str, Callable[[], Any]] = {
         "TransitionShaped", '{"from": "a"}', by_alias=False, by_name=True
     ),
     "adapter aliased python by alias": lambda: _adapter_python("TransitionShaped", {"from": "a"}),
+    "RootModel[int](1) == RootModel[float](1)": lambda: RootModel[int](1) == RootModel[float](1),
+    "RootModel(1) == RootModel[int](1)": lambda: RootModel(1) == RootModel[int](1),
+    "RootModel[int](1) == RootModel[int](1)": lambda: RootModel[int](1) == RootModel[int](1),
+    "RootModel[int](1) == RootModel[Optional[int]](1)": lambda: (
+        RootModel[int](1) == RootModel[Optional[int]](1)
+    ),
+    "RootPrivate(1) == RootModel[int](1)": lambda: RootPrivate(1) == RootModel[int](1),
     "FieldInfo reused in two annotations": lambda: _field_info_identity(shared=True),
     "FieldInfo of two equal Field calls": lambda: _field_info_identity(shared=False),
 }
@@ -2184,6 +2270,13 @@ def _annotated_default_and_factory() -> object:
     return Declared
 
 
+def _root_model_extra() -> object:
+    class Declared(RootModel[int]):
+        model_config = ConfigDict(extra="forbid")
+
+    return Declared
+
+
 def _root_model() -> object:
     class Declared(RootModel[_GT_FLOAT]):
         root: _GT_FLOAT = 5
@@ -2262,6 +2355,7 @@ DECLARED: dict[str, Callable[[], object]] = {
     "model Any multiple_of huge then min_length": _model_huge_multiple_of_then_min_length,
     "model Any multiple_of huge then strict": _model_huge_multiple_of_then_strict,
     "root model": _root_model,
+    "root model with extra forbid": _root_model_extra,
     "Annotated default_factory, assigned default": _annotated_factory_then_default,
     "Annotated default, assigned default_factory": _annotated_default_then_factory,
     "Annotated default and default_factory": _annotated_default_and_factory,
@@ -2736,6 +2830,20 @@ def annotated_reprs(model: str, field: str) -> list[str]:
 def construct(model: str, values: dict[str, Any]) -> dict[str, Any]:
     """Return the outcome of ``model_construct(**values)``."""
     return instance_outcome(MODELS[model].model_construct(**decode(values, ENUMS, MODELS)))
+
+
+def construct_fields_set(model: str, values: dict[str, Any], fields_set: list[str]) -> Any:
+    """Return the outcome of ``model_construct(_fields_set=set(fields_set), **values)``.
+
+    The outcome adds ``model_dump(exclude_unset=True)``.
+    """
+    instance = MODELS[model].model_construct(
+        _fields_set=set(fields_set), **decode(values, ENUMS, MODELS)
+    )
+    return {
+        **instance_outcome(instance),
+        "dump_unset": attempt(lambda: encode(instance.model_dump(exclude_unset=True))),
+    }
 
 
 def copy(model: str, data: Any, update: Optional[dict[str, Any]], deep: bool) -> dict[str, Any]:
@@ -3941,6 +4049,21 @@ def record() -> list[Case]:
         ("y=' ab'", {"y": " ab"}), ("y='  abcd  '", {"y": "  abcd  "}), ("y='ab'", {"y": "ab"}),
         ("y=' ba '", {"y": " ba "}),
     ]  # fmt: skip
+    root_inputs: list[tuple[str, Any]] = [("1", 1), ("2", 2), ("'x'", "x")]
+    for root_model in ("RootBefore", "RootRepr", "RootPrivate", "RootPrivateRaises"):
+        _calls(metadata, root_model, root_inputs, ("python", "strict"))
+        _calls(
+            metadata, root_model, [(label, json.dumps(v)) for label, v in root_inputs], ("json",)
+        )
+    private_inputs: list[tuple[str, Any]] = [("{}", {}), ("n='x'", {"n": "x"}), ("n=1", {"n": 1})]
+    for private_model in ("PrivateValueError", "PrivateAssertionError", "PrivateRaises"):
+        _calls(metadata, private_model, private_inputs, ("python",))
+        _calls(
+            metadata,
+            private_model,
+            [(label, json.dumps(v)) for label, v in private_inputs],
+            ("json",),
+        )
     for model, inputs in (("MetadataOrder", order_inputs), ("AnnotatedReprs", repr_inputs),
                           ("AnnotatedFieldInfo", info_inputs),
                           ("GroupedAfterValidator", grouped_inputs)):  # fmt: skip
@@ -4553,11 +4676,35 @@ def record() -> list[Case]:
     for raising_model, raising_values in (("FactoryRaises", {}), ("FactoryRaises", {"x": 1}),
                                           ("PrivateRaises", {}), ("Numbers", {"root": [1, "x"]}),
                                           ("Numbers", {}), ("Series", {"root": {"a": [1]}}),
-                                          ("Numbers", {"root": [1], "x": 2})):  # fmt: skip
+                                          ("Numbers", {"root": [1], "x": 2}),
+                                          ("PrivateOverride", {"x": 5, "_id": 9}),
+                                          ("PrivateOverride", {"_id": 9, "_other": 1}),
+                                          ("RootPrivate", {"root": 1}),
+                                          ("RootPrivateRaises", {"root": 1}),
+                                          ("PrivateValueError", {}),
+                                          ("PrivateAssertionError", {"n": 1})):  # fmt: skip
         constructed.call(
             f"{raising_model} {raising_values!r}", raising_model, encode(raising_values)
         )
     cases.append(constructed)
+    constructed_set = Case(
+        "pydantic/features/construct_fields_set",
+        construct_fields_set,
+        "model_construct(_fields_set=..., **values): the fields set as given, also of a "
+        "RootModel, and the private attributes the values name.",
+    )
+    for set_model, set_values, set_fields in (
+        ("PrivateOverride", {"x": 5, "_id": 9}, []), ("Numbers", {"root": [1]}, []),
+        ("Defaults", {"required": 1}, ["plain"]), ("RootPrivate", {"root": 1}, []),
+        ("RootPrivate", {"root": 1}, ["root"]), ("ExtraAllow", {"a": 1, "q": 2}, ["q"]),
+    ):  # fmt: skip
+        constructed_set.call(
+            f"{set_model} {set_values!r} {set_fields!r}",
+            set_model,
+            encode(set_values),
+            set_fields,
+        )
+    cases.append(constructed_set)
 
     copies = Case(
         "pydantic/features/copy",

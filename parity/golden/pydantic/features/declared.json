@@ -383,6 +383,15 @@
    }
   },
   {
+   "label": "root model with extra forbid",
+   "args": {
+    "name": "root model with extra forbid"
+   },
+   "result": {
+    "raised": ["PydanticUserError", "`RootModel` does not support setting `model_config['extra']`\n\nFor further information visit https://errors.pydantic.dev/2.14/u/root-model-extra"]
+   }
+  },
+  {
    "label": "Annotated default_factory, assigned default",
    "args": {
     "name": "Annotated default_factory, assigned default"

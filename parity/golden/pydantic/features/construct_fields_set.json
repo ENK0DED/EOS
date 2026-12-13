@@ -1,0 +1,327 @@
+{
+ "format": "eos-golden/3",
+ "case": "pydantic/features/construct_fields_set",
+ "function": "parity.targets.pydanticfeatures:construct_fields_set",
+ "description": "model_construct(_fields_set=..., **values): the fields set as given, also of a RootModel, and the private attributes the values name.",
+ "reference": {
+  "commit": "4b3ac88911852e6dea6b5954b720609c171d1bb5",
+  "python": "3.13.13",
+  "lock": "b750c26e1ba5fd7ab392e78519477d354098644ce37b704e5aa9f6e103c3526d",
+  "libraries": {
+   "numpy": "2.4.6",
+   "numba": "0.68.1",
+   "llvmlite": "0.50.0",
+   "scipy": "1.17.1",
+   "pandas": "3.1.1",
+   "scikit-learn": "1.9.1",
+   "statsmodels": "0.15.0",
+   "pvlib": "0.16.1",
+   "pendulum": "3.3.0",
+   "pydantic": "2.14.4",
+   "pydantic-core": "2.50.5",
+   "fastapi": "0.162.0"
+  },
+  "platform": {
+   "system": "Linux",
+   "machine": "x86_64",
+   "libc": "glibc 2.43",
+   "simd": ["X86_V2", "X86_V3"]
+  }
+ },
+ "pinned": {
+  "TZ": "UTC",
+  "LC_ALL": "C.UTF-8",
+  "PYTHONHASHSEED": "0",
+  "NUMBA_NUM_THREADS": "1",
+  "OMP_NUM_THREADS": "1",
+  "OPENBLAS_NUM_THREADS": "1",
+  "MKL_NUM_THREADS": "1",
+  "KMP_DUPLICATE_LIB_OK": "True",
+  "KMP_INIT_AT_FORK": "FALSE"
+ },
+ "calls": [
+  {
+   "label": "PrivateOverride {'x': 5, '_id': 9} []",
+   "args": {
+    "model": "PrivateOverride",
+    "values": {
+     "x": 5,
+     "_id": 9
+    },
+    "fields_set": []
+   },
+   "result": {
+    "repr": {
+     "ok": "PrivateOverride(x=5, _id=9)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "PrivateOverride",
+     {
+      "x": 5
+     },
+     [],
+     {
+      "_id": 9
+     }
+    ],
+    "dump": {
+     "ok": {
+      "x": 5,
+      "_id": 9
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "x": 5,
+      "_id": 9
+     }
+    },
+    "dump_json": {
+     "ok": "{\"x\":5,\"_id\":9}"
+    },
+    "private": {
+     "_id": 9
+    },
+    "dump_unset": {
+     "ok": {
+      "_id": 9
+     }
+    }
+   }
+  },
+  {
+   "label": "Numbers {'root': [1]} []",
+   "args": {
+    "model": "Numbers",
+    "values": {
+     "root": ["list", 1]
+    },
+    "fields_set": []
+   },
+   "result": {
+    "repr": {
+     "ok": "Numbers(root=[1])"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "Numbers",
+     {
+      "root": ["list", 1]
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": ["list", 1]
+    },
+    "dump_json_mode": {
+     "ok": ["list", 1]
+    },
+    "dump_json": {
+     "ok": "[1]"
+    },
+    "private": null,
+    "dump_unset": {
+     "ok": ["list", 1]
+    }
+   }
+  },
+  {
+   "label": "Defaults {'required': 1} ['plain']",
+   "args": {
+    "model": "Defaults",
+    "values": {
+     "required": 1
+    },
+    "fields_set": ["plain"]
+   },
+   "result": {
+    "repr": {
+     "ok": "Defaults(required=1, plain=5, none=None, factory=[1, 2], checked='7')"
+    },
+    "fields_set": ["plain"],
+    "value": [
+     "model",
+     "Defaults",
+     {
+      "required": 1,
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     },
+     ["plain"],
+     null
+    ],
+    "dump": {
+     "ok": {
+      "required": 1,
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "required": 1,
+      "plain": 5,
+      "none": null,
+      "factory": ["list", 1, 2],
+      "checked": "7"
+     }
+    },
+    "dump_json": {
+     "ok": "{\"required\":1,\"plain\":5,\"none\":null,\"factory\":[1,2],\"checked\":\"7\"}"
+    },
+    "private": null,
+    "dump_unset": {
+     "ok": {
+      "plain": 5
+     }
+    }
+   }
+  },
+  {
+   "label": "RootPrivate {'root': 1} []",
+   "args": {
+    "model": "RootPrivate",
+    "values": {
+     "root": 1
+    },
+    "fields_set": []
+   },
+   "result": {
+    "repr": {
+     "ok": "RootPrivate(root=1)"
+    },
+    "fields_set": [],
+    "value": [
+     "model",
+     "RootPrivate",
+     {
+      "root": 1,
+      "__pydantic_private__": {
+       "_x": 5
+      }
+     },
+     [],
+     null
+    ],
+    "dump": {
+     "ok": 1
+    },
+    "dump_json_mode": {
+     "ok": 1
+    },
+    "dump_json": {
+     "ok": "1"
+    },
+    "private": {
+     "_x": 5
+    },
+    "dump_unset": {
+     "ok": 1
+    }
+   }
+  },
+  {
+   "label": "RootPrivate {'root': 1} ['root']",
+   "args": {
+    "model": "RootPrivate",
+    "values": {
+     "root": 1
+    },
+    "fields_set": ["root"]
+   },
+   "result": {
+    "repr": {
+     "ok": "RootPrivate(root=1)"
+    },
+    "fields_set": ["root"],
+    "value": [
+     "model",
+     "RootPrivate",
+     {
+      "root": 1,
+      "__pydantic_private__": {
+       "_x": 5
+      }
+     },
+     ["root"],
+     null
+    ],
+    "dump": {
+     "ok": 1
+    },
+    "dump_json_mode": {
+     "ok": 1
+    },
+    "dump_json": {
+     "ok": "1"
+    },
+    "private": {
+     "_x": 5
+    },
+    "dump_unset": {
+     "ok": 1
+    }
+   }
+  },
+  {
+   "label": "ExtraAllow {'a': 1, 'q': 2} ['q']",
+   "args": {
+    "model": "ExtraAllow",
+    "values": {
+     "a": 1,
+     "q": 2
+    },
+    "fields_set": ["q"]
+   },
+   "result": {
+    "repr": {
+     "ok": "ExtraAllow(a=1, b='', q=2)"
+    },
+    "fields_set": ["q"],
+    "value": [
+     "model",
+     "ExtraAllow",
+     {
+      "a": 1,
+      "b": ""
+     },
+     ["q"],
+     {
+      "q": 2
+     }
+    ],
+    "dump": {
+     "ok": {
+      "a": 1,
+      "b": "",
+      "q": 2
+     }
+    },
+    "dump_json_mode": {
+     "ok": {
+      "a": 1,
+      "b": "",
+      "q": 2
+     }
+    },
+    "dump_json": {
+     "ok": "{\"a\":1,\"b\":\"\",\"q\":2}"
+    },
+    "private": null,
+    "dump_unset": {
+     "ok": {
+      "q": 2
+     }
+    }
+   }
+  }
+ ]
+}

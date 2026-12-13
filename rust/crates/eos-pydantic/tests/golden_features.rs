@@ -1619,6 +1619,52 @@ fn registry() -> &'static Registry {
                 Field::try_factory("_no_random_source", no_random_source),
             )
             .build();
+        let raises = |class: &'static str| {
+            move || -> Result<Value, PyErrorValue> {
+                Err(PyErrorValue {
+                    class: class.into(),
+                    message: "private".into(),
+                })
+            }
+        };
+        let root_before = ModelBuilder::root("RootBefore", Type::Int, Field::required())
+            .model_validator(
+                "nine",
+                ModelValidatorFn::Before(Arc::new(|data: &Value, _| {
+                    Ok(if py_eq(data, &Value::from(1)) {
+                        Value::from(9)
+                    } else {
+                        data.clone()
+                    })
+                })),
+            )
+            .build();
+        let root_repr = ModelBuilder::root("RootRepr", Type::Int, Field::required().no_repr())
+            .computed_field("extra", Type::Int, None, |_| Value::from(5))
+            .build();
+        let root_private = ModelBuilder::root("RootPrivate", Type::Int, Field::required())
+            .private_attr("_x", || Value::from(5))
+            .build();
+        let root_private_raises =
+            ModelBuilder::root("RootPrivateRaises", Type::Int, Field::required())
+                .try_private_attr("_x", raises("ValueError"))
+                .build();
+        let private_value_error = ModelBuilder::new("PrivateValueError")
+            .field("n", Type::Int, Field::default(0))
+            .try_private_attr("_token", raises("ValueError"))
+            .build();
+        let private_assertion_error = ModelBuilder::new("PrivateAssertionError")
+            .field("n", Type::Int, Field::default(0))
+            .try_private_attr("_token", raises("AssertionError"))
+            .build();
+        let private_override = ModelBuilder::new("PrivateOverride")
+            .config(Config {
+                extra: Extra::Allow,
+                ..Config::default()
+            })
+            .field("x", Type::Int, Field::default(1))
+            .private_attr("_id", || Value::from(2))
+            .build();
         let private_raises = ModelBuilder::new("PrivateRaises")
             .field("n", Type::Int, Field::default(0))
             .try_private_attr("_token", no_random_source)
@@ -2509,6 +2555,13 @@ fn registry() -> &'static Registry {
             &aliased_computed,
             &annotated_field_info,
             &grouped_after_validator,
+            &root_before,
+            &root_repr,
+            &root_private,
+            &root_private_raises,
+            &private_value_error,
+            &private_assertion_error,
+            &private_override,
             &dumped,
             &float_defaults,
             &depth_inner,
@@ -3076,6 +3129,11 @@ fn construct() -> Result<(), Error> {
 }
 
 #[test]
+fn construct_with_fields_set() -> Result<(), Error> {
+    common::replay_construct_fields_set("pydantic/features/construct_fields_set", registry())
+}
+
+#[test]
 fn copy() -> Result<(), Error> {
     common::replay_copy("pydantic/features/copy", registry())
 }
@@ -3559,6 +3617,12 @@ fn declaration(name: &str) -> Result<(), PyErrorValue> {
             ),
             Field::required(),
         )),
+        "root model with extra forbid" => model(
+            ModelBuilder::root("Declared", Type::Int, Field::required()).config(Config {
+                extra: Extra::Forbid,
+                ..Config::default()
+            }),
+        ),
         "root model" => model(ModelBuilder::root(
             "Declared",
             gt_float(),
@@ -3725,6 +3789,45 @@ fn direct(name: &str) -> Result<Golden, PyErrorValue> {
             adapter_of("TransitionShaped")
                 .validate_python(&from_("from"), model::ValidateOptions::default()),
         ),
+        "RootModel[int](1) == RootModel[float](1)"
+        | "RootModel(1) == RootModel[int](1)"
+        | "RootModel[int](1) == RootModel[int](1)"
+        | "RootModel[int](1) == RootModel[Optional[int]](1)"
+        | "RootPrivate(1) == RootModel[int](1)" => {
+            static ROOTS: OnceLock<[Arc<ModelClass>; 4]> = OnceLock::new();
+            let [origin, of_int, of_float, of_optional] = ROOTS.get_or_init(|| {
+                let origin = ModelBuilder::root(
+                    "RootModel",
+                    TypeVar::unbound("RootModelRootType"),
+                    Field::required(),
+                )
+                .build();
+                let of = |name: &str, root: Type| {
+                    ModelBuilder::root(name, root, Field::required())
+                        .generic_of(&origin)
+                        .build()
+                };
+                [
+                    Arc::clone(&origin),
+                    of("RootModel[int]", Type::Int),
+                    of("RootModel[float]", Type::Float),
+                    of("RootModel[Optional[int]]", Type::optional(Type::Int)),
+                ]
+            });
+            let one = |class: &Arc<ModelClass>| {
+                model::model_validate(class, &Value::from(1), None).expect("a valid root")
+            };
+            let (first, second) = match name {
+                "RootModel[int](1) == RootModel[float](1)" => (one(of_int), one(of_float)),
+                "RootModel(1) == RootModel[int](1)" => (one(origin), one(of_int)),
+                "RootModel[int](1) == RootModel[int](1)" => (one(of_int), one(of_int)),
+                "RootModel[int](1) == RootModel[Optional[int]](1)" => {
+                    (one(of_int), one(of_optional))
+                }
+                _ => (one(registry().model("RootPrivate")), one(of_int)),
+            };
+            eos_pydantic::value::try_py_eq(&first, &second).map(Golden::Bool)
+        }
         "FieldInfo reused in two annotations" | "FieldInfo of two equal Field calls" => {
             let first = Meta::field_info(&Field::required().ge(1));
             let second = if name.starts_with("FieldInfo reused") {

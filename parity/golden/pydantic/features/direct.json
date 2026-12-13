@@ -224,6 +224,51 @@
    }
   },
   {
+   "label": "RootModel[int](1) == RootModel[float](1)",
+   "args": {
+    "name": "RootModel[int](1) == RootModel[float](1)"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "RootModel(1) == RootModel[int](1)",
+   "args": {
+    "name": "RootModel(1) == RootModel[int](1)"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "RootModel[int](1) == RootModel[int](1)",
+   "args": {
+    "name": "RootModel[int](1) == RootModel[int](1)"
+   },
+   "result": {
+    "ok": true
+   }
+  },
+  {
+   "label": "RootModel[int](1) == RootModel[Optional[int]](1)",
+   "args": {
+    "name": "RootModel[int](1) == RootModel[Optional[int]](1)"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
+   "label": "RootPrivate(1) == RootModel[int](1)",
+   "args": {
+    "name": "RootPrivate(1) == RootModel[int](1)"
+   },
+   "result": {
+    "ok": false
+   }
+  },
+  {
    "label": "FieldInfo reused in two annotations",
    "args": {
     "name": "FieldInfo reused in two annotations"
