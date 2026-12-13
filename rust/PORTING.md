@@ -11856,6 +11856,28 @@ this order. The database save endpoint explicitly stores measurements first.
 The cache load endpoint calls the save action in the Python reference too.
 The management and health tests replay `a/admin` and `a/health`.
 
+### Live settings and database switches
+
+As in `core/databaseabc.py:_db_ensure_initialized`, a failed backend open at
+startup logs once and leaves records in memory with the measurement JSON
+fallback. A settings change allows another attempt. Metadata and record
+errors still propagate.
+
+Python's `core/database.py` switches providers lazily on database use. The
+Rust owner also detects folder changes and prepares all namespaces together.
+It flushes the source, copies deferred history between enabled stores and
+queues resident rows for the next save. A preparation error leaves all live
+bindings on the source. Writes already committed to either database remain,
+including partial deferred copies that a retry can overwrite. Disabling
+storage leaves uncached rows in their original database.
+
+The scheduler receives new settings even when a log or store refresh fails.
+Later requests and jobs retry unapplied changes and keep their own results.
+An explicit nested logging assignment runs the callback inside the setter,
+so callback failure restores the section and returns 400 as in Python.
+The error detail omits filesystem paths. See `eos-server`'s `settings_tests`
+and `tests/installation.rs`.
+
 ## Energy management (`eos-ems`)
 
 `EnergyManagement::run_mut` serializes acquisition, prediction, planning,

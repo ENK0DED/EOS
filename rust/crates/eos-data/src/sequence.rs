@@ -232,7 +232,21 @@ impl DataSequence {
     ///
     /// # Errors
     /// If saving fails, the current store stays attached.
-    pub fn replace_store(&mut self, mut store: Option<Box<dyn RecordStore>>) -> Result<()> {
+    pub fn replace_store(&mut self, store: Option<Box<dyn RecordStore>>) -> Result<()> {
+        self.prepare_store(store)?();
+        Ok(())
+    }
+
+    /// Flush the current store and prepare a replacement without detaching it.
+    /// Call the returned function only when all namespaces are ready. Dropping
+    /// it keeps the original binding, including any deferred history.
+    ///
+    /// # Errors
+    /// A failed flush, deferred copy or target lookup leaves the source attached.
+    pub fn prepare_store(
+        &mut self,
+        mut store: Option<Box<dyn RecordStore>>,
+    ) -> Result<impl FnOnce() + '_> {
         self.db_save_records()?;
         let mut new = BTreeSet::new();
         if let Some(target) = store.as_mut() {
@@ -252,12 +266,13 @@ impl DataSequence {
                 }
             }
         }
-        self.deferred_history &= store.is_some();
-        self.attach_store(store);
-        self.deleted.clear();
-        self.new = new;
-        self.dirty.extend(self.timestamps.iter().copied());
-        Ok(())
+        Ok(move || {
+            self.deferred_history &= store.is_some();
+            self.attach_store(store);
+            self.deleted.clear();
+            self.new = new;
+            self.dirty.extend(self.timestamps.iter().copied());
+        })
     }
 
     fn transfer_history(&mut self, target: &mut dyn RecordStore) -> Result<()> {

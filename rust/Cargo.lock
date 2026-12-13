@@ -977,6 +977,7 @@ dependencies = [
  "eos-config",
  "eos-core",
  "eos-data",
+ "eos-database",
  "eos-devsettings",
  "eos-emplan",
  "eos-ems",

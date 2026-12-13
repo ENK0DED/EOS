@@ -36,7 +36,10 @@ pub struct State<'a> {
 
 /// MeasurementDataRecord.configured_data_keys adds computed device keys to
 /// the channels and legacy meters that Measurement reads from its settings.
-fn settings(config: &ConfigEos) -> Result<(&Value, Vec<String>)> {
+///
+/// # Errors
+/// Missing measurement settings or invalid device measurement keys.
+pub fn settings(config: &ConfigEos) -> Result<(&Value, Vec<String>)> {
     let section = config
         .section("measurement")
         .ok_or_else(|| DataError::runtime("Missing measurement settings"))?;

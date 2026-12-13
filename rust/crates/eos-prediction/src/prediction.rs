@@ -140,12 +140,36 @@ impl Prediction {
             keep_duration_h: integer(config, "database", "keep_duration_h")?,
             autosave_interval_sec: integer(config, "database", "autosave_interval_sec")?,
         };
+        self.apply_settings(config, &settings);
+        Ok(())
+    }
+
+    /// Apply the installation's already validated sequence settings to all providers.
+    pub fn apply_settings(&mut self, config: &ConfigEos, settings: &SequenceSettings) {
         for p in &mut self.data.providers {
             if p.provider_id() == "PresenceHistory" {
                 p.sequence_mut()
                     .set_record_class(registry::presence_class(config));
             }
             p.sequence_mut().settings = settings.clone();
+        }
+    }
+
+    /// Switch all provider stores together, including disabled providers.
+    ///
+    /// # Errors
+    /// On any preparation error every sequence keeps its previous store.
+    pub fn replace_stores(
+        &mut self,
+        mut store: impl FnMut(&str) -> Result<Option<Box<dyn RecordStore>>>,
+    ) -> Result<()> {
+        let mut prepared = Vec::with_capacity(self.data.providers.len());
+        for provider in &mut self.data.providers {
+            let target = store(provider.provider_id())?;
+            prepared.push(provider.sequence_mut().prepare_store(target)?);
+        }
+        for commit in prepared {
+            commit();
         }
         Ok(())
     }

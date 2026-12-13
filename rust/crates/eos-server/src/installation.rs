@@ -89,14 +89,19 @@ pub struct Installation {
 
 impl Installation {
     /// Open stores without loading records. Register family updaters before
-    /// the first load or scheduled pass.
+    /// the first load or scheduled pass. As in databaseabc.py, a backend
+    /// open failure leaves persistence disabled until settings change.
     ///
     /// # Errors
     ///
-    /// Returns the first invalid setting or storage failure.
+    /// Invalid settings and namespace metadata errors still propagate.
     pub fn open(c: &ConfigEos, cwd: &Path) -> Result<Self> {
-        let paths = Paths::resolve(c)?;
-        let database = DatabaseStore::configured(&paths.data, section(c, "database")?)?;
+        let mut paths = Paths::resolve(c)?;
+        let settings = section(c, "database")?;
+        let database = DatabaseStore::configured(&paths.data, settings).or_else(|_| {
+            paths.provider = None;
+            DatabaseStore::disabled(&paths.data, settings)
+        })?;
         let mut measurement = eos_measurementrest::create(
             c,
             database.sequence_settings(text(c, "general/timezone")),
@@ -153,24 +158,24 @@ impl Installation {
         }
         let paths = Paths::resolve(c)?;
         let settings = section(c, "database")?;
+        let (channels, keys) = eos_measurementrest::settings(c)?;
+        let configure_measurement = Measurement::prepare_reconfigure(channels, &keys)?;
+        let timezone = c
+            .get_nested_value("general/timezone")
+            .map_err(DataError::from_model)?
+            .as_str_like()
+            .map(str::to_owned);
         if self.paths.data != paths.data || self.paths.provider != paths.provider {
             let database = DatabaseStore::configured(&paths.data, settings)?;
             self.stores().save()?;
-            let ids = self
-                .prediction
-                .provider_ids()
-                .into_iter()
-                .map(str::to_owned)
-                .collect::<Vec<_>>();
-            self.measurement
+            let commit_measurement = self
+                .measurement
                 .sequence
-                .replace_store(database.store("Measurement")?)?;
-            for id in ids {
-                self.prediction
-                    .provider_by_id(&id)?
-                    .sequence
-                    .replace_store(database.store(&id)?)?;
-            }
+                .prepare_store(database.store("Measurement")?)?;
+            self.prediction.replace_stores(|id| database.store(id))?;
+            // Every fallible operation is complete. Commit the remaining
+            // bindings on the owner thread before the next request or job.
+            commit_measurement();
             self.database = database;
             self.folder = PyPath::new(paths.data.as_os_str().as_encoded_bytes());
         } else {
@@ -178,12 +183,9 @@ impl Installation {
         }
         paths.set_cache(&self.cache);
         self.paths = paths;
-        eos_measurementrest::refresh(
-            c,
-            &mut self.measurement,
-            self.database.sequence_settings(text(c, "general/timezone")),
-        )?;
-        self.prediction.configure(c)?;
+        let common = self.database.sequence_settings(timezone);
+        self.prediction.apply_settings(c, &common);
+        configure_measurement(&mut self.measurement, common);
         self.generation = c.settings_generation();
         Ok(())
     }

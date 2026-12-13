@@ -17,6 +17,7 @@ use eos_ems::{EnergyManagement, Mode, RunOptions};
 use eos_http::{
     app::{HandlerResult, Reply},
     eosroutes::RouteRow,
+    log::Level,
     parity::Pins,
     problem::Raised,
     request::Request,
@@ -59,6 +60,8 @@ pub(crate) struct Application {
     pub(crate) log: Arc<Logger>,
     settings: watch::Sender<Settings>,
     published: watch::Sender<publication::Snapshot>,
+    settings_generation: u64,
+    log_generation: u64,
     stop: watch::Sender<Option<Exit>>,
     started: String,
     profiles: Arc<Profiles>,
@@ -144,6 +147,17 @@ impl Application {
         log.update(&mut config).map_err(io_error)?;
         server_defaults(&mut config)?;
         let mut data = Installation::open(&config, &cwd).map_err(io_error)?;
+        if !data.measurement.sequence.db_enabled()
+            && matches!(
+                text(&config, "database/provider").as_deref(),
+                Some("SQLite" | "LMDB")
+            )
+        {
+            log.event(
+                Level::Error,
+                "Database open failed. Continuing without database storage.",
+            );
+        }
         let mut ems = EnergyManagement::default();
         ems.package_root = root.into();
         ems.frozen_search = offline;
@@ -182,6 +196,7 @@ impl Application {
             },
         };
         settings.send_replace(Settings::read(&config, offline));
+        let generation = config.settings_generation();
         let mut app = Self {
             started,
             config,
@@ -190,6 +205,8 @@ impl Application {
             connections,
             settings,
             published: watch::Sender::new(publication::Snapshot::default()),
+            settings_generation: generation,
+            log_generation: generation,
             stop,
             pins,
             log,
@@ -348,12 +365,11 @@ impl Application {
 
     pub(crate) fn finish(
         &mut self,
-        generation: u64,
         changes: RunChanges,
         response: Option<(&RouteRow, &HandlerResult)>,
-    ) -> io::Result<()> {
-        let settings_changed = self.config.settings_generation() != generation;
-        let result = self.refresh(settings_changed);
+    ) {
+        let settings_changed = self.config.settings_generation() != self.settings_generation;
+        self.refresh(settings_changed);
         // Computed settings also depend on device profiles, adapter readings
         // and solution columns. Even a failed run may have acquired readings.
         let config_response = response.is_some_and(|(row, reply)| {
@@ -369,27 +385,41 @@ impl Application {
         if let Some((url, event)) = changes.notification
             && self.connections.notifications.submit(&url, &event).is_err()
         {
-            use eos_http::log::{Level, LogRecord};
+            use eos_http::log::LogRecord;
             self.connections.log.log(LogRecord::loguru(
                 Level::Warning,
                 "Optimization notification queue unavailable",
             ));
         }
-        result
     }
 
-    fn refresh(&mut self, settings_changed: bool) -> io::Result<()> {
+    fn refresh(&mut self, changed: bool) {
         if !self.ems.log.is_empty() {
             self.log.ems_diagnostics(&self.ems.log);
             self.ems.log.clear();
         }
-        if settings_changed {
-            self.log.refresh(&self.config).map_err(io_error)?;
+        let generation = self.config.settings_generation();
+        if changed {
             self.settings
                 .send_replace(Settings::read(&self.config, self.pins.is_some()));
+            self.settings_generation = generation;
         }
-        self.data.refresh(&self.config).map_err(io_error)?;
-        Ok(())
+        // A refresh failure must not mask a handler or job result. Retry only
+        // the unapplied work, and report a failure once per settings change.
+        if self.log_generation != generation {
+            if self.log.refresh(&self.config).is_ok() {
+                self.log_generation = generation;
+            } else if changed {
+                self.log
+                    .event(Level::Error, "Logging settings refresh failed.");
+            }
+        }
+        if self.data.refresh(&self.config).is_err() && changed {
+            self.log.event(
+                Level::Error,
+                "Storage settings refresh failed. Keeping previous stores.",
+            );
+        }
     }
 }
 
@@ -412,11 +442,9 @@ impl Service for Application {
     fn handle(&mut self, row: &'static RouteRow, request: Request) -> HandlerResult {
         let context = self.pins.as_ref().map(Pins::context).unwrap_or_default();
         eos_time::context::with_context(context, || {
-            let generation = self.config.settings_generation();
             let mut changes = RunChanges::default();
             let reply = self.dispatch(row, request, &mut changes);
-            self.finish(generation, changes, Some((row, &reply)))
-                .map_err(internal)?;
+            self.finish(changes, Some((row, &reply)));
             reply
         })
     }
@@ -489,11 +517,10 @@ fn first_forecast_uses_the_interval_configured_after_startup() {
             watch::channel(None).0,
         )
         .unwrap();
-        let generation = app.config.settings_generation();
         app.config
             .set_nested_value("optimization/interval_sec", &Value::from(900))
             .unwrap();
-        app.finish(generation, RunChanges::default(), None).unwrap();
+        app.finish(RunChanges::default(), None);
         let slot = app.ems.ensure_start_datetime(&app.config).unwrap();
         assert_eq!(
             slot.int_timestamp().unwrap(),
@@ -504,3 +531,181 @@ fn first_forecast_uses_the_interval_configured_after_startup() {
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod settings_tests {
+    use super::*;
+    use eos_http::{eosroutes::ROUTES, parity::instant_us};
+    use std::fs;
+
+    fn application(world: &support::World) -> Application {
+        with_environment(world, vec![])
+    }
+
+    fn with_environment(world: &support::World, mut env: Vec<(String, String)>) -> Application {
+        env.push(("EOS_DIR".into(), world.text.clone()));
+        env.push(("EOS_CONFIG_DIR".into(), world.text.clone()));
+        let inputs = world.inputs(env, Dict::new());
+        Application::open(
+            inputs,
+            Some(Pins::new(instant_us("2026-09-16T08:20:30Z").unwrap())),
+            Arc::new(Logger::new(None)),
+            watch::channel(Settings::initial()).0,
+            watch::channel(None).0,
+        )
+        .unwrap()
+    }
+
+    fn config(app: &mut Application, method: &str, key: &str, body: &str) -> HandlerResult {
+        let endpoint = if key.is_empty() {
+            "/v1/config"
+        } else {
+            "/v1/config/{path:path}"
+        };
+        let row = ROUTES
+            .iter()
+            .find(|row| row.0 == method && row.1 == endpoint)
+            .unwrap();
+        app.handle(
+            row,
+            Request {
+                method: method.into(),
+                path: endpoint.replace("{path:path}", key),
+                path_params: vec![("path".into(), key.into())],
+                headers: vec![(b"content-type".to_vec(), b"application/json".to_vec())],
+                body: body.as_bytes().into(),
+                ..Request::default()
+            },
+        )
+    }
+
+    fn success(reply: HandlerResult) -> serde_json::Value {
+        let Reply::Response(response) = reply.unwrap() else {
+            panic!("expected config response")
+        };
+        assert_eq!(response.status, 200);
+        serde_json::from_slice(&response.body).unwrap()
+    }
+
+    #[test]
+    fn failed_log_refresh_preserves_reply_and_broadcast_then_retries() {
+        let world = support::World::new("log-retry");
+        let mut app = application(&world);
+        let mut settings = app.settings.subscribe();
+        let blocked = world.root.join("blocked");
+        fs::write(&blocked, "file").unwrap();
+        let update = r#"{"general":{"data_output_subpath":"blocked"},"logging":{"file_level":"INFO"},
+            "optimization":{"interval_sec":900},"database":{"provider":"SQLite"}}"#;
+        let result = success(config(&mut app, "PUT", "", update));
+        assert_eq!(result["logging"]["file_level"], "INFO");
+        assert_eq!(settings.borrow_and_update().slot_seconds, 900);
+        assert!(app.data.measurement.sequence.db_enabled());
+        fs::remove_file(&blocked).unwrap();
+        success(config(&mut app, "GET", "", ""));
+        assert!(!settings.has_changed().unwrap());
+        assert!(blocked.join("eos.log").is_file());
+    }
+
+    #[test]
+    fn nested_logging_callback_failure_restores_section_and_runtime_source() {
+        let world = support::World::new("log-rollback");
+        let mut app = application(&world);
+        fs::write(world.root.join("blocked"), "file").unwrap();
+        success(config(
+            &mut app,
+            "PUT",
+            "general/data_output_subpath",
+            r#""blocked""#,
+        ));
+        let before = app.config.runtime_settings().clone();
+        let Err(Raised::Problem(problem)) =
+            config(&mut app, "PUT", "logging/file_level", r#""INFO""#)
+        else {
+            panic!("expected a configuration error")
+        };
+        assert_eq!(problem.status, 400);
+        assert_eq!(problem.title, "Error on update of configuration");
+        assert_eq!(
+            problem.detail,
+            "logging/file_level: Could not open the EOS log file"
+        );
+        assert!(eos_pydantic::value::py_eq(
+            app.config.runtime_settings(),
+            &before
+        ));
+        assert!(success(config(&mut app, "GET", "logging/file_level", "")).is_null());
+    }
+
+    #[test]
+    fn startup_open_failure_uses_file_fallback_until_settings_change() {
+        let world = support::World::new("db-fallback");
+        let blocked = world.root.join("db/sqlitedatabase");
+        fs::create_dir_all(blocked.parent().unwrap()).unwrap();
+        fs::write(&blocked, "file").unwrap();
+        let mut app = with_environment(
+            &world,
+            vec![
+                ("EOS_DATABASE__PROVIDER".into(), "SQLite".into()),
+                ("EOS_LOGGING__FILE_LEVEL".into(), "INFO".into()),
+            ],
+        );
+        let file = world.root.join("measurement.json");
+        fs::write(
+            &file,
+            r#"{"records":[{"date_time":"2026-03-29T01:00:00Z"}]}"#,
+        )
+        .unwrap();
+        app.data.stores().load().unwrap();
+        assert!(!app.data.measurement.sequence.db_enabled());
+        assert_eq!(app.data.measurement.sequence.len(), 1);
+        fs::remove_file(&file).unwrap();
+        app.data.stores().save_database().unwrap();
+        assert!(file.is_file());
+        assert_eq!(
+            success(config(&mut app, "GET", "database/provider", "")),
+            "SQLite"
+        );
+        fs::remove_file(&blocked).unwrap();
+        success(config(&mut app, "GET", "", ""));
+        assert!(!app.data.measurement.sequence.db_enabled());
+        success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
+        assert!(app.data.measurement.sequence.db_enabled());
+        assert_eq!(app.data.measurement.sequence.db_save_records().unwrap(), 1);
+        let log = fs::read_to_string(world.root.join("output/eos.log")).unwrap();
+        assert_eq!(
+            log.lines()
+                .filter(|line| line.contains("Database open failed"))
+                .count(),
+            1
+        );
+        assert!(!log.contains(&world.text));
+    }
+
+    #[test]
+    fn storage_open_failure_leaves_config_readable_and_repairable() {
+        let world = support::World::new("db-retry");
+        let mut app = application(&world);
+        let blocked = world.root.join("db/sqlitedatabase");
+        fs::create_dir_all(blocked.parent().unwrap()).unwrap();
+        fs::write(&blocked, "file").unwrap();
+        success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
+        assert_eq!(
+            success(config(&mut app, "GET", "database/provider", "")),
+            "SQLite"
+        );
+        assert!(!app.data.measurement.sequence.db_enabled());
+        assert!(
+            matches!(config(&mut app, "PUT", "database/provider", r#""unknown""#),
+            Err(Raised::Problem(problem)) if problem.status == 400)
+        );
+        success(config(&mut app, "PUT", "database/provider", r#""NoDB""#));
+        fs::remove_file(&blocked).unwrap();
+        success(config(&mut app, "GET", "", ""));
+        assert!(!app.data.measurement.sequence.db_enabled());
+        fs::write(&blocked, "file").unwrap();
+        success(config(&mut app, "PUT", "database/provider", r#""SQLite""#));
+        fs::remove_file(&blocked).unwrap();
+        success(config(&mut app, "GET", "", ""));
+        assert!(app.data.measurement.sequence.db_enabled());
+    }
+}

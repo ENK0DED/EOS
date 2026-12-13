@@ -91,7 +91,6 @@ impl Application {
             .map(eos_http::parity::Pins::context)
             .unwrap_or_default();
         eos_time::context::with_context(context, || {
-            let generation = self.config.settings_generation();
             let mut changes = crate::services::RunChanges::default();
             let result = match job {
                 Operation::Load => self.data.stores().load().map_err(failed),
@@ -104,7 +103,7 @@ impl Application {
                 Operation::Compact => self.data.stores().compact().map_err(failed),
                 Operation::Schedule => self.scheduled_run(&mut changes).map_err(failed),
             };
-            self.finish(generation, changes, None).map_err(failed)?;
+            self.finish(changes, None);
             result
         })
     }

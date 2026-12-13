@@ -40,6 +40,7 @@ eos-numeric.workspace = true
 eos-pydantic.workspace = true
 
 [dev-dependencies]
+eos-database.workspace = true
 eos-providersettings.workspace = true
 eos-devsettings.workspace = true
 eos-profile.workspace = true

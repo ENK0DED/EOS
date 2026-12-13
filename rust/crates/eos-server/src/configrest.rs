@@ -91,7 +91,12 @@ fn read_key(config: &ConfigEos, path: &str) -> HandlerResult {
     response(&result)
 }
 
-fn write_key(config: &mut ConfigEos, path: &str, value: &Value) -> Result<(), Error> {
+fn write_key(
+    config: &mut ConfigEos,
+    path: &str,
+    value: &Value,
+    logger: Option<&eos_logging::Logger>,
+) -> Result<(), Error> {
     let keys = path.trim_matches('/').split('/');
     let last = keys.clone().next_back().unwrap_or_default();
     if is_secret_key(last) && is_masked(last, value) {
@@ -104,13 +109,22 @@ fn write_key(config: &mut ConfigEos, path: &str, value: &Value) -> Result<(), Er
             if keys.clone().count() > 256 {
                 return Err(value_error("Configuration path is too deep."));
             }
-            for key in keys.rev() {
+            for key in keys.clone().rev() {
                 update = Value::Dict(Dict::from_str_pairs(vec![(key.to_owned(), update)]));
             }
             if let Value::Dict(update) = update {
                 return config.merge_settings_from_dict(&update);
             }
         }
+    }
+    if let Some(logger) = logger
+        && keys.clone().next() == Some("logging")
+    {
+        return config.set_nested_value_tracked(path, value, &|config| {
+            logger
+                .update(config)
+                .map_err(|e| value_error(e.to_string()))
+        });
     }
     config.set_nested_value_detailed(path, value)
 }
@@ -245,14 +259,8 @@ pub(crate) fn handle_with_logger(
         "fastapi_config_get_key" => return read_key(config, text("path")?),
         "fastapi_config_put_key" => {
             let path = text("path")?;
-            write_key(config, path, argument("value")?).map_err(|e| update_error(e, path))?;
-            if let Some(logger) = logger
-                && path.trim_matches('/').split('/').next() == Some("logging")
-            {
-                logger
-                    .update(config)
-                    .map_err(|_| Raised::other("RuntimeError", "Logging configuration failed"))?;
-            }
+            write_key(config, path, argument("value")?, logger)
+                .map_err(|e| update_error(e, path))?;
         }
         _ => return Err(Raised::other("KeyError", row.2)),
     }

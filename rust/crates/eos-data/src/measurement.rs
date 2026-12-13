@@ -138,12 +138,25 @@ impl Measurement {
         device_keys: &[String],
         common: SequenceSettings,
     ) -> Result<()> {
-        let settings = Settings::from_instance(settings)?;
-        self.sequence
-            .set_record_class(Self::record_class(&settings, device_keys));
-        self.sequence.settings = common;
-        self.settings = settings;
+        Self::prepare_reconfigure(settings, device_keys)?(self, common);
         Ok(())
+    }
+
+    /// Validate channel settings before a coordinated change of storage.
+    ///
+    /// # Errors
+    /// Malformed settings instance.
+    pub fn prepare_reconfigure(
+        settings: &Value,
+        device_keys: &[String],
+    ) -> Result<impl FnOnce(&mut Self, SequenceSettings) + use<>> {
+        let settings = Settings::from_instance(settings)?;
+        let class = Self::record_class(&settings, device_keys);
+        Ok(move |measurement: &mut Self, common| {
+            measurement.sequence.set_record_class(class);
+            measurement.sequence.settings = common;
+            measurement.settings = settings;
+        })
     }
 
     /// Measurement.measurement_channel includes legacy cumulative kWh meters.

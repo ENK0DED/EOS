@@ -1282,7 +1282,7 @@ impl ConfigEos {
     /// The errors of the path and of the validation (a `ValueError` with the
     /// `ValidationError` as its cause); the section stays as it was.
     pub fn set_nested_value(&mut self, path: &str, value: &Value) -> Result<(), Error> {
-        self.set_nested(path, value, false)
+        self.set_nested(path, value, false, &|_| Ok(()))
     }
 
     /// Update a setting for REST and retain the validation cause for the 400 response.
@@ -1292,10 +1292,31 @@ impl ConfigEos {
     /// Returns the assignment's ValidationError directly so the handler can report
     /// locations and messages without disclosing rejected inputs.
     pub fn set_nested_value_detailed(&mut self, path: &str, value: &Value) -> Result<(), Error> {
-        self.set_nested(path, value, true)
+        self.set_nested(path, value, true, &|_| Ok(()))
     }
 
-    fn set_nested(&mut self, path: &str, value: &Value, detailed: bool) -> Result<(), Error> {
+    /// Run a tracked section's callback after assignment and before remembering
+    /// the runtime setting, as in PydanticBaseModel.set_nested_value.
+    ///
+    /// # Errors
+    /// Assignment or callback errors restore the section. The callback must
+    /// restrict its assignments to the tracked section.
+    pub fn set_nested_value_tracked(
+        &mut self,
+        path: &str,
+        value: &Value,
+        callback: &dyn Fn(&mut Self) -> Result<(), Error>,
+    ) -> Result<(), Error> {
+        self.set_nested(path, value, true, callback)
+    }
+
+    fn set_nested(
+        &mut self,
+        path: &str,
+        value: &Value,
+        detailed: bool,
+        callback: &dyn Fn(&mut Self) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         let keys: Vec<String> = path
             .trim_matches('/')
             .split('/')
@@ -1374,6 +1395,7 @@ impl ConfigEos {
                 }
             })
         };
+        let result = result.and_then(|()| callback(self));
         self.generation += 1;
         if let Err(error) = result {
             if let (Some(previous), Value::Model(instance)) = (previous, &mut self.instance) {
@@ -1386,6 +1408,7 @@ impl ConfigEos {
                 "devices/grid_connection/import_limit_w",
                 &import_limit_w,
                 detailed,
+                &|_| Ok(()),
             )?;
         }
         self.remember_runtime_setting(&path)

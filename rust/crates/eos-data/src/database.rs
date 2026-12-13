@@ -50,6 +50,19 @@ impl DatabaseStore {
         })
     }
 
+    /// Keep the configured retention and save intervals after a failed startup open.
+    ///
+    /// # Errors
+    /// Invalid database settings still fail validation.
+    pub fn disabled(folder: impl Into<PathBuf>, settings: &Value) -> Result<Self> {
+        let mut database = database_config(settings)?;
+        database.provider = None;
+        Self::new(DatabaseEnv {
+            data_folder_path: folder.into(),
+            database,
+        })
+    }
+
     /// Apply new database settings to all attached handles. Refresh each sequence's
     /// reporting and retention settings with [`Self::sequence_settings`] too.
     ///
