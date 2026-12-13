@@ -1702,6 +1702,18 @@ def _to_datetime_case() -> Case:
         "utc ms": _dti([1711843200000], "ms", UTC_ZI),
         "kolkata s": _dti([1711843200], "s", KOLKATA),
     }
+    # What the PV adapter builds from stored milliseconds (`pvakkuadapt.py:498-504`,
+    # `pvakkuadaptstore.py:663-666`): `Timestamp(ms, unit="ms", tz="UTC")` is in `us` with
+    # `datetime.timezone.utc`, and an index of `NaT` only is naive `datetime64[s]`.
+    stored = pd.Timestamp(1711843200000, unit="ms", tz="UTC")
+    for name, built in {
+        "pv timestamps": pd.Index([stored, pd.NaT]),
+        "pv series": pd.DatetimeIndex(pd.Series([stored])),
+        "pv nat only": pd.Index([pd.NaT]),
+    }.items():
+        values = [None if v == NPY_NAT else int(v) for v in built.asi8]  # type: ignore[attr-defined]
+        tz = None if built.tz is None else pt_target._encode_tz(built.tz)  # type: ignore[attr-defined]
+        dtis[name] = _dti(values, built.unit, tz)  # type: ignore[attr-defined]
     for name, desc in dtis.items():
         for container in ["index", "series", "array"]:
             if container == "array" and desc["tz"] is not None:

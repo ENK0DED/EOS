@@ -96173,6 +96173,1304 @@
    }
   },
   {
+   "label": "datetime64 pv timestamps index ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s163"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps index utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s163"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps index format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s163"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps index utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s163"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps index unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$shared": "s163"},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s163"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s163"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps series format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s163"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps series utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s163"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv timestamps series unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$shared": "s163"},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$shared": "s163"},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv series index ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv series index utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv series index format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv series index utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv series index unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+    "unit": "us",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": false
+    },
+    "dtype": "datetime64[us, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv series series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv series series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv series series format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv series series utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv series series unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+      "unit": "us",
+      "tz": {
+       "type": "timezone",
+       "offset_us": 0,
+       "name": "UTC",
+       "utc_singleton": true
+      }
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[us, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AODYjekUBgA="}},
+     "unit": "us",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": false
+     },
+     "dtype": "datetime64[us, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only index ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only index utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only index format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only index utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only index unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "index",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only series ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[s]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+     "unit": "s",
+     "tz": null,
+     "dtype": "datetime64[s]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only series utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[s, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+     "unit": "s",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[s, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only series format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[s]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+     "unit": "s",
+     "tz": null,
+     "dtype": "datetime64[s]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only series utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[s, UTC]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+     "unit": "s",
+     "tz": {
+      "type": "timezone",
+      "offset_us": 0,
+      "name": "UTC",
+      "utc_singleton": true
+     },
+     "dtype": "datetime64[s, UTC]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only series unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "series",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "Series",
+    "dtype": "datetime64[s]",
+    "values": {
+     "kind": "DatetimeIndex",
+     "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+     "unit": "s",
+     "tz": null,
+     "dtype": "datetime64[s]"
+    }
+   }
+  },
+  {
+   "label": "datetime64 pv nat only array ",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {}
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only array utc=True",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only array format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only array utc=True format=mixed",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "utc": true,
+     "format": "mixed"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": {
+     "type": "timezone",
+     "offset_us": 0,
+     "name": "UTC",
+     "utc_singleton": true
+    },
+    "dtype": "datetime64[s, UTC]"
+   }
+  },
+  {
+   "label": "datetime64 pv nat only array unit=s",
+   "args": {
+    "ctx": {
+     "local": "UTC",
+     "now": 1718446830123456
+    },
+    "arg": {
+     "container": "array",
+     "dtype": "M8",
+     "values": {
+      "kind": "DatetimeIndex",
+      "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+      "unit": "s",
+      "tz": null
+     }
+    },
+    "kwargs": {
+     "unit": "s"
+    }
+   },
+   "result": {
+    "kind": "DatetimeIndex",
+    "values": {"$nd": {"dtype": "<i8", "shape": [1], "b64": "AAAAAAAAAIA="}},
+    "unit": "s",
+    "tz": null,
+    "dtype": "datetime64[s]"
+   }
+  },
+  {
    "label": "scalar string ",
    "args": {
     "ctx": {
